@@ -1,0 +1,6 @@
+@startuml
+skinparam shadowing true
+rectangle "Shadowed" as s
+rectangle "Plain" as p
+s --> p
+@enduml

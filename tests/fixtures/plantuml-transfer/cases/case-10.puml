@@ -1,0 +1,80 @@
+@startdot
+digraph return_repair {
+  graph [
+    label="Return repair", labelloc=t, labeljust=l, fontname="Arial Bold",
+    fontsize=20, rankdir=LR, newrank=true, splines=spline,
+    nodesep=0.24, ranksep=0.50, pad=0.20, bgcolor=white
+  ]
+  node [
+    shape=box, style="rounded,filled", fillcolor="#F2F6FA",
+    color="#7890A6", fontcolor="#20384D", fontname=Arial,
+    fontsize=13, margin="0.14,0.09"
+  ]
+  edge [
+    color="#52687C", fontcolor="#20384D", fontname=Arial,
+    fontsize=11, arrowsize=0.72
+  ]
+
+  subgraph cluster_intake {
+    label="Intake"; labelloc=t; labeljust=l; fontname="Arial Bold";
+    fontsize=13; fontcolor="#20384D"; color="#A7B6C4";
+    style="rounded,filled"; fillcolor="#F7FAFC";
+    receive [label="Receive"];
+    register [label="Register"];
+    intake_3; intake_4; intake_5; intake_6; intake_7;
+  }
+  subgraph cluster_repair {
+    label="Repair"; labelloc=t; labeljust=l; fontname="Arial Bold";
+    fontsize=13; fontcolor="#20384D"; color="#A7B6C4";
+    style="rounded,filled"; fillcolor="#F7FAFC";
+    repair_1; repair_2;
+    diagnose [label="Diagnose"];
+    repair [label="Repair"];
+    repair_5;
+    pack [label="Pack"];
+    repair_7;
+  }
+  subgraph cluster_quality {
+    label="Quality"; labelloc=t; labeljust=l; fontname="Arial Bold";
+    fontsize=13; fontcolor="#20384D"; color="#A7B6C4";
+    style="rounded,filled"; fillcolor="#F7FAFC";
+    quality_1; quality_2; quality_3; quality_4;
+    inspect [label="Inspect", fillcolor="#FFF2D6", color="#AD8249"];
+    quality_6;
+    release [label="Release", fillcolor="#DDEEE6", color="#5D8C77"];
+  }
+
+
+  // Invisible cells keep the seven stages aligned across the three lanes.
+  {
+    intake_3 [style=invis]; intake_4 [style=invis]; intake_5 [style=invis]; intake_6 [style=invis]; intake_7 [style=invis];
+    repair_1 [style=invis]; repair_2 [style=invis]; repair_5 [style=invis]; repair_7 [style=invis];
+    quality_1 [style=invis]; quality_2 [style=invis]; quality_3 [style=invis]; quality_4 [style=invis]; quality_6 [style=invis];
+  }
+
+  { rank=same; receive; repair_1; quality_1; }
+  { rank=same; register; repair_2; quality_2; }
+  { rank=same; intake_3; diagnose; quality_3; }
+  { rank=same; intake_4; repair; quality_4; }
+  { rank=same; intake_5; repair_5; inspect; }
+  { rank=same; intake_6; pack; quality_6; }
+  { rank=same; intake_7; repair_7; release; }
+
+  {
+    edge [style=invis, weight=20];
+    receive -> register -> intake_3 -> intake_4 -> intake_5 -> intake_6 -> intake_7;
+    repair_1 -> repair_2 -> diagnose -> repair -> repair_5 -> pack -> repair_7;
+    quality_1 -> quality_2 -> quality_3 -> quality_4 -> inspect -> quality_6 -> release;
+    receive -> repair_1 -> quality_1;
+  }
+
+  receive -> register;
+  register -> diagnose;
+  diagnose -> repair;
+  repair -> inspect;
+  inspect -> pack [label="Pass"];
+  pack -> release;
+  inspect:s -> diagnose:s [label="Fail · return to Diagnose", constraint=false,
+                           color="#996323", fontcolor="#80501D"];
+}
+@enddot

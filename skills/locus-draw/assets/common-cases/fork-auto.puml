@@ -1,0 +1,24 @@
+@startuml fork-auto
+!include <C4/C4_Component>
+!include ../locus-map.puml
+LM_Profile("editorial-v1")
+LM_Language(en)
+title Choose a research path
+LM_LineShape(rounded)
+
+Component(ask, "Research question")
+Component(solo, "One researcher")
+Component(team, "Research team", $tags="accent")
+Component(review, "Review findings")
+
+Rel(ask, solo, "solo")
+Rel(ask, team, "parallel")
+Rel(solo, review, "")
+Rel(team, review, "")
+
+LM_Cell(ask, 0, 1)
+LM_Cell(solo, 1, 0)
+LM_Cell(team, 1, 2)
+LM_Cell(review, 2, 1)
+LM_GridGap(120, 88)
+@enduml

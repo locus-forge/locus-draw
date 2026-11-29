@@ -1,0 +1,12 @@
+@startuml
+left to right direction
+rectangle "Order service" as orders
+rectangle "Analyst" as analyst
+node "Data cluster" {
+  component "Ingest job" as ingest
+  database "Analytics store" as store
+}
+orders --> ingest : events
+ingest --> store : daily totals
+store --> analyst : sales report
+@enduml

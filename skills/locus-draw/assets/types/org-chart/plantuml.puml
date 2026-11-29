@@ -1,0 +1,9 @@
+@startuml
+top to bottom direction
+rectangle "Operations director" as director
+rectangle "Customer support" as support
+rectangle "Platform on-call" as platform
+director -- support
+director -- platform
+support -[dashed]right-> platform : escalate outage
+@enduml

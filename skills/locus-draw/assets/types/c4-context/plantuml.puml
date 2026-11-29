@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Context>
+
+title Visitor permit service
+LAYOUT_LEFT_RIGHT()
+skinparam shadowing false
+UpdateElementStyle("external_system", $bgColor="#576B7D")
+
+Person(visitor, "Visitor")
+System(portal, "Permit Portal", "Processes visitor permit requests")
+System_Ext(identity, "Identity Registry")
+System_Ext(mail, "Mail Relay")
+
+Rel(visitor, portal, "Submits visitor details")
+Rel(portal, identity, "Requests identity verification")
+Rel(portal, mail, "Sends the permit through")
+@enduml

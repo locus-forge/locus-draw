@@ -1,0 +1,1644 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 810,
+      "height": 132,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "cluster:Data_platform/shape",
+      "type": "line",
+      "x": 210.22,
+      "y": 6,
+      "width": 355.78,
+      "height": 103,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Data_platform"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 547671011,
+      "version": 1,
+      "versionNonce": 1272451861,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "Data platform"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          101.26950000000002,
+          0
+        ],
+        [
+          102.83261456271586,
+          0.9368854372841593
+        ],
+        [
+          103.76950000000002,
+          2.5
+        ],
+        [
+          110.76950000000002,
+          22.4883
+        ],
+        [
+          350.78,
+          22.4883
+        ],
+        [
+          352.5477669529663,
+          23.22053304703363
+        ],
+        [
+          353.28,
+          24.9883
+        ],
+        [
+          353.28,
+          100.5
+        ],
+        [
+          352.5477669529663,
+          102.26776695296637
+        ],
+        [
+          350.78,
+          103
+        ],
+        [
+          0,
+          103
+        ],
+        [
+          -1.7677669529663547,
+          102.26776695296637
+        ],
+        [
+          -2.5,
+          100.5
+        ],
+        [
+          -2.5,
+          2.5
+        ],
+        [
+          -1.767766952966383,
+          0.7322330470336311
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Data_platform/bindingFrame",
+      "type": "rectangle",
+      "x": 207.72,
+      "y": 6,
+      "width": 355.78,
+      "height": 103,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Data_platform"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 1571145664,
+      "version": 1,
+      "versionNonce": 365077298,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "bindingFrame",
+          "name": "Data platform"
+        }
+      }
+    },
+    {
+      "id": "cluster:Data_platform/decoration",
+      "type": "line",
+      "x": 207.72,
+      "y": 28.4883,
+      "width": 113.26950000000002,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Data_platform"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 249325064,
+      "version": 1,
+      "versionNonce": 101900154,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Data platform"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          113.26950000000002,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Data_platform/text",
+      "type": "text",
+      "x": 219.83766015624997,
+      "y": 9.7049265625,
+      "width": 84.0341796875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Data_platform"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 504565461,
+      "version": 1,
+      "versionNonce": 632120303,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "Data platform"
+        }
+      },
+      "text": "Data platform",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Data platform",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Data_platform.ingest/shape",
+      "type": "rectangle",
+      "x": 223.72,
+      "y": 40.76,
+      "width": 81.624,
+      "height": 46.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_platform.ingest"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1765172330,
+      "version": 1,
+      "versionNonce": 1285707068,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Data_platform.ingest->Data_platform.publish/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:orders->Data_platform.ingest/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:invoices->Data_platform.ingest/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Data platform.ingest"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_platform.ingest/decoration",
+      "type": "rectangle",
+      "x": 285.344,
+      "y": 45.76,
+      "width": 15,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_platform.ingest"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 1653970391,
+      "version": 1,
+      "versionNonce": 363804377,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Data platform.ingest"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_platform.ingest/decoration-2",
+      "type": "rectangle",
+      "x": 283.344,
+      "y": 47.76,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_platform.ingest"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 784855028,
+      "version": 1,
+      "versionNonce": 1176736822,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Data platform.ingest"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_platform.ingest/decoration-3",
+      "type": "rectangle",
+      "x": 283.344,
+      "y": 51.76,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_platform.ingest"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 801632647,
+      "version": 1,
+      "versionNonce": 1534278729,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Data platform.ingest"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_platform.ingest/text",
+      "type": "text",
+      "x": 240.46315234374998,
+      "y": 62.4649265625,
+      "width": 38.1376953125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_platform.ingest"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 1369039258,
+      "version": 1,
+      "versionNonce": 1792624172,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Data platform.ingest"
+        }
+      },
+      "text": "Ingest",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Ingest",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Data_platform.publish/shape",
+      "type": "rectangle",
+      "x": 458.35,
+      "y": 40.76,
+      "width": 89.1572,
+      "height": 46.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_platform.publish"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 2118921261,
+      "version": 1,
+      "versionNonce": 2112220807,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Data_platform.ingest->Data_platform.publish/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:Data_platform.publish->finance/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:Data_platform.publish->ops/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Data platform.publish"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_platform.publish/decoration",
+      "type": "rectangle",
+      "x": 527.5072,
+      "y": 45.76,
+      "width": 15,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_platform.publish"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 1141743558,
+      "version": 1,
+      "versionNonce": 1946672936,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Data platform.publish"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_platform.publish/decoration-2",
+      "type": "rectangle",
+      "x": 525.5072,
+      "y": 47.76,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_platform.publish"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 1537363193,
+      "version": 1,
+      "versionNonce": 1112789379,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Data platform.publish"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_platform.publish/decoration-3",
+      "type": "rectangle",
+      "x": 525.5072,
+      "y": 51.76,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_platform.publish"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 1520585574,
+      "version": 1,
+      "versionNonce": 1452946632,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Data platform.publish"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_platform.publish/text",
+      "type": "text",
+      "x": 474.97010390625,
+      "y": 62.4649265625,
+      "width": 45.9169921875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_platform.publish"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 720260671,
+      "version": 1,
+      "versionNonce": 781292833,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Data platform.publish"
+        }
+      },
+      "text": "Publish",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Publish",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:orders/shape",
+      "type": "rectangle",
+      "x": 11.32,
+      "y": 10.76,
+      "width": 66.0811,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:orders"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1298842199,
+      "version": 1,
+      "versionNonce": 1395487577,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:orders->Data_platform.ingest/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "orders"
+        }
+      }
+    },
+    {
+      "id": "entity:orders/text",
+      "type": "text",
+      "x": 22.967483593750003,
+      "y": 22.464926562500004,
+      "width": 42.7861328125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:orders"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 403852433,
+      "version": 1,
+      "versionNonce": 1643802843,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "orders"
+        }
+      },
+      "text": "Orders",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Orders",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:invoices/shape",
+      "type": "rectangle",
+      "x": 7,
+      "y": 81.76,
+      "width": 74.7217,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:invoices"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 672263150,
+      "version": 1,
+      "versionNonce": 1076389680,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:invoices->Data_platform.ingest/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "invoices"
+        }
+      }
+    },
+    {
+      "id": "entity:invoices/text",
+      "type": "text",
+      "x": 18.68165078125,
+      "y": 93.4649265625,
+      "width": 51.3583984375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:invoices"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 1180842614,
+      "version": 1,
+      "versionNonce": 641081048,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "invoices"
+        }
+      },
+      "text": "Invoices",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Invoices",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:finance/shape",
+      "type": "rectangle",
+      "x": 713.01,
+      "y": 10.76,
+      "width": 71.6318,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:finance"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 977314884,
+      "version": 1,
+      "versionNonce": 1992987142,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Data_platform.publish->finance/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "finance"
+        }
+      }
+    },
+    {
+      "id": "entity:finance/text",
+      "type": "text",
+      "x": 723.9225796875,
+      "y": 22.464926562500004,
+      "width": 49.806640625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:finance"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 2081182764,
+      "version": 1,
+      "versionNonce": 763848046,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "finance"
+        }
+      },
+      "text": "Finance",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Finance",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:ops/shape",
+      "type": "rectangle",
+      "x": 701.5,
+      "y": 81.76,
+      "width": 94.6553,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:ops"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 787749194,
+      "version": 1,
+      "versionNonce": 1690109724,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Data_platform.publish->ops/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "ops"
+        }
+      }
+    },
+    {
+      "id": "entity:ops/text",
+      "type": "text",
+      "x": 714.5864390625,
+      "y": 93.4649265625,
+      "width": 68.482421875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:ops"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 1857471226,
+      "version": 1,
+      "versionNonce": 390959884,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "ops"
+        }
+      },
+      "text": "Operations",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Operations",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Data_platform.ingest->Data_platform.publish/arrow",
+      "type": "arrow",
+      "x": 305.63,
+      "y": 64,
+      "width": 152.38,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Data_platform.ingest->Data_platform.publish"
+      ],
+      "frameId": null,
+      "index": "aN",
+      "roundness": null,
+      "seed": 731690471,
+      "version": 1,
+      "versionNonce": 679203113,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Data platform.ingest",
+          "to": "Data platform.publish"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          152.38,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Data_platform.ingest/shape",
+        "focus": -0.00017853954650942712,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Data_platform.publish/shape",
+        "focus": 0.00017853954650787944,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:Data_platform.ingest->Data_platform.publish/label",
+      "type": "text",
+      "x": 340.368066015625,
+      "y": 49.583146093749995,
+      "width": 83.09716796875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Data_platform.ingest->Data_platform.publish"
+      ],
+      "frameId": null,
+      "index": "aO",
+      "roundness": null,
+      "seed": 115596640,
+      "version": 1,
+      "versionNonce": 223280338,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Data platform.ingest",
+          "to": "Data platform.publish"
+        }
+      },
+      "text": "validated rows",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "validated rows",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:orders->Data_platform.ingest/arrow",
+      "type": "arrow",
+      "x": 77.55,
+      "y": 34.16,
+      "width": 145.87,
+      "height": 23.400000000000006,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:orders->Data_platform.ingest"
+      ],
+      "frameId": null,
+      "index": "aP",
+      "roundness": null,
+      "seed": 1062595905,
+      "version": 1,
+      "versionNonce": 1931020811,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "orders",
+          "to": "Data platform.ingest"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          145.87,
+          23.400000000000006
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:orders/shape",
+        "focus": -0.007148010097179993,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Data_platform.ingest/shape",
+        "focus": -0.005065471525980589,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:orders->Data_platform.ingest/label",
+      "type": "text",
+      "x": 116.05569062500001,
+      "y": 25.903146093749996,
+      "width": 72.26171875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:orders->Data_platform.ingest"
+      ],
+      "frameId": null,
+      "index": "aQ",
+      "roundness": null,
+      "seed": 1815760278,
+      "version": 1,
+      "versionNonce": 370729848,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "orders",
+          "to": "Data platform.ingest"
+        }
+      },
+      "text": "order events",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "order events",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:invoices->Data_platform.ingest/arrow",
+      "type": "arrow",
+      "x": 82.09,
+      "y": 94.47,
+      "width": 141.21,
+      "height": 23.019999999999996,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:invoices->Data_platform.ingest"
+      ],
+      "frameId": null,
+      "index": "aR",
+      "roundness": null,
+      "seed": 1464792696,
+      "version": 1,
+      "versionNonce": 952369002,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "invoices",
+          "to": "Data platform.ingest"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          51.942499999999995,
+          -8.067499999999995
+        ],
+        [
+          109.63,
+          -17.47
+        ],
+        [
+          141.21,
+          -23.019999999999996
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:invoices/shape",
+        "focus": 0.013548102827122564,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Data_platform.ingest/shape",
+        "focus": -0.006561134777261681,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:invoices->Data_platform.ingest/label",
+      "type": "text",
+      "x": 116.69532343750001,
+      "y": 62.583146093749995,
+      "width": 70.814453125,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:invoices->Data_platform.ingest"
+      ],
+      "frameId": null,
+      "index": "aS",
+      "roundness": null,
+      "seed": 228984939,
+      "version": 1,
+      "versionNonce": 1465687709,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "invoices",
+          "to": "Data platform.ingest"
+        }
+      },
+      "text": "invoice lines",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "invoice lines",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Data_platform.publish->finance/arrow",
+      "type": "arrow",
+      "x": 547.81,
+      "y": 57.7,
+      "width": 164.79000000000008,
+      "height": 23.64,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Data_platform.publish->finance"
+      ],
+      "frameId": null,
+      "index": "aT",
+      "roundness": null,
+      "seed": 1240159737,
+      "version": 1,
+      "versionNonce": 2098526851,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Data platform.publish",
+          "to": "finance"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          164.79000000000008,
+          -23.64
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Data_platform.publish/shape",
+        "focus": 0.004532007093855854,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:finance/shape",
+        "focus": 0.006028004779235662,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:Data_platform.publish->finance/label",
+      "type": "text",
+      "x": 592.57372421875,
+      "y": 25.903146093749996,
+      "width": 66.4853515625,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Data_platform.publish->finance"
+      ],
+      "frameId": null,
+      "index": "aU",
+      "roundness": null,
+      "seed": 746990174,
+      "version": 1,
+      "versionNonce": 2048553120,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Data platform.publish",
+          "to": "finance"
+        }
+      },
+      "text": "daily ledger",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "daily ledger",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Data_platform.publish->ops/arrow",
+      "type": "arrow",
+      "x": 547.82,
+      "y": 72.54,
+      "width": 153.4699999999999,
+      "height": 22.049999999999997,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Data_platform.publish->ops"
+      ],
+      "frameId": null,
+      "index": "aV",
+      "roundness": null,
+      "seed": 1734518731,
+      "version": 1,
+      "versionNonce": 137321213,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Data platform.publish",
+          "to": "ops"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          31.67999999999995,
+          5.459999999999994
+        ],
+        [
+          62.49329687499983,
+          10.117046874999986
+        ],
+        [
+          92.79679999999985,
+          14.351299999999995
+        ],
+        [
+          153.4699999999999,
+          22.049999999999997
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Data_platform.publish/shape",
+        "focus": 0.025831149268054288,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:ops/shape",
+        "focus": -0.025477125948826743,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:Data_platform.publish->ops/label",
+      "type": "text",
+      "x": 584.71800625,
+      "y": 63.583146093749995,
+      "width": 82.3671875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Data_platform.publish->ops"
+      ],
+      "frameId": null,
+      "index": "aW",
+      "roundness": null,
+      "seed": 1523352524,
+      "version": 1,
+      "versionNonce": 1609597070,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Data platform.publish",
+          "to": "ops"
+        }
+      },
+      "text": "shipment view",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "shipment view",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

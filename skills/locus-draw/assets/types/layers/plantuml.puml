@@ -1,0 +1,14 @@
+@startuml
+top to bottom direction
+package Presentation {
+  component "Web UI" as web
+}
+package Application {
+  component "Catalog API" as api
+}
+package Persistence {
+  database "Product index" as idx
+}
+web -down-> api : find items
+api -down-> idx : query index
+@enduml

@@ -1,0 +1,35 @@
+node_modules/
+dist/
+build/
+coverage/
+# Local Pi/model evaluation artifacts.
+examples/out/pi-prompt-eval-*/
+examples/out/pi-prompt-eval-*/**
+examples/out/
+.cache/
+.env
+.env.*
+.tmp/
+.local/
+.locus/
+# Checkout-local operator skills.
+.agents/
+# Session To Do and short plans are local executor state.
+.locus/plans/
+.tasks/
+# Local experiment implementations, evidence, and focused harnesses.
+experiments/
+tests/plan-graph-experiment.test.ts
+.idea/
+reports/
+output/playwright/
+*.tgz
+npm-debug.log*
+.DS_Store
+
+
+# Locus report surfaces are local working artifacts, like .locus/ above.
+.reports/
+
+# Local operator rules can refer to reports kept outside Git.
+/AGENTS.local.md

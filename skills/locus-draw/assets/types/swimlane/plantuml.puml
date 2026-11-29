@@ -1,0 +1,40 @@
+@startuml
+title Expense approval · Ownership and handoffs
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #52687C
+skinparam swimlane {
+  BorderColor #A7B6C4
+  TitleBackgroundColor #E7F0F8
+  TitleFontColor #20384D
+}
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #7890A6
+  FontColor #20384D
+  DiamondBackgroundColor #FFF2D6
+  DiamondBorderColor #AD8249
+  StartColor #52687C
+  EndColor #52687C
+}
+
+|Employee|
+|Manager|
+|Finance|
+|Employee|
+start
+:Submit claim;
+|Manager|
+:Review claim;
+if (Review outcome?) then (Declined)
+  |Employee|
+  :Receive decision;
+  stop
+else (Approved)
+  |Finance|
+  :Record reimbursement;
+  stop
+endif
+@enduml

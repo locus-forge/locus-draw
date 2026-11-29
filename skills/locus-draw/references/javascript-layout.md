@@ -1,0 +1,223 @@
+# JavaScript/TypeScript composition and layout
+
+## Custom composition
+
+Build child nodes first, distribute them, then wrap them in a
+`layout.section(...)` so the frame is computed from the children. Bundled SVG
+assets are embedded into the `.excalidraw` `files` automatically when you place
+them.
+
+```ts
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { AssetRegistry, Scene, layout } from "@locus-forge/locus-draw";
+
+const scene = new Scene({ seed: 42, assetRegistry: AssetRegistry.bundled() });
+
+// Title + subtitle set the frame; start the body below them.
+scene.text(40, 24, "Service request flow", { size: 28, width: 1160, align: "center" });
+scene.text(40, 60, "Two measured sections, icon nodes inside each, arrows for the request path.", { size: 15, color: "#475569", width: 1160, align: "center" });
+
+// Build named nodes, compose them into rows, then wrap each row in a measured section.
+const edge = layout.row({
+  client: layout.iconWithLabel(scene, "api_connector", 0, 0, { label: "Client" }),
+  gateway: layout.iconWithLabel(scene, "function_router", 0, 0, { label: "Gateway" }),
+  service: layout.iconWithLabel(scene, "robot_agent", 0, 0, { label: "Service" }),
+}, { gap: 110 });
+layout.section(scene, { title: "Edge", x: 40, y: 90, minWidth: 1160, minHeight: 200, children: [edge] });
+layout.connect(scene, edge.client, edge.gateway);
+layout.connect(scene, edge.gateway, edge.service);
+
+const data = layout.row({
+  store: layout.iconWithLabel(scene, "historical_database", 0, 0, { label: "Store" }),
+  lake: layout.iconWithLabel(scene, "data_lake", 0, 0, { label: "Lake" }),
+  metrics: layout.iconWithLabel(scene, "monitoring_dashboard", 0, 0, { label: "Metrics" }),
+}, { gap: 110 });
+layout.section(scene, { title: "Data", x: 40, y: 340, minWidth: 1160, minHeight: 200, children: [data] });
+layout.connect(scene, data.store, data.lake);
+layout.connect(scene, data.lake, data.metrics);
+layout.connect(scene, edge.service, data.store, { dashed: true });
+
+scene.write("out/foundational.excalidraw");
+const out = JSON.parse(readFileSync("out/foundational.excalidraw", "utf8"));
+assert.equal(out.type, "excalidraw");
+assert.ok(out.elements.length > 0);
+assert.ok(Object.keys(out.files ?? {}).length > 0);
+```
+
+Save the example as `diagram.ts` and run it with your project's TypeScript
+runner. The same code runs as `diagram.mjs` with Node.js. Open
+`out/foundational.excalidraw` in Excalidraw to inspect it.
+
+### Containers and sections
+
+- For named node/box diagrams, prefer `diagram.flow(...)` before scene-level
+  helpers. Use `layout.node`, `layout.row`, `layout.column`, `layout.section`,
+  `layout.fitPanel`, and `layout.connect` when the diagram is a custom scene
+  rather than a GraphSpec flow.
+- Use `layout.panel(...)` only as a low-level fixed rectangle primitive. For
+  nested containers, sections, phases, swimlanes, or parent regions with child
+  blocks inside, use `layout.section(...)` or `layout.fitPanel(...)` so the
+  parent is computed from real child bounds plus padding and a title band.
+- A container earns its width from its children: group **multiple** child blocks.
+  Do not stretch a section or panel around a single element — a lone actor or
+  durable surface should look like one node (`iconWithLabel`/`card`), not a
+  full-width band. Drop `minWidth`/`minHeight` so the frame hugs its content, or
+  just draw the bare node and connect to it.
+
+### Layout family choice
+
+Before drawing, choose a layout family and write down the reason in your working
+notes or final answer:
+
+- `tree` for real top-down hierarchy.
+- `horizontal-tree` for left-to-right concept trees with compact leaf spacing.
+- `wide-tree` for deep vertical hierarchy that needs wider panels.
+- `process-flow` for long linear process spines that would otherwise become a
+  tall narrow tree.
+- `pipeline`/`swimlane` for phase ownership.
+- `contract comparison` for two formats or two responsibilities.
+
+In `layout.tree(...)`, put hierarchy in `children`, cross-links in
+`secondaryEdges`, and weak/non-hierarchy details in `sidecars`. This keeps
+reverse arrows outside the main tree or replaces them with readable notes.
+
+When a diagram has a canvas title or subtitle, start the main layout below it and
+pass `reservedTopBand` to `layout.tree(...)`, `layout.processFlow(...)`, or
+`layout.fromMermaid(..., { scenario: "tree" })`. This keeps `sidecars` and routed
+`secondaryEdges` out of the title area.
+
+### Connections and routing
+
+- Use `layout.connect(scene, source, target)` as the default connection helper.
+  It infers the nearest sensible sides from placed blocks and uses orthogonal
+  routing. Add `direction`, `from`, `to`, `path: "auto"`, or `obstacles` only
+  when the diagram needs a local routing override.
+- Avoid drawing arrows through titles, labels, or icon panels. Route arrows along
+  empty corridors between levels. For provenance, audit, restore, and feedback
+  links, prefer `secondaryEdges` with an outer lane or a `sidecar` note over a
+  hand-drawn reverse arrow through the primary trunk.
+
+## Grid with half-steps
+
+Use this layout for overviews with parallel branches when card alignment and
+connector paths need to be predictable. Set the grid before drawing cards.
+
+1. **Set the center guides.** Choose column and row steps separately. Use the
+   measured cards and reserve room for connectors and labels. For each axis,
+   compute the center as `origin + level * step`. Place the card by subtracting
+   half its width and half its height from its center.
+2. **Keep the main paths aligned.** Use whole levels for ordinary placement.
+   Use an explicit `±0.5` level offset when a shared or side card belongs
+   between two guides. A half-step is half the spacing between guides on that
+   axis. Keep a branch that reads down in one column.
+3. **Connect measured card edges.** Keep aligned ports straight. For paths
+   that must turn, use `layout.connectRouted` with rounded bends. This example
+   connects a card to a lower card and uses the default corner radius.
+
+   ```js
+   layout.connectRouted(scene, currentCard, nextCard, {
+     from: "bottom",
+     to: "top",
+     path: "orthogonal",
+   });
+   ```
+
+   Pass the intended sides for other directions. Increase clearance if card
+   sizes or labels leave too little room for a turn. Use `cornerRadius` when
+   the figure needs a particular radius.
+4. **Inspect the scene or PNG.** Check alignment in both axes, arrow direction,
+   readable labels, and clearance around cards. Fix placement or ports in the
+   source and regenerate.
+
+## Tree layout and data-only specs
+
+- `tree` — parent/child hierarchy that branches.
+- `wide-tree` — still vertical hierarchy, but nodes need wider panels for context.
+- `horizontal-tree` — parent/child hierarchy that reads left-to-right, with depths
+  as columns and tight `leafGap` spacing for final leaf rows.
+- `process-flow` — a long linear process that would otherwise become a tall narrow ladder; it wraps into rows that snake left-to-right then right-to-left.
+- a custom pipeline / swimlane — when phases, owners, or environments matter more than ancestry (draw it directly with `layout.section(...)` + `layout.row(...)`; see the foundational example in [custom composition](#custom-composition)).
+
+### Data-only CLI fallback
+
+Save the spec below as `spec.json`. Let the CLI choose the family:
+
+```bash
+locus-draw tree-spec spec.json --layout auto --out diagram.excalidraw
+```
+
+Force the wrapped process layout when the input is a process spine:
+
+```bash
+locus-draw tree-spec spec.json --layout process-flow --out diagram.excalidraw
+```
+
+Force a left-to-right hierarchy when the source is a wide conceptual tree:
+
+```bash
+locus-draw tree-spec spec.json --layout horizontal-tree --out diagram.excalidraw
+```
+
+The JSON fields mirror `layout.tree(...)`. Put hierarchy in `children`,
+cross-links in `secondaryEdges`, and weak/non-hierarchy notes in `sidecars`:
+
+```json
+{
+  "title": "Session tree",
+  "subtitle": "Data-only tree spec rendered by locus-draw tree-spec.",
+  "seed": 20260602,
+  "assetPack": "core",
+  "options": { "x": 80, "y": 130, "nodeWidth": 265, "nodeHeight": 122, "levelGap": 78, "siblingGap": 48 },
+  "root": {
+    "id": "session",
+    "title": "Session sharedState",
+    "iconId": "memory_database",
+    "bullets": ["goal", "plan", "loop"],
+    "children": [
+      { "id": "plan", "title": "plan (PlanState)", "iconId": "agent_planner", "bullets": ["tasks[]"] },
+      { "id": "loop", "title": "loop (LoopState)", "iconId": "model_refresh", "bullets": ["maxTurns"] }
+    ]
+  },
+  "secondaryEdges": [
+    { "from": "loop", "to": "plan", "kind": "feedback", "label": "restore", "lane": "rightOuter" }
+  ],
+  "sidecars": [
+    { "id": "hook-note", "attachTo": "loop", "side": "right", "title": "session_start hook", "bullets": ["loads saved loop state"] }
+  ]
+}
+```
+
+### TypeScript path
+
+When a script should rebuild the tree from data, use the same TreeSpec
+reader and renderer as the CLI. This script takes the `spec.json` above and
+preserves its options, asset pack, seed, title, and subtitle.
+
+```ts
+import { readTreeSpec, writeTreeSpecDiagram } from "@locus-forge/locus-draw";
+
+const [input = "spec.json", output = "out/tree.excalidraw"] = process.argv.slice(2);
+writeTreeSpecDiagram(readTreeSpec(input), output);
+```
+
+Save the script as `diagram.mjs` or `diagram.ts` and run the matching command.
+
+```sh
+node diagram.mjs spec.json out/tree.excalidraw
+# In a TypeScript project with tsx installed
+npx --no-install tsx diagram.ts spec.json out/tree.excalidraw
+```
+
+For a tree per team or release, build each TreeSpec from your data. Give each
+node an ID, a title, and an icon ID as in the example. Keep IDs stable when
+the data changes. To place the tree into a scene that already has other
+elements, use `layout.planTreeLayout` to choose a family and pass the resolved
+options to `layout.tree`, `layout.horizontalTree`, or `layout.processFlow`.
+
+`layout.processFlow(...)` takes the same `root` / `secondaryEdges` / `sidecars`
+data as `layout.tree(...)`; rows snake so the primary sequence stays compact
+while provenance and feedback arrows route through outer lanes.
+
+Keep provenance, restore, audit, and feedback relationships as `secondaryEdges`
+or `sidecars`. Do not hand-draw a long reverse arrow through the main trunk.

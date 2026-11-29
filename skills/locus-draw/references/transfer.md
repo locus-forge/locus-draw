@@ -1,0 +1,92 @@
+# Transfer PlantUML to Excalidraw and PNG
+
+Use this route for ordinary PlantUML. PlantUML lays out the source and Draw
+transfers its SVG pages to editable Excalidraw shapes, text, and lines. Draw
+exports each PNG from the corresponding scene after Excalidraw restores it.
+For the previous C4 subset or schema-v1 JSON use the [legacy commands](runtime.md#legacy-source-commands).
+
+## Run a build
+
+Install [Draw](runtime.md#install-draw), a Chromium executable, and PlantUML
+with its Java runtime. The examples were built with PlantUML 1.2026.6. Supply
+the executable via `--plantuml` or `LOCUS_DRAW_PLANTUML` to override `PATH`.
+Install Graphviz `dot` for diagrams that need it, including the DOT example.
+Draw resolves `GRAPHVIZ_DOT` or finds `dot` on `PATH`. A sequence diagram
+can build without Graphviz.
+
+```sh
+# From the consuming project, with CHROMIUM_PATH pointing to the executable.
+npx --no-install locus-draw build --source diagram.puml --out-dir out/attempt-1 --chromium "$CHROMIUM_PATH"
+```
+
+Use a fresh output directory. The command also reads `CHROMIUM_PATH` directly.
+`--timeout` accepts a budget in milliseconds per attempt. A successful run
+writes the following:
+
+| Output | What to inspect |
+| --- | --- |
+| `<stem>.excalidraw` | The editable scene, with PlantUML geometry, labels and links transferred where supported |
+| `<stem>.png` | Image exported from that scene |
+| `<stem>.grid.json` | Named shapes and their centers, grid cells, and placements |
+| `<stem>.details.json` | Details and sources for named elements, when the page has records |
+| `diagnostics.json` | PlantUML version, page files, renderer checks, simplifications, and warnings |
+
+The first page uses the source stem and subsequent pages add `_001`, `_002`
+and so on. PlantUML determines the actual pages, including `newpage` and
+preprocessed content. Draw checks that the files match the renderer's log.
+Each page is restored before the output directory is published.
+
+## Native PNG
+
+Use the same source if the reader needs PlantUML's own rendering. PlantUML
+writes the image beside the source. Run it in a working copy of the
+diagram directory when keeping the packaged PNG intact.
+
+```sh
+plantuml -tpng diagram.puml
+```
+
+Draw directives for [placement](placement.md) and [details](details.md) are
+comments in native PlantUML. Inspect both outputs when exact typography or
+individual SVG features matter. Excalidraw uses different font metrics and
+some SVG features are simplified.
+
+## Includes and file access
+
+Standard library includes such as `!include <C4/C4_Context>` work. For local
+files, use a literal relative path to a file in the source directory, one of
+its subdirectories, or the Draw resources. Draw expands `!include`,
+`!include_once`, `!include_many` and `!includesub` from those roots. The
+opened file must resolve inside an allowed root. Use a trusted directory
+tree that stays stable for the duration of the build.
+
+PlantUML evaluates conditionals and renders the expanded source in its
+`SANDBOX` profile with no network or local file access. A missing local
+include can be skipped by PlantUML in an inactive conditional. Keep includes
+local and explicit. Move remote content you are allowed to use into the source
+tree before building. Draw refuses external or computed reads, including
+URLs, paths or links outside the roots, variable-built include paths,
+`!import`, external `!theme … from`, file-reading functions, `<img>`, and
+DOT `image`, `shapefile`, `imagepath`, and `fontpath`. The Graphviz guard
+also checks the DOT PlantUML generates after preprocessing.
+
+## Diagnose a refusal
+
+Read the CLI's JSON on stderr for a failure and `diagnostics.json` for a
+successful build with warnings. Correct the original source and retry in a
+new output directory. A build failure does not publish a partial diagram.
+
+| Code | What to check |
+| --- | --- |
+| `CLI_ARGUMENT`, `SOURCE_FORMAT`, `SOURCE_SIZE` | Command flags, a regular supported source file, and the 4 MiB input limit |
+| `OUTPUT_EXISTS` | Choose a new output path |
+| `BROWSER_REQUIRED`, `BROWSER_TIMEOUT`, `BROWSER_BUILD_FAILED` | Chromium executable, export timeout, and exact renderer failure |
+| `PLANTUML_REQUIRED`, `GRAPHVIZ_REQUIRED` | PlantUML or `dot` installation and executable discovery |
+| `PLANTUML_INCLUDE_REFUSED` | Remove the unsafe read or replace it with a permitted literal local include. A Graphviz guard refusal can name an attribute without a source line. |
+| `PLANTUML_FAILED` | PlantUML syntax, a failed `dot`, missing or unexpected SVG pages, or a PlantUML error image |
+| `PLANTUML_RASTER`, `TRANSFER_INVALID_SVG`, `TRANSFER_UNSUPPORTED` | The produced page is raster, malformed, or contains a construct Draw cannot transfer. Use a representable source if editability is needed. |
+| `TRANSFER_RESTORE_CHANGED` | Official restore would change the scene. Preserve the source and the reported change when diagnosing it. |
+| `TRANSFER_SIMPLIFIED_*`, `TRANSFER_UNBOUND_END` | Inspect the affected shape or link. Check bindings if a link must follow a moved endpoint. |
+| `TRANSFER_INCLUDE_REPEATED` | With a PlantUML version other than 1.2026.6, check the effect of repeated includes |
+| `TRANSFER_LEGACY_DIALECT` | An included `locus-map.puml` marks the previous dialect. To preserve its calls, build explicitly with `--mode legacy`. |
+| `DRAW_*` for a source comment record | Read [placement](placement.md) or [details](details.md), as appropriate |

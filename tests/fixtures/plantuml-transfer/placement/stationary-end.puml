@@ -1,0 +1,7 @@
+@startuml
+rectangle "A" as a
+rectangle "A much larger card\nwith several lines\nfor a contained arrow" as b
+a --> b
+'draw: grid step (100, 113)
+'draw: place a at (0, 1)
+@enduml

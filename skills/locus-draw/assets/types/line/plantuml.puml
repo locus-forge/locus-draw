@@ -1,0 +1,9 @@
+@startchart
+title Open tickets by elapsed day
+x-axis "Day" 0 --> 12
+y-axis 0 --> 40
+line "Billing" [(0,8),(2,14)] #316DA1
+line "Billing resumes" [(8,20),(12,24)] #316DA1
+line "Support" [(0,32),(2,26),(5,22),(8,18),(12,12)] #A9532C
+caption Blue: billing (day 5 missing). Brown: support.
+@endchart

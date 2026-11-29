@@ -1,0 +1,1312 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 151,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "title:0/text",
+      "type": "text",
+      "x": 212.49071640625,
+      "y": 11.7049265625,
+      "width": 80.1513671875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 676296155,
+      "version": 1,
+      "versionNonce": 422688269,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "title",
+          "part": "text"
+        }
+      },
+      "text": "Library loans",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Library loans",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Member/shape",
+      "type": "rectangle",
+      "x": 7,
+      "y": 52.7283,
+      "width": 122.0449,
+      "height": 75.4648,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Member"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 2124848432,
+      "version": 1,
+      "versionNonce": 179163106,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Member->Loan/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Member"
+        }
+      }
+    },
+    {
+      "id": "entity:Member/text",
+      "type": "text",
+      "x": 42.350136718749994,
+      "y": 59.43312656250001,
+      "width": 51.3447265625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Member"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 332959008,
+      "version": 1,
+      "versionNonce": 1060812050,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Member"
+        }
+      },
+      "text": "Member",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Member",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Member/decoration",
+      "type": "line",
+      "x": 8,
+      "y": 79.2166,
+      "width": 120.04490000000001,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Member"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 1757647585,
+      "version": 1,
+      "versionNonce": 741228971,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Member"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120.04490000000001,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Member/decoration-2",
+      "type": "ellipse",
+      "x": 15,
+      "y": 89.9607,
+      "width": 6,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "#000000",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Member"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 197416866,
+      "version": 1,
+      "versionNonce": 696896180,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Member"
+        }
+      }
+    },
+    {
+      "id": "entity:Member/text-2",
+      "type": "text",
+      "x": 27.560535937499992,
+      "y": 84.9214265625,
+      "width": 94.923828125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Member"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 757317023,
+      "version": 1,
+      "versionNonce": 256606081,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Member"
+        }
+      },
+      "text": "id : UUID «PK»",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "id : UUID «PK»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Member/decoration-3",
+      "type": "line",
+      "x": 8,
+      "y": 103.7048,
+      "width": 120.04490000000001,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Member"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 214194485,
+      "version": 1,
+      "versionNonce": 1631162063,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Member"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120.04490000000001,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Member/decoration-4",
+      "type": "ellipse",
+      "x": 15,
+      "y": 114.449,
+      "width": 6,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "#000000",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Member"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 96751152,
+      "version": 1,
+      "versionNonce": 187736290,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Member"
+        }
+      }
+    },
+    {
+      "id": "entity:Member/text-3",
+      "type": "text",
+      "x": 31.344232812499996,
+      "y": 109.4097265625,
+      "width": 72.365234375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Member"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 740539404,
+      "version": 1,
+      "versionNonce": 1460318798,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Member"
+        }
+      },
+      "text": "name : Text",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "name : Text",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Loan/shape",
+      "type": "rectangle",
+      "x": 312.04,
+      "y": 44.4883,
+      "width": 185.0928,
+      "height": 91.9531,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Loan"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1493799608,
+      "version": 1,
+      "versionNonce": 1856941354,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Member->Loan/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Loan"
+        }
+      }
+    },
+    {
+      "id": "entity:Loan/text",
+      "type": "text",
+      "x": 389.014134375,
+      "y": 51.193126562500005,
+      "width": 31.14453125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Loan"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 235568248,
+      "version": 1,
+      "versionNonce": 598361450,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Loan"
+        }
+      },
+      "text": "Loan",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Loan",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Loan/decoration",
+      "type": "line",
+      "x": 313.04,
+      "y": 70.9766,
+      "width": 183.09279999999995,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Loan"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 341817673,
+      "version": 1,
+      "versionNonce": 2090902227,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Loan"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          183.09279999999995,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Loan/decoration-2",
+      "type": "ellipse",
+      "x": 320.04,
+      "y": 81.7207,
+      "width": 6,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "#000000",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Loan"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 912563194,
+      "version": 1,
+      "versionNonce": 289246220,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Loan"
+        }
+      }
+    },
+    {
+      "id": "entity:Loan/text-2",
+      "type": "text",
+      "x": 332.6005359375,
+      "y": 76.68142656250001,
+      "width": 94.923828125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Loan"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 104319303,
+      "version": 1,
+      "versionNonce": 1240077193,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Loan"
+        }
+      },
+      "text": "id : UUID «PK»",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "id : UUID «PK»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Loan/decoration-3",
+      "type": "line",
+      "x": 313.04,
+      "y": 95.4648,
+      "width": 183.09279999999995,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Loan"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 929340813,
+      "version": 1,
+      "versionNonce": 542303207,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Loan"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          183.09279999999995,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Loan/decoration-4",
+      "type": "ellipse",
+      "x": 320.04,
+      "y": 106.209,
+      "width": 6,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "#000000",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Loan"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 811897480,
+      "version": 1,
+      "versionNonce": 1034165242,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Loan"
+        }
+      }
+    },
+    {
+      "id": "entity:Loan/text-3",
+      "type": "text",
+      "x": 334.95212265625,
+      "y": 101.1697265625,
+      "width": 153.2685546875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Loan"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 87541684,
+      "version": 1,
+      "versionNonce": 1931811446,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Loan"
+        }
+      },
+      "text": "member_id : UUID «FK»",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "member_id : UUID «FK»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Loan/decoration-5",
+      "type": "ellipse",
+      "x": 320.04,
+      "y": 122.6973,
+      "width": 6,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "#000000",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Loan"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 828675099,
+      "version": 1,
+      "versionNonce": 109873357,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Loan"
+        }
+      }
+    },
+    {
+      "id": "entity:Loan/text-4",
+      "type": "text",
+      "x": 335.12644609375,
+      "y": 117.65802656250001,
+      "width": 87.9580078125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Loan"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 70764065,
+      "version": 1,
+      "versionNonce": 1225680491,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Loan"
+        }
+      },
+      "text": "due_on : Date",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "due_on : Date",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Member->Loan/arrow",
+      "type": "arrow",
+      "x": 129.22,
+      "y": 90.4583,
+      "width": 164.47,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Member->Loan"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 675233868,
+      "version": 1,
+      "versionNonce": 1546538254,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Member",
+          "to": "Loan"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          164.47,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Member/shape",
+        "focus": -0.00006360581357112103,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Loan/shape",
+        "focus": 0.00014246392998209695,
+        "gap": 18.350000000000023
+      },
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "elbowed": false
+    },
+    {
+      "id": "link:Member->Loan/decoration",
+      "type": "line",
+      "x": 133.22,
+      "y": 94.4583,
+      "width": 0,
+      "height": 8,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Member->Loan"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": null,
+      "seed": 750490569,
+      "version": 1,
+      "versionNonce": 17648979,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Member",
+          "to": "Loan"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -8
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "link:Member->Loan/decoration-2",
+      "type": "line",
+      "x": 136.22,
+      "y": 94.4583,
+      "width": 0,
+      "height": 8,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Member->Loan"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 791820922,
+      "version": 1,
+      "versionNonce": 1079948,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Member",
+          "to": "Loan"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -8
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "link:Member->Loan/decoration-3",
+      "type": "line",
+      "x": 303.69,
+      "y": 90.4583,
+      "width": 8,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Member->Loan"
+      ],
+      "frameId": null,
+      "index": "aN",
+      "roundness": null,
+      "seed": 808598541,
+      "version": 1,
+      "versionNonce": 254136935,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Member",
+          "to": "Loan"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          -6
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "link:Member->Loan/decoration-4",
+      "type": "line",
+      "x": 303.69,
+      "y": 90.4583,
+      "width": 8,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Member->Loan"
+      ],
+      "frameId": null,
+      "index": "aO",
+      "roundness": null,
+      "seed": 691155208,
+      "version": 1,
+      "versionNonce": 745998970,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Member",
+          "to": "Loan"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          6
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "link:Member->Loan/decoration-5",
+      "type": "line",
+      "x": 303.69,
+      "y": 90.4583,
+      "width": 8,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Member->Loan"
+      ],
+      "frameId": null,
+      "index": "aP",
+      "roundness": null,
+      "seed": 707932827,
+      "version": 1,
+      "versionNonce": 1969190733,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Member",
+          "to": "Loan"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "link:Member->Loan/decoration-6",
+      "type": "ellipse",
+      "x": 293.69,
+      "y": 86.4583,
+      "width": 8,
+      "height": 8,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Member->Loan"
+      ],
+      "frameId": null,
+      "index": "aQ",
+      "roundness": null,
+      "seed": 724710446,
+      "version": 1,
+      "versionNonce": 1683323888,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Member",
+          "to": "Loan"
+        }
+      }
+    },
+    {
+      "id": "link:Member->Loan/label",
+      "type": "text",
+      "x": 197.63938593749998,
+      "y": 76.04134609375001,
+      "width": 46.236328125,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Member->Loan"
+      ],
+      "frameId": null,
+      "index": "aR",
+      "roundness": null,
+      "seed": 1028042711,
+      "version": 1,
+      "versionNonce": 1495896281,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Member",
+          "to": "Loan"
+        }
+      },
+      "text": "borrows",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "borrows",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

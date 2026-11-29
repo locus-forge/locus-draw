@@ -1,0 +1,1603 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 469,
+      "height": 282,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "title:0/text",
+      "type": "text",
+      "x": 161.61156484375,
+      "y": 16.3015265625,
+      "width": 139.3095703125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 676296155,
+      "version": 1,
+      "versionNonce": 422688269,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "title",
+          "part": "text"
+        }
+      },
+      "text": "Reservation exchange",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Reservation exchange",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "participant:client/lifeline",
+      "type": "rectangle",
+      "x": 27.1748,
+      "y": 74.3472,
+      "width": 8,
+      "height": 207.4912,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:client"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 1731564428,
+      "version": 1,
+      "versionNonce": 986708430,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "message:client->reservation_api/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "message:reservation_api->client/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "lifeline",
+          "name": "client"
+        }
+      }
+    },
+    {
+      "id": "participant:client/lifeline-2",
+      "type": "line",
+      "x": 31,
+      "y": 74.3472,
+      "width": 0,
+      "height": 207.4912,
+      "angle": 0,
+      "strokeColor": "#7890A6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:client"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 949352531,
+      "version": 1,
+      "versionNonce": 939692421,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "lifeline",
+          "name": "client"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          207.4912
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "participant:reservation_api/lifeline",
+      "type": "rectangle",
+      "x": 198.583,
+      "y": 74.3472,
+      "width": 8,
+      "height": 207.4912,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:reservation_api"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 1527939246,
+      "version": 1,
+      "versionNonce": 1227020400,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "message:client->reservation_api/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "message:reservation_api->inventory/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "message:inventory->reservation_api/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "message:reservation_api->inventory#2/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "message:inventory->reservation_api#2/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "message:reservation_api->client/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "lifeline",
+          "name": "reservation_api"
+        }
+      }
+    },
+    {
+      "id": "participant:reservation_api/lifeline-2",
+      "type": "line",
+      "x": 202.3911,
+      "y": 74.3472,
+      "width": 0,
+      "height": 207.4912,
+      "angle": 0,
+      "strokeColor": "#7890A6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:reservation_api"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 1893391185,
+      "version": 1,
+      "versionNonce": 260266267,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "lifeline",
+          "name": "reservation_api"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          207.4912
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "participant:inventory/lifeline",
+      "type": "rectangle",
+      "x": 416.6831,
+      "y": 74.3472,
+      "width": 8,
+      "height": 207.4912,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:inventory"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 1453500701,
+      "version": 1,
+      "versionNonce": 1467744439,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "message:reservation_api->inventory/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "message:inventory->reservation_api/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "message:reservation_api->inventory#2/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "message:inventory->reservation_api#2/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "lifeline",
+          "name": "inventory"
+        }
+      }
+    },
+    {
+      "id": "participant:inventory/lifeline-2",
+      "type": "line",
+      "x": 419.8335,
+      "y": 74.3472,
+      "width": 0,
+      "height": 207.4912,
+      "angle": 0,
+      "strokeColor": "#7890A6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:inventory"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 297296134,
+      "version": 1,
+      "versionNonce": 1495482600,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "lifeline",
+          "name": "inventory"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          207.4912
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "participant:client/head",
+      "type": "rectangle",
+      "x": 5,
+      "y": 42.0986,
+      "width": 52.3496,
+      "height": 31.2485,
+      "angle": 0,
+      "strokeColor": "#7890A6",
+      "backgroundColor": "#E7F0F8",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:client"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1120237342,
+      "version": 1,
+      "versionNonce": 801705952,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "head",
+          "name": "client"
+        }
+      }
+    },
+    {
+      "id": "participant:client/head-2",
+      "type": "text",
+      "x": 11.999995312500001,
+      "y": 50.49320703125,
+      "width": 38.349609375,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#20384D",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:client"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 808616097,
+      "version": 1,
+      "versionNonce": 706081003,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "head",
+          "name": "client"
+        }
+      },
+      "text": "Client",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Client",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "participant:reservation_api/head",
+      "type": "rectangle",
+      "x": 141.3911,
+      "y": 42.0986,
+      "width": 122.3838,
+      "height": 31.2485,
+      "angle": 0,
+      "strokeColor": "#7890A6",
+      "backgroundColor": "#E7F0F8",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:reservation_api"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 541166888,
+      "version": 1,
+      "versionNonce": 283223962,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "head",
+          "name": "reservation_api"
+        }
+      }
+    },
+    {
+      "id": "participant:reservation_api/head-2",
+      "type": "text",
+      "x": 148.39110546875,
+      "y": 50.49320703125,
+      "width": 108.3837890625,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#20384D",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:reservation_api"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 1579241239,
+      "version": 1,
+      "versionNonce": 665214617,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "head",
+          "name": "reservation_api"
+        }
+      },
+      "text": "Reservation API",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Reservation API",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "participant:inventory/head",
+      "type": "rectangle",
+      "x": 382.8335,
+      "y": 42.0986,
+      "width": 75.6992,
+      "height": 31.2485,
+      "angle": 0,
+      "strokeColor": "#7890A6",
+      "backgroundColor": "#E7F0F8",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:inventory"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1071727011,
+      "version": 1,
+      "versionNonce": 1066950741,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "head",
+          "name": "inventory"
+        }
+      }
+    },
+    {
+      "id": "participant:inventory/head-2",
+      "type": "text",
+      "x": 389.833490625,
+      "y": 50.49320703125,
+      "width": 61.69921875,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#20384D",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:inventory"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 1371396008,
+      "version": 1,
+      "versionNonce": 1275904538,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "head",
+          "name": "inventory"
+        }
+      },
+      "text": "Inventory",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Inventory",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:client->reservation_api/arrow",
+      "type": "arrow",
+      "x": 31.1748,
+      "y": 107.5957,
+      "width": 169.4082,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#52687C",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:client->reservation_api"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 441353449,
+      "version": 1,
+      "versionNonce": 1228320627,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "arrow",
+          "from": "client",
+          "to": "reservation_api"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          169.4082,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "participant:client/lifeline",
+        "focus": -0.6795189386345061,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "participant:reservation_api/lifeline",
+        "focus": 0.6795189386345061,
+        "gap": 2
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "message:client->reservation_api/label",
+      "type": "text",
+      "x": 38.174807421874995,
+      "y": 89.74170703125,
+      "width": 8.34228515625,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:client->reservation_api"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 1869460718,
+      "version": 1,
+      "versionNonce": 731140144,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "client",
+          "to": "reservation_api"
+        }
+      },
+      "text": "1",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "1",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:client->reservation_api/label-2",
+      "type": "text",
+      "x": 50.51708828125,
+      "y": 89.74170703125,
+      "width": 88.3740234375,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:client->reservation_api"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 698993041,
+      "version": 1,
+      "versionNonce": 988057051,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "client",
+          "to": "reservation_api"
+        }
+      },
+      "text": "Reserve seat",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Reserve seat",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:reservation_api->inventory/arrow",
+      "type": "arrow",
+      "x": 202.583,
+      "y": 138.8442,
+      "width": 216.10010000000003,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#52687C",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:reservation_api->inventory"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 1963514758,
+      "version": 1,
+      "versionNonce": 1853393768,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "arrow",
+          "from": "reservation_api",
+          "to": "inventory"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          216.10010000000003,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "participant:reservation_api/lifeline",
+        "focus": -0.3783158032726208,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "participant:inventory/lifeline",
+        "focus": 0.3783158032726208,
+        "gap": 2
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "message:reservation_api->inventory/label",
+      "type": "text",
+      "x": 209.583007421875,
+      "y": 120.99020703125001,
+      "width": 8.34228515625,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:reservation_api->inventory"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 1733020925,
+      "version": 1,
+      "versionNonce": 1416720663,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "reservation_api",
+          "to": "inventory"
+        }
+      },
+      "text": "2",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "2",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:reservation_api->inventory/label-2",
+      "type": "text",
+      "x": 221.9252796875,
+      "y": 120.99020703125001,
+      "width": 63.369140625,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:reservation_api->inventory"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 1230100710,
+      "version": 1,
+      "versionNonce": 1581118024,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "reservation_api",
+          "to": "inventory"
+        }
+      },
+      "text": "Hold seat",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Hold seat",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:inventory->reservation_api/arrow",
+      "type": "arrow",
+      "x": 419.6831,
+      "y": 170.0928,
+      "width": 216.10010000000003,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#52687C",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dotted",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:inventory->reservation_api"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 1552776624,
+      "version": 1,
+      "versionNonce": 1665155170,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "arrow",
+          "from": "inventory",
+          "to": "reservation_api"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -216.10010000000003,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "participant:inventory/lifeline",
+        "focus": 0.07711170401443503,
+        "gap": 3
+      },
+      "endBinding": {
+        "elementId": "participant:reservation_api/lifeline",
+        "focus": -0.0771117040144353,
+        "gap": 3
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "message:inventory->reservation_api/label",
+      "type": "text",
+      "x": 219.583007421875,
+      "y": 152.23880703125,
+      "width": 8.34228515625,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:inventory->reservation_api"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": null,
+      "seed": 2083416211,
+      "version": 1,
+      "versionNonce": 647911493,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "inventory",
+          "to": "reservation_api"
+        }
+      },
+      "text": "3",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "3",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:inventory->reservation_api/label-2",
+      "type": "text",
+      "x": 231.925287109375,
+      "y": 152.23880703125,
+      "width": 71.71142578125,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:inventory->reservation_api"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 544184312,
+      "version": 1,
+      "versionNonce": 1936150762,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "inventory",
+          "to": "reservation_api"
+        }
+      },
+      "text": "Hold token",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Hold token",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:reservation_api->inventory#2/arrow",
+      "type": "arrow",
+      "x": 202.583,
+      "y": 201.3413,
+      "width": 216.10010000000003,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#52687C",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:reservation_api->inventory#2"
+      ],
+      "frameId": null,
+      "index": "aN",
+      "roundness": null,
+      "seed": 192956239,
+      "version": 1,
+      "versionNonce": 1105531057,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "arrow",
+          "from": "reservation_api",
+          "to": "inventory"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          216.10010000000003,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "participant:reservation_api/lifeline",
+        "focus": 0.22409143134744947,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "participant:inventory/lifeline",
+        "focus": -0.22409143134744974,
+        "gap": 2
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "message:reservation_api->inventory#2/label",
+      "type": "text",
+      "x": 209.583007421875,
+      "y": 183.48730703125,
+      "width": 8.34228515625,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:reservation_api->inventory#2"
+      ],
+      "frameId": null,
+      "index": "aO",
+      "roundness": null,
+      "seed": 291165368,
+      "version": 1,
+      "versionNonce": 1520840490,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "reservation_api",
+          "to": "inventory"
+        }
+      },
+      "text": "4",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "4",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:reservation_api->inventory#2/label-2",
+      "type": "text",
+      "x": 221.92529374999998,
+      "y": 183.48730703125,
+      "width": 181.7578125,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:reservation_api->inventory#2"
+      ],
+      "frameId": null,
+      "index": "aP",
+      "roundness": null,
+      "seed": 1555725191,
+      "version": 1,
+      "versionNonce": 1911359049,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "reservation_api",
+          "to": "inventory"
+        }
+      },
+      "text": "Confirm hold with the token",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Confirm hold with the token",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:inventory->reservation_api#2/arrow",
+      "type": "arrow",
+      "x": 419.6831,
+      "y": 232.5898,
+      "width": 216.10010000000003,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#52687C",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dotted",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:inventory->reservation_api#2"
+      ],
+      "frameId": null,
+      "index": "aQ",
+      "roundness": null,
+      "seed": 1927070097,
+      "version": 1,
+      "versionNonce": 209618395,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "arrow",
+          "from": "inventory",
+          "to": "reservation_api"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -216.10010000000003,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "participant:inventory/lifeline",
+        "focus": -0.525294566709335,
+        "gap": 3
+      },
+      "endBinding": {
+        "elementId": "participant:reservation_api/lifeline",
+        "focus": 0.5252945667093353,
+        "gap": 3
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "message:inventory->reservation_api#2/label",
+      "type": "text",
+      "x": 219.583007421875,
+      "y": 214.73580703125,
+      "width": 8.34228515625,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:inventory->reservation_api#2"
+      ],
+      "frameId": null,
+      "index": "aR",
+      "roundness": null,
+      "seed": 1646213894,
+      "version": 1,
+      "versionNonce": 2068536040,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "inventory",
+          "to": "reservation_api"
+        }
+      },
+      "text": "5",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "5",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:inventory->reservation_api#2/label-2",
+      "type": "text",
+      "x": 231.925302734375,
+      "y": 214.73580703125,
+      "width": 69.19189453125,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:inventory->reservation_api#2"
+      ],
+      "frameId": null,
+      "index": "aS",
+      "roundness": null,
+      "seed": 1264024121,
+      "version": 1,
+      "versionNonce": 1091704643,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "inventory",
+          "to": "reservation_api"
+        }
+      },
+      "text": "Confirmed",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Confirmed",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:reservation_api->client/arrow",
+      "type": "arrow",
+      "x": 201.583,
+      "y": 263.8384,
+      "width": 169.4082,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#52687C",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dotted",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:reservation_api->client"
+      ],
+      "frameId": null,
+      "index": "aT",
+      "roundness": null,
+      "seed": 334616189,
+      "version": 1,
+      "versionNonce": 1289693847,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "arrow",
+          "from": "reservation_api",
+          "to": "client"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -169.4082,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "participant:reservation_api/lifeline",
+        "focus": -0.8264986659675202,
+        "gap": 3
+      },
+      "endBinding": {
+        "elementId": "participant:client/lifeline",
+        "focus": 0.8264986659675202,
+        "gap": 3
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "message:reservation_api->client/label",
+      "type": "text",
+      "x": 48.174807421874995,
+      "y": 245.98440703125,
+      "width": 8.34228515625,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:reservation_api->client"
+      ],
+      "frameId": null,
+      "index": "aU",
+      "roundness": null,
+      "seed": 1351201706,
+      "version": 1,
+      "versionNonce": 1980838652,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "reservation_api",
+          "to": "client"
+        }
+      },
+      "text": "6",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "6",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "message:reservation_api->client/label-2",
+      "type": "text",
+      "x": 60.517091015625,
+      "y": 245.98440703125,
+      "width": 135.06591796875,
+      "height": 17.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:reservation_api->client"
+      ],
+      "frameId": null,
+      "index": "aV",
+      "roundness": null,
+      "seed": 1259816725,
+      "version": 1,
+      "versionNonce": 1657723055,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "reservation_api",
+          "to": "client"
+        }
+      },
+      "text": "Reservation number",
+      "fontSize": 15,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Reservation number",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

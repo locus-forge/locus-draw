@@ -1,0 +1,6 @@
+@startchart
+title Resolved tickets
+x-axis "Queue" [Help, Billing, Setup]
+y-axis 0 --> 50
+bar "Resolved" [12, 24, 36] #426B92 labels
+@endchart

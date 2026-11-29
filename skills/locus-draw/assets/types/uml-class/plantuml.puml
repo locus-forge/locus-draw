@@ -1,0 +1,33 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam nodesep 110
+skinparam ranksep 85
+hide empty members
+hide circle
+
+class Order {
+  - id: String
+  + total(): Money
+}
+class ExpressOrder {
+  # surcharge: Money
+  + quote(): Money
+}
+class LineItem {
+  - quantity: Integer
+  + subtotal(): Money
+}
+interface Billable <<interface>> {
+  + total(): Money
+}
+class Catalog
+class Product
+class TaxService
+
+Order <|-- ExpressOrder
+Billable <|.. Order
+Order "1\n" *-right- "1..*" LineItem
+LineItem "0..*" -right-> "1\n" Product
+Catalog o-up- Product
+Order .left.> TaxService
+@enduml

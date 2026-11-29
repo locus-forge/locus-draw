@@ -1,0 +1,10 @@
+@startuml
+actor Editor
+participant "Command handler" as Handler
+database "Event journal" as Journal
+participant "Read model" as View
+Editor -> Handler : Rename document
+Handler -> Journal : DocumentRenamed
+Journal -> View : project DocumentRenamed
+View --> Editor : updated document title
+@enduml

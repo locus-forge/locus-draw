@@ -1,0 +1,14 @@
+@startdot
+digraph process {
+  rankdir=LR;
+  subgraph cluster_cell {
+    label="Model compartment";
+    node [shape=box, style=rounded];
+    a [label="Pool A"]; b [label="Pool B"]; factor [label="Factor M"];
+    step [label="", shape=square, style=solid, width=0.25, fixedsize=true];
+    a -> step [arrowhead=none, label="consumption"];
+    step -> b [label="production"];
+    factor -> step [arrowhead=odiamond, label="modulation"];
+  }
+}
+@enddot

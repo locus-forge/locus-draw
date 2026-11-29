@@ -1,0 +1,119 @@
+---
+name: locus-draw
+description: "Create editable Excalidraw scenes and PNG diagrams with PlantUML or JavaScript/TypeScript. Use for C4 architecture, processes, sequences, state machines, data models, and schedules."
+---
+
+# Locus Draw
+
+Choose the diagram that answers the reader's question. Keep the requested
+format and destination. Draw text uses PlantUML for layout and transfers its
+composition to Excalidraw. Draw code uses the public JS/TS API to compose
+scenes from data, templates, or explicit placement.
+
+## First setup and route
+
+From the consuming project, install Draw if needed using [package setup](references/runtime.md#install-draw).
+Check the effective preferences for this project before drawing.
+
+```sh
+npx --no-install locus-draw settings
+```
+
+Without profiles the defaults are `method: text` and `style: plantuml`.
+Follow the explicit request first, then the effective preferences.
+For a hand-lettered editable diagram, use `build --style handwritten`. It pairs Excalifont throughout with diagonal card fills.
+Open [settings](references/settings.md) to inspect provenance or change a preference.
+
+| Need | Route |
+| --- | --- |
+| Editable scene and PNG from a text source | **Draw text.** Open the PlantUML page in the catalog, then follow [transfer](references/transfer.md). A single `build` writes both. |
+| PNG rendered by PlantUML itself | **Native PlantUML.** Use the same PlantUML page and source. Follow [native PNG](references/transfer.md#native-png) for the command. |
+| A program generates the view or you need a Draw template or custom composition | **Draw code.** Open a JavaScript page in the catalog, then use [JS/TS authoring](references/javascript-authoring.md) when choosing APIs, styling, or adapting a script. For a PNG and editable scene in one run, use [Scene.export](references/javascript-authoring.md#export-a-scene-and-png). |
+
+## Choose the diagram type
+
+Find the category in the [complete diagram type catalog](references/diagram-types.md).
+Choose one of its available source routes. Each linked page gives a small example,
+a complete source with line explanations, a scene and an exported PNG.
+
+| Reader’s question | Catalog family |
+| --- | --- |
+| Where does software run, who owns it, or where does data go? | [Systems and data](references/diagram-types.md#systems-and-data) |
+| What happens next, who acts, or when does something change? | [Work and time](references/diagram-types.md#work-and-time) |
+| What depends on, provides evidence for, or contributes to what? | [Relationships and dependencies](references/diagram-types.md#relationships-and-dependencies) |
+| How do quantities, shares or positions compare? | [Measurements and comparisons](references/diagram-types.md#measurements-and-comparisons) |
+| How do parts fit, occupy space or overlap? | [Objects and spatial regions](references/diagram-types.md#objects-and-spatial-regions) |
+
+For an existing PlantUML source, start with [transfer](references/transfer.md).
+Use [view conventions](references/views.md) to refine the reader’s question.
+
+## Write and build
+
+1. **Preserve the meaning.** Keep roles, shapes with meaning, order, and arrow
+   directions. For a redraw, follow the supplied reference. Ask about purpose
+   only when the answer changes the view or route.
+2. **Choose the appearance.** Keep the source appearance for `style: plantuml`.
+   For `draw` or a custom style, follow [PlantUML styling](references/style.md)
+   to copy and include a style file.
+   JS/TS styling lives in the script. Use [semantic templates](references/semantic-templates.md)
+   for bounded C4 containers, sequences, swimlanes, and banded processes.
+   Use [JS composition and layout](references/javascript-layout.md) for
+   content-sized cards, nested sections, vertical owner columns, or custom routes.
+3. **Place only what needs moving.** Build PlantUML as written first. When an
+   element needs a different location, use [grid placement](references/placement.md)
+   for named shapes. For JS composition, align card centers to row and column
+   guides. Use a half-step to offset a card between guides, fit cards to the text,
+   and hold labels near their lines. Use soft bends or a short diagonal where
+   they make the path easier to follow.
+4. **Attach supporting information.** Use [transfer details and sources](references/details.md)
+   to attach supporting Markdown and citations to named PlantUML elements.
+   Keep conditions, actions, and other facts needed to follow the diagram visible.
+
+## Check and hand over
+
+Open the PNG at its intended size. Trace the path or message order, check
+endpoints, branch conditions and payload labels, and verify the text fits.
+Open the scene separately when editability matters. Use [checks](references/checks.md)
+for the appropriate evidence and [transfer diagnostics](references/transfer.md#diagnose-a-refusal)
+when an ordinary PlantUML build fails. Rebuild from the retained source after
+repairs.
+
+Hand over the source, requested outputs, and rebuild command. For a document
+illustration, keep them beside the document using its repository convention,
+such as a `resources/` directory.
+
+## Legacy mode for Locus Map and existing sources
+
+Choose the previous Draw dialect explicitly for sources that use its
+`LM_*` calls or schema-v1 JSON. A normal PlantUML source uses transfer.
+
+| When continuing a legacy source | Read in order |
+| --- | --- |
+| C4-PlantUML subset with Draw extensions | [Legacy PlantUML](references/plantuml.md), then [legacy commands](references/runtime.md#legacy-source-commands) |
+| Schema-v1 JSON or a program that emits it | [Legacy schema](references/source-schema.md), then [legacy commands](references/runtime.md#legacy-source-commands) |
+| The legacy layout or details need repair | [Legacy layout](references/layout.md) for placement, [legacy descriptions](references/descriptions.md) for details and citations |
+
+Before placing a legacy process, check the longest title and body at the chosen profile width.
+For wide cards, half-step placement, straight handoffs, forks and return paths, open
+[Common Cases — choosing arrow ports](references/common-cases.md). Each case includes
+a Draw source, editable scene and PNG.
+
+### Bundled examples
+
+Locus Map resolves `assets/locus-map.puml` and `assets/examples/c4.puml` relative
+to this card. Use these examples for compatibility work. New Draw diagrams start in the
+[type catalog](#choose-the-diagram-type).
+
+| Legacy example | Source | PNG |
+| --- | --- | --- |
+| Shop backend components | [c4.puml](assets/examples/c4.puml) | [c4.png](assets/examples/c4.png) |
+| Editorial checkout story | [editorial.puml](assets/examples/editorial.puml) | [editorial.png](assets/examples/editorial.png) |
+| Minimal shop context | [minimal.puml](assets/examples/minimal.puml) | [minimal.png](assets/examples/minimal.png) |
+| Parcel transfer with a curved connector | [curved.puml](assets/examples/curved.puml) | [curved.png](assets/examples/curved.png) |
+
+For the same shop context in code, see the [JavaScript starter](assets/examples/minimal.mjs)
+and its [exported PNG](assets/examples/minimal-js.png).
+
+The package exports this card as `@locus-forge/locus-draw/skill`. Links resolve
+relative to the card. The type catalog and the conditional links above are
+the reading order.

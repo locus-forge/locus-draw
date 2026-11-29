@@ -1,0 +1,1241 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 596,
+      "height": 130,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "entity:Account/shape",
+      "type": "rectangle",
+      "x": 7,
+      "y": 23.49,
+      "width": 166.3828,
+      "height": 75.4648,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Account"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 108357893,
+      "version": 1,
+      "versionNonce": 1470204447,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Account->Purchase/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Account"
+        }
+      }
+    },
+    {
+      "id": "entity:Account/text",
+      "type": "text",
+      "x": 64.89848125,
+      "y": 30.1949265625,
+      "width": 50.5859375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Account"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 1277059495,
+      "version": 1,
+      "versionNonce": 2100871273,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Account"
+        }
+      },
+      "text": "Account",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Account",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Account/decoration",
+      "type": "line",
+      "x": 8,
+      "y": 49.9783,
+      "width": 164.3828,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Account"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 1270953406,
+      "version": 1,
+      "versionNonce": 1816098432,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Account"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          164.3828,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Account/decoration-2",
+      "type": "ellipse",
+      "x": 15,
+      "y": 60.7224,
+      "width": 6,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "#000000",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Account"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 1424814401,
+      "version": 1,
+      "versionNonce": 1242336779,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Account"
+        }
+      }
+    },
+    {
+      "id": "entity:Account/text-2",
+      "type": "text",
+      "x": 31.03661484375,
+      "y": 55.68312656250001,
+      "width": 132.3095703125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Account"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 1074099940,
+      "version": 1,
+      "versionNonce": 626702502,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Account"
+        }
+      },
+      "text": "account_id : int «PK»",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "account_id : int «PK»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Account/decoration-3",
+      "type": "line",
+      "x": 8,
+      "y": 74.4666,
+      "width": 164.3828,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Account"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 1408036782,
+      "version": 1,
+      "versionNonce": 2071734128,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Account"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          164.3828,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Account/text-3",
+      "type": "text",
+      "x": 16.291495312500004,
+      "y": 80.1714265625,
+      "width": 141.599609375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Account"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 1090877559,
+      "version": 1,
+      "versionNonce": 561336185,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Account"
+        }
+      },
+      "text": "email : text «UNIQUE»",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "email : text «UNIQUE»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Purchase/shape",
+      "type": "rectangle",
+      "x": 389.38,
+      "y": 7,
+      "width": 191.8877,
+      "height": 108.4414,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Purchase"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1021847505,
+      "version": 1,
+      "versionNonce": 1226683803,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Account->Purchase/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Purchase"
+        }
+      }
+    },
+    {
+      "id": "entity:Purchase/text",
+      "type": "text",
+      "x": 455.751534375,
+      "y": 13.7049265625,
+      "width": 59.14453125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Purchase"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 94419387,
+      "version": 1,
+      "versionNonce": 1697043821,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Purchase"
+        }
+      },
+      "text": "Purchase",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Purchase",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Purchase/decoration",
+      "type": "line",
+      "x": 390.38,
+      "y": 33.4883,
+      "width": 189.8877,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Purchase"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 1829701130,
+      "version": 1,
+      "versionNonce": 961408092,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Purchase"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          189.8877,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Purchase/decoration-2",
+      "type": "ellipse",
+      "x": 397.38,
+      "y": 44.2324,
+      "width": 6,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "#000000",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Purchase"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 744883701,
+      "version": 1,
+      "versionNonce": 1532230671,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Purchase"
+        }
+      }
+    },
+    {
+      "id": "entity:Purchase/text-2",
+      "type": "text",
+      "x": 413.3345921875,
+      "y": 39.193126562500005,
+      "width": 157.978515625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Purchase"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 210337328,
+      "version": 1,
+      "versionNonce": 1198248162,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Purchase"
+        }
+      },
+      "text": "account_id : int «PK, FK»",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "account_id : int «PK, FK»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Purchase/decoration-3",
+      "type": "ellipse",
+      "x": 397.38,
+      "y": 60.7207,
+      "width": 6,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "#000000",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Purchase"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 728106082,
+      "version": 1,
+      "versionNonce": 1713018612,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Purchase"
+        }
+      }
+    },
+    {
+      "id": "entity:Purchase/text-3",
+      "type": "text",
+      "x": 413.24912734375,
+      "y": 55.68142656250001,
+      "width": 145.5439453125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Purchase"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 227114947,
+      "version": 1,
+      "versionNonce": 1082036725,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Purchase"
+        }
+      },
+      "text": "purchase_no : int «PK»",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "purchase_no : int «PK»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Purchase/decoration-4",
+      "type": "line",
+      "x": 390.38,
+      "y": 74.4648,
+      "width": 189.8877,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Purchase"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 644217987,
+      "version": 1,
+      "versionNonce": 1829207861,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Purchase"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          189.8877,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Purchase/text-4",
+      "type": "text",
+      "x": 399.37901328124997,
+      "y": 80.1697265625,
+      "width": 103.5302734375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Purchase"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 311003042,
+      "version": 1,
+      "versionNonce": 1707408052,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Purchase"
+        }
+      },
+      "text": "placed_on : date",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "placed_on : date",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Purchase/text-5",
+      "type": "text",
+      "x": 396.777959375,
+      "y": 96.6580265625,
+      "width": 120.61328125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Purchase"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 327780661,
+      "version": 1,
+      "versionNonce": 494190287,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Purchase"
+        }
+      },
+      "text": "INDEX (placed_on)",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "INDEX (placed_on)",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Account->Purchase/arrow",
+      "type": "arrow",
+      "x": 173.61,
+      "y": 61.22,
+      "width": 197.62,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Account->Purchase"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 968742186,
+      "version": 1,
+      "versionNonce": 263718012,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Account",
+          "to": "Purchase"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          197.62,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Account/shape",
+        "focus": -0.0000636058135713879,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Purchase/shape",
+        "focus": 0.000012910198503315487,
+        "gap": 18.149999999999977
+      },
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "elbowed": false
+    },
+    {
+      "id": "link:Account->Purchase/decoration",
+      "type": "line",
+      "x": 177.61,
+      "y": 65.22,
+      "width": 0,
+      "height": 8,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Account->Purchase"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 452055423,
+      "version": 1,
+      "versionNonce": 197926113,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Account",
+          "to": "Purchase"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -8
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "link:Account->Purchase/decoration-2",
+      "type": "line",
+      "x": 180.61,
+      "y": 65.22,
+      "width": 0,
+      "height": 8,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Account->Purchase"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 664011948,
+      "version": 1,
+      "versionNonce": 84190702,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Account",
+          "to": "Purchase"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -8
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "link:Account->Purchase/decoration-3",
+      "type": "line",
+      "x": 381.23,
+      "y": 61.22,
+      "width": 8,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Account->Purchase"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": null,
+      "seed": 680789567,
+      "version": 1,
+      "versionNonce": 406211873,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Account",
+          "to": "Purchase"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          -6
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "link:Account->Purchase/decoration-4",
+      "type": "line",
+      "x": 381.23,
+      "y": 61.22,
+      "width": 8,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Account->Purchase"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 630456710,
+      "version": 1,
+      "versionNonce": 964850024,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Account",
+          "to": "Purchase"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          6
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "link:Account->Purchase/decoration-5",
+      "type": "line",
+      "x": 381.23,
+      "y": 61.22,
+      "width": 8,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Account->Purchase"
+      ],
+      "frameId": null,
+      "index": "aN",
+      "roundness": null,
+      "seed": 647234329,
+      "version": 1,
+      "versionNonce": 1735065379,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Account",
+          "to": "Purchase"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "link:Account->Purchase/decoration-6",
+      "type": "ellipse",
+      "x": 371.23,
+      "y": 57.22,
+      "width": 8,
+      "height": 8,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Account->Purchase"
+      ],
+      "frameId": null,
+      "index": "aO",
+      "roundness": null,
+      "seed": 596901472,
+      "version": 1,
+      "versionNonce": 490880466,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "decoration",
+          "from": "Account",
+          "to": "Purchase"
+        }
+      }
+    },
+    {
+      "id": "link:Account->Purchase/label",
+      "type": "text",
+      "x": 211.29260234375,
+      "y": 46.80314609375,
+      "width": 140.5751953125,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Account->Purchase"
+      ],
+      "frameId": null,
+      "index": "aP",
+      "roundness": null,
+      "seed": 1890297001,
+      "version": 1,
+      "versionNonce": 548302515,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Account",
+          "to": "Purchase"
+        }
+      },
+      "text": "account_id = account_id",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "account_id = account_id",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

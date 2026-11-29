@@ -1,0 +1,1738 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 172,
+      "height": 410,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "cluster:Presentation/shape",
+      "type": "rectangle",
+      "x": 22,
+      "y": 6,
+      "width": 118,
+      "height": 97.48,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Presentation"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": {
+        "type": 3,
+        "value": 6.4225664161544245
+      },
+      "seed": 346636463,
+      "version": 1,
+      "versionNonce": 768268433,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "Presentation"
+        }
+      }
+    },
+    {
+      "id": "cluster:Presentation/decoration",
+      "type": "line",
+      "x": 22,
+      "y": 28.4883,
+      "width": 103.7334,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Presentation"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 1714289844,
+      "version": 1,
+      "versionNonce": 1703735158,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Presentation"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          103.7334,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Presentation/text",
+      "type": "text",
+      "x": 32.06347734375001,
+      "y": 9.7049265625,
+      "width": 78.6064453125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Presentation"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 1449009657,
+      "version": 1,
+      "versionNonce": 2106934915,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "Presentation"
+        }
+      },
+      "text": "Presentation",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Presentation",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:Application/shape",
+      "type": "line",
+      "x": 8.5,
+      "y": 152.48,
+      "width": 150,
+      "height": 97.49000000000001,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Application"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 1231411659,
+      "version": 1,
+      "versionNonce": 1277611261,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "Application"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          83.0107,
+          0
+        ],
+        [
+          84.57381456271585,
+          0.9368854372841611
+        ],
+        [
+          85.5107,
+          2.5
+        ],
+        [
+          92.5107,
+          22.48830000000001
+        ],
+        [
+          145,
+          22.48830000000001
+        ],
+        [
+          146.76776695296638,
+          23.220533047033655
+        ],
+        [
+          147.5,
+          24.98830000000001
+        ],
+        [
+          147.5,
+          94.99000000000001
+        ],
+        [
+          146.76776695296638,
+          96.75776695296636
+        ],
+        [
+          145,
+          97.49000000000001
+        ],
+        [
+          0,
+          97.49000000000001
+        ],
+        [
+          -1.7677669529663689,
+          96.75776695296636
+        ],
+        [
+          -2.5,
+          94.99000000000001
+        ],
+        [
+          -2.5,
+          2.5
+        ],
+        [
+          -1.7677669529663689,
+          0.7322330470336453
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Application/bindingFrame",
+      "type": "rectangle",
+      "x": 6,
+      "y": 152.48,
+      "width": 150,
+      "height": 97.49000000000001,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Application"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 1493174136,
+      "version": 1,
+      "versionNonce": 384184426,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "bindingFrame",
+          "name": "Application"
+        }
+      }
+    },
+    {
+      "id": "cluster:Application/decoration",
+      "type": "line",
+      "x": 6,
+      "y": 174.9683,
+      "width": 95.0107,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Application"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 1961729808,
+      "version": 1,
+      "versionNonce": 1107267010,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Application"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          95.0107,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Application/text",
+      "type": "text",
+      "x": 16.76072109375,
+      "y": 156.18492656249998,
+      "width": 68.4892578125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Application"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 1712486573,
+      "version": 1,
+      "versionNonce": 1901677319,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "Application"
+        }
+      },
+      "text": "Application",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Application",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:Persistence/shape",
+      "type": "line",
+      "x": 10.5,
+      "y": 298.97,
+      "width": 146,
+      "height": 96.48999999999995,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Persistence"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 1811717822,
+      "version": 1,
+      "versionNonce": 1759444864,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "Persistence"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          83.2637,
+          0
+        ],
+        [
+          84.82681456271584,
+          0.9368854372841611
+        ],
+        [
+          85.7637,
+          2.5
+        ],
+        [
+          92.7637,
+          22.48829999999998
+        ],
+        [
+          141,
+          22.48829999999998
+        ],
+        [
+          142.76776695296638,
+          23.220533047033598
+        ],
+        [
+          143.5,
+          24.98829999999998
+        ],
+        [
+          143.5,
+          93.98999999999995
+        ],
+        [
+          142.76776695296638,
+          95.75776695296634
+        ],
+        [
+          141,
+          96.48999999999995
+        ],
+        [
+          0,
+          96.48999999999995
+        ],
+        [
+          -1.7677669529663689,
+          95.75776695296634
+        ],
+        [
+          -2.5,
+          93.98999999999995
+        ],
+        [
+          -2.5,
+          2.5
+        ],
+        [
+          -1.7677669529663689,
+          0.7322330470336169
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Persistence/bindingFrame",
+      "type": "rectangle",
+      "x": 8,
+      "y": 298.97,
+      "width": 146,
+      "height": 96.48999999999995,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Persistence"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 2067374299,
+      "version": 1,
+      "versionNonce": 2052473101,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "bindingFrame",
+          "name": "Persistence"
+        }
+      }
+    },
+    {
+      "id": "cluster:Persistence/decoration",
+      "type": "line",
+      "x": 8,
+      "y": 321.4583,
+      "width": 95.2637,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Persistence"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 1968085083,
+      "version": 1,
+      "versionNonce": 1180870797,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Persistence"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          95.2637,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Persistence/text",
+      "type": "text",
+      "x": 16.559584375,
+      "y": 302.6749265625,
+      "width": 73.14453125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Persistence"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 1141600326,
+      "version": 1,
+      "versionNonce": 614416296,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "Persistence"
+        }
+      },
+      "text": "Persistence",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Persistence",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Presentation.web/shape",
+      "type": "rectangle",
+      "x": 37.62,
+      "y": 41,
+      "width": 86.751,
+      "height": 46.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Presentation.web"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 752116426,
+      "version": 1,
+      "versionNonce": 862781596,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Presentation.web->Application.api/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Presentation.web"
+        }
+      }
+    },
+    {
+      "id": "entity:Presentation.web/decoration",
+      "type": "rectangle",
+      "x": 104.371,
+      "y": 46,
+      "width": 15,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Presentation.web"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 1789229751,
+      "version": 1,
+      "versionNonce": 1255621945,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Presentation.web"
+        }
+      }
+    },
+    {
+      "id": "entity:Presentation.web/decoration-2",
+      "type": "rectangle",
+      "x": 102.371,
+      "y": 48,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Presentation.web"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 1501597908,
+      "version": 1,
+      "versionNonce": 1390279958,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Presentation.web"
+        }
+      }
+    },
+    {
+      "id": "entity:Presentation.web/decoration-3",
+      "type": "rectangle",
+      "x": 102.371,
+      "y": 52,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Presentation.web"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 1518375527,
+      "version": 1,
+      "versionNonce": 1328463273,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Presentation.web"
+        }
+      }
+    },
+    {
+      "id": "entity:Presentation.web/text",
+      "type": "text",
+      "x": 52.78065624999999,
+      "y": 62.704926562500006,
+      "width": 46.4296875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Presentation.web"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 50938746,
+      "version": 1,
+      "versionNonce": 69182348,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Presentation.web"
+        }
+      },
+      "text": "Web UI",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Web UI",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Application.api/shape",
+      "type": "rectangle",
+      "x": 22.19,
+      "y": 187.48,
+      "width": 117.6221,
+      "height": 46.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Application.api"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 582751566,
+      "version": 1,
+      "versionNonce": 988989840,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Presentation.web->Application.api/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:Application.api->Persistence.idx/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Application.api"
+        }
+      }
+    },
+    {
+      "id": "entity:Application.api/decoration",
+      "type": "rectangle",
+      "x": 119.8121,
+      "y": 192.48,
+      "width": 15,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Application.api"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 990493835,
+      "version": 1,
+      "versionNonce": 1661739581,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Application.api"
+        }
+      }
+    },
+    {
+      "id": "entity:Application.api/decoration-2",
+      "type": "rectangle",
+      "x": 117.8121,
+      "y": 194.48,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Application.api"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 103911968,
+      "version": 1,
+      "versionNonce": 1787779602,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Application.api"
+        }
+      }
+    },
+    {
+      "id": "entity:Application.api/decoration-3",
+      "type": "rectangle",
+      "x": 117.8121,
+      "y": 198.48,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Application.api"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 120689587,
+      "version": 1,
+      "versionNonce": 63781733,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Application.api"
+        }
+      }
+    },
+    {
+      "id": "entity:Application.api/text",
+      "type": "text",
+      "x": 38.64606953124999,
+      "y": 209.18492656249998,
+      "width": 74.7099609375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Application.api"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": null,
+      "seed": 1848867926,
+      "version": 1,
+      "versionNonce": 334053816,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Application.api"
+        }
+      },
+      "text": "Catalog API",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Catalog API",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Persistence.idx/shape",
+      "type": "line",
+      "x": 23.83,
+      "y": 343.97,
+      "width": 114.3359,
+      "height": 45.48829999999998,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Persistence.idx"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 1428186272,
+      "version": 1,
+      "versionNonce": 2046164114,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Persistence.idx"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.16399511718749693,
+          -0.90850830078125
+        ],
+        [
+          0.6420234375000007,
+          -1.76025390625
+        ],
+        [
+          2.4564375,
+          -3.30078125
+        ],
+        [
+          5.2757578125,
+          -4.63623046875
+        ],
+        [
+          8.932500000000005,
+          -5.78125
+        ],
+        [
+          18.0883125,
+          -7.55859375
+        ],
+        [
+          28.584000000000003,
+          -8.75
+        ],
+        [
+          39.079687500000006,
+          -9.47265625
+        ],
+        [
+          48.235500000000016,
+          -9.84375
+        ],
+        [
+          57.168000000000006,
+          -10
+        ],
+        [
+          66.10048437500001,
+          -9.84375
+        ],
+        [
+          75.256280859375,
+          -9.47265625
+        ],
+        [
+          85.75195000000001,
+          -8.75
+        ],
+        [
+          96.24761914062499,
+          -7.55859375
+        ],
+        [
+          105.403415625,
+          -5.78125
+        ],
+        [
+          109.06015141601561,
+          -4.63623046875
+        ],
+        [
+          111.87946679687501,
+          -3.30078125
+        ],
+        [
+          113.6938776855469,
+          -1.76025390625
+        ],
+        [
+          114.17190516967774,
+          -0.90850830078125
+        ],
+        [
+          114.3359,
+          0
+        ],
+        [
+          114.3359,
+          25.48829999999998
+        ],
+        [
+          114.17190516967774,
+          26.39680830078123
+        ],
+        [
+          113.6938776855469,
+          27.24855390624998
+        ],
+        [
+          111.87946679687501,
+          28.78908124999998
+        ],
+        [
+          109.06015141601561,
+          30.12453046874998
+        ],
+        [
+          105.403415625,
+          31.26954999999998
+        ],
+        [
+          96.24761914062499,
+          33.04689374999998
+        ],
+        [
+          85.75195000000001,
+          34.23829999999998
+        ],
+        [
+          75.256280859375,
+          34.96095624999998
+        ],
+        [
+          66.10048437500001,
+          35.33204999999998
+        ],
+        [
+          57.168000000000006,
+          35.48829999999998
+        ],
+        [
+          48.235500000000016,
+          35.33204999999998
+        ],
+        [
+          39.079687500000006,
+          34.96095624999998
+        ],
+        [
+          28.584000000000003,
+          34.23829999999998
+        ],
+        [
+          18.0883125,
+          33.04689374999998
+        ],
+        [
+          8.932500000000005,
+          31.26954999999998
+        ],
+        [
+          5.2757578125,
+          30.12453046874998
+        ],
+        [
+          2.4564375,
+          28.78908124999998
+        ],
+        [
+          0.6420234375000007,
+          27.24855390624998
+        ],
+        [
+          0.16399511718749693,
+          26.39680830078123
+        ],
+        [
+          0,
+          25.48829999999998
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Persistence.idx/bindingFrame",
+      "type": "rectangle",
+      "x": 23.83,
+      "y": 333.97,
+      "width": 114.3359,
+      "height": 45.48829999999998,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Persistence.idx"
+      ],
+      "frameId": null,
+      "index": "aN",
+      "roundness": null,
+      "seed": 1452236037,
+      "version": 1,
+      "versionNonce": 1082523167,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Application.api->Persistence.idx/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "bindingFrame",
+          "name": "Persistence.idx"
+        }
+      }
+    },
+    {
+      "id": "entity:Persistence.idx/decoration",
+      "type": "line",
+      "x": 23.83,
+      "y": 343.97,
+      "width": 114.3359,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Persistence.idx"
+      ],
+      "frameId": null,
+      "index": "aO",
+      "roundness": null,
+      "seed": 1281398961,
+      "version": 1,
+      "versionNonce": 500913147,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Persistence.idx"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.16399511718749693,
+          0.90850830078125
+        ],
+        [
+          0.6420234375000007,
+          1.76025390625
+        ],
+        [
+          2.4564375,
+          3.30078125
+        ],
+        [
+          5.2757578125,
+          4.63623046875
+        ],
+        [
+          8.932500000000005,
+          5.78125
+        ],
+        [
+          18.0883125,
+          7.55859375
+        ],
+        [
+          28.584000000000003,
+          8.75
+        ],
+        [
+          39.079687500000006,
+          9.47265625
+        ],
+        [
+          48.235500000000016,
+          9.84375
+        ],
+        [
+          57.168000000000006,
+          10
+        ],
+        [
+          66.10048437500001,
+          9.84375
+        ],
+        [
+          75.256280859375,
+          9.47265625
+        ],
+        [
+          85.75195000000001,
+          8.75
+        ],
+        [
+          96.24761914062499,
+          7.55859375
+        ],
+        [
+          105.403415625,
+          5.78125
+        ],
+        [
+          109.06015141601561,
+          4.63623046875
+        ],
+        [
+          111.87946679687501,
+          3.30078125
+        ],
+        [
+          113.6938776855469,
+          1.76025390625
+        ],
+        [
+          114.17190516967774,
+          0.90850830078125
+        ],
+        [
+          114.3359,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Persistence.idx/text",
+      "type": "text",
+      "x": 38.19472734375,
+      "y": 359.6749265625,
+      "width": 85.6064453125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Persistence.idx"
+      ],
+      "frameId": null,
+      "index": "aP",
+      "roundness": null,
+      "seed": 1431651536,
+      "version": 1,
+      "versionNonce": 693817346,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Persistence.idx"
+        }
+      },
+      "text": "Product index",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Product index",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Presentation.web->Application.api/arrow",
+      "type": "arrow",
+      "x": 81,
+      "y": 87.82,
+      "width": 0,
+      "height": 99.49000000000001,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Presentation.web->Application.api"
+      ],
+      "frameId": null,
+      "index": "aQ",
+      "roundness": null,
+      "seed": 919270392,
+      "version": 1,
+      "versionNonce": 408038634,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Presentation.web",
+          "to": "Application.api"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          99.49000000000001
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Presentation.web/shape",
+        "focus": -0.00010374520178452093,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Application.api/shape",
+        "focus": -0.000017853787681073415,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:Presentation.web->Application.api/label",
+      "type": "text",
+      "x": 85.9482203125,
+      "y": 122.06314609374999,
+      "width": 55.630859375,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Presentation.web->Application.api"
+      ],
+      "frameId": null,
+      "index": "aR",
+      "roundness": null,
+      "seed": 1830946283,
+      "version": 1,
+      "versionNonce": 921357341,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Presentation.web",
+          "to": "Application.api"
+        }
+      },
+      "text": "find items",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "find items",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Application.api->Persistence.idx/arrow",
+      "type": "arrow",
+      "x": 81,
+      "y": 234.23,
+      "width": 0,
+      "height": 99.62000000000003,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Application.api->Persistence.idx"
+      ],
+      "frameId": null,
+      "index": "aS",
+      "roundness": null,
+      "seed": 800391964,
+      "version": 1,
+      "versionNonce": 316410782,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Application.api",
+          "to": "Persistence.idx"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          99.62000000000003
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Application.api/shape",
+        "focus": 0.000017853787681029624,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Persistence.idx/bindingFrame",
+        "focus": 0.00003585925330517369,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:Application.api->Persistence.idx/label",
+      "type": "text",
+      "x": 85.8657078125,
+      "y": 268.55314609375,
+      "width": 67.208984375,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Application.api->Persistence.idx"
+      ],
+      "frameId": null,
+      "index": "aT",
+      "roundness": null,
+      "seed": 1752318151,
+      "version": 1,
+      "versionNonce": 1833696009,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Application.api",
+          "to": "Persistence.idx"
+        }
+      },
+      "text": "query index",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "query index",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

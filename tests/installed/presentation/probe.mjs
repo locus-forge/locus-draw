@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {writeFile,readFile,realpath} from 'node:fs/promises';
+import {toDrawing,parsePlantumlSource} from '@locus-forge/locus-draw/source';
+import {buildScene} from '@locus-forge/locus-draw/scene';
+import {measureRoute} from '@locus-forge/locus-draw/geometry';
+const resolved=await realpath(new URL(import.meta.resolve('@locus-forge/locus-draw/package.json')));
+assert.ok(resolved.startsWith(process.cwd()+'/node_modules/'));
+const source={schemaVersion:1,id:'parcel',title:'Parcel dispatch',question:'Who receives the parcel?',profile:'c4-reference-v1',nodes:[{id:'sender',label:'Sender'},{id:'receiver',label:'Receiver'}],relations:[{id:'dispatch',from:'sender',to:'receiver',label:'sends',ports:{from:{side:'right'},to:{side:'left'}}}],layout:{mode:'explicit',positions:{sender:{x:80,y:80},receiver:{x:800,y:80}}},page:{legend:false}};
+const built=buildScene(toDrawing(source));
+assert.ok(built.elements.length>0);
+assert.doesNotMatch(JSON.stringify(built.elements),/locusMap/);
+assert.equal(measureRoute({x:0,y:0,points:[[0,0],[10,0]]}).length,10);
+const pkg=JSON.parse(await readFile(resolved,'utf8'));
+const result={installedPackage:resolved,version:pkg.version,pureImports:true,sceneElements:built.elements.length,parts:built.parts.length};
+await writeFile('pure-import-proof.json',JSON.stringify(result,null,2));console.log(result);

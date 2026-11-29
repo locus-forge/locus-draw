@@ -1,0 +1,1604 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 902,
+      "height": 261,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "title:0/text",
+      "type": "text",
+      "x": 320.65555781250004,
+      "y": 11.7049265625,
+      "width": 253.708984375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 676296155,
+      "version": 1,
+      "versionNonce": 422688269,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "title",
+          "part": "text"
+        }
+      },
+      "text": "Loan requests · Library Loans containers",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Loan requests · Library Loans containers",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:library_loans/shape",
+      "type": "rectangle",
+      "x": 7,
+      "y": 44.4883,
+      "width": 881.02,
+      "height": 203,
+      "angle": 0,
+      "strokeColor": "#444444",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:library_loans"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 297019294,
+      "version": 1,
+      "versionNonce": 1351438432,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "library_loans"
+        }
+      }
+    },
+    {
+      "id": "cluster:library_loans/text",
+      "type": "text",
+      "x": 399.03734375,
+      "y": 68.43668749999999,
+      "width": 96.9453125,
+      "height": 18.4,
+      "angle": 0,
+      "strokeColor": "#444444",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:library_loans"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 1012003238,
+      "version": 1,
+      "versionNonce": 176453512,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "library_loans"
+        }
+      },
+      "text": "Library Loans",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Library Loans",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:library_loans/text-2",
+      "type": "text",
+      "x": 425.1740625,
+      "y": 86.793365625,
+      "width": 44.671875,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#444444",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:library_loans"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 1640918105,
+      "version": 1,
+      "versionNonce": 225120227,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "library_loans"
+        }
+      },
+      "text": "[system]",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "[system]",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.reader_web/shape",
+      "type": "rectangle",
+      "x": 23,
+      "y": 115.1983,
+      "width": 192.3887,
+      "height": 116.5742,
+      "angle": 0,
+      "strokeColor": "#3C7FC0",
+      "backgroundColor": "#2D6BA2",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.reader_web"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 298082443,
+      "version": 1,
+      "versionNonce": 2012694077,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:library_loans.reader_web->library_loans.loan_api/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "library_loans.reader_web"
+        }
+      }
+    },
+    {
+      "id": "entity:library_loans.reader_web/text",
+      "type": "text",
+      "x": 87.8378546875,
+      "y": 126.659565625,
+      "width": 62.712890625,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.reader_web"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 1231509357,
+      "version": 1,
+      "versionNonce": 111625799,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.reader_web"
+        }
+      },
+      "text": "«container»",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "«container»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.reader_web/text-2",
+      "type": "text",
+      "x": 74.42481875000001,
+      "y": 141.27948750000002,
+      "width": 89.5390625,
+      "height": 18.4,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.reader_web"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 997693430,
+      "version": 1,
+      "versionNonce": 422161496,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.reader_web"
+        }
+      },
+      "text": "Reader Web",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Reader Web",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.reader_web/text-3",
+      "type": "text",
+      "x": 100.1864875,
+      "y": 159.636165625,
+      "width": 38.015625,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.reader_web"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 1014471049,
+      "version": 1,
+      "versionNonce": 1896945811,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.reader_web"
+        }
+      },
+      "text": "[React]",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "[React]",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.reader_web/text-4",
+      "type": "text",
+      "x": 39.81202578125,
+      "y": 190.50082656249998,
+      "width": 158.7646484375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.reader_web"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 1031248668,
+      "version": 1,
+      "versionNonce": 660186014,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.reader_web"
+        }
+      },
+      "text": "Provides the loan request",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Provides the loan request",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.reader_web/text-5",
+      "type": "text",
+      "x": 92.34615546875,
+      "y": 206.9891265625,
+      "width": 53.6962890625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.reader_web"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 1048026287,
+      "version": 1,
+      "versionNonce": 25736337,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.reader_web"
+        }
+      },
+      "text": "interface",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "interface",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.loan_api/shape",
+      "type": "rectangle",
+      "x": 375.39,
+      "y": 123.4483,
+      "width": 170.7666,
+      "height": 100.0859,
+      "angle": 0,
+      "strokeColor": "#3C7FC0",
+      "backgroundColor": "#2D6BA2",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_api"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 2091835300,
+      "version": 1,
+      "versionNonce": 601146342,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:library_loans.reader_web->library_loans.loan_api/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:library_loans.loan_api->library_loans.loan_store/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "library_loans.loan_api"
+        }
+      }
+    },
+    {
+      "id": "entity:library_loans.loan_api/text",
+      "type": "text",
+      "x": 429.41685468749995,
+      "y": 134.909565625,
+      "width": 62.712890625,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_api"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 144006668,
+      "version": 1,
+      "versionNonce": 1322161230,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.loan_api"
+        }
+      },
+      "text": "«container»",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "«container»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.loan_api/text-2",
+      "type": "text",
+      "x": 427.85923749999995,
+      "y": 149.52948750000002,
+      "width": 65.828125,
+      "height": 18.4,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_api"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 610338515,
+      "version": 1,
+      "versionNonce": 1980821509,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.loan_api"
+        }
+      },
+      "text": "Loan API",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Loan API",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.loan_api/text-3",
+      "type": "text",
+      "x": 437.095565625,
+      "y": 167.886165625,
+      "width": 47.35546875,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_api"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 593560896,
+      "version": 1,
+      "versionNonce": 1547178162,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.loan_api"
+        }
+      },
+      "text": "[Node.js]",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "[Node.js]",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.loan_api/text-4",
+      "type": "text",
+      "x": 391.11851484375,
+      "y": 198.75082656249998,
+      "width": 139.3095703125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_api"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 711004229,
+      "version": 1,
+      "versionNonce": 1543423199,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.loan_api"
+        }
+      },
+      "text": "Handles loan requests",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Handles loan requests",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.loan_store/shape",
+      "type": "line",
+      "x": 711.16,
+      "y": 128.9483,
+      "width": 160.86130000000003,
+      "height": 109.0859,
+      "angle": 0,
+      "strokeColor": "#3C7FC0",
+      "backgroundColor": "#2D6BA2",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_store"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 1840377289,
+      "version": 1,
+      "versionNonce": 1714743123,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "library_loans.loan_store"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.23072771606450715,
+          -0.90850830078125
+        ],
+        [
+          0.9032744628906357,
+          -1.76025390625
+        ],
+        [
+          3.4560066406251053,
+          -3.30078125
+        ],
+        [
+          7.4225597167968544,
+          -4.63623046875
+        ],
+        [
+          12.567296875000011,
+          -5.78125
+        ],
+        [
+          25.44877617187501,
+          -7.55859375
+        ],
+        [
+          40.21535000000006,
+          -8.75
+        ],
+        [
+          54.981923828125105,
+          -9.47265625
+        ],
+        [
+          67.86340312499999,
+          -9.84375
+        ],
+        [
+          80.4307,
+          -9.999999999999986
+        ],
+        [
+          92.99798124999995,
+          -9.84375
+        ],
+        [
+          105.8794445312501,
+          -9.47265625
+        ],
+        [
+          120.64600000000007,
+          -8.75
+        ],
+        [
+          135.41255546875004,
+          -7.55859375
+        ],
+        [
+          148.29401874999996,
+          -5.78125
+        ],
+        [
+          153.4387495117188,
+          -4.63623046875
+        ],
+        [
+          157.40529765625,
+          -3.30078125
+        ],
+        [
+          159.9580266601563,
+          -1.76025390625
+        ],
+        [
+          160.63057257080084,
+          -0.90850830078125
+        ],
+        [
+          160.86130000000003,
+          0
+        ],
+        [
+          160.86130000000003,
+          89.08590000000001
+        ],
+        [
+          160.63057257080084,
+          89.99440830078126
+        ],
+        [
+          159.9580266601563,
+          90.84615390625001
+        ],
+        [
+          157.40529765625,
+          92.38668125000001
+        ],
+        [
+          153.4387495117188,
+          93.72213046875001
+        ],
+        [
+          148.29401874999996,
+          94.86715000000001
+        ],
+        [
+          135.41255546875004,
+          96.64449375000001
+        ],
+        [
+          120.64600000000007,
+          97.83590000000001
+        ],
+        [
+          105.8794445312501,
+          98.55855625000001
+        ],
+        [
+          92.99798124999995,
+          98.92965000000001
+        ],
+        [
+          80.4307,
+          99.08590000000001
+        ],
+        [
+          67.86340312499999,
+          98.92965000000001
+        ],
+        [
+          54.981923828125105,
+          98.55855625000001
+        ],
+        [
+          40.21535000000006,
+          97.83590000000001
+        ],
+        [
+          25.44877617187501,
+          96.64449375000001
+        ],
+        [
+          12.567296875000011,
+          94.86715000000001
+        ],
+        [
+          7.4225597167968544,
+          93.72213046875001
+        ],
+        [
+          3.4560066406251053,
+          92.38668125000001
+        ],
+        [
+          0.9032744628906357,
+          90.84615390625001
+        ],
+        [
+          0.23072771606450715,
+          89.99440830078126
+        ],
+        [
+          0,
+          89.08590000000001
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:library_loans.loan_store/bindingFrame",
+      "type": "rectangle",
+      "x": 711.16,
+      "y": 118.9483,
+      "width": 160.86130000000003,
+      "height": 109.0859,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_store"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 350441614,
+      "version": 1,
+      "versionNonce": 275533904,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:library_loans.loan_api->library_loans.loan_store/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "bindingFrame",
+          "name": "library_loans.loan_store"
+        }
+      }
+    },
+    {
+      "id": "entity:library_loans.loan_store/decoration",
+      "type": "line",
+      "x": 711.16,
+      "y": 128.9483,
+      "width": 160.86130000000003,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#3C7FC0",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_store"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 57924642,
+      "version": 1,
+      "versionNonce": 1842700084,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "library_loans.loan_store"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.23072771606450715,
+          0.90850830078125
+        ],
+        [
+          0.9032744628906357,
+          1.76025390625
+        ],
+        [
+          3.4560066406251053,
+          3.30078125
+        ],
+        [
+          7.4225597167968544,
+          4.63623046875
+        ],
+        [
+          12.567296875000011,
+          5.78125
+        ],
+        [
+          25.44877617187501,
+          7.55859375
+        ],
+        [
+          40.21535000000006,
+          8.75
+        ],
+        [
+          54.981923828125105,
+          9.47265625
+        ],
+        [
+          67.86340312499999,
+          9.84375
+        ],
+        [
+          80.4307,
+          10
+        ],
+        [
+          92.99798124999995,
+          9.84375
+        ],
+        [
+          105.8794445312501,
+          9.47265625
+        ],
+        [
+          120.64600000000007,
+          8.75
+        ],
+        [
+          135.41255546875004,
+          7.55859375
+        ],
+        [
+          148.29401874999996,
+          5.78125
+        ],
+        [
+          153.4387495117188,
+          4.63623046875
+        ],
+        [
+          157.40529765625,
+          3.30078125
+        ],
+        [
+          159.9580266601563,
+          1.76025390625
+        ],
+        [
+          160.63057257080084,
+          0.90850830078125
+        ],
+        [
+          160.86130000000003,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:library_loans.loan_store/text",
+      "type": "text",
+      "x": 760.2342546875,
+      "y": 144.409565625,
+      "width": 62.712890625,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_store"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 1440540547,
+      "version": 1,
+      "versionNonce": 932235829,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.loan_store"
+        }
+      },
+      "text": "«container»",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "«container»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.loan_store/text-2",
+      "type": "text",
+      "x": 752.4500250000001,
+      "y": 159.02948750000002,
+      "width": 78.28125,
+      "height": 18.4,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_store"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 257938952,
+      "version": 1,
+      "versionNonce": 1301565306,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.loan_store"
+        }
+      },
+      "text": "Loan Store",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Loan Store",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.loan_store/text-3",
+      "type": "text",
+      "x": 755.573121875,
+      "y": 177.386165625,
+      "width": 72.03515625,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_store"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": null,
+      "seed": 274716571,
+      "version": 1,
+      "versionNonce": 377273421,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.loan_store"
+        }
+      },
+      "text": "[PostgreSQL]",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "[PostgreSQL]",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:library_loans.loan_store/text-4",
+      "type": "text",
+      "x": 726.2322515625,
+      "y": 208.25082656249998,
+      "width": 130.716796875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:library_loans.loan_store"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 358604666,
+      "version": 1,
+      "versionNonce": 556646284,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "library_loans.loan_store"
+        }
+      },
+      "text": "Persists loan records",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Persists loan records",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:library_loans.reader_web->library_loans.loan_api/arrow",
+      "type": "arrow",
+      "x": 215.69,
+      "y": 173.4883,
+      "width": 159.42000000000002,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:library_loans.reader_web->library_loans.loan_api"
+      ],
+      "frameId": null,
+      "index": "aN",
+      "roundness": null,
+      "seed": 1798197391,
+      "version": 1,
+      "versionNonce": 1949903985,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "library_loans.reader_web",
+          "to": "library_loans.loan_api"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          159.42000000000002,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:library_loans.reader_web/shape",
+        "focus": 0.00004975371909082205,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:library_loans.loan_api/shape",
+        "focus": 0.00005894936249677936,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:library_loans.reader_web->library_loans.loan_api/label",
+      "type": "text",
+      "x": 252.06484531249998,
+      "y": 145.949565625,
+      "width": 86.724609375,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:library_loans.reader_web->library_loans.loan_api"
+      ],
+      "frameId": null,
+      "index": "aO",
+      "roundness": null,
+      "seed": 1112499192,
+      "version": 1,
+      "versionNonce": 703896810,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "library_loans.reader_web",
+          "to": "library_loans.loan_api"
+        }
+      },
+      "text": "Requests a loan",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Requests a loan",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:library_loans.reader_web->library_loans.loan_api/label-2",
+      "type": "text",
+      "x": 272.4260734375,
+      "y": 160.082465625,
+      "width": 46.001953125,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:library_loans.reader_web->library_loans.loan_api"
+      ],
+      "frameId": null,
+      "index": "aP",
+      "roundness": null,
+      "seed": 466468039,
+      "version": 1,
+      "versionNonce": 2065364745,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "library_loans.reader_web",
+          "to": "library_loans.loan_api"
+        }
+      },
+      "text": "[HTTPS]",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "[HTTPS]",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:library_loans.loan_api->library_loans.loan_store/arrow",
+      "type": "arrow",
+      "x": 546.45,
+      "y": 173.4883,
+      "width": 164.26999999999998,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:library_loans.loan_api->library_loans.loan_store"
+      ],
+      "frameId": null,
+      "index": "aQ",
+      "roundness": null,
+      "seed": 1003846589,
+      "version": 1,
+      "versionNonce": 1309979223,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "library_loans.loan_api",
+          "to": "library_loans.loan_store"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          164.26999999999998,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:library_loans.loan_api/shape",
+        "focus": -0.00005894936249677936,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:library_loans.loan_store/bindingFrame",
+        "focus": 0.0000540858167728566,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:library_loans.loan_api->library_loans.loan_store/label",
+      "type": "text",
+      "x": 583.6697984374999,
+      "y": 145.949565625,
+      "width": 90.720703125,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:library_loans.loan_api->library_loans.loan_store"
+      ],
+      "frameId": null,
+      "index": "aR",
+      "roundness": null,
+      "seed": 338879466,
+      "version": 1,
+      "versionNonce": 1509901500,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "library_loans.loan_api",
+          "to": "library_loans.loan_store"
+        }
+      },
+      "text": "Records the loan",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Records the loan",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:library_loans.loan_api->library_loans.loan_store/label-2",
+      "type": "text",
+      "x": 613.6903062499999,
+      "y": 160.082465625,
+      "width": 30.6796875,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:library_loans.loan_api->library_loans.loan_store"
+      ],
+      "frameId": null,
+      "index": "aS",
+      "roundness": null,
+      "seed": 217747797,
+      "version": 1,
+      "versionNonce": 1299363439,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "library_loans.loan_api",
+          "to": "library_loans.loan_store"
+        }
+      },
+      "text": "[SQL]",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "[SQL]",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

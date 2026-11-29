@@ -1,0 +1,994 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 365,
+      "height": 207,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "white",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "node:A/shape",
+      "type": "rectangle",
+      "x": 4,
+      "y": 83,
+      "width": 54,
+      "height": 36,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:node:A"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": {
+        "type": 3,
+        "value": 9.76171875
+      },
+      "seed": 101313946,
+      "version": 1,
+      "versionNonce": 1304351276,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "edge:A->B/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "edge:A->F/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "edge:A->P/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "node",
+          "part": "shape",
+          "name": "A"
+        }
+      }
+    },
+    {
+      "id": "node:A/text",
+      "type": "text",
+      "x": 26.3310546875,
+      "y": 94.2197265625,
+      "width": 9.337890625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:node:A"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 1707335114,
+      "version": 1,
+      "versionNonce": 66116508,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "node",
+          "part": "text",
+          "name": "A"
+        }
+      },
+      "text": "A",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "A",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "node:B/shape",
+      "type": "rectangle",
+      "x": 125,
+      "y": 4,
+      "width": 54,
+      "height": 36,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:node:B"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": {
+        "type": 3,
+        "value": 9.76171875
+      },
+      "seed": 587108427,
+      "version": 1,
+      "versionNonce": 722457469,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "edge:A->B/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "edge:B->M/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "node",
+          "part": "shape",
+          "name": "B"
+        }
+      }
+    },
+    {
+      "id": "node:B/text",
+      "type": "text",
+      "x": 147.3310546875,
+      "y": 15.219726562500012,
+      "width": 9.337890625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:node:B"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 1812133933,
+      "version": 1,
+      "versionNonce": 1143618183,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "node",
+          "part": "text",
+          "name": "B"
+        }
+      },
+      "text": "B",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "B",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "edge:A->B/arrow",
+      "type": "arrow",
+      "x": 58.41,
+      "y": 83.47,
+      "width": 64.99000000000001,
+      "height": 43.150000000000006,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:edge:A->B"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 1596307250,
+      "version": 1,
+      "versionNonce": 847947140,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "edge",
+          "part": "arrow",
+          "from": "A",
+          "to": "B"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          64.99000000000001,
+          -43.150000000000006
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "node:A/shape",
+        "focus": 0.01861636836312116,
+        "gap": 3.1598897789209257
+      },
+      "endBinding": {
+        "elementId": "node:B/shape",
+        "focus": 0.018619109415085117,
+        "gap": 4.577091624505355
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "node:F/shape",
+      "type": "rectangle",
+      "x": 125,
+      "y": 83,
+      "width": 54,
+      "height": 36,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:node:F"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": {
+        "type": 3,
+        "value": 9.76171875
+      },
+      "seed": 1973402671,
+      "version": 1,
+      "versionNonce": 1894073361,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "edge:A->F/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "edge:F->M/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "edge:F->P/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "node",
+          "part": "shape",
+          "name": "F"
+        }
+      }
+    },
+    {
+      "id": "node:F/text",
+      "type": "text",
+      "x": 147.72412109375,
+      "y": 94.2197265625,
+      "width": 8.5517578125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:node:F"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 1181280377,
+      "version": 1,
+      "versionNonce": 623009027,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "node",
+          "part": "text",
+          "name": "F"
+        }
+      },
+      "text": "F",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "F",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "edge:A->F/arrow",
+      "type": "arrow",
+      "x": 58.41,
+      "y": 101,
+      "width": 64.74000000000001,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:edge:A->F"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 1594098798,
+      "version": 1,
+      "versionNonce": 1962217392,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "edge",
+          "part": "arrow",
+          "from": "A",
+          "to": "F"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          64.74000000000001,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "node:A/shape",
+        "focus": 0,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "node:F/shape",
+        "focus": 0,
+        "gap": 1.8499999999999943
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "node:P/shape",
+      "type": "rectangle",
+      "x": 307.25,
+      "y": 167,
+      "width": 54,
+      "height": 36,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:node:P"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": {
+        "type": 3,
+        "value": 9.76171875
+      },
+      "seed": 419134917,
+      "version": 1,
+      "versionNonce": 1778999903,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "edge:A->P/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "edge:F->P/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "node",
+          "part": "shape",
+          "name": "P"
+        }
+      }
+    },
+    {
+      "id": "node:P/text",
+      "type": "text",
+      "x": 329.5810546875,
+      "y": 178.2197265625,
+      "width": 9.337890625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:node:P"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 97616999,
+      "version": 1,
+      "versionNonce": 543944617,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "node",
+          "part": "text",
+          "name": "P"
+        }
+      },
+      "text": "P",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "P",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "edge:A->P/arrow",
+      "type": "arrow",
+      "x": 58.38,
+      "y": 113.58,
+      "width": 247,
+      "height": 67.10000000000001,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:edge:A->P"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 1041983364,
+      "version": 1,
+      "versionNonce": 12953798,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "edge",
+          "part": "arrow",
+          "from": "A",
+          "to": "P"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          14.914999999999985,
+          6.639687499999994
+        ],
+        [
+          31.555,
+          13.622500000000002
+        ],
+        [
+          49.0725,
+          20.3990625
+        ],
+        [
+          66.62,
+          26.42
+        ],
+        [
+          89.02896484375,
+          33.113769531249986
+        ],
+        [
+          112.06359375,
+          39.31828125
+        ],
+        [
+          135.25923828125002,
+          45.01958984374998
+        ],
+        [
+          158.15125,
+          50.20375
+        ],
+        [
+          180.27498046875002,
+          54.85681640624999
+        ],
+        [
+          201.16578125,
+          58.964843750000014
+        ],
+        [
+          237.39,
+          65.49
+        ],
+        [
+          247,
+          67.10000000000001
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "node:A/shape",
+        "focus": 0.013034430436642657,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "node:P/shape",
+        "focus": -0.022940632940631523,
+        "gap": 1.8700000000000045
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "node:M/shape",
+      "type": "rectangle",
+      "x": 307.25,
+      "y": 29,
+      "width": 54,
+      "height": 36,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:node:M"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": {
+        "type": 3,
+        "value": 9.76171875
+      },
+      "seed": 1628434502,
+      "version": 1,
+      "versionNonce": 229883816,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "edge:B->M/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "edge:F->M/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "node",
+          "part": "shape",
+          "name": "M"
+        }
+      }
+    },
+    {
+      "id": "node:M/text",
+      "type": "text",
+      "x": 328.4189453125,
+      "y": 40.219726562500014,
+      "width": 11.662109375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:node:M"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 1788764382,
+      "version": 1,
+      "versionNonce": 502462240,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "node",
+          "part": "text",
+          "name": "M"
+        }
+      },
+      "text": "M",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "M",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "edge:B->M/arrow",
+      "type": "arrow",
+      "x": 179.21,
+      "y": 25.639999999999986,
+      "width": 126.29999999999998,
+      "height": 17.51000000000002,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:edge:B->M"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 1944181428,
+      "version": 1,
+      "versionNonce": 119442806,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "edge",
+          "part": "arrow",
+          "from": "B",
+          "to": "M"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          126.29999999999998,
+          17.51000000000002
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "node:B/shape",
+        "focus": -0.006086695288348373,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "node:M/shape",
+        "focus": -0.006184030850240668,
+        "gap": 1.740000000000009
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "edge:F->M/arrow",
+      "type": "arrow",
+      "x": 179.21,
+      "y": 93.15,
+      "width": 126.35,
+      "height": 37.849999999999994,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:edge:F->M"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 554623128,
+      "version": 1,
+      "versionNonce": 473238794,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "edge",
+          "part": "arrow",
+          "from": "F",
+          "to": "M"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          126.35,
+          -37.849999999999994
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "node:F/shape",
+        "focus": 0.011543723928707597,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "node:M/shape",
+        "focus": 0.011289040576411741,
+        "gap": 1.6899999999999977
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "edge:F->P/arrow",
+      "type": "arrow",
+      "x": 179.21,
+      "y": 113.21,
+      "width": 126.42999999999998,
+      "height": 58.92,
+      "angle": 0,
+      "strokeColor": "black",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:edge:F->P"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 812642995,
+      "version": 1,
+      "versionNonce": 2031647333,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "edge",
+          "part": "arrow",
+          "from": "F",
+          "to": "P"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          126.42999999999998,
+          58.92
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "node:F/shape",
+        "focus": -0.015389025960926695,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "node:P/shape",
+        "focus": -0.015141830765173349,
+        "gap": 2.0647213171009975
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "edge:F->P/label",
+      "type": "text",
+      "x": 208.8924609375,
+      "y": 115.53972656250001,
+      "width": 68.455078125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:edge:F->P"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 1726347364,
+      "version": 1,
+      "versionNonce": 165276198,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "edge",
+          "part": "label",
+          "from": "F",
+          "to": "P"
+        }
+      },
+      "text": "cherry-pick",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "cherry-pick",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "white",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

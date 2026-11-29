@@ -1,0 +1,16 @@
+@startchart
+title Impact (vertical) vs effort
+x-axis "Effort" 0 --> 10
+y-axis 0 --> 10
+line "Effort = 5" [(5,0),(5,10)] #A7B5C2
+line "Impact = 5" [(0,5),(10,5)] #A7B5C2
+scatter "Cache" [(2,7)] #37784B <<square>>
+scatter "Reindex" [(8,6)] #9C4C2E <<triangle>>
+scatter "Docs" [(5,2)] #486E9D <<circle>>
+annotation "Quick wins" at (2,9)
+annotation "Projects" at (8,9)
+annotation "Small tasks" at (2,3)
+annotation "Reconsider" at (8,3)
+legend bottom
+caption Docs is on the effort threshold.
+@endchart

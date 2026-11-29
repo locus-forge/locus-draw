@@ -1,0 +1,15 @@
+@startuml reading-club
+!include <C4/C4_Component>
+!include locus-map.puml
+LM_Profile("task-card-v1")
+LM_Question("Which reading task follows next?")
+LM_Language("en")
+title Reading club
+Component(notes, "Reading notes", "Ready", "Read\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead")
+Component(discussion, "Discussion", "Ready", "Meet.")
+Rel(notes, discussion, "next")
+LM_Cell(notes, 0, 0)
+LM_Cell(discussion, 0, 1)
+LM_GridGap(96, 80)
+skinparam linetype ortho
+@enduml

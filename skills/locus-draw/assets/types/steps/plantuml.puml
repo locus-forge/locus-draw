@@ -1,0 +1,9 @@
+@startuml
+left to right direction
+skinparam shadowing false
+rectangle "<&file>  1. Draft\nWrite the change" as draft
+rectangle "<&list>  2. Check\nRead the preview" as check
+rectangle "<&check>  3. Publish\nSend the revision" as publish
+draft --> check
+check --> publish
+@enduml

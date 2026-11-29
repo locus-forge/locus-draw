@@ -1,0 +1,12 @@
+@startuml
+left to right direction
+package "Finance IT · active" {
+  component "Ledger batch" as ledger
+}
+package "Sales Ops · active" {
+  component "Order export" as orders
+}
+database "Shared warehouse" as warehouse
+ledger --> warehouse : nightly balances
+orders --> warehouse : daily orders
+@enduml

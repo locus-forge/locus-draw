@@ -1,0 +1,1080 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 458,
+      "height": 175,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "cluster:Commerce/shape",
+      "type": "line",
+      "x": 8.5,
+      "y": 6,
+      "width": 215.31,
+      "height": 154,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Commerce"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 291689008,
+      "version": 1,
+      "versionNonce": 1637590242,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "Commerce"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          77.2891,
+          0
+        ],
+        [
+          78.85221456271586,
+          0.9368854372841593
+        ],
+        [
+          79.7891,
+          2.5
+        ],
+        [
+          86.7891,
+          22.4883
+        ],
+        [
+          210.31,
+          22.4883
+        ],
+        [
+          212.07776695296639,
+          23.22053304703363
+        ],
+        [
+          212.81,
+          24.9883
+        ],
+        [
+          212.81,
+          151.5
+        ],
+        [
+          212.07776695296639,
+          153.26776695296635
+        ],
+        [
+          210.31,
+          154
+        ],
+        [
+          0,
+          154
+        ],
+        [
+          -1.7677669529663689,
+          153.26776695296638
+        ],
+        [
+          -2.5,
+          151.5
+        ],
+        [
+          -2.5,
+          2.5
+        ],
+        [
+          -1.7677669529663689,
+          0.7322330470336311
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Commerce/bindingFrame",
+      "type": "rectangle",
+      "x": 6,
+      "y": 6,
+      "width": 215.31,
+      "height": 154,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Commerce"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 728365077,
+      "version": 1,
+      "versionNonce": 237414831,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "bindingFrame",
+          "name": "Commerce"
+        }
+      }
+    },
+    {
+      "id": "cluster:Commerce/decoration",
+      "type": "line",
+      "x": 6,
+      "y": 28.4883,
+      "width": 89.2891,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Commerce"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 1943204321,
+      "version": 1,
+      "versionNonce": 1282048171,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Commerce"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          89.2891,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Commerce/text",
+      "type": "text",
+      "x": 13.917010937500002,
+      "y": 9.7049265625,
+      "width": 68.455078125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Commerce"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 903914528,
+      "version": 1,
+      "versionNonce": 1506716690,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "Commerce"
+        }
+      },
+      "text": "Commerce",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Commerce",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:Commerce.Billing/shape",
+      "type": "line",
+      "x": 32.5,
+      "y": 49,
+      "width": 167.31,
+      "height": 87,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Commerce.Billing"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 965700949,
+      "version": 1,
+      "versionNonce": 642191983,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "Commerce.Billing"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          46.459,
+          0
+        ],
+        [
+          48.02211456271584,
+          0.9368854372841611
+        ],
+        [
+          48.959,
+          2.5
+        ],
+        [
+          55.959,
+          22.488299999999995
+        ],
+        [
+          162.31,
+          22.488299999999995
+        ],
+        [
+          164.07776695296639,
+          23.220533047033626
+        ],
+        [
+          164.81,
+          24.988299999999995
+        ],
+        [
+          164.81,
+          84.5
+        ],
+        [
+          164.07776695296639,
+          86.26776695296635
+        ],
+        [
+          162.31,
+          87
+        ],
+        [
+          0,
+          87
+        ],
+        [
+          -1.7677669529663689,
+          86.26776695296638
+        ],
+        [
+          -2.5,
+          84.5
+        ],
+        [
+          -2.5,
+          2.5
+        ],
+        [
+          -1.7677669529663689,
+          0.7322330470336311
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Commerce.Billing/bindingFrame",
+      "type": "rectangle",
+      "x": 30,
+      "y": 49,
+      "width": 167.31,
+      "height": 87,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Commerce.Billing"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 587670450,
+      "version": 1,
+      "versionNonce": 912073220,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "bindingFrame",
+          "name": "Commerce.Billing"
+        }
+      }
+    },
+    {
+      "id": "cluster:Commerce.Billing/decoration",
+      "type": "line",
+      "x": 30,
+      "y": 71.4883,
+      "width": 58.459,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Commerce.Billing"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 1882794030,
+      "version": 1,
+      "versionNonce": 1388769264,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Commerce.Billing"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          58.459,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Commerce.Billing/text",
+      "type": "text",
+      "x": 38.05371875,
+      "y": 52.704926562500006,
+      "width": 37.3515625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Commerce.Billing"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 249885495,
+      "version": 1,
+      "versionNonce": 758992313,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "Commerce.Billing"
+        }
+      },
+      "text": "Billing",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Billing",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:Partner/shape",
+      "type": "line",
+      "x": 317.81,
+      "y": 49,
+      "width": 128.52999999999997,
+      "height": 87,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Partner"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 759790735,
+      "version": 1,
+      "versionNonce": 990763121,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "Partner"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          53.61619999999999,
+          0
+        ],
+        [
+          55.17931456271583,
+          0.9368854372841611
+        ],
+        [
+          56.11619999999999,
+          2.5
+        ],
+        [
+          63.11619999999999,
+          22.488299999999995
+        ],
+        [
+          123.52999999999997,
+          22.488299999999995
+        ],
+        [
+          125.29776695296636,
+          23.220533047033626
+        ],
+        [
+          126.02999999999997,
+          24.988299999999995
+        ],
+        [
+          126.02999999999997,
+          84.5
+        ],
+        [
+          125.29776695296636,
+          86.26776695296635
+        ],
+        [
+          123.52999999999997,
+          87
+        ],
+        [
+          0,
+          87
+        ],
+        [
+          -1.767766952966383,
+          86.26776695296638
+        ],
+        [
+          -2.5,
+          84.5
+        ],
+        [
+          -2.5,
+          2.5
+        ],
+        [
+          -1.767766952966383,
+          0.7322330470336311
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Partner/bindingFrame",
+      "type": "rectangle",
+      "x": 315.31,
+      "y": 49,
+      "width": 128.52999999999997,
+      "height": 87,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Partner"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 1568258260,
+      "version": 1,
+      "versionNonce": 1943282966,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "bindingFrame",
+          "name": "Partner"
+        }
+      }
+    },
+    {
+      "id": "cluster:Partner/decoration",
+      "type": "line",
+      "x": 315.31,
+      "y": 71.4883,
+      "width": 65.61619999999999,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Partner"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 1991633684,
+      "version": 1,
+      "versionNonce": 1579293654,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Partner"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          65.61619999999999,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Partner/text",
+      "type": "text",
+      "x": 322.663021875,
+      "y": 52.704926562500006,
+      "width": 45.91015625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Partner"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 310193753,
+      "version": 1,
+      "versionNonce": 804262371,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "Partner"
+        }
+      },
+      "text": "Partner",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Partner",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Commerce.Billing.worker/shape",
+      "type": "rectangle",
+      "x": 46,
+      "y": 83.76,
+      "width": 135.3086,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Commerce.Billing.worker"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1601155684,
+      "version": 1,
+      "versionNonce": 698410022,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Commerce.Billing.worker->Partner.tax/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Commerce.Billing.worker"
+        }
+      }
+    },
+    {
+      "id": "entity:Commerce.Billing.worker/text",
+      "type": "text",
+      "x": 61.133792187500006,
+      "y": 95.4649265625,
+      "width": 105.041015625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Commerce.Billing.worker"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 944765132,
+      "version": 1,
+      "versionNonce": 189633934,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Commerce.Billing.worker"
+        }
+      },
+      "text": "Checkout worker",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Checkout worker",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Partner.tax/shape",
+      "type": "rectangle",
+      "x": 331.31,
+      "y": 83.76,
+      "width": 96.5283,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Partner.tax"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1373946271,
+      "version": 1,
+      "versionNonce": 1890124673,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Commerce.Billing.worker->Partner.tax/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Partner.tax"
+        }
+      }
+    },
+    {
+      "id": "entity:Partner.tax/text",
+      "type": "text",
+      "x": 344.56389609375003,
+      "y": 95.4649265625,
+      "width": 70.0205078125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Partner.tax"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 1615367337,
+      "version": 1,
+      "versionNonce": 637556403,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Partner.tax"
+        }
+      },
+      "text": "Tax service",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Tax service",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Commerce.Billing.worker->Partner.tax/arrow",
+      "type": "arrow",
+      "x": 181.59,
+      "y": 102,
+      "width": 149.26000000000002,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Commerce.Billing.worker->Partner.tax"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 1393914641,
+      "version": 1,
+      "versionNonce": 1059841883,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Commerce.Billing.worker",
+          "to": "Partner.tax"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          149.26000000000002,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Commerce.Billing.worker/shape",
+        "focus": -0.0002274701753707443,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Partner.tax/shape",
+        "focus": 0.00022747017537160639,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:Commerce.Billing.worker->Partner.tax/label",
+      "type": "text",
+      "x": 241.80122421875,
+      "y": 87.58314609375,
+      "width": 53.4853515625,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Commerce.Billing.worker->Partner.tax"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 1113058438,
+      "version": 1,
+      "versionNonce": 771275880,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Commerce.Billing.worker",
+          "to": "Partner.tax"
+        }
+      },
+      "text": "tax quote",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "tax quote",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

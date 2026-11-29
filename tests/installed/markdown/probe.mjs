@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { parseCommonMarkBody, commonMarkVisibleText } from '@locus-forge/locus-draw/markdown';
+import { parsePlantumlSource, printPlantumlSource, printPlantumlPreview } from '@locus-forge/locus-draw/source';
+const body = '\n\tindent  \r\n\n# Heading\n\n```python\npath.split(\'/\')\n<node/>\n```\n';
+const first = parsePlantumlSource('@startuml installed\n!include <C4/C4_Component>\n!include artifacts/locus-map.puml\ntitle Installed\nComponent(api, "API")\nLM_Details(api) <<md\n' + body + '\nmd\n@enduml').source;
+assert.equal(first.nodes[0].details, body);
+assert.equal(first.nodes[0].detailsFormat, 'commonmark-v1');
+assert.deepEqual(parsePlantumlSource(printPlantumlSource(first)).source, first);
+assert.doesNotMatch(printPlantumlPreview(first), /LM_Details|<node/);
+const parsed = parseCommonMarkBody(body);
+assert.equal(parsed.error, null);
+assert.match(commonMarkVisibleText(parsed.nodes), /path\.split\('\/'\)/);
+assert.deepEqual(parseCommonMarkBody(''), { nodes: [], error: null });
+globalThis.fetch = () => { throw new Error('Markdown import/parser attempted network I/O'); };
+assert.equal(parseCommonMarkBody('<script>literal</script>').error, null);
+console.log(JSON.stringify({ installedCommonMark: true, sourceRoundtrip: true, preview: true, emptyDocument: true }));

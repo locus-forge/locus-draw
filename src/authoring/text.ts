@@ -1,0 +1,48 @@
+import type { Scene } from "./scene.js";
+import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
+import { fitText, FitTextOptions, FittedText } from "../card/text-fit.js";
+export * from "../card/text-fit.js";
+
+export function measureText(
+  content: string,
+  options: { size?: number; width?: number | null; family?: number; lineHeight?: number } = {},
+): Bounds {
+  const size = options.size ?? 18;
+  const lineHeight = options.lineHeight ?? 1.22;
+  const lines = content.split("\n");
+  const fixedWidth = options.width ?? null;
+  const measuredWidth = fixedWidth ?? Math.max(...lines.map((line) => line.length), 0) * size * 0.62;
+  return new Bounds(0, 0, measuredWidth, lines.length * size * lineHeight);
+}
+
+export interface TextBoxOptions extends FitTextOptions {
+  color?: string;
+  align?: string;
+  valign?: string;
+}
+
+export interface PlacedTextBox {
+  element: ElementLike;
+  block: PlacedBlock;
+  bounds: Bounds;
+  fitted: FittedText;
+  overflowed: boolean;
+  warnings: string[];
+}
+
+export function textBox(scene: Scene, x: number, y: number, content: string, options: TextBoxOptions): PlacedTextBox {
+  const fitted = fitText(content, options);
+  const element = scene.text(x, y, fitted.text, {
+    size: fitted.size,
+    color: options.color,
+    width: options.width,
+    align: options.align,
+    valign: options.valign,
+    family: options.family,
+    lineHeight: fitted.lineHeight,
+  });
+  const block = new PlacedBlock([element], boundsFor([element]));
+  return { element, block, bounds: block.bounds, fitted, overflowed: fitted.overflowed, warnings: fitted.warnings };
+}
+
+export const text_box = textBox;

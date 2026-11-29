@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "catalog_sha256": "f9c844f83c2063452d5372a90ae3a23e566426c2311f9caf329f3fe349c634d0",
+  "reviewed_at": "2026-11-09",
+  "renderer": {
+    "name": "Playwright Chromium headless",
+    "playwright_version": "1.52.0",
+    "browser_version": "136.0.7103.25",
+    "viewport": {
+      "width": 1600,
+      "height": 1000,
+      "device_scale_factor": 1
+    }
+  },
+  "environment": {
+    "os": "macOS 26.4.1 (25E253)",
+    "architecture": "arm64",
+    "requested_font_stack": "Arial, \"Noto Sans\", sans-serif",
+    "primary_font": "Arial Regular (Arial.ttf)",
+    "document_fonts_status": "loaded"
+  },
+  "captures": {
+    "core": {
+      "html": "core/index.html",
+      "html_sha256": "6265d1ec21935ade02ddd7528757d7f66419fafa1612800bdd2b56faac1d1756",
+      "png": "core/contact-sheet.png",
+      "png_sha256": "ed0dfdcfb8ce690e5a5d5c7bc86b7ed082b07157af8f4479529f4e50b29ebc9e",
+      "pixel_width": 1600,
+      "pixel_height": 4994,
+      "cards": 64,
+      "loaded_images": 64,
+      "blank_cards": 0,
+      "horizontal_overflow": false
+    },
+    "trading": {
+      "html": "trading/index.html",
+      "html_sha256": "4fa29b533f69a7dde5150a2e7d095461e68a60443cd895ba1a05554e46350b7e",
+      "png": "trading/contact-sheet.png",
+      "png_sha256": "5f1bca0adcc52ba49cc8cd91a84b5d166659cd2e72c2f378eb7b9340a98d07fc",
+      "pixel_width": 1600,
+      "pixel_height": 4994,
+      "cards": 64,
+      "loaded_images": 64,
+      "blank_cards": 0,
+      "horizontal_overflow": false
+    }
+  },
+  "direct_review": {
+    "verdict": "pass",
+    "reviewed_cards": 128,
+    "findings": [
+      "All SVGs render; no card is blank, clipped, duplicated, or horizontally overflowing.",
+      "English and Russian labels and canonical ids remain readable at the captured viewport.",
+      "RAG retriever, vector database, knowledge graph, and semantic graph remain visually and textually distinguishable.",
+      "Order book and bid-ask ladder, price and OHLC candles, market and position pies, three risk shields, anomaly and outlier, and backtest and walk-forward remain distinguishable."
+    ]
+  }
+}

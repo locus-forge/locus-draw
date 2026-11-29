@@ -1,0 +1,758 @@
+{
+  "geometry": {
+    "parts": [
+      {
+        "elementId": "lm:node:desk:shape",
+        "kind": "node",
+        "subjectId": "desk",
+        "role": "shape",
+        "presentation": "c4-reference-v1",
+        "groupId": "lm:node-group:desk"
+      },
+      {
+        "elementId": "lm:node:desk:tag",
+        "kind": "node",
+        "subjectId": "desk",
+        "role": "tag",
+        "groupId": "lm:node-group:desk"
+      },
+      {
+        "elementId": "lm:node:desk:name",
+        "kind": "node",
+        "subjectId": "desk",
+        "role": "name",
+        "groupId": "lm:node-group:desk"
+      },
+      {
+        "elementId": "lm:node:desk:responsibility",
+        "kind": "node",
+        "subjectId": "desk",
+        "role": "responsibility",
+        "groupId": "lm:node-group:desk"
+      },
+      {
+        "elementId": "lm:node:archive:shape",
+        "kind": "node",
+        "subjectId": "archive",
+        "role": "shape",
+        "presentation": "c4-reference-v1",
+        "groupId": "lm:node-group:archive"
+      },
+      {
+        "elementId": "lm:node:archive:tag",
+        "kind": "node",
+        "subjectId": "archive",
+        "role": "tag",
+        "groupId": "lm:node-group:archive"
+      },
+      {
+        "elementId": "lm:node:archive:name",
+        "kind": "node",
+        "subjectId": "archive",
+        "role": "name",
+        "groupId": "lm:node-group:archive"
+      },
+      {
+        "elementId": "lm:node:catalogue:shape",
+        "kind": "node",
+        "subjectId": "catalogue",
+        "role": "shape",
+        "presentation": "c4-reference-v1",
+        "groupId": "lm:node-group:catalogue"
+      },
+      {
+        "elementId": "lm:node:catalogue:tag",
+        "kind": "node",
+        "subjectId": "catalogue",
+        "role": "tag",
+        "groupId": "lm:node-group:catalogue"
+      },
+      {
+        "elementId": "lm:node:catalogue:name",
+        "kind": "node",
+        "subjectId": "catalogue",
+        "role": "name",
+        "groupId": "lm:node-group:catalogue"
+      },
+      {
+        "elementId": "lm:node:shelf:shape",
+        "kind": "node",
+        "subjectId": "shelf",
+        "role": "shape",
+        "presentation": "c4-reference-v1",
+        "groupId": "lm:node-group:shelf"
+      },
+      {
+        "elementId": "lm:node:shelf:tag",
+        "kind": "node",
+        "subjectId": "shelf",
+        "role": "tag",
+        "groupId": "lm:node-group:shelf"
+      },
+      {
+        "elementId": "lm:node:shelf:name",
+        "kind": "node",
+        "subjectId": "shelf",
+        "role": "name",
+        "groupId": "lm:node-group:shelf"
+      },
+      {
+        "elementId": "lm:edge:dispatch:arrow",
+        "kind": "edge",
+        "subjectId": "dispatch",
+        "role": "arrow",
+        "groupId": "lm:edge-group:dispatch"
+      },
+      {
+        "elementId": "lm:edge:dispatch:label-mask",
+        "kind": "edge",
+        "subjectId": "dispatch",
+        "role": "label-mask",
+        "groupId": "lm:edge-group:dispatch"
+      },
+      {
+        "elementId": "lm:edge:dispatch:label",
+        "kind": "edge",
+        "subjectId": "dispatch",
+        "role": "label",
+        "groupId": "lm:edge-group:dispatch"
+      },
+      {
+        "elementId": "lm:page:library-row:role:title",
+        "kind": "page",
+        "subjectId": "role:title",
+        "role": "title",
+        "groupId": "lm:page:library-row:group",
+        "protectedAnchorId": "lm:page:library-row:role:title"
+      },
+      {
+        "elementId": "lm:page:library-row:role:question",
+        "kind": "page",
+        "subjectId": "role:question",
+        "role": "question",
+        "groupId": "lm:page:library-row:group",
+        "protectedAnchorId": "lm:page:library-row:role:title"
+      },
+      {
+        "elementId": "lm:page:library-row:note:span",
+        "kind": "page",
+        "subjectId": "note:span",
+        "role": "note",
+        "groupId": "lm:page:library-row:group",
+        "protectedAnchorId": "lm:page:library-row:role:title"
+      }
+    ],
+    "labelAnchors": {
+      "lm:edge:dispatch:arrow": {
+        "at": 0.6,
+        "side": "below",
+        "gap": 8
+      }
+    },
+    "groupGeometry": {
+      "lm:page:library-row:role:title": {
+        "dx": 0,
+        "dy": 0,
+        "width": 984,
+        "height": 38.75
+      },
+      "lm:page:library-row:role:question": {
+        "dx": 0,
+        "dy": 46.75,
+        "width": 984,
+        "height": 22.5
+      },
+      "lm:page:library-row:note:span": {
+        "dx": 0,
+        "dy": 305.5,
+        "width": 624,
+        "height": 17.5
+      }
+    },
+    "autoRoutes": {
+      "lm:edge:dispatch:arrow": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          53.0625
+        ],
+        [
+          66,
+          53.0625
+        ],
+        [
+          66,
+          10.125
+        ]
+      ]
+    }
+  },
+  "elements": [
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:desk"
+      ],
+      "boundElements": [],
+      "id": "lm:node:desk:shape",
+      "seed": 52269380,
+      "type": "rectangle",
+      "width": 264,
+      "height": 132.25,
+      "x": 80,
+      "y": 80,
+      "strokeColor": "#6C8EB6",
+      "backgroundColor": "#E9F1FC",
+      "fillStyle": "solid",
+      "strokeStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "opacity": 100,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      }
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:desk"
+      ],
+      "boundElements": [],
+      "id": "lm:node:desk:tag",
+      "seed": 1350671817,
+      "type": "text",
+      "x": 92,
+      "y": 92,
+      "text": "«component»",
+      "fontSize": 12,
+      "originalText": "«component»",
+      "width": 240,
+      "height": 15,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#17375B",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:desk"
+      ],
+      "boundElements": [],
+      "id": "lm:node:desk:name",
+      "seed": 890194432,
+      "type": "text",
+      "x": 92,
+      "y": 113,
+      "text": "Intake desk",
+      "fontSize": 20,
+      "originalText": "Intake desk",
+      "width": 240,
+      "height": 25,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#17375B",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:desk"
+      ],
+      "boundElements": [],
+      "id": "lm:node:desk:responsibility",
+      "seed": 1860317249,
+      "type": "text",
+      "x": 92,
+      "y": 144,
+      "text": "Receives returned books and\nchecks their condition before\ndispatch to the shelf.",
+      "fontSize": 15,
+      "originalText": "Receives returned books and checks their condition before dispatch to the shelf.",
+      "width": 240,
+      "height": 56.25,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#17375B",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:archive"
+      ],
+      "boundElements": [],
+      "id": "lm:node:archive:shape",
+      "seed": 2037930315,
+      "type": "rectangle",
+      "width": 264,
+      "height": 112,
+      "x": 800,
+      "y": 284.25,
+      "strokeColor": "#6C8EB6",
+      "backgroundColor": "#E9F1FC",
+      "fillStyle": "solid",
+      "strokeStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "opacity": 100,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      }
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:archive"
+      ],
+      "boundElements": [],
+      "id": "lm:node:archive:tag",
+      "seed": 1535492174,
+      "type": "text",
+      "x": 812,
+      "y": 296.25,
+      "text": "«component»",
+      "fontSize": 12,
+      "originalText": "«component»",
+      "width": 240,
+      "height": 15,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#17375B",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:archive"
+      ],
+      "boundElements": [],
+      "id": "lm:node:archive:name",
+      "seed": 1004982797,
+      "type": "text",
+      "x": 812,
+      "y": 317.25,
+      "text": "Archive",
+      "fontSize": 20,
+      "originalText": "Archive",
+      "width": 240,
+      "height": 25,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#17375B",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:catalogue"
+      ],
+      "boundElements": [],
+      "id": "lm:node:catalogue:shape",
+      "seed": 895961588,
+      "type": "rectangle",
+      "width": 264,
+      "height": 112,
+      "x": 800,
+      "y": 80,
+      "strokeColor": "#6C8EB6",
+      "backgroundColor": "#E9F1FC",
+      "fillStyle": "solid",
+      "strokeStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "opacity": 100,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      }
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:catalogue"
+      ],
+      "boundElements": [],
+      "id": "lm:node:catalogue:tag",
+      "seed": 1668520601,
+      "type": "text",
+      "x": 812,
+      "y": 92,
+      "text": "«component»",
+      "fontSize": 12,
+      "originalText": "«component»",
+      "width": 240,
+      "height": 15,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#17375B",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:catalogue"
+      ],
+      "boundElements": [],
+      "id": "lm:node:catalogue:name",
+      "seed": 330693776,
+      "type": "text",
+      "x": 812,
+      "y": 113,
+      "text": "Catalogue",
+      "fontSize": 20,
+      "originalText": "Catalogue",
+      "width": 240,
+      "height": 25,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#17375B",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:shelf"
+      ],
+      "boundElements": [],
+      "id": "lm:node:shelf:shape",
+      "seed": 500043525,
+      "type": "rectangle",
+      "width": 264,
+      "height": 112,
+      "x": 440,
+      "y": 80,
+      "strokeColor": "#6C8EB6",
+      "backgroundColor": "#E9F1FC",
+      "fillStyle": "solid",
+      "strokeStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "opacity": 100,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      }
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:shelf"
+      ],
+      "boundElements": [],
+      "id": "lm:node:shelf:tag",
+      "seed": 967233008,
+      "type": "text",
+      "x": 452,
+      "y": 92,
+      "text": "«component»",
+      "fontSize": 12,
+      "originalText": "«component»",
+      "width": 240,
+      "height": 15,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#17375B",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:node-group:shelf"
+      ],
+      "boundElements": [],
+      "id": "lm:node:shelf:name",
+      "seed": 1492005971,
+      "type": "text",
+      "x": 452,
+      "y": 113,
+      "text": "Shelf",
+      "fontSize": 20,
+      "originalText": "Shelf",
+      "width": 240,
+      "height": 25,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#17375B",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:edge-group:dispatch"
+      ],
+      "boundElements": [],
+      "id": "lm:edge:dispatch:arrow",
+      "seed": 1483473960,
+      "type": "arrow",
+      "x": 344,
+      "y": 136,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          53.0625
+        ],
+        [
+          66,
+          53.0625
+        ],
+        [
+          66,
+          10.125
+        ],
+        [
+          96,
+          10.125
+        ]
+      ],
+      "roundness": null,
+      "strokeColor": "#52647A",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "opacity": 100,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "startBinding": {
+        "elementId": "lm:node:desk:shape",
+        "focus": 0,
+        "gap": 0
+      },
+      "endBinding": {
+        "elementId": "lm:node:shelf:shape",
+        "focus": 0,
+        "gap": 0
+      }
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:edge-group:dispatch"
+      ],
+      "boundElements": [],
+      "id": "lm:edge:dispatch:label-mask",
+      "seed": 268390314,
+      "type": "rectangle",
+      "x": 356.0837,
+      "y": 193.0625,
+      "width": 100.10759999999999,
+      "height": 43,
+      "strokeColor": "transparent",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 0,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "roundness": null
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:edge-group:dispatch"
+      ],
+      "boundElements": [],
+      "id": "lm:edge:dispatch:label",
+      "seed": 2016245563,
+      "type": "text",
+      "x": 360.0837,
+      "y": 197.0625,
+      "width": 92.10759999999999,
+      "height": 35,
+      "text": "archival\nbook dispatch",
+      "originalText": "archival\nbook dispatch",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#52647A",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:page:library-row:group"
+      ],
+      "boundElements": [],
+      "id": "lm:page:library-row:role:title",
+      "seed": 2024224635,
+      "type": "text",
+      "x": 80,
+      "y": -21.25,
+      "width": 984,
+      "height": 38.75,
+      "text": "Library dispatch",
+      "originalText": "Library dispatch",
+      "fontSize": 31,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#2D3142",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:page:library-row:group"
+      ],
+      "boundElements": [],
+      "id": "lm:page:library-row:role:question",
+      "seed": 579314623,
+      "type": "text",
+      "x": 80,
+      "y": 25.5,
+      "width": 984,
+      "height": 22.5,
+      "text": "How does a book reach the shelf?",
+      "originalText": "How does a book reach the shelf?",
+      "fontSize": 18,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "strokeColor": "#4F5D75",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    },
+    {
+      "angle": 0,
+      "isDeleted": false,
+      "groupIds": [
+        "lm:page:library-row:group"
+      ],
+      "boundElements": [],
+      "id": "lm:page:library-row:note:span",
+      "seed": 1867457539,
+      "type": "text",
+      "x": 80,
+      "y": 284.25,
+      "width": 624,
+      "height": 17.5,
+      "text": "Shelf dispatch coverage",
+      "originalText": "Shelf dispatch coverage",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "lineHeight": 1.25,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "strokeColor": "#4F5D75",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100
+    }
+  ]
+}

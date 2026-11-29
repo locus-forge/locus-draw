@@ -1,0 +1,6 @@
+@startuml
+A -> B : ordinary message
+note over A
+GraphViz has crashed
+end note
+@enduml

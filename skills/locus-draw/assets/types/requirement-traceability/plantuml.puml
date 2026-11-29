@@ -1,0 +1,13 @@
+@startuml
+left to right direction
+package Requirements {
+  rectangle "R1 · save revisions" as r1
+  rectangle "R2 · retain history" as r2
+}
+rectangle "D1 · revision store" as d1
+rectangle "T1 · restore revision" as t1
+rectangle "No test recorded" as gap #F9E2D8
+r1 --> d1 : implemented by
+d1 --> t1 : verified by
+r2 ..> gap : coverage gap
+@enduml

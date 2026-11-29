@@ -1,0 +1,24 @@
+@startuml parcel-transfer
+!include <C4/C4_Component>
+!include ../locus-map.puml
+LM_Question("Кто передаёт посылку получателю?")
+LM_Profile("c4-reference-v1")
+LM_Language("ru")
+title Передача посылки
+footer Пример форм связей
+Component(sender, "Отправитель", $descr="Готовит посылку")
+Component(receiver, "Получатель", $descr="Принимает посылку")
+LM_Rel("delivery", sender, receiver, "передаёт")
+LM_Details("sender", "Передаёт готовую посылку курьеру.")
+LM_Sources("sender", "src/dispatch.ts:1")
+LM_Details("receiver", "Подтверждает получение посылки.")
+LM_Sources("receiver", "src/receive.ts:1")
+LM_Details("delivery", "Курьер доставляет посылку получателю.")
+LM_Sources("delivery", "src/delivery.ts:1")
+LM_Ports("delivery", "right 0.5", "left 0.5")
+' Curved by default; select a global or per-relation shape only when needed.
+LM_Position(sender, 80, 120)
+LM_Position(receiver, 800, 320)
+LM_Legend($mode="auto")
+SHOW_LEGEND()
+@enduml

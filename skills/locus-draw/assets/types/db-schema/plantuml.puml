@@ -1,0 +1,17 @@
+@startuml
+left to right direction
+hide circle
+entity Account {
+  * account_id : int <<PK>>
+  --
+  email : text <<UNIQUE>>
+}
+entity Purchase {
+  * account_id : int <<PK, FK>>
+  * purchase_no : int <<PK>>
+  --
+  placed_on : date
+  INDEX (placed_on)
+}
+Account ||--o{ Purchase : account_id = account_id
+@enduml

@@ -1,0 +1,12 @@
+@startuml
+left to right direction
+package Commerce {
+  package Billing {
+    rectangle "Checkout worker" as worker
+  }
+}
+package Partner {
+  rectangle "Tax service" as tax
+}
+worker --> tax : tax quote
+@enduml

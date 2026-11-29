@@ -1,0 +1,6 @@
+@startuml
+skinparam shadowing false
+rectangle "Linked" as l [[https://example.com/docs]]
+rectangle "Plain" as p
+l --> p
+@enduml

@@ -1,0 +1,22 @@
+# Asset catalog review
+
+Use this directory to inspect all icons and verify changes to the bundled
+catalog. The [SVG packs used by Draw](../assets/README.md) live under `assets/`.
+
+| Review | Core | Trading |
+| --- | --- | --- |
+| Current contact sheet, with one SVG and its label per card | [Open HTML](assets/v1/core/index.html) | [Open HTML](assets/v1/trading/index.html) |
+| Captured contact sheet from the recorded review | [PNG](assets/v1/core/contact-sheet.png) | [PNG](assets/v1/trading/contact-sheet.png) |
+
+- `assets/v1/baseline/` stores the frozen v1 manifests. The catalog generator
+  checks today’s legacy fields against those records to catch compatibility drift.
+- `assets/v1/descriptor-evidence.json` records where the English and Russian
+  labels and search terms come from. Catalog validation and the search benchmark
+  use it.
+- `assets/v1/visual-provenance.json` records the capture environment and review
+  result for the two PNGs. The visual-evidence test checks the recorded files.
+
+Run `npm run assets:check` from the repository root to check generated manifests
+and contact sheets. After an intentional catalog change, `npm run assets:generate`
+rebuilds the manifests and the HTML review pages. The historical PNGs are
+separate captures. npm ships the SVG packs under `assets/`.

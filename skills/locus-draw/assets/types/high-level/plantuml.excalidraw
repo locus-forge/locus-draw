@@ -1,0 +1,1441 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 801,
+      "height": 139,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "cluster:Data_cluster/shape",
+      "type": "rectangle",
+      "x": 205.3,
+      "y": 6,
+      "width": 390.69,
+      "height": 108,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Data_cluster"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": {
+        "type": 3,
+        "value": 5
+      },
+      "seed": 1403917942,
+      "version": 1,
+      "versionNonce": 1604418264,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "Data cluster"
+        }
+      }
+    },
+    {
+      "id": "cluster:Data_cluster/decoration",
+      "type": "line",
+      "x": 585.99,
+      "y": 16,
+      "width": 10,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Data_cluster"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 415594675,
+      "version": 1,
+      "versionNonce": 1859698789,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Data cluster"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          -10
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Data_cluster/decoration-2",
+      "type": "line",
+      "x": 205.3,
+      "y": 16,
+      "width": 380.69,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Data_cluster"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 2008380952,
+      "version": 1,
+      "versionNonce": 1051251338,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Data cluster"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          380.69,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Data_cluster/decoration-3",
+      "type": "line",
+      "x": 585.99,
+      "y": 16,
+      "width": 0,
+      "height": 98,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Data_cluster"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 2025158571,
+      "version": 1,
+      "versionNonce": 1742732893,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Data cluster"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          98
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Data_cluster/text",
+      "type": "text",
+      "x": 359.29690546874997,
+      "y": 20.704926562500006,
+      "width": 74.6962890625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Data_cluster"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 1858447822,
+      "version": 1,
+      "versionNonce": 1523215888,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "Data cluster"
+        }
+      },
+      "text": "Data cluster",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Data cluster",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Data_cluster.ingest/shape",
+      "type": "rectangle",
+      "x": 221.3,
+      "y": 45.76,
+      "width": 107.7236,
+      "height": 46.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_cluster.ingest"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 72091959,
+      "version": 1,
+      "versionNonce": 1722885049,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:orders->Data_cluster.ingest/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:Data_cluster.ingest->Data_cluster.store/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Data cluster.ingest"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_cluster.ingest/decoration",
+      "type": "rectangle",
+      "x": 309.0236,
+      "y": 50.76,
+      "width": 15,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_cluster.ingest"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 1592184508,
+      "version": 1,
+      "versionNonce": 1175989566,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Data cluster.ingest"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_cluster.ingest/decoration-2",
+      "type": "rectangle",
+      "x": 307.0236,
+      "y": 52.76,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_cluster.ingest"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 1010703331,
+      "version": 1,
+      "versionNonce": 256598805,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Data cluster.ingest"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_cluster.ingest/decoration-3",
+      "type": "rectangle",
+      "x": 307.0236,
+      "y": 56.76,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_cluster.ingest"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 993925712,
+      "version": 1,
+      "versionNonce": 421057922,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Data cluster.ingest"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_cluster.ingest/text",
+      "type": "text",
+      "x": 239.80681953125003,
+      "y": 67.4649265625,
+      "width": 60.7099609375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_cluster.ingest"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 1011228401,
+      "version": 1,
+      "versionNonce": 1606757051,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Data cluster.ingest"
+        }
+      },
+      "text": "Ingest job",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Ingest job",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Data_cluster.store/shape",
+      "type": "line",
+      "x": 460.03,
+      "y": 56.26,
+      "width": 119.96190000000001,
+      "height": 45.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_cluster.store"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 1167530688,
+      "version": 1,
+      "versionNonce": 2091603506,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Data cluster.store"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.1720646362304592,
+          -0.90850830078125
+        ],
+        [
+          0.6736147460937332,
+          -1.76025390625
+        ],
+        [
+          2.57730859374999,
+          -3.30078125
+        ],
+        [
+          5.535355957031243,
+          -4.63623046875
+        ],
+        [
+          9.372031249999964,
+          -5.78125
+        ],
+        [
+          18.97836328125004,
+          -7.55859375
+        ],
+        [
+          29.990499999999997,
+          -8.75
+        ],
+        [
+          41.002636718749955,
+          -9.47265625
+        ],
+        [
+          50.60896875000003,
+          -9.84375
+        ],
+        [
+          59.980999999999995,
+          -10
+        ],
+        [
+          69.35301562500001,
+          -9.84375
+        ],
+        [
+          78.95933164062501,
+          -9.47265625
+        ],
+        [
+          89.97145,
+          -8.75
+        ],
+        [
+          100.983568359375,
+          -7.55859375
+        ],
+        [
+          110.589884375,
+          -5.78125
+        ],
+        [
+          114.4265532714843,
+          -4.63623046875
+        ],
+        [
+          117.38459570312489,
+          -3.30078125
+        ],
+        [
+          119.28828637695312,
+          -1.76025390625
+        ],
+        [
+          119.78983565063481,
+          -0.90850830078125
+        ],
+        [
+          119.96190000000001,
+          0
+        ],
+        [
+          119.96190000000001,
+          25.488300000000002
+        ],
+        [
+          119.78983565063481,
+          26.396808300781252
+        ],
+        [
+          119.28828637695312,
+          27.248553906250002
+        ],
+        [
+          117.38459570312489,
+          28.789081250000002
+        ],
+        [
+          114.4265532714843,
+          30.124530468750002
+        ],
+        [
+          110.589884375,
+          31.269550000000002
+        ],
+        [
+          100.983568359375,
+          33.04689375
+        ],
+        [
+          89.97145,
+          34.2383
+        ],
+        [
+          78.95933164062501,
+          34.96095625
+        ],
+        [
+          69.35301562500001,
+          35.33205
+        ],
+        [
+          59.980999999999995,
+          35.4883
+        ],
+        [
+          50.60896875000003,
+          35.33205
+        ],
+        [
+          41.002636718749955,
+          34.96095625
+        ],
+        [
+          29.990499999999997,
+          34.2383
+        ],
+        [
+          18.97836328125004,
+          33.04689375
+        ],
+        [
+          9.372031249999964,
+          31.269550000000002
+        ],
+        [
+          5.535355957031243,
+          30.124530468750002
+        ],
+        [
+          2.57730859374999,
+          28.789081250000002
+        ],
+        [
+          0.6736147460937332,
+          27.248553906250002
+        ],
+        [
+          0.1720646362304592,
+          26.396808300781252
+        ],
+        [
+          0,
+          25.488300000000002
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Data_cluster.store/bindingFrame",
+      "type": "rectangle",
+      "x": 460.03,
+      "y": 46.26,
+      "width": 119.96190000000001,
+      "height": 45.4883,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_cluster.store"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 265240165,
+      "version": 1,
+      "versionNonce": 493856511,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Data_cluster.ingest->Data_cluster.store/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:Data_cluster.store->analyst/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "bindingFrame",
+          "name": "Data cluster.store"
+        }
+      }
+    },
+    {
+      "id": "entity:Data_cluster.store/decoration",
+      "type": "line",
+      "x": 460.03,
+      "y": 56.26,
+      "width": 119.96190000000001,
+      "height": 10.000000000000007,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_cluster.store"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 948281681,
+      "version": 1,
+      "versionNonce": 838917915,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Data cluster.store"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.1720646362304592,
+          0.9085083007812571
+        ],
+        [
+          0.6736147460937332,
+          1.760253906250007
+        ],
+        [
+          2.57730859374999,
+          3.300781250000007
+        ],
+        [
+          5.535355957031243,
+          4.636230468750007
+        ],
+        [
+          9.372031249999964,
+          5.781250000000007
+        ],
+        [
+          18.97836328125004,
+          7.558593750000007
+        ],
+        [
+          29.990499999999997,
+          8.750000000000007
+        ],
+        [
+          41.002636718749955,
+          9.472656250000007
+        ],
+        [
+          50.60896875000003,
+          9.843750000000007
+        ],
+        [
+          59.980999999999995,
+          10.000000000000007
+        ],
+        [
+          69.35301562500001,
+          9.843750000000007
+        ],
+        [
+          78.95933164062501,
+          9.472656250000007
+        ],
+        [
+          89.97145,
+          8.750000000000007
+        ],
+        [
+          100.983568359375,
+          7.558593750000007
+        ],
+        [
+          110.589884375,
+          5.781250000000007
+        ],
+        [
+          114.4265532714843,
+          4.636230468750007
+        ],
+        [
+          117.38459570312489,
+          3.300781250000007
+        ],
+        [
+          119.28828637695312,
+          1.760253906250007
+        ],
+        [
+          119.78983565063481,
+          0.9085083007812571
+        ],
+        [
+          119.96190000000001,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Data_cluster.store/text",
+      "type": "text",
+      "x": 474.49386015625,
+      "y": 71.9649265625,
+      "width": 91.0341796875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Data_cluster.store"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 1968003440,
+      "version": 1,
+      "versionNonce": 1391300770,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Data cluster.store"
+        }
+      },
+      "text": "Analytics store",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Analytics store",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:orders/shape",
+      "type": "rectangle",
+      "x": 7,
+      "y": 50.76,
+      "width": 110.3027,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:orders"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1298842199,
+      "version": 1,
+      "versionNonce": 1395487577,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:orders->Data_cluster.ingest/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "orders"
+        }
+      }
+    },
+    {
+      "id": "entity:orders/text",
+      "type": "text",
+      "x": 20.14109609375,
+      "y": 62.4649265625,
+      "width": 84.0205078125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:orders"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 403852433,
+      "version": 1,
+      "versionNonce": 1643802843,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "orders"
+        }
+      },
+      "text": "Order service",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Order service",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:analyst/shape",
+      "type": "rectangle",
+      "x": 717.99,
+      "y": 50.76,
+      "width": 69.8135,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:analyst"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1916541068,
+      "version": 1,
+      "versionNonce": 1996627662,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Data_cluster.store->analyst/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "analyst"
+        }
+      }
+    },
+    {
+      "id": "entity:analyst/text",
+      "type": "text",
+      "x": 729.941671875,
+      "y": 62.4649265625,
+      "width": 45.91015625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:analyst"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 540934724,
+      "version": 1,
+      "versionNonce": 1079357446,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "analyst"
+        }
+      },
+      "text": "Analyst",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Analyst",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:orders->Data_cluster.ingest/arrow",
+      "type": "arrow",
+      "x": 117.77,
+      "y": 69,
+      "width": 103.10000000000001,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:orders->Data_cluster.ingest"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 1896110542,
+      "version": 1,
+      "versionNonce": 405741072,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "orders",
+          "to": "Data cluster.ingest"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          103.10000000000001,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:orders/shape",
+        "focus": -0.00022747017537140966,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Data_cluster.ingest/shape",
+        "focus": 0.00017853954650856382,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:orders->Data_cluster.ingest/label",
+      "type": "text",
+      "x": 149.53462109375002,
+      "y": 54.583146093749995,
+      "width": 38.3017578125,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:orders->Data_cluster.ingest"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 1992905365,
+      "version": 1,
+      "versionNonce": 1921438767,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "orders",
+          "to": "Data cluster.ingest"
+        }
+      },
+      "text": "events",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "events",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Data_cluster.ingest->Data_cluster.store/arrow",
+      "type": "arrow",
+      "x": 329.46,
+      "y": 69,
+      "width": 130.42000000000002,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Data_cluster.ingest->Data_cluster.store"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": null,
+      "seed": 557350873,
+      "version": 1,
+      "versionNonce": 2060718947,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Data cluster.ingest",
+          "to": "Data cluster.store"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          130.42000000000002,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Data_cluster.ingest/shape",
+        "focus": -0.00017853954650856382,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Data_cluster.store/bindingFrame",
+        "focus": 0.00018246450186001334,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:Data_cluster.ingest->Data_cluster.store/label",
+      "type": "text",
+      "x": 363.84813906249997,
+      "y": 54.583146093749995,
+      "width": 61.419921875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Data_cluster.ingest->Data_cluster.store"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 530112318,
+      "version": 1,
+      "versionNonce": 2087899136,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Data cluster.ingest",
+          "to": "Data cluster.store"
+        }
+      },
+      "text": "daily totals",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "daily totals",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Data_cluster.store->analyst/arrow",
+      "type": "arrow",
+      "x": 580.47,
+      "y": 69,
+      "width": 137.24,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Data_cluster.store->analyst"
+      ],
+      "frameId": null,
+      "index": "aN",
+      "roundness": null,
+      "seed": 895988944,
+      "version": 1,
+      "versionNonce": 1397440514,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Data cluster.store",
+          "to": "analyst"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          137.24,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Data_cluster.store/bindingFrame",
+        "focus": -0.00018246450186001334,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:analyst/shape",
+        "focus": 0.00022747017537034058,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:Data_cluster.store->analyst/label",
+      "type": "text",
+      "x": 616.2590390625,
+      "y": 54.583146093749995,
+      "width": 67.919921875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Data_cluster.store->analyst"
+      ],
+      "frameId": null,
+      "index": "aO",
+      "roundness": null,
+      "seed": 1426628531,
+      "version": 1,
+      "versionNonce": 1710868325,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Data cluster.store",
+          "to": "analyst"
+        }
+      },
+      "text": "sales report",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "sales report",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

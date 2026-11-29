@@ -1,0 +1,9 @@
+@startsalt
+title Booking a visit · customer journey
+{#
+  <b>Stage</b> | <b>Discover</b> | <b>Reserve</b> | <b>Arrive</b>
+  Action | Compare visits | Enter details | Find desk
+  Experience | Curious | Unsure about fee | Reassured
+  Customer says | A short visit suits me | Is this the full price? | I found my booking
+}
+@endsalt

@@ -1,0 +1,19 @@
+@startuml
+left to right direction
+skinparam shadowing false
+package Before {
+  rectangle "API [api]" as api_before
+  rectangle "Old index [old]  −" as old #F8DED7
+  api_before --> old : batch
+}
+package After {
+  rectangle "API [api]" as api_after
+  rectangle "Search [search]  +" as search #D6EFE0
+  api_after --> search : stream
+}
+old -[hidden]right- api_after
+legend bottom
+  Added: Search [search]   Removed: Old index [old]
+  Changed: API delivery from batch to stream
+endlegend
+@enduml

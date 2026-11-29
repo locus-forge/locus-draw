@@ -1,0 +1,288 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
+import { parsePlantumlSource, printPlantumlSource, validateDiagramSource, DrawSourceError } from '@locus-forge/locus-draw/source';
+
+// Run from a clean tarball consumer: resolution must use its installed package.
+const skill = new URL(import.meta.resolve('@locus-forge/locus-draw/skill'));
+const root = dirname(fileURLToPath(skill));
+const main = await readFile(skill, 'utf8');
+assert.match(main, /^---\nname: locus-draw\ndescription: "[^\n]+"\n---\n/);
+assert.ok(main.endsWith('\n') && !main.includes('\r'));
+const lines = main.split('\n').length - 1;
+assert.ok(lines <= 700, `SKILL.md has ${lines} lines; the limit is 700.`);
+
+async function filesBelow(directory) {
+  const files = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const file = resolve(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await filesBelow(file));
+    else { assert.ok(entry.isFile(), file); files.push(file); }
+  }
+  return files;
+}
+// Images are leaf resources: check them by type instead of reading them as text.
+async function checkImage(file) {
+  if (file.endsWith('.png')) {
+    const bytes = await readFile(file);
+    assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], file);
+    assert.equal(bytes.toString('latin1', 12, 16), 'IHDR', file);
+    assert.ok(bytes.readUInt32BE(16) > 0 && bytes.readUInt32BE(20) > 0, file);
+    return true;
+  }
+  if (file.endsWith('.svg')) {
+    const svg = await readFile(file, 'utf8');
+    assert.match(svg, /^(?:<\?xml[^>]*>\s*)?<svg[\s>]/, file);
+    assert.ok(svg.trimEnd().endsWith('</svg>'), file);
+    assert.doesNotMatch(svg, /<script[\s>]|(?:xlink:)?href="(?!#|data:)/i, file);
+    return true;
+  }
+  return false;
+}
+const files = await filesBelow(root);
+const reached = new Set([fileURLToPath(skill)]), pending = [...reached];
+let localLinks = 0, images = 0, scenes = 0;
+while (pending.length) {
+  const file = pending.pop();
+  if (await checkImage(file)) { images++; continue; }
+  const text = await readFile(file, 'utf8');
+  if (file.endsWith('.excalidraw')) {
+    const scene = JSON.parse(text);
+    assert.equal(scene.type, 'excalidraw', file);
+    assert.ok(Array.isArray(scene.elements) && scene.elements.length > 0, file);
+    scenes++;
+    continue;
+  }
+  const targets = [...text.matchAll(/\[[^\]\n]+\]\(([^)\n]+)\)/g)].map(match => match[1]);
+  if (file.endsWith('.puml')) targets.push(...[...text.matchAll(/^!include ([^<\n][^\n]*)$/gm)].map(match => match[1]));
+  assert.ok(text.endsWith('\n'), file);
+  assert.equal((text.match(/^```/gm) ?? []).length % 2, 0, file);
+  for (const target of targets) {
+    if (/^https?:\/\//.test(target) || target.startsWith('#')) continue;
+    const destination = resolve(dirname(file), target.split('#')[0]);
+    const path = relative(root, destination);
+    assert.ok(path !== '..' && !path.startsWith('../') && !isAbsolute(path), target);
+    assert.ok((await stat(destination)).isFile(), target);
+    localLinks++;
+    if (!reached.has(destination)) { reached.add(destination); pending.push(destination); }
+  }
+}
+assert.deepEqual([...reached].sort(), files.sort(), 'Every packaged resource must be reachable.');
+const sections = ['When to use it', 'Related types', 'Minimal source',
+  'Walk through the complete example', 'Limits', 'Run the example'];
+
+function checkWalkthrough(page, source, path) {
+  const walkthrough = page.split('## Walk through the complete example\n')[1].split('\n## ')[0];
+  const lines = source.trimEnd().split('\n');
+  let last = 0;
+  for (const row of walkthrough.matchAll(/^\| (\d+)(?:[–-](\d+))? \| (.+) \|$/gm)) {
+    const start = Number(row[1]);
+    const end = Number(row[2] ?? row[1]);
+    assert.ok(row[3].trim() && last < start && start <= end && end <= lines.length,
+      `${path}: invalid walkthrough row ${row[0]}`);
+    assert.ok(lines.slice(last, start - 1).every(line => !line.trim()),
+      `${path}: unexplained source lines before line ${start}`);
+    last = end;
+  }
+  assert.equal(last, lines.length, `${path}: walkthrough must explain the complete source`);
+}
+
+// Resource checks also run in consumers without PlantUML. Set LOCUS_DRAW_PLANTUML
+// to require the native catalog check with a particular installation.
+const configuredPlantuml = process.env.LOCUS_DRAW_PLANTUML;
+const plantuml = configuredPlantuml ? resolve(configuredPlantuml) : 'plantuml';
+const version = spawnSync(plantuml, ['-version'], { encoding: 'utf8', timeout: 30_000 });
+const skipPlantuml = !configuredPlantuml && version.error?.code === 'ENOENT';
+if (!skipPlantuml) {
+  if (version.error) throw version.error;
+  assert.equal(version.status, 0, version.stderr);
+}
+let nativeExamples = 0;
+const catalogPath = 'references/diagram-types.md';
+assert.ok(main.includes(`(${catalogPath})`), 'Link the complete catalog from the installed skill.');
+const catalog = await readFile(new URL(catalogPath, skill), 'utf8');
+const categoryRows = [...catalog.matchAll(/^\| <a id="([a-z0-9-]+)"><\/a>([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$/gm)];
+const categoryKeys = categoryRows.map(row => row[1]);
+// Keys are the type-reference slugs in the Diagram Design catalog at 1acb877.
+const expectedKeys = `architecture architecture-delta it-state flowchart sequence state er steps timeline git-graph
+swimlane quadrant radar polar loop nested tree org-chart layers exploded axonometric-plan venn pyramid bar waterfall treemap heatmap line gantt scatter high-level process medallion
+data-flow dp-integration dp-security-matrix sankey fishbone wardley kanban journey service-blueprint deployment dependency
+uml-class story-map db-schema sbgn requirement-traceability event-modeling unit-grid schedule-network`.split(/\s+/);
+assert.deepEqual(categoryKeys.toSorted(), expectedKeys.toSorted(), 'Catalog categories must match the source keys.');
+// Preserve older example URLs where the source catalog uses a broader category.
+const aliases = new Map(Object.entries({
+  architecture: ['c4-context', 'c4-container', 'c4-component'],
+  flowchart: ['branching-process'], state: ['state-machine'], er: ['entity-relationship'],
+  tree: ['task-tree'], process: ['linear-process', 'staged-process'],
+}));
+const declared = { plantuml: new Set(), js: new Set() };
+for (const [, key, , , plantumlCell, jsCell] of categoryRows) {
+  assert.ok(plantumlCell !== '—' || jsCell !== '—', `${key}: missing authoring route`);
+  for (const [route, cell] of [['plantuml', plantumlCell], ['js', jsCell]]) {
+    if (cell === '—') continue;
+    const slugs = [];
+    for (const link of cell.split(' · ')) {
+      const [, folder, file] = link.match(/^\[[^\]]+\]\((plantuml|js)\/(type-[a-z0-9-]+\.md)\)$/) ?? [];
+      assert.equal(folder, route, `${key}: invalid ${route} link ${link}`);
+      slugs.push(file.slice(5, -3));
+      declared[route].add(file);
+    }
+    assert.deepEqual(slugs.toSorted(), (aliases.get(key) ?? [key]).toSorted(), `${key}: wrong ${route} example`);
+  }
+}
+const expectedAssets = new Map();
+let typeReferences = 0;
+let installedScripts = 0;
+
+async function regenerateScript(full, shippedScene, { args = [], minimal } = {}) {
+  // A sibling of the consumer's probe resolves its installed npm package for inline snippets.
+  const directory = await mkdtemp(join(dirname(fileURLToPath(import.meta.url)), '.draw-skill-js-'));
+  try {
+    const output = join(directory, 'generated.excalidraw');
+    // The JS route must work when neither Java nor PlantUML is on PATH.
+    const run = {
+      cwd: directory, env: { ...process.env, PATH: directory, LOCUS_DRAW_PLANTUML: join(directory, 'absent') },
+      timeout: 30_000,
+    };
+    if (minimal) {
+      execFileSync(process.execPath, ['--input-type=module'], { ...run, input: minimal });
+      const files = (await readdir(directory)).filter(file => file.endsWith('.excalidraw'));
+      assert.equal(files.length, 1, `The minimal example must write one scene: ${full.href}`);
+      const scene = JSON.parse(await readFile(join(directory, files[0]), 'utf8'));
+      assert.ok(scene.type === 'excalidraw' && scene.elements.length, full.href);
+    }
+    execFileSync(process.execPath, [fileURLToPath(full), ...args, output], run);
+    const generated = JSON.parse(await readFile(output, 'utf8'));
+    const shipped = JSON.parse(await readFile(shippedScene, 'utf8'));
+    const drawing = ({ elements }) => elements.map(({ type, x, y, width, height, text, points, backgroundColor, strokeColor,
+      startBinding, endBinding, strokeStyle, groupIds, endArrowhead, startArrowhead }) => ({ type, x, y, width, height, text, points, backgroundColor, strokeColor, strokeStyle, groupIds, endArrowhead, startArrowhead,
+      from: startBinding?.elementId, to: endBinding?.elementId }));
+    assert.equal(generated.type, 'excalidraw', full.href);
+    assert.deepEqual(drawing(generated), drawing(shipped), `Installed JS output differs: ${full.href}`);
+    return generated.elements;
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+for (const [route, source, fence] of [
+  ['plantuml', 'plantuml.puml', 'plantuml'],
+  ['js', 'draw-code.mjs', 'js'],
+]) {
+  const pages = (await readdir(new URL(`references/${route}/`, skill))).sort();
+  assert.deepEqual(pages, [...declared[route]].sort(), `Every ${route} page must have an entry in the catalog.`);
+  typeReferences += pages.length;
+  for (const file of pages) {
+    assert.match(file, /^type-[a-z0-9-]+\.md$/);
+    const path = `references/${route}/${file}`;
+    const page = await readFile(new URL(path, skill), 'utf8');
+    assert.deepEqual([...page.matchAll(/^## (.+)$/gm)].map(match => match[1]), sections, path);
+    const slug = file.slice(5, -3);
+    const asset = `assets/types/${slug}/${source.split('.')[0]}`;
+    const artifacts = [`assets/types/${slug}/${source}`, `${asset}.png`, `${asset}.excalidraw`];
+    expectedAssets.set(slug, [...(expectedAssets.get(slug) ?? []), ...artifacts]);
+    for (const linked of artifacts) {
+      assert.ok(page.includes(`(../../${linked})`), `${path} must link ${linked}`);
+    }
+    const minimal = page.split('\n```' + fence + '\n')[1]?.split('\n```')[0];
+    assert.ok(minimal?.trim(), `${path} needs a ${fence} example`);
+    const full = new URL(`assets/types/${slug}/${source}`, skill);
+    const fullText = await readFile(full, 'utf8');
+    checkWalkthrough(page, fullText, path);
+    if (route === 'js') {
+      const elements = await regenerateScript(full, new URL(`${asset}.excalidraw`, skill), { minimal });
+      installedScripts++;
+      if (slug === 'heatmap') {
+        const cells = elements.filter(e => /^cell-\d+-\d+$/.test(e.id));
+        assert.equal(cells.length, 4, 'The heatmap example contains two rows and two columns.');
+        const cellGroups = new Set();
+        for (const cell of cells) {
+          assert.equal(cell.groupIds.length, 1, 'Each heatmap cell moves with its value.');
+          const [group] = cell.groupIds;
+          cellGroups.add(group);
+          assert.deepEqual(elements.filter(e => e.groupIds.includes(group)).map(e => e.type), ['rectangle', 'text']);
+        }
+        assert.equal(cellGroups.size, 4, 'Each heatmap cell is independently editable.');
+      }
+      if (slug === 'pyramid') {
+        const extra = ['funnel.excalidraw', 'funnel.png'].map(name => `assets/types/pyramid/${name}`);
+        for (const file of extra) assert.ok(page.includes(`(../../${file})`), `Missing funnel artifact: ${file}`);
+        expectedAssets.get(slug).push(...extra);
+        const funnel = await regenerateScript(full, new URL(extra[0], skill), { args: ['--funnel'] });
+        const widths = funnel.filter(e => /^tier-\d+$/.test(e.id)).map(e => Math.abs(e.points[2][0] - e.points[3][0]));
+        assert.deepEqual(widths, [200, 140, 90, 50], 'Funnel widths encode the four stage counts.');
+      }
+    } else {
+      for (const sample of [minimal, fullText]) {
+        const kind = sample.match(/^@start([a-z]+)\n/)?.[1];
+        assert.ok(kind && sample.trimEnd().endsWith(`@end${kind}`), path);
+        if (!skipPlantuml) {
+          const result = spawnSync(plantuml, ['--no-error-image', '-tsvg', '-pipe'], {
+            cwd: new URL('.', full), input: sample, encoding: 'utf8', timeout: 30_000,
+          });
+          if (result.error) throw result.error;
+          assert.equal(result.status, 0, `${path}: ${result.stderr}`);
+          assert.match(result.stdout, /<svg\b/, path);
+          if (kind === 'dot') assert.match(result.stdout, /class="graph"/, path);
+          nativeExamples++;
+        }
+      }
+    }
+  }
+}
+const assetRoot = new URL('assets/types/', skill);
+assert.deepEqual((await readdir(assetRoot)).sort(), [...expectedAssets.keys()].sort());
+for (const [slug, artifacts] of expectedAssets) {
+  const packaged = (await readdir(new URL(slug + '/', assetRoot))).map(file => `assets/types/${slug}/${file}`);
+  assert.deepEqual(packaged.sort(), artifacts.sort(), `${slug}: ship the artifacts for each declared route`);
+}
+for (const path of [
+  'references/javascript-authoring.md',
+  'references/javascript-layout.md',
+  'references/semantic-templates.md',
+  'assets/examples/minimal.mjs',
+  'assets/examples/minimal-js.png',
+]) {
+  assert.ok(reached.has(fileURLToPath(new URL(path, skill))), `Missing linked JS/TS resource: ${path}`);
+}
+const language = await readFile(new URL('references/plantuml.md', skill), 'utf8');
+const schema = await readFile(new URL('references/source-schema.md', skill), 'utf8');
+for (const section of ['## Identity', '## Order', '## Closed tags', '## Extension reference', '## Diagnostics', '## Printing back']) {
+  assert.ok(language.includes(section), section);
+}
+assert.ok(schema.includes('## Source diagnostics'));
+const examples = [];
+for (const name of ['c4', 'editorial', 'minimal', 'curved']) {
+  assert.ok(reached.has(fileURLToPath(new URL(`assets/examples/${name}.png`, skill))), `Missing linked PNG for ${name}`);
+  const text = await readFile(new URL(`assets/examples/${name}.puml`, skill), 'utf8');
+  const parsed = parsePlantumlSource(text, { sourcePath: `${name}.puml` });
+  assert.deepEqual(parsed.diagnostics, [], name);
+  assert.deepEqual(validateDiagramSource(parsed.source), parsed.source, name);
+  assert.deepEqual(parsePlantumlSource(printPlantumlSource(parsed.source)).source, parsed.source, name);
+  examples.push({ name, nodes: parsed.source.nodes.length, relations: parsed.source.relations.length });
+}
+let referenceExamples = 0;
+for (const [, text] of language.matchAll(/```plantuml\n([\s\S]*?)\n```/g)) {
+  if (!text.startsWith('@startuml')) continue;
+  const parsed = parsePlantumlSource(text);
+  assert.deepEqual(parsed.diagnostics, []);
+  assert.deepEqual(parsePlantumlSource(printPlantumlSource(parsed.source)).source, parsed.source);
+  referenceExamples++;
+}
+assert.ok(referenceExamples > 0);
+const minimal = await readFile(new URL('assets/examples/minimal.puml', skill), 'utf8');
+for (const [text, code] of [
+  [minimal.replace('@enduml', 'LM_LineShape(spline)\n@enduml'), 'LINE_SHAPE_UNSUPPORTED'],
+  [minimal.replace('@enduml', 'LM_Shape("customer-shop", spline)\n@enduml'), 'INVALID_VALUE'],
+  [minimal.replace('LM_Cell(shop, 1, 0)\n', ''), 'GRID_CELL_MISSING'],
+  [minimal.replace('../locus-map.puml', '../private.puml'), 'PREPROCESSOR_UNSUPPORTED'],
+]) {
+  assert.notEqual(text, minimal, `Negative case ${code} must change the example.`);
+  assert.throws(() => parsePlantumlSource(text, { sourcePath: 'negative.puml' }), error => error instanceof DrawSourceError
+    && error.diagnostics.some(row => row.code === code && row.sourcePath === 'negative.puml' && row.line >= 1 && row.column >= 1));
+}
+console.log(JSON.stringify({ skill: skill.href, lines, files: files.length, localLinks, images, scenes,
+  categories: categoryKeys.length, typeReferences, installedScripts, nativeExamples: skipPlantuml ? 'skipped: PlantUML unavailable' : nativeExamples,
+  examples, referenceExamples,
+  roundTrips: true, negativeCases: 4, runtimeBuild: 'not exercised by this resource probe' }));

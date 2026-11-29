@@ -1,0 +1,8 @@
+@startdot
+digraph scaled {
+  graph [size="1,1"]
+  node [shape=ellipse, penwidth=2]
+  edge [style=dashed]
+  a -> b
+}
+@enddot

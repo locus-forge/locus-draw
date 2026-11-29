@@ -1,0 +1,1405 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 1346,
+      "height": 334,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "title:0/text",
+      "type": "text",
+      "x": 593.15896875,
+      "y": 11.7049265625,
+      "width": 153.2890625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 676296155,
+      "version": 1,
+      "versionNonce": 422688269,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "title",
+          "part": "text"
+        }
+      },
+      "text": "SMS notification delivery",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "SMS notification delivery",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:notifications/shape",
+      "type": "rectangle",
+      "x": 7,
+      "y": 44.4883,
+      "width": 1002.48,
+      "height": 276,
+      "angle": 0,
+      "strokeColor": "#444444",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:notifications"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 1687505893,
+      "version": 1,
+      "versionNonce": 662299775,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "notifications"
+        }
+      }
+    },
+    {
+      "id": "cluster:notifications/text",
+      "type": "text",
+      "x": 439.76734375,
+      "y": 68.43668749999999,
+      "width": 136.9453125,
+      "height": 18.4,
+      "angle": 0,
+      "strokeColor": "#444444",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:notifications"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 1222871559,
+      "version": 1,
+      "versionNonce": 504980681,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "notifications"
+        }
+      },
+      "text": "Notification Service",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Notification Service",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:notifications/text-2",
+      "type": "text",
+      "x": 485.9040625,
+      "y": 86.793365625,
+      "width": 44.671875,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#444444",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:notifications"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 864011588,
+      "version": 1,
+      "versionNonce": 103600902,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "notifications"
+        }
+      },
+      "text": "[system]",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "[system]",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:notifications.worker/shape",
+      "type": "rectangle",
+      "x": 31,
+      "y": 123.4883,
+      "width": 954.48,
+      "height": 173,
+      "angle": 0,
+      "strokeColor": "#444444",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:notifications.worker"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 915651023,
+      "version": 1,
+      "versionNonce": 1768182577,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "notifications.worker"
+        }
+      }
+    },
+    {
+      "id": "cluster:notifications.worker/text",
+      "type": "text",
+      "x": 440.80640625,
+      "y": 147.4366875,
+      "width": 134.8671875,
+      "height": 18.4,
+      "angle": 0,
+      "strokeColor": "#444444",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:notifications.worker"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 2109031321,
+      "version": 1,
+      "versionNonce": 1780731811,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "notifications.worker"
+        }
+      },
+      "text": "Notification Worker",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Notification Worker",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:notifications.worker/text-2",
+      "type": "text",
+      "x": 480.2234484375,
+      "y": 165.793365625,
+      "width": 56.033203125,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#444444",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:notifications.worker"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 1124378922,
+      "version": 1,
+      "versionNonce": 1585797244,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "notifications.worker"
+        }
+      },
+      "text": "[container]",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "[container]",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:notifications.worker.job_input/shape",
+      "type": "rectangle",
+      "x": 47,
+      "y": 194.5083,
+      "width": 167.8408,
+      "height": 85.9531,
+      "angle": 0,
+      "strokeColor": "#78A8D8",
+      "backgroundColor": "#85BBF0",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.job_input"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 1906168168,
+      "version": 1,
+      "versionNonce": 842139482,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:notifications.worker.job_input->notifications.worker.formatter/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "notifications.worker.job_input"
+        }
+      }
+    },
+    {
+      "id": "entity:notifications.worker.job_input/text",
+      "type": "text",
+      "x": 94.56009843749999,
+      "y": 205.969565625,
+      "width": 72.720703125,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.job_input"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 1170210728,
+      "version": 1,
+      "versionNonce": 892070426,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "notifications.worker.job_input"
+        }
+      },
+      "text": "«component»",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "«component»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:notifications.worker.job_input/text-2",
+      "type": "text",
+      "x": 98.00638750000002,
+      "y": 220.58948750000002,
+      "width": 65.828125,
+      "height": 18.4,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.job_input"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 1720665495,
+      "version": 1,
+      "versionNonce": 1926014233,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "notifications.worker.job_input"
+        }
+      },
+      "text": "Job Input",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Job Input",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:notifications.worker.job_input/text-3",
+      "type": "text",
+      "x": 60.1069234375,
+      "y": 255.6780265625,
+      "width": 141.626953125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.job_input"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 1703887876,
+      "version": 1,
+      "versionNonce": 570987846,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "notifications.worker.job_input"
+        }
+      },
+      "text": "Receives the message",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Receives the message",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:notifications.worker.formatter/shape",
+      "type": "rectangle",
+      "x": 375.84,
+      "y": 194.5083,
+      "width": 198.1582,
+      "height": 85.9531,
+      "angle": 0,
+      "strokeColor": "#78A8D8",
+      "backgroundColor": "#85BBF0",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.formatter"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 1858722202,
+      "version": 1,
+      "versionNonce": 1930444332,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:notifications.worker.job_input->notifications.worker.formatter/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:notifications.worker.formatter->notifications.worker.delivery_adapter/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "notifications.worker.formatter"
+        }
+      }
+    },
+    {
+      "id": "entity:notifications.worker.formatter/text",
+      "type": "text",
+      "x": 438.5586984375,
+      "y": 205.969565625,
+      "width": 72.720703125,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.formatter"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 480756170,
+      "version": 1,
+      "versionNonce": 216874908,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "notifications.worker.formatter"
+        }
+      },
+      "text": "«component»",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "«component»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:notifications.worker.formatter/text-2",
+      "type": "text",
+      "x": 405.56363124999996,
+      "y": 220.58948750000002,
+      "width": 138.7109375,
+      "height": 18.4,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.formatter"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 1929676725,
+      "version": 1,
+      "versionNonce": 2134969679,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "notifications.worker.formatter"
+        }
+      },
+      "text": "Message Formatter",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Message Formatter",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:notifications.worker.formatter/text-3",
+      "type": "text",
+      "x": 391.26089687499996,
+      "y": 255.6780265625,
+      "width": 167.31640625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.formatter"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 1912899106,
+      "version": 1,
+      "versionNonce": 1200703796,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "notifications.worker.formatter"
+        }
+      },
+      "text": "Prepares message content",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Prepares message content",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:notifications.worker.delivery_adapter/shape",
+      "type": "rectangle",
+      "x": 788,
+      "y": 194.5083,
+      "width": 181.4785,
+      "height": 85.9531,
+      "angle": 0,
+      "strokeColor": "#78A8D8",
+      "backgroundColor": "#85BBF0",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.delivery_adapter"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 1186929036,
+      "version": 1,
+      "versionNonce": 1514422222,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:notifications.worker.formatter->notifications.worker.delivery_adapter/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:notifications.worker.delivery_adapter->sms_gateway/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "notifications.worker.delivery_adapter"
+        }
+      }
+    },
+    {
+      "id": "entity:notifications.worker.delivery_adapter/text",
+      "type": "text",
+      "x": 842.3788984375,
+      "y": 205.969565625,
+      "width": 72.720703125,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.delivery_adapter"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 869506372,
+      "version": 1,
+      "versionNonce": 103000838,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "notifications.worker.delivery_adapter"
+        }
+      },
+      "text": "«component»",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "«component»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:notifications.worker.delivery_adapter/text-2",
+      "type": "text",
+      "x": 819.6025312500001,
+      "y": 220.58948750000002,
+      "width": 118.2734375,
+      "height": 18.4,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.delivery_adapter"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 430039675,
+      "version": 1,
+      "versionNonce": 1634110125,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "notifications.worker.delivery_adapter"
+        }
+      },
+      "text": "Delivery Adapter",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Delivery Adapter",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:notifications.worker.delivery_adapter/text-3",
+      "type": "text",
+      "x": 804.01903515625,
+      "y": 255.6780265625,
+      "width": 149.4404296875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:notifications.worker.delivery_adapter"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 413262056,
+      "version": 1,
+      "versionNonce": 452495066,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "notifications.worker.delivery_adapter"
+        }
+      },
+      "text": "Sends prepared content",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Sends prepared content",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:sms_gateway/shape",
+      "type": "rectangle",
+      "x": 1203.48,
+      "y": 210.9983,
+      "width": 129.127,
+      "height": 52.9766,
+      "angle": 0,
+      "strokeColor": "#8A8A8A",
+      "backgroundColor": "#576B7D",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:sms_gateway"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 940893990,
+      "version": 1,
+      "versionNonce": 1564515592,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:notifications.worker.delivery_adapter->sms_gateway/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "sms_gateway"
+        }
+      }
+    },
+    {
+      "id": "entity:sms_gateway/text",
+      "type": "text",
+      "x": 1217.6851015625,
+      "y": 222.45956562499998,
+      "width": 100.716796875,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:sms_gateway"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": null,
+      "seed": 1018284094,
+      "version": 1,
+      "versionNonce": 1142937856,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "sms_gateway"
+        }
+      },
+      "text": "«external_system»",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "«external_system»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:sms_gateway/text-2",
+      "type": "text",
+      "x": 1216.91459375,
+      "y": 237.0794875,
+      "width": 102.2578125,
+      "height": 18.4,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:sms_gateway"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 1919551425,
+      "version": 1,
+      "versionNonce": 151385227,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "sms_gateway"
+        }
+      },
+      "text": "SMS Gateway",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "SMS Gateway",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:notifications.worker.job_input->notifications.worker.formatter/arrow",
+      "type": "arrow",
+      "x": 215.15,
+      "y": 237.4883,
+      "width": 160.26000000000002,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:notifications.worker.job_input->notifications.worker.formatter"
+      ],
+      "frameId": null,
+      "index": "aN",
+      "roundness": null,
+      "seed": 910133054,
+      "version": 1,
+      "versionNonce": 1749448704,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "notifications.worker.job_input",
+          "to": "notifications.worker.formatter"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          160.26000000000002,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:notifications.worker.job_input/shape",
+        "focus": 0.0000802763367479612,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:notifications.worker.formatter/shape",
+        "focus": -0.00008027633674687938,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:notifications.worker.job_input->notifications.worker.formatter/label",
+      "type": "text",
+      "x": 250.1495734375,
+      "y": 223.949565625,
+      "width": 91.376953125,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:notifications.worker.job_input->notifications.worker.formatter"
+      ],
+      "frameId": null,
+      "index": "aO",
+      "roundness": null,
+      "seed": 1001088869,
+      "version": 1,
+      "versionNonce": 17297407,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "notifications.worker.job_input",
+          "to": "notifications.worker.formatter"
+        }
+      },
+      "text": "Passes message",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Passes message",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:notifications.worker.formatter->notifications.worker.delivery_adapter/arrow",
+      "type": "arrow",
+      "x": 574.47,
+      "y": 237.4883,
+      "width": 213.30999999999995,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:notifications.worker.formatter->notifications.worker.delivery_adapter"
+      ],
+      "frameId": null,
+      "index": "aP",
+      "roundness": null,
+      "seed": 1625523278,
+      "version": 1,
+      "versionNonce": 1866012816,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "notifications.worker.formatter",
+          "to": "notifications.worker.delivery_adapter"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          213.30999999999995,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:notifications.worker.formatter/shape",
+        "focus": 0.00008027633674687938,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:notifications.worker.delivery_adapter/shape",
+        "focus": -0.00008027633674586988,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:notifications.worker.formatter->notifications.worker.delivery_adapter/label",
+      "type": "text",
+      "x": 614.372065625,
+      "y": 223.949565625,
+      "width": 133.41796875,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:notifications.worker.formatter->notifications.worker.delivery_adapter"
+      ],
+      "frameId": null,
+      "index": "aQ",
+      "roundness": null,
+      "seed": 1722318101,
+      "version": 1,
+      "versionNonce": 1234226863,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "notifications.worker.formatter",
+          "to": "notifications.worker.delivery_adapter"
+        }
+      },
+      "text": "Passes prepared content",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Passes prepared content",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:notifications.worker.delivery_adapter->sms_gateway/arrow",
+      "type": "arrow",
+      "x": 969.57,
+      "y": 237.4883,
+      "width": 233.51999999999987,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:notifications.worker.delivery_adapter->sms_gateway"
+      ],
+      "frameId": null,
+      "index": "aR",
+      "roundness": null,
+      "seed": 1996448112,
+      "version": 1,
+      "versionNonce": 601397410,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "notifications.worker.delivery_adapter",
+          "to": "sms_gateway"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          233.51999999999987,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:notifications.worker.delivery_adapter/shape",
+        "focus": 0.00008027633674677206,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:sms_gateway/shape",
+        "focus": -0.00006417927915424964,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:notifications.worker.delivery_adapter->sms_gateway/label",
+      "type": "text",
+      "x": 1035.8667015625,
+      "y": 209.949565625,
+      "width": 128.091796875,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:notifications.worker.delivery_adapter->sms_gateway"
+      ],
+      "frameId": null,
+      "index": "aS",
+      "roundness": null,
+      "seed": 697477203,
+      "version": 1,
+      "versionNonce": 1038434693,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "notifications.worker.delivery_adapter",
+          "to": "sms_gateway"
+        }
+      },
+      "text": "Sends prepared content",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Sends prepared content",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:notifications.worker.delivery_adapter->sms_gateway/label-2",
+      "type": "text",
+      "x": 1076.9116734375,
+      "y": 224.082465625,
+      "width": 46.001953125,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#666666",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:notifications.worker.delivery_adapter->sms_gateway"
+      ],
+      "frameId": null,
+      "index": "aT",
+      "roundness": null,
+      "seed": 74399160,
+      "version": 1,
+      "versionNonce": 205436970,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "notifications.worker.delivery_adapter",
+          "to": "sms_gateway"
+        }
+      },
+      "text": "[HTTPS]",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "[HTTPS]",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+
+title Loan requests · Library Loans containers
+LAYOUT_LEFT_RIGHT()
+skinparam shadowing false
+UpdateElementStyle("container", $bgColor="#2D6BA2")
+
+System_Boundary(library_loans, "Library Loans") {
+  Container(reader_web, "Reader Web", "React", "Provides the loan request interface")
+  Container(loan_api, "Loan API", "Node.js", "Handles loan requests")
+  ContainerDb(loan_store, "Loan Store", "PostgreSQL", "Persists loan records")
+}
+
+Rel(reader_web, loan_api, "Requests a loan", "HTTPS")
+Rel(loan_api, loan_store, "Records the loan", "SQL")
+@enduml

@@ -1,0 +1,8 @@
+@startchart
+title Elapsed time in seconds by batch size
+x-axis "Batch size" 0 --> 100
+y-axis 0 --> 50
+scatter "Timed runs" [(10,8), (20,12), (60,22), (90,40)] #426B92
+scatter "Repeat at (20,12)" [(20,12)] #A95135 <<square>>
+caption Square: two runs coincide at (20,12). One unknown size omitted.
+@endchart

@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+
+title Notification Worker · Components
+LAYOUT_LEFT_RIGHT()
+skinparam shadowing false
+UpdateElementStyle("external_system", $bgColor="#576B7D")
+
+Container_Boundary(worker, "Notification Worker") {
+  Component(job_input, "Job Input", "", "Receives the message")
+  Component(formatter, "Message Formatter", "", "Prepares message content")
+  Component(delivery_adapter, "Delivery Adapter", "", "Sends prepared content")
+}
+System_Ext(sms_gateway, "SMS Gateway")
+
+Rel(job_input, formatter, "Passes message")
+Rel(formatter, delivery_adapter, "Passes prepared content")
+Rel(delivery_adapter, sms_gateway, "Sends prepared content", "HTTPS")
+@enduml

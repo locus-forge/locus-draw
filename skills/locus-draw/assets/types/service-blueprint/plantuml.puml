@@ -1,0 +1,15 @@
+@startdot
+digraph service {
+  node [shape=plain];
+  flow [label=<
+  <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
+    <TR><TD><B>Layer</B></TD><TD><B>Request</B></TD><TD><B>Confirm</B></TD></TR>
+    <TR><TD>Customer</TD><TD>Choose visit</TD><TD>Read confirmation</TD></TR>
+    <TR><TD>Frontstage</TD><TD>Submit booking</TD><TD PORT="show">Show reference</TD></TR>
+    <TR><TD COLSPAN="3" BGCOLOR="#DFE9F4"><B>LINE OF VISIBILITY</B></TD></TR>
+    <TR><TD>Backstage</TD><TD>Reserve seat</TD><TD PORT="created">Create reference</TD></TR>
+    <TR><TD>Support</TD><TD>Check availability</TD><TD>Send receipt</TD></TR>
+  </TABLE>>];
+  flow:created:e -> flow:show:e [label="reference"];
+}
+@enddot

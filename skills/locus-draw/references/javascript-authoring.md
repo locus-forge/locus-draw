@@ -1,0 +1,170 @@
+# JavaScript/TypeScript authoring
+
+Write a JavaScript ES module (`.mjs`) or a TypeScript file (`.ts`) that imports
+the public Draw API from `@locus-forge/locus-draw`. The script writes an
+editable `.excalidraw` scene. Use the [package setup](runtime.md#install-draw) if Draw needs
+to be installed in the project that will run the script.
+
+## Choose the API by meaning
+
+| What the reader needs | API | Boundary |
+| --- | --- | --- |
+| Internal containers and dependencies | `buildDiagramSpec({ template: "c4.container", ... })` | One system, 2–6 internal containers. Fixed left-aligned cards and label placement. |
+| Ordered calls and returns | `sequence.interaction` template | No native concurrency, alternatives, or loops |
+| Who owns each step and where work changes hands | [Vertical owner columns](js/type-swimlane.md) using `Scene` and `layout.connectRouted` | Read top to bottom. Choose `flow.swimlane` when the reader needs horizontal owner rows and the graph fits its limits. |
+| Lanes across ordered stages, wrapping or feedback | `flow.band` template | Engine owns card sizes, band wrapping and ports |
+| Measurements by row and column | [Heatmap template](js/type-heatmap.md) | Validates a rectangular matrix and derives positions, fills and the numeric legend. |
+| A small named graph outside these genres | `diagram.flow(scene, ...)` | Measured rows, not a general graph solver |
+| A hierarchy or a long process | `layout.tree`, `layout.processFlow` | Same tree data; the planner can pick the family |
+| Nested sections or an editable redraw | `layout.*` | Explicit composition; some advanced geometry remains caller-controlled |
+
+- Use [custom composition](javascript-layout.md) for the centered C4 cards and
+  near-line labels in the [view guide](views.md), for vertical owner columns,
+  or when fixed card widths make a staged process hard to read. Otherwise,
+  check the [semantic template](semantic-templates.md) limits and example spec.
+- For a named graph, use the [shop starter](../assets/examples/minimal.mjs) and
+  the declarations below.
+- For nested sections, custom geometry, or a tree, read
+  [composition and layout](javascript-layout.md).
+
+## Export a scene and PNG
+
+Copy [review-build.mjs](../assets/common-cases/review-build.mjs) into a project
+with Draw installed. Set `CHROMIUM_PATH` to a local Chrome or Chromium executable.
+
+```sh
+node review-build.mjs out/review-build
+```
+
+The script ends with `await scene.export(outDir)`. The new directory contains
+[scene.excalidraw](../assets/common-cases/review-build.excalidraw),
+[scene.png](../assets/common-cases/review-build.png) and `diagnostics.json`.
+The package supplies the official Excalidraw renderer and fonts. Relative
+output paths resolve from the working directory. Choose a fresh directory
+for each build. You can pass `{ chromiumPath, timeoutMs }` as the second
+argument (the browser timeout defaults to 60000 ms).
+
+Each card groups a frame with its label and uses `.withBindingTarget(frame)`.
+`connectRouted(scene, review, build, { from: "bottom", to: "top", path:
+"orthogonal", bindings: true })` takes its endpoints from those frames.
+Move a card in the source and rerun to calculate the full route. In the saved
+scene, dragging a card moves the bound end. The editor controls how its
+intermediate points respond. For a precise manual path, pass absolute points
+in travel order to `scene.line(...)` or `scene.arrow(...)`.
+
+A text element with an explicit `width` (or `w`) has a fixed-width text box.
+If a line exceeds it, the editor wraps the text and the build report gives
+`TEXT_WIDTH_OVERFLOW`, the element ID, position, measured and allocated widths.
+Widen the box or insert a line break. Text without a width grows to fit.
+
+## Choose the appearance
+
+With `Scene`, choose typography, card appearance and connector appearance
+independently. Use one set of settings for the diagram and override individual
+elements where their role calls for it. Keep the node IDs and edge directions.
+
+| What to style | How |
+| --- | --- |
+| Text | Pass `family: EXCALIFONT` to `scene.text()` for Excalidraw's hand-drawn typeface. Pass `family: 2` for sans serif. |
+| Card | Pass `color`, `strokeWidth`, and `dashed` to `scene.rect()`. Set `backgroundColor`, `roundness`, and `roughness` on the returned rectangle. |
+| Connector | Pass `color`, `strokeWidth`, `dashed`, and the desired `path` to `layout.connectRouted()`. Set `roughness` on the returned `arrow`. Use dashes consistently where they indicate a different kind of relation. |
+
+For a PlantUML-like appearance, start with clean strokes (`roughness = 0`)
+and the [visual grammar of the view](views.md). Excalifont can change the
+typeface while preserving the shapes and layout. On custom C4 cards, use
+`scene.text()` with `align: "center"` and the measured inner card width.
+With explicit points in `scene.arrow()`, use `roundness: { type: 2 }` for
+soft bends.
+
+## Declare nodes and relationships
+
+Copy the [shop starter](../assets/examples/minimal.mjs) into a project with Draw
+installed. Keep the source name `diagram.mjs` or use `diagram.ts` if the project
+uses TypeScript. The argument sets the output path.
+
+```sh
+# JavaScript ES module
+node diagram.mjs out/shop-context.excalidraw
+
+# TypeScript in a project with tsx installed
+npx --no-install tsx diagram.ts out/shop-context.excalidraw
+```
+
+The starter declares two named nodes in one row and connects the customer to
+the shop. The [PNG](../assets/examples/minimal-js.png) shows
+the scene after export. Its [legacy PlantUML counterpart](../assets/examples/minimal.puml)
+uses the same nodes and relation and carries element details and citations.
+
+IDs connect declarations; labels explain them to the reader. Change a visible
+title without changing its ID when identity is unchanged. Declare meaningful edge
+IDs when you need to refer to an edge later. Use an action and object such as
+“Submits order” or “Reads customer record”, rather than a generic “Uses”.
+`from`/`to` establish direction; a visual direction hint does not reverse meaning.
+For component diagrams, name modules and explain responsibility. For process
+diagrams, name actions and explain results. An actor is not a decision diamond.
+
+The same relationship has genre-specific field names:
+
+| API | Relationship declaration | Visible text |
+| --- | --- | --- |
+| Named graph | `graph.edge("api", "worker", { id: "submit", label: "Submits order" })` | `label` |
+| Strict C4 | `relationships: [{ id: "submit", from: "api", to: "worker", description: "Submits order", technology: "HTTPS" }]` | `description` and optional `technology` |
+| Band flow | `edges: [{ from: "accept", to: "process", label: "Accepted", kind: "primary" }]` | `label`; `kind` has band-specific semantics |
+| Swimlane | `transitions: [{ id: "handoff", from: "accept", to: "process", label: "Accepted" }]` | `label` |
+| Sequence | `messages: [{ id: "request", from: "api", to: "worker", label: "Process order", kind: "call" }]` | `label`; array order is temporal order |
+
+These rows are fragments for their respective specs, not interchangeable schemas.
+Do not transfer an edge `kind` across genres without checking its meaning.
+
+## Where nodes go
+
+For `diagram.flow`, insertion order determines the default left-to-right row.
+`graph.row("name", [ids])` declares explicit rows in call order. Every node should
+appear once; omitted nodes are appended in an extra row. `two-row-flow` splits
+insertion order into two halves when explicit rows are absent. It does not infer
+stages, dependencies, or optimal positions from the edges. Changing an edge's
+`direction` changes connector routing, not the node layout.
+
+The engine measures cards, positions them within those rows, and resolves
+overlaps. Its graph router chooses direct or outer paths; use `lane: "outer"`
+only for a meaningful secondary route. Feedback and provenance edges are dashed
+by default. This path does not promise arbitrary obstacle-free graph routing or
+native connectors that follow every manual move. Inspect the rendered result.
+
+Strict templates own their geometry: C4 uses a bounded grid, sequence lays out
+participants and message order, swimlane places activities by ownership and flow,
+and band wraps lane/stage cells into bands. Authors supply semantic order and
+membership, not pixel coordinates. For hierarchies and long processes, describe
+the tree as data and let `layout.planTreeLayout` choose the family; see
+[tree specifications](javascript-layout.md#tree-layout-and-data-only-specs).
+For explicit sections and rows, use the
+[grid with half-steps](javascript-layout.md#grid-with-half-steps). Place
+cards from their measured content, then set ports and route clear connections.
+When placing a label on a routed segment, measure the text and allow enough
+clearance to keep the label near the line.
+
+Some older graph types expose unsupported knobs. In `diagram.flow`, edge
+`labelOffset` is ignored, node `body`/`text` are not applied per node, and
+`overrides.lanes` does not place rows. Use `bullets` for node body text, the
+row APIs above, and engine-owned label placement.
+
+## Build, inspect, and regenerate
+
+For strict templates, call `buildDiagramSpec(spec, { seed: 42 })`, inspect `ok`
+and `diagnostics`, then call `await result.scene.export(outDir)` on success. For a named graph, call
+`layout()` and `assertHealthy()` before `scene.write(...)`. These checks have
+different coverage; success is not proof that a reader understands the diagram.
+
+Open the scene in Excalidraw and inspect labels, crossings, clipping, and
+reading order. Use `await scene.export(outDir)` on the authored `Scene` to regenerate both files.
+
+When the diagram follows data, let the script read the data file and write one
+scene per input, as the [tree script](javascript-layout.md#typescript-path)
+does. Run it again when the data changes.
+
+Keep the JS/TS source as the authored truth. Regeneration uses that source and
+does not merge manual canvas edits back into it. A hand-edited scene can be kept
+as a separate presentation artifact; there is no general scene-to-model
+round-trip. C4 and sequence template arrows are editable but unbound; swimlane
+and band connectors have native bindings. Do not promise identical edit behavior
+for every authoring layer.

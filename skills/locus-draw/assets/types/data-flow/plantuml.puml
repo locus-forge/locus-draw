@@ -1,0 +1,30 @@
+@startuml
+title Air monitoring · Data flow
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #52687C
+skinparam rectangle {
+  BackgroundColor #F2F6FA
+  BorderColor #7890A6
+  FontColor #20384D
+  RoundCorner 14
+}
+skinparam database {
+  BackgroundColor #DDEEE6
+  BorderColor #5D8C77
+  FontColor #20384D
+}
+
+rectangle "Sensor Hub" as sensor_hub
+rectangle "Normalizer\nCalibrates raw samples" as normalizer
+database "Reading Store\nPersists calibrated readings" as reading_store
+rectangle "Dashboard" as dashboard
+rectangle "Alert Service" as alert_service
+
+sensor_hub -right-> normalizer : Raw samples
+normalizer -right-> reading_store : Calibrated readings
+reading_store -right-> dashboard : Stored readings\n(read by Dashboard)
+normalizer -up-> alert_service : Threshold events
+@enduml

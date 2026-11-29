@@ -1,0 +1,65 @@
+import type { DrawingModel, DrawProfile } from '../../scene/types.js';
+import { isDiagramPresentationProfile } from '../profiles.js';
+import { SCENARIO_PROFILE } from '../../presentation/profiles.js';
+import { ARCHIMATE } from './templates/archimate.js';
+import { COMPACT_B } from './templates/compact-b.js';
+import { C4_2B } from './templates/c4-2b.js';
+import { E2 } from './templates/e2.js';
+import { LEGACY } from './templates/legacy.js';
+import { C4_REFERENCE } from './templates/c4-reference.js';
+import { EDITORIAL } from './templates/editorial.js';
+import { EDITORIAL_V2 } from './templates/editorial-v2.js';
+import { TASK_CARD } from './templates/task-card.js';
+
+type Context = {
+  handwritten?: boolean;
+  accentId?: string;
+  nodeSizes?: Record<string, 'normal' | 'wide'>;
+  hideComponentType?: boolean;
+};
+type ScenarioCard = Omit<typeof COMPACT_B, 'id'> & { id: typeof SCENARIO_PROFILE };
+export type CardTemplate = (typeof ARCHIMATE | typeof LEGACY | typeof E2 | typeof C4_2B
+  | typeof COMPACT_B | typeof C4_REFERENCE | typeof EDITORIAL | typeof EDITORIAL_V2
+  | typeof TASK_CARD | ScenarioCard) & Context;
+export type DiagramTemplate = Extract<CardTemplate, { id: typeof C4_REFERENCE.id | typeof EDITORIAL.id | typeof EDITORIAL_V2.id | typeof TASK_CARD.id }>;
+export const isDiagramCardTemplate = (template: CardTemplate): template is DiagramTemplate => isDiagramPresentationProfile(template.id);
+export type CardOptions = { template?: CardTemplate; legacy?: boolean; guideLanguage?: string };
+
+export const currentCardTemplate = () => C4_2B;
+export const supportedCardPresentation = (marker: unknown) => marker === undefined || marker === 'e2' || marker === C4_2B.id || marker === COMPACT_B.id || marker === SCENARIO_PROFILE || marker === ARCHIMATE.id || marker === C4_REFERENCE.id || marker === EDITORIAL.id || marker === EDITORIAL_V2.id || marker === TASK_CARD.id;
+export function savedCardTemplate(marker: unknown): CardTemplate {
+  if (marker === ARCHIMATE.id) return ARCHIMATE;
+  if (marker === undefined) return LEGACY;
+  if (marker === 'e2') return E2;
+  if (marker === C4_2B.id) return C4_2B;
+  if (marker === COMPACT_B.id) return COMPACT_B;
+  if (marker === C4_REFERENCE.id) return C4_REFERENCE;
+  if (marker === EDITORIAL.id) return EDITORIAL;
+  if (marker === EDITORIAL_V2.id) return EDITORIAL_V2;
+  if (marker === TASK_CARD.id) return TASK_CARD;
+  if (marker === SCENARIO_PROFILE) return { ...COMPACT_B, id: SCENARIO_PROFILE };
+  throw new Error(`Unsupported native card presentation: ${String(marker)}`);
+}
+export function cardTemplate<T extends object>(options: { template: T; legacy?: boolean }): T;
+export function cardTemplate(options?: CardOptions): CardTemplate;
+export function cardTemplate(options?: { template?: object; legacy?: boolean }): object;
+export function cardTemplate({ template, legacy = false }: { template?: object; legacy?: boolean } = {}) {
+  return template ?? (legacy ? LEGACY : currentCardTemplate());
+}
+
+/** One visibility policy for generation, saved admission and the visible key. */
+export function contextualCardTemplate(model: Pick<DrawingModel, 'nodes' | 'handwritten' | 'layout'>, template: CardTemplate): CardTemplate {
+  if (!model) return template;
+  if (model.handwritten) template = {...template, handwritten: true};
+  if (isDiagramPresentationProfile(template.id)) return {
+    ...template,
+    accentId: model.layout?.presentation?.accent,
+    nodeSizes: model.layout?.presentation?.nodeSizes,
+  };
+  if (template.id !== COMPACT_B.id) return template;
+  return { ...template, hideComponentType: model.nodes.length > 0
+    && model.nodes.every(node => node.technical?.type === 'Component') };
+}
+export function modelCardTemplate(input: Pick<DrawingModel, 'nodes' | 'handwritten' | 'layout' | 'presentationProfile'> & { template?: DrawProfile }) {
+  return contextualCardTemplate(input, savedCardTemplate(input.template === 'legacy' ? undefined : input.template ?? input.presentationProfile));
+}

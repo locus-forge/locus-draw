@@ -1,0 +1,39 @@
+@startuml
+title Quarterly release · Scope
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #657A8D
+skinparam nodesep 32
+skinparam ranksep 56
+skinparam rectangle {
+  BackgroundColor #F2F6FA
+  BorderColor #7890A6
+  FontColor #20384D
+  RoundCorner 14
+}
+
+rectangle "Release" as release #DCE9F7
+rectangle "Readiness" as readiness #E7F0F8
+rectangle "Rollout" as rollout #E7F0F8
+rectangle "Check migration" as migration
+rectangle "Review rollback" as rollback
+rectangle "Publish bundle" as publish
+rectangle "Notify users" as notify
+
+release -- readiness
+release -- rollout
+readiness -- migration
+readiness -- rollback
+rollout -- publish
+rollout -- notify
+migration -[hidden]right- rollback
+publish -[hidden]right- notify
+rollback -[dashed,#996323]right-> publish : Must finish before
+
+legend bottom
+Solid line = task membership
+Dashed arrow = prerequisite
+endlegend
+@enduml

@@ -1,0 +1,8 @@
+@startsalt
+title Reporting access
+{#
+  <b>Role / component</b> | <b>Ledger</b> | <b>Dashboard</b>
+  Analyst | <color:#8B351D>DENY</color> | <color:#245F46>ALLOW</color>
+  Auditor | <color:#245F46>ALLOW</color> | No rule
+}
+@endsalt

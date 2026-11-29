@@ -1,0 +1,26 @@
+@startuml crossing
+!include <C4/C4_Component>
+!include ../locus-map.puml
+LM_Profile("editorial-v1")
+LM_Language(en)
+title Deliver a copy during review
+LM_LineShape(rounded)
+
+Component(copy, "Copy evidence")
+Component(archive, "Archive copy")
+Component(request, "Request review")
+Component(review, "Review facts", $tags="accent")
+
+Rel(copy, archive, "")
+Rel(request, review, "")
+
+LM_Position(copy, 80, 260)
+LM_Position(archive, 840, 260)
+LM_Position(request, 460, 60)
+LM_Position(review, 460, 285)
+
+LM_Ports("copy-archive", "right", "left")
+LM_Ports("request-review", "bottom", "top")
+
+LM_Route("copy-archive", "375,308 375,250 760,250 760,308")
+@enduml

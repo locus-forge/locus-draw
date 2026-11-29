@@ -1,0 +1,5 @@
+@startdot
+digraph g {
+ a -> b
+}
+@enddot

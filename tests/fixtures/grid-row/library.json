@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1, "language": "en", "id": "library-row", "title": "Library dispatch", "question": "How does a book reach the shelf?", "profile": "c4-reference-v1",
+  "nodes": [
+    {"id":"desk","label":"Intake desk","body":"Receives returned books and checks their condition before dispatch to the shelf."},
+    {"id":"shelf","label":"Shelf"},
+    {"id":"catalogue","label":"Catalogue"},
+    {"id":"archive","label":"Archive"}
+  ],
+  "relations": [{"id":"dispatch","from":"desk","to":"shelf","label":"archival\nbook dispatch"}],
+  "layout": {"mode":"grid","routing":"orthogonal","gap":[96,72],"cells":{"desk":[0,0],"shelf":[0,1],"catalogue":[0,2],"archive":[1,2]}},
+  "page": {"legend":false,"notes":[{"id":"span","text":"Shelf dispatch coverage","cell":[1,0,2]}]}
+}

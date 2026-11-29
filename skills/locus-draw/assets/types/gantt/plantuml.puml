@@ -1,0 +1,10 @@
+@startgantt
+title Handbook release
+Project starts 2026-05-04
+printscale daily
+
+[Draft] lasts 2 days
+[Review] lasts 2 days
+[Review] starts at [Draft]'s end
+[Publish] happens on 2026-05-08
+@endgantt

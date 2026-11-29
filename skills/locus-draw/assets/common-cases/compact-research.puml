@@ -1,0 +1,35 @@
+@startuml compact-research
+!include <C4/C4_Component>
+!include ../locus-map.puml
+LM_Profile("c4-reference-v1")
+LM_Language(en)
+title Review parallel research
+LM_LineShape(orthogonal)
+
+Component(ask, "Frame the research question", $descr="Choose one researcher or a team.", $tags="wide")
+Component(solo, "Independent researcher", $descr="Collect and check the evidence.", $tags="wide")
+Component(team, "Parallel research team", $descr="Divide the work and combine findings.", $tags="wide")
+Component(review, "Review research findings", $descr="Check the evidence against the question.", $tags="wide")
+Component(clarify, "Clarify disputed facts", $descr="Recheck the sources before restarting.", $tags="wide")
+
+Rel(ask, solo, "")
+Rel(ask, team, "")
+Rel(solo, review, "")
+Rel(team, review, "")
+Rel(review, clarify, "recheck")
+Rel(clarify, ask, "resume")
+LM_Ports("ask-solo", "bottom 0.35", "top")
+LM_Ports("ask-team", "bottom 0.65", "top")
+LM_Ports("solo-review", "bottom", "top 0.35")
+LM_Ports("team-review", "bottom", "top 0.65")
+LM_Ports("review-clarify", "left", "right")
+LM_Ports("clarify-ask", "top", "left")
+
+' Horizontal guide spacing is 360. Researchers sit half a guide to either side.
+' Coordinates below are top-left corners of 320-unit-wide cards.
+LM_Position(ask, 620, 80)
+LM_Position(solo, 440, 270)
+LM_Position(team, 800, 270)
+LM_Position(review, 620, 460)
+LM_Position(clarify, 80, 460)
+@enduml

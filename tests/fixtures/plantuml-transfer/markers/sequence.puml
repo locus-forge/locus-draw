@@ -1,0 +1,11 @@
+@startuml
+participant Alice
+participant Bob
+participant Carol
+Alice -> Bob : sync
+Alice ->> Bob : async
+Alice ->x Bob : dropped
+Bob --> Alice : reply
+Alice <-> Carol : both
+Carol -\ Bob : half
+@enduml

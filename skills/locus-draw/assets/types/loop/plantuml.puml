@@ -1,0 +1,11 @@
+@startuml
+rectangle "Propose" as propose
+rectangle "Release" as release
+rectangle "Observe" as observe
+database "Evidence log" as log
+propose -right-> release : test idea
+release -down-> observe : measure
+observe -left-> propose : refine
+observe ..> log : append findings
+log ..> propose : past results
+@enduml

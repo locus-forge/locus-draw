@@ -1,0 +1,26 @@
+@startuml
+title Badge registration
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #52687C
+skinparam rectangle {
+  BackgroundColor #F2F6FA
+  BorderColor #7890A6
+  FontColor #20384D
+  RoundCorner 14
+}
+
+rectangle "Visitor\narrives" as arrival
+rectangle "Record the\nvisitor name" as record_name
+rectangle "Allocate\na badge" as allocate
+rectangle "Register the\nbadge number" as register
+rectangle "Hand the badge\nto the visitor" as handover #DDEEE6
+
+arrival --> record_name
+record_name --> allocate
+allocate --> register
+register --> handover
+@enduml

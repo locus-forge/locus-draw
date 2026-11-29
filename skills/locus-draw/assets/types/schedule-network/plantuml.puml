@@ -1,0 +1,17 @@
+@startuml
+left to right direction
+rectangle "Start" as s
+rectangle "Build · 4 days" as build
+rectangle "Copy · 2 days\nSlack: 2 days" as copy
+rectangle "Verify · 1 day" as verify
+rectangle "Finish" as f
+s -[#9A462D]-> build
+build -[#9A462D]-> verify
+verify -[#9A462D]-> f
+s --> copy
+copy --> verify
+legend bottom
+  Critical: Build + Verify = 5 days
+  Alternate: Copy + Verify = 3 days
+endlegend
+@enduml

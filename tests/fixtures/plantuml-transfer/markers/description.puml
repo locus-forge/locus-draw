@@ -1,0 +1,12 @@
+@startuml
+rectangle A
+rectangle B
+rectangle C
+rectangle D
+rectangle E
+A ..> B : dep
+A --x C : cross
+A -->> D : open
+B <--> E : both
+C --> E
+@enduml

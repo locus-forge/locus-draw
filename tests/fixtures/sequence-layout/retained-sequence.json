@@ -1,0 +1,592 @@
+{
+  "description": "Retained measured sequence geometry for the client/api/store example (Stage 0 reference).",
+  "result": {
+    "status": "geometry",
+    "layout": {
+      "boxes": [
+        [
+          "client",
+          {
+            "width": 260,
+            "height": 329,
+            "x": 80,
+            "y": 80
+          }
+        ],
+        [
+          "api",
+          {
+            "width": 260,
+            "height": 329,
+            "x": 388,
+            "y": 80
+          }
+        ],
+        [
+          "store",
+          {
+            "width": 260,
+            "height": 345,
+            "x": 696,
+            "y": 80
+          }
+        ]
+      ],
+      "direction": "LR",
+      "orderedEdges": [
+        {
+          "id": "request",
+          "from": "client",
+          "to": "api",
+          "order": 1
+        },
+        {
+          "id": "persist",
+          "from": "api",
+          "to": "store",
+          "order": 2
+        },
+        {
+          "id": "ack",
+          "from": "store",
+          "to": "api",
+          "order": 3
+        },
+        {
+          "id": "response",
+          "from": "api",
+          "to": "client",
+          "order": 4
+        }
+      ],
+      "containers": [],
+      "messageTop": 512,
+      "messageGap": 87,
+      "messageLabels": [
+        [
+          "request",
+          {
+            "text": "1. request",
+            "centerX": 364
+          }
+        ],
+        [
+          "persist",
+          {
+            "text": "2. persist",
+            "centerX": 672
+          }
+        ],
+        [
+          "ack",
+          {
+            "text": "3. acknowledge",
+            "centerX": 672
+          }
+        ],
+        [
+          "response",
+          {
+            "text": "4. respond",
+            "centerX": 364
+          }
+        ]
+      ],
+      "diagnostics": []
+    },
+    "scene": [
+      {
+        "id": "lm:node:store:shape",
+        "type": "rectangle",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "store",
+          "role": "shape"
+        },
+        "x": 696,
+        "y": 80,
+        "width": 260,
+        "height": 345
+      },
+      {
+        "id": "lm:node:store:name",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "store",
+          "role": "name"
+        },
+        "x": 724,
+        "y": 188,
+        "width": 204,
+        "height": 35,
+        "text": "Store",
+        "originalText": "Store",
+        "fontSize": 28,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:store:type",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "store",
+          "role": "type"
+        },
+        "x": 724,
+        "y": 233,
+        "width": 204,
+        "height": 25,
+        "text": "[Data Store]",
+        "originalText": "Data Store",
+        "fontSize": 20,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:store:responsibility",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "store",
+          "role": "responsibility"
+        },
+        "x": 724,
+        "y": 272,
+        "width": 204,
+        "height": 90,
+        "text": "Store in this\nillustrative\ndiagram.",
+        "originalText": "Store in this illustrative diagram.",
+        "fontSize": 24,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:store:claim",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "store",
+          "role": "claim"
+        },
+        "x": 724,
+        "y": 372,
+        "width": 204,
+        "height": 25,
+        "text": "Proposed",
+        "originalText": "Proposed",
+        "fontSize": 20,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:store:lifeline",
+        "type": "rectangle",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "store",
+          "role": "lifeline"
+        },
+        "x": 825,
+        "y": 425,
+        "width": 2,
+        "height": 435
+      },
+      {
+        "id": "lm:node:api:shape",
+        "type": "rectangle",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "api",
+          "role": "shape"
+        },
+        "x": 388,
+        "y": 80,
+        "width": 260,
+        "height": 329
+      },
+      {
+        "id": "lm:node:api:name",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "api",
+          "role": "name"
+        },
+        "x": 416,
+        "y": 172,
+        "width": 204,
+        "height": 35,
+        "text": "API",
+        "originalText": "API",
+        "fontSize": 28,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:api:type",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "api",
+          "role": "type"
+        },
+        "x": 416,
+        "y": 217,
+        "width": 204,
+        "height": 25,
+        "text": "[Component]",
+        "originalText": "Component",
+        "fontSize": 20,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:api:responsibility",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "api",
+          "role": "responsibility"
+        },
+        "x": 416,
+        "y": 256,
+        "width": 204,
+        "height": 90,
+        "text": "API in this\nillustrative\ndiagram.",
+        "originalText": "API in this illustrative diagram.",
+        "fontSize": 24,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:api:claim",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "api",
+          "role": "claim"
+        },
+        "x": 416,
+        "y": 356,
+        "width": 204,
+        "height": 25,
+        "text": "Proposed",
+        "originalText": "Proposed",
+        "fontSize": 20,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:api:lifeline",
+        "type": "rectangle",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "api",
+          "role": "lifeline"
+        },
+        "x": 517,
+        "y": 409,
+        "width": 2,
+        "height": 451
+      },
+      {
+        "id": "lm:node:client:shape",
+        "type": "rectangle",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "client",
+          "role": "shape"
+        },
+        "x": 80,
+        "y": 80,
+        "width": 260,
+        "height": 329
+      },
+      {
+        "id": "lm:node:client:name",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "client",
+          "role": "name"
+        },
+        "x": 108,
+        "y": 172,
+        "width": 204,
+        "height": 35,
+        "text": "Client",
+        "originalText": "Client",
+        "fontSize": 28,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:client:type",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "client",
+          "role": "type"
+        },
+        "x": 108,
+        "y": 217,
+        "width": 204,
+        "height": 25,
+        "text": "[Person]",
+        "originalText": "Person",
+        "fontSize": 20,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:client:responsibility",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "client",
+          "role": "responsibility"
+        },
+        "x": 108,
+        "y": 256,
+        "width": 204,
+        "height": 90,
+        "text": "Client in this\nillustrative\ndiagram.",
+        "originalText": "Client in this illustrative diagram.",
+        "fontSize": 24,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:client:claim",
+        "type": "text",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "client",
+          "role": "claim"
+        },
+        "x": 108,
+        "y": 356,
+        "width": 204,
+        "height": 25,
+        "text": "Proposed",
+        "originalText": "Proposed",
+        "fontSize": 20,
+        "fontFamily": 2,
+        "lineHeight": 1.25
+      },
+      {
+        "id": "lm:node:client:lifeline",
+        "type": "rectangle",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "node",
+          "semanticId": "client",
+          "role": "lifeline"
+        },
+        "x": 209,
+        "y": 409,
+        "width": 2,
+        "height": 451
+      },
+      {
+        "id": "lm:edge:request:arrow",
+        "type": "arrow",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "edge",
+          "semanticId": "request",
+          "role": "arrow"
+        },
+        "x": 210,
+        "y": 512,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            154,
+            0
+          ],
+          [
+            308,
+            0
+          ]
+        ],
+        "start": {
+          "id": "lm:node:client:lifeline"
+        },
+        "end": {
+          "id": "lm:node:api:lifeline"
+        },
+        "label": {
+          "id": "lm:edge:request:label",
+          "text": "1. request",
+          "originalText": "1. request",
+          "fontSize": 18,
+          "fontFamily": 2
+        }
+      },
+      {
+        "id": "lm:edge:persist:arrow",
+        "type": "arrow",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "edge",
+          "semanticId": "persist",
+          "role": "arrow"
+        },
+        "x": 518,
+        "y": 599,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            154,
+            0
+          ],
+          [
+            308,
+            0
+          ]
+        ],
+        "start": {
+          "id": "lm:node:api:lifeline"
+        },
+        "end": {
+          "id": "lm:node:store:lifeline"
+        },
+        "label": {
+          "id": "lm:edge:persist:label",
+          "text": "2. persist",
+          "originalText": "2. persist",
+          "fontSize": 18,
+          "fontFamily": 2
+        }
+      },
+      {
+        "id": "lm:edge:ack:arrow",
+        "type": "arrow",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "edge",
+          "semanticId": "ack",
+          "role": "arrow"
+        },
+        "x": 826,
+        "y": 686,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            -154,
+            0
+          ],
+          [
+            -308,
+            0
+          ]
+        ],
+        "start": {
+          "id": "lm:node:store:lifeline"
+        },
+        "end": {
+          "id": "lm:node:api:lifeline"
+        },
+        "label": {
+          "id": "lm:edge:ack:label",
+          "text": "3. acknowledge",
+          "originalText": "3. acknowledge",
+          "fontSize": 18,
+          "fontFamily": 2
+        }
+      },
+      {
+        "id": "lm:edge:response:arrow",
+        "type": "arrow",
+        "semantic": {
+          "version": 1,
+          "modelId": "sequence-example",
+          "kind": "edge",
+          "semanticId": "response",
+          "role": "arrow"
+        },
+        "x": 518,
+        "y": 773,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            -154,
+            0
+          ],
+          [
+            -308,
+            0
+          ]
+        ],
+        "start": {
+          "id": "lm:node:api:lifeline"
+        },
+        "end": {
+          "id": "lm:node:client:lifeline"
+        },
+        "label": {
+          "id": "lm:edge:response:label",
+          "text": "4. respond",
+          "originalText": "4. respond",
+          "fontSize": 18,
+          "fontFamily": 2
+        }
+      }
+    ],
+    "areas": [],
+    "areaDiagnostics": []
+  }
+}

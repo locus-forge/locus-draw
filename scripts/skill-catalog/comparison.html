@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="report-type" content="catalog" />
+    <title>Каталог диаграмм Locus Draw</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #f8faf8;
+        --panel: #fff;
+        --ink: #173245;
+        --muted: #506670;
+        --line: #c7d4d3;
+        --accent: #146750;
+        --code: #eef2f1;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #142522;
+          --panel: #1a312e;
+          --ink: #e7efed;
+          --muted: #b7c9c2;
+          --line: #4b635e;
+          --accent: #91dfbf;
+          --code: #233a36;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      .embedded {
+        background: transparent;
+      }
+      .embedded main {
+        padding-inline: 0;
+      }
+      main {
+        max-width: 1600px;
+        margin: auto;
+        padding: 28px clamp(14px, 3vw, 48px) 40px;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      .case-title {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        line-height: 1.15;
+      }
+      h1 {
+        font-size: clamp(26px, 2.7vw, 44px);
+        letter-spacing: -0.035em;
+      }
+      h2 {
+        font-size: clamp(30px, 3vw, 48px);
+        letter-spacing: -0.03em;
+      }
+      .masthead {
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: clamp(150px, 17%, 220px) minmax(0, 1fr);
+        gap: clamp(14px, 2vw, 32px);
+        align-items: start;
+        margin-top: 20px;
+      }
+      .sidebar {
+        position: sticky;
+        top: 12px;
+        min-width: 0;
+        padding-right: 12px;
+        border-right: 1px solid var(--line);
+      }
+      .sidebar label,
+      .list-heading {
+        font-size: 0.9rem;
+        font-weight: 650;
+      }
+      select {
+        width: 100%;
+        margin: 5px 0 16px;
+        font: inherit;
+        color: var(--ink);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 6px 5px;
+      }
+      .list-heading {
+        display: flex;
+        gap: 6px;
+        align-items: baseline;
+        flex-wrap: wrap;
+      }
+      #count {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .types {
+        max-height: 33rem;
+        margin-top: 6px;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: var(--muted) var(--code);
+      }
+      .types h3 {
+        margin: 13px 4px 3px;
+        color: var(--muted);
+        font-size: 0.77rem;
+        line-height: 1.3;
+      }
+      .types h3:first-child {
+        margin-top: 3px;
+      }
+      .types a {
+        display: block;
+        padding: 5px 7px;
+        border-left: 3px solid transparent;
+        color: var(--ink);
+        font-size: 0.9rem;
+        line-height: 1.32;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+      }
+      .types a:hover {
+        background: var(--code);
+      }
+      .types a[aria-current="page"] {
+        font-weight: 650;
+        color: var(--accent);
+        border-color: currentColor;
+        background: var(--code);
+      }
+      .types a:focus-visible {
+        outline-offset: -2px;
+      }
+      .selection {
+        margin-bottom: 16px;
+      }
+      .family,
+      .caption {
+        font-size: 0.86rem;
+        color: var(--muted);
+      }
+      .path-base {
+        margin-top: 6px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .file-block {
+        display: flex;
+        flex-direction: column;
+      }
+      .file-block h4 {
+        flex: 1;
+        min-width: 0;
+      }
+      .paths {
+        display: block;
+        font-weight: 400;
+        font-size: 0.78rem;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .file-block .action {
+        align-self: start;
+        margin-top: 5px;
+      }
+      @media (max-height: 740px) {
+        .types {
+          max-height: 23rem;
+        }
+      }
+      @media (max-height: 520px) {
+        .types {
+          max-height: 12rem;
+        }
+      }
+      .family {
+        margin-bottom: 4px;
+      }
+      .case-title {
+        font-size: 1.55rem;
+        margin: 20px 0 10px;
+      }
+      .rows {
+        overflow-x: auto;
+        padding: 1px 1px 10px;
+        overscroll-behavior-x: contain;
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0 clamp(10px, 1.8vw, 26px);
+        min-width: 0;
+      }
+      .route {
+        min-width: 0;
+        border-top: 3px solid var(--line);
+        padding-top: 9px;
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: span 6;
+      }
+      .route[data-route="native"] {
+        grid-column: 1;
+        border-color: #657a8c;
+      }
+      .route[data-route="draw"] {
+        grid-column: 2;
+        border-color: #26806a;
+      }
+      .route[data-route="js"] {
+        grid-column: 3;
+        border-color: #8a6b3b;
+      }
+      .route h3 {
+        font-size: clamp(16px, 1.7vw, 23px);
+        line-height: 1.25;
+        margin: 0 0 3px;
+      }
+      .route-head {
+        padding-bottom: 9px;
+      }
+      .frame {
+        display: grid;
+        place-items: center;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px;
+        width: 100%;
+        height: clamp(190px, 21vw, 318px);
+        cursor: zoom-in;
+      }
+      .frame img {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        min-height: 0;
+      }
+      .links {
+        display: flex;
+        align-items: start;
+        gap: 6px 13px;
+        flex-wrap: wrap;
+        margin: 9px 0 14px;
+      }
+      .action {
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+        padding: 0;
+        font: inherit;
+        font-size: 14px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+      h4 {
+        font-size: 0.92rem;
+        margin: 10px 0 5px;
+      }
+      .block {
+        min-width: 0;
+        padding-bottom: 8px;
+      }
+      pre {
+        font:
+          13px/1.55 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        margin: 0;
+        color: var(--ink);
+        background: var(--code);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 10px 12px;
+        overflow: auto;
+        tab-size: 2;
+      }
+      .command {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .source {
+        height: 13.5rem;
+      }
+      .guide {
+        height: 13rem;
+        overflow: auto;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 5px;
+        padding: 10px 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .case + .case {
+        margin-top: 28px;
+      }
+      dialog {
+        max-width: min(95vw, 1500px);
+        max-height: min(90%, 850px);
+        padding: 12px;
+        color: var(--ink);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      dialog::backdrop {
+        background: #101b24bb;
+      }
+      dialog img {
+        display: block;
+        background: #fff;
+        object-fit: contain;
+        max-width: 100%;
+        max-height: 680px;
+        margin: auto;
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 7px;
+      }
+      .modal-head button {
+        color: var(--accent);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel);
+        padding: 5px 10px;
+        font: inherit;
+        cursor: pointer;
+      }
+      @media (max-width: 730px) {
+        main {
+          padding: 16px 12px 28px;
+        }
+        .layout {
+          grid-template-columns: minmax(108px, 22%) minmax(0, 1fr);
+          gap: 10px;
+          margin-top: 14px;
+        }
+        .sidebar {
+          padding-right: 7px;
+        }
+        .selection {
+          margin-bottom: 10px;
+        }
+        .frame {
+          height: 165px;
+        }
+        .source {
+          height: 11rem;
+        }
+        .guide {
+          height: 10rem;
+        }
+      }
+      @media (max-width: 640px) {
+        .compare {
+          width: 300%;
+        }
+        .frame {
+          height: 180px;
+        }
+      }
+      .selection .question {
+        margin-top: 5px;
+        color: var(--muted);
+        max-width: 88ch;
+      }
+      .guide {
+        white-space: normal;
+      }
+      .guide h1,
+      .guide h2,
+      .guide h3 {
+        font:
+          650 1.05em/1.3 system-ui,
+          sans-serif;
+        margin: 0 0 0.5em;
+      }
+      .guide h2,
+      .guide h3 {
+        margin-top: 1em;
+      }
+      .guide p,
+      .guide pre,
+      .guide table {
+        margin: 0.4em 0 0.8em;
+      }
+      .guide pre {
+        font-size: 12px;
+      }
+      .guide table {
+        border-collapse: collapse;
+      }
+      .guide td,
+      .guide th {
+        vertical-align: top;
+        text-align: left;
+        padding: 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      .guide ul,
+      .guide ol {
+        padding-left: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="masthead">
+        <h1>Каталог диаграмм Locus Draw</h1>
+      </header>
+      <div class="layout">
+        <aside class="sidebar">
+          <label for="method">Способ построения</label>
+          <select id="method">
+            <option value="all">Все способы</option>
+            <option value="native">PlantUML</option>
+            <option value="draw">Locus Draw текст</option>
+            <option value="js">JavaScript</option>
+            <option value="js-only">Только JavaScript</option>
+          </select>
+          <div class="list-heading">
+            <span id="list-label">Типы диаграмм</span><span id="count" role="status"></span>
+          </div>
+          <nav id="types" class="types" aria-labelledby="list-label"></nav>
+        </aside>
+        <div id="viewer">
+          <div class="selection">
+            <p id="family" class="family"></p>
+            <h2 id="title"></h2>
+            <p class="question" id="question"></p>
+            <p class="path-base">Пути указаны от корня пакета <code>@locus-forge/locus-draw</code>.</p>
+          </div>
+          <div id="cases"></div>
+        </div>
+      </div>
+    </main>
+    <dialog id="zoom">
+      <div class="modal-head">
+        <strong id="zoom-title"></strong><button type="button" id="close">Закрыть</button>
+      </div>
+      <img id="large" alt="" />
+    </dialog>
+    <script type="application/json" id="catalog">
+      /* CATALOG_DATA */
+    </script>
+    <script>
+      if (window.self !== window.top) document.documentElement.classList.add("embedded");
+      const { categories, sources, guides, nativeGuide } = JSON.parse(
+        document.querySelector("#catalog").textContent,
+      );
+      const families = {
+        "Systems and data": "Системы и данные",
+        "Work and time": "Процессы и время",
+        "Relationships and dependencies": "Связи и зависимости",
+        "Measurements and comparisons": "Измерения и сравнения",
+        "Objects and spatial regions": "Объекты и области",
+      };
+      const labels = {
+        Context: "Контекст системы",
+        Container: "Контейнеры",
+        Component: "Компоненты",
+        Linear: "Линейный процесс",
+        Staged: "Процесс по этапам",
+        funnel: "Числовая воронка",
+      };
+      const methods = {
+        native: ["PlantUML", "PNG из PlantUML", "создать PNG"],
+        draw: ["Locus Draw текст", "Перенос PlantUML в Excalidraw", "сцена и PNG"],
+        js: ["JavaScript", "Программная сборка в Excalidraw", "сцена Excalidraw"],
+      };
+      const get = (id) => document.getElementById(id);
+      function element(tag, cls, value) {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (value !== undefined) el.textContent = value;
+        return el;
+      }
+      function button(cls, value, action) {
+        const el = element("button", cls, value);
+        el.type = "button";
+        el.onclick = action;
+        return el;
+      }
+      function download(content, mime, name) {
+        const url = URL.createObjectURL(new Blob([content], { type: mime })),
+          a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+      function fileHeading(title, paths) {
+        const heading = element("h4", "", title);
+        if (paths.length) {
+          const note = element("span", "paths", "(");
+          for (const [index, path] of paths.entries()) {
+            if (index) note.append(", ");
+            const file = element("code");
+            for (const [i, segment] of ("skills/locus-draw/" + path).split("/").entries()) {
+              if (i) file.append("/", document.createElement("wbr"));
+              file.append(segment);
+            }
+            note.append(file);
+          }
+          note.append(")");
+          heading.append(" ", note);
+        }
+        return heading;
+      }
+      function codeBlock(title, cls, value, paths = []) {
+        const block = element("div", paths.length ? "block file-block" : "block"),
+          pre = element("pre", cls, value);
+        pre.tabIndex = 0;
+        pre.setAttribute("aria-label", title);
+        block.append(fileHeading(title, paths), pre);
+        return block;
+      }
+      function panel(key, item, caseName) {
+        const [name, caption, purpose] = methods[key],
+          outer = element("section", "route");
+        outer.dataset.route = key;
+        outer.setAttribute("aria-label", name);
+        const head = element("header", "route-head");
+        head.append(element("h3", "", name), element("p", "caption", caption));
+        const uri = "data:image/png;base64," + item.png;
+        const fullName = caseName + " · " + name;
+        const frame = button("frame", "", () => {
+          get("zoom-title").textContent = fullName;
+          get("large").src = uri;
+          get("large").alt = fullName;
+          get("zoom").showModal();
+        });
+        frame.setAttribute("aria-label", "Увеличить изображение — " + fullName);
+        const img = element("img");
+        img.src = uri;
+        img.alt = fullName;
+        frame.append(img);
+        const links = element("div", "links"),
+          png = element("a", "action", "Скачать PNG");
+        png.href = uri;
+        png.download = item.stem + ".png";
+        links.append(png);
+        if (item.scene)
+          links.append(
+            button("action", "Сцена .excalidraw", () =>
+              download(item.scene, "application/json", item.stem + ".excalidraw"),
+            ),
+          );
+        const src = sources[item.sourcePath];
+        links.append(
+          button("action", "Исходник ." + item.filename.split(".").pop(), () =>
+            download(src, "text/plain", item.filename),
+          ),
+        );
+        const cmd = codeBlock("Команда (" + purpose + ")", "command", item.command);
+        if (key === "native")
+          cmd.append(
+            element("p", "caption", "Запустите рядом со скачанным файлом " + item.filename + "."),
+          );
+        if (key === "js")
+          cmd.append(
+            element("p", "caption", "Для PNG откройте сцену в Excalidraw и экспортируйте изображение."),
+          );
+        const guide = element("div", "block file-block");
+        const reference = "references/" + item.guide;
+        const paths = key === "native" ? ["references/transfer.md#native-png", reference] : [reference];
+        const docs = key === "native" ? [nativeGuide, guides[item.guide]] : [guides[item.guide]];
+        const doc = docs.map((guide) => guide.markdown).join("\n\n");
+        const body = element("div", "guide");
+        body.innerHTML = docs.map((guide) => guide.html).join("");
+        body.tabIndex = 0;
+        body.setAttribute("aria-label", "Справка · " + name);
+        guide.append(
+          fileHeading("Справка из пакета", paths),
+          body,
+          button("action", "Скачать .md", () => download(doc, "text/markdown", item.stem + ".md")),
+        );
+        outer.append(
+          head,
+          frame,
+          links,
+          cmd,
+          codeBlock("Исходник", "source", src, [item.sourcePath]),
+          guide,
+        );
+        return outer;
+      }
+      let selected;
+      const nav = get("types");
+      function show(current) {
+        selected = current.key;
+        const previous = nav.querySelector("[aria-current]");
+        if (previous) previous.removeAttribute("aria-current");
+        const link = nav.querySelector('a[href="#' + current.key + '"]');
+        link.setAttribute("aria-current", "page");
+        const bounds = nav.getBoundingClientRect();
+        const target = link.getBoundingClientRect();
+        if (target.top < bounds.top) nav.scrollTop += target.top - bounds.top;
+        else if (target.bottom > bounds.bottom) nav.scrollTop += target.bottom - bounds.bottom;
+        get("family").textContent = families[current.family] || current.family;
+        get("title").textContent = current.name;
+        get("question").textContent = current.description;
+        const parts = [];
+        for (const [i, example] of current.examples.entries()) {
+          const block = element("section", "case");
+          const variant =
+            labels[example.label] ||
+            (current.key === "pyramid" && i === 0 ? "Ранговая пирамида" : example.label);
+          if (current.examples.length > 1) block.append(element("h3", "case-title", variant));
+          const rows = element("div", "rows"),
+            comparison = element("div", "compare");
+          for (const key of ["native", "draw", "js"]) {
+            if (example[key])
+              comparison.append(
+                panel(
+                  key,
+                  example[key],
+                  current.name + (current.examples.length > 1 ? " · " + variant : ""),
+                ),
+              );
+          }
+          rows.append(comparison);
+          block.append(rows);
+          parts.push(block);
+        }
+        get("cases").replaceChildren(...parts);
+        for (const rows of document.querySelectorAll(".rows")) {
+          const first = rows.querySelector(".route");
+          rows.scrollLeft = first.getBoundingClientRect().left - rows.getBoundingClientRect().left;
+        }
+      }
+      function hasMethod(category, method) {
+        const has = (key) => category.examples.some((example) => example[key]);
+        if (method === "all") return true;
+        if (method === "js-only") return has("js") && !has("draw") && !has("native");
+        return has(method);
+      }
+      function choose(category) {
+        show(category);
+        if (location.hash.slice(1) !== category.key) location.hash = category.key;
+      }
+      function listTypes() {
+        nav.replaceChildren();
+        const visible = categories.filter((category) => hasMethod(category, get("method").value));
+        let family;
+        for (const category of visible) {
+          if (category.family !== family) {
+            family = category.family;
+            nav.append(element("h3", "", families[family] || family));
+          }
+          const link = element("a", "", category.name);
+          link.href = "#" + category.key;
+          nav.append(link);
+        }
+        get("count").textContent = "(" + visible.length + ")";
+        get("viewer").hidden = !visible.length;
+        return visible;
+      }
+      get("method").onchange = () => {
+        const visible = listTypes();
+        const current = visible.find((category) => category.key === selected) || visible[0];
+        if (current) choose(current);
+      };
+      nav.addEventListener("click", (event) => {
+        const link = event.target.closest("a");
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        choose(categories.find((category) => category.key === link.hash.slice(1)));
+        if (get("viewer").getBoundingClientRect().top < 0)
+          get("viewer").scrollIntoView({ block: "start" });
+      });
+      function openLocation() {
+        const current =
+          categories.find((category) => category.key === location.hash.slice(1)) ||
+          categories.find((category) => category.key === "sequence") ||
+          categories[0];
+        if (!hasMethod(current, get("method").value)) {
+          get("method").value = "all";
+          listTypes();
+        }
+        if (selected !== current.key) show(current);
+      }
+      window.addEventListener("hashchange", openLocation);
+      get("close").onclick = () => get("zoom").close();
+      get("zoom").addEventListener("click", (event) => {
+        if (event.target === get("zoom")) get("zoom").close();
+      });
+      listTypes();
+      openLocation();
+    </script>
+  </body>
+</html>

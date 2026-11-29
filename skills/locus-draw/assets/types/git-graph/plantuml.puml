@@ -1,0 +1,12 @@
+@startdot
+digraph history {
+  rankdir=LR; nodesep=0.6; ranksep=0.9;
+  node [shape=box, style=rounded];
+  A -> B -> M;
+  A -> F -> M;
+  A -> P;
+  F -> P [style=dashed, label="cherry-pick", constraint=false];
+  {rank=same; B; F;}
+  {rank=same; M; P;}
+}
+@enddot

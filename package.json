@@ -1,0 +1,179 @@
+{
+  "name": "@locus-forge/locus-draw",
+  "version": "0.1.0",
+  "description": "Locus Forge Locus Draw: TypeScript engine for editable Excalidraw diagrams, layout, cards, and bundled SVG assets.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Locus Forge contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/locus-forge/locus-draw.git"
+  },
+  "bugs": {
+    "url": "https://github.com/locus-forge/locus-draw/issues"
+  },
+  "homepage": "https://github.com/locus-forge/locus-draw#readme",
+  "keywords": [
+    "excalidraw",
+    "diagrams",
+    "agent",
+    "cli",
+    "typescript",
+    "npx"
+  ],
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "exports": {
+    "./markdown": {
+      "types": "./dist/markdown/index.d.ts",
+      "import": "./dist/markdown/index.js",
+      "default": "./dist/markdown/index.js"
+    },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./layout": {
+      "types": "./dist/authoring/layout.d.ts",
+      "import": "./dist/authoring/layout.js",
+      "default": "./dist/authoring/layout.js"
+    },
+    "./graph-layout": {
+      "types": "./dist/graph-layout/index.d.ts",
+      "import": "./dist/graph-layout/index.js",
+      "default": "./dist/graph-layout/index.js"
+    },
+    "./graph-layout/engines": {
+      "types": "./dist/graph-layout/engines.d.ts",
+      "node": "./dist/graph-layout/engines-node.js",
+      "default": "./dist/graph-layout/engines.js"
+    },
+    "./graph-layout/prepare-assets": {
+      "types": "./dist/graph-layout/prepare-assets.d.ts",
+      "import": "./dist/graph-layout/prepare-assets.js",
+      "default": "./dist/graph-layout/prepare-assets.js"
+    },
+    "./assets": {
+      "types": "./dist/assets/registry.d.ts",
+      "import": "./dist/assets/registry.js",
+      "default": "./dist/assets/registry.js"
+    },
+    "./diagram": {
+      "types": "./dist/authoring/diagram.d.ts",
+      "import": "./dist/authoring/diagram.js",
+      "default": "./dist/authoring/diagram.js"
+    },
+    "./examples": {
+      "types": "./dist/authoring/examples.d.ts",
+      "import": "./dist/authoring/examples.js",
+      "default": "./dist/authoring/examples.js"
+    },
+    "./package.json": "./package.json",
+    "./card": {
+      "types": "./dist/card/fit.d.ts",
+      "import": "./dist/card/fit.js",
+      "default": "./dist/card/fit.js"
+    },
+    "./source": {
+      "types": "./dist/source/index.d.ts",
+      "import": "./dist/source/index.js",
+      "default": "./dist/source/index.js"
+    },
+    "./scene": {
+      "types": "./dist/scene/api.d.ts",
+      "import": "./dist/scene/api.js",
+      "default": "./dist/scene/api.js"
+    },
+    "./geometry": {
+      "types": "./dist/geometry/api.d.ts",
+      "import": "./dist/geometry/api.js",
+      "default": "./dist/geometry/api.js"
+    },
+    "./scene/browser": {
+      "types": "./dist/scene/browser.d.ts",
+      "import": "./dist/scene/browser.js",
+      "default": "./dist/scene/browser.js"
+    },
+    "./settings": {
+      "types": "./dist/cli/settings.d.ts",
+      "default": "./dist/cli/settings.js"
+    },
+    "./skill": "./skills/locus-draw/SKILL.md"
+  },
+  "bin": {
+    "locus-draw": "dist/bin/locus-draw.js"
+  },
+  "files": [
+    "dist",
+    "!dist/standalone/browser/browserClient.*",
+    "assets",
+    "skills",
+    "docs",
+    "locus-draw.png",
+    "README.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md"
+  ],
+  "scripts": {
+    "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "tsc -p tsconfig.json && node scripts/build-standalone-client.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "assets:generate": "tsx scripts/generate-asset-catalog.ts",
+    "assets:check": "tsx scripts/generate-asset-catalog.ts --check",
+    "benchmark:asset-search": "npm run build && node scripts/benchmark-asset-search.mjs",
+    "distribution:asset-search": "npm run build && node scripts/check-asset-search-distribution.mjs",
+    "verify:asset-search": "npm run benchmark:asset-search && npm run distribution:asset-search",
+    "security:secrets": "gitleaks git --redact --no-banner .",
+    "public:check": "node scripts/public-readiness.mjs",
+    "prepare:pack-dir": "mkdir -p build/npm",
+    "pack:check": "npm run prepare:pack-dir && npm pack --dry-run --pack-destination build/npm",
+    "pack:local": "npm run prepare:pack-dir && npm pack --pack-destination build/npm",
+    "release:check": "npm run build && npm test && npm run pack:check",
+    "prepare": "npm run build",
+    "prepack": "npm run assets:check && npm run build",
+    "pack:npm": "node scripts/pack-npm.mjs"
+  },
+  "peerDependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "@hpcc-js/wasm-graphviz": "1.29.2",
+    "libavoid-js": "0.5.0-beta.5"
+  },
+  "peerDependenciesMeta": {
+    "@excalidraw/excalidraw": {
+      "optional": true
+    },
+    "@hpcc-js/wasm-graphviz": {
+      "optional": true
+    },
+    "libavoid-js": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "@hpcc-js/wasm-graphviz": "1.29.2",
+    "@types/commonmark": "^0.27.10",
+    "@types/d3-color": "3.1.3",
+    "@types/node": "^22.15.29",
+    "libavoid-js": "0.5.0-beta.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "7.3.8",
+    "vitest": "^3.1.4"
+  },
+  "private": true,
+  "dependencies": {
+    "commonmark": "0.31.2",
+    "d3-color": "3.1.1",
+    "playwright-core": "1.52.0",
+    "roughjs": "4.6.4"
+  }
+}

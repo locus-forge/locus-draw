@@ -1,0 +1,611 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "lm:node:api:shape",
+      "type": "rectangle",
+      "x": 80,
+      "y": 448,
+      "width": 232,
+      "height": 96,
+      "angle": 0,
+      "strokeColor": "#2D3142",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1.2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:node-group:api"
+      ],
+      "frameId": null,
+      "index": "a0",
+      "roundness": {
+        "type": 3,
+        "value": 6
+      },
+      "seed": 597876833,
+      "version": 1,
+      "versionNonce": 2117713707,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "lm:edge:api-scene:arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "lm:node:api:name",
+      "type": "text",
+      "x": 96,
+      "y": 464,
+      "width": 200,
+      "height": 23.75,
+      "angle": 0,
+      "strokeColor": "#2D3142",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:node-group:api"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 780470983,
+      "version": 1,
+      "versionNonce": 2024670473,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "text": "Compose in code",
+      "fontSize": 19,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Compose in code",
+      "autoResize": false,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "lm:node:layout:shape",
+      "type": "rectangle",
+      "x": 80,
+      "y": 264,
+      "width": 232,
+      "height": 96,
+      "angle": 0,
+      "strokeColor": "#2D3142",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1.2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:node-group:layout"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": {
+        "type": 3,
+        "value": 6
+      },
+      "seed": 1600828119,
+      "version": 1,
+      "versionNonce": 1072362457,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "lm:edge:layout-scene:arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "lm:node:layout:name",
+      "type": "text",
+      "x": 96,
+      "y": 280,
+      "width": 200,
+      "height": 23.75,
+      "angle": 0,
+      "strokeColor": "#2D3142",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:node-group:layout"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 2051658401,
+      "version": 1,
+      "versionNonce": 1887797995,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "text": "Lay out cards",
+      "fontSize": 19,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Lay out cards",
+      "autoResize": false,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "lm:node:scene:shape",
+      "type": "rectangle",
+      "x": 432,
+      "y": 264,
+      "width": 232,
+      "height": 96,
+      "angle": 0,
+      "strokeColor": "#BF4520",
+      "backgroundColor": "#F8ECE8",
+      "fillStyle": "solid",
+      "strokeWidth": 1.2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:node-group:scene"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": {
+        "type": 3,
+        "value": 6
+      },
+      "seed": 406546277,
+      "version": 1,
+      "versionNonce": 1603792895,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "lm:edge:api-scene:arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "lm:edge:layout-scene:arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "lm:edge:transfer-scene:arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "lm:node:scene:name",
+      "type": "text",
+      "x": 448,
+      "y": 280,
+      "width": 200,
+      "height": 23.75,
+      "angle": 0,
+      "strokeColor": "#2D3142",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:node-group:scene"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 1058813491,
+      "version": 1,
+      "versionNonce": 1574546917,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "text": "Editable scene",
+      "fontSize": 19,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Editable scene",
+      "autoResize": false,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "lm:node:transfer:shape",
+      "type": "rectangle",
+      "x": 80,
+      "y": 80,
+      "width": 232,
+      "height": 96,
+      "angle": 0,
+      "strokeColor": "#2D3142",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1.2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:node-group:transfer"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": {
+        "type": 3,
+        "value": 6
+      },
+      "seed": 1483147234,
+      "version": 1,
+      "versionNonce": 1728612980,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "lm:edge:transfer-scene:arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false
+    },
+    {
+      "id": "lm:node:transfer:name",
+      "type": "text",
+      "x": 96,
+      "y": 96,
+      "width": 200,
+      "height": 23.75,
+      "angle": 0,
+      "strokeColor": "#2D3142",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:node-group:transfer"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 208972682,
+      "version": 1,
+      "versionNonce": 861061596,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "text": "Transfer SVG",
+      "fontSize": 19,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Transfer SVG",
+      "autoResize": false,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "lm:edge:api-scene:arrow",
+      "type": "arrow",
+      "x": 312,
+      "y": 496,
+      "width": 120,
+      "height": 160,
+      "angle": 0,
+      "strokeColor": "#4F5D75",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:edge-group:api-scene"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 1782326973,
+      "version": 1,
+      "versionNonce": 767933783,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          45,
+          0
+        ],
+        [
+          51.5625,
+          -0.9375
+        ],
+        [
+          56.25,
+          -3.75
+        ],
+        [
+          59.0625,
+          -8.4375
+        ],
+        [
+          60,
+          -15
+        ],
+        [
+          60,
+          -145
+        ],
+        [
+          60.9375,
+          -151.5625
+        ],
+        [
+          63.75,
+          -156.25
+        ],
+        [
+          68.4375,
+          -159.0625
+        ],
+        [
+          75,
+          -160
+        ],
+        [
+          120,
+          -160
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "lm:node:api:shape",
+        "focus": 0,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "lm:node:scene:shape",
+        "focus": -0.5,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "lm:edge:layout-scene:arrow",
+      "type": "arrow",
+      "x": 312,
+      "y": 312,
+      "width": 120,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#4F5D75",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:edge-group:layout-scene"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 783161717,
+      "version": 1,
+      "versionNonce": 1230700431,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "lm:node:layout:shape",
+        "focus": 0,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "lm:node:scene:shape",
+        "focus": 0,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "lm:edge:transfer-scene:arrow",
+      "type": "arrow",
+      "x": 312,
+      "y": 128,
+      "width": 120,
+      "height": 160,
+      "angle": 0,
+      "strokeColor": "#4F5D75",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:edge-group:transfer-scene"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 893813164,
+      "version": 1,
+      "versionNonce": 1651098350,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          45,
+          0
+        ],
+        [
+          51.5625,
+          0.9375
+        ],
+        [
+          56.25,
+          3.75
+        ],
+        [
+          59.0625,
+          8.4375
+        ],
+        [
+          60,
+          15
+        ],
+        [
+          60,
+          145
+        ],
+        [
+          60.9375,
+          151.5625
+        ],
+        [
+          63.75,
+          156.25
+        ],
+        [
+          68.4375,
+          159.0625
+        ],
+        [
+          75,
+          160
+        ],
+        [
+          120,
+          160
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "lm:node:transfer:shape",
+        "focus": 0,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "lm:node:scene:shape",
+        "focus": 0.5,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "lm:page:merge-horizontal:role:title",
+      "type": "text",
+      "x": 80,
+      "y": -2,
+      "width": 640,
+      "height": 50,
+      "angle": 0,
+      "strokeColor": "#2D3142",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "lm:page:merge-horizontal:group"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 1935188406,
+      "version": 1,
+      "versionNonce": 268373912,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "text": "Three paths to one scene",
+      "fontSize": 40,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Three paths to one scene",
+      "autoResize": false,
+      "lineHeight": 1.25
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#F5F5F5",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

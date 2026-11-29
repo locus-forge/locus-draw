@@ -1,0 +1,117 @@
+' locus-map.puml — preview stub for the supported C4-PlantUML and LM_* source language.
+'
+' Include it after the C4 library:
+'   !include <C4/C4_Component>
+'   !include artifacts/locus-map.puml
+'
+' Packaged by locus-draw; authoring rules are in ../references/plantuml.md.
+' The existing importer recognizes this basename; do not rename it.
+' PlantUML draws the same file: the LM_* procedures draw nothing, except LM_Rel, which
+' draws an ordinary C4 relation. The importer never reads this file; do not edit a copy.
+' Relation shape procedures support orthogonal, rounded, straight and curved.
+
+' ---- Closed tag set: the only tags that carry meaning in the importer ----
+AddElementTag("accent", $borderColor="#d4572a", $borderThickness="3", $legendText="accent")
+AddElementTag("external", $bgColor="#8c8c8c", $borderColor="#7a7a7a", $legendText="external")
+AddElementTag("library", $legendText="library")
+AddElementTag("artifact", $legendText="artifact")
+AddElementTag("wide")
+AddElementTag("proposed", $borderStyle=DashedLine(), $legendText="proposed")
+AddElementTag("unknown", $borderStyle=DottedLine(), $legendText="unknown")
+
+AddBoundaryTag("dashed")
+AddBoundaryTag("tinted")
+AddBoundaryTag("outline")
+
+AddRelTag("dashed", $lineStyle=DashedLine(), $legendText="dashed")
+AddRelTag("async", $lineStyle=DashedLine(), $legendText="async")
+AddRelTag("dotted", $lineStyle=DottedLine(), $legendText="dotted")
+AddRelTag("api", $textColor="#1168bd", $lineColor="#1168bd", $legendText="external API")
+AddRelTag("accent", $textColor="#d4572a", $lineColor="#d4572a", $legendText="accent")
+AddRelTag("muted", $textColor="#8c8c8c", $lineColor="#8c8c8c", $legendText="muted")
+AddRelTag("data")
+AddRelTag("call")
+AddRelTag("dependency")
+AddRelTag("nolabel")
+AddRelTag("proposed", $lineStyle=DashedLine(), $legendText="proposed")
+AddRelTag("unknown", $lineStyle=DottedLine(), $legendText="unknown")
+
+' ---- Diagram ----
+!unquoted procedure LM_MainPath($ids)
+!endprocedure
+!unquoted procedure LM_Question($text)
+!endprocedure
+!unquoted procedure LM_Language($code)
+!endprocedure
+!unquoted procedure LM_Profile($profile)
+!endprocedure
+!unquoted procedure LM_NodeOrder($ids)
+!endprocedure
+!unquoted procedure LM_AreaOrder($ids)
+!endprocedure
+
+' ---- Nodes and relations ----
+!unquoted procedure LM_Rel($id, $from, $to, $label="", $techn="", $tags="", $dir="")
+!if ($dir == "D")
+Rel_D($from, $to, $label, $techn, "", "", $tags)
+!elseif ($dir == "U")
+Rel_U($from, $to, $label, $techn, "", "", $tags)
+!elseif ($dir == "L")
+Rel_L($from, $to, $label, $techn, "", "", $tags)
+!elseif ($dir == "R")
+Rel_R($from, $to, $label, $techn, "", "", $tags)
+!else
+Rel($from, $to, $label, $techn, "", "", $tags)
+!endif
+!endprocedure
+!unquoted procedure LM_Tag($id, $text)
+!endprocedure
+!unquoted procedure LM_Technology($id, $text)
+!endprocedure
+!unquoted procedure LM_Details($id, $text)
+!endprocedure
+!unquoted procedure LM_Sources($id, $s1, $s2="", $s3="", $s4="", $s5="", $s6="", $s7="", $s8="", $s9="", $s10="", $s11="", $s12="", $s13="", $s14="", $s15="", $s16="")
+!endprocedure
+!unquoted procedure LM_Condition($rel, $text)
+!endprocedure
+
+' ---- Placement ----
+!unquoted procedure LM_Cell($id, $row, $column)
+!endprocedure
+!unquoted procedure LM_GridGap($x, $y)
+!endprocedure
+!unquoted procedure LM_Position($id, $x, $y)
+!endprocedure
+!unquoted procedure LM_Row($ids)
+!endprocedure
+!unquoted procedure LM_Column($ids)
+!endprocedure
+!unquoted procedure LM_Lane($ids)
+!endprocedure
+!unquoted procedure LM_Place($id, $place)
+!endprocedure
+
+' ---- Relation geometry ----
+!unquoted procedure LM_LineShape($shape)
+!endprocedure
+!unquoted procedure LM_Shape($rel, $shape)
+!endprocedure
+!unquoted procedure LM_Ports($rel, $from="", $to="")
+!endprocedure
+!unquoted procedure LM_LabelAt($rel, $at, $side, $gap="")
+!endprocedure
+!unquoted procedure LM_Route($rel, $points)
+!endprocedure
+
+' ---- Page ----
+!unquoted procedure LM_Note($id, $text, $place="", $area="", $tone="")
+!endprocedure
+!unquoted procedure LM_AreaNote($area, $id, $text)
+!endprocedure
+!unquoted procedure LM_Legend($title="", $position="", $mode="")
+!endprocedure
+!unquoted procedure LM_LegendItem($id, $label, $sample)
+!endprocedure
+
+!procedure LM_Outcome($id, $text)
+!endprocedure

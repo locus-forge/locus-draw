@@ -1,0 +1,16 @@
+@startuml
+left to right direction
+rectangle "Orders" as orders
+rectangle "Invoices" as invoices
+rectangle "Finance" as finance
+rectangle "Operations" as ops
+package "Data platform" {
+  component "Ingest" as ingest
+  component "Publish" as publish
+  ingest --> publish : validated rows
+}
+orders --> ingest : order events
+invoices --> ingest : invoice lines
+publish --> finance : daily ledger
+publish --> ops : shipment view
+@enduml

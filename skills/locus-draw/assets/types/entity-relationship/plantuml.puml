@@ -1,0 +1,20 @@
+@startuml
+title Library loans
+left to right direction
+hide circle
+skinparam ranksep 130
+
+entity Member {
+  * id : UUID <<PK>>
+  --
+  * name : Text
+}
+entity Loan {
+  * id : UUID <<PK>>
+  --
+  * member_id : UUID <<FK>>
+  * due_on : Date
+}
+
+Member ||--o{ Loan : borrows
+@enduml

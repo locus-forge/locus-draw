@@ -1,0 +1,6 @@
+@startuml
+skinparam shadowing false
+rectangle "Gradient" as g #red-blue
+rectangle "Plain" as p
+g --> p
+@enduml

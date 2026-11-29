@@ -1,0 +1,87 @@
+' draw-style.iuml — the Locus Draw look for PlantUML sources.
+'
+' Copy it beside a source with `locus-draw style add --dir <source directory>`
+' and include it once, after the start line and any standard library include:
+'   !include <C4/C4_Container>
+'   !include draw-style.iuml
+' (Do not write the start or end line of a diagram in this file, even in a
+' comment: PlantUML would read the file as a diagram of its own.)
+'
+' Plain PlantUML: `<style>` for every diagram type and, when the C4 library is
+' already included, the library's own UpdateElementStyle, UpdateBoundaryStyle
+' and UpdateRelStyle. PlantUML and `locus-draw build` read the same file and
+' draw the same look. Settings written later in the source take precedence, as
+' PlantUML applies them. A DOT source (startdot) cannot include it: DOT is
+' Graphviz text, not PlantUML style.
+'
+' Values follow Draw's C4 reference cards: fill, border and text colours of a
+' system, container, component and external element, border width 1.4 and
+' corner radius 8 (RoundCorner is the diameter).
+
+<style>
+root {
+  FontName Arial
+  FontSize 14
+  FontColor #17375B
+  LineColor #4B6F99
+  LineThickness 1.4
+  BackGroundColor #D9E8FA
+  RoundCorner 16
+  Shadowing 0
+}
+document {
+  BackGroundColor #FFFFFF
+  title {
+    FontSize 24
+    FontColor #2D3142
+    FontStyle plain
+    LineThickness 0
+    BackGroundColor none
+  }
+}
+arrow {
+  LineColor #52647A
+  FontColor #4F5D75
+  FontSize 13
+}
+legend {
+  BackGroundColor #F7F8FA
+  LineColor #97A4B2
+  FontColor #4F5D75
+}
+note {
+  BackGroundColor #F7F8FA
+  LineColor #97A4B2
+  FontColor #4F5D75
+}
+swimlane {
+  LineColor #7A8797
+  LineThickness 1
+  FontColor #4F5D75
+}
+diamond {
+  BackGroundColor #E9F1FC
+  LineColor #6C8EB6
+}
+</style>
+
+!if %function_exists("UpdateElementStyle")
+' The C4 library styles its elements with stereotype skinparams that override
+' `<style>`; restyle them through the library and round their corners.
+!procedure $draw_c4_element($name, $fill, $text, $border)
+UpdateElementStyle($name, $bgColor=$fill, $fontColor=$text, $borderColor=$border, $shadowing="false")
+skinparam rectangle<<$name>> {
+  RoundCorner 16
+}
+!endprocedure
+$draw_c4_element("person", "#D9E8FA", "#17375B", "#4B6F99")
+$draw_c4_element("system", "#D9E8FA", "#17375B", "#4B6F99")
+$draw_c4_element("container", "#DBEAFE", "#17375B", "#5B8DB8")
+$draw_c4_element("component", "#E9F1FC", "#17375B", "#6C8EB6")
+$draw_c4_element("external_person", "#EFF1F4", "#35455B", "#97A4B2")
+$draw_c4_element("external_system", "#EFF1F4", "#35455B", "#97A4B2")
+$draw_c4_element("external_container", "#EFF1F4", "#35455B", "#97A4B2")
+$draw_c4_element("external_component", "#EFF1F4", "#35455B", "#97A4B2")
+UpdateBoundaryStyle($bgColor="transparent", $fontColor="#4F5D75", $borderColor="#7A8797", $shadowing="false")
+UpdateRelStyle($textColor="#4F5D75", $lineColor="#52647A")
+!endif

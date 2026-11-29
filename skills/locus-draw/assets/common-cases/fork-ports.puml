@@ -1,0 +1,29 @@
+@startuml fork-ports
+!include <C4/C4_Component>
+!include ../locus-map.puml
+LM_Profile("editorial-v1")
+LM_Language(en)
+title Choose a research path
+LM_LineShape(rounded)
+
+Component(ask, "Research question")
+Component(solo, "One researcher")
+Component(team, "Research team", $tags="accent")
+Component(review, "Review findings")
+
+Rel(ask, solo, "solo")
+Rel(ask, team, "parallel")
+Rel(solo, review, "")
+Rel(team, review, "")
+
+LM_Cell(ask, 0, 1)
+LM_Cell(solo, 1, 0)
+LM_Cell(team, 1, 2)
+LM_Cell(review, 2, 1)
+LM_GridGap(120, 88)
+
+LM_Ports("ask-solo", "bottom 0.25", "top 0.5")
+LM_Ports("ask-team", "bottom 0.75", "top 0.5")
+LM_Ports("solo-review", "bottom 0.5", "top 0.25")
+LM_Ports("team-review", "bottom 0.5", "top 0.75")
+@enduml

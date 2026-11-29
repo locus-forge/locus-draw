@@ -1,0 +1,27 @@
+@startuml merge-horizontal
+!include <C4/C4_Component>
+!include ../locus-map.puml
+LM_Profile("editorial-v1")
+LM_Language(en)
+title Three paths to one scene
+LM_LineShape(rounded)
+
+Component(transfer, "Transfer SVG")
+Component(layout, "Lay out cards")
+Component(api, "Compose in code")
+Component(scene, "Editable scene", $tags="accent")
+
+Rel(transfer, scene, "")
+Rel(layout, scene, "")
+Rel(api, scene, "")
+
+LM_Cell(transfer, 0, 0)
+LM_Cell(layout, 1, 0)
+LM_Cell(api, 2, 0)
+LM_Cell(scene, 1, 1)
+LM_GridGap(120, 88)
+
+LM_Ports("transfer-scene", "right 0.5", "left 0.25")
+LM_Ports("layout-scene", "right 0.5", "left 0.5")
+LM_Ports("api-scene", "right 0.5", "left 0.75")
+@enduml

@@ -1,0 +1,11 @@
+@startuml
+left to right direction
+component App
+component Tests
+component Parser
+component Schema
+App --> Parser : requires
+Tests --> Parser : requires
+Parser --> Schema : validates
+Schema ..> Parser : loads defaults
+@enduml

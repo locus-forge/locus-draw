@@ -1,0 +1,1298 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 271,
+      "height": 305,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "entity:propose/shape",
+      "type": "rectangle",
+      "x": 7,
+      "y": 8.0022,
+      "width": 74.4141,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:propose"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1427822744,
+      "version": 1,
+      "versionNonce": 986187018,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:propose->release/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:propose->observe/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:log->propose/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "propose"
+        }
+      }
+    },
+    {
+      "id": "entity:propose/text",
+      "type": "text",
+      "x": 18.134784374999995,
+      "y": 19.707026562499998,
+      "width": 52.14453125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:propose"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 973714648,
+      "version": 1,
+      "versionNonce": 1631869386,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "propose"
+        }
+      },
+      "text": "Propose",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Propose",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:release/shape",
+      "type": "rectangle",
+      "x": 171.62,
+      "y": 8.0022,
+      "width": 71.167,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:release"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 2064743987,
+      "version": 1,
+      "versionNonce": 1714419173,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:propose->release/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:release->observe/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "release"
+        }
+      }
+    },
+    {
+      "id": "entity:release/text",
+      "type": "text",
+      "x": 181.52088281250002,
+      "y": 19.707026562499998,
+      "width": 51.365234375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:release"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 986038949,
+      "version": 1,
+      "versionNonce": 2034132415,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "release"
+        }
+      },
+      "text": "Release",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Release",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:observe/shape",
+      "type": "rectangle",
+      "x": 154.51,
+      "y": 121.4822,
+      "width": 75.3984,
+      "height": 36.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:observe"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1844884426,
+      "version": 1,
+      "versionNonce": 99119516,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:release->observe/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:propose->observe/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:observe->log/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "observe"
+        }
+      }
+    },
+    {
+      "id": "entity:observe/text",
+      "type": "text",
+      "x": 165.75412187499998,
+      "y": 133.1870265625,
+      "width": 52.91015625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:observe"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 1817464442,
+      "version": 1,
+      "versionNonce": 450956940,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "observe"
+        }
+      },
+      "text": "Observe",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Observe",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:log/shape",
+      "type": "line",
+      "x": 20.73,
+      "y": 244.9722,
+      "width": 104.957,
+      "height": 45.48830000000004,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:log"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 876314752,
+      "version": 1,
+      "versionNonce": 1845865842,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "log"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5893581542968747,
+          -1.76025390625
+        ],
+        [
+          2.254935546875,
+          -3.30078125
+        ],
+        [
+          4.842986572265627,
+          -4.63623046875
+        ],
+        [
+          8.199765625000001,
+          -5.78125
+        ],
+        [
+          16.604525390625003,
+          -7.55859375
+        ],
+        [
+          26.239250000000002,
+          -8.75
+        ],
+        [
+          35.873974609375,
+          -9.47265625
+        ],
+        [
+          44.278734375,
+          -9.84375
+        ],
+        [
+          52.4785,
+          -10
+        ],
+        [
+          60.678265624999995,
+          -9.84375
+        ],
+        [
+          69.083025390625,
+          -9.47265625
+        ],
+        [
+          78.71775,
+          -8.75
+        ],
+        [
+          88.352474609375,
+          -7.55859375
+        ],
+        [
+          96.757234375,
+          -5.78125
+        ],
+        [
+          100.11401342773438,
+          -4.63623046875
+        ],
+        [
+          102.702064453125,
+          -3.30078125
+        ],
+        [
+          104.36764184570312,
+          -1.76025390625
+        ],
+        [
+          104.957,
+          0
+        ],
+        [
+          104.957,
+          25.488300000000038
+        ],
+        [
+          104.36764184570312,
+          27.248553906250038
+        ],
+        [
+          102.702064453125,
+          28.789081250000038
+        ],
+        [
+          100.11401342773438,
+          30.124530468750038
+        ],
+        [
+          96.757234375,
+          31.269550000000038
+        ],
+        [
+          88.352474609375,
+          33.04689375000004
+        ],
+        [
+          78.71775,
+          34.23830000000004
+        ],
+        [
+          69.083025390625,
+          34.96095625000004
+        ],
+        [
+          60.678265624999995,
+          35.33205000000004
+        ],
+        [
+          52.4785,
+          35.48830000000004
+        ],
+        [
+          44.278734375,
+          35.33205000000004
+        ],
+        [
+          35.873974609375,
+          34.96095625000004
+        ],
+        [
+          26.239250000000002,
+          34.23830000000004
+        ],
+        [
+          16.604525390625003,
+          33.04689375000004
+        ],
+        [
+          8.199765625000001,
+          31.269550000000038
+        ],
+        [
+          4.842986572265627,
+          30.124530468750038
+        ],
+        [
+          2.254935546875,
+          28.789081250000038
+        ],
+        [
+          0.5893581542968747,
+          27.248553906250038
+        ],
+        [
+          0,
+          25.488300000000038
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:log/bindingFrame",
+      "type": "rectangle",
+      "x": 20.73,
+      "y": 234.9722,
+      "width": 104.957,
+      "height": 45.48830000000004,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:log"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 1268456997,
+      "version": 1,
+      "versionNonce": 2100539711,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:observe->log/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:log->propose/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "bindingFrame",
+          "name": "log"
+        }
+      }
+    },
+    {
+      "id": "entity:log/decoration",
+      "type": "line",
+      "x": 20.73,
+      "y": 244.9722,
+      "width": 104.957,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:log"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 42511121,
+      "version": 1,
+      "versionNonce": 1456349019,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "log"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5893581542968747,
+          1.76025390625
+        ],
+        [
+          2.254935546875,
+          3.30078125
+        ],
+        [
+          4.842986572265627,
+          4.63623046875
+        ],
+        [
+          8.199765625000001,
+          5.78125
+        ],
+        [
+          16.604525390625003,
+          7.55859375
+        ],
+        [
+          26.239250000000002,
+          8.75
+        ],
+        [
+          35.873974609375,
+          9.47265625
+        ],
+        [
+          44.278734375,
+          9.84375
+        ],
+        [
+          52.4785,
+          10
+        ],
+        [
+          60.678265624999995,
+          9.84375
+        ],
+        [
+          69.083025390625,
+          9.47265625
+        ],
+        [
+          78.71775,
+          8.75
+        ],
+        [
+          88.352474609375,
+          7.55859375
+        ],
+        [
+          96.757234375,
+          5.78125
+        ],
+        [
+          100.11401342773438,
+          4.63623046875
+        ],
+        [
+          102.702064453125,
+          3.30078125
+        ],
+        [
+          104.36764184570312,
+          1.76025390625
+        ],
+        [
+          104.957,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:log/text",
+      "type": "text",
+      "x": 33.12598046875,
+      "y": 260.6770265625,
+      "width": 80.1650390625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:log"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 1591604528,
+      "version": 1,
+      "versionNonce": 1400383458,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "log"
+        }
+      },
+      "text": "Evidence log",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Evidence log",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:propose->release/arrow",
+      "type": "arrow",
+      "x": 81.6,
+      "y": 26.2422,
+      "width": 89.78,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:propose->release"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 299545129,
+      "version": 1,
+      "versionNonce": 2067901491,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "propose",
+          "to": "release"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          89.78,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:propose/shape",
+        "focus": -0.00022747017537109396,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:release/shape",
+        "focus": 0.00022747017537160392,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:propose->release/label",
+      "type": "text",
+      "x": 101.98287265625,
+      "y": 8.825246093750001,
+      "width": 49.1435546875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:propose->release"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 280922670,
+      "version": 1,
+      "versionNonce": 626430448,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "propose",
+          "to": "release"
+        }
+      },
+      "text": "test idea",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "test idea",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:release->observe/arrow",
+      "type": "arrow",
+      "x": 204.86,
+      "y": 44.6622,
+      "width": 10.280000000000001,
+      "height": 76.4,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:release->observe"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 43111973,
+      "version": 1,
+      "versionNonce": 1497983295,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "release",
+          "to": "observe"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -10.280000000000001,
+          76.4
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:release/shape",
+        "focus": -0.0035344394808271497,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:observe/shape",
+        "focus": -0.0035003753226193024,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:release->observe/label",
+      "type": "text",
+      "x": 203.22863750000002,
+      "y": 77.06524609375,
+      "width": 50.578125,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:release->observe"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 1810838882,
+      "version": 1,
+      "versionNonce": 838395892,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "release",
+          "to": "observe"
+        }
+      },
+      "text": "measure",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "measure",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:propose->observe/arrow",
+      "type": "arrow",
+      "x": 168.87,
+      "y": 121.1422,
+      "width": 101.21000000000001,
+      "height": 76.24000000000001,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:propose->observe"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 1514862924,
+      "version": 1,
+      "versionNonce": 1113073166,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "observe",
+          "to": "propose"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -101.21000000000001,
+          -76.24000000000001
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:observe/shape",
+        "focus": 0.02150564511474256,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:propose/shape",
+        "focus": 0.021375686043556382,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:propose->observe/label",
+      "type": "text",
+      "x": 130.015578515625,
+      "y": 77.06524609375,
+      "width": 32.51904296875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:propose->observe"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 1867671767,
+      "version": 1,
+      "versionNonce": 1062431193,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "observe",
+          "to": "propose"
+        }
+      },
+      "text": "refine",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "refine",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:observe->log/arrow",
+      "type": "arrow",
+      "x": 174.13,
+      "y": 158.3422,
+      "width": 78.19,
+      "height": 76.22,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:observe->log"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 1288661872,
+      "version": 1,
+      "versionNonce": 828367522,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "observe",
+          "to": "log"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -78.19,
+          76.22
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:observe/shape",
+        "focus": -0.018041328796765257,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:log/bindingFrame",
+        "focus": -0.013469078609490946,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:observe->log/label",
+      "type": "text",
+      "x": 149.71789765625,
+      "y": 190.55524609375001,
+      "width": 91.7998046875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:observe->log"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 2137174611,
+      "version": 1,
+      "versionNonce": 1265404805,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "observe",
+          "to": "log"
+        }
+      },
+      "text": "append findings",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "append findings",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:log->propose/arrow",
+      "type": "arrow",
+      "x": 70.43,
+      "y": 234.7322,
+      "width": 24.000000000000007,
+      "height": 189.87,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:log->propose"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 1421587542,
+      "version": 1,
+      "versionNonce": 272660920,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "log",
+          "to": "propose"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -24.000000000000007,
+          -189.87
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:log/bindingFrame",
+        "focus": 0.0022898110377218834,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:propose/shape",
+        "focus": 0.0032934804926298238,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:log->propose/label",
+      "type": "text",
+      "x": 65.13757187499999,
+      "y": 133.81524609375,
+      "width": 66.47265625,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:log->propose"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 1272417453,
+      "version": 1,
+      "versionNonce": 1177345799,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "log",
+          "to": "propose"
+        }
+      },
+      "text": "past results",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "past results",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

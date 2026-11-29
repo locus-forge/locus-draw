@@ -1,0 +1,26 @@
+@startuml shop-context
+!include <C4/C4_Context>
+!include ../locus-map.puml
+
+' Small invented example; paths illustrate citation syntax and are not evidence.
+LM_Language(en)
+LM_Question("Who starts checkout and what does the shop accept?")
+title Shop context
+footer Invented shop for the locus-draw skill; source paths are illustrative.
+
+Person(customer, "Customer", "Starts checkout")
+System(shop, "Shop", "Accepts an order request")
+Rel(customer, shop, "submits a cart", "HTTPS")
+
+LM_Details(customer, "Chooses goods and sends the cart for validation. A rejected cart stays editable; submission does not itself mean payment succeeded.")
+LM_Sources(customer, "web/checkout.ts:10-30")
+LM_Details(shop, "Validates the cart and creates a pending order. Payment confirmation belongs to a later step omitted from this context view.")
+LM_Sources(shop, "src/checkout.ts:15-60")
+LM_Details("customer-shop", "One checkout request carries the cart id. The shop replies with a pending order id or the validation errors.")
+LM_Sources("customer-shop", "src/checkout.ts:15-40")
+
+LM_Cell(customer, 0, 0)
+LM_Cell(shop, 1, 0)
+LM_GridGap(72, 112)
+SHOW_LEGEND()
+@enduml

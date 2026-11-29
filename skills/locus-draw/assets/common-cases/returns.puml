@@ -1,0 +1,37 @@
+@startuml returns
+!include <C4/C4_Component>
+!include ../locus-map.puml
+LM_Profile("editorial-v1")
+LM_Language(en)
+title Where does the work return?
+LM_LineShape(rounded)
+
+Component(ask, "Research question")
+Component(review, "Review findings")
+Component(author, "Build map")
+Component(assess, "Assess answers")
+Component(clarify, "Clarify facts", $tags="accent")
+
+Rel(ask, review, "")
+Rel(review, author, "")
+Rel(author, assess, "")
+Rel(assess, author, "edit map")
+Rel(review, clarify, "check facts")
+Rel(assess, clarify, "recheck sources")
+Rel(clarify, ask, "resume")
+
+LM_Cell(ask, 0, 1)
+LM_Cell(review, 2, 1)
+LM_Cell(author, 3, 1)
+LM_Cell(assess, 4, 1)
+LM_Cell(clarify, 1, 0)
+LM_GridGap(120, 88)
+
+LM_Ports("ask-review", "bottom", "top")
+LM_Ports("review-author", "bottom", "top")
+LM_Ports("author-assess", "bottom", "top")
+LM_Ports("assess-author", "right", "right")
+LM_Ports("review-clarify", "left", "bottom 0.66")
+LM_Ports("assess-clarify", "left", "bottom 0.34")
+LM_Ports("clarify-ask", "top", "left")
+@enduml

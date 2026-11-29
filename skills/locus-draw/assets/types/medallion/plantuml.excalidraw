@@ -1,0 +1,1842 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 746,
+      "height": 109,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "entity:bronze/shape",
+      "type": "line",
+      "x": 6,
+      "y": 16,
+      "width": 132.9707,
+      "height": 78.4648,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:bronze"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 1041709590,
+      "version": 1,
+      "versionNonce": 1003937784,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "bronze"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.19072349853515647,
+          -0.90850830078125
+        ],
+        [
+          0.7466622070312496,
+          -1.76025390625
+        ],
+        [
+          2.8567945312499994,
+          -3.30078125
+        ],
+        [
+          6.1356155273437505,
+          -4.63623046875
+        ],
+        [
+          10.38834375,
+          -5.78125
+        ],
+        [
+          21.03639609375,
+          -7.55859375
+        ],
+        [
+          33.2427,
+          -8.75
+        ],
+        [
+          45.44900390625,
+          -9.47265625
+        ],
+        [
+          56.097056249999994,
+          -9.84375
+        ],
+        [
+          66.4854,
+          -10
+        ],
+        [
+          76.873728125,
+          -9.84375
+        ],
+        [
+          87.521764453125,
+          -9.47265625
+        ],
+        [
+          99.72805,
+          -8.75
+        ],
+        [
+          111.93433554687499,
+          -7.55859375
+        ],
+        [
+          122.582371875,
+          -5.78125
+        ],
+        [
+          126.83509370117187,
+          -4.63623046875
+        ],
+        [
+          130.113909765625,
+          -3.30078125
+        ],
+        [
+          132.22403891601564,
+          -1.76025390625
+        ],
+        [
+          132.7799767883301,
+          -0.90850830078125
+        ],
+        [
+          132.9707,
+          0
+        ],
+        [
+          132.9707,
+          58.4648
+        ],
+        [
+          132.7799767883301,
+          59.37330830078125
+        ],
+        [
+          132.22403891601564,
+          60.22505390625
+        ],
+        [
+          130.113909765625,
+          61.76558125
+        ],
+        [
+          126.83509370117187,
+          63.10103046875
+        ],
+        [
+          122.582371875,
+          64.24605
+        ],
+        [
+          111.93433554687499,
+          66.02339375
+        ],
+        [
+          99.72805,
+          67.2148
+        ],
+        [
+          87.521764453125,
+          67.93745625
+        ],
+        [
+          76.873728125,
+          68.30855
+        ],
+        [
+          66.4854,
+          68.4648
+        ],
+        [
+          56.097056249999994,
+          68.30855
+        ],
+        [
+          45.44900390625,
+          67.93745625
+        ],
+        [
+          33.2427,
+          67.2148
+        ],
+        [
+          21.03639609375,
+          66.02339375
+        ],
+        [
+          10.38834375,
+          64.24605
+        ],
+        [
+          6.1356155273437505,
+          63.10103046875
+        ],
+        [
+          2.8567945312499994,
+          61.76558125
+        ],
+        [
+          0.7466622070312496,
+          60.22505390625
+        ],
+        [
+          0.19072349853515647,
+          59.37330830078125
+        ],
+        [
+          0,
+          58.4648
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:bronze/bindingFrame",
+      "type": "rectangle",
+      "x": 6,
+      "y": 6,
+      "width": 132.9707,
+      "height": 78.4648,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:bronze"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 1893393443,
+      "version": 1,
+      "versionNonce": 1167315669,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:bronze->silver/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "bindingFrame",
+          "name": "bronze"
+        }
+      }
+    },
+    {
+      "id": "entity:bronze/decoration",
+      "type": "line",
+      "x": 6,
+      "y": 16,
+      "width": 132.9707,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:bronze"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 496078035,
+      "version": 1,
+      "versionNonce": 1561081349,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "bronze"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.19072349853515647,
+          0.90850830078125
+        ],
+        [
+          0.7466622070312496,
+          1.76025390625
+        ],
+        [
+          2.8567945312499994,
+          3.30078125
+        ],
+        [
+          6.1356155273437505,
+          4.63623046875
+        ],
+        [
+          10.38834375,
+          5.78125
+        ],
+        [
+          21.03639609375,
+          7.55859375
+        ],
+        [
+          33.2427,
+          8.75
+        ],
+        [
+          45.44900390625,
+          9.47265625
+        ],
+        [
+          56.097056249999994,
+          9.84375
+        ],
+        [
+          66.4854,
+          10
+        ],
+        [
+          76.873728125,
+          9.84375
+        ],
+        [
+          87.521764453125,
+          9.47265625
+        ],
+        [
+          99.72805,
+          8.75
+        ],
+        [
+          111.93433554687499,
+          7.55859375
+        ],
+        [
+          122.582371875,
+          5.78125
+        ],
+        [
+          126.83509370117187,
+          4.63623046875
+        ],
+        [
+          130.113909765625,
+          3.30078125
+        ],
+        [
+          132.22403891601564,
+          1.76025390625
+        ],
+        [
+          132.7799767883301,
+          0.90850830078125
+        ],
+        [
+          132.9707,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:bronze/text",
+      "type": "text",
+      "x": 17.268050781249997,
+      "y": 31.704926562500006,
+      "width": 44.3583984375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:bronze"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 909576174,
+      "version": 1,
+      "versionNonce": 1951728432,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "bronze"
+        }
+      },
+      "text": "Bronze",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Bronze",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:bronze/text-2",
+      "type": "text",
+      "x": 17.281734375,
+      "y": 48.193126562500005,
+      "width": 73.14453125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:bronze"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 1238029457,
+      "version": 1,
+      "versionNonce": 1295775963,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "bronze"
+        }
+      },
+      "text": "Raw events",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Raw events",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:bronze/text-3",
+      "type": "text",
+      "x": 21.123533593749997,
+      "y": 64.68142656250001,
+      "width": 102.7236328125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:bronze"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 1221251838,
+      "version": 1,
+      "versionNonce": 388101440,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "bronze"
+        }
+      },
+      "text": "Ingest team only",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Ingest team only",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:silver/shape",
+      "type": "line",
+      "x": 281.97,
+      "y": 16,
+      "width": 131.6035,
+      "height": 78.4648,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:silver"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": null,
+      "seed": 1521549319,
+      "version": 1,
+      "versionNonce": 1583323849,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "silver"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.1887624877929852,
+          -0.90850830078125
+        ],
+        [
+          0.7389850585937552,
+          -1.76025390625
+        ],
+        [
+          2.82742109374999,
+          -3.30078125
+        ],
+        [
+          6.072529394531273,
+          -4.63623046875
+        ],
+        [
+          10.28153125,
+          -5.78125
+        ],
+        [
+          20.82010078124995,
+          -7.55859375
+        ],
+        [
+          32.90089999999998,
+          -8.75
+        ],
+        [
+          44.98169921875001,
+          -9.47265625
+        ],
+        [
+          55.52026874999996,
+          -9.84375
+        ],
+        [
+          65.80179999999996,
+          -10
+        ],
+        [
+          76.08331562499995,
+          -9.84375
+        ],
+        [
+          86.62186914062494,
+          -9.47265625
+        ],
+        [
+          98.70264999999995,
+          -8.75
+        ],
+        [
+          110.78343085937496,
+          -7.55859375
+        ],
+        [
+          121.32198437499994,
+          -5.78125
+        ],
+        [
+          125.53097983398436,
+          -4.63623046875
+        ],
+        [
+          128.77608320312498,
+          -3.30078125
+        ],
+        [
+          130.86451606445314,
+          -1.76025390625
+        ],
+        [
+          131.41473779907227,
+          -0.90850830078125
+        ],
+        [
+          131.6035,
+          0
+        ],
+        [
+          131.6035,
+          58.4648
+        ],
+        [
+          131.41473779907227,
+          59.37330830078125
+        ],
+        [
+          130.86451606445314,
+          60.22505390625
+        ],
+        [
+          128.77608320312498,
+          61.76558125
+        ],
+        [
+          125.53097983398436,
+          63.10103046875
+        ],
+        [
+          121.32198437499994,
+          64.24605
+        ],
+        [
+          110.78343085937496,
+          66.02339375
+        ],
+        [
+          98.70264999999995,
+          67.2148
+        ],
+        [
+          86.62186914062494,
+          67.93745625
+        ],
+        [
+          76.08331562499995,
+          68.30855
+        ],
+        [
+          65.80179999999996,
+          68.4648
+        ],
+        [
+          55.52026874999996,
+          68.30855
+        ],
+        [
+          44.98169921875001,
+          67.93745625
+        ],
+        [
+          32.90089999999998,
+          67.2148
+        ],
+        [
+          20.82010078124995,
+          66.02339375
+        ],
+        [
+          10.28153125,
+          64.24605
+        ],
+        [
+          6.072529394531273,
+          63.10103046875
+        ],
+        [
+          2.82742109374999,
+          61.76558125
+        ],
+        [
+          0.7389850585937552,
+          60.22505390625
+        ],
+        [
+          0.1887624877929852,
+          59.37330830078125
+        ],
+        [
+          0,
+          58.4648
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:silver/bindingFrame",
+      "type": "rectangle",
+      "x": 281.97,
+      "y": 6,
+      "width": 131.6035,
+      "height": 78.4648,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:silver"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 627855036,
+      "version": 1,
+      "versionNonce": 1741532478,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:bronze->silver/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:silver->gold/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "bindingFrame",
+          "name": "silver"
+        }
+      }
+    },
+    {
+      "id": "entity:silver/decoration",
+      "type": "line",
+      "x": 281.97,
+      "y": 16,
+      "width": 131.6035,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:silver"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 83188396,
+      "version": 1,
+      "versionNonce": 1132116974,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "silver"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.1887624877929852,
+          0.90850830078125
+        ],
+        [
+          0.7389850585937552,
+          1.76025390625
+        ],
+        [
+          2.82742109374999,
+          3.30078125
+        ],
+        [
+          6.072529394531273,
+          4.63623046875
+        ],
+        [
+          10.28153125,
+          5.78125
+        ],
+        [
+          20.82010078124995,
+          7.55859375
+        ],
+        [
+          32.90089999999998,
+          8.75
+        ],
+        [
+          44.98169921875001,
+          9.47265625
+        ],
+        [
+          55.52026874999996,
+          9.84375
+        ],
+        [
+          65.80179999999996,
+          10
+        ],
+        [
+          76.08331562499995,
+          9.84375
+        ],
+        [
+          86.62186914062494,
+          9.47265625
+        ],
+        [
+          98.70264999999995,
+          8.75
+        ],
+        [
+          110.78343085937496,
+          7.55859375
+        ],
+        [
+          121.32198437499994,
+          5.78125
+        ],
+        [
+          125.53097983398436,
+          4.63623046875
+        ],
+        [
+          128.77608320312498,
+          3.30078125
+        ],
+        [
+          130.86451606445314,
+          1.76025390625
+        ],
+        [
+          131.41473779907227,
+          0.90850830078125
+        ],
+        [
+          131.6035,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:silver/text",
+      "type": "text",
+      "x": 292.67068203125,
+      "y": 31.704926562500006,
+      "width": 35.0068359375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:silver"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 1792489985,
+      "version": 1,
+      "versionNonce": 758269003,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "silver"
+        }
+      },
+      "text": "Silver",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Silver",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:silver/text-2",
+      "type": "text",
+      "x": 297.31227734375,
+      "y": 48.193126562500005,
+      "width": 100.9189453125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:silver"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 307765954,
+      "version": 1,
+      "versionNonce": 397713748,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "silver"
+        }
+      },
+      "text": "Validated orders",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Validated orders",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:silver/text-3",
+      "type": "text",
+      "x": 295.5110140625,
+      "y": 64.68142656250001,
+      "width": 94.951171875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:silver"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 324543573,
+      "version": 1,
+      "versionNonce": 202353007,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "silver"
+        }
+      },
+      "text": "Data engineers",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Data engineers",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:gold/shape",
+      "type": "line",
+      "x": 579.57,
+      "y": 16,
+      "width": 141.65919999999994,
+      "height": 78.4648,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:gold"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 1076263844,
+      "version": 1,
+      "versionNonce": 1428414438,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "gold"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.2031854980468779,
+          -0.90850830078125
+        ],
+        [
+          0.7954496093750549,
+          -1.76025390625
+        ],
+        [
+          3.0434593749999976,
+          -3.30078125
+        ],
+        [
+          6.536520703124893,
+          -4.63623046875
+        ],
+        [
+          11.067124999999919,
+          -5.78125
+        ],
+        [
+          22.41092812499994,
+          -7.55859375
+        ],
+        [
+          35.4147999999999,
+          -8.75
+        ],
+        [
+          48.41867187499986,
+          -9.47265625
+        ],
+        [
+          59.76247499999988,
+          -9.84375
+        ],
+        [
+          70.82959999999991,
+          -10
+        ],
+        [
+          81.89672499999995,
+          -9.84375
+        ],
+        [
+          93.24052812499997,
+          -9.47265625
+        ],
+        [
+          106.24439999999993,
+          -8.75
+        ],
+        [
+          119.24827187499989,
+          -7.55859375
+        ],
+        [
+          130.5920749999999,
+          -5.78125
+        ],
+        [
+          135.12267929687494,
+          -4.63623046875
+        ],
+        [
+          138.61574062499994,
+          -3.30078125
+        ],
+        [
+          140.8637503906249,
+          -1.76025390625
+        ],
+        [
+          141.45601450195306,
+          -0.90850830078125
+        ],
+        [
+          141.65919999999994,
+          0
+        ],
+        [
+          141.65919999999994,
+          58.4648
+        ],
+        [
+          141.45601450195306,
+          59.37330830078125
+        ],
+        [
+          140.8637503906249,
+          60.22505390625
+        ],
+        [
+          138.61574062499994,
+          61.76558125
+        ],
+        [
+          135.12267929687494,
+          63.10103046875
+        ],
+        [
+          130.5920749999999,
+          64.24605
+        ],
+        [
+          119.24827187499989,
+          66.02339375
+        ],
+        [
+          106.24439999999993,
+          67.2148
+        ],
+        [
+          93.24052812499997,
+          67.93745625
+        ],
+        [
+          81.89672499999995,
+          68.30855
+        ],
+        [
+          70.82959999999991,
+          68.4648
+        ],
+        [
+          59.76247499999988,
+          68.30855
+        ],
+        [
+          48.41867187499986,
+          67.93745625
+        ],
+        [
+          35.4147999999999,
+          67.2148
+        ],
+        [
+          22.41092812499994,
+          66.02339375
+        ],
+        [
+          11.067124999999919,
+          64.24605
+        ],
+        [
+          6.536520703124893,
+          63.10103046875
+        ],
+        [
+          3.0434593749999976,
+          61.76558125
+        ],
+        [
+          0.7954496093750549,
+          60.22505390625
+        ],
+        [
+          0.2031854980468779,
+          59.37330830078125
+        ],
+        [
+          0,
+          58.4648
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:gold/bindingFrame",
+      "type": "rectangle",
+      "x": 579.57,
+      "y": 6,
+      "width": 141.65919999999994,
+      "height": 78.4648,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:gold"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 266860881,
+      "version": 1,
+      "versionNonce": 1280718619,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:silver->gold/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "bindingFrame",
+          "name": "gold"
+        }
+      }
+    },
+    {
+      "id": "entity:gold/decoration",
+      "type": "line",
+      "x": 579.57,
+      "y": 16,
+      "width": 141.65919999999994,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:gold"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 1654067989,
+      "version": 1,
+      "versionNonce": 586949807,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "gold"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.2031854980468779,
+          0.90850830078125
+        ],
+        [
+          0.7954496093750549,
+          1.76025390625
+        ],
+        [
+          3.0434593749999976,
+          3.30078125
+        ],
+        [
+          6.536520703124893,
+          4.63623046875
+        ],
+        [
+          11.067124999999919,
+          5.78125
+        ],
+        [
+          22.41092812499994,
+          7.55859375
+        ],
+        [
+          35.4147999999999,
+          8.75
+        ],
+        [
+          48.41867187499986,
+          9.47265625
+        ],
+        [
+          59.76247499999988,
+          9.84375
+        ],
+        [
+          70.82959999999991,
+          10
+        ],
+        [
+          81.89672499999995,
+          9.84375
+        ],
+        [
+          93.24052812499997,
+          9.47265625
+        ],
+        [
+          106.24439999999993,
+          8.75
+        ],
+        [
+          119.24827187499989,
+          7.55859375
+        ],
+        [
+          130.5920749999999,
+          5.78125
+        ],
+        [
+          135.12267929687494,
+          4.63623046875
+        ],
+        [
+          138.61574062499994,
+          3.30078125
+        ],
+        [
+          140.8637503906249,
+          1.76025390625
+        ],
+        [
+          141.45601450195306,
+          0.90850830078125
+        ],
+        [
+          141.65919999999994,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:gold/text",
+      "type": "text",
+      "x": 590.5714671875,
+      "y": 31.704926562500006,
+      "width": 29.572265625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:gold"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 930140684,
+      "version": 1,
+      "versionNonce": 1025804366,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "gold"
+        }
+      },
+      "text": "Gold",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Gold",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:gold/text-2",
+      "type": "text",
+      "x": 591.6788734375001,
+      "y": 48.193126562500005,
+      "width": 67.689453125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:gold"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 1504418515,
+      "version": 1,
+      "versionNonce": 362415109,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "gold"
+        }
+      },
+      "text": "Daily sales",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Daily sales",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:gold/text-3",
+      "type": "text",
+      "x": 594.3688382812501,
+      "y": 64.68142656250001,
+      "width": 112.0615234375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:gold"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 1487640896,
+      "version": 1,
+      "versionNonce": 2076255410,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "gold"
+        }
+      },
+      "text": "Reporting readers",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Reporting readers",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:bronze->silver/arrow",
+      "type": "arrow",
+      "x": 139.29,
+      "y": 45.23,
+      "width": 142.25000000000003,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:bronze->silver"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 19713913,
+      "version": 1,
+      "versionNonce": 1914446851,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "bronze",
+          "to": "silver"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          142.25000000000003,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:bronze/bindingFrame",
+        "focus": -0.00006117392767177787,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:silver/bindingFrame",
+        "focus": 0.00006117392767165457,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:bronze->silver/label",
+      "type": "text",
+      "x": 172.85185625,
+      "y": 30.81314609375,
+      "width": 75.8671875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:bronze->silver"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 1674027998,
+      "version": 1,
+      "versionNonce": 1864473120,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "bronze",
+          "to": "silver"
+        }
+      },
+      "text": "schema valid",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "schema valid",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:silver->gold/arrow",
+      "type": "arrow",
+      "x": 414,
+      "y": 45.23,
+      "width": 165.32000000000005,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:silver->gold"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": null,
+      "seed": 292851619,
+      "version": 1,
+      "versionNonce": 2072473173,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "silver",
+          "to": "gold"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          165.32000000000005,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:silver/bindingFrame",
+        "focus": -0.00006117392767165457,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:gold/bindingFrame",
+        "focus": 0.00006117392767160612,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:silver->gold/label",
+      "type": "text",
+      "x": 449.730667578125,
+      "y": 30.81314609375,
+      "width": 93.93896484375,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:silver->gold"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 1461308852,
+      "version": 1,
+      "versionNonce": 662823030,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "silver",
+          "to": "gold"
+        }
+      },
+      "text": "reconciled totals",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "reconciled totals",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

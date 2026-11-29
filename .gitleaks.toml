@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "PlantUML message label generated from the Reservation API and Inventory participants"
+condition = "AND"
+paths = ['''^skills/locus-draw/assets/types/sequence/plantuml\.excalidraw$''']
+regexTarget = "line"
+regexes = ['''^\n?      "id": "message:reservation_api->inventory/label",$''']

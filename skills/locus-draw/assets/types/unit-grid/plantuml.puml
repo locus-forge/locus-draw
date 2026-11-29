@@ -1,0 +1,24 @@
+@startuml
+!$met = 37
+!$total = 100
+!$percent = %intval(($met * 100 + $total / 2) / $total)
+title Response target · $percent of 100 units
+legend
+  Blue = met target    Pale = remaining
+  !$r = 0
+  !while $r < 10
+    !$row = "|"
+    !$c = 0
+    !while $c < 10
+      !if $r * 10 + $c < $percent
+        !$row = $row + "<#5888B5>  ·  |"
+      !else
+        !$row = $row + "<#E5EAF0>  ·  |"
+      !endif
+      !$c = $c + 1
+    !endwhile
+$row
+    !$r = $r + 1
+  !endwhile
+endlegend
+@enduml

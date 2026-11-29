@@ -1,0 +1,6 @@
+@startuml
+!pragma layout dot
+class First
+class Then
+First --> Then
+@enduml

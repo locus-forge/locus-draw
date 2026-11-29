@@ -1,0 +1,1997 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 746,
+      "height": 408,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "entity:Order/shape",
+      "type": "rectangle",
+      "x": 195.05,
+      "y": 157.11,
+      "width": 116.4053,
+      "height": 75.4648,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Order"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 2137627670,
+      "version": 1,
+      "versionNonce": 1540588024,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Order->ExpressOrder/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:Billable->Order/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:Order->LineItem/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:TaxService->Order/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Order"
+        }
+      }
+    },
+    {
+      "id": "entity:Order/text",
+      "type": "text",
+      "x": 235.35958359375,
+      "y": 163.81492656249998,
+      "width": 35.7861328125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Order"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 1562402286,
+      "version": 1,
+      "versionNonce": 626202928,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Order"
+        }
+      },
+      "text": "Order",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Order",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Order/decoration",
+      "type": "line",
+      "x": 196.05,
+      "y": 183.5983,
+      "width": 114.40530000000001,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Order"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 645935827,
+      "version": 1,
+      "versionNonce": 2036964357,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Order"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          114.40530000000001,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Order/text-2",
+      "type": "text",
+      "x": 205.988971875,
+      "y": 189.30312656249998,
+      "width": 59.91015625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Order"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 511384209,
+      "version": 1,
+      "versionNonce": 669974235,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Order"
+        }
+      },
+      "text": "-id: String",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "-id: String",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Order/decoration-2",
+      "type": "line",
+      "x": 196.05,
+      "y": 208.0866,
+      "width": 114.40530000000001,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Order"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 182324280,
+      "version": 1,
+      "versionNonce": 1034475178,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Order"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          114.40530000000001,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Order/text-3",
+      "type": "text",
+      "x": 206.37179062500002,
+      "y": 213.7914265625,
+      "width": 93.76171875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Order"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 494606590,
+      "version": 1,
+      "versionNonce": 1909783360,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Order"
+        }
+      },
+      "text": "+total(): Money",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "+total(): Money",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:ExpressOrder/shape",
+      "type": "rectangle",
+      "x": 182.46,
+      "y": 317.58,
+      "width": 141.5752,
+      "height": 75.4648,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:ExpressOrder"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1880073418,
+      "version": 1,
+      "versionNonce": 1569620636,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Order->ExpressOrder/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "ExpressOrder"
+        }
+      }
+    },
+    {
+      "id": "entity:ExpressOrder/text",
+      "type": "text",
+      "x": 210.06840078125,
+      "y": 324.2849265625,
+      "width": 86.3583984375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:ExpressOrder"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 762460538,
+      "version": 1,
+      "versionNonce": 619796876,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "ExpressOrder"
+        }
+      },
+      "text": "ExpressOrder",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "ExpressOrder",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:ExpressOrder/decoration",
+      "type": "line",
+      "x": 183.46,
+      "y": 344.0683,
+      "width": 139.57519999999997,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:ExpressOrder"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 504807607,
+      "version": 1,
+      "versionNonce": 2070629177,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "ExpressOrder"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          139.57519999999997,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:ExpressOrder/text-2",
+      "type": "text",
+      "x": 193.32718984375,
+      "y": 349.7731265625,
+      "width": 119.8408203125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:ExpressOrder"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 1104851525,
+      "version": 1,
+      "versionNonce": 1741334239,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "ExpressOrder"
+        }
+      },
+      "text": "#surcharge: Money",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "#surcharge: Money",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:ExpressOrder/decoration-2",
+      "type": "line",
+      "x": 183.46,
+      "y": 368.5566,
+      "width": 139.57519999999997,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:ExpressOrder"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 2052212436,
+      "version": 1,
+      "versionNonce": 1450210070,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "ExpressOrder"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          139.57519999999997,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:ExpressOrder/text-3",
+      "type": "text",
+      "x": 193.6382078125,
+      "y": 374.2614265625,
+      "width": 102.333984375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:ExpressOrder"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": null,
+      "seed": 1088073906,
+      "version": 1,
+      "versionNonce": 2096451332,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "ExpressOrder"
+        }
+      },
+      "text": "+quote(): Money",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "+quote(): Money",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:LineItem/shape",
+      "type": "rectangle",
+      "x": 421.73,
+      "y": 157.11,
+      "width": 141.042,
+      "height": 75.4648,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:LineItem"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1663439927,
+      "version": 1,
+      "versionNonce": 903974585,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Order->LineItem/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:LineItem->Product/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "LineItem"
+        }
+      }
+    },
+    {
+      "id": "entity:LineItem/text",
+      "type": "text",
+      "x": 465.40285546875,
+      "y": 163.81492656249998,
+      "width": 53.6962890625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:LineItem"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 1228326897,
+      "version": 1,
+      "versionNonce": 1652683707,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "LineItem"
+        }
+      },
+      "text": "LineItem",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "LineItem",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:LineItem/decoration",
+      "type": "line",
+      "x": 422.73,
+      "y": 183.5983,
+      "width": 139.04200000000003,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:LineItem"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 1158295484,
+      "version": 1,
+      "versionNonce": 1386655294,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "LineItem"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          139.04200000000003,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:LineItem/text-2",
+      "type": "text",
+      "x": 435.56398828125003,
+      "y": 189.30312656249998,
+      "width": 105.0615234375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:LineItem"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 1819209106,
+      "version": 1,
+      "versionNonce": 80804580,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "LineItem"
+        }
+      },
+      "text": "-quantity: Integer",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "-quantity: Integer",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:LineItem/decoration-2",
+      "type": "line",
+      "x": 422.73,
+      "y": 208.0866,
+      "width": 139.04200000000003,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:LineItem"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 1056629987,
+      "version": 1,
+      "versionNonce": 557337621,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "LineItem"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          139.04200000000003,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:LineItem/text-3",
+      "type": "text",
+      "x": 434.08400781250003,
+      "y": 213.7914265625,
+      "width": 116.333984375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:LineItem"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 1835986725,
+      "version": 1,
+      "versionNonce": 621847103,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "LineItem"
+        }
+      },
+      "text": "+subtotal(): Money",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "+subtotal(): Money",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Billable/shape",
+      "type": "rectangle",
+      "x": 195.05,
+      "y": 7,
+      "width": 116.4053,
+      "height": 65.1094,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Billable"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1240684147,
+      "version": 1,
+      "versionNonce": 468602533,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Billable->Order/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Billable"
+        }
+      }
+    },
+    {
+      "id": "entity:Billable/text",
+      "type": "text",
+      "x": 223.56612656250002,
+      "y": 13.461365625000003,
+      "width": 59.373046875,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Billable"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 498847717,
+      "version": 1,
+      "versionNonce": 1416423551,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Billable"
+        }
+      },
+      "text": "«interface»",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "«interface»",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Billable/text-2",
+      "type": "text",
+      "x": 230.68375234374997,
+      "y": 27.837726562500002,
+      "width": 45.1376953125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Billable"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": null,
+      "seed": 345875806,
+      "version": 1,
+      "versionNonce": 918965152,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Billable"
+        }
+      },
+      "text": "Billable",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Billable",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Billable/decoration",
+      "type": "line",
+      "x": 196.05,
+      "y": 47.6211,
+      "width": 114.40530000000001,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Billable"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 900983928,
+      "version": 1,
+      "versionNonce": 286373226,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Billable"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          114.40530000000001,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:Billable/text-3",
+      "type": "text",
+      "x": 206.37179062500002,
+      "y": 53.326026562500005,
+      "width": 93.76171875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Billable"
+      ],
+      "frameId": null,
+      "index": "aN",
+      "roundness": null,
+      "seed": 362653425,
+      "version": 1,
+      "versionNonce": 1736815291,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Billable"
+        }
+      },
+      "text": "+total(): Money",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "+total(): Money",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Catalog/shape",
+      "type": "rectangle",
+      "x": 673.37,
+      "y": 342.06,
+      "width": 57.7617,
+      "height": 26.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Catalog"
+      ],
+      "frameId": null,
+      "index": "aO",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 903251717,
+      "version": 1,
+      "versionNonce": 1531471903,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Product->Catalog/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Catalog"
+        }
+      }
+    },
+    {
+      "id": "entity:Catalog/text",
+      "type": "text",
+      "x": 678.12340859375,
+      "y": 348.76492656249997,
+      "width": 48.2548828125,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Catalog"
+      ],
+      "frameId": null,
+      "index": "aP",
+      "roundness": null,
+      "seed": 266570663,
+      "version": 1,
+      "versionNonce": 1312369257,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Catalog"
+        }
+      },
+      "text": "Catalog",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Catalog",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Product/shape",
+      "type": "rectangle",
+      "x": 673.26,
+      "y": 181.6,
+      "width": 57.9736,
+      "height": 26.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Product"
+      ],
+      "frameId": null,
+      "index": "aQ",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 373866997,
+      "version": 1,
+      "versionNonce": 1632778255,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:LineItem->Product/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:Product->Catalog/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Product"
+        }
+      }
+    },
+    {
+      "id": "entity:Product/text",
+      "type": "text",
+      "x": 678.1227765625,
+      "y": 188.3049265625,
+      "width": 48.248046875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Product"
+      ],
+      "frameId": null,
+      "index": "aR",
+      "roundness": null,
+      "seed": 563091799,
+      "version": 1,
+      "versionNonce": 2118560345,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Product"
+        }
+      },
+      "text": "Product",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Product",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:TaxService/shape",
+      "type": "rectangle",
+      "x": 7,
+      "y": 181.6,
+      "width": 78.502,
+      "height": 26.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:TaxService"
+      ],
+      "frameId": null,
+      "index": "aS",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 623614314,
+      "version": 1,
+      "versionNonce": 451488316,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:TaxService->Order/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "TaxService"
+        }
+      }
+    },
+    {
+      "id": "entity:TaxService/text",
+      "type": "text",
+      "x": 12.016624999999998,
+      "y": 188.3049265625,
+      "width": 68.46875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:TaxService"
+      ],
+      "frameId": null,
+      "index": "aT",
+      "roundness": null,
+      "seed": 220526746,
+      "version": 1,
+      "versionNonce": 1817197868,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "TaxService"
+        }
+      },
+      "text": "TaxService",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "TaxService",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Order->ExpressOrder/arrow",
+      "type": "arrow",
+      "x": 253.25,
+      "y": 317.11,
+      "width": 0,
+      "height": 84.11000000000001,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Order->ExpressOrder"
+      ],
+      "frameId": null,
+      "index": "aU",
+      "roundness": null,
+      "seed": 1738218774,
+      "version": 1,
+      "versionNonce": 169091832,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "ExpressOrder",
+          "to": "Order"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -84.11000000000001
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:ExpressOrder/shape",
+        "focus": 0.000033904243115727304,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Order/shape",
+        "focus": 0.000045530572920822965,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle_outline",
+      "elbowed": false
+    },
+    {
+      "id": "link:Billable->Order/arrow",
+      "type": "arrow",
+      "x": 253.25,
+      "y": 156.72,
+      "width": 0,
+      "height": 84.4,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Billable->Order"
+      ],
+      "frameId": null,
+      "index": "aV",
+      "roundness": null,
+      "seed": 1470761427,
+      "version": 1,
+      "versionNonce": 1301762821,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Order",
+          "to": "Billable"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -84.4
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Order/shape",
+        "focus": -0.000045530572920822965,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Billable/shape",
+        "focus": 0.000045530572920705594,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle_outline",
+      "elbowed": false
+    },
+    {
+      "id": "link:Order->LineItem/arrow",
+      "type": "arrow",
+      "x": 421.33,
+      "y": 194.84,
+      "width": 109.72999999999996,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Order->LineItem"
+      ],
+      "frameId": null,
+      "index": "aW",
+      "roundness": null,
+      "seed": 941561443,
+      "version": 1,
+      "versionNonce": 1858153877,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "LineItem",
+          "to": "Order"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -109.72999999999996,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:LineItem/shape",
+        "focus": 0.00006360581357188094,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Order/shape",
+        "focus": -0.00006360581357148682,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "diamond",
+      "elbowed": false
+    },
+    {
+      "id": "link:Order->LineItem/label",
+      "type": "text",
+      "x": 320.097509765625,
+      "y": 164.54074609375002,
+      "width": 7.22998046875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Order->LineItem"
+      ],
+      "frameId": null,
+      "index": "aX",
+      "roundness": null,
+      "seed": 4008564,
+      "version": 1,
+      "versionNonce": 1903533750,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "LineItem",
+          "to": "Order"
+        }
+      },
+      "text": "1",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "1",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Order->LineItem/label-2",
+      "type": "text",
+      "x": 392.51820234375003,
+      "y": 180.66544609375,
+      "width": 19.5126953125,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Order->LineItem"
+      ],
+      "frameId": null,
+      "index": "aY",
+      "roundness": null,
+      "seed": 1475796619,
+      "version": 1,
+      "versionNonce": 2134606909,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "LineItem",
+          "to": "Order"
+        }
+      },
+      "text": "1..*",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "1..*",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:LineItem->Product/arrow",
+      "type": "arrow",
+      "x": 563.21,
+      "y": 194.84,
+      "width": 109.70999999999992,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:LineItem->Product"
+      ],
+      "frameId": null,
+      "index": "aZ",
+      "roundness": null,
+      "seed": 920774824,
+      "version": 1,
+      "versionNonce": 687993626,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "LineItem",
+          "to": "Product"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          109.70999999999992,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:LineItem/shape",
+        "focus": -0.00006360581357188094,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Product/shape",
+        "focus": 0.00031334589233517567,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:LineItem->Product/label",
+      "type": "text",
+      "x": 572.39800234375,
+      "y": 180.74574609375,
+      "width": 19.5126953125,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:LineItem->Product"
+      ],
+      "frameId": null,
+      "index": "aa",
+      "roundness": null,
+      "seed": 1453546427,
+      "version": 1,
+      "versionNonce": 849065837,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "LineItem",
+          "to": "Product"
+        }
+      },
+      "text": "0..*",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "0..*",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:LineItem->Product/label-2",
+      "type": "text",
+      "x": 657.733709765625,
+      "y": 163.02524609375,
+      "width": 7.22998046875,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:LineItem->Product"
+      ],
+      "frameId": null,
+      "index": "ab",
+      "roundness": null,
+      "seed": 1272049712,
+      "version": 1,
+      "versionNonce": 68190946,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "LineItem",
+          "to": "Product"
+        }
+      },
+      "text": "1",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "1",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Product->Catalog/arrow",
+      "type": "arrow",
+      "x": 702.25,
+      "y": 208.54,
+      "width": 0,
+      "height": 133.45000000000002,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Product->Catalog"
+      ],
+      "frameId": null,
+      "index": "ac",
+      "roundness": null,
+      "seed": 1177976008,
+      "version": 1,
+      "versionNonce": 441313466,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Product",
+          "to": "Catalog"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          133.45000000000002
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Product/shape",
+        "focus": -0.00011039507637648027,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:Catalog/shape",
+        "focus": -0.000029431266738632945,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "diamond_outline",
+      "elbowed": false
+    },
+    {
+      "id": "link:TaxService->Order/arrow",
+      "type": "arrow",
+      "x": 194.73,
+      "y": 194.84,
+      "width": 108.85999999999999,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:TaxService->Order"
+      ],
+      "frameId": null,
+      "index": "ad",
+      "roundness": null,
+      "seed": 419862348,
+      "version": 1,
+      "versionNonce": 1445561358,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Order",
+          "to": "TaxService"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -108.85999999999999,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Order/shape",
+        "focus": 0.00006360581357148682,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:TaxService/shape",
+        "focus": -0.00031334589233557287,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

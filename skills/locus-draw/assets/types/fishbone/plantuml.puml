@@ -1,0 +1,14 @@
+@startdot
+digraph causes {
+  rankdir=LR; splines=line; nodesep=0.4; ranksep=0.65;
+  node [shape=plaintext]; edge [arrowhead=none];
+  tail [shape=point, group=spine];
+  joint [shape=point, group=spine];
+  effect [label="Slow check-in", shape=box, group=spine];
+  tail -> joint [weight=20]; joint -> effect [arrowhead=normal, weight=20];
+  people [shape=box, label="Staffing\nNo handoff"];
+  tools [shape=box, label="Systems\nLong form"];
+  {rank=same; people; tail; tools; people -> tail -> tools [style=invis];}
+  people -> joint; tools -> joint;
+}
+@enddot

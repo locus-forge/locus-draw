@@ -1,0 +1,26 @@
+@startuml
+title Delivery exception
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #52687C
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #7890A6
+  FontColor #20384D
+  DiamondBackgroundColor #FFF2D6
+  DiamondBorderColor #AD8249
+  StartColor #52687C
+  EndColor #52687C
+}
+
+start
+:Parcel scanned;
+repeat
+  :Check the delivery address;
+backward :Ask sender to correct the address\nWait for the corrected address;
+repeat while (Address valid?) is (Invalid) not (Valid)
+:Send parcel to Dispatch;
+stop
+@enduml

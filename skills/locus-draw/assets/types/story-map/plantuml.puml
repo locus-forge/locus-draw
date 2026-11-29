@@ -1,0 +1,9 @@
+@startsalt
+title Booking · story map
+{#
+  <b>Release / activity</b> | <b>Find</b> | <b>Book</b> | <b>Confirm</b>
+  <b>First release</b> | Search by date | Book one place | Receive email
+  <color:#934722>RELEASE CUT</color> | --- | --- | ---
+  Later | Save a search | Book a group | Send reminder
+}
+@endsalt

@@ -1,0 +1,1382 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 485,
+      "height": 239,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "cluster:Finance_IT_._active/shape",
+      "type": "rectangle",
+      "x": 6,
+      "y": 6,
+      "width": 160.4,
+      "height": 97,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Finance_IT_._active"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": {
+        "type": 3,
+        "value": 6.2683414161544295
+      },
+      "seed": 1380764891,
+      "version": 1,
+      "versionNonce": 2099440909,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "Finance IT . active"
+        }
+      }
+    },
+    {
+      "id": "cluster:Finance_IT_._active/decoration",
+      "type": "line",
+      "x": 6,
+      "y": 28.4883,
+      "width": 147.3672,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Finance_IT_._active"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 1524847040,
+      "version": 1,
+      "versionNonce": 1525116210,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Finance IT . active"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          147.3672,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Finance_IT_._active/text",
+      "type": "text",
+      "x": 19.994146875,
+      "y": 9.7049265625,
+      "width": 114.37890625,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Finance_IT_._active"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 701778685,
+      "version": 1,
+      "versionNonce": 1288417047,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "Finance IT . active"
+        }
+      },
+      "text": "Finance IT · active",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Finance IT · active",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "cluster:Sales_Ops_._active/shape",
+      "type": "rectangle",
+      "x": 6.13,
+      "y": 127,
+      "width": 160.14000000000001,
+      "height": 97,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Sales_Ops_._active"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": {
+        "type": 3,
+        "value": 6.6793289161544305
+      },
+      "seed": 773943838,
+      "version": 1,
+      "versionNonce": 1137273568,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "shape",
+          "name": "Sales Ops . active"
+        }
+      }
+    },
+    {
+      "id": "cluster:Sales_Ops_._active/decoration",
+      "type": "line",
+      "x": 6.13,
+      "y": 149.4883,
+      "width": 143.8193,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Sales_Ops_._active"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": null,
+      "seed": 1623769403,
+      "version": 1,
+      "versionNonce": 1469598957,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "decoration",
+          "name": "Sales Ops . active"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          143.8193,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "cluster:Sales_Ops_._active/text",
+      "type": "text",
+      "x": 19.126075781249995,
+      "y": 130.7049265625,
+      "width": 112.8271484375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:cluster:Sales_Ops_._active"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 1615334694,
+      "version": 1,
+      "versionNonce": 1827832584,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "cluster",
+          "part": "text",
+          "name": "Sales Ops . active"
+        }
+      },
+      "text": "Sales Ops · active",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Sales Ops · active",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Finance_IT_._active.ledger/shape",
+      "type": "rectangle",
+      "x": 22,
+      "y": 40.76,
+      "width": 128.4023,
+      "height": 46.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Finance_IT_._active.ledger"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 432839419,
+      "version": 1,
+      "versionNonce": 702534445,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Finance_IT_._active.ledger->warehouse/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Finance IT . active.ledger"
+        }
+      }
+    },
+    {
+      "id": "entity:Finance_IT_._active.ledger/decoration",
+      "type": "rectangle",
+      "x": 130.4023,
+      "y": 45.76,
+      "width": 15,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Finance_IT_._active.ledger"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 767608672,
+      "version": 1,
+      "versionNonce": 882845394,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Finance IT . active.ledger"
+        }
+      }
+    },
+    {
+      "id": "entity:Finance_IT_._active.ledger/decoration-2",
+      "type": "rectangle",
+      "x": 128.4023,
+      "y": 47.76,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Finance_IT_._active.ledger"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 1839604191,
+      "version": 1,
+      "versionNonce": 1304510785,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Finance IT . active.ledger"
+        }
+      }
+    },
+    {
+      "id": "entity:Finance_IT_._active.ledger/decoration-3",
+      "type": "rectangle",
+      "x": 128.4023,
+      "y": 51.76,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Finance_IT_._active.ledger"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 1822826572,
+      "version": 1,
+      "versionNonce": 982592782,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Finance IT . active.ledger"
+        }
+      }
+    },
+    {
+      "id": "entity:Finance_IT_._active.ledger/text",
+      "type": "text",
+      "x": 40.335915625,
+      "y": 62.4649265625,
+      "width": 81.73046875,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Finance_IT_._active.ledger"
+      ],
+      "frameId": null,
+      "index": "aB",
+      "roundness": null,
+      "seed": 578094237,
+      "version": 1,
+      "versionNonce": 1494109239,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Finance IT . active.ledger"
+        }
+      },
+      "text": "Ledger batch",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Ledger batch",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:Sales_Ops_._active.orders/shape",
+      "type": "rectangle",
+      "x": 22.13,
+      "y": 161.76,
+      "width": 128.1357,
+      "height": 46.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Sales_Ops_._active.orders"
+      ],
+      "frameId": null,
+      "index": "aC",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 1692781470,
+      "version": 1,
+      "versionNonce": 433026144,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Sales_Ops_._active.orders->warehouse/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "Sales Ops . active.orders"
+        }
+      }
+    },
+    {
+      "id": "entity:Sales_Ops_._active.orders/decoration",
+      "type": "rectangle",
+      "x": 130.2657,
+      "y": 166.76,
+      "width": 15,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Sales_Ops_._active.orders"
+      ],
+      "frameId": null,
+      "index": "aD",
+      "roundness": null,
+      "seed": 1873505723,
+      "version": 1,
+      "versionNonce": 1028917613,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Sales Ops . active.orders"
+        }
+      }
+    },
+    {
+      "id": "entity:Sales_Ops_._active.orders/decoration-2",
+      "type": "rectangle",
+      "x": 128.2657,
+      "y": 168.76,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Sales_Ops_._active.orders"
+      ],
+      "frameId": null,
+      "index": "aE",
+      "roundness": null,
+      "seed": 213209648,
+      "version": 1,
+      "versionNonce": 1690182882,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Sales Ops . active.orders"
+        }
+      }
+    },
+    {
+      "id": "entity:Sales_Ops_._active.orders/decoration-3",
+      "type": "rectangle",
+      "x": 128.2657,
+      "y": 172.76,
+      "width": 4,
+      "height": 2,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Sales_Ops_._active.orders"
+      ],
+      "frameId": null,
+      "index": "aF",
+      "roundness": null,
+      "seed": 229987267,
+      "version": 1,
+      "versionNonce": 1573971445,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "Sales Ops . active.orders"
+        }
+      }
+    },
+    {
+      "id": "entity:Sales_Ops_._active.orders/text",
+      "type": "text",
+      "x": 41.90488125,
+      "y": 183.46492656249998,
+      "width": 78.5859375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:Sales_Ops_._active.orders"
+      ],
+      "frameId": null,
+      "index": "aG",
+      "roundness": null,
+      "seed": 988822950,
+      "version": 1,
+      "versionNonce": 1730167688,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "Sales Ops . active.orders"
+        }
+      },
+      "text": "Order export",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Order export",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "entity:warehouse/shape",
+      "type": "line",
+      "x": 316.4,
+      "y": 104.26,
+      "width": 143.6895,
+      "height": 45.488299999999995,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#F1F1F1",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:warehouse"
+      ],
+      "frameId": null,
+      "index": "aH",
+      "roundness": null,
+      "seed": 1037619545,
+      "version": 1,
+      "versionNonce": 188552419,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "shape",
+          "name": "warehouse"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.20609746704104737,
+          -0.90850830078125
+        ],
+        [
+          0.8068496582031344,
+          -1.76025390625
+        ],
+        [
+          3.087076953125006,
+          -3.30078125
+        ],
+        [
+          6.630199365234375,
+          -4.63623046875
+        ],
+        [
+          11.225734375000002,
+          -5.78125
+        ],
+        [
+          22.732112109375066,
+          -7.55859375
+        ],
+        [
+          35.92235000000005,
+          -8.75
+        ],
+        [
+          49.112587890625036,
+          -9.47265625
+        ],
+        [
+          60.618965625000044,
+          -9.84375
+        ],
+        [
+          71.84470000000005,
+          -10
+        ],
+        [
+          83.07045000000005,
+          -9.84375
+        ],
+        [
+          94.57684375000008,
+          -9.47265625
+        ],
+        [
+          107.76710000000003,
+          -8.75
+        ],
+        [
+          120.95735624999998,
+          -7.55859375
+        ],
+        [
+          132.46375,
+          -5.78125
+        ],
+        [
+          137.05929140625,
+          -4.63623046875
+        ],
+        [
+          140.60241874999997,
+          -3.30078125
+        ],
+        [
+          142.88264921874998,
+          -1.76025390625
+        ],
+        [
+          143.48340224609376,
+          -0.90850830078125
+        ],
+        [
+          143.6895,
+          0
+        ],
+        [
+          143.6895,
+          25.488299999999995
+        ],
+        [
+          143.48340224609376,
+          26.396808300781245
+        ],
+        [
+          142.88264921874998,
+          27.248553906249995
+        ],
+        [
+          140.60241874999997,
+          28.789081249999995
+        ],
+        [
+          137.05929140625,
+          30.124530468749995
+        ],
+        [
+          132.46375,
+          31.269549999999995
+        ],
+        [
+          120.95735624999998,
+          33.046893749999995
+        ],
+        [
+          107.76710000000003,
+          34.238299999999995
+        ],
+        [
+          94.57684375000008,
+          34.960956249999995
+        ],
+        [
+          83.07045000000005,
+          35.332049999999995
+        ],
+        [
+          71.84470000000005,
+          35.488299999999995
+        ],
+        [
+          60.618965625000044,
+          35.332049999999995
+        ],
+        [
+          49.112587890625036,
+          34.960956249999995
+        ],
+        [
+          35.92235000000005,
+          34.238299999999995
+        ],
+        [
+          22.732112109375066,
+          33.046893749999995
+        ],
+        [
+          11.225734375000002,
+          31.269549999999995
+        ],
+        [
+          6.630199365234375,
+          30.124530468749995
+        ],
+        [
+          3.087076953125006,
+          28.789081249999995
+        ],
+        [
+          0.8068496582031344,
+          27.248553906249995
+        ],
+        [
+          0.20609746704104737,
+          26.396808300781245
+        ],
+        [
+          0,
+          25.488299999999995
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:warehouse/bindingFrame",
+      "type": "rectangle",
+      "x": 316.4,
+      "y": 94.26,
+      "width": 143.6895,
+      "height": 45.488299999999995,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:warehouse"
+      ],
+      "frameId": null,
+      "index": "aI",
+      "roundness": null,
+      "seed": 2085684126,
+      "version": 1,
+      "versionNonce": 543796320,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "link:Finance_IT_._active.ledger->warehouse/arrow",
+          "type": "arrow"
+        },
+        {
+          "id": "link:Sales_Ops_._active.orders->warehouse/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "bindingFrame",
+          "name": "warehouse"
+        }
+      }
+    },
+    {
+      "id": "entity:warehouse/decoration",
+      "type": "line",
+      "x": 316.4,
+      "y": 104.26,
+      "width": 143.6895,
+      "height": 10,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:warehouse"
+      ],
+      "frameId": null,
+      "index": "aJ",
+      "roundness": null,
+      "seed": 1075143826,
+      "version": 1,
+      "versionNonce": 711938532,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "decoration",
+          "name": "warehouse"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0.20609746704104737,
+          0.90850830078125
+        ],
+        [
+          0.8068496582031344,
+          1.76025390625
+        ],
+        [
+          3.087076953125006,
+          3.30078125
+        ],
+        [
+          6.630199365234375,
+          4.63623046875
+        ],
+        [
+          11.225734375000002,
+          5.78125
+        ],
+        [
+          22.732112109375066,
+          7.55859375
+        ],
+        [
+          35.92235000000005,
+          8.75
+        ],
+        [
+          49.112587890625036,
+          9.47265625
+        ],
+        [
+          60.618965625000044,
+          9.84375
+        ],
+        [
+          71.84470000000005,
+          10
+        ],
+        [
+          83.07045000000005,
+          9.84375
+        ],
+        [
+          94.57684375000008,
+          9.47265625
+        ],
+        [
+          107.76710000000003,
+          8.75
+        ],
+        [
+          120.95735624999998,
+          7.55859375
+        ],
+        [
+          132.46375,
+          5.78125
+        ],
+        [
+          137.05929140625,
+          4.63623046875
+        ],
+        [
+          140.60241874999997,
+          3.30078125
+        ],
+        [
+          142.88264921874998,
+          1.76025390625
+        ],
+        [
+          143.48340224609376,
+          0.90850830078125
+        ],
+        [
+          143.6895,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "entity:warehouse/text",
+      "type": "text",
+      "x": 329.48303124999995,
+      "y": 119.9649265625,
+      "width": 117.5234375,
+      "height": 16.099999999999998,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:entity:warehouse"
+      ],
+      "frameId": null,
+      "index": "aK",
+      "roundness": null,
+      "seed": 770248211,
+      "version": 1,
+      "versionNonce": 144190917,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "entity",
+          "part": "text",
+          "name": "warehouse"
+        }
+      },
+      "text": "Shared warehouse",
+      "fontSize": 14,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Shared warehouse",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Finance_IT_._active.ledger->warehouse/arrow",
+      "type": "arrow",
+      "x": 150.83,
+      "y": 75.24,
+      "width": 165.25999999999996,
+      "height": 29.190000000000012,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Finance_IT_._active.ledger->warehouse"
+      ],
+      "frameId": null,
+      "index": "aL",
+      "roundness": null,
+      "seed": 846087164,
+      "version": 1,
+      "versionNonce": 576422910,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Finance IT . active.ledger",
+          "to": "warehouse"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          165.25999999999996,
+          29.190000000000012
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Finance_IT_._active.ledger/shape",
+        "focus": -0.0051929469974895184,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:warehouse/bindingFrame",
+        "focus": -0.004814525720417106,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:Finance_IT_._active.ledger->warehouse/label",
+      "type": "text",
+      "x": 187.995686328125,
+      "y": 66.72314609375,
+      "width": 93.22802734375,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Finance_IT_._active.ledger->warehouse"
+      ],
+      "frameId": null,
+      "index": "aM",
+      "roundness": null,
+      "seed": 1055682727,
+      "version": 1,
+      "versionNonce": 1884925801,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Finance IT . active.ledger",
+          "to": "warehouse"
+        }
+      },
+      "text": "nightly balances",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "nightly balances",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:Sales_Ops_._active.orders->warehouse/arrow",
+      "type": "arrow",
+      "x": 150.47,
+      "y": 170.66,
+      "width": 165.45000000000002,
+      "height": 37.49000000000001,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Sales_Ops_._active.orders->warehouse"
+      ],
+      "frameId": null,
+      "index": "aN",
+      "roundness": null,
+      "seed": 2023913725,
+      "version": 1,
+      "versionNonce": 1718721815,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "arrow",
+          "from": "Sales Ops . active.orders",
+          "to": "warehouse"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          165.45000000000002,
+          -37.49000000000001
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "entity:Sales_Ops_._active.orders/shape",
+        "focus": 0.00581391335978486,
+        "gap": 1
+      },
+      "endBinding": {
+        "elementId": "entity:warehouse/bindingFrame",
+        "focus": 0.005702023241755783,
+        "gap": 1
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "link:Sales_Ops_._active.orders->warehouse/label",
+      "type": "text",
+      "x": 201.03085546875002,
+      "y": 126.52314609375,
+      "width": 67.1962890625,
+      "height": 14.95,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:Sales_Ops_._active.orders->warehouse"
+      ],
+      "frameId": null,
+      "index": "aO",
+      "roundness": null,
+      "seed": 893015594,
+      "version": 1,
+      "versionNonce": 262382972,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "Sales Ops . active.orders",
+          "to": "warehouse"
+        }
+      },
+      "text": "daily orders",
+      "fontSize": 13,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "daily orders",
+      "autoResize": true,
+      "lineHeight": 1.15
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}

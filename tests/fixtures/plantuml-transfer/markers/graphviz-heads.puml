@@ -1,0 +1,15 @@
+@startdot
+digraph G {
+ rankdir=LR;
+ a -> n1 [arrowhead=normal];
+ a -> n2 [arrowhead=vee];
+ a -> n3 [arrowhead=tee];
+ a -> n4 [arrowhead=box];
+ a -> n5 [arrowhead=inv];
+ a -> n6 [arrowhead=crow];
+ a -> n7 [arrowhead=diamond];
+ a -> n8 [arrowhead=onormal];
+ a -> n9 [arrowhead=odiamond];
+ a -> n10 [arrowhead=dot];
+}
+@enddot

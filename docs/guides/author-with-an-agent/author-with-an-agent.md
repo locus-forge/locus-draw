@@ -1,0 +1,100 @@
+---
+title: How the Locus Draw skill works
+type: overview
+status: active
+updated: "2026-11-29T04:20:57Z"
+source_commit: "a47ea3c7d1fd"
+update_event: "sync"
+context: "First standalone repository snapshot"
+description: "Follows a diagram request through the Draw skill's result, route, references and handover."
+---
+
+# How the Locus Draw skill works
+
+[The skill](../../../skills/locus-draw/SKILL.md) starts from what the reader
+will do with the diagram. That purpose selects the files to deliver, the files
+select one of three routes, and each route names the references to open. The
+agent then builds, inspects the PNG or scene and hands the files over.
+
+![PlantUML and JavaScript authoring routes feed Draw, which produces an editable scene and a PNG](../../../locus-draw.png)
+
+The [overview source](resources/author-with-an-agent.mjs) uses Draw's JS API.
+Each connector is bound to its endpoint cards in the [editable scene](resources/draw-overview.excalidraw).
+To rebuild the scene and PNG from a built checkout, set `CHROMIUM_PATH` to the
+browser executable and choose a new output directory.
+
+```sh
+node docs/guides/author-with-an-agent/resources/author-with-an-agent.mjs out/draw-overview
+```
+
+## Open the installed skill
+
+From a project with the Draw package installed, resolve its entry file.
+
+```sh
+node --input-type=module -e 'console.log(import.meta.resolve("@locus-forge/locus-draw/skill"))'
+```
+
+Read the returned Markdown file. Resolve its references relative to that file.
+The references, the bundled examples and the PlantUML compatibility stub ship
+with the skill. For installation, see [Getting started](../draw-a-diagram.md).
+
+## Requests and handoffs
+
+On a standalone request the agent asks about the purpose only when the answer
+would change the route. A named format stays as requested. When the format is
+open and the diagram is a graph that Draw text supports, the agent proposes a
+PNG with an editable scene, because one build writes both from one source.
+
+When Locus Map hands over the question, view and requirements, the agent works
+from that input. Map keeps the document and its clickable Inspector. Draw keeps
+details and citations in the source for Map to display.
+
+## An editable C4 diagram
+
+Request: “Show the web app, order API, and database in one shop so I can move
+the cards.”
+
+Start with the [C4 container example](../../../skills/locus-draw/references/plantuml/type-c4-container.md).
+Write the shop's containers and relationships in `shop.puml`. Build the file
+with [PlantUML transfer](../../../skills/locus-draw/references/transfer.md).
+PlantUML places the containers, and Draw turns the resulting page into
+editable Excalidraw elements.
+
+Open `shop.png` and trace the request from the web app through the API to the
+database. If the layout needs an adjustment, edit the source or use
+[grid placement](../../../skills/locus-draw/references/placement.md) and
+rebuild into a new directory.
+
+| Output for a single page named `shop` | Purpose |
+| --- | --- |
+| `shop.excalidraw` | Edit the scene in Excalidraw |
+| `shop.png` | Read and share the diagram |
+| `shop.grid.json` | Find named positions for layout adjustments |
+| `diagnostics.json` | Review transfer and renderer diagnostics |
+
+Hand over the source, requested outputs and rebuild command. For clickable
+CommonMark in Locus Map, attach [details to an element](../../../skills/locus-draw/references/details.md)
+and deliver the resulting details file with the scene. Use native PlantUML
+when the reader specifically wants its own PNG rendering.
+
+## A task tree rebuilt from data
+
+Request: “`tasks.json` holds our tasks and their dependencies. We need a task
+tree for each team, and we will update the trees every week.”
+
+1. **Result**: the agent starts from structured data. There are several inputs
+   and a rebuild every week.
+2. **Route**: Draw code, because a program computes each tree from the data.
+3. **API**: [JavaScript/TypeScript authoring](../../../skills/locus-draw/references/javascript-authoring.md)
+   sends a hierarchy to `layout.tree` and gives the run commands. The agent
+   writes `.ts` when the project runs TypeScript with `tsx`, otherwise `.mjs`.
+4. **Layout**: the [tree layout section](../../../skills/locus-draw/references/javascript-layout.md#tree-layout-and-data-only-specs)
+   describes the tree data and has a script that reads it. Subtasks become
+   `children`. Dependencies across branches become `secondaryEdges`.
+5. **Script**: it reads `tasks.json`, builds one tree per team and writes one
+   scene for each team.
+6. **Look**: the agent opens the scenes in Excalidraw. When a weekly run
+   also needs PNGs, the script calls `await scene.export(outDir)`.
+7. **Handover**: the script, the scenes, the command for the weekly run, and
+   what was not checked.

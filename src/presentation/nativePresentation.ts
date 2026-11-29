@@ -1,0 +1,219 @@
+import type { Box } from '../graph-layout/types.js';
+import type { DrawingModel, DrawNode, DrawEdge, DrawArrowhead, DrawStrokeStyle, DrawGuideRole, DrawGuideRelation } from '../scene/types.js';
+import type { CardOptions } from './cards/template.js';
+import type { CardCopy } from './cards/geometry.js';
+
+type NativeLegendRole = Omit<DrawGuideRole, 'label' | 'glyph'> & {
+  label: NativePresentation['typeLabel'];
+  glyph: NativePresentation['glyph'];
+};
+type PaletteKey = keyof typeof import('./cards/templates/c4-2b.js').NATIVE_PALETTE;
+const diagramTypePalettes: Record<string, PaletteKey | undefined> = { Person: 'system', 'Software System': 'system', Container: 'container', Component: 'component' };
+const c4TypePalettes: Record<string, PaletteKey | undefined> = { ...diagramTypePalettes, 'Data Store': 'store', Artifact: 'store' };
+
+import { archimateTypeLabel, archimateRelationStyle } from './archimatePresentation.js';
+import { ARCHIMATE_PROFILE } from '../presentation/profiles.js';
+import { STRUCTURE_PROFILE, SCENARIO_PROFILE } from '../presentation/profiles.js';
+import { cardTemplate, currentCardTemplate, isDiagramCardTemplate } from './cards/template.js';
+import { E2 } from './cards/templates/e2.js';
+import { cardLayout, cardBodyParts } from './cards/geometry.js';
+import { nativeTextWidth } from './cards/text.js';
+import { glyphParts } from './cards/glyphs.js';
+import { diagramLanguage, presentationLabels } from './cards/labels.js';
+export const NATIVE_CARD = currentCardTemplate().card;
+export const NATIVE_PALETTE = currentCardTemplate().palette;
+export { glyphParts, iconRole } from './cards/glyphs.js';
+export { nativeTextWidth, wrapNativeText, matchesNativeText } from './cards/text.js';
+export const PERSON_CARD = NATIVE_CARD;
+import { isDecisionNode } from '../presentation/profiles.js';
+import {
+  C4_REFERENCE_PROFILE,
+  EDITORIAL_PROFILE,
+  isEditorialPresentationProfile,
+  isDiagramPresentationProfile,
+  relationPresentation,
+} from '../presentation/profiles.js';
+
+export const NATIVE_SCENE_PRESENTATION = currentCardTemplate().id;
+export const EDGE_FONT_SIZE = 19;
+
+type Palette = { stroke: string; fill: string; ink: string; panel: string; text: string; secondary: string; badge?: string };
+export type NativePresentation = {
+  shape: 'rectangle' | 'diamond';
+  glyph: string | null;
+  palette: Palette;
+  typeLabel: string | null | undefined;
+  body?: 'rectangle' | 'hexagon' | 'cylinder';
+  roundness?: { type: 1 | 2 | 3; value?: number } | null;
+};
+export type NativeEdgeStyle = {
+  strokeColor: string;
+  strokeWidth: number;
+  strokeStyle?: DrawStrokeStyle;
+  startArrowhead: DrawArrowhead | null;
+  endArrowhead: DrawArrowhead | null;
+};
+const presentation = (shape: NativePresentation['shape'], glyph: NativePresentation['glyph'], palette: Palette, typeLabel: string | null): NativePresentation => Object.freeze({ shape, glyph, palette, typeLabel });
+const NATIVE_PRESENTATION = new Map([
+  ['Person', presentation('rectangle', 'person', E2.palette.system, 'Person')],
+  ['Software System', presentation('rectangle', 'software-system', E2.palette.system, 'Software System')],
+  ['Container', presentation('rectangle', 'container', E2.palette.container, 'Container')],
+  ['Component', presentation('rectangle', 'component', E2.palette.component, 'Component')],
+  ['Data Store', presentation('rectangle', 'data-store', E2.palette.store, 'Data Store')],
+  ['Artifact', presentation('rectangle', 'artifact', E2.palette.store, 'Artifact')],
+  ['external:Person', presentation('rectangle', 'person', E2.palette.external, 'Person')],
+  ['external:Software System', presentation('rectangle', 'software-system', E2.palette.external, 'Software System')],
+  ['decision', presentation('diamond', null, E2.palette.decision, null)],
+  ['invalid', presentation('rectangle', null, E2.palette.decision, null)],
+]);
+
+/** One admitted C4 type resolves every visible card attribute. The contract
+ * module remains the owner of which kind/type/external combinations are valid. */
+function savedRole(node: DrawNode): NativePresentation {
+  if (isDecisionNode(node)) return NATIVE_PRESENTATION.get('decision')!;
+  const type = node?.technical?.type;
+  const admitted = NATIVE_PRESENTATION.get(node?.technical?.external === true ? `external:${type}` : type!);
+  if (!admitted || node.invalidRole === true) return Object.freeze({ ...NATIVE_PRESENTATION.get('invalid')!, typeLabel: type });
+  return admitted;
+}
+export function resolveNativePresentation(node: DrawNode, options?: CardOptions): NativePresentation {
+  const template = cardTemplate(options);
+  if (template.id === ARCHIMATE_PROFILE) return { shape: 'rectangle', glyph: node.notation!.type, palette: node.notation!.type === 'data-object' ? template.palette.data : template.palette.application, typeLabel: archimateTypeLabel(node.notation!.type), roundness: node.notation!.type === 'application-process' ? { type: 3, value: 12 } : null };
+  if (template.id === SCENARIO_PROFILE) {
+    const names: Record<string, string | undefined> = (options?.guideLanguage ?? node.technical?.language) === 'ru'
+      ? { action: 'Действие', artifact: 'Данные / артефакт', store: 'Хранилище', service: 'Сервис', decision: 'Решение', outcome: 'Исход' }
+      : { action: 'Action', artifact: 'Data / artifact', store: 'Store', service: 'Service', decision: 'Decision', outcome: 'Outcome' };
+    const key = ['artifact', 'store'].includes(node.kind) ? 'store' : node.kind === 'service' ? 'container' : 'component';
+    const palette = { ...template.palette[key] };
+    if (node.kind === 'decision') Object.assign(palette, { fill: '#FFF8E6', stroke: '#BE861F', panel: '#FFF8E6' });
+    if (node.kind === 'outcome') Object.assign(palette, { fill: '#FFF1EF', stroke: '#C77368', panel: '#FFF1EF' });
+    return { shape: 'rectangle', glyph: null, body: 'rectangle', typeLabel: names[node.kind], palette };
+  }
+  if (template.id === 'task-card-v1') return { shape: 'rectangle', glyph: null, body: 'rectangle',
+    typeLabel: node.technical?.language === 'ru' ? 'Задача' : 'Task', palette: template.palette.component };
+  const original = savedRole(node);
+  const labels = presentationLabels(options?.guideLanguage ?? node.technical?.language);
+  const saved = { ...original, typeLabel: (labels.types as Record<string, string | undefined>)[original.typeLabel!] ?? original.typeLabel };
+  if (isDiagramCardTemplate(template)) {
+    const store = ['Data Store', 'Artifact'].includes(node.technical?.type!);
+    const key = store ? 'store' : isEditorialPresentationProfile(template.id) && template.accentId === node.id ? 'accent'
+      : node.technical?.external ? 'external'
+        : (diagramTypePalettes[node.technical?.type!] ?? 'component');
+    return { ...saved, shape: 'rectangle', glyph: node.technical?.type === 'Person' ? 'person' : null,
+      body: template.id === C4_REFERENCE_PROFILE && store ? 'cylinder' : 'rectangle', palette: (template.palette as typeof template.palette & { accent: Palette })[key] };
+  }
+  if (template.id !== 'c4-2b' && template.id !== STRUCTURE_PROFILE) return saved;
+  const key = node.technical?.external ? 'external' : isDecisionNode(node) ? 'decision'
+    : (c4TypePalettes[node.technical?.type!] ?? 'decision');
+  if (template.id === STRUCTURE_PROFILE) return { ...saved, shape: 'rectangle', glyph: null, body: 'rectangle', palette: template.palette[key] };
+  return { ...saved, typeLabel: isDecisionNode(node) ? labels.types.Decision : saved.typeLabel, shape: 'rectangle', glyph: isDecisionNode(node) ? 'decision' : saved.glyph,
+    body: isDecisionNode(node) ? 'hexagon' : node.technical?.type === 'Data Store' ? 'cylinder' : 'rectangle', palette: template.palette[key] };
+}
+export const nativePerson = (node: DrawNode) => resolveNativePresentation(node).glyph === 'person';
+export const nativePalette = (node: DrawNode) => resolveNativePresentation(node).palette;
+export const nativeShape = (node: DrawNode, options?: CardOptions) => resolveNativePresentation(node, options).shape;
+export const nativeTypeLabel = (node: DrawNode, options?: CardOptions) => resolveNativePresentation(node, options).typeLabel;
+
+
+export const personTextInset = NATIVE_CARD.padding;
+export const personPickerLabel = (node: DrawNode) => nativePerson(node)
+  ? [node.label, nativeTypeLabel(node), node.technical.responsibility].filter(Boolean).join('. ') : node.label;
+export const nodeGlyph = (node: DrawNode, options?: CardOptions) => resolveNativePresentation(node, options).glyph;
+
+
+export function nativeCardLayout(node: DrawNode, copy: CardCopy = {}, width?: number, options?: CardOptions) {
+  const template = cardTemplate(options), resolved = resolveNativePresentation(node, { template });
+  const profileWidth = template.nodeSizes?.[node.id] === 'wide' ? (template.card as { wideWidth?: number }).wideWidth! : template.card.width;
+  return cardLayout(node, resolved, copy, width ?? (resolved.shape === 'diamond' ? 600 : profileWidth), template);
+}
+export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, options?: CardOptions) {
+  const template = cardTemplate(options), { glyph, palette } = resolveNativePresentation(node, { template });
+  if (template.id === STRUCTURE_PROFILE || template.id === SCENARIO_PROFILE) return [];
+  if (isDiagramPresentationProfile(template.id) && glyph !== 'person') return [];
+  const card = glyph === 'person' ? template.person : template.card;
+  const current = template.id === 'c4-2b';
+  const top = current ? card.padding + (node.technical?.type === 'Data Store' ? 16 : 0)
+    : template.id === undefined && glyph === 'person' && !container ? (box.height - card.glyphSize) / 2 : card.padding;
+  const left = current ? (box.width - card.glyphSize) / 2 : card.padding;
+  const badge = current ? [{ role: 'icon-badge', type: glyph === 'person' ? 'ellipse' : 'rectangle', x: box.x + (box.width-template.card.badgeSize)/2,
+    y: box.y + top, width: template.card.badgeSize, height: template.card.badgeSize, strokeColor: 'transparent',
+    backgroundColor: palette.badge, strokeWidth: 0, roundness: glyph === 'person' ? null : { type: 3, value: 8 } }] : [];
+  return [...badge, ...glyphParts(glyph, card.glyphSize, { legacy: template.id === undefined, template }).map(({ x, y, points, paint, ...part }) => {
+    const [dx, dy] = points?.[0] ?? [0, 0];
+    return { ...part, x: box.x + left + x + dx,
+      y: box.y + top + (current ? (template.card.badgeSize-card.glyphSize)/2 : 0) + y + dy,
+      ...(points ? { points: points.map(([px, py]) => [px-dx, py-dy]) } : {}),
+      strokeColor: palette.ink,
+      backgroundColor: paint === 'ink' ? palette.ink : paint === 'panel' ? palette.panel : 'transparent',
+      strokeWidth: 2.5, roundness: null, startArrowhead: null, endArrowhead: null };
+  })];
+}
+export function nativeCardDecorations(node: DrawNode, box: Box, options?: CardOptions) {
+  const template = cardTemplate(options);
+  if (template.id === 'task-card-v1') {
+    const anatomy = nativeCardLayout(node, {}, box.width, { template });
+    const outcome = anatomy.tiers.find(tier => tier.role === 'outcome');
+    return outcome ? [{ role: 'outcome-rule', type: 'rectangle', x: box.x + anatomy.padding, y: box.y + outcome.y! - 10,
+      width: box.width - anatomy.padding * 2, height: 1, strokeColor: 'transparent', backgroundColor: '#CBD1D9',
+      strokeWidth: 0, strokeStyle: 'solid' as const, fillStyle: 'solid', roughness: 0, opacity: 100, roundness: null }] : [];
+  }
+  if (template.id !== EDITORIAL_PROFILE || !node.technical?.tag) return [];
+  const anatomy = nativeCardLayout(node, {}, box.width, { template });
+  const tag = anatomy.tiers.find(tier => tier.role === 'tag');
+  if (!tag) return [];
+  const width = Math.min(tag.width, nativeTextWidth(tag.originalText!, tag.fontSize) + 12);
+  return [{ role: 'tag-shape', type: 'rectangle', x: box.x + tag.inset, y: box.y + tag.y! - 2,
+    width, height: tag.height + 4, strokeColor: '#A9AAAE', backgroundColor: 'transparent',
+    strokeWidth: 1, strokeStyle: 'solid' as const, roughness: 0, opacity: 100, roundness: { type: 3, value: 3 } }];
+}
+export function nativeCardBody(node: DrawNode, box: Box, options?: CardOptions) {
+  const template = cardTemplate(options), resolved = resolveNativePresentation(node, { template });
+  return cardBodyParts(resolved.body, box, resolved.palette, (template.card as { capHeight?: number }).capHeight);
+}
+export function nativeNodeStyle(node: DrawNode, options?: CardOptions) {
+  const template = cardTemplate(options), { palette, shape, body, roundness } = resolveNativePresentation(node, { template });
+  if (template.id === ARCHIMATE_PROFILE) return { strokeColor: palette.stroke, backgroundColor: palette.fill, strokeStyle: 'solid' as const, roundness };
+  return { strokeColor: body && body !== 'rectangle' ? 'transparent' : palette.stroke,
+    backgroundColor: body && body !== 'rectangle' ? 'transparent' : palette.fill,
+    ...(isDiagramCardTemplate(template) ? { strokeWidth: template.card.strokeWidth } : {}),
+    ...(shape === 'rectangle' ? { roundness: { type: 3, value: nativePerson(node) && template.id === 'c4-2b' ? template.card.personRadius : (template.card as { radius?: number }).radius ?? 12 } } : {}) };
+}
+export function nativeEdgeStyle(edge: DrawEdge, model?: Pick<DrawingModel, 'presentationProfile' | 'layout'>): NativeEdgeStyle {
+  if (model?.presentationProfile === ARCHIMATE_PROFILE) return archimateRelationStyle(edge);
+  if (isDiagramPresentationProfile(model?.presentationProfile)) {
+    const choice = relationPresentation(model!, edge.id);
+    const palette = model!.presentationProfile === C4_REFERENCE_PROFILE
+      ? { default: '#52647A', api: '#2E5AA8', accent: '#BF4520', muted: '#97A4B2' }
+      : { default: '#4F5D75', api: '#2E5AA8', accent: '#BF4520', muted: '#A9AAAE' };
+    return { strokeColor: palette[choice.colour], strokeWidth: model!.presentationProfile === C4_REFERENCE_PROFILE ? 1.4 : 1.2,
+      strokeStyle: choice.line, startArrowhead: null, endArrowhead: 'triangle' };
+  }
+  return { strokeColor: edge.kind === 'data' ? '#2563eb' : '#64748b', strokeWidth: 1.75,
+    startArrowhead: null, endArrowhead: edge.kind === 'data' ? 'triangle' : 'arrow' };
+}
+
+/** Model-backed, present-only key with explicit authored types. No label or
+ * layout guesses. */
+export function nativeLegend(model: Pick<DrawingModel, 'nodes' | 'edges' | 'presentationProfile'>, options?: CardOptions) {
+  const roles = new Map<string, NativeLegendRole>();
+  for (const node of model.nodes) {
+    const resolved = resolveNativePresentation(node, options);
+    const { shape, glyph, body, typeLabel, palette: { fill, stroke, ink, panel } } = resolved;
+    const label = model.presentationProfile !== ARCHIMATE_PROFILE && isDecisionNode(node) ? presentationLabels(options?.guideLanguage ?? node.technical?.language).types.Decision : typeLabel;
+    const saved = savedRole(node);
+    const id = model.presentationProfile === ARCHIMATE_PROFILE ? node.notation!.type : JSON.stringify([node.technical.external === true, saved.shape, saved.glyph, label]);
+    roles.set(id, { id, label, shape, glyph, body, fill, stroke, ink, panel, ...(model.presentationProfile === ARCHIMATE_PROFILE ? { roundness: resolved.roundness } : {}) });
+  }
+  if (model.presentationProfile === ARCHIMATE_PROFILE) {
+    const relations = [...new Map(model.edges.map((edge): [string, DrawGuideRelation] => {
+      const style = archimateRelationStyle(edge), id = edge.notation!.type === 'access' ? `access-${edge.notation!.mode}` : edge.notation!.type;
+      return [id, { id, label: edge.notation!.type === 'flow' ? 'Flow (not execution order)' : edge.notation!.type === 'association' ? 'Directed Association (reviewed action)' : edge.notation!.mode === 'read' ? 'Access read: data → consumer' : 'Access write: active → data', stroke: style.strokeColor, arrowhead: style.endArrowhead, startArrowhead: style.startArrowhead, strokeStyle: style.strokeStyle }];
+    })).values()];
+    return { roles: [...roles.values()], relations };
+  }
+  const relations: DrawGuideRelation[] = [];
+  const labels = presentationLabels(options?.guideLanguage ?? diagramLanguage(model));
+  if (model.edges.some(edge => edge.kind !== 'data')) relations.push({ id: 'flow', label: labels.flow, stroke: '#64748b', arrowhead: 'arrow' });
+  if (model.edges.some(edge => edge.kind === 'data')) relations.push({ id: 'data', label: labels.data, stroke: '#2563eb', arrowhead: 'triangle' });
+  return { roles: [...roles.values()].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0).map((role, index) => ({ ...role, id: `role-${index}` })), relations };
+}

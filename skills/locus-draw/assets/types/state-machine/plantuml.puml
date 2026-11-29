@@ -1,0 +1,13 @@
+@startuml
+title Review lifecycle
+hide empty description
+state Draft
+state "In review" as Review
+state Published
+
+[*] -right-> Draft
+Draft -right-> Review : Submit
+Review -left-> Draft : Request changes
+Review -right-> Published : Approve [checks passed]
+Published -right-> [*]
+@enduml

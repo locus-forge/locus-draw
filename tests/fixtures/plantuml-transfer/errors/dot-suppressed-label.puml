@@ -1,0 +1,6 @@
+@startdot
+digraph G {
+ a [label="This feature has been suppressed"];
+ a -> b;
+}
+@enddot

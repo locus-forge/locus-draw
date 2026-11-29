@@ -1,0 +1,8 @@
+@startuml
+left to right direction
+database "Bronze\nRaw events\nIngest team only" as bronze
+database "Silver\nValidated orders\nData engineers" as silver
+database "Gold\nDaily sales\nReporting readers" as gold
+bronze --> silver : schema valid
+silver --> gold : reconciled totals
+@enduml
