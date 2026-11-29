@@ -69,12 +69,12 @@ Use [view conventions](references/views.md) to refine the reader’s question.
    for bounded C4 containers, sequences, swimlanes, and banded processes.
    Use [JS composition and layout](references/javascript-layout.md) for
    content-sized cards, nested sections, vertical owner columns, or custom routes.
-3. **Place only what needs moving.** Build PlantUML as written first. When an
-   element needs a different location, use [grid placement](references/placement.md)
-   for named shapes. For JS composition, align card centers to row and column
-   guides. Use a half-step to offset a card between guides, fit cards to the text,
-   and hold labels near their lines. Use soft bends or a short diagonal where
-   they make the path easier to follow.
+3. **Place the semantic flow.** Write the relationships before placing cards.
+   For a directed flow, make the entry visible and follow its links down to
+   the outcome, unless the view has another reading direction. Build PlantUML
+   as written first. In JS, place supporting cards near the step that uses
+   them and give the flow room to extend. Use [placement guides](references/placement.md)
+   for named shapes when alignment clarifies a specific relationship.
 4. **Attach supporting information.** Use [transfer details and sources](references/details.md)
    to attach supporting Markdown and citations to named PlantUML elements.
    Keep conditions, actions, and other facts needed to follow the diagram visible.
