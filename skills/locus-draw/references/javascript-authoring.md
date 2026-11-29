@@ -59,6 +59,27 @@ Widen the box or insert a line break. Text without a width grows to fit.
 
 ## Choose the appearance
 
+Resolve the style using [settings precedence](settings.md#apply-the-skill-recommendations).
+With no style preference or explicit override, use handwritten Excalifont:
+
+```js
+import { Scene } from "@locus-forge/locus-draw";
+
+const scene = new Scene({ style: "handwritten" });
+```
+
+For a template, pass `buildDiagramSpec(spec, { style: "handwritten" })`.
+Apply the selected style when adapting a starter or catalog example, even if
+its original constructor omits it. The preset uses Excalifont for all text and
+diagonal fills for cards; it does not italicize text. Constructors do not read
+profiles. `style: "default"` disables the preset but does not select a plain
+font: `scene.text()` still defaults to Excalifont. For a configured or requested
+plain appearance, use `style: "default"`, pass `family: 2` to every text call,
+and use clean shapes as described below. If a template fixes its own typography,
+use `Scene` composition to honor the font choice before measuring the layout.
+For other selected appearances, customize the script below. A PlantUML `.iuml`
+file cannot style a JS scene directly; reproduce the requested appearance in JS.
+
 With `Scene`, choose typography, card appearance and connector appearance
 independently. Use one set of settings for the diagram and override individual
 elements where their role calls for it. Keep the node IDs and edge directions.
@@ -150,7 +171,8 @@ row APIs above, and engine-owned label placement.
 
 ## Build, inspect, and regenerate
 
-For strict templates, call `buildDiagramSpec(spec, { seed: 42 })`, inspect `ok`
+For strict templates, pass the selected style alongside options such as `seed: 42`
+to `buildDiagramSpec`, inspect `ok`
 and `diagnostics`, then call `await result.scene.export(outDir)` on success. For a named graph, call
 `layout()` and `assertHealthy()` before `scene.write(...)`. These checks have
 different coverage; success is not proof that a reader understands the diagram.
