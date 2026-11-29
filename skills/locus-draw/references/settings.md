@@ -1,8 +1,8 @@
 # Resolve Draw preferences
 
 Run settings from the consuming project. This read-only command shows
-which method and appearance the agent should use when the request leaves
-them open. An explicit request takes priority.
+each value and where it came from. Use that provenance to choose the method
+and appearance when the request leaves them open. An explicit request takes priority.
 
 ```sh
 npx --no-install locus-draw settings
@@ -23,12 +23,33 @@ Each key is resolved independently in this order:
    or defaults. Fix an invalid active profile at the reported path.
 2. User profile `~/.locus-draw/settings.json`. The path is relative to the
    user's home directory.
-3. Defaults `method: text` and `style: plantuml`.
+3. Built-in CLI compatibility defaults `method: text` and `style: plantuml`.
 
 The result reports each `value`, its `source` (`project`, `user` or
 `defaults`), and the profile `path` when applicable. A custom style has an
 absolute `file` field. `profiles` shows the files consulted and whether
 they exist. Its `project` field is null if no project root was selected.
+
+## Apply the skill recommendations
+
+For each key, follow an explicit request first. Otherwise keep a value whose
+`source` is `project` or `user`. When its `source` is `defaults`, recommend
+`method: js` and `style: handwritten`. A partial or empty profile leaves
+unspecified keys eligible for these recommendations. Do not save a profile
+unless the user asks to persist the choice.
+
+| Request and configured preferences | Authoring choice |
+| --- | --- |
+| No request override; neither key configured | JavaScript with handwritten Excalifont |
+| Project sets only `method: text`; no user style | PlantUML transfer with `--style handwritten` |
+| Project sets `method: js`; user sets `style: plantuml` | JavaScript with explicit sans-serif text and clean shapes; see JS/TS appearance below |
+| Profile sets `method: text` and `style: plantuml` | Keep both configured choices |
+| User asks for handwriting; profile sets `method: text` and `style: plantuml` | Keep text authoring; override only the style with `--style handwritten` |
+
+The CLI does not apply these skill recommendations automatically, and JS
+constructors do not read profiles. Pass the selected style when building;
+see [JS/TS appearance](javascript-authoring.md#choose-the-appearance) or
+[PlantUML transfer](transfer.md#run-a-build).
 
 ## Choose the scope and values
 
@@ -43,8 +64,8 @@ inherit its value from the next level.
 
 ```json
 {
-  "method": "text",
-  "style": "draw"
+  "method": "js",
+  "style": "handwritten"
 }
 ```
 
@@ -69,8 +90,9 @@ for one build. Handwritten needs no PlantUML include. Keep authored notation
 samples consistent with their cards, and ArchiMate symbols and quantitative scales in their prescribed paint.
 For JavaScript, pass `{ style: "handwritten" }` to `Scene` or as the options argument of `buildDiagramSpec`.
 
-Use [style add](style.md) and an include line to apply the selected style
-to PlantUML. For JS customize the script. Re-run `settings` to confirm
+Use [style add](style.md) and an include line for a configured PlantUML style;
+follow that page's one-off override instructions when the request differs from
+the saved style. For JS customize the script. Re-run `settings` to confirm
 saved preferences. It reports `SETTINGS_UNREADABLE` for an unreadable
 file or dangling link, `SETTINGS_JSON` for malformed JSON, and
 `SETTINGS_INVALID` for an invalid value, key, or profile object. Check the
