@@ -8,7 +8,7 @@ set `DRAW_ARCHIVE` to the tarball and use `npm install "$DRAW_ARCHIVE"`
 in place of the first command.
 
 ```sh
-npm install @locus-forge/locus-draw@0.1.0
+npm install @locus-forge/locus-draw@0.1.1
 # Add these optional engines for automatic graph layout.
 npm install @hpcc-js/wasm-graphviz@1.29.2 libavoid-js@0.5.0-beta.5
 ```
