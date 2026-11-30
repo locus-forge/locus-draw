@@ -2,11 +2,11 @@
 title: How the Locus Draw skill works
 type: overview
 status: active
-updated: "2026-11-29T04:20:57Z"
-source_commit: "a47ea3c7d1fd"
-update_event: "sync"
-context: "First standalone repository snapshot"
-description: "Follows a diagram request through the Draw skill's result, route, references and handover."
+updated: "2026-11-30T21:13:28Z"
+source_commit: "d1b9756b408f"
+update_event: "user_request"
+context: "Three ordered authoring inputs and the skill default"
+description: "Separate three authoring inputs and identify the skill default."
 ---
 
 # How the Locus Draw skill works
@@ -16,9 +16,14 @@ will do with the diagram. That purpose selects the files to deliver, the files
 select one of three routes, and each route names the references to open. The
 agent then builds, inspects the PNG or scene and hands the files over.
 
-![PlantUML and JavaScript authoring routes feed Draw, which produces an editable scene and a PNG](../../../locus-draw.png)
+![Plain PlantUML, PlantUML with Draw extensions, and the default JavaScript or TypeScript route produce editable Excalidraw scenes and PNGs](../../../locus-draw.png)
 
-The [overview source](resources/author-with-an-agent.mjs) uses Draw's JS API.
+The [overview source](resources/author-with-an-agent.mjs) uses Draw's JS API
+with `style: "handwritten"` for Excalifont text and hatched card fills.
+Its three inputs distinguish plain PlantUML, PlantUML with Draw extensions
+(`LM_Details(...)`, `LM_Sources(...)` and grid placement), and JavaScript/TypeScript.
+The skill recommends JS/TS when no request or saved preference selects a route.
+Supporting details remain in the build's JSON sidecar for a consuming application.
 Each connector is bound to its endpoint cards in the [editable scene](resources/draw-overview.excalidraw).
 To rebuild the scene and PNG from a built checkout, set `CHROMIUM_PATH` to the
 browser executable and choose a new output directory.
