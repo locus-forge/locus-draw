@@ -2,11 +2,11 @@
 title: How the Locus Draw skill works
 type: overview
 status: active
-updated: "2026-11-29T04:20:57Z"
-source_commit: "a47ea3c7d1fd"
-update_event: "sync"
-context: "First standalone repository snapshot"
-description: "Follows a diagram request through the Draw skill's result, route, references and handover."
+updated: "2026-11-30T20:54:02Z"
+source_commit: "3ff7bcaf3f36"
+update_event: "user_request"
+context: "Handwritten product overview and PlantUML extension guidance"
+description: "Rebuild the handwritten overview and explain PlantUML extensions."
 ---
 
 # How the Locus Draw skill works
@@ -16,9 +16,12 @@ will do with the diagram. That purpose selects the files to deliver, the files
 select one of three routes, and each route names the references to open. The
 agent then builds, inspects the PNG or scene and hands the files over.
 
-![PlantUML and JavaScript authoring routes feed Draw, which produces an editable scene and a PNG](../../../locus-draw.png)
+![JavaScript and PlantUML with optional Draw extensions produce editable Excalidraw scenes and PNGs](../../../locus-draw.png)
 
-The [overview source](resources/author-with-an-agent.mjs) uses Draw's JS API.
+The [overview source](resources/author-with-an-agent.mjs) uses Draw's JS API
+with `style: "handwritten"` for Excalifont text and hatched card fills.
+The optional PlantUML extensions add grid placement, Markdown details and source references;
+supporting details remain in the build's JSON sidecar for a consuming application.
 Each connector is bound to its endpoint cards in the [editable scene](resources/draw-overview.excalidraw).
 To rebuild the scene and PNG from a built checkout, set `CHROMIUM_PATH` to the
 browser executable and choose a new output directory.
