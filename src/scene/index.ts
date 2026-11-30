@@ -22,10 +22,7 @@ export function buildScene(input: DrawSceneInput, { runtime, style }: BuildOptio
   model.handwritten = style === "handwritten";
   const build = buildSceneSkeleton(model, runtime, {budget});
   if (style === 'handwritten') {
-    // Preserve the prescribed ArchiMate paint. Page legends use the same card treatment.
-    build.elements = build.elements.map(element => handwrittenElement(element,
-      model.presentationProfile !== 'archimate-application-v1' && element.part?.kind === 'node'
-      && ['shape', 'card-outline', 'card-cap'].includes(element.part.role)));
+    build.elements = build.elements.map(element => handwrittenElement(element));
   }
   assertSceneGeometry(build.elements, "/scene", budget);
   const { elements, geometry } = splitElements(

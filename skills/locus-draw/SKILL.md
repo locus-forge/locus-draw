@@ -29,7 +29,7 @@ change a profile unless the user asks to save a preference.
 Apply the selected appearance explicitly. For handwritten, use
 `new Scene({ style: "handwritten" })` or `buildDiagramSpec(spec, { style: "handwritten" })`
 in JS/TS; for PlantUML transfer, use `build --style handwritten`. This preset uses
-Excalifont throughout and diagonal card fills; handwriting is a typeface, not italics.
+Excalifont throughout and keeps solid card fills.
 Open [settings](references/settings.md) for precedence examples or to save a preference.
 
 | Need | Route |

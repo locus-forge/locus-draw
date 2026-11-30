@@ -1,3 +1,4 @@
+import { SAVED_NARROW_EDITORIAL_CARD } from './cards/templates/editorial-v2.js';
 import { handwrittenElement, matchesPresentationFont } from "../scene/handwritten.js";
 import type { Box } from '../graph-layout/types.js';
 import type { WorkBudget } from '../limits.js';
@@ -275,7 +276,7 @@ function sampleSpec(model: DrawingModel, item: LegendRow, owners: ReturnType<typ
       ...style,
       ...(style.strokeColor === 'transparent' && style.backgroundColor === 'transparent'
         ? { strokeColor: resolved.palette.stroke, backgroundColor: resolved.palette.fill } : {}) };
-    return styled && model.presentationProfile !== 'archimate-application-v1' && (model.handwritten || model.hatchedNodes?.has(node.id))
+    return styled && model.presentationProfile !== 'archimate-application-v1' && model.hatchedNodes?.has(node.id)
       ? handwrittenElement(sample, true) : sample;
   }
   if (item.sample.relation) {
@@ -652,11 +653,15 @@ export function verifiedNodeGroupTranslation(previousElements: ElementList, elem
   return { dx, dy };
 }
 
+function autoBelowNoteDimensionsAtWidth(model: DrawingModel, note: PageNote, width: number) {
+  return { width, height: textHeight(wrapPresentationText(model, note.text, width, 14), 14) };
+}
+
 function canonicalAutoBelowNoteDimensions(model: DrawingModel, note: PageNote) {
   const node = model.nodes.find(candidate => candidate.id === note.below);
   if (!node) return null;
   const width = nodeSize(node, model.layout?.family ?? 'semantic', false, modelCardTemplate(model)).width;
-  return { width, height: textHeight(wrapPresentationText(model, note.text, width, 14), 14) };
+  return autoBelowNoteDimensionsAtWidth(model, note, width);
 }
 
 /** Repair a graph-anchored note only after its complete owner card moved.
@@ -664,6 +669,7 @@ function canonicalAutoBelowNoteDimensions(model: DrawingModel, note: PageNote) {
 export function reconcileAutoPageNotes<T extends SceneElementView>(model: DrawingModel, previousElements: readonly T[], elements: readonly T[]): readonly T[] {
   if (!Array.isArray(previousElements) || !Array.isArray(elements)) return Array.isArray(elements) ? elements : previousElements;
   if (model.layout?.mode !== 'auto') return elements;
+  const previousById = new Map(previousElements.map(element => [element.id, element]));
   const byId = new Map(elements.map(element => [element.id, element])), replacements = new Map<string, T>();
   for (const note of (model.page?.notes ?? []).filter(candidate => candidate.below)) {
     if (!verifiedNodeGroupTranslation(previousElements, elements, note.below!)) continue;
@@ -671,7 +677,12 @@ export function reconcileAutoPageNotes<T extends SceneElementView>(model: Drawin
     const element = byId.get(pageNoteElementId(model, note.id));
     if (!target || target.isDeleted || !element || element.isDeleted) continue;
     if (element.originalText !== note.text || !matchesNativeText(element.text, note.text)) continue;
-    const dimensions = canonicalAutoBelowNoteDimensions(model, note);
+    const previous = previousById.get(element.id);
+    const narrow = model.presentationProfile === 'editorial-v2' && previous
+      && Math.abs(previous.width! - SAVED_NARROW_EDITORIAL_CARD.width) <= 0.25
+      ? autoBelowNoteDimensionsAtWidth(model, note, SAVED_NARROW_EDITORIAL_CARD.width) : null;
+    const dimensions = narrow && Math.abs(previous!.height! - narrow.height) <= 0.25
+      ? narrow : canonicalAutoBelowNoteDimensions(model, note);
     if (!dimensions) continue;
     const { width, height } = dimensions;
     const x = target.x, y = target.y + target.height! + 12;

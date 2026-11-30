@@ -70,8 +70,8 @@ const scene = new Scene({ style: "handwritten" });
 
 For a template, pass `buildDiagramSpec(spec, { style: "handwritten" })`.
 Apply the selected style when adapting a starter or catalog example, even if
-its original constructor omits it. The preset uses Excalifont for all text and
-diagonal fills for cards; it does not italicize text. Constructors do not read
+its original constructor omits it. The preset uses Excalifont and preserves
+the drawing's fills. Constructors do not read
 profiles. `style: "default"` disables the preset but does not select a plain
 font: `scene.text()` still defaults to Excalifont. For a configured or requested
 plain appearance, use `style: "default"`, pass `family: 2` to every text call,

@@ -72,7 +72,7 @@ inherit its value from the next level.
 | Key | Values and effect |
 | --- | --- |
 | `method` | `text` selects a PlantUML source and transfer, `js` selects programmatic composition |
-| `style` | `plantuml` keeps the source's appearance, `draw` selects the bundled style, `handwritten` selects Excalifont and card hatching in the editable scene, and a relative `.iuml` path selects a custom PlantUML style |
+| `style` | `plantuml` keeps the source's appearance, `draw` selects the bundled style, `handwritten` selects Excalifont with solid card fills, and a relative `.iuml` path selects a custom PlantUML style |
 
 Resolve a custom style path relative to the profile that sets it. When
 moving a root profile into `.locus/`, update relative paths. For example,

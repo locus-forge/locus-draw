@@ -216,6 +216,7 @@ export interface DrawSceneInput {
 export interface DrawingModel extends Omit<DrawSceneInput, "profile"> {
   handwritten?: boolean;
   hatchedNodes?: ReadonlySet<string>;
+  savedNarrowEditorial?: boolean;
   profile?: DrawProfile;
   presentationProfile?: Exclude<DrawProfile, "legacy">;
   persistedGroups?: Readonly<Record<string, RelativeBox>>;

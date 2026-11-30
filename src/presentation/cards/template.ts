@@ -8,7 +8,7 @@ import { E2 } from './templates/e2.js';
 import { LEGACY } from './templates/legacy.js';
 import { C4_REFERENCE } from './templates/c4-reference.js';
 import { EDITORIAL } from './templates/editorial.js';
-import { EDITORIAL_V2 } from './templates/editorial-v2.js';
+import { EDITORIAL_V2, SAVED_NARROW_EDITORIAL_CARD } from './templates/editorial-v2.js';
 import { TASK_CARD } from './templates/task-card.js';
 
 type Context = {
@@ -47,9 +47,13 @@ export function cardTemplate({ template, legacy = false }: { template?: object; 
   return template ?? (legacy ? LEGACY : currentCardTemplate());
 }
 
+type TemplateContext = Pick<DrawingModel, 'nodes' | 'handwritten' | 'layout' | 'savedNarrowEditorial'>;
 /** One visibility policy for generation, saved admission and the visible key. */
-export function contextualCardTemplate(model: Pick<DrawingModel, 'nodes' | 'handwritten' | 'layout'>, template: CardTemplate): CardTemplate {
+export function contextualCardTemplate(model: TemplateContext, template: CardTemplate): CardTemplate {
   if (!model) return template;
+  if (template.id === EDITORIAL_V2.id && model.savedNarrowEditorial) {
+    template = { ...template, card: SAVED_NARROW_EDITORIAL_CARD, person: SAVED_NARROW_EDITORIAL_CARD };
+  }
   if (model.handwritten) template = {...template, handwritten: true};
   if (isDiagramPresentationProfile(template.id)) return {
     ...template,
@@ -60,6 +64,6 @@ export function contextualCardTemplate(model: Pick<DrawingModel, 'nodes' | 'hand
   return { ...template, hideComponentType: model.nodes.length > 0
     && model.nodes.every(node => node.technical?.type === 'Component') };
 }
-export function modelCardTemplate(input: Pick<DrawingModel, 'nodes' | 'handwritten' | 'layout' | 'presentationProfile'> & { template?: DrawProfile }) {
+export function modelCardTemplate(input: TemplateContext & Pick<DrawingModel, 'presentationProfile'> & { template?: DrawProfile }) {
   return contextualCardTemplate(input, savedCardTemplate(input.template === 'legacy' ? undefined : input.template ?? input.presentationProfile));
 }

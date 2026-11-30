@@ -143,19 +143,19 @@ export class Scene {
   }
 
   rect(x: number, y: number, w: number, h: number, options: BaseOptions = {}): ElementLike {
-    const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2, options.dashed ?? false, true);
+    const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2, options.dashed ?? false);
     Object.assign(element, { type: "rectangle", x, y, width: w, height: h });
     return this.add(element);
   }
 
   ellipse(x: number, y: number, w: number, h: number, options: BaseOptions = {}): ElementLike {
-    const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2, false, true);
+    const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2);
     Object.assign(element, { type: "ellipse", x, y, width: w, height: h });
     return this.add(element);
   }
 
   diamond(x: number, y: number, w: number, h: number, options: BaseOptions = {}): ElementLike {
-    const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2, options.dashed ?? false, true);
+    const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2, options.dashed ?? false);
     Object.assign(element, { type: "diamond", x, y, width: w, height: h });
     return this.add(element);
   }
@@ -342,7 +342,7 @@ export class Scene {
         gridSize: null,
         viewBackgroundColor: this.background,
         currentItemFontFamily: EXCALIFONT,
-        ...(this.style === "handwritten" ? {currentItemFillStyle: "hachure", currentItemRoughness: 1} : {}),
+        ...(this.style === "handwritten" ? {currentItemFillStyle: "solid", currentItemRoughness: 1} : {}),
       },
       files: this.files,
     };

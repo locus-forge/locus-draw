@@ -29,7 +29,7 @@ import {
 } from "../presentation/relationLabels.js";
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { relationPresentation, diagramRouting } from '../presentation/profiles.js';
-import { isDiagramPresentationProfile } from "../presentation/profiles.js";
+import { EDITORIAL_V2_PROFILE, isDiagramPresentationProfile } from "../presentation/profiles.js";
 import { semanticElementId } from "../presentation/identity.js";
 import { DrawSceneError } from "../presentation/errors.js";
 import {
@@ -61,13 +61,32 @@ const reportTo = (diagnostics: SourceDiagnostic[]): GeometryReporter => (code, e
     message,
   });
 };
+type InspectionOptions = {
+  baseline?: PresentationSnapshot;
+  persistedGroups?: Readonly<Record<string, RelativeBox>>;
+  savedNarrowEditorial?: boolean;
+};
+
 export function inspectPresentation(
-  input: DrawSceneInput,
-  current: PresentationSnapshot,
-  { baseline, persistedGroups }: {
-    baseline?: PresentationSnapshot;
-    persistedGroups?: Readonly<Record<string, RelativeBox>>;
-  } = {},
+  input: DrawSceneInput, current: PresentationSnapshot, options: InspectionOptions = {},
+): PresentationInspection {
+  const currentGeometry = inspectPresentationVariant(input, current, options);
+  if (input.profile !== EDITORIAL_V2_PROFILE || options.savedNarrowEditorial !== undefined
+    || currentGeometry.valid || currentGeometry.limited
+    || !currentGeometry.diagnostics.some(item => /^(PAGE_PART_POSITION_CHANGED|AREA_(MEMBER_OUTSIDE|NOTE_BOUNDARY|ROUTE_OUTSIDE))$/.test(item.code))) return currentGeometry;
+  // Require one complete protected geometry, including areas and notes.
+  try {
+    const narrow = inspectPresentationVariant(input, current, { ...options, savedNarrowEditorial: true });
+    return narrow.valid ? narrow : currentGeometry;
+  } catch (error) {
+    if (!(error instanceof Error) || !('code' in error) || error.code !== 'CARD_TEXT_OVERFLOW') throw error;
+    return currentGeometry;
+  }
+}
+
+function inspectPresentationVariant(
+  input: DrawSceneInput, current: PresentationSnapshot,
+  { baseline, persistedGroups, savedNarrowEditorial }: InspectionOptions,
 ): PresentationInspection {
   const budget = createWorkBudget('inspection');
   try {
@@ -76,6 +95,7 @@ export function inspectPresentation(
   const model: ReturnType<typeof drawingModel> = {
     ...drawingModel(input, {budget}),
     persistedGroups: baseline ? undefined : persistedGroups,
+    savedNarrowEditorial,
   };
   const diagnostics: SourceDiagnostic[] = [];
   const report = reportTo(diagnostics);

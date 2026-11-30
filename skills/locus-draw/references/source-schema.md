@@ -213,7 +213,7 @@ The editorial width and 13/15/19 type scale preserve the accepted slice-(a)
 rendered-text thresholds at the W2 transcription coordinates.
 
 `editorial-v2` is the standard for fresh editorial diagrams. It keeps the paper
-background, 232-unit width and one accent node, with an unboxed muted 12-unit tag,
+background, 320-unit width and one accent node, with an unboxed muted 12-unit tag,
 20-unit title, secondary 13-unit technical identifier and 14-unit body. A thin
 subdued frame and small radius separate the card from the page. Card text and
 13-unit relation captions use Helvetica; automatic inter-word wrapping preserves
