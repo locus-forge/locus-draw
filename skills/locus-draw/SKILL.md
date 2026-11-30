@@ -19,16 +19,24 @@ Check the effective preferences for this project before drawing.
 npx --no-install locus-draw settings
 ```
 
-Without profiles the defaults are `method: text` and `style: plantuml`.
-Follow the explicit request first, then the effective preferences.
-For a hand-lettered editable diagram, use `build --style handwritten`. It pairs Excalifont throughout with diagonal card fills.
-Open [settings](references/settings.md) to inspect provenance or change a preference.
+Resolve `method` and `style` independently: explicit request first, then a value
+whose settings `source` is `project` or `user`. For `source: defaults`, use this
+skill's recommendations: **JavaScript (`method: js`)** and **handwritten Excalifont
+(`style: handwritten`)**. The CLI's built-in `text` / `plantuml` values are
+compatibility fallbacks, not these authoring recommendations. Do not create or
+change a profile unless the user asks to save a preference.
+
+Apply the selected appearance explicitly. For handwritten, use
+`new Scene({ style: "handwritten" })` or `buildDiagramSpec(spec, { style: "handwritten" })`
+in JS/TS; for PlantUML transfer, use `build --style handwritten`. This preset uses
+Excalifont throughout and diagonal card fills; handwriting is a typeface, not italics.
+Open [settings](references/settings.md) for precedence examples or to save a preference.
 
 | Need | Route |
 | --- | --- |
 | Editable scene and PNG from a text source | **Draw text.** Open the PlantUML page in the catalog, then follow [transfer](references/transfer.md). A single `build` writes both. |
 | PNG rendered by PlantUML itself | **Native PlantUML.** Use the same PlantUML page and source. Follow [native PNG](references/transfer.md#native-png) for the command. |
-| A program generates the view or you need a Draw template or custom composition | **Draw code.** Open a JavaScript page in the catalog, then use [JS/TS authoring](references/javascript-authoring.md) when choosing APIs, styling, or adapting a script. For a PNG and editable scene in one run, use [Scene.export](references/javascript-authoring.md#export-a-scene-and-png). |
+| Recommended for a new diagram; also for programs, Draw templates, or custom composition | **Draw code.** Open a JavaScript page in the catalog, then use [JS/TS authoring](references/javascript-authoring.md) when choosing APIs, styling, or adapting a script. For a PNG and editable scene in one run, use [Scene.export](references/javascript-authoring.md#export-a-scene-and-png). |
 
 ## Choose the diagram type
 
@@ -52,7 +60,9 @@ Use [view conventions](references/views.md) to refine the reader’s question.
 1. **Preserve the meaning.** Keep roles, shapes with meaning, order, and arrow
    directions. For a redraw, follow the supplied reference. Ask about purpose
    only when the answer changes the view or route.
-2. **Choose the appearance.** Keep the source appearance for `style: plantuml`.
+2. **Choose the appearance.** Apply the style selected above when adapting a
+   catalog example or starter; its saved appearance is illustrative.
+   Keep the source appearance for `style: plantuml`.
    For `draw` or a custom style, follow [PlantUML styling](references/style.md)
    to copy and include a style file.
    JS/TS styling lives in the script. Use [semantic templates](references/semantic-templates.md)

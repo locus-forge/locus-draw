@@ -14,6 +14,12 @@ Install Graphviz `dot` for diagrams that need it, including the DOT example.
 Draw resolves `GRAPHVIZ_DOT` or finds `dot` on `PATH`. A sequence diagram
 can build without Graphviz.
 
+Select the appearance using [settings precedence](settings.md#apply-the-skill-recommendations).
+For the recommended handwritten appearance, add `--style handwritten` to the
+build below. A saved handwritten profile also selects it. Use `--style default`
+when the user asks to keep the source appearance despite that profile; for
+`draw` or a custom `.iuml`, follow [PlantUML styling](style.md).
+
 ```sh
 # From the consuming project, with CHROMIUM_PATH pointing to the executable.
 npx --no-install locus-draw build --source diagram.puml --out-dir out/attempt-1 --chromium "$CHROMIUM_PATH"
