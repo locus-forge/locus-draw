@@ -15,11 +15,12 @@ function card(x, y, width, height, title, description, fill, border, ink = "#193
   return scene.group([box, heading, body]).withBindingTarget(box);
 }
 
-const code = card(0, 120, 350, 140, "JavaScript / TypeScript", "Build from data or templates.\nUse the Scene API.", "#ECF6F3", "#39796D");
-const text = card(0, 310, 350, 168, "PlantUML + extensions", "Reuse .puml sources.\nAdd optional grid placement,\ndetails and citations.", "#ECF6F3", "#39796D");
-const draw = card(440, 216, 284, 156, "Locus Draw", "Compose, place and style.\nBuild editable elements.\nRender with Excalidraw.", "#FFF3BF", "#A67C00");
-const editable = card(814, 120, 316, 140, "Editable Excalidraw", "Open the .excalidraw file.\nRefine shapes and labels.", "#F0F3FA", "#606F98");
-const image = card(814, 310, 316, 140, "PNG for sharing", "Embed in docs and reports.\nRender the same scene.", "#F0F3FA", "#606F98");
+const text = card(0, 120, 350, 140, "PlantUML", "Reuse a plain .puml source.\nKeep its PlantUML layout.", "#ECF6F3", "#39796D");
+const extended = card(0, 300, 350, 166, "PlantUML + Draw", "LM_Details(...)\nLM_Sources(...)\nGrid placement and context.", "#ECF6F3", "#39796D");
+const code = card(0, 506, 350, 166, "JavaScript / TypeScript", "Default without a preference.\nBuild from data or templates.\nUse the Scene API.", "#ECF6F3", "#39796D");
+const draw = card(455, 308, 284, 174, "Locus Draw", "Compose, place and style.\nBuild editable elements.\nRender with Excalidraw.", "#FFF3BF", "#A67C00");
+const editable = card(829, 230, 316, 140, "Editable Excalidraw", "Open the .excalidraw file.\nRefine shapes and labels.", "#F0F3FA", "#606F98");
+const image = card(829, 440, 316, 140, "PNG for sharing", "Embed in docs and reports.\nRender the same scene.", "#F0F3FA", "#606F98");
 
 function connect(from, to, fromSlot, toSlot) {
   const { arrow } = layout.connectRouted(scene, from, to, {
@@ -30,8 +31,9 @@ function connect(from, to, fromSlot, toSlot) {
   arrow.roughness = 1;
 }
 
-connect(code, draw, 0.5, 0.25);
-connect(text, draw, 0.5, 0.75);
+connect(text, draw, 0.5, 0.2);
+connect(extended, draw, 0.5, 0.5);
+connect(code, draw, 0.5, 0.8);
 connect(draw, editable, 0.25, 0.5);
 connect(draw, image, 0.75, 0.5);
 assertNativeBindings(scene.elements);

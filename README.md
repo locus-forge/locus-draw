@@ -8,17 +8,21 @@ when the system changes.
 
 ## From source to editable diagrams
 
-![JavaScript and PlantUML with optional Draw extensions produce editable Excalidraw scenes and PNGs through Locus Draw][package-overview]
+![Plain PlantUML, PlantUML with Draw extensions, and the default JavaScript or TypeScript route produce editable Excalidraw scenes and PNGs][package-overview]
 
 [Open the editable overview][package-overview-scene] · [See how it was drawn][package-overview-source]
 
-- **Compose in JavaScript or TypeScript.** Build from data, use a diagram
-  template, or place cards and connectors with the `Scene` API.
-- **Keep PlantUML and extend it where needed.** Draw transfers its layout and
-  supports optional [grid placement][package-placement],
-  [Markdown details and source references][package-details] in comments that
-  native PlantUML ignores. Supporting details are saved in a separate JSON file
-  for a consuming document or Inspector.
+- **PlantUML.** Reuse a plain `.puml` source and transfer its PlantUML layout
+  into an editable scene.
+- **PlantUML with Draw extensions.** Add [grid placement][package-placement]
+  or [Markdown details and source references][package-details] with
+  `LM_Details(...)` and `LM_Sources(...)` comment records that native PlantUML
+  ignores. Supporting details are saved in a separate JSON file for a consuming
+  document or Inspector.
+- **JavaScript or TypeScript — the skill's recommended default.** Build from
+  data, use a diagram template, or place cards and connectors with the `Scene`
+  API. The skill chooses this route when neither the request nor saved
+  preferences specify one.
 - **Edit or share the result.** Refine shapes and labels in Excalidraw, or
   embed the PNG in documentation. The default agent recommendation uses
   handwritten Excalifont; explicit requests and saved preferences take priority.
@@ -60,9 +64,9 @@ and build into a new directory. [View the example PNG][package-reservation-image
 
 | What you want to do | Where to start |
 | --- | --- |
-| Generate diagrams from data in JavaScript or TypeScript | The [JS/TS guide][package-js] covers templates, layout and exporting a scene with its PNG. |
 | Turn an existing PlantUML diagram into an editable scene | The [PlantUML guide][package-getting-started] builds and inspects a diagram step by step. |
 | Add placement, details or citations to a PlantUML diagram | Use the optional [Draw placement][package-placement] and [details][package-details] comment records. |
+| Generate a new diagram without a route preference, or work from data in JavaScript or TypeScript | The [JS/TS guide][package-js] covers the skill's default authoring route, templates, layout and exporting a scene with its PNG. |
 | Have an agent choose a diagram type, build it and check the result | The [Draw skill][package-skill] includes runnable examples and a diagram type catalog. It ships with the package as `@locus-forge/locus-draw/skill`. |
 
 Existing Draw sources that use `LM_*` calls remain supported through
