@@ -43,6 +43,8 @@ The package supplies the official Excalidraw renderer and fonts. Relative
 output paths resolve from the working directory. Choose a fresh directory
 for each build. You can pass `{ chromiumPath, timeoutMs }` as the second
 argument (the browser timeout defaults to 60000 ms).
+Use `await scene.export(outDir, { svg: true })` to add `scene.svg` beside
+`scene.png`. Draw renders both from the same scene.
 
 Each card groups a frame with its label and uses `.withBindingTarget(frame)`.
 `connectRouted(scene, review, build, { from: "bottom", to: "top", path:
@@ -56,6 +58,28 @@ A text element with an explicit `width` (or `w`) has a fixed-width text box.
 If a line exceeds it, the editor wraps the text and the build report gives
 `TEXT_WIDTH_OVERFLOW`, the element ID, position, measured and allocated widths.
 Widen the box or insert a line break. Text without a width grows to fit.
+
+## Reuse an SVG diagram
+
+Copy [fragment.puml](../assets/examples/svg-reuse/fragment.puml) and
+[reuse.mjs](../assets/examples/svg-reuse/reuse.mjs) into your project.
+With Draw and PlantUML installed and `CHROMIUM_PATH` set, run:
+
+```sh
+npx --no-install locus-draw build --source fragment.puml --style handwritten --out-dir out/fragment --svg
+node reuse.mjs out/fragment/fragment.svg out/reuse
+```
+
+`scene.embedSvg(path, x, y, width, height)` stores the SVG bytes in the
+receiving scene and places an image at `(x, y)`. Match the dimensions' ratio
+to the SVG's `viewBox`. The script places the same SVG twice. Each image can
+be moved or resized independently. To change the fragment's shapes, arrows,
+or text, edit its source or scene, export it again, and rebuild the receiving scene.
+
+| Diagram | Files |
+| --- | --- |
+| Request flow | [SVG](../assets/examples/svg-reuse/fragment.svg) · [Editable scene](../assets/examples/svg-reuse/fragment.excalidraw) · [PNG](../assets/examples/svg-reuse/fragment.png) |
+| Two placements | [SVG](../assets/examples/svg-reuse/reuse.svg) · [Editable scene](../assets/examples/svg-reuse/reuse.excalidraw) · [PNG](../assets/examples/svg-reuse/reuse.png) |
 
 ## Choose the appearance
 

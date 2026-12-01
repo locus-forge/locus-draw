@@ -369,8 +369,8 @@ export class Scene {
     writeFileSync(path, this.toJson({ indent: 2 }), "utf8");
   }
 
-  /** Export the drawing to scene.excalidraw, scene.png and diagnostics.json in a new directory. */
-  async export(outDir: string, options: { chromiumPath?: string; timeoutMs?: number } = {}): Promise<void> {
+  /** Export the scene, PNG, diagnostics and optional SVG to a new directory. */
+  async export(outDir: string, options: { chromiumPath?: string; timeoutMs?: number; svg?: boolean } = {}): Promise<void> {
     const destination = resolve(outDir);
     const chromiumPath = options.chromiumPath ?? process.env.CHROMIUM_PATH;
     const browser = { ...options, chromiumPath: chromiumPath && resolve(chromiumPath) };

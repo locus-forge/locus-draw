@@ -58,13 +58,14 @@ const out = (name: string) => join(root, 'out', name);
 const pages = (...files: string[]) => vi.stubEnv('DRAW_FAKE_PAGES', files.map(file => join(FIXTURES, file)).join(' '));
 const browser = (fail?: (page: any, index: number) => Error | undefined) => {
   calls = [];
-  vi.stubGlobal('window', { __drawTransfer: async (page: any) => {
+  vi.stubGlobal('window', { __drawTransfer: async ({ page, svg }: { page: any; svg?: boolean }) => {
     const error = fail?.(page, calls.length);
     calls.push(page);
     if (error) throw error;
     return {
       scene: { type: 'excalidraw', version: 2, source: 'locus-draw', elements: page.elements, appState: page.appState, files: page.files },
       png: png(100 + calls.length, 50).toString('base64'),
+      ...(svg ? { svg: `<svg viewBox="0 0 100 50"><title>Page ${calls.length}</title></svg>` } : {}),
       checks: { rendererVersion: '0.18.1', elements: page.elements.length, pngBytes: 33 },
     };
   } });
@@ -90,6 +91,22 @@ afterEach(() => {
 });
 
 describe('build transfers a .puml source by default', () => {
+  it('publishes the rendered SVG for each requested page and reports its filename', async () => {
+    pages('cases/case-08.svg', 'cases/case-10.svg');
+    browser();
+    const destination = out('with-svg');
+    const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    try {
+      expect(await build(destination, '--svg')).toBe(0);
+      const printed = JSON.parse(String(stdout.mock.calls.at(-1)![0]));
+      expect(printed.pages.map((page: { svg: string }) => page.svg)).toEqual(['orders.svg', 'orders_001.svg']);
+    } finally {
+      stdout.mockRestore();
+    }
+    expect(await readFile(join(destination, 'orders.svg'), 'utf8')).toContain('<title>Page 1</title>');
+    expect(await readFile(join(destination, 'orders_001.svg'), 'utf8')).toContain('<title>Page 2</title>');
+  });
+
   it('publishes one scene and PNG per page in source order, with diagnostics and checks', async () => {
     pages('cases/case-08.svg', 'simplifications/gradient.svg', 'cases/case-10.svg');
     browser();
@@ -841,7 +858,7 @@ describe("build applies 'draw: records before the browser step", () => {
     pages('cases/case-02.svg');
     // A browser step that renames elements: the details would point at nothing.
     calls = [];
-    vi.stubGlobal('window', { __drawTransfer: async (page: any) => {
+    vi.stubGlobal('window', { __drawTransfer: async ({ page }: { page: any }) => {
       calls.push(page);
       const elements = page.elements.map((element: any) => ({ ...element, id: `renamed:${element.id}` }));
       return { scene: { type: 'excalidraw', version: 2, source: 'locus-draw', elements, appState: page.appState, files: page.files },

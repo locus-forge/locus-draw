@@ -1,0 +1,517 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "locus-draw",
+  "elements": [
+    {
+      "id": "canvas",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 134,
+      "height": 86,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": null,
+      "seed": 51847793,
+      "version": 1,
+      "versionNonce": 1686314555,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": true,
+      "customData": {
+        "plantuml": {
+          "kind": "canvas",
+          "part": "canvas"
+        }
+      }
+    },
+    {
+      "id": "participant:Client/lifeline",
+      "type": "rectangle",
+      "x": 27.7524,
+      "y": 36.4883,
+      "width": 8,
+      "height": 49.3105,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:Client"
+      ],
+      "frameId": null,
+      "index": "a1",
+      "roundness": null,
+      "seed": 634328492,
+      "version": 1,
+      "versionNonce": 653317870,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "message:Client->API/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "lifeline",
+          "name": "Client"
+        }
+      }
+    },
+    {
+      "id": "participant:Client/lifeline-2",
+      "type": "line",
+      "x": 31,
+      "y": 36.4883,
+      "width": 0,
+      "height": 49.3105,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:Client"
+      ],
+      "frameId": null,
+      "index": "a2",
+      "roundness": null,
+      "seed": 288449011,
+      "version": 1,
+      "versionNonce": 749881893,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "lifeline",
+          "name": "Client"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          49.3105
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "participant:API/lifeline",
+      "type": "rectangle",
+      "x": 102.1973,
+      "y": 36.4883,
+      "width": 8,
+      "height": 49.3105,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:API"
+      ],
+      "frameId": null,
+      "index": "a3",
+      "roundness": null,
+      "seed": 874538857,
+      "version": 1,
+      "versionNonce": 1389519347,
+      "isDeleted": false,
+      "boundElements": [
+        {
+          "id": "message:Client->API/arrow",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "lifeline",
+          "name": "API"
+        }
+      }
+    },
+    {
+      "id": "participant:API/lifeline-2",
+      "type": "line",
+      "x": 105.4819,
+      "y": 36.4883,
+      "width": 0,
+      "height": 49.3105,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:API"
+      ],
+      "frameId": null,
+      "index": "a4",
+      "roundness": null,
+      "seed": 1795756442,
+      "version": 1,
+      "versionNonce": 620656172,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "lifeline",
+          "name": "API"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          49.3105
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "participant:Client/head",
+      "type": "rectangle",
+      "x": 5,
+      "y": 5,
+      "width": 53.5049,
+      "height": 30.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#E2E2F0",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:Client"
+      ],
+      "frameId": null,
+      "index": "a5",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 165582910,
+      "version": 1,
+      "versionNonce": 672573696,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "head",
+          "name": "Client"
+        }
+      }
+    },
+    {
+      "id": "participant:Client/head-2",
+      "type": "text",
+      "x": 12.75447178955078,
+      "y": 13.7049265625,
+      "width": 37.99595642089844,
+      "height": 17.5,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:Client"
+      ],
+      "frameId": null,
+      "index": "a6",
+      "roundness": null,
+      "seed": 350967745,
+      "version": 1,
+      "versionNonce": 1214334091,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "head",
+          "name": "Client"
+        }
+      },
+      "text": "Client",
+      "fontSize": 14,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Client",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "participant:API/head",
+      "type": "rectangle",
+      "x": 88.4819,
+      "y": 5,
+      "width": 35.4307,
+      "height": 30.4883,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "#E2E2F0",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:API"
+      ],
+      "frameId": null,
+      "index": "a7",
+      "roundness": {
+        "type": 3,
+        "value": 2.5
+      },
+      "seed": 2116734479,
+      "version": 1,
+      "versionNonce": 651680241,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "head",
+          "name": "API"
+        }
+      }
+    },
+    {
+      "id": "participant:API/head-2",
+      "type": "text",
+      "x": 92.7642666015625,
+      "y": 13.7049265625,
+      "width": 26.865966796875,
+      "height": 17.5,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:participant:API"
+      ],
+      "frameId": null,
+      "index": "a8",
+      "roundness": null,
+      "seed": 2081359964,
+      "version": 1,
+      "versionNonce": 1840711518,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "participant",
+          "part": "head",
+          "name": "API"
+        }
+      },
+      "text": "API",
+      "fontSize": 14,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "API",
+      "autoResize": true,
+      "lineHeight": 1.25
+    },
+    {
+      "id": "message:Client->API/arrow",
+      "type": "arrow",
+      "x": 31.7524,
+      "y": 67.7988,
+      "width": 72.44489999999999,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#181818",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:Client->API"
+      ],
+      "frameId": null,
+      "index": "a9",
+      "roundness": null,
+      "seed": 2004166180,
+      "version": 1,
+      "versionNonce": 1108171366,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "arrow",
+          "from": "Client",
+          "to": "API"
+        }
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          72.44489999999999,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": {
+        "elementId": "participant:Client/lifeline",
+        "focus": 0.26993236734569703,
+        "gap": 4
+      },
+      "endBinding": {
+        "elementId": "participant:API/lifeline",
+        "focus": -0.2699323673456971,
+        "gap": 1.9999999999999858
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "elbowed": false
+    },
+    {
+      "id": "message:Client->API/label",
+      "type": "text",
+      "x": 38.0203322265625,
+      "y": 52.07134609375,
+      "width": 51.908935546875,
+      "height": 16.25,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:message:Client->API"
+      ],
+      "frameId": null,
+      "index": "aA",
+      "roundness": null,
+      "seed": 792664767,
+      "version": 1,
+      "versionNonce": 895447457,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "message",
+          "part": "label",
+          "from": "Client",
+          "to": "API"
+        }
+      },
+      "text": "Request",
+      "fontSize": 13,
+      "fontFamily": 5,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "Request",
+      "autoResize": true,
+      "lineHeight": 1.25
+    }
+  ],
+  "appState": {
+    "exportEmbedScene": false,
+    "exportBackground": true,
+    "viewBackgroundColor": "#FFFFFF",
+    "exportWithDarkMode": false
+  },
+  "files": {}
+}
