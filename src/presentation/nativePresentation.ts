@@ -123,8 +123,7 @@ export const nodeGlyph = (node: DrawNode, options?: CardOptions) => resolveNativ
 
 export function nativeCardLayout(node: DrawNode, copy: CardCopy = {}, width?: number, options?: CardOptions) {
   const template = cardTemplate(options), resolved = resolveNativePresentation(node, { template });
-  const profileWidth = template.nodeSizes?.[node.id] === 'wide' ? (template.card as { wideWidth?: number }).wideWidth! : template.card.width;
-  return cardLayout(node, resolved, copy, width ?? (resolved.shape === 'diamond' ? 600 : profileWidth), template);
+  return cardLayout(node, resolved, copy, width, template);
 }
 export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, options?: CardOptions) {
   const template = cardTemplate(options), { glyph, palette } = resolveNativePresentation(node, { template });

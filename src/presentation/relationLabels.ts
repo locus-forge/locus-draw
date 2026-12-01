@@ -1290,7 +1290,13 @@ export function relationLabelGeometry(
   const metrics = relationRouteLabelMetrics(model, edge, points, budget, originalMetrics);
   if (!metrics || !originalMetrics) return null;
   const ownRoute = measuredPoints(points, edgeShape(model, edge.id), budget, path);
-  const foreignRoutes = [...routes].filter(([id]) => id !== edge.id).map(([id, values]) => measuredPoints(values, edgeShape(model, id), budget, path));
+  budget.charge('values', boxes.size + routes.size, path);
+  budget.charge('comparisons', routes.size, path);
+  const obstacles = [...boxes.values()];
+  const foreignRoutes: MeasuredRoute[] = [];
+  for (const [id, route] of routes) {
+    if (id !== edge.id) foreignRoutes.push(measuredPoints(route, edgeShape(model, id), budget, path));
+  }
   const { fontSize, fontFamily } = metrics;
   const choice = relationPresentation(model, edge.id);
   const authored = choice.labelPosition === 'auto' || !choice.labelPosition ? null : choice.labelPosition;
@@ -1317,7 +1323,7 @@ export function relationLabelGeometry(
     for (const anchor of candidates) {
       budget.charge('candidates', 1, path);
       const box = labelBox(cachedRoute, fitted, anchor, budget, path);
-      if ([...boxes.values()].some(node => drawnPairTouchesBox({label:box}, node, budget, path))
+      if (obstacles.some(node => drawnPairTouchesBox({label:box}, node, budget, path))
         || occupied.some(other => {budget.charge('comparisons',1,path); return intersects(box,other);})
         || !authored && areaBoundaries.some(segment => {budget.charge('comparisons',1,path); return segmentTouchesBox(segment, bounds(box),8);})) continue;
       if (head.some((point, index) => segmentTouchesBox([point, head[(index + 1) % head.length]], bounds(box), 4))) continue;

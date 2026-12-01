@@ -5,6 +5,7 @@ export interface DiagramSource {
   title: string;
   question?: string;
   mainPath?: string[];
+  readingTree?: import('./readingTree.js').ReadingTree;
   profile: 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'task-card-v1';
   language?: 'en' | 'ru';
   nodes: SourceNode[];
@@ -19,6 +20,7 @@ export type SourceStatus = 'current' | 'proposed' | 'unknown';
 export type DetailsFormat = 'commonmark-v1';
 export type SourceSide = 'top' | 'right' | 'bottom' | 'left';
 export interface SourcePoint { x: number; y: number }
+export type NodeSize = 'normal' | 'wide' | 'extra-wide';
 export interface SourceNode {
   id: string;
   label: string;
@@ -31,7 +33,7 @@ export interface SourceNode {
   detailsFormat?: DetailsFormat;
   sources?: string[];
   external?: boolean;
-  size?: 'normal' | 'wide';
+  size?: NodeSize;
   status?: SourceStatus;
 }
 export type RelationShape = 'orthogonal' | 'rounded' | 'straight' | 'curved';

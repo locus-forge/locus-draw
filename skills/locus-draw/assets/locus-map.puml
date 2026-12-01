@@ -16,6 +16,7 @@ AddElementTag("external", $bgColor="#8c8c8c", $borderColor="#7a7a7a", $legendTex
 AddElementTag("library", $legendText="library")
 AddElementTag("artifact", $legendText="artifact")
 AddElementTag("wide")
+AddElementTag("extra-wide")
 AddElementTag("proposed", $borderStyle=DashedLine(), $legendText="proposed")
 AddElementTag("unknown", $borderStyle=DottedLine(), $legendText="unknown")
 

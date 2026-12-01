@@ -2,11 +2,11 @@
 title: Getting started
 type: guide
 status: active
-updated: "2026-11-29T01:21:23Z"
-source_commit: "3a254f9b267e"
-update_event: "sync"
-context: "changes=L files=21"
-description: "Installs Draw and builds an editable scene and PNG from PlantUML."
+updated: "2026-11-30T20:11:19Z"
+source_commit: "1571c1753847"
+update_event: "user_request"
+context: "changes=M files=7"
+description: "Install and build a diagram with release 0.1.1."
 ---
 
 # Getting started
@@ -28,7 +28,7 @@ for some diagram types, Graphviz. See the [runtime requirements](../../skills/lo
 
 ```sh
 # in the project that will hold your diagrams
-npm install @locus-forge/locus-draw@0.1.0
+npm install @locus-forge/locus-draw@0.1.1
 export CHROMIUM_PATH='<CHROMIUM_EXECUTABLE>'  # full path to the browser binary
 ```
 

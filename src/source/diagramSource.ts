@@ -1,3 +1,5 @@
+import { readingTreeProblem } from "./readingTree.js";
+
 import { RELATION_SHAPES, effectiveRelationShape } from './relationShapes.js';
 import type { DiagramSource, JsonValue, SourceDiagnostic, SourceReporter } from './types.js';
 
@@ -9,12 +11,13 @@ import {
   EDITORIAL_PROFILE,
   EDITORIAL_V2_PROFILE,
   TASK_CARD_PROFILE,
+  cardSizesForProfile,
   isEditorialPresentationProfile,
 } from './profiles.js';
 import { DrawSourceError } from './errors.js';
 
 const ROOT_FIELDS = ['schemaVersion', 'id', 'title', 'profile', 'nodes', 'layout'];
-const ROOT_OPTIONAL = ['question', 'language', 'relations', 'areas', 'page', 'accent', 'mainPath'];
+const ROOT_OPTIONAL = ['question', 'language', 'relations', 'areas', 'page', 'accent', 'mainPath', 'readingTree'];
 const NODE_FIELDS = ['id', 'label'];
 const NODE_OPTIONAL = ['kind', 'tag', 'technology', 'body', 'outcome', 'details', 'detailsFormat', 'sources', 'external', 'size', 'status'];
 const RELATION_FIELDS = ['id', 'from', 'to'];
@@ -189,7 +192,7 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     if (has(node, 'sources')) citations(node.sources, `${path}/sources`);
     if (has(node, 'external') && typeof node.external !== 'boolean') report('INVALID_TYPE', `${path}/external`, 'external must be boolean.');
     if (node.kind === 'external' && node.external === false) report('PROFILE_KIND', `${path}/external`, 'kind external cannot explicitly set external to false.');
-    if (has(node, 'size')) oneOf(node.size, `${path}/size`, ['normal', 'wide']);
+    if (has(node, 'size')) oneOf(node.size, `${path}/size`, cardSizesForProfile(source.profile));
     if (has(node, 'status')) oneOf(node.status, `${path}/status`, STATUSES);
   }, 1);
   const nodeIds = new Set(nodes.map(node => node?.id).filter(value => typeof value === 'string'));
@@ -481,6 +484,10 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
   }
 
   if (truncated) diagnostics.push({ code: 'DIAGNOSTICS_OMITTED', path: '', message: 'Additional source diagnostics were omitted after the first 100.' });
+  if (source.readingTree !== undefined && !diagnostics.length) {
+    const problem = readingTreeProblem(source.readingTree, [...nodeIds], source.relations ?? []);
+    if (problem) report('INVALID_READING_TREE', '/readingTree', problem);
+  }
   if (diagnostics.length) throw new DrawSourceError(diagnostics);
   return Object.freeze(source) as Readonly<DiagramSource>;
 }

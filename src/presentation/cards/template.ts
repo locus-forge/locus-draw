@@ -1,3 +1,4 @@
+import type { NodeSize } from '../../source/types.js';
 import type { DrawingModel, DrawProfile } from '../../scene/types.js';
 import { isDiagramPresentationProfile } from '../profiles.js';
 import { SCENARIO_PROFILE } from '../../presentation/profiles.js';
@@ -14,7 +15,7 @@ import { TASK_CARD } from './templates/task-card.js';
 type Context = {
   handwritten?: boolean;
   accentId?: string;
-  nodeSizes?: Record<string, 'normal' | 'wide'>;
+  nodeSizes?: Record<string, NodeSize>;
   hideComponentType?: boolean;
 };
 type ScenarioCard = Omit<typeof COMPACT_B, 'id'> & { id: typeof SCENARIO_PROFILE };

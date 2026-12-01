@@ -1,21 +1,39 @@
 # Locus Draw
 
-Locus Draw turns PlantUML or JavaScript into diagrams you can edit in
-[Excalidraw](https://excalidraw.com). Keep the source alongside your code,
-rebuild it when the system changes, and share the PNG in a design document.
-The editable scene lets a reviewer move shapes, change labels and follow connections.
+Locus Draw turns JavaScript, TypeScript or PlantUML into editable
+[Excalidraw](https://excalidraw.com) scenes and ready-to-share PNGs.
+Generate diagrams from data, reuse a PlantUML source, or let an agent choose
+the diagram and build it. Keep the source alongside your code and rebuild
+when the system changes.
 
-![How PlantUML and JavaScript feed Locus Draw to produce an editable scene and a PNG][package-overview]
+## From source to editable diagrams
+
+![Plain PlantUML, PlantUML with Draw extensions, and the default JavaScript or TypeScript route produce editable Excalidraw scenes and PNGs][package-overview]
 
 [Open the editable overview][package-overview-scene] · [See how it was drawn][package-overview-source]
 
+- **PlantUML.** Reuse a plain `.puml` source and transfer its PlantUML layout
+  into an editable scene.
+- **PlantUML with Draw extensions.** Add [grid placement][package-placement]
+  or [Markdown details and source references][package-details] with
+  `LM_Details(...)` and `LM_Sources(...)` comment records that native PlantUML
+  ignores. Supporting details are saved in a separate JSON file for a consuming
+  document or Inspector.
+- **JavaScript or TypeScript — the skill's recommended default.** Build from
+  data, use a diagram template, or place cards and connectors with the `Scene`
+  API. The skill chooses this route when neither the request nor saved
+  preferences specify one.
+- **Edit or share the result.** Refine shapes and labels in Excalidraw, or
+  embed the PNG in documentation. The default agent recommendation uses
+  handwritten Excalifont; explicit requests and saved preferences take priority.
+
 ## Install
 
-Use Node.js `^20.19.0 || >=22.12.0`. To install version 0.1.0 once it is
+Use Node.js `^20.19.0 || >=22.12.0`. To install version 0.1.1 once it is
 published to npm, run this in the project where you want to draw:
 
 ```sh
-npm install @locus-forge/locus-draw@0.1.0
+npm install @locus-forge/locus-draw@0.1.1
 ```
 
 Before the first release, you can install the verified candidate tarball in
@@ -47,8 +65,12 @@ and build into a new directory. [View the example PNG][package-reservation-image
 | What you want to do | Where to start |
 | --- | --- |
 | Turn an existing PlantUML diagram into an editable scene | The [PlantUML guide][package-getting-started] builds and inspects a diagram step by step. |
-| Generate diagrams from data in JavaScript or TypeScript | The [JS/TS guide][package-js] covers templates, layout and exporting a scene with its PNG. |
+| Add placement, details or citations to a PlantUML diagram | Use the optional [Draw placement][package-placement] and [details][package-details] comment records. |
+| Generate a new diagram without a route preference, or work from data in JavaScript or TypeScript | The [JS/TS guide][package-js] covers the skill's default authoring route, templates, layout and exporting a scene with its PNG. |
 | Have an agent choose a diagram type, build it and check the result | The [Draw skill][package-skill] includes runnable examples and a diagram type catalog. It ships with the package as `@locus-forge/locus-draw/skill`. |
+
+Existing Draw sources that use `LM_*` calls remain supported through
+[`--mode legacy`][package-legacy].
 
 The [documentation index][package-docs] links to the API, CLI and design
 guides. After installation you can also read it offline at
@@ -65,6 +87,9 @@ renderer and its native libraries carry their own notices in the package.
 [package-overview-source]: docs/guides/author-with-an-agent/resources/author-with-an-agent.mjs
 [package-candidate]: CONTRIBUTING.md#verify-an-npm-release-candidate
 [package-transfer]: skills/locus-draw/references/transfer.md#run-a-build
+[package-placement]: skills/locus-draw/references/placement.md
+[package-details]: skills/locus-draw/references/details.md
+[package-legacy]: skills/locus-draw/references/runtime.md#legacy-source-commands
 [package-reservation-image]: skills/locus-draw/assets/types/sequence/plantuml.png
 [package-reservation-source]: skills/locus-draw/assets/types/sequence/plantuml.puml
 [package-getting-started]: docs/guides/draw-a-diagram.md

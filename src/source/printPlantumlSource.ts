@@ -23,6 +23,7 @@ export function printPlantumlPreview(input: unknown): string {
 
 function printSource(input: unknown, includeDetails: boolean): string {
   const source = validateDiagramSource(input), lines: string[] = [];
+  if (includeDetails && source.readingTree) syntaxError('TEXT_NOT_REPRESENTABLE', 'Keep a source with readingTree in JSON to preserve its ordered branch declaration.');
   for (const object of [...source.nodes, ...(source.areas ?? [])]) {
     if (!isPlantumlAlias(object.id)) syntaxError('ALIAS_INVALID', 'Cannot print node or area ID ' + object.id + ' as a PlantUML alias.');
   }
@@ -58,7 +59,7 @@ function printSource(input: unknown, includeDetails: boolean): string {
     if (source.accent === node.id) tags.push('accent');
     if (node.external && kind !== 'external') tags.push('external');
     if (['library', 'artifact'].includes(kind)) tags.push(kind);
-    if (node.size === 'wide') tags.push('wide');
+    if (node.size && node.size !== 'normal') tags.push(node.size);
     if (node.status && node.status !== 'current') tags.push(node.status);
     if (tags.length) named(args, 'tags', tags.join('+'));
     call(macro, args, indent); emittedNodes.push(node.id);

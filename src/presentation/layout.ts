@@ -26,7 +26,7 @@ export type ResolvedLayout = Omit<DrawLayout, 'grid'> & {
 };
 
 export function nodeSize(node: DrawNode, family: DrawLayoutInput['family'], legacy = false, template?: CardTemplate) {
-  const sequenceWidth = family === 'sequence'
+  const sequenceWidth = family === 'sequence' && template?.nodeSizes?.[node.id] !== 'extra-wide'
     ? Math.min(340, Math.max(260, [...node.label].length * 12 + 100))
     : undefined;
   const { width, height } = nodeTextTiers(node, {}, sequenceWidth, { legacy, template });

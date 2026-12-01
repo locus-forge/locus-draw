@@ -10,6 +10,7 @@ export const EDITORIAL_V2 = Object.freeze({
   id: 'editorial-v2',
   card,
   person: card,
+  extraWide: Object.freeze({ width: 420, maxHeight: 1200 }),
   paper: '#F5F5F5',
   palette: Object.freeze({
     system: palette('#FFFFFF', '#A9AAAE'),

@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-11-29T01:21:22Z"
-source_commit: "3a254f9b267e"
+updated: "2026-12-01T00:10:55Z"
+source_commit: "f2080ab35d75"
 update_event: "sync"
-context: "changes=L files=21"
+context: "changes=L files=19"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -109,7 +109,7 @@ encode the cross-record refinement.
 | Hint | Exactly one `SourceHint` form: row/column/lane list, or node with place/below/rightOf |
 | Route and port side | top/right/bottom/left (`graph-layout/pipeline.ts`, source port contract) |
 | Relation line / colour token | solid/dashed/dotted / default/api/accent/muted (`nativePresentation.js:nativeEdgeStyle`) |
-| Card size / routing | normal/wide / orthogonal/rounded/straight/curved (`profiles.js`) |
+| Card size / routing | `cardSizesForProfile(template ?? profile)` includes `extra-wide` for `editorial-v2` / orthogonal, rounded, straight, curved |
 | Area style | dashed/tinted/outline (`areas.js:areaStyle`) |
 | Label anchor | Required at in [0.1,0.9], side above/below/left/right, gap in [8,24]; or literal `auto` |
 | Port fraction | Required finite at in [0.1,0.9] after source projection |

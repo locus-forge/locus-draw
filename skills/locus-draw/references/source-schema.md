@@ -80,7 +80,7 @@ Each node requires `id` and a 1–256-character `label`. Optional fields are:
   `path:start-end` form. These are citations, not verified claims.
 - `external`: boolean. `kind: "external"` implies true and refuses explicit false. An external data store
   is supported; store styling wins over external fill in the C4 profile.
-- `size`: `normal` by default or `wide`.
+- `size`: `normal` by default, `wide`, or `extra-wide` in `editorial-v2`.
 - `status`: `current` by default, `proposed`, or `unknown`.
 
 ### Relations
@@ -213,13 +213,16 @@ The editorial width and 13/15/19 type scale preserve the accepted slice-(a)
 rendered-text thresholds at the W2 transcription coordinates.
 
 `editorial-v2` is the standard for fresh editorial diagrams. It keeps the paper
-background, 320-unit width and one accent node, with an unboxed muted 12-unit tag,
+background, 320-unit default width and one accent node, with an unboxed muted 12-unit tag,
 20-unit title, secondary 13-unit technical identifier and 14-unit body. A thin
 subdued frame and small radius separate the card from the page. Card text and
 13-unit relation captions use Helvetica; automatic inter-word wrapping preserves
 the canonical label and explicit authored newlines. Person glyph clearance follows
-the same measured tier policy. The saved marker is explicit: v1 scenes retain
-their anatomy and are never upgraded implicitly.
+the same measured tier policy. An `extra-wide` card is 420 units wide with a minimum
+height of 96. The full title and body wrap at their usual font sizes. Height grows with
+the copy up to 1,200 units, beyond which the build reports `CARD_TEXT_OVERFLOW`.
+Earlier saved `editorial-v2` scenes can retain their 232-unit default cards.
+Saved `editorial-v1` scenes retain their original presentation.
 
 `task-card-v1` is an opt-in work-item card: a left identifier (`tag`) and right
 source-status text (`technology`) share the header, followed by the full canonical
