@@ -19,6 +19,7 @@ export type SourceStatus = 'current' | 'proposed' | 'unknown';
 export type DetailsFormat = 'commonmark-v1';
 export type SourceSide = 'top' | 'right' | 'bottom' | 'left';
 export interface SourcePoint { x: number; y: number }
+export type NodeSize = 'normal' | 'wide' | 'extra-wide';
 export interface SourceNode {
   id: string;
   label: string;
@@ -31,7 +32,7 @@ export interface SourceNode {
   detailsFormat?: DetailsFormat;
   sources?: string[];
   external?: boolean;
-  size?: 'normal' | 'wide';
+  size?: NodeSize;
   status?: SourceStatus;
 }
 export type RelationShape = 'orthogonal' | 'rounded' | 'straight' | 'curved';

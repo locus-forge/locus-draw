@@ -304,6 +304,7 @@ carry meaning; `locus-map.puml` declares them so PlantUML draws them too.
 | `external` | node | `external: true` |
 | `library`, `artifact` | container or component node | `kind` |
 | `wide` | node | `size: "wide"` |
+| `extra-wide` | node in `editorial-v2` | `size: "extra-wide"` (420 units) |
 | `proposed`, `unknown` | node, relation | `status` |
 | `dashed` | area | `style` (C4) |
 | `tinted`, `outline` | area | `style` (editorial) |

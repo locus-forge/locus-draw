@@ -58,7 +58,7 @@ function printSource(input: unknown, includeDetails: boolean): string {
     if (source.accent === node.id) tags.push('accent');
     if (node.external && kind !== 'external') tags.push('external');
     if (['library', 'artifact'].includes(kind)) tags.push(kind);
-    if (node.size === 'wide') tags.push('wide');
+    if (node.size && node.size !== 'normal') tags.push(node.size);
     if (node.status && node.status !== 'current') tags.push(node.status);
     if (tags.length) named(args, 'tags', tags.join('+'));
     call(macro, args, indent); emittedNodes.push(node.id);

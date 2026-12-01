@@ -9,6 +9,7 @@ import {
   EDITORIAL_PROFILE,
   EDITORIAL_V2_PROFILE,
   TASK_CARD_PROFILE,
+  cardSizesForProfile,
   isEditorialPresentationProfile,
 } from './profiles.js';
 import { DrawSourceError } from './errors.js';
@@ -189,7 +190,7 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     if (has(node, 'sources')) citations(node.sources, `${path}/sources`);
     if (has(node, 'external') && typeof node.external !== 'boolean') report('INVALID_TYPE', `${path}/external`, 'external must be boolean.');
     if (node.kind === 'external' && node.external === false) report('PROFILE_KIND', `${path}/external`, 'kind external cannot explicitly set external to false.');
-    if (has(node, 'size')) oneOf(node.size, `${path}/size`, ['normal', 'wide']);
+    if (has(node, 'size')) oneOf(node.size, `${path}/size`, cardSizesForProfile(source.profile));
     if (has(node, 'status')) oneOf(node.status, `${path}/status`, STATUSES);
   }, 1);
   const nodeIds = new Set(nodes.map(node => node?.id).filter(value => typeof value === 'string'));

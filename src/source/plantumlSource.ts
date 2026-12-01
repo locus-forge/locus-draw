@@ -20,7 +20,7 @@ const BOUNDARY = /^(Boundary|System_Boundary|Container_Boundary|Enterprise_Bound
 const DIRECTION: Record<string, string> = { D: 'D', Down: 'D', U: 'U', Up: 'U', L: 'L', Left: 'L', R: 'R', Right: 'R', Neighbor: 'R' };
 const TAGS: Record<string, Record<string, [string, string | boolean]>> = {
   node: { accent: ['accent', true], external: ['external', true], library: ['kind', 'library'], artifact: ['kind', 'artifact'],
-    wide: ['size', 'wide'], proposed: ['status', 'proposed'], unknown: ['status', 'unknown'] },
+    wide: ['size', 'wide'], 'extra-wide': ['size', 'extra-wide'], proposed: ['status', 'proposed'], unknown: ['status', 'unknown'] },
   relation: { accent: ['colour', 'accent'], api: ['colour', 'api'], muted: ['colour', 'muted'], async: ['line', 'dashed'],
     dashed: ['line', 'dashed'], dotted: ['line', 'dotted'], data: ['kind', 'data'], call: ['kind', 'call'],
     dependency: ['kind', 'dependency'], nolabel: ['displayLabel', false], proposed: ['status', 'proposed'], unknown: ['status', 'unknown'] },

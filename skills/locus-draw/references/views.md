@@ -56,7 +56,9 @@ Exactly one node has `$tags="accent"`: the
 idea the reader should remember. Use `LM_Tag` for short role names such as ENTRY,
 CHECK or ORDER STATE in the requested output language. Use labels for recognisable
 names, technology for exact identifiers and details for the long explanation.
-Normal and wide editorial cards have the same width; shorten text rather than relying on `wide`.
+For a two-column story, use `$tags="extra-wide"` on each 420-unit card in `editorial-v2`.
+Use `$tags="accent+extra-wide"` on the accent card. Titles stay at 20 units and bodies
+at 14. Longer copy wraps and increases the height. Normal and `wide` cards are 232 units.
 
 - Read the main path in its declared direction, from entry through the core to the effect.
 - Use a straight main path for a simple strip. For LR, put helpers above

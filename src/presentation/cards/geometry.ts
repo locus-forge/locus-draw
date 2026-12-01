@@ -45,18 +45,22 @@ export interface CardLayout {
   headerInset?: number;
 }
 
-function diagramLayout(node: DrawNode, resolved: NativePresentation, width: number, template: DiagramTemplate): CardLayout {
+function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWidth: number | undefined, template: DiagramTemplate): CardLayout {
   const card = resolved.glyph === 'person' ? template.person : template.card;
   const centered = template.id === C4_REFERENCE_PROFILE;
   const cleanEditorial = template.id === EDITORIAL_V2_PROFILE;
+  const size = template.nodeSizes?.[node.id];
+  const extraWide = cleanEditorial && size === 'extra-wide' ? template.extraWide : undefined;
+  const width = requestedWidth ?? extraWide?.width ?? (size === 'wide' ? card.wideWidth : card.width);
+  const maxHeight = extraWide?.maxHeight ?? card.maxHeight;
   const sources = [
     ...(node.technical?.tag ? [{ role: 'tag', originalText: node.technical.tag, displayText: node.technical.tag, fontSize: card.tagSize, maxLines: 1, fontFamily: centered || cleanEditorial ? 2 : 3, color: centered ? resolved.palette.text : '#5A6580' }] : []),
-    { role: 'name', originalText: node.label, displayText: node.label, fontSize: card.nameSize, maxLines: 2, fontFamily: 2, color: resolved.palette.text },
+    { role: 'name', originalText: node.label, displayText: node.label, fontSize: card.nameSize, maxLines: extraWide ? Infinity : 2, fontFamily: 2, color: resolved.palette.text },
     ...(node.technical?.technology ? [{ role: 'technology', originalText: node.technical.technology,
       displayText: centered ? `[${node.technical.technology}]` : node.technical.technology,
       fontSize: card.technologySize, maxLines: 2, fontFamily: centered || cleanEditorial ? 2 : 3, color: resolved.palette.secondary }] : []),
     ...(node.technical?.responsibility ? [{ role: 'responsibility', originalText: node.technical.responsibility,
-      displayText: node.technical.responsibility, fontSize: card.responsibilitySize, maxLines: centered ? 4 : 3,
+      displayText: node.technical.responsibility, fontSize: card.responsibilitySize, maxLines: extraWide ? Infinity : centered ? 4 : 3,
       fontFamily: 2, color: centered ? resolved.palette.text : resolved.palette.secondary }] : []),
     ...(node.status === 'current' ? [] : [{ role: 'claim', originalText: presentationLabels(node.technical?.language).statuses[node.status],
       displayText: presentationLabels(node.technical?.language).statuses[node.status], fontSize: card.tagSize,
@@ -95,8 +99,8 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, width: numb
     return tier;
   });
   const height = Math.max(card.minHeight, y + card.padding);
-  if (height > card.maxHeight) {
-    const error: CardTextError = new Error(`Card ${node.id} exceeds the ${card.maxHeight}-unit profile height budget.`);
+  if (height > maxHeight) {
+    const error: CardTextError = new Error(`Card ${node.id} exceeds the ${maxHeight}-unit profile height budget.`);
     error.code = 'CARD_TEXT_OVERFLOW';
     error.diagnostics = [{ code: error.code, path: `/nodes/${node.id}`, message: error.message }];
     throw error;
@@ -177,9 +181,12 @@ function compactLayout(node: DrawNode, resolved: NativePresentation, copy: CardC
     contentHeight: fitted.height - 2 * fitted.padding, headerInset: 0, textAlign: 'left', glyph: null, glyphSize: 0 };
 }
 
-export function cardLayout(node: DrawNode, resolved: NativePresentation, copy: CardCopy, width: number, template: CardTemplate): CardLayout {
-  if (template.id === 'task-card-v1') return taskCardLayout(node, resolved, width, template);
-  if (isDiagramCardTemplate(template)) return diagramLayout(node, resolved, width, template);
+export function cardLayout(node: DrawNode, resolved: NativePresentation, copy: CardCopy, requestedWidth: number | undefined, template: CardTemplate): CardLayout {
+  if (isDiagramCardTemplate(template)) {
+    if (template.id === 'task-card-v1') return taskCardLayout(node, resolved, requestedWidth ?? template.card.width, template);
+    return diagramLayout(node, resolved, requestedWidth, template);
+  }
+  const width = requestedWidth ?? (resolved.shape === 'diamond' ? 600 : template.card.width);
   if (template.id === STRUCTURE_PROFILE || template.id === SCENARIO_PROFILE) return compactLayout(node, resolved, copy, width, template);
   if (template.id !== 'c4-2b') return savedLayout(node, resolved, copy, width, template);
   const labels = presentationLabels(node.technical?.language);
