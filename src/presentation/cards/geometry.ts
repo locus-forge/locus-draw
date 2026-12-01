@@ -51,7 +51,7 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
   const cleanEditorial = template.id === EDITORIAL_V2_PROFILE;
   const size = template.nodeSizes?.[node.id];
   const extraWide = cleanEditorial && size === 'extra-wide' ? template.extraWide : undefined;
-  const width = requestedWidth ?? extraWide?.width ?? (size === 'wide' ? card.wideWidth : card.width);
+  const width = extraWide?.width ?? requestedWidth ?? (size === 'wide' ? card.wideWidth : card.width);
   const maxHeight = extraWide?.maxHeight ?? card.maxHeight;
   const sources = [
     ...(node.technical?.tag ? [{ role: 'tag', originalText: node.technical.tag, displayText: node.technical.tag, fontSize: card.tagSize, maxLines: 1, fontFamily: centered || cleanEditorial ? 2 : 3, color: centered ? resolved.palette.text : '#5A6580' }] : []),

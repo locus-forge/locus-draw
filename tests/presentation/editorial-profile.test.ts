@@ -106,6 +106,17 @@ describe('versioned editorial card presentation', () => {
     expect(reconcilePresentation(drawing, saved, saved).status).toBe('unchanged');
   });
 
+  it('honors extra-wide before the automatic sequence participant width', () => {
+    const input = source();
+    input.nodes[0].size = 'extra-wide';
+    const drawing = toDrawing(input);
+    drawing.layout.family = 'sequence';
+    drawing.layout.presentation!.routing = 'orthogonal';
+    const build = buildScene(drawing);
+    expect(build.elements.find(item => item.id === 'lm:node:api:shape')?.width).toBe(420);
+    expect(build.elements.find(item => item.id === 'lm:node:analyst:shape')?.width).toBe(260);
+  });
+
   it('restricts extra-wide to the effective editorial-v2 card template', () => {
     const input = source(EDITORIAL_PROFILE);
     input.nodes[0].size = 'extra-wide';
