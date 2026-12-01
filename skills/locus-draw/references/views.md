@@ -52,8 +52,7 @@ Set `LM_Profile("editorial-v2")` for a new editorial diagram. Its muted tag, pro
 title and secondary technical identifier keep the reading hierarchy clear.
 Keep `editorial-v1` when continuing an existing v1 document without a deliberate
 regeneration; the packaged editorial example remains a v1 compatibility example.
-Exactly one node has `$tags="accent"`: the
-idea the reader should remember. Use `LM_Tag` for short role names such as ENTRY,
+Use `$tags="accent"` to emphasize one idea when needed. In an editorial-v2 results diagram the opening question can stay neutral. Use `LM_Tone(id, "negative")` on each deterioration and label the outcome in words. Use `LM_Tag` for short role names such as ENTRY,
 CHECK or ORDER STATE in the requested output language. Use labels for recognisable
 names, technology for exact identifiers and details for the long explanation.
 For a two-column story, use `$tags="extra-wide"` on each 420-unit card in `editorial-v2`.

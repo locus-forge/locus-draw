@@ -439,6 +439,7 @@ quoted otherwise (relation IDs such as `"api-orders"`).
 | --- | --- | --- |
 | `LM_Question(text)` | `question` | once |
 | `LM_Language(code)` | `language` | once |
+| `LM_Tone(node, tone)` | `tone` in `editorial-v2`: `negative`, `caution` or `positive`. Draw renders the tone. The PlantUML preview accepts the declaration. | once per node |
 | `LM_Profile(id)` | `profile` | once |
 | `LM_NodeOrder(ids)`, `LM_AreaOrder(ids)` | order of `nodes`, `areas`; `ids` is one space-separated string | once |
 | `LM_Rel(id, from, to, label, techn, tags, dir)` | relation with an explicit ID | – |

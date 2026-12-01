@@ -11,6 +11,7 @@ import {
   EDITORIAL_PROFILE,
   EDITORIAL_V2_PROFILE,
   TASK_CARD_PROFILE,
+  EDITORIAL_TONES,
   cardSizesForProfile,
   isEditorialPresentationProfile,
 } from './profiles.js';
@@ -19,7 +20,7 @@ import { DrawSourceError } from './errors.js';
 const ROOT_FIELDS = ['schemaVersion', 'id', 'title', 'profile', 'nodes', 'layout'];
 const ROOT_OPTIONAL = ['question', 'language', 'relations', 'areas', 'page', 'accent', 'mainPath', 'readingTree'];
 const NODE_FIELDS = ['id', 'label'];
-const NODE_OPTIONAL = ['kind', 'tag', 'technology', 'body', 'outcome', 'details', 'detailsFormat', 'sources', 'external', 'size', 'status'];
+const NODE_OPTIONAL = ['kind', 'tag', 'technology', 'body', 'outcome', 'details', 'detailsFormat', 'sources', 'external', 'size', 'status', 'tone'];
 const RELATION_FIELDS = ['id', 'from', 'to'];
 const RELATION_OPTIONAL = ['kind', 'label', 'technology', 'details', 'detailsFormat', 'sources', 'condition', 'status', 'displayLabel', 'line', 'colour', 'labelPosition', 'ports', 'route', 'shape'];
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/u;
@@ -192,6 +193,11 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     if (has(node, 'sources')) citations(node.sources, `${path}/sources`);
     if (has(node, 'external') && typeof node.external !== 'boolean') report('INVALID_TYPE', `${path}/external`, 'external must be boolean.');
     if (node.kind === 'external' && node.external === false) report('PROFILE_KIND', `${path}/external`, 'kind external cannot explicitly set external to false.');
+    if (has(node, 'tone')) {
+      oneOf(node.tone, `${path}/tone`, EDITORIAL_TONES);
+      if (source.profile !== EDITORIAL_V2_PROFILE) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2.');
+      if (node.id === source.accent) report('TONE_CONFLICT', `${path}/tone`, 'Choose either a tone or the author accent for this card.');
+    }
     if (has(node, 'size')) oneOf(node.size, `${path}/size`, cardSizesForProfile(source.profile));
     if (has(node, 'status')) oneOf(node.status, `${path}/status`, STATUSES);
   }, 1);
@@ -448,8 +454,8 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
   }
 
   if (isEditorialPresentationProfile(source.profile)) {
-    if (!has(source, 'accent')) report('ACCENT_REQUIRED', '/accent', 'Editorial profile requires one internal accent node ID.');
-    else {
+    if (source.profile === EDITORIAL_PROFILE && !has(source, 'accent')) report('ACCENT_REQUIRED', '/accent', 'editorial-v1 requires one internal accent node ID.');
+    if (has(source, 'accent')) {
       id(source.accent, '/accent');
       const accent = nodes.find(node => node?.id === source.accent);
       if (!accent) report('BROKEN_REFERENCE', '/accent', `Unknown accent node ${String(source.accent)}.`);

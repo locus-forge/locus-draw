@@ -1,3 +1,4 @@
+import { editorialToneFor } from '../source/profiles.js';
 import type { Box } from '../graph-layout/types.js';
 import type { DrawingModel, DrawNode, DrawEdge, DrawArrowhead, DrawStrokeStyle, DrawGuideRole, DrawGuideRelation } from '../scene/types.js';
 import type { CardOptions } from './cards/template.js';
@@ -99,8 +100,11 @@ export function resolveNativePresentation(node: DrawNode, options?: CardOptions)
     const key = store ? 'store' : isEditorialPresentationProfile(template.id) && template.accentId === node.id ? 'accent'
       : node.technical?.external ? 'external'
         : (diagramTypePalettes[node.technical?.type!] ?? 'component');
+    const tone = editorialToneFor(template.nodeTones, node.id);
+    const palette = template.id === 'editorial-v2' && tone ? template.palette[tone]
+      : (template.palette as typeof template.palette & { accent: Palette })[key];
     return { ...saved, shape: 'rectangle', glyph: node.technical?.type === 'Person' ? 'person' : null,
-      body: template.id === C4_REFERENCE_PROFILE && store ? 'cylinder' : 'rectangle', palette: (template.palette as typeof template.palette & { accent: Palette })[key] };
+      body: template.id === C4_REFERENCE_PROFILE && store ? 'cylinder' : 'rectangle', palette };
   }
   if (template.id !== 'c4-2b' && template.id !== STRUCTURE_PROFILE) return saved;
   const key = node.technical?.external ? 'external' : isDecisionNode(node) ? 'decision'

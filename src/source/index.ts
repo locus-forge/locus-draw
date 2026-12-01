@@ -1,7 +1,7 @@
 export type * from './types.js';
 export { readingTreeProblem, type ReadingTree } from './readingTree.js';
 export { DrawSourceError } from './errors.js';
-export { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, TASK_CARD_PROFILE, cardSizesForProfile, isEditorialPresentationProfile } from './profiles.js';
+export { EDITORIAL_TONES, type EditorialTone, C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, TASK_CARD_PROFILE, cardSizesForProfile, isEditorialPresentationProfile } from './profiles.js';
 export { parseDiagramSourceText, validateDiagramSource, REGISTERED_SOURCE_PRESENTATION_PROFILES } from './diagramSource.js';
 export { parsePlantumlSource } from './plantumlSource.js';
 export { printPlantumlSource, printPlantumlPreview } from './printPlantumlSource.js';

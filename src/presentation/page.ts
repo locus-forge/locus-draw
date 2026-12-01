@@ -1,3 +1,4 @@
+import { editorialToneFor } from '../source/profiles.js';
 import { SAVED_NARROW_EDITORIAL_CARD } from './cards/templates/editorial-v2.js';
 import { handwrittenElement, matchesPresentationFont } from "../scene/handwritten.js";
 import type { Box } from '../graph-layout/types.js';
@@ -182,7 +183,7 @@ function usedLegendItems(model: DrawingModel): LegendRow[] {
   return [
     ...model.nodes.map(node => ({
       label: [node.technical?.external === true ? 'External' : '',
-        model.layout?.presentation?.accent === node.id ? 'accent' : '',
+        editorialToneFor(model.layout?.presentation?.nodeTones, node.id) ?? (model.layout?.presentation?.accent === node.id ? 'accent' : ''),
         node.technical?.type ?? node.kind, node.status === 'current' ? '' : node.status].filter(Boolean).join(' '),
       sample: { node: node.id },
     })),

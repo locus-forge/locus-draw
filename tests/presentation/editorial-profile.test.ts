@@ -31,6 +31,26 @@ const snapshot = (build: Pick<DrawSceneBuild, 'elements' | 'geometry'>): Present
 });
 
 describe('versioned editorial card presentation', () => {
+  it('round-trips repeated tones and paints native card and legend samples', () => {
+    const { accent, ...input } = source();
+    const nodes = input.nodes.map(node => ({ ...node, tone: 'negative' as const }));
+    const toned = { ...input, nodes, page: { legend: { mode: 'auto' as const } } };
+    const parsed = parsePlantumlSource(printPlantumlSource(toned)).source;
+    expect(parsed.nodes.map(node => node.tone)).toEqual(['negative', 'negative']);
+    const drawing = toDrawing(parsed);
+    expect(drawing.layout.presentation?.nodeTones).toEqual({api: 'negative', analyst: 'negative'});
+    const build = buildScene(drawing);
+    for (const node of nodes) {
+      const part = build.geometry.parts.find(p => p.subjectId === node.id && p.role === 'shape');
+      expect(build.elements.find(el => el.id === part?.elementId)?.backgroundColor).toBe('#F9DEDD');
+    }
+    const sparse = { ...toned, nodes: [...nodes, { id: 'toString', label: 'Neutral card' }],
+      layout: { mode: 'explicit' as const, positions: { api:{x:0,y:0}, analyst:{x:500,y:0}, toString:{x:1000,y:0} } } };
+    expect(buildScene(toDrawing(sparse))).toBeTruthy();
+    expect(() => validateDiagramSource({ ...toned, accent })).toThrow();
+    expect(() => validateDiagramSource({ ...toned, profile: 'task-card-v1' })).toThrow();
+  });
+
   it('admits and round-trips the exact new source marker through JSON and PlantUML', () => {
     const input = source();
     input.areas = [{ id: 'intake', title: 'Intake', nodes: ['api', 'analyst'], style: 'outline' }];
@@ -284,7 +304,8 @@ describe('versioned editorial card presentation', () => {
     expect(() => validateDiagramSource({ ...input, profile: 'editorial-v3' })).toThrowError(failure('PROFILE_KIND'));
     expect(() => buildScene({ ...drawing, profile: 'editorial-v3' } as any)).toThrow(/Invalid drawing/);
     const { accent, ...withoutAccent } = input;
-    expect(() => validateDiagramSource(withoutAccent)).toThrowError(failure('ACCENT_REQUIRED'));
+    if (profile === EDITORIAL_PROFILE) expect(() => validateDiagramSource(withoutAccent)).toThrowError(failure('ACCENT_REQUIRED'));
+    else expect(validateDiagramSource(withoutAccent)).toBeTruthy();
     expect(() => validateDiagramSource({ ...input, nodes: input.nodes.map(node => node.id === accent ? { ...node, external: true } : node) }))
       .toThrowError(failure('ACCENT_EXTERNAL'));
     expect(() => validateDiagramSource({ ...input, nodes: input.nodes.map(node => ({ ...node, tag: 'lowercase' })) }))
