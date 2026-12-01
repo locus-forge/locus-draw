@@ -49,12 +49,12 @@ export function buildScene(input: DrawSceneInput, { runtime, style }: BuildOptio
         const match = /^\/layout\/labels(?:\/([^/]+))?$/.exec(diagnostic.path);
         // Other refusals on this path (derived geometry, list limits) are not search exhaustion.
         if (!match || !diagnostic.message.startsWith("The operation exhausted its ")) return diagnostic;
-        const labelSummary = model
-          ? ` The diagram has ${model.edges.filter(edge => relationLabelText(model, edge)).length} visible relation labels across ${model.edges.length} relations.`
-          : '';
+        if (!model) return diagnostic;
+        const visibleLabels = model.edges.filter(edge => relationLabelText(model, edge));
+        const labelSummary = `The diagram has ${visibleLabels.length} visible relation labels across ${model.edges.length} relations.`;
         const edgeId = match[1]?.replace(/~1/g, '/').replace(/~0/g, '~');
-        const repair = edgeId ? ` ${relationSearchBudgetRepair(edgeId)}` : '';
-        return {...diagnostic, message: `${diagnostic.message}${labelSummary}${repair}`};
+        const repair = relationSearchBudgetRepair(model, visibleLabels, edgeId);
+        return {...diagnostic, message: `${diagnostic.message} ${labelSummary} ${repair}`};
       });
       throw Object.assign(new DrawSceneError(diagnostics[0].message, diagnostics), {code: error.code});
     }

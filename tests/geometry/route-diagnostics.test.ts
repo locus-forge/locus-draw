@@ -202,11 +202,42 @@ it('offers keeping curves on an exhausted search only as a conditional repair, e
   const label = 'parcel route check sorted label delivery window branch';
   const diagnostic = budgetRefusal(parsePlantumlSource(row(label)).source,'second-third');
   expect(diagnostic).toMatchObject({ code: 'LAYOUT_RESOURCE_LIMIT', path: '/layout/labels/second-third' });
-  expect(diagnostic.message).toContain('may be enough but often are not');
+  expect(diagnostic.message).toContain('To keep the other curves, try changing this relation');
   expect(diagnostic.message).toContain('\\n');
   const wrapped = row(label.replace('label delivery', 'label\\ndelivery'));
   for (const repaired of [row(label, shapeRepair(diagnostic.message)), wrapped])
     expect(arrows(build(parsePlantumlSource(repaired).source))).toHaveLength(3);
+});
+
+it.each([
+  'skinparam linetype ortho',
+  ['first-second', 'first-third', 'second-third'].map(id => `LM_Shape("${id}", orthogonal)`).join('\n'),
+])('offers label and budget guidance when all effective routes are orthogonal', routing => {
+  const source = parsePlantumlSource(row('parcel route', routing)).source;
+  const diagnostic = budgetRefusal(source, 'second-third');
+  expect(diagnostic).toMatchObject({ code: 'LAYOUT_RESOURCE_LIMIT', path: '/layout/labels/second-third' });
+  expect(diagnostic.message).toContain('Try shortening long labels');
+  expect(diagnostic.message).toContain('split it into smaller views');
+  expect(diagnostic.message).not.toMatch(/curv|orthogonal|LM_Shape/u);
+});
+
+it('offers a diagram-wide route change when another route is curved, without retargeting an orthogonal relation', () => {
+  const source = parsePlantumlSource(row('parcel route', 'LM_Shape("second-third", orthogonal)')).source;
+  const diagnostic = budgetRefusal(source, 'second-third');
+  expect(diagnostic.message).toContain('skinparam linetype ortho');
+  expect(shapeRepair(diagnostic.message)).toBe('');
+  expect(diagnostic.message).toContain('Try shortening long labels');
+});
+
+it.each([false, true])('only offers edits to visible labels (all hidden: %s)', allHidden => {
+  const source = structuredClone(parsePlantumlSource(row('parcel route')).source);
+  for (const relation of source.relations ?? []) {
+    if (allHidden || relation.id === 'second-third') relation.displayLabel = false;
+  }
+  const { message } = budgetRefusal(source, 'second-third');
+  expect(shapeRepair(message)).toBe('LM_Shape("second-third", orthogonal)');
+  expect(message).not.toContain('\\n');
+  expect(message.includes('Try shortening long labels')).toBe(!allHidden);
 });
 
 it.each([

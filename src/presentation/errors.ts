@@ -1,4 +1,7 @@
+import type { DrawingModel } from '../scene/types.js';
 import type { SourceDiagnostic } from '../source/types.js';
+import { effectiveRelationShape } from '../source/relationShapes.js';
+import { diagramRouting, relationPresentation } from './profiles.js';
 
 type DrawDiagnostic = SourceDiagnostic & { nodeId?: string; edgeId?: string };
 
@@ -35,8 +38,22 @@ export function curveLabelSlotRepair(manual: boolean) {
     : 'Shorten that label or move the cards further apart. Orthogonal routing may also help, but it can leave a label without a slot (LABEL_NO_SLOT).';
 }
 
-/** The budget is shared, so the named relation is where it ran out, not always the cause. */
-export function relationSearchBudgetRepair(edgeId: string) {
-  return `The search ran out at relation ${JSON.stringify(edgeId)}, which may not be the cause. If the relations are curved, switch all of them to orthogonal: ${switchAllToOrthogonal} `
-    + `To keep curves, these may be enough but often are not: ${switchOneToOrthogonal(edgeId)}; or break its label with \\n in the label text. A larger gap can increase the search.`;
+export function relationSearchBudgetRepair(
+  model: Pick<DrawingModel, 'edges' | 'layout'>, visibleLabels: readonly {id: string}[], edgeId?: string,
+) {
+  const context = edgeId === undefined ? '' : `This budget is shared across the diagram. The reported relation is ${JSON.stringify(edgeId)}. `;
+  const budgetAdvice = (visibleLabels.length ? 'Try shortening long labels. ' : '')
+    + 'Give heavily shared routes separate corridors. If the diagram still reaches the budget, split it into smaller views.';
+  const routing = diagramRouting(model);
+  const isCurved = (id: string) => effectiveRelationShape(relationPresentation(model, id), routing) === 'curved';
+  if (!model.edges.some(edge => isCurved(edge.id))) return context + budgetAdvice;
+
+  const diagramAdvice = `If curved routes are optional, try orthogonal routing across the diagram. ${switchAllToOrthogonal} `;
+  const advice = context + diagramAdvice;
+  if (edgeId === undefined || !model.edges.some(edge => edge.id === edgeId && isCurved(edge.id))) {
+    return advice + budgetAdvice;
+  }
+  const relationAdvice = `To keep the other curves, try changing this relation. ${switchOneToOrthogonal(edgeId)}. `;
+  const lineBreak = visibleLabels.some(edge => edge.id === edgeId) ? 'You can also break its label with \\n in the label text. ' : '';
+  return advice + relationAdvice + lineBreak + budgetAdvice;
 }
