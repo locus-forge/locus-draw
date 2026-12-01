@@ -7,7 +7,7 @@ import type { AreaBoundary, RelationLabelGeometry } from './relationLabels.js';
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { relationPresentation, diagramRouting } from './profiles.js';
 import { createWorkBudget, assertDerivedBox, assertDerivedPoints, assertSceneGeometry } from '../limits.js';
-import { handwrittenElement } from '../scene/handwritten.js';
+import { cardHatchStyles, handwrittenElement, isCardFace } from '../scene/handwritten.js';
 import { ARCHIMATE_PROFILE, EDITORIAL_V2_PROFILE } from '../presentation/profiles.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nativeNodeStyle, nativeEdgeStyle, nativeCardGlyphs, nativeCardBody, nativeCardDecorations } from './nativePresentation.js';
@@ -80,11 +80,6 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   const family = model.layout.family;
   const template = modelCardTemplate(model), options = { template, sourceDescription };
   const layout: ResolvedLayout = layoutModel(model, engines, { template, budget });
-  if (model.handwritten && handwrittenCardFill === 'hachure' && template.id === EDITORIAL_V2_PROFILE
-    && model.presentationProfile !== ARCHIMATE_PROFILE) {
-    model = { ...model, cardHatches: new Map(model.nodes.filter(node => !layout.containers.has(node.id))
-      .map(node => [node.id, 'editorial-light'])) };
-  }
   for (const [id, box] of layout.boxes) assertDerivedBox(box, `/layout/boxes/${pathPart(id)}`);
   for (const [id, route] of layout.edgeRoutes ?? []) assertDerivedPoints(route.points, `/layout/routes/${pathPart(id)}`, budget);
   for (const geometry of layout.edgeGeometry?.values() ?? []) assertSceneGeometry([geometry], '/layout/routes', budget);
@@ -106,14 +101,14 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
     const container = layout.containers.has(node.id);
     const groupIds = [nodeGroupId(node)];
     const box = layout.boxes.get(node.id)!;
-    elements.push(handwrittenElement({
+    elements.push({
       ...identity(model, 'node', node.id, 'shape'),
       type: nodeShape(node, family, options),
       ...box, ...presentationStyle(node.status),
       ...nativeNodeStyle(node, options),
       ...(container ? { backgroundColor: 'transparent' } : {}),
       groupIds,
-    }, model.cardHatches?.get(node.id)));
+    });
     for (const { role, ...shape } of nativeCardBody(node, box, options)) elements.push({
       ...identity(model, 'node', node.id, role), ...presentationStyle(node.status), ...shape, groupIds,
     });
@@ -291,6 +286,14 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   }
   const graphElements = elements.slice(pageLayer.areaElements.length);
   budget.list(graphElements.length, '/scene');
+  if (model.handwritten && handwrittenCardFill === 'hachure' && template.id !== ARCHIMATE_PROFILE
+    && model.presentationProfile !== ARCHIMATE_PROFILE) {
+    const recipe = template.id === EDITORIAL_V2_PROFILE ? 'editorial-light' : 'legacy';
+    for (const [index, element] of graphElements.entries()) {
+      if (isCardFace(element.part)) graphElements[index] = handwrittenElement(element, recipe);
+    }
+    model = { ...model, cardHatches: cardHatchStyles(graphElements, element => element.part, template.id) };
+  }
   const finalPageLayer = createPageLayer(model, layout, {budget, graphElements});
   assertSceneGeometry(finalPageLayer.areaElements, '/layout/areas', budget);
   assertSceneGeometry(finalPageLayer.pageElements, '/page', budget);

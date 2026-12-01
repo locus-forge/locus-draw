@@ -57,10 +57,12 @@ tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifier
 accent identity and native editable text. Saved geometry keeps its exact marker;
 scene admission rejects a mixture of v1 and v2 parts.
 
-To hatch handwritten `editorial-v2` cards, call
+To hatch handwritten cards, call
 `buildScene(input, { runtime, style: "handwritten", handwrittenCardFill: "hachure" })`.
 Omitting `handwrittenCardFill` or selecting `"solid"` keeps the authored fills.
-The neutral card uses a pale gray hatch (`#E1E3E6`) and a separate outline
+C4 and other supported profiles reuse their original hatch colors on painted card faces,
+including the outline and cap of a C4 data store. ArchiMate keeps its prescribed paint.
+The neutral `editorial-v2` card uses a pale gray hatch (`#E1E3E6`) and a separate outline
 (`#A9AAAE`). The accent retains its tinted hatch. Node legend samples follow
 their owners. Text, relation strokes and geometry keep the handwritten default.
 

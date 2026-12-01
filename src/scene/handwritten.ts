@@ -6,7 +6,7 @@ const ordinaryEditorial = EDITORIAL_V2.palette.component;
 type CardPart = { kind: string; role: string; subjectId: string };
 type SavedPaint = { isDeleted?: boolean; fillStyle?: string; backgroundColor?: string };
 
-function isCardFace(part: CardPart | undefined): part is CardPart {
+export function isCardFace(part: CardPart | undefined): part is CardPart {
   return part?.kind === 'node' && ['shape', 'card-outline', 'card-cap'].includes(part.role);
 }
 

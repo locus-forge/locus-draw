@@ -1,7 +1,7 @@
 import { contextualCardTemplate, currentCardTemplate, savedCardTemplate } from "../../src/presentation/cards/template.js";
 import { describe, it, expect } from "vitest";
 import { toDrawing } from "../../src/source/index.js";
-import { buildScene } from "../../src/scene/index.js";
+import { buildScene, handwrittenElement } from "../../src/scene/index.js";
 import {
   inspectPresentation,
   reconcilePresentation,
@@ -269,6 +269,32 @@ it("moves an automatic below-note with its card and returns portable whole-group
   const next = inspectPresentation(persisted, attachedAgain);
   expect(next.valid).toBe(true);
   expect(next.saveGeometry?.noteGroupOffsets.status).toBeNull();
+});
+
+it("opts C4 card faces and cylinder samples into their original hachure paint", () => {
+  const data = structuredClone(source);
+  data.nodes[1].kind = "store";
+  data.page = { legend: { mode: "declared", items: [
+    { id: "actor", label: "Sender", sample: { node: "sender" } },
+    { id: "record", label: "Record", sample: { node: "receiver" } },
+  ] } };
+  const input = toDrawing(data);
+  const solid = buildScene(input, { style: "handwritten" });
+  const hatched = buildScene(input, { style: "handwritten", handwrittenCardFill: "hachure" });
+  const affected = new Set(["lm:node:sender:shape", "lm:node:receiver:card-outline", "lm:node:receiver:card-cap",
+    "lm:page:parcel:legend:actor:sample", "lm:page:parcel:legend:record:sample"]);
+  expect(hatched.elements.filter(e => e.fillStyle === "hachure").map(e => e.id).sort()).toEqual([...affected].sort());
+  expect(hatched.elements).toEqual(solid.elements.map(e => affected.has(e.id) ? handwrittenElement(e, true) : e));
+  expect(hatched.geometry).toEqual(solid.geometry);
+  expect(inspectPresentation(input, snapshot(hatched)).valid).toBe(true);
+});
+
+it("protects the ArchiMate template from explicit card hatching", () => {
+  const input = toDrawing(source);
+  input.template = "archimate-application-v1";
+  for (const node of input.nodes) node.notation = { type: "application-component" };
+  expect(buildScene(input, { style: "handwritten", handwrittenCardFill: "hachure" }))
+    .toEqual(buildScene(input, { style: "handwritten" }));
 });
 
 it("admits handwritten text with unchanged card fills, arrows and protected label boxes", () => {
