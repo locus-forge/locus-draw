@@ -300,7 +300,7 @@ describe("layout and geometry", () => {
     const scene = new Scene({ seed: 35, assetRegistry: AssetRegistry.bundled() });
     const parent = layout.iconWithLabel(scene, "agent_planner", 100, 10, { label: "Parent", iconSize: 40 });
     const child = layout.iconWithLabel(scene, "tool_call", 20, 150, { label: "Child", iconSize: 40 });
-    const arrow = layout.connect(scene, parent, child, { direction: "top-down", path: "orthogonal" });
+    const arrow = layout.connect(scene, parent, child, { direction: "top-down", path: "orthogonal", cornerRadius: 0 });
 
     const points = arrow.points as Array<[number, number]>;
     expect(points).toHaveLength(4);
@@ -319,6 +319,23 @@ describe("layout and geometry", () => {
     const points = absoluteElementPoints(arrow);
     expect(points[0]).toEqual([parent.bounds.centerX, parent.bounds.bottom]);
     expect(points.at(-1)).toEqual([child.bounds.centerX, child.bounds.top]);
+  });
+
+  it("keeps aligned arrows straight and uses one shallow curve for clear offset routes by default", () => {
+    const scene = new Scene();
+    const upper = scene.group([scene.rect(0, 0, 100, 50)]);
+    const aligned = scene.group([scene.rect(0, 110, 100, 50)]);
+    const offset = scene.group([scene.rect(60, 110, 100, 50)]);
+
+    expect(absoluteElementPoints(layout.connect(scene, upper, aligned))).toEqual([[50, 50], [50, 110]]);
+    expect(layout.connectRouted(scene, upper, aligned).points).toEqual([[50, 50], [50, 110]]);
+
+    const curve = absoluteElementPoints(layout.connect(scene, upper, offset));
+    expect(curve).toEqual(layout.connectRouted(scene, upper, offset).points);
+    expect(curve.slice(0, 2)).toEqual([[50, 50], [50, 60]]);
+    expect(curve).toContainEqual([80, 80]);
+    expect(curve.slice(-2)).toEqual([[110, 100], [110, 110]]);
+    expect(curve.every(([x, y], i) => i === 0 || (x >= curve[i - 1][0] && y > curve[i - 1][1]))).toBe(true);
   });
 
   it("prefers vertical ports for separated layers even when centers are diagonally offset", () => {

@@ -748,7 +748,6 @@ function defaultConnectOptions(source: PlacedBlock, target: PlacedBlock, options
   return {
     ...options,
     direction: options.direction ?? inferDirection(source.bounds, target.bounds),
-    path: options.path ?? (connectionObstacleBounds(options).length > 0 ? "auto" : "orthogonal"),
   };
 }
 
@@ -2056,11 +2055,18 @@ function routedConnectionPoints(
   options: ConnectOptions,
   defaultCornerRadius: number,
 ): PointTuple[] {
-  const path = options.path ?? "straight";
-  const obstacles = connectionObstacleBounds(options)
+  const obstacleBounds = connectionObstacleBounds(options);
+  const obstacles = obstacleBounds
     .filter((bounds) => !sameBounds(bounds, source) && !sameBounds(bounds, target));
   const clearance = options.clearance ?? 6;
-  const withRouteStyle = (points: PointTuple[]) => routedPolyline(points, options, defaultCornerRadius, obstacles, clearance);
+  const radius = options.cornerRadius ?? options.corner_radius;
+  if (options.path === undefined && radius === undefined) {
+    const direct = shallowConnectionPoints(anchor(source, from), anchor(target, to), from.side, to.side);
+    if (direct && routeClears(direct, obstacles, clearance)) return direct;
+    defaultCornerRadius = DEFAULT_ROUTED_CORNER_RADIUS;
+  }
+  const path = options.path ?? (obstacleBounds.length ? "auto" : "orthogonal");
+  const withRouteStyle = (points: PointTuple[]) => routedPolyline(points, radius ?? defaultCornerRadius, obstacles, clearance);
 
   if (path === "auto") {
     const straight = connectionPoints(source, target, from, to, "straight");
@@ -2079,6 +2085,28 @@ function routedConnectionPoints(
   }
 
   return withRouteStyle(connectionPoints(source, target, from, to, path));
+}
+
+function shallowConnectionPoints(start: PointTuple, end: PointTuple, from: ConnectionSide, to: ConnectionSide): PointTuple[] | undefined {
+  if (oppositeSide(from) !== to) return undefined;
+  const axis = from === "left" || from === "right" ? 0 : 1;
+  const cross = 1 - axis;
+  const forward = from === "right" || from === "bottom" ? 1 : -1;
+  const advance = forward * (end[axis] - start[axis]);
+  if (advance <= 0) return undefined;
+  const offset = end[cross] - start[cross];
+  if (offset === 0) return [start, end];
+
+  // Keep straight leads at the ports and ease the offset over the diagonal run.
+  const lead = Math.min(26, advance / 6);
+  const curve = Array.from({ length: 25 }, (_, index): PointTuple => {
+    const t = index / 24;
+    const point: PointTuple = [...start];
+    point[axis] += forward * (lead + (advance - 2 * lead) * t);
+    point[cross] += offset * t * t * (3 - 2 * t);
+    return point;
+  });
+  return [start, ...curve, end];
 }
 
 function connectionPoints(source: Bounds, target: Bounds, from: ConnectionPort, to: ConnectionPort, path: Exclude<ConnectionPath, "outer" | "auto">): PointTuple[] {
@@ -2326,12 +2354,10 @@ function routeClears(points: PointTuple[], obstacles: Bounds[], clearance: numbe
 
 function routedPolyline(
   points: PointTuple[],
-  options: ConnectOptions,
-  defaultCornerRadius: number,
+  radius: number,
   obstacles: Bounds[],
   clearance: number,
 ): PointTuple[] {
-  const radius = options.cornerRadius ?? options.corner_radius ?? defaultCornerRadius;
   if (!Number.isFinite(radius) || radius <= 0 || points.length <= 2) {
     return points;
   }
