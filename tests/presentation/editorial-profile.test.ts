@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createLayoutRuntime } from '../../src/graph-layout/engines-node.js';
 import {
   EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, REGISTERED_SOURCE_PRESENTATION_PROFILES,
   isEditorialPresentationProfile, parseDiagramSourceText, parsePlantumlSource,
@@ -67,6 +68,62 @@ describe('versioned editorial card presentation', () => {
     const template = presentation.modelCardTemplate({ ...drawing, presentationProfile: drawing.profile });
     expect(presentation.resolveNativePresentation(drawing.nodes[0], { template }).palette.fill).toBe('#F8ECE8');
     expect(presentation.nativeLegend({ ...drawing, presentationProfile: drawing.profile }, { template }).roles).toHaveLength(2);
+  });
+
+  it('wraps full copy at the selected editorial width and keeps existing card sizes', async () => {
+    const input = source();
+    input.nodes = [
+      { id: 'api', label: 'Review the release candidate', size: 'extra-wide' },
+      { id: 'long', label: 'Measure the response under typical conditions '.repeat(4).trim(),
+        body: 'Record the observed timings and compare the full sample. '.repeat(4).trim(), size: 'extra-wide' },
+      { id: 'regular', label: 'Review' },
+      { id: 'wide', label: 'Review', size: 'wide' },
+    ];
+    input.layout = { mode: 'grid', cells: { api: [0, 0], long: [0, 1], regular: [1, 0], wide: [1, 1] } };
+    const printed = printPlantumlSource(input);
+    expect(printed).toContain('$tags="accent+extra-wide"');
+    const parsed = parsePlantumlSource(printed).source;
+    const drawing = toDrawing(parsed), build = buildScene(drawing, { runtime: await createLayoutRuntime() });
+    const element = (node: string, role: string) => build.elements.find(item => item.id === `lm:node:${node}:${role}`)!;
+    expect(element('api', 'shape')).toMatchObject({ width: 420, height: 96 });
+    expect(element('api', 'name')).toMatchObject({ text: input.nodes[0].label, fontSize: 20 });
+    expect(element('regular', 'shape').width).toBe(232);
+    expect(element('wide', 'shape').width).toBe(232);
+    const owner = element('long', 'shape');
+    expect(owner.width).toBe(420);
+    expect(owner.height).toBeGreaterThan(208);
+    for (const [role, copy, size] of [
+      ['name', input.nodes[1].label, 20], ['responsibility', input.nodes[1].body!, 14],
+    ] as const) {
+      const tier = element('long', role);
+      expect(tier.originalText).toBe(copy);
+      expect(tier.text!.replaceAll('\n', ' ')).toBe(copy);
+      expect(tier.fontSize).toBe(size);
+      expect(tier.y + tier.height!).toBeLessThanOrEqual(owner.y + owner.height!);
+    }
+    const saved = snapshot(build);
+    expect(inspectPresentation(drawing, saved).diagnostics).toEqual([]);
+    expect(reconcilePresentation(drawing, saved, saved).status).toBe('unchanged');
+  });
+
+  it('honors extra-wide before the automatic sequence participant width', () => {
+    const input = source();
+    input.nodes[0].size = 'extra-wide';
+    const drawing = toDrawing(input);
+    drawing.layout.family = 'sequence';
+    drawing.layout.presentation!.routing = 'orthogonal';
+    const build = buildScene(drawing);
+    expect(build.elements.find(item => item.id === 'lm:node:api:shape')?.width).toBe(420);
+    expect(build.elements.find(item => item.id === 'lm:node:analyst:shape')?.width).toBe(260);
+  });
+
+  it('restricts extra-wide to the effective editorial-v2 card template', () => {
+    const input = source(EDITORIAL_PROFILE);
+    input.nodes[0].size = 'extra-wide';
+    expect(() => validateDiagramSource(input)).toThrow();
+    input.profile = EDITORIAL_V2_PROFILE;
+    const drawing = toDrawing(input);
+    expect(() => buildScene({ ...drawing, template: EDITORIAL_PROFILE })).toThrow(/Invalid drawing/);
   });
 
   it('retains v1 boxed tags, typography, frame and measured person clearance', () => {

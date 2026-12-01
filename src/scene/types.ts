@@ -7,6 +7,7 @@ import type {
 import type { LayoutRuntime } from "../graph-layout/runtime-types.js";
 import type {
   SourceDiagnostic,
+  NodeSize,
   SourceHint,
   SourceLegend,
   SourceNote,
@@ -123,7 +124,7 @@ export interface DrawLayoutInput {
     notes?: { id: string; text: string }[];
   }[];
   presentation?: {
-    nodeSizes: Record<string, "normal" | "wide">;
+    nodeSizes: Record<string, NodeSize>;
     relations: Record<
       string,
       {

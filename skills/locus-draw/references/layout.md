@@ -107,6 +107,12 @@ selects straight. Straight refuses `LM_Route`; curved preserves its ordered
 waypoints and measures its native cubic path. A declared port is exact but
 does not require a perpendicular approach.
 
+To keep soft bends after a crossing repair, move the affected grid cells or separate
+their ports, then rebuild with `LM_LineShape(rounded)` or `LM_LineShape(curved)`.
+Check per-relation `LM_Shape` overrides too. For one difficult curve, try
+`LM_Shape("review-publish", rounded)` to keep the other curves. Check the final
+arrows and labels at the new card widths.
+
 With an explicit curved setting, a dense grid fresh build may refuse a curve with `CURVE_UNREADABLE`, either
 because the curve is unreadable or because its label has no slot on the final
 routes. Global orthogonal routing is the first exit for an unreadable curve; for

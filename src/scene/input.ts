@@ -1,3 +1,4 @@
+import { cardSizesForProfile } from '../source/profiles.js';
 import { RELATION_SHAPES, effectiveRelationShape } from '../source/relationShapes.js';
 import { DRAW_RESOURCE_LIMITS as LIMITS, resourceLimit, reserveCompositionWork } from "../limits.js";
 import { DrawSceneError } from "../presentation/errors.js";
@@ -148,7 +149,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       if (!nodeForm && value.node !== undefined) fail(at(path, "node"), "A list hint cannot also specify a node.");
     }
   }
-  function layout(value: unknown, path: string) {
+  function layout(value: unknown, path: string, template: unknown) {
     if (!closed(value, path, ["family", "mode", "direction", "hints", "nodeHints", "positions", "routes", "grid", "areas", "presentation"], ["family"])) return;
     choice(value.family, at(path, "family"), ["semantic", "decision", "sequence", "component"]);
     optionalChoice(value, path, "mode", ["auto", "grid", "explicit"]);
@@ -185,7 +186,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       if (!closed(presentation, p, ["nodeSizes", "relations", "routing", "accent"], ["nodeSizes", "relations", "routing"])) return;
       strings(presentation, p, ["accent"]);
       choice(presentation.routing, at(p, "routing"), RELATION_SHAPES);
-      catalog(presentation.nodeSizes, at(p, "nodeSizes"), (size, sp) => choice(size, sp, ["normal", "wide"]));
+      catalog(presentation.nodeSizes, at(p, "nodeSizes"), (size, sp) => choice(size, sp, cardSizesForProfile(template)));
       catalog(presentation.relations, at(p, "relations"), (relation, rp) => {
         if (!closed(relation, rp, ["display", "line", "colour", "labelPosition", "ports", "shape"], ["display", "line", "colour"])) return;
         booleans(relation, rp, ["display"]);
@@ -443,7 +444,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
         fail(at(p, "notation"), "The ArchiMate profile requires prepared relation notation.");
       if (edge.notation !== undefined && closed(edge.notation, at(p, "notation"), ["type", "mode", "owner"], ["type"])) strings(edge.notation, at(p, "notation"), ["type", "mode", "owner"]);
     });
-    layout(input.layout, "/layout");
+    layout(input.layout, "/layout", template);
     if (input.page !== undefined) page(input.page, "/page");
     if (input.guide !== undefined) guide(input.guide, "/guide");
     else if (!isDiagramPresentationProfile(input.profile)) fail("/guide", "Prepared reading-key content is required.");
