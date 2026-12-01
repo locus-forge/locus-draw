@@ -71,7 +71,7 @@ export function inspectPresentation(
   input: DrawSceneInput, current: PresentationSnapshot, options: InspectionOptions = {},
 ): PresentationInspection {
   const currentGeometry = inspectPresentationVariant(input, current, options);
-  if (input.profile !== EDITORIAL_V2_PROFILE || options.savedNarrowEditorial !== undefined
+  if ((input.template ?? input.profile) !== EDITORIAL_V2_PROFILE || options.savedNarrowEditorial !== undefined
     || currentGeometry.valid || currentGeometry.limited
     || !currentGeometry.diagnostics.some(item => /^(PAGE_PART_POSITION_CHANGED|AREA_(MEMBER_OUTSIDE|NOTE_BOUNDARY|ROUTE_OUTSIDE))$/.test(item.code))) return currentGeometry;
   // Require one complete protected geometry, including areas and notes.

@@ -38,7 +38,7 @@ import { handwrittenTextWidth } from './cards/handwrittenMetrics.js';
 import { wrapPresentationText, matchesNativeText } from './cards/text.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nativeEdgeStyle, nativeNodeStyle, resolveNativePresentation } from './nativePresentation.js';
-import { relationPresentation, C4_REFERENCE_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
+import { relationPresentation, C4_REFERENCE_PROFILE, EDITORIAL_V2_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
 import { areaElementId, areaGroupId, areaSceneParts, areaStyle, canonicalAutoAreaGeometries, createAreaSkeleton } from './areas.js';
 import { nodeSize } from './layout.js';
 import { resolveGridLayout } from './gridLayout.js';
@@ -678,7 +678,7 @@ export function reconcileAutoPageNotes<T extends SceneElementView>(model: Drawin
     if (!target || target.isDeleted || !element || element.isDeleted) continue;
     if (element.originalText !== note.text || !matchesNativeText(element.text, note.text)) continue;
     const previous = previousById.get(element.id);
-    const narrow = model.presentationProfile === 'editorial-v2' && previous
+    const narrow = (model.template ?? model.presentationProfile) === EDITORIAL_V2_PROFILE && previous
       && Math.abs(previous.width! - SAVED_NARROW_EDITORIAL_CARD.width) <= 0.25
       ? autoBelowNoteDimensionsAtWidth(model, note, SAVED_NARROW_EDITORIAL_CARD.width) : null;
     const dimensions = narrow && Math.abs(previous!.height! - narrow.height) <= 0.25

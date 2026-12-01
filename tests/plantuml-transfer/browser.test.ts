@@ -155,6 +155,21 @@ describe.skipIf(!chromiumPath)(chromiumPath ? 'PlantUML transfer in Excalidraw 0
     }
   }, 120000);
 
+  it('fits handwritten labels inside their original solid PlantUML cards', async () => {
+    const svg = readFileSync(join(FIXTURES, 'case-05.svg'), 'utf8');
+    const transfer = convertPlantumlSvg(svg, { style: 'handwritten' });
+    const { restored } = await load(transfer);
+    for (const title of ['Ask sender to correct the address', 'Wait for the corrected address']) {
+      const label = restored.find(element => element.text === title)!;
+      const card = restored.find(element => element.type === 'rectangle'
+        && element.groupIds.some((group: string) => label.groupIds.includes(group)))!;
+      expect(label.fontFamily).toBe(5);
+      expect(card.fillStyle).toBe('solid');
+      expect(label.x, title).toBeGreaterThan(card.x);
+      expect(label.x + label.width, title).toBeLessThan(card.x + card.width);
+    }
+  });
+
   it('keeps both arrows bound when a rounded Activity card is resized and reopened', async () => {
     await load(pageOf('05'));
     const before = await state();

@@ -81,14 +81,14 @@ describe('versioned editorial card presentation', () => {
     expect(inspectPresentation(drawing, snapshot(build)).valid).toBe(true);
   });
 
-  it('reopens a narrow editorial page with a person icon, fixed outline and extra-wide card', () => {
+  it.each([EDITORIAL_V2_PROFILE, EDITORIAL_PROFILE])('reopens a narrow editorial page under %s', profile => {
     const input = source();
     input.areas = [{ id: 'intake', title: 'Intake', nodes: ['api', 'analyst'], style: 'outline' }];
     input.page = { eyebrow: 'REQUEST FLOW', footer: 'Reviewed locally', legend: false };
     input.nodes.push({ id: 'wide', label: 'Supporting context', size: 'extra-wide' });
     if (input.layout?.mode !== 'explicit') throw new Error('Expected explicit fixture positions.');
     input.layout.positions.wide = { x: 960, y: 80 };
-    const drawing = toDrawing(input);
+    const drawing = { ...toDrawing(input), profile, template: EDITORIAL_V2_PROFILE };
     const oldModel = { ...drawingModel(drawing), savedNarrowEditorial: true };
     const old = snapshot(splitElements(buildSceneSkeleton(oldModel).elements, protectedSceneParts(oldModel)));
     expect(old.elements.find(element => element.id === 'lm:node:analyst:shape')?.width).toBe(232);
@@ -110,6 +110,23 @@ describe('versioned editorial card presentation', () => {
     const edited = snapshot(buildScene(drawing));
     edited.elements.find(element => element.id.endsWith(':question'))!.y += 3;
     expect(inspectPresentation(drawing, edited).diagnostics.some(d => d.code === 'PAGE_PART_POSITION_CHANGED')).toBe(true);
+  });
+
+  it('moves a narrow below-note without resizing under an explicit editorial template', async () => {
+    const input = source();
+    input.nodes = [{ id: 'api', label: 'Request API' }];
+    input.layout = { mode: 'auto' };
+    input.page = { legend: false, notes: [{ id: 'details', below: 'api', text: 'Supporting note' }] };
+    const drawing = { ...toDrawing(input), profile: EDITORIAL_PROFILE, template: EDITORIAL_V2_PROFILE };
+    const oldModel = { ...drawingModel(drawing), savedNarrowEditorial: true };
+    const original = snapshot(splitElements(buildSceneSkeleton(oldModel, await createLayoutRuntime()).elements, protectedSceneParts(oldModel)));
+    const note = original.elements.find(element => element.id.endsWith(':note:details'))!;
+    expect(note.width).toBe(232);
+    const moved = structuredClone(original);
+    for (const element of moved.elements) if (element.id.startsWith('lm:node:api:')) element.x += 80;
+    const repaired = reconcilePresentation(drawing, original, moved);
+    expect(repaired.status).toBe('repaired');
+    expect(repaired.patches.find(patch => patch.elementId === note.id)?.changes).toEqual({ x: note.x + 80 });
   });
 
   it('moves a fresh wide below-note with a long-title card', async () => {
