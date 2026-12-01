@@ -276,8 +276,9 @@ function sampleSpec(model: DrawingModel, item: LegendRow, owners: ReturnType<typ
       ...style,
       ...(style.strokeColor === 'transparent' && style.backgroundColor === 'transparent'
         ? { strokeColor: resolved.palette.stroke, backgroundColor: resolved.palette.fill } : {}) };
-    return styled && model.presentationProfile !== 'archimate-application-v1' && model.hatchedNodes?.has(node.id)
-      ? handwrittenElement(sample, true) : sample;
+    const hatch = model.cardHatches?.get(node.id) ?? model.hatchedNodes?.has(node.id);
+    return styled && model.presentationProfile !== 'archimate-application-v1' && hatch
+      ? handwrittenElement(sample, hatch) : sample;
   }
   if (item.sample.relation) {
     const edge = owners.relation.get(item.sample.relation)!;
@@ -596,7 +597,7 @@ export function pageSceneParts(model: DrawingModel) {
     for (const item of legend.items) {
       const sample = sampleSpec(model, item, owners);
       result.set(pageLegendElementId(model, item.id, 'sample'), { subjectId: `legend:${item.id}`, role: 'legend-sample',
-        type: sample.type, sample, groupId: pageGroupId(model), mapped: true });
+        type: sample.type, sample, sampleNodeId: item.sample.node, groupId: pageGroupId(model), mapped: true });
       addText(pageLegendElementId(model, item.id, 'label'), `legend:${item.id}`, 'legend-label', item.label, 13, c4 ? 2 : 3);
     }
   }
@@ -936,6 +937,18 @@ export function inspectPageScene(model: DrawingModel, elements: ElementList, rep
       report('PAGE_PART_POSITION_CHANGED', element, 'Protected page text height must follow its canonical visible lines and role metrics.');
     }
     if (part.sample) {
+      if (model.template === EDITORIAL_V2_PROFILE && part.sampleNodeId) {
+        const owner = byId.get(semanticElementId('node', part.sampleNodeId, 'shape'));
+        const sample = part.sample;
+        if ([sample.fillStyle, element.fillStyle, owner?.fillStyle].includes('hachure')) {
+          if (!owner || owner.isDeleted || (['backgroundColor', 'strokeColor', 'strokeStyle', 'strokeWidth', 'fillStyle', 'roughness', 'opacity'] as const)
+            .some(key => owner[key] !== sample[key])) {
+            report('LEGEND_OWNER_STYLE_CHANGED', owner ?? element, 'An editorial card must keep the paint represented by its legend sample.');
+          }
+          if (element.roughness !== sample.roughness || element.fillStyle !== sample.fillStyle)
+            report('LEGEND_SAMPLE_CHANGED', element, 'An editorial sample must keep its canonical fill style and roughness.');
+        }
+      }
       if (part.sample.fillStyle === 'hachure' && element.fillStyle !== 'hachure')
         report('LEGEND_SAMPLE_CHANGED', element, 'The sample must retain the diagonal card fill.');
       for (const key of ['strokeColor', 'backgroundColor', 'strokeStyle', 'strokeWidth', 'opacity', 'startArrowhead', 'endArrowhead'] as const) {

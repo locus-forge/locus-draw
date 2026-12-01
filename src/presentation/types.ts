@@ -19,4 +19,5 @@ export type ProtectedPart = {
   lineHeight?: number;
   groupId: string;
   sample?: LegendSample;
+  sampleNodeId?: string;
 } & ({ mapped: true; subjectId: string } | { mapped: false; subjectId?: string });

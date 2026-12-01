@@ -217,6 +217,7 @@ export interface DrawSceneInput {
 export interface DrawingModel extends Omit<DrawSceneInput, "profile"> {
   handwritten?: boolean;
   hatchedNodes?: ReadonlySet<string>;
+  cardHatches?: ReadonlyMap<string, import("./handwritten.js").CardHatch>;
   savedNarrowEditorial?: boolean;
   profile?: DrawProfile;
   presentationProfile?: Exclude<DrawProfile, "legacy">;
@@ -343,4 +344,4 @@ export interface PresentationReconciliation {
   geometry: PresentationGeometry;
   diagnostics: SourceDiagnostic[];
 }
-export type BuildOptions = { runtime?: LayoutRuntime; style?: "default" | "handwritten" };
+export type BuildOptions = { runtime?: LayoutRuntime; style?: "default" | "handwritten"; handwrittenCardFill?: "solid" | "hachure" };

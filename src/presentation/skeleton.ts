@@ -1,13 +1,14 @@
 import type { Box } from '../graph-layout/types.js';
 import type { LayoutRuntime } from '../graph-layout/runtime-types.js';
 import type { WorkBudget } from '../limits.js';
-import type { DrawingModel, DrawSceneBuild, SceneElementView, ScenePart } from '../scene/types.js';
+import type { BuildOptions, DrawingModel, DrawSceneBuild, SceneElementView, ScenePart } from '../scene/types.js';
 import type { SourceDiagnostic } from '../source/types.js';
 import type { AreaBoundary, RelationLabelGeometry } from './relationLabels.js';
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { relationPresentation, diagramRouting } from './profiles.js';
 import { createWorkBudget, assertDerivedBox, assertDerivedPoints, assertSceneGeometry } from '../limits.js';
-import { ARCHIMATE_PROFILE } from '../presentation/profiles.js';
+import { handwrittenElement } from '../scene/handwritten.js';
+import { ARCHIMATE_PROFILE, EDITORIAL_V2_PROFILE } from '../presentation/profiles.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nativeNodeStyle, nativeEdgeStyle, nativeCardGlyphs, nativeCardBody, nativeCardDecorations } from './nativePresentation.js';
 import { compareIds, semanticElementId, stableSeed } from './identity.js';
@@ -59,6 +60,7 @@ function routedGeometry(route: { points: number[][] }) {
 
 /** Pure official skeleton; not renderer-ready until converted. */
 type BuildSkeletonOptions = {
+  handwrittenCardFill?: BuildOptions['handwrittenCardFill'];
   onLayoutDiagnostics?: (diagnostics: SourceDiagnostic[]) => void;
   onTextSlots?: (slots: DrawSceneBuild['textSlots']) => void;
   sourceDescription?: string;
@@ -66,18 +68,23 @@ type BuildSkeletonOptions = {
 };
 
 export function createSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
-  { onLayoutDiagnostics, onTextSlots, sourceDescription, budget }: BuildSkeletonOptions = {}) {
-  return buildSceneSkeleton(input, engines, { onLayoutDiagnostics, onTextSlots, sourceDescription, budget }).elements;
+  options: BuildSkeletonOptions = {}) {
+  return buildSceneSkeleton(input, engines, options).elements;
 }
 
 /** Elements and diagnostics of one computation for the measurement consumer. */
 export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
-  { onLayoutDiagnostics, onTextSlots, sourceDescription, budget = createWorkBudget() }: BuildSkeletonOptions = {}) {
+  { onLayoutDiagnostics, onTextSlots, sourceDescription, handwrittenCardFill, budget = createWorkBudget() }: BuildSkeletonOptions = {}) {
   const model = input;
   budget.list(model.nodes.length, '/nodes'); budget.list(model.edges.length, '/edges');
   const family = model.layout.family;
   const template = modelCardTemplate(model), options = { template, sourceDescription };
   const layout: ResolvedLayout = layoutModel(model, engines, { template, budget });
+  if (model.handwritten && handwrittenCardFill === 'hachure' && template.id === EDITORIAL_V2_PROFILE
+    && model.presentationProfile !== ARCHIMATE_PROFILE) {
+    model.cardHatches = new Map(model.nodes.filter(node => !layout.containers.has(node.id))
+      .map(node => [node.id, 'editorial-light']));
+  }
   for (const [id, box] of layout.boxes) assertDerivedBox(box, `/layout/boxes/${pathPart(id)}`);
   for (const [id, route] of layout.edgeRoutes ?? []) assertDerivedPoints(route.points, `/layout/routes/${pathPart(id)}`, budget);
   for (const geometry of layout.edgeGeometry?.values() ?? []) assertSceneGeometry([geometry], '/layout/routes', budget);
@@ -99,14 +106,14 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
     const container = layout.containers.has(node.id);
     const groupIds = [nodeGroupId(node)];
     const box = layout.boxes.get(node.id)!;
-    elements.push({
+    elements.push(handwrittenElement({
       ...identity(model, 'node', node.id, 'shape'),
       type: nodeShape(node, family, options),
       ...box, ...presentationStyle(node.status),
       ...nativeNodeStyle(node, options),
       ...(container ? { backgroundColor: 'transparent' } : {}),
       groupIds,
-    });
+    }, model.cardHatches?.get(node.id)));
     for (const { role, ...shape } of nativeCardBody(node, box, options)) elements.push({
       ...identity(model, 'node', node.id, role), ...presentationStyle(node.status), ...shape, groupIds,
     });

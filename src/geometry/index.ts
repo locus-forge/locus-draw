@@ -1,4 +1,4 @@
-import { hasHandwrittenText, hatchedNodeIds } from "../scene/handwritten.js";
+import { hasHandwrittenText, cardHatchStyles } from "../scene/handwritten.js";
 import { createWorkBudget, LayoutResourceError, DRAW_RESOURCE_LIMITS as LIMITS, resourceLimit, inspectSnapshotResources, reserveCompositionWork } from '../limits.js';
 import { drawingModel } from "../scene/input.js";
 import { hydrateSnapshot, splitElements } from "../scene/snapshot.js";
@@ -126,7 +126,8 @@ function inspectPresentationVariant(
   const elements = hydrateSnapshot(current),
     previous = baseline ? hydrateSnapshot(baseline) : undefined;
   model.handwritten = hasHandwrittenText(elements.filter(element => element.part));
-  model.hatchedNodes = hatchedNodeIds(elements, element => element.part);
+  model.cardHatches = cardHatchStyles(model.template === EDITORIAL_V2_PROFILE && previous ? previous : elements,
+    element => element.part, model.template);
   const measuredRoutes = new Map<string, MeasuredRoute>();
   let unsupportedShape = false;
   if (isDiagramPresentationProfile(model.presentationProfile)) for (const edge of model.edges) {
