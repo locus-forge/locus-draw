@@ -90,13 +90,17 @@ pass `reservedTopBand` to `layout.tree(...)`, `layout.processFlow(...)`, or
 ### Connections and routing
 
 - Use `layout.connect(scene, source, target)` as the default connection helper.
-  It infers the nearest sensible sides from placed blocks and uses orthogonal
-  routing. Add `direction`, `from`, `to`, `path: "auto"`, or `obstacles` only
-  when the diagram needs a local routing override.
+  It infers port sides and keeps aligned ports connected by a straight line.
+  For facing offset ports with a clear passage, it uses one shallow curve
+  with straight approaches. Use `layout.connectRouted` when you need the
+  route points. Pass obstacles when a connection needs clearance.
 - Avoid drawing arrows through titles, labels, or icon panels. Route arrows along
   empty corridors between levels. For provenance, audit, restore, and feedback
   links, prefer `secondaryEdges` with an outer lane or a `sidecar` note over a
   hand-drawn reverse arrow through the primary trunk.
+
+See the [JavaScript Common Cases example](common-cases.md#javascript-connections)
+for the runnable source and exported scene.
 
 ## Grid with half-steps
 
@@ -111,21 +115,20 @@ connector paths need to be predictable. Set the grid before drawing cards.
    Use an explicit `±0.5` level offset when a shared or side card belongs
    between two guides. A half-step is half the spacing between guides on that
    axis. Keep a branch that reads down in one column.
-3. **Connect measured card edges.** Keep aligned ports straight. For paths
-   that must turn, use `layout.connectRouted` with rounded bends. This example
-   connects a card to a lower card and uses the default corner radius.
+3. **Connect measured card edges.** Align ports for a straight handoff. Leave
+   the path unset for a shallow curve between offset cards. This example
+   connects a card to a lower card with straight approaches at both ports.
 
    ```js
-   layout.connectRouted(scene, currentCard, nextCard, {
+   layout.connect(scene, currentCard, nextCard, {
      from: "bottom",
      to: "top",
-     path: "orthogonal",
    });
    ```
 
    Pass the intended sides for other directions. Increase clearance if card
-   sizes or labels leave too little room for a turn. Use `cornerRadius` when
-   the figure needs a particular radius.
+   sizes or labels leave too little room for a connection. Set
+   `path: "orthogonal"` when the line must follow an orthogonal corridor.
 4. **Inspect the scene or PNG.** Check alignment in both axes, arrow direction,
    readable labels, and clearance around cards. Fix placement or ports in the
    source and regenerate.

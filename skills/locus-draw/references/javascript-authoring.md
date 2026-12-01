@@ -47,8 +47,8 @@ Use `await scene.export(outDir, { svg: true })` to add `scene.svg` beside
 `scene.png`. Draw renders both from the same scene.
 
 Each card groups a frame with its label and uses `.withBindingTarget(frame)`.
-`connectRouted(scene, review, build, { from: "bottom", to: "top", path:
-"orthogonal", bindings: true })` takes its endpoints from those frames.
+`connectRouted(scene, review, build, { from: "bottom", to: "top",
+bindings: true })` takes its endpoints from those frames.
 Move a card in the source and rerun to calculate the full route. In the saved
 scene, dragging a card moves the bound end. The editor controls how its
 intermediate points respond. For a precise manual path, pass absolute points
@@ -118,8 +118,9 @@ For a PlantUML-like appearance, start with clean strokes (`roughness = 0`)
 and the [visual grammar of the view](views.md). Excalifont can change the
 typeface while preserving the shapes and layout. On custom C4 cards, use
 `scene.text()` with `align: "center"` and the measured inner card width.
-With explicit points in `scene.arrow()`, use `roundness: { type: 2 }` for
-soft bends.
+Use [the layout connectors](javascript-layout.md#connections-and-routing) for
+straight runs and shallow curves. Use `scene.arrow()` for explicit
+waypoints.
 
 ## Declare nodes and relationships
 

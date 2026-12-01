@@ -595,12 +595,12 @@
             download(src, "text/plain", item.filename),
           ),
         );
-        const cmd = codeBlock("Команда (" + purpose + ")", "command", item.command);
+        const cmd = codeBlock("Команда (" + (item.writesPng ? methods.draw[2] : purpose) + ")", "command", item.command);
         if (key === "native")
           cmd.append(
             element("p", "caption", "Запустите рядом со скачанным файлом " + item.filename + "."),
           );
-        if (key === "js")
+        if (key === "js" && !item.writesPng)
           cmd.append(
             element("p", "caption", "Для PNG откройте сцену в Excalidraw и экспортируйте изображение."),
           );

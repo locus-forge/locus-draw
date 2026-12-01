@@ -75,8 +75,8 @@ Use [view conventions](references/views.md) to refine the reader’s question.
    element needs a different location, use [grid placement](references/placement.md)
    for named shapes. For JS composition, align card centers to row and column
    guides. Use a half-step to offset a card between guides, fit cards to the text,
-   and hold labels near their lines. Use soft bends or a short diagonal where
-   they make the path easier to follow.
+   and hold labels near their lines. Use `layout.connect` for straight aligned
+   links and shallow curves between clear offset ports.
 4. **Attach supporting information.** Use [transfer details and sources](references/details.md)
    to attach supporting Markdown and citations to named PlantUML elements.
    Keep conditions, actions, and other facts needed to follow the diagram visible.
