@@ -2,10 +2,10 @@
 title: JavaScript/TypeScript authoring
 type: guide
 status: active
-updated: "2026-11-28T00:39:37Z"
-source_commit: "d8dbeb6d6d8b"
+updated: "2026-11-30T22:43:46Z"
+source_commit: "3ff7bcaf3f36"
 update_event: "user_request"
-context: "changes=L files=25 task=T-17"
+context: "changes=L files=17"
 description: "Links to the installed JavaScript/TypeScript guide and explains the library boundary."
 ---
 
@@ -13,8 +13,9 @@ description: "Links to the installed JavaScript/TypeScript guide and explains th
 
 The Draw skill ships the [JavaScript/TypeScript authoring guide][authoring].
 Follow that guide to choose an API, run a `.mjs` or `.ts` file, and export a PNG
-alongside the editable scene with [one Node command][export]. It links the bundled starter, strict template specs,
-and custom layout recipes.
+and optional SVG alongside the editable scene with [one Node command][export].
+It links the bundled starter, strict template specs, and custom layout recipes.
+To place a finished diagram in a larger scene, see [SVG reuse][svg-reuse].
 
 ## Choose the appearance
 
@@ -66,3 +67,4 @@ published on npm.
 [tree-cli]: ../../skills/locus-draw/references/javascript-layout.md#data-only-cli-fallback
 
 [export]: ../../skills/locus-draw/references/javascript-authoring.md#export-a-scene-and-png
+[svg-reuse]: ../../skills/locus-draw/references/javascript-authoring.md#reuse-an-svg-diagram

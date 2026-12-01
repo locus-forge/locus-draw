@@ -1,5 +1,23 @@
 # Common Cases — choosing arrow ports
 
+## JavaScript connections
+
+For JS/TS, [connect placed cards](javascript-layout.md#connections-and-routing)
+with `layout.connect`. Aligned ports give a straight arrow. When facing ports
+are offset with a clear passage, the default is a shallow curve. The same
+endpoints below show a direct diagonal, the default curve, and an orthogonal
+route for a reserved corridor.
+
+![The same offset ports connected by a direct diagonal, a shallow curve, and a rounded orthogonal route](../assets/common-cases/offset-routing.png)
+
+[JavaScript comparison source](../assets/common-cases/offset-routing.mjs) · [Editable scene](../assets/common-cases/offset-routing.excalidraw) · [Full PNG](../assets/common-cases/offset-routing.png)
+
+For a bound arrow that follows the cards when moved, see the
+[Review to Build source](../assets/common-cases/review-build.mjs) and its
+[editable scene](../assets/common-cases/review-build.excalidraw).
+
+## PlantUML legacy examples
+
 Use these examples for Locus Map and Draw sources that use `LM_*` and build with `--mode legacy`. Start with the direction a reader should follow through a card. Use the same row or column for a straight handoff. Give branches separate attachment points in the same order as their destinations. Reserve an outside path for work that goes back.
 
 | What the reader follows | First choice |

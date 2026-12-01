@@ -33,13 +33,13 @@ const pngSize = (bytes: Buffer) => ({ width: bytes.readUInt32BE(16), height: byt
  * PlantUML, refused include, PlantUML error, raster page, unsupported SVG,
  * Draw record, changed restore, unbound details) happens before the output
  * directory exists; a malformed details record is refused before PlantUML runs.
- * Pages are written as `<stem>.excalidraw`, `<stem>.png` and
+ * Pages are written as `<stem>.excalidraw`, `<stem>.png`, optional `<stem>.svg` and
  * `<stem>.grid.json` (and `<stem>.details.json`), then `<stem>_001.*` and so
  * on in source order, the names PlantUML gives its own pages.
  */
 export async function transferBuild(
   source: string,
-  { outDir, out, style, plantumlPath, chromiumPath, timeoutMs = 60000 }: BrowserOptions & { outDir?: string; out?: string; plantumlPath?: string; style?: "default" | "handwritten" },
+  { outDir, out, style, plantumlPath, chromiumPath, timeoutMs = 60000, svg }: BrowserOptions & { outDir?: string; out?: string; plantumlPath?: string; style?: "default" | "handwritten"; svg?: boolean },
 ): Promise<number> {
   if (!outDir || out)
     throw fail("CLI_ARGUMENT", "/out-dir", "build requires --out-dir and does not accept --out.");
@@ -80,24 +80,27 @@ export async function transferBuild(
   });
   const exported = await withExportPage({ ...browser, entry: "__drawTransfer" }, async (call) => {
     const results = [];
-    for (const item of transfers) results.push(await call(item.transfer));
+    for (const item of transfers) results.push(await call({ page: item.transfer, svg }));
     return results;
   });
 
   const diagnostics = [...rendered.diagnostics, ...transfers.flatMap((item) => [...item.transfer.diagnostics, ...item.placementDiagnostics])];
   const pages = transfers.map((item, index) => {
-    const png = Buffer.from(exported[index].png, "base64");
-    if (item.details) confirmDetails(item.details, exported[index].scene);
+    const renderedPage = exported[index];
+    const png = Buffer.from(renderedPage.png, "base64");
+    const svgFile = renderedPage.svg === undefined ? undefined : { name: `${item.name}.svg`, content: renderedPage.svg };
+    if (item.details) confirmDetails(item.details, renderedPage.scene);
     return {
-      png, scene: exported[index].scene, grid: item.grid, details: item.details?.report,
+      png, svgFile, scene: renderedPage.scene, grid: item.grid, details: item.details?.report,
       checks: {
         page: item.page,
         diagramType: item.transfer.diagramType,
         scene: `${item.name}.excalidraw`,
         png: `${item.name}.png`,
+        ...(svgFile ? { svg: svgFile.name } : {}),
         grid: `${item.name}.grid.json`,
         ...(item.details ? { details: `${item.name}.details.json`, detailsElements: item.details.report.elements.length } : {}),
-        elements: exported[index].checks.elements,
+        elements: renderedPage.checks.elements,
         pngBytes: png.length,
         ...pngSize(png),
         ...item.transfer.stats,
@@ -115,6 +118,7 @@ export async function transferBuild(
   await publish(destination, [
     ...pages.flatMap((page): Array<readonly [string, string | Buffer]> => [
       [page.checks.scene, JSON.stringify(page.scene, null, 2) + "\n"], [page.checks.png, page.png],
+      ...(page.svgFile ? [[page.svgFile.name, page.svgFile.content] as const] : []),
       [page.checks.grid, JSON.stringify(page.grid, null, 2) + "\n"],
       ...(page.checks.details ? [[page.checks.details, JSON.stringify(page.details, null, 2) + "\n"] as const] : []),
     ]),
@@ -126,7 +130,8 @@ export async function transferBuild(
     plantumlVersion: checks.plantumlVersion,
     rendererVersion: checks.rendererVersion,
     pages: pages.map(({ checks: page }) => ({
-      page: page.page, scene: page.scene, png: page.png, grid: page.grid, ...(page.details ? { details: page.details } : {}),
+      page: page.page, scene: page.scene, png: page.png, grid: page.grid,
+      ...(page.svg ? { svg: page.svg } : {}), ...(page.details ? { details: page.details } : {}),
     })),
     diagnostics,
   }) + "\n");

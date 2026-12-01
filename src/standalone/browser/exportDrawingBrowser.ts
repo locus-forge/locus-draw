@@ -1,6 +1,7 @@
 import { convertToExcalidrawElements, exportToCanvas, restore, restoreElements } from "@excalidraw/excalidraw";
 import { loadSceneFonts } from "../../scene/browser.js";
 import { renderScenePng } from "./renderScenePng.js";
+import { renderSceneSvg } from "./renderSceneSvg.js";
 import { DrawSceneError } from "../../presentation/errors.js";
 
 import type { ExcalidrawArrowElement, ExcalidrawLinearElement, ExcalidrawElement, ExcalidrawTextElement, OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
@@ -41,7 +42,7 @@ function editorBindings(elements: ExcalidrawElement[]) {
   }
 }
 
-export async function exportDrawingScene(scene: ExcalidrawSceneObject) {
+export async function exportDrawingScene({ scene, svg }: { scene: ExcalidrawSceneObject; svg?: boolean }) {
   const elements = scene.elements as unknown as ExcalidrawElement[];
   editorBindings(elements);
   const text = elements.filter((el): el is ExcalidrawTextElement => el.type === "text" && !el.isDeleted);
@@ -79,5 +80,8 @@ export async function exportDrawingScene(scene: ExcalidrawSceneObject) {
   }
   const result = { ...scene, elements: restored.elements, files: restored.files };
   const { png, pngBytes } = await renderScenePng(result, 24);
-  return { scene: result, png, diagnostics, checks: { officialRestore: true, rendererVersion: "0.18.1", elements: result.elements.length, pngBytes } };
+  return {
+    scene: result, png, svg: svg ? await renderSceneSvg(result, 24) : undefined, diagnostics,
+    checks: { officialRestore: true, rendererVersion: "0.18.1", elements: result.elements.length, pngBytes },
+  };
 }

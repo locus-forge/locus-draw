@@ -2,10 +2,10 @@
 title: Package surface and distribution
 type: overview
 status: active
-updated: "2026-11-30T20:11:19Z"
-source_commit: "1571c1753847"
+updated: "2026-11-30T22:43:45Z"
+source_commit: "3ff7bcaf3f36"
 update_event: "user_request"
-context: "changes=M files=7"
+context: "changes=L files=17"
 description: "Release 0.1.1 package identity and distribution."
 ---
 
@@ -21,6 +21,7 @@ installed-package probes use that identity.
 - A JavaScript/TypeScript API for authoring diagrams: strict templates, named
   graphs, and the lower-level `Scene`, `AssetRegistry` and `layout` composition.
   Save an editable Excalidraw scene or use `Scene.export()` to produce the scene, PNG and diagnostics.
+  Pass `{ svg: true }` to also write `scene.svg`.
 - The `locus-draw` CLI for the PlantUML source route, the Draw style file and
   preferences, examples, data-only specifications and asset discovery (see
   [commands](#commands)).
@@ -93,13 +94,15 @@ and refusal codes are owned by [runtime setup](../../skills/locus-draw/reference
 | `locus-draw build --source diagram.puml --out-dir new-directory --chromium executable` | Transfer from PlantUML: `<stem>.excalidraw`, `<stem>.png` and `<stem>.grid.json` for every page (`<stem>_001.*` and so on after the first), `<stem>.details.json` for a page with details records, plus `diagnostics.json` |
 | `locus-draw build --source diagram.puml --out-dir new-directory --chromium executable --mode legacy` | `source.map.json`, `<id>.excalidraw`, `<id>.png` and `diagnostics.json` |
 
-`build` is the only command that exports a PNG. `--chromium` may come from
+`build` is the only source command that exports PNG or SVG. `--chromium` may come from
 `CHROMIUM_PATH`, and `--timeout` sets a per-attempt budget in milliseconds. Every
 source command also accepts schema-v1 `.json` input and refuses an existing output.
 
 A `.puml` source is transferred by default. The installed PlantUML draws it to
-SVG, and each page becomes an editable scene. Its PNG is exported from that
-scene after the official `restore`. `--plantuml` or `LOCUS_DRAW_PLANTUML` names
+SVG, and each page becomes an editable scene. Draw exports the PNG from that
+scene after the official `restore`. On a transfer build, `--svg` adds a
+`<stem>.svg` from the same scene for each page and includes its file name in
+the page results. `--plantuml` or `LOCUS_DRAW_PLANTUML` names
 the PlantUML executable; otherwise `plantuml` is taken from `PATH`.
 
 Draw reads every local include itself: `!include`, `!include_many`,

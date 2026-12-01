@@ -141,10 +141,13 @@ describe.skipIf(!chromiumPath)(chromiumPath ? 'PlantUML transfer in Excalidraw 0
     }
   }, 120000);
 
-  it('exports each restored scene to a PNG of the PlantUML canvas size (all ten cases)', async () => {
+  it('exports restored scenes as PNG and an optional SVG at the PlantUML canvas size', async () => {
     for (const id of ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']) {
       const transfer = pageOf(id);
-      const result = await page.evaluate(input => (window as any).__transferExport(input), transfer) as { scene: { elements: Element[] }; png: string; checks: Record<string, unknown> };
+      const svg = id === '08';
+      const result = await page.evaluate(input => (window as any).__transferExport(input), { page: transfer, svg }) as {
+        scene: { elements: Element[] }; png: string; svg?: string; checks: Record<string, unknown>;
+      };
       const png = Buffer.from(result.png, 'base64');
       expect([...png.subarray(0, 8)], id).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
       expect(result.checks, id).toEqual({ rendererVersion: '0.18.1', elements: transfer.elements.length, pngBytes: png.length });
@@ -152,6 +155,12 @@ describe.skipIf(!chromiumPath)(chromiumPath ? 'PlantUML transfer in Excalidraw 0
       // No export padding: the image covers the transferred canvas, give or take content PlantUML draws on its edge.
       expect(Math.abs(png.readUInt32BE(16) - transfer.canvas.width), `${id} width`).toBeLessThanOrEqual(2);
       expect(Math.abs(png.readUInt32BE(20) - transfer.canvas.height), `${id} height`).toBeLessThanOrEqual(6);
+      if (svg) {
+        expect(result.svg).toMatch(/^<svg\b[^>]*viewBox="0 0 [1-9]\d* [1-9]\d*"/);
+        expect(result.svg).toContain('Inventory');
+      } else {
+        expect(result.svg, id).toBeUndefined();
+      }
     }
   }, 120000);
 

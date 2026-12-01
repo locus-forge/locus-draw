@@ -5,6 +5,17 @@ import { it, expect, vi } from "vitest";
 import { sourceMain } from "../../src/cli/source.js";
 const text =
   '@startuml parcel\n!include <C4/C4_Component>\n!include locus-map.puml\nskinparam linetype ortho\ntitle Parcel\nLM_Question("Who receives it?")\nComponent(sender,"Sender")\nComponent(receiver,"Receiver")\nRel(sender,receiver,"sends")\n@enduml\n';
+it.each([
+  ["compile", "--source", "drawing.puml", "--svg"],
+  ["preview", "--source", "drawing.puml", "--svg"],
+  ["build", "--source", "drawing.map.json", "--svg"],
+  ["build", "--source", "drawing.puml", "--mode", "legacy", "--svg"],
+  ["build", "--source", "drawing.puml", "--svg", "--svg"],
+].map(args => ({ args })))("refuses unsupported or duplicate SVG flags: $args", async ({ args }) => {
+  await expect(sourceMain(args)).rejects.toMatchObject({
+    diagnostics: [expect.objectContaining({ code: "CLI_ARGUMENT", path: "/svg" })],
+  });
+});
 it("compile preserves source identity and refuses overwrite or invalid input before producing output", async () => {
   const root = await mkdtemp(join(tmpdir(), "draw-cli-test-"));
   const output = vi
