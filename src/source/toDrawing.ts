@@ -106,6 +106,7 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
       ];
     }),
   );
+  const tones = source.nodes.flatMap(node => node.tone ? [[node.id, node.tone] as const] : []);
   const layout: DrawSceneInput["layout"] = {
     family: "semantic",
     mode: source.layout.mode,
@@ -113,6 +114,7 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
       nodeSizes: Object.fromEntries(
         source.nodes.map((node) => [node.id, node.size ?? "normal"]),
       ),
+      ...(tones.length && { nodeTones: Object.fromEntries(tones) }),
       relations: relationChoices,
       routing: source.layout.routing ?? "curved",
       ...(source.accent === undefined ? {} : { accent: source.accent }),

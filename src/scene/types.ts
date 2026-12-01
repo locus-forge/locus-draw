@@ -125,6 +125,7 @@ export interface DrawLayoutInput {
   }[];
   presentation?: {
     nodeSizes: Record<string, NodeSize>;
+    nodeTones?: Record<string, import("../source/profiles.js").EditorialTone>;
     relations: Record<
       string,
       {

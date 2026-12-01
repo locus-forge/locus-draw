@@ -1,4 +1,4 @@
-import { cardSizesForProfile } from '../source/profiles.js';
+import { EDITORIAL_TONES, cardSizesForProfile } from '../source/profiles.js';
 import { RELATION_SHAPES, effectiveRelationShape } from '../source/relationShapes.js';
 import { DRAW_RESOURCE_LIMITS as LIMITS, resourceLimit, reserveCompositionWork } from "../limits.js";
 import { DrawSceneError } from "../presentation/errors.js";
@@ -183,8 +183,12 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       });
     if (value.presentation !== undefined) {
       const presentation = value.presentation, p = at(path, "presentation");
-      if (!closed(presentation, p, ["nodeSizes", "relations", "routing", "accent"], ["nodeSizes", "relations", "routing"])) return;
+      if (!closed(presentation, p, ["nodeSizes", "relations", "routing", "accent", "nodeTones"], ["nodeSizes", "relations", "routing"])) return;
       strings(presentation, p, ["accent"]);
+      if (presentation.nodeTones !== undefined) {
+        if (template !== "editorial-v2") fail(at(p, "nodeTones"), "Card tones require editorial-v2.");
+        catalog(presentation.nodeTones, at(p, "nodeTones"), (tone, tp) => choice(tone, tp, EDITORIAL_TONES));
+      }
       choice(presentation.routing, at(p, "routing"), RELATION_SHAPES);
       catalog(presentation.nodeSizes, at(p, "nodeSizes"), (size, sp) => choice(size, sp, cardSizesForProfile(template)));
       catalog(presentation.relations, at(p, "relations"), (relation, rp) => {
@@ -332,6 +336,9 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
 
     keys(layout.grid?.cells, nodeIds, "/layout/grid/cells", "node");
     keys(layout.presentation?.nodeSizes, nodeIds, "/layout/presentation/nodeSizes", "node");
+    keys(layout.presentation?.nodeTones, nodeIds, "/layout/presentation/nodeTones", "node");
+    if (layout.presentation?.accent && Object.hasOwn(layout.presentation.nodeTones ?? {}, layout.presentation.accent))
+      fail("/layout/presentation/accent", "A card cannot have both a tone and the author accent.");
     keys(layout.presentation?.relations, edgeIds, "/layout/presentation/relations", "relation");
     if (layout.presentation?.accent !== undefined)
       reference(layout.presentation.accent, nodeIds, "/layout/presentation/accent", "node");

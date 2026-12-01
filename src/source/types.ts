@@ -34,6 +34,7 @@ export interface SourceNode {
   sources?: string[];
   external?: boolean;
   size?: NodeSize;
+  tone?: import('./profiles.js').EditorialTone;
   status?: SourceStatus;
 }
 export type RelationShape = 'orthogonal' | 'rounded' | 'straight' | 'curved';

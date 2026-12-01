@@ -48,7 +48,7 @@ Optional fields:
   not copied from `title`; explicit empty or invalid values fail.
 - `language`: `en` by default or `ru`.
 - `relations`: zero to 2,000 relation records.
-- `accent`: required by both editorial profiles; it names one internal node. C4
+- `accent`: optional in `editorial-v2`, required in `editorial-v1`; it names one internal node. C4
   rejects it.
 - `areas`: zero to 64 declared reading areas. Coverage may be partial.
 - `page`: native on-canvas page copy, notes, footer, and legend. When omitted,
@@ -80,6 +80,7 @@ Each node requires `id` and a 1–256-character `label`. Optional fields are:
   `path:start-end` form. These are citations, not verified claims.
 - `external`: boolean. `kind: "external"` implies true and refuses explicit false. An external data store
   is supported; store styling wins over external fill in the C4 profile.
+- `tone`: optional `negative`, `caution` or `positive` in `editorial-v2`. Any number of cards may use the same tone. Omit it to retain the profile palette. A toned card cannot also be the accent. Give its result in words.
 - `size`: `normal` by default, `wide`, or `extra-wide` in `editorial-v2`.
 - `status`: `current` by default, `proposed`, or `unknown`.
 
@@ -213,7 +214,7 @@ The editorial width and 13/15/19 type scale preserve the accepted slice-(a)
 rendered-text thresholds at the W2 transcription coordinates.
 
 `editorial-v2` is the standard for fresh editorial diagrams. It keeps the paper
-background, 320-unit default width and one accent node, with an unboxed muted 12-unit tag,
+background, 320-unit default width and an optional accent node, with an unboxed muted 12-unit tag,
 20-unit title, secondary 13-unit technical identifier and 14-unit body. A thin
 subdued frame and small radius separate the card from the page. Card text and
 13-unit relation captions use Helvetica; automatic inter-word wrapping preserves

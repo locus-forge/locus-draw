@@ -92,6 +92,7 @@ function printSource(input: unknown, includeDetails: boolean): string {
   }
   for (const node of source.nodes) {
     if (node.tag !== undefined) call('LM_Tag', [node.id, q(node.tag ?? '')]);
+    if (node.tone) call('LM_Tone', [node.id, q(node.tone)]);
     if (node.outcome !== undefined) call('LM_Outcome', [node.id, q(node.outcome)]);
     if (['person', 'system', 'external'].includes(node.kind ?? '') && node.technology !== undefined) call('LM_Technology', [node.id, q(node.technology)]);
   }

@@ -114,5 +114,8 @@ Rel($from, $to, $label, $techn, "", "", $tags)
 !unquoted procedure LM_LegendItem($id, $label, $sample)
 !endprocedure
 
+!procedure LM_Tone($id, $tone)
+!endprocedure
+
 !procedure LM_Outcome($id, $text)
 !endprocedure

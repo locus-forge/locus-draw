@@ -29,7 +29,7 @@ answer found only in Details does not count: put it on the canvas as a label or 
 note, or name it as omitted. An omission report does not satisfy required content.
 
 Keep required stages, branches and guards visible when simplifying a view. Check
-reading order, one editorial accent, matching legend meanings, output language
+reading order, the intended editorial emphasis and result labels, matching legend meanings, output language
 and readable text. Report actual checks and gaps; rendering is not factual review.
 
 For a PlantUML transfer, check the native layout and any [requested placements](placement.md).
