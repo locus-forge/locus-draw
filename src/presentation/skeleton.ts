@@ -197,13 +197,6 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
       return (relationLabelText(model, right)?.length ?? 0)
         - (relationLabelText(model, left)?.length ?? 0) || compareIds(left, right);
     });
-    budget.charge('comparisons', labelOrder.length, '/layout/labels');
-    const visibleLabels = labelOrder.filter(edge => relationLabelText(model, edge));
-    budget.list(visibleLabels.length, '/layout/labels');
-    budget.charge('values', visibleLabels.length, '/layout/labels');
-    if (visibleLabels.length * Math.max(1, diagramRoutes.size) * 128 > 250_000) throw new SceneAdapterError('Diagram label placement exceeded its bounded comparison budget.', [{
-      code: 'LABEL_COMPARISON_LIMIT', path: '/layout', message: 'Reduce visible relation-label density or provide clearer explicit routes.',
-    }]);
     const occupied: Box[] = [];
     for (const [index, edge] of labelOrder.entries()) {
       const route = layout.edgeRoutes?.get(edge.id), points = diagramRoutes.get(edge.id);
