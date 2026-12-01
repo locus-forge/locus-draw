@@ -201,6 +201,58 @@ describe('versioned editorial card presentation', () => {
     expect(() => buildScene({ ...drawing, template: EDITORIAL_PROFILE })).toThrow(/Invalid drawing/);
   });
 
+  it('keeps handwriting solid by default and lightens only the selected neutral hatching', () => {
+    const input = source();
+    input.relations = [{ id: 'review', from: 'api', to: 'analyst', line: 'dashed', colour: 'api', shape: 'straight' }];
+    input.page = { legend: { mode: 'declared', items: [
+      { id: 'worker', label: 'Worker', sample: { node: 'analyst' } },
+      { id: 'entry', label: 'Entry', sample: { node: 'api' } },
+      { id: 'handoff', label: 'Handoff', sample: { relation: 'review' } },
+    ] } };
+    const drawing = toDrawing(input);
+    const plain = buildScene(drawing, { style: 'handwritten' });
+    const hatched = buildScene(drawing, { style: 'handwritten', handwrittenCardFill: 'hachure' });
+    const solid = buildScene(drawing, { style: 'handwritten', handwrittenCardFill: 'solid' });
+    expect(solid).toEqual(plain);
+    expect(buildScene(drawing, { handwrittenCardFill: 'hachure' })).toEqual(buildScene(drawing));
+    const ownerId = 'lm:node:analyst:shape', sampleId = 'lm:page:request:legend:worker:sample';
+    const accentId = 'lm:node:api:shape', accentSample = 'lm:page:request:legend:entry:sample';
+    const faceIds = new Set([ownerId, sampleId, accentId, accentSample]);
+    expect(hatched.elements.filter(e => !faceIds.has(e.id))).toEqual(plain.elements.filter(e => !faceIds.has(e.id)));
+    expect(hatched.geometry).toEqual(plain.geometry);
+    for (const id of [ownerId, sampleId, accentId, accentSample]) {
+      const ordinary = id === ownerId || id === sampleId;
+      expect(hatched.elements.find(e => e.id === id)).toMatchObject({
+        strokeColor: ordinary ? '#A9AAAE' : '#BF4520', backgroundColor: ordinary ? '#E1E3E6' : '#F8ECE8',
+        fillStyle: 'hachure', opacity: 100, roughness: 1, strokeWidth: 2,
+      });
+    }
+    const current = snapshot(hatched), legacy = structuredClone(current);
+    const paint = (saved: PresentationSnapshot, id: string) => saved.elements.find(e => e.id === id)!;
+    for (const id of [ownerId, sampleId]) paint(legacy, id).backgroundColor = '#A9AAAE';
+    for (const saved of [snapshot(plain), current, legacy]) {
+      expect(inspectPresentation(drawing, saved).diagnostics).toEqual([]);
+      expect(reconcilePresentation(drawing, saved, saved).status).toBe('unchanged');
+    }
+    for (const [id, field, value] of [
+      [sampleId, 'backgroundColor', '#A9AAAE'], [ownerId, 'backgroundColor', '#A9AAAE'],
+      [ownerId, 'backgroundColor', '#AAABAE'], [sampleId, 'roughness', 0],
+      [ownerId, 'strokeColor', '#A9ABAE'], [ownerId, 'opacity', 99],
+    ] as const) {
+      const mixed = structuredClone(current);
+      Object.assign(paint(mixed, id), { [field]: value });
+      expect(inspectPresentation(drawing, mixed).valid).toBe(false);
+      expect(reconcilePresentation(drawing, current, mixed).status).toBe('refused');
+    }
+    const forged = structuredClone(legacy);
+    for (const id of [ownerId, sampleId]) paint(forged, id).backgroundColor = '#AAABAE';
+    expect(inspectPresentation(drawing, forged).valid).toBe(false);
+    expect(inspectPresentation(drawing, legacy, { baseline: current }).valid).toBe(false);
+    expect(inspectPresentation(drawing, current, { baseline: snapshot(plain) }).valid).toBe(false);
+    expect(reconcilePresentation(drawing, current, legacy).status).toBe('refused');
+    expect(reconcilePresentation(drawing, snapshot(plain), current).status).toBe('refused');
+  });
+
   it('retains v1 boxed tags, typography, frame and measured person clearance', () => {
     const drawing = toDrawing(source(EDITORIAL_PROFILE)), build = buildScene(drawing);
     const element = (role: string) => build.elements.find(item => item.id === `lm:node:api:${role}`)!;

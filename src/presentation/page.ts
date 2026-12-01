@@ -276,8 +276,9 @@ function sampleSpec(model: DrawingModel, item: LegendRow, owners: ReturnType<typ
       ...style,
       ...(style.strokeColor === 'transparent' && style.backgroundColor === 'transparent'
         ? { strokeColor: resolved.palette.stroke, backgroundColor: resolved.palette.fill } : {}) };
-    return styled && model.presentationProfile !== 'archimate-application-v1' && model.hatchedNodes?.has(node.id)
-      ? handwrittenElement(sample, true) : sample;
+    const hatch = model.cardHatches?.get(node.id) ?? model.hatchedNodes?.has(node.id);
+    return styled && model.presentationProfile !== 'archimate-application-v1' && hatch
+      ? handwrittenElement(sample, hatch) : sample;
   }
   if (item.sample.relation) {
     const edge = owners.relation.get(item.sample.relation)!;
@@ -596,7 +597,7 @@ export function pageSceneParts(model: DrawingModel) {
     for (const item of legend.items) {
       const sample = sampleSpec(model, item, owners);
       result.set(pageLegendElementId(model, item.id, 'sample'), { subjectId: `legend:${item.id}`, role: 'legend-sample',
-        type: sample.type, sample, groupId: pageGroupId(model), mapped: true });
+        type: sample.type, sample, ...(item.sample.node ? { sampleNodeId: item.sample.node } : {}), groupId: pageGroupId(model), mapped: true });
       addText(pageLegendElementId(model, item.id, 'label'), `legend:${item.id}`, 'legend-label', item.label, 13, c4 ? 2 : 3);
     }
   }
@@ -910,6 +911,25 @@ function inspectFixedPageGeometry(model: DrawingModel, elements: ElementList, ex
     'Protected fixed-layout parts may move only with their complete page or area group.');
 }
 
+/** Check the actual owner and swatch against one recipe for reopening and live edits. */
+export function inspectEditorialHatchPair(model: DrawingModel, part: ProtectedPart, swatch: SceneElementView | undefined,
+  byId: ElementIndex, report: ElementReporter) {
+  if ((model.template ?? model.presentationProfile) !== EDITORIAL_V2_PROFILE || !part.sampleNodeId || !part.sample) return;
+  const owner = byId.get(semanticElementId('node', part.sampleNodeId, 'shape'));
+  const sample = part.sample;
+  if (![sample.fillStyle, swatch?.fillStyle, owner?.fillStyle].includes('hachure')) return;
+
+  const matches = (element: SceneElementView | undefined) => element && !element.isDeleted
+    && (['backgroundColor', 'strokeColor', 'strokeStyle', 'strokeWidth', 'fillStyle', 'roughness', 'opacity'] as const)
+      .every(key => element[key] === sample[key]);
+  if (!matches(owner)) report('LEGEND_OWNER_STYLE_CHANGED', owner, 'An editorial card must keep the paint represented by its legend sample.');
+  if (!matches(swatch) || (swatch?.startArrowhead ?? null) !== (sample.startArrowhead ?? null)
+    || (swatch?.endArrowhead ?? null) !== (sample.endArrowhead ?? null)) {
+    report('LEGEND_SAMPLE_CHANGED', swatch, 'A hatched editorial sample must keep the paint of its owner.');
+  }
+  return true;
+}
+
 /** Protected page copy/samples keep canonical identity and grouping while the whole group may move. */
 export function inspectPageScene(model: DrawingModel, elements: ElementList, report: ElementReporter,
   options: { baselineElements?: ElementList; budget?: WorkBudget } = {}) {
@@ -935,7 +955,7 @@ export function inspectPageScene(model: DrawingModel, elements: ElementList, rep
     if (part.type === 'text' && Math.abs(element.height! - textHeight(element.text!, part.fontSize!)) > 0.25) {
       report('PAGE_PART_POSITION_CHANGED', element, 'Protected page text height must follow its canonical visible lines and role metrics.');
     }
-    if (part.sample) {
+    if (part.sample && !inspectEditorialHatchPair(model, part, element, byId, report)) {
       if (part.sample.fillStyle === 'hachure' && element.fillStyle !== 'hachure')
         report('LEGEND_SAMPLE_CHANGED', element, 'The sample must retain the diagonal card fill.');
       for (const key of ['strokeColor', 'backgroundColor', 'strokeStyle', 'strokeWidth', 'opacity', 'startArrowhead', 'endArrowhead'] as const) {

@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-12-01T00:10:55Z"
-source_commit: "f2080ab35d75"
+updated: "2026-12-01T14:59:09Z"
+source_commit: "21665638eddb"
 update_event: "sync"
-context: "changes=L files=19"
+context: "changes=M files=9"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -56,6 +56,24 @@ tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifier
 14-unit body text and a thin subdued frame. Both retain the paper background,
 accent identity and native editable text. Saved geometry keeps its exact marker;
 scene admission rejects a mixture of v1 and v2 parts.
+
+To hatch handwritten cards, call
+`buildScene(input, { runtime, style: "handwritten", handwrittenCardFill: "hachure" })`.
+Omitting `handwrittenCardFill` or selecting `"solid"` keeps the authored fills.
+C4 and other supported profiles reuse their original hatch colors on painted card faces,
+including the outline and cap of a C4 data store. ArchiMate keeps its prescribed paint.
+The neutral `editorial-v2` card uses a pale gray hatch (`#E1E3E6`) and a separate outline
+(`#A9AAAE`). The accent retains its tinted hatch. Node legend samples follow
+their owners. Text, relation strokes and geometry keep the handwritten default.
+
+Document adapters can call `cardHatchStyles(elements, partOf, template.id)` from
+`@locus-forge/locus-draw/scene`. The callback identifies the mapped kind, role
+and subject ID. Pass the resulting `cardHatches` map to `protectedSceneParts`.
+For a referenced owner, compare its paint with
+`handwrittenElement({ type: "rectangle", ...canonicalPaint }, cardHatches.get(nodeId))`. Use the admitted
+baseline to select the recipe during a save. On reopen, use the saved node faces.
+An older neutral owner and sample both retain their original gray hatch.
+A mixed pair or an altered protected paint fails inspection.
 
 The declared visual records are closed at runtime, including nodes/technical/notation,
 edges/notation, layout hints/catalog values/areas/presentation choices, page notes/legend

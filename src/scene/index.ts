@@ -1,6 +1,6 @@
 import { buildSceneSkeleton } from "../presentation/skeleton.js";
 import { handwrittenElement } from "./handwritten.js";
-export { handwrittenElement, hasHandwrittenText, matchesPresentationFont, hatchedNodeIds } from "./handwritten.js";
+export { handwrittenElement, hasHandwrittenText, matchesPresentationFont, hatchedNodeIds, cardHatchStyles, type CardHatch } from "./handwritten.js";
 import { protectedSceneParts } from "../presentation/page.js";
 import { createWorkBudget, LayoutResourceError, assertSceneGeometry } from "../limits.js";
 import { DrawSceneError, relationSearchBudgetRepair } from "../presentation/errors.js";
@@ -16,13 +16,13 @@ export {
 } from "../presentation/identity.js";
 export { needsLayoutEngines } from "../presentation/layout.js";
 /** One pure builder for standalone Draw and document consumers. */
-export function buildScene(input: DrawSceneInput, { runtime, style }: BuildOptions = {}): DrawSceneBuild {
+export function buildScene(input: DrawSceneInput, { runtime, style, handwrittenCardFill }: BuildOptions = {}): DrawSceneBuild {
   const budget = createWorkBudget();
   let validatedModel: ReturnType<typeof drawingModel> | undefined;
   try {
   const model = validatedModel = drawingModel(input, {budget});
   model.handwritten = style === "handwritten";
-  const build = buildSceneSkeleton(model, runtime, {budget});
+  const build = buildSceneSkeleton(model, runtime, { budget, handwrittenCardFill });
   if (style === 'handwritten') {
     build.elements = build.elements.map(element => handwrittenElement(element));
   }
