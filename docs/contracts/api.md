@@ -2,10 +2,10 @@
 title: API reference
 type: overview
 status: active
-updated: "2026-11-29T01:21:21Z"
-source_commit: "3a254f9b267e"
-update_event: "sync"
-context: "changes=L files=21"
+updated: "2026-12-01T13:47:28Z"
+source_commit: "21665638eddb"
+update_event: "user_request"
+context: "changes=M files=8"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 
@@ -686,14 +686,10 @@ secondary edges will use a lower route when the usual upper route would collide
 with the title.
 
 Use `layout.planTreeLayout(...)` before drawing when the diagram shape is not
-obvious. The `auto` request returns:
-
-- `process-flow` for long linear process spines, such as document ingestion or
-  validation chains that would otherwise become a tall narrow tree.
-- `horizontal-tree` when it is requested explicitly for a left-to-right
-  hierarchy.
-- `wide-tree` for deep but still hierarchical trees that need wider panels.
-- `tree` for branching or compact hierarchies.
+obvious. With `auto` or with the layout omitted, a deep, narrow tree or chain
+gets `wide-tree`; other shapes get `tree`. Both use a top-down reading direction.
+Authors can select `horizontal-tree` for left-to-right reading or `process-flow`
+when alternating rows suit the intended presentation.
 
 Use `layout.processFlow(...)` with the same `root`, `secondaryEdges`, and
 `sidecars` data when a linear process should wrap into rows instead of extending
@@ -761,9 +757,8 @@ The JSON fields are the same as `layout.tree(...)`:
 
 Use `"layout": "horizontal-tree"` or CLI `--layout horizontal-tree` when the
 source should look like a left-to-right concept tree. Use `"layout":
-"process-flow"` or CLI `--layout process-flow` when the source is a process
-chain rather than a hierarchy. Use `"layout": "tree"` when you need to force the
-old measured top-down tree.
+"process-flow"` or CLI `--layout process-flow` to request alternating rows.
+Use `"layout": "tree"` to select the standard measured top-down tree.
 
 ## Mermaid Drafts
 

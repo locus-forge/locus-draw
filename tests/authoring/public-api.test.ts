@@ -836,7 +836,7 @@ describe("layout and geometry", () => {
     expect(polylineIntersectsBounds(points, inflateBounds(diagram.nodes.llm.bounds, 4))).toBe(false);
   });
 
-  it("plans long linear tree specs as wrapped process flows", () => {
+  it("keeps long chains top-down in auto and wraps them on explicit request", () => {
     const scene = new Scene({ seed: 46, assetRegistry: AssetRegistry.bundled() });
     const spec = {
       root: {
@@ -895,7 +895,11 @@ describe("layout and geometry", () => {
       },
     };
 
-    const plan = layout.planTreeLayout(spec, { x: 80, y: 120, nodeWidth: 280 }, "auto");
+    const options = { x: 80, y: 120, nodeWidth: 280 };
+    expect(layout.planTreeLayout(spec, options).family).toBe("wide-tree");
+    expect(layout.planTreeLayout(spec, options, "auto").family).toBe("wide-tree");
+
+    const plan = layout.planTreeLayout(spec, options, "process-flow");
     const diagram = layout.processFlow(scene, spec, plan.options);
 
     expect(plan.family).toBe("process-flow");

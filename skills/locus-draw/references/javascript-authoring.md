@@ -15,7 +15,7 @@ to be installed in the project that will run the script.
 | Lanes across ordered stages, wrapping or feedback | `flow.band` template | Engine owns card sizes, band wrapping and ports |
 | Measurements by row and column | [Heatmap template](js/type-heatmap.md) | Validates a rectangular matrix and derives positions, fills and the numeric legend. |
 | A small named graph outside these genres | `diagram.flow(scene, ...)` | Measured rows, not a general graph solver |
-| A hierarchy or a long process | `layout.tree`, `layout.processFlow` | Same tree data; the planner can pick the family |
+| A hierarchy or a long process | `layout.tree`, `layout.processFlow` | Same tree data; choose the reading direction and whether to wrap |
 | Nested sections or an editable redraw | `layout.*` | Explicit composition; some advanced geometry remains caller-controlled |
 
 - Use [custom composition](javascript-layout.md) for the centered C4 cards and
@@ -181,7 +181,8 @@ Strict templates own their geometry: C4 uses a bounded grid, sequence lays out
 participants and message order, swimlane places activities by ownership and flow,
 and band wraps lane/stage cells into bands. Authors supply semantic order and
 membership, not pixel coordinates. For hierarchies and long processes, describe
-the tree as data and let `layout.planTreeLayout` choose the family; see
+the tree as data and choose a layout for the reader. The automatic planner
+keeps a top-down reading direction; see
 [tree specifications](javascript-layout.md#tree-layout-and-data-only-specs).
 For explicit sections and rows, use the
 [grid with half-steps](javascript-layout.md#grid-with-half-steps). Place

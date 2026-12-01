@@ -73,8 +73,8 @@ notes or final answer:
 - `tree` for real top-down hierarchy.
 - `horizontal-tree` for left-to-right concept trees with compact leaf spacing.
 - `wide-tree` for deep vertical hierarchy that needs wider panels.
-- `process-flow` for long linear process spines that would otherwise become a
-  tall narrow tree.
+- `process-flow` only when alternating rows suit the reader, for example a
+  compact print layout where every turn keeps the sequence clear.
 - `pipeline`/`swimlane` for phase ownership.
 - `contract comparison` for two formats or two responsibilities.
 
@@ -139,18 +139,20 @@ connector paths need to be predictable. Set the grid before drawing cards.
 - `wide-tree` — still vertical hierarchy, but nodes need wider panels for context.
 - `horizontal-tree` — parent/child hierarchy that reads left-to-right, with depths
   as columns and tight `leafGap` spacing for final leaf rows.
-- `process-flow` — a long linear process that would otherwise become a tall narrow ladder; it wraps into rows that snake left-to-right then right-to-left.
+- `process-flow` — explicitly chosen rows alternating left-to-right and right-to-left.
+  For a long chain, choose the reading direction and available space first.
 - a custom pipeline / swimlane — when phases, owners, or environments matter more than ancestry (draw it directly with `layout.section(...)` + `layout.row(...)`; see the foundational example in [custom composition](#custom-composition)).
 
 ### Data-only CLI fallback
 
-Save the spec below as `spec.json`. Let the CLI choose the family:
+Save the spec below as `spec.json`. With no layout preference, `auto` uses
+a measured top-down tree, including for long chains:
 
 ```bash
 locus-draw tree-spec spec.json --layout auto --out diagram.excalidraw
 ```
 
-Force the wrapped process layout when the input is a process spine:
+Choose wrapped rows explicitly when the turns help the reader follow the intended sequence:
 
 ```bash
 locus-draw tree-spec spec.json --layout process-flow --out diagram.excalidraw
