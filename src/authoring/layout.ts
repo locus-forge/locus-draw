@@ -1325,9 +1325,6 @@ function treeStats(spec: TreeLayoutSpec): TreeLayoutStats {
 }
 
 function chooseTreeLayoutFamily(stats: TreeLayoutStats): TreeLayoutFamily {
-  if (stats.linear && stats.nodeCount >= 5) {
-    return "process-flow";
-  }
   if (stats.maxDepth >= 4 && stats.maxBreadth <= 2) {
     return "wide-tree";
   }
@@ -1335,12 +1332,6 @@ function chooseTreeLayoutFamily(stats: TreeLayoutStats): TreeLayoutFamily {
 }
 
 function reasonForTreeLayoutFamily(family: TreeLayoutFamily, stats: TreeLayoutStats): string {
-  if (family === "process-flow") {
-    return `linear process with ${stats.nodeCount} nodes; wrapped process-flow avoids a tall narrow tree`;
-  }
-  if (family === "horizontal-tree") {
-    return `left-to-right hierarchy with ${stats.nodeCount} nodes; leaf rows stay compact while parent groups remain centered`;
-  }
   if (family === "wide-tree") {
     return `deep tree with maxDepth=${stats.maxDepth}; wider panels carry more context per level`;
   }
