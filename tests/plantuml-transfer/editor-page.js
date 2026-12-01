@@ -53,8 +53,8 @@ window.__transferReopen = async () => {
   return { saved: plain(JSON.parse(saved).elements), reopened: plain(api.getSceneElements()) };
 };
 
-/** The build export: the restored scene and its PNG, as `locus-draw build` publishes them. */
-window.__transferExport = (page) => exportTransferPage(page);
+/** The build export: the restored scene and its images, as `locus-draw build` publishes them. */
+window.__transferExport = exportTransferPage;
 
 // Open the bytes published by Scene.export in the actual editor.
 window.__openDrawingFile = async (json) => {

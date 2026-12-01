@@ -2,6 +2,7 @@ import { normalizeConvertedElements } from "../presentation/conversion.js";
 import { DrawSceneError } from "../presentation/errors.js";
 import { loadSceneFonts } from "../scene/browser.js";
 import { renderScenePng } from "../standalone/browser/renderScenePng.js";
+import { renderSceneSvg } from "../standalone/browser/renderSceneSvg.js";
 import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
@@ -35,14 +36,14 @@ function bindingId(element: OrderedExcalidrawElement, end: "startBinding" | "end
 
 /**
  * Build the published pair for one transferred page: the scene after official
- * conversion and `restore`, and its PNG exported from that restored scene.
+ * conversion and `restore`, and its PNG and optional SVG from that restored scene.
  * Refuses with `TRANSFER_RESTORE_CHANGED` when `restore` would move, resize,
  * rebind or regroup a transferred element, so the PNG always shows the saved scene.
  *
  * The PNG has no extra padding: the transferred canvas rectangle already
  * carries PlantUML's own margin, so the image keeps the native PlantUML size.
  */
-export async function exportTransferPage(page: TransferPage) {
+export async function exportTransferPage({ page, svg }: { page: TransferPage; svg?: boolean }) {
   const converted = await convertTransferScene(page);
   const { restore } = await import("@excalidraw/excalidraw");
   await document.fonts.ready;
@@ -55,7 +56,10 @@ export async function exportTransferPage(page: TransferPage) {
     ]);
   const scene = { ...converted, elements: restored.elements, files: restored.files };
   const { png, pngBytes } = await renderScenePng(scene, 0);
-  return { scene, png, checks: { rendererVersion: "0.18.1", elements: scene.elements.length, pngBytes } };
+  return {
+    scene, png, svg: svg ? await renderSceneSvg(scene, 0) : undefined,
+    checks: { rendererVersion: "0.18.1", elements: scene.elements.length, pngBytes },
+  };
 }
 
 /** The SVG owns the card dimensions. Fit the new glyphs before Excalidraw measures and anchors them. */

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { resolveBuildStyle } from "@locus-forge/locus-draw/settings";
 
@@ -38,6 +39,7 @@ function route(scene) {
   return arrow.points.map(([x, y]) => [x + arrow.x, y + arrow.y]);
 }
 const first = await run("review-build", source);
+await assert.rejects(access(join(root, "review-build", "scene.svg")), { code: "ENOENT" });
 assert.deepEqual(first.diagnostics, []);
 const original = route(first.scene);
 assert.deepEqual(original[0], [1285.5, 384]);
@@ -82,4 +84,21 @@ await assert.rejects(scene.export(process.argv[2]), error =>
 const refused = join(root, "duplicate");
 execFileSync(process.execPath, [duplicate, refused], { stdio: "inherit" });
 await assert.rejects(access(refused), { code: "ENOENT" });
-console.log("Installed JS export passed: both routes, source move, manual points, PNG and width diagnostic.");
+
+const svgExample = new URL("assets/examples/svg-reuse/", import.meta.resolve("@locus-forge/locus-draw/skill"));
+const svgOutput = join(root, "svg-reuse");
+execFileSync(process.execPath, [
+  fileURLToPath(new URL("reuse.mjs", svgExample)),
+  fileURLToPath(new URL("fragment.svg", svgExample)),
+  svgOutput,
+], { stdio: "inherit" });
+const reused = JSON.parse(await readFile(join(svgOutput, "scene.excalidraw"), "utf8"));
+const placements = reused.elements.filter(element => element.type === "image");
+assert.equal(placements.length, 2);
+assert.equal(placements[0].fileId, placements[1].fileId);
+assert.equal(reused.files[placements[0].fileId].mimeType, "image/svg+xml");
+const svg = await readFile(join(svgOutput, "scene.svg"), "utf8");
+assert.match(svg, /^<svg\b[^>]*viewBox="0 0 [1-9]\d* [1-9]\d*"/);
+assert.match(svg, /Request flow reused in two places/);
+assert.match(svg, /data:image\/svg\+xml;base64,/);
+console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG and SVG reuse.");

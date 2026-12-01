@@ -1,6 +1,6 @@
 ---
 name: locus-draw
-description: "Create editable Excalidraw scenes and PNG diagrams with PlantUML or JavaScript/TypeScript. Use for C4 architecture, processes, sequences, state machines, data models, and schedules."
+description: "Create editable Excalidraw scenes and PNG or SVG images from PlantUML or JavaScript/TypeScript. Reuse SVG diagrams in JS/TS scenes. Use for C4 architecture, processes, sequences, state machines, data models, and schedules."
 ---
 
 # Locus Draw
@@ -34,9 +34,11 @@ Open [settings](references/settings.md) for precedence examples or to save a pre
 
 | Need | Route |
 | --- | --- |
-| Editable scene and PNG from a text source | **Draw text.** Open the PlantUML page in the catalog, then follow [transfer](references/transfer.md). A single `build` writes both. |
-| PNG rendered by PlantUML itself | **Native PlantUML.** Use the same PlantUML page and source. Follow [native PNG](references/transfer.md#native-png) for the command. |
-| Recommended for a new diagram; also for programs, Draw templates, or custom composition | **Draw code.** Open a JavaScript page in the catalog, then use [JS/TS authoring](references/javascript-authoring.md) when choosing APIs, styling, or adapting a script. For a PNG and editable scene in one run, use [Scene.export](references/javascript-authoring.md#export-a-scene-and-png). |
+| Editable scene or image from PlantUML | **Draw text.** Open the catalog's PlantUML page, then [transfer](references/transfer.md) for the scene, PNG, and optional SVG. |
+| Image rendered by PlantUML itself | **Native PlantUML.** Use the same PlantUML page and source. Choose [PNG](references/transfer.md#native-png) or [SVG](references/transfer.md#native-svg). |
+| Code, templates, or custom composition | **Draw code.** Open the catalog's JavaScript page, then [JS/TS authoring](references/javascript-authoring.md) for the API, style, and export. |
+
+To place a finished fragment in another scene, follow [Reuse an SVG diagram](references/javascript-authoring.md#reuse-an-svg-diagram).
 
 ## Choose the diagram type
 
@@ -81,7 +83,7 @@ Use [view conventions](references/views.md) to refine the reader’s question.
 
 ## Check and hand over
 
-Open the PNG at its intended size. Trace the path or message order, check
+Open the exported image at its intended size. Trace the path or message order, check
 endpoints, branch conditions and payload labels, and verify the text fits.
 Open the scene separately when editability matters. Use [checks](references/checks.md)
 for the appropriate evidence and [transfer diagnostics](references/transfer.md#diagnose-a-refusal)
