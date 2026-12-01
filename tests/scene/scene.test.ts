@@ -271,14 +271,14 @@ it("moves an automatic below-note with its card and returns portable whole-group
   expect(next.saveGeometry?.noteGroupOffsets.status).toBeNull();
 });
 
-it("admits handwritten text and card hatching without changing arrows or their protected label boxes", () => {
+it("admits handwritten text with unchanged card fills, arrows and protected label boxes", () => {
   const input = toDrawing(source);
   const original = buildScene(input);
   const styled = buildScene(input, { style: "handwritten" });
   const texts = styled.elements.filter(element => element.type === "text");
   expect(texts.length).toBeGreaterThan(2);
   expect(texts.every(element => element.fontFamily === 5)).toBe(true);
-  expect(styled.elements.some(element => element.fillStyle === "hachure")).toBe(true);
+  expect(styled.elements.some(element => element.fillStyle === "hachure")).toBe(false);
   expect(styled.elements.filter(element => element.type === "arrow"))
     .toEqual(original.elements.filter(element => element.type === "arrow"));
   expect(inspectPresentation(input, snapshot(styled)).valid).toBe(true);
@@ -289,7 +289,7 @@ it("admits handwritten text and card hatching without changing arrows or their p
   expect(buildScene(input, { style: "default" }).elements).toEqual(original.elements);
 });
 
-it("reserves the handwritten label width before placement and hatches the auto legend and all its matching cards", () => {
+it("reserves the handwritten label width before placement and keeps the auto legend and its matching cards solid", () => {
   const data: DiagramSource = {
     ...source, page: { legend: { mode: "auto" } },
     relations: [{ ...source.relations[0]!, label: "Read this label" }],
@@ -300,8 +300,8 @@ it("reserves the handwritten label width before placement and hatches the auto l
   expect(labelWidth(built)).toBeGreaterThan(labelWidth(plain)!);
   expect(inspectPresentation(input, snapshot(built)).valid).toBe(true);
   const cards = built.elements.filter(e => e.id.endsWith(":shape") && e.id.startsWith("lm:node:"));
-  expect(cards.every(e => e.fillStyle === "hachure")).toBe(true);
-  expect(built.elements.some(e => e.id.includes("legend") && e.type === "rectangle" && e.fillStyle === "hachure")).toBe(true);
+  expect(cards.every(e => e.fillStyle === "solid")).toBe(true);
+  expect(built.elements.some(e => e.id.includes("legend") && e.type === "rectangle" && e.fillStyle === "solid")).toBe(true);
 });
 
 it("wraps handwritten card titles, page text and legend samples within the actual font allocation", () => {

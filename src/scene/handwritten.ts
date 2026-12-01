@@ -1,4 +1,4 @@
-/** Apply to fresh native elements. The caller knows which filled surfaces represent cards. */
+/** Use Excalifont for text. Explicit card hatching also reconstructs the paint of older saved scenes. */
 export function handwrittenElement<T extends { type: string; label?: {text?: string}; backgroundColor?: string; strokeColor?: string; strokeWidth?: number }>(element: T, card = false): T {
   if (element.type === 'text') return { ...element, fontFamily: 5 };
   if (element.label?.text) return { ...element, label: { ...element.label, fontFamily: 5 } };

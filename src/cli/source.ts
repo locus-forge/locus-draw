@@ -31,7 +31,7 @@ export const BUILD_HELP = [
   "  A block comment `/' LM_Details(<name>)` ... `'/` (CommonMark kept as written) and a line comment",
   "  `' LM_Sources(<name>, <source>, ...)` give a named element details and sources: a page with them also gets",
   "  <stem>.details.json, each entry bound to the scene element by its id and name.",
-  "  --style handwritten applies Excalifont and diagonal card fills; default keeps the source appearance.",
+  "  --style handwritten applies Excalifont and keeps authored fills; default keeps the source appearance.",
   "  --mode legacy builds the previous Draw dialect (LM_* declarations, source.map.json, <id>.excalidraw, <id>.png);",
   "  a .map.json source always uses it. --timeout bounds the PlantUML run and each browser step.",
 ].join("\n");

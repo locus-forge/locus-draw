@@ -29,7 +29,7 @@ change a profile unless the user asks to save a preference.
 Apply the selected appearance explicitly. For handwritten, use
 `new Scene({ style: "handwritten" })` or `buildDiagramSpec(spec, { style: "handwritten" })`
 in JS/TS; for PlantUML transfer, use `build --style handwritten`. This preset uses
-Excalifont throughout and diagonal card fills; handwriting is a typeface, not italics.
+Excalifont throughout and keeps solid card fills.
 Open [settings](references/settings.md) for precedence examples or to save a preference.
 
 | Need | Route |
@@ -71,12 +71,12 @@ Use [view conventions](references/views.md) to refine the reader’s question.
    for bounded C4 containers, sequences, swimlanes, and banded processes.
    Use [JS composition and layout](references/javascript-layout.md) for
    content-sized cards, nested sections, vertical owner columns, or custom routes.
-3. **Place only what needs moving.** Build PlantUML as written first. When an
-   element needs a different location, use [grid placement](references/placement.md)
-   for named shapes. For JS composition, align card centers to row and column
-   guides. Use a half-step to offset a card between guides, fit cards to the text,
-   and hold labels near their lines. Use `layout.connect` for straight aligned
-   links and shallow curves between clear offset ports.
+3. **Place the flow.** Write the relationships before placing cards. Make the
+   entry visible and follow the links through to the outcome. Build PlantUML as
+   written first and use [grid placement](references/placement.md) where alignment
+   clarifies a link. In JS, place supporting cards near the step that uses them.
+   Use `layout.connect` for straight aligned links and shallow curves between
+   clear offset ports.
 4. **Attach supporting information.** Use [transfer details and sources](references/details.md)
    to attach supporting Markdown and citations to named PlantUML elements.
    Keep conditions, actions, and other facts needed to follow the diagram visible.

@@ -6,7 +6,7 @@ import { renderSceneSvg } from "../standalone/browser/renderSceneSvg.js";
 import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
-import type { TransferPage } from "./scene.js";
+import type { TransferAddress, TransferPage } from "./scene.js";
 
 const RESTORE = { repairBindings: true, refreshDimensions: true };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -63,11 +63,12 @@ export async function exportTransferPage({ page, svg }: { page: TransferPage; sv
 }
 
 /** The SVG owns the card dimensions. Fit the new glyphs before Excalidraw measures and anchors them. */
-type LabelPart = { id: string; type: string; groupIds: string[]; x: number; y: number; width: number; height: number; fillStyle?: string; fontFamily?: number; fontSize: number; text: string };
+type LabelPart = { id: string; type: string; groupIds: string[]; x: number; y: number; width: number; height: number; backgroundColor?: string; customData?: { plantuml?: TransferAddress }; fontFamily?: number; fontSize: number; text: string };
 function fitHandwrittenLabels(elements: LabelPart[], anchors: TransferPage['textAnchors']) {
   const cards = new Map<string, LabelPart[]>();
   for (const part of elements) {
-    if (part.fillStyle !== "hachure") continue;
+    const role = part.customData?.plantuml?.part;
+    if ((role !== "shape" && role !== "head") || !part.backgroundColor || part.backgroundColor === "transparent") continue;
     for (const group of part.groupIds) {
       const surfaces = cards.get(group) ?? [];
       surfaces.push(part);

@@ -40,7 +40,7 @@ A **port** is the point on a card where the line starts or ends. A **bend** chan
 
 For a vertical process, build the longest title and body at reading size first. Keep the title on one line when the extra width fits the branch row. Keep deliberate line breaks in stage lists. Widening every card while leaving every column in place can widen the whole diagram. Bring the two researchers closer once their actual widths and the label corridors are known.
 
-In the legacy DSL the author selects a profile with `LM_Profile`. The profile supplies the rectangle width, padding and fonts. Draw wraps the text within the available width and calculates height from the resulting lines, subject to the profile's minimum and maximum. In `editorial-v1` both ordinary and `wide` cards are 232 units wide. In `c4-reference-v1` the ordinary width is 264 and the `wide` tag selects 320. Switching profiles also changes the palette and text alignment. Ordinary PlantUML and JavaScript have their own sizing controls.
+In the legacy DSL the author selects a profile with `LM_Profile`. The profile supplies the rectangle width, padding and fonts. Draw wraps the text within the available width and calculates height from the resulting lines, subject to the profile's minimum and maximum. In `editorial-v1` both ordinary and `wide` cards are 232 units wide. In `editorial-v2` both are 320 units wide. In `c4-reference-v1` the ordinary width is 264 and the `wide` tag selects 320. Switching profiles also changes the palette and text alignment. Ordinary PlantUML and JavaScript have their own sizing controls.
 
 ![Two wide researcher cards between the main guides with clarification on the review level](../assets/common-cases/compact-research.png)
 

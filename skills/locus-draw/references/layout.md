@@ -3,11 +3,10 @@
 This page covers the previous Draw dialect for Locus Map and existing sources
 (`--mode legacy` for `.puml`). For ordinary PlantUML, use [transfer](transfer.md).
 
-Decide the story, main path and each node's role before placing cells.
-Choose a reading orientation that fits the intended view at a readable scale.
-Keep the main path in one row or column, entry first and result last.
-If a long path obscures the reader's next step, compare a tighter layout or propose an overview and detail.
-Put helpers on one side and records on the other.
+Decide the story, directed relationships and the roles before placement.
+Start a directed flow at the top and keep its outcome on the main path.
+Use the direction required by the view. Let long paths continue across the
+canvas at reading scale. Place supporting objects near the steps they serve.
 
 | Role | Place |
 | --- | --- |
@@ -15,8 +14,8 @@ Put helpers on one side and records on the other.
 | Path: steps before the core | Same row or column, in story order |
 | Core: what the reader remembers | On the main path, in story order |
 | Result: effect and outside world | Last on the main row or column |
-| Helper: pure library or function | One side of the path: above for LR, left for TB |
-| Record: log, store, status file | Opposite side: below for LR, right for TB |
+| Helper: pure library or function | Beside the step that calls it |
+| Record: log, store, status file | Beside the step that reads or writes it |
 
 Declare the ordered node IDs with `LM_MainPath("entry process result")` (or root
 `mainPath` in JSON) first. In automatic mode the engine places the path itself:
@@ -35,17 +34,14 @@ these rows retain warning severity even when they pass.
 
 Start with `LM_MainPath` and without cells, positions or `LM_Row` so the engine
 places the graph automatically. Build and inspect the consumer's actual image
-against the chosen direction, then repair concrete problems. A full grid of
-`LM_Cell` is the cheap repair when automatic placement cannot keep that direction;
-explicit positions and final touches are for special cases. The author chooses reading order; the engine measures cards
-and computes coordinates. Do not add a turn solely to make room for a label.
+against the chosen direction. Add the smallest alignment hint that fixes a
+specific relationship. Use manual cells when rows and columns themselves
+explain the subject. Keep arrow direction clear and leave room for labels.
 
 ## Manual cells and gaps
 
 - `LM_Cell(node, row, column)` uses integer row and column indices from 0 to 63.
   Give every node exactly one unique cell. Do not mix cells and `LM_Position`.
-- Editorial: main row 1, helpers row 0, records row 2; outside actors at the strip's ends.
-- For TB, use one main column, helpers to its left and records to its right.
 - In C4, keep path nodes in the chosen row or column inside their real boundaries;
   owned files and in-process state stay inside their owner. Put off-path callees
   with helpers, not in a second path row. Keep real backward calls honest.
@@ -63,8 +59,7 @@ and computes coordinates. Do not add a turn solely to make room for a label.
 ## Automatic placement
 
 Automatic placement is the starting point for a new graph. Inspect its reading
-order and concrete routes before choosing manual placement. A historical paired
-trial needed a full grid; it does not establish that every new diagram must do so.
+order and the routes before choosing manual placement.
 
 Without cells or positions, layout is automatic. Request the orientation chosen
 above: `LAYOUT_LEFT_RIGHT()` or `LAYOUT_LANDSCAPE()` for LR, `LAYOUT_TOP_DOWN()`
