@@ -2,10 +2,10 @@
 title: Diagram layout and appearance
 type: system-design
 status: active
-updated: "2026-11-26T19:34:09Z"
-source_commit: "40689f577757"
-update_event: "sync"
-context: "changes=XL files=83 task=T-14"
+updated: "2026-12-01T13:47:28Z"
+source_commit: "21665638eddb"
+update_event: "user_request"
+context: "changes=M files=8"
 description: "Explains layout choices, card roles, proposed level offsets and connectors."
 ---
 
@@ -26,8 +26,8 @@ view selection and document workflow. See the
 | Long spine that should wrap into rows | `process-flow` |
 | Explicit owner lanes and ordered stages | `flow.swimlane` or `flow.band`, within their respective contract |
 
-`layout.planTreeLayout(spec, options, "auto")` uses the tree's width, depth and
-linearity to select a family. Put secondary routes beside the primary flow
+`layout.planTreeLayout(spec, options, "auto")` uses depth and breadth to choose
+a top-down tree. Alternating rows require an explicit `process-flow` choice. Put secondary routes beside the primary flow
 and test that the flow can be followed without tracing them. The
 [authoring guide](../../guides/javascript-authoring.md#tree-layout-and-data-only-specs)
 has a runnable tree spec.

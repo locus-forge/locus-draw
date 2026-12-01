@@ -281,7 +281,7 @@ function printTreeSpecUsage(): void {
 
 The JSON spec uses { title, subtitle, layout, root, secondaryEdges, sidecars, options }.
 Use this command when a weak/local model should fill data instead of writing a full script.
-The default layout is auto: long linear specs render as wrapped process flows, while branching hierarchies stay as measured trees.
+The default auto layout uses a top-down tree. Choose horizontal-tree to read left to right or process-flow for deliberately alternating rows.
 `);
 }
 
