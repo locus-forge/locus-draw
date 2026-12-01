@@ -23,6 +23,7 @@ export function printPlantumlPreview(input: unknown): string {
 
 function printSource(input: unknown, includeDetails: boolean): string {
   const source = validateDiagramSource(input), lines: string[] = [];
+  if (includeDetails && source.readingTree) syntaxError('TEXT_NOT_REPRESENTABLE', 'Keep a source with readingTree in JSON to preserve its ordered branch declaration.');
   for (const object of [...source.nodes, ...(source.areas ?? [])]) {
     if (!isPlantumlAlias(object.id)) syntaxError('ALIAS_INVALID', 'Cannot print node or area ID ' + object.id + ' as a PlantUML alias.');
   }
