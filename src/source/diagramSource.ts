@@ -1,3 +1,5 @@
+import { readingTreeProblem } from "./readingTree.js";
+
 import { RELATION_SHAPES, effectiveRelationShape } from './relationShapes.js';
 import type { DiagramSource, JsonValue, SourceDiagnostic, SourceReporter } from './types.js';
 
@@ -15,7 +17,7 @@ import {
 import { DrawSourceError } from './errors.js';
 
 const ROOT_FIELDS = ['schemaVersion', 'id', 'title', 'profile', 'nodes', 'layout'];
-const ROOT_OPTIONAL = ['question', 'language', 'relations', 'areas', 'page', 'accent', 'mainPath'];
+const ROOT_OPTIONAL = ['question', 'language', 'relations', 'areas', 'page', 'accent', 'mainPath', 'readingTree'];
 const NODE_FIELDS = ['id', 'label'];
 const NODE_OPTIONAL = ['kind', 'tag', 'technology', 'body', 'outcome', 'details', 'detailsFormat', 'sources', 'external', 'size', 'status'];
 const RELATION_FIELDS = ['id', 'from', 'to'];
@@ -482,6 +484,10 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
   }
 
   if (truncated) diagnostics.push({ code: 'DIAGNOSTICS_OMITTED', path: '', message: 'Additional source diagnostics were omitted after the first 100.' });
+  if (source.readingTree !== undefined && !diagnostics.length) {
+    const problem = readingTreeProblem(source.readingTree, [...nodeIds], source.relations ?? []);
+    if (problem) report('INVALID_READING_TREE', '/readingTree', problem);
+  }
   if (diagnostics.length) throw new DrawSourceError(diagnostics);
   return Object.freeze(source) as Readonly<DiagramSource>;
 }

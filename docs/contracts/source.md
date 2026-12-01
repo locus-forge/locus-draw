@@ -17,6 +17,13 @@ It performs no filesystem or network I/O and imports no Map, rendering, layout,
 or optional engine runtime. Recognized includes are declarations only; neither
 their targets nor preprocessor expressions are evaluated.
 
+A JSON source can declare `readingTree: { rootId, edgeIds }` for interactive
+consumers. List the existing parent relation IDs in sibling reading order.
+Each non-root node must have one parent and every node must be reachable
+from the root. Omit the declaration for a graph with additional relations.
+The editable drawing uses its declared layout. PlantUML source
+printing refuses a reading tree because the macro subset cannot express it.
+
 ```ts
 import {
   parsePlantumlSource,

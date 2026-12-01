@@ -5,6 +5,7 @@ export interface DiagramSource {
   title: string;
   question?: string;
   mainPath?: string[];
+  readingTree?: import('./readingTree.js').ReadingTree;
   profile: 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'task-card-v1';
   language?: 'en' | 'ru';
   nodes: SourceNode[];
