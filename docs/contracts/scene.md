@@ -68,7 +68,7 @@ Document adapters can call `cardHatchStyles(elements, partOf, template.id)` from
 `@locus-forge/locus-draw/scene`. The callback identifies the mapped kind, role
 and subject ID. Pass the resulting `cardHatches` map to `protectedSceneParts`.
 For a referenced owner, compare its paint with
-`handwrittenElement(canonicalPaint, cardHatches.get(nodeId))`. Use the admitted
+`handwrittenElement({ type: "rectangle", ...canonicalPaint }, cardHatches.get(nodeId))`. Use the admitted
 baseline to select the recipe during a save. On reopen, use the saved node faces.
 An older neutral owner and sample both retain their original gray hatch.
 A mixed pair or an altered protected paint fails inspection.

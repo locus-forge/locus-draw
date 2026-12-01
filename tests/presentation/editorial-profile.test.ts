@@ -242,12 +242,15 @@ describe('versioned editorial card presentation', () => {
       const mixed = structuredClone(current);
       Object.assign(paint(mixed, id), { [field]: value });
       expect(inspectPresentation(drawing, mixed).valid).toBe(false);
+      expect(reconcilePresentation(drawing, current, mixed).status).toBe('refused');
     }
     const forged = structuredClone(legacy);
     for (const id of [ownerId, sampleId]) paint(forged, id).backgroundColor = '#AAABAE';
     expect(inspectPresentation(drawing, forged).valid).toBe(false);
     expect(inspectPresentation(drawing, legacy, { baseline: current }).valid).toBe(false);
     expect(inspectPresentation(drawing, current, { baseline: snapshot(plain) }).valid).toBe(false);
+    expect(reconcilePresentation(drawing, current, legacy).status).toBe('refused');
+    expect(reconcilePresentation(drawing, snapshot(plain), current).status).toBe('refused');
   });
 
   it('retains v1 boxed tags, typography, frame and measured person clearance', () => {

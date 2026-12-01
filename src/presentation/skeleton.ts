@@ -75,15 +75,15 @@ export function createSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime
 /** Elements and diagnostics of one computation for the measurement consumer. */
 export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   { onLayoutDiagnostics, onTextSlots, sourceDescription, handwrittenCardFill, budget = createWorkBudget() }: BuildSkeletonOptions = {}) {
-  const model = input;
+  let model = input;
   budget.list(model.nodes.length, '/nodes'); budget.list(model.edges.length, '/edges');
   const family = model.layout.family;
   const template = modelCardTemplate(model), options = { template, sourceDescription };
   const layout: ResolvedLayout = layoutModel(model, engines, { template, budget });
   if (model.handwritten && handwrittenCardFill === 'hachure' && template.id === EDITORIAL_V2_PROFILE
     && model.presentationProfile !== ARCHIMATE_PROFILE) {
-    model.cardHatches = new Map(model.nodes.filter(node => !layout.containers.has(node.id))
-      .map(node => [node.id, 'editorial-light']));
+    model = { ...model, cardHatches: new Map(model.nodes.filter(node => !layout.containers.has(node.id))
+      .map(node => [node.id, 'editorial-light'])) };
   }
   for (const [id, box] of layout.boxes) assertDerivedBox(box, `/layout/boxes/${pathPart(id)}`);
   for (const [id, route] of layout.edgeRoutes ?? []) assertDerivedPoints(route.points, `/layout/routes/${pathPart(id)}`, budget);

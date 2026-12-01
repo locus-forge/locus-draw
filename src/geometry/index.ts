@@ -9,6 +9,7 @@ import {
 } from "../presentation/areas.js";
 import {
   inspectPageScene,
+  inspectEditorialHatchPair,
   matchesRelationSample,
   protectedSceneParts,
   protectedGroupGeometryCatalog,
@@ -343,6 +344,9 @@ export function reconcilePresentation(
       geometry: current.geometry,
       diagnostics,
     };
+  const before = hydrateSnapshot(previous);
+  model.handwritten = hasHandwrittenText(before.filter(element => element.part));
+  if (model.template === EDITORIAL_V2_PROFILE) model.cardHatches = cardHatchStyles(before, element => element.part, model.template);
   const previousById = new Map(
     previous.elements.map((element) => [element.id, element]),
   );
@@ -351,6 +355,7 @@ export function reconcilePresentation(
   );
   for (const [id, part] of protectedSceneParts(model)) {
     budget.charge('comparisons', 1, '/inspection/repair/page');
+    inspectEditorialHatchPair(model, part, currentById.get(id), currentById, report);
     if (part.sample?.type === 'arrow' && !matchesRelationSample(currentById.get(id), part.sample))
       report('LEGEND_SAMPLE_CHANGED', currentById.get(id), 'A repair cannot change the canonical relation sample.');
   }
@@ -392,8 +397,7 @@ export function reconcilePresentation(
       geometry: current.geometry,
       diagnostics,
     };
-  const before = hydrateSnapshot(previous);
-  model.handwritten = hasHandwrittenText(before.filter(element => element.part));
+
   const rawIncoming = hydrateSnapshot(current),
     incoming = options.restoreBoundEndpoints
       ? restoreDiagramBoundEndpoints(model, before, rawIncoming, budget) : rawIncoming;
