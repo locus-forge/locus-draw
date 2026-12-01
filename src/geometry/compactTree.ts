@@ -27,11 +27,7 @@ export function compactTreeCaption(slot: Omit<TextSlot, 'role'>) {
 export function compactTreeCard(slots: readonly TextSlot[], originalWidth: number) {
   if (!Number.isFinite(originalWidth) || originalWidth <= 12) throw new RangeError('A compact tree card needs positive content width inside its padding.');
   const padding = 6;
-  const title = slots.find(slot => slot.role === 'name'), status = slots.find(slot => slot.role === 'technology');
-  const singleLine = title && status && ![title.text, status.text].some(text => text.includes('\n'))
-    ? 2 * padding + 8 + [title, status].reduce((sum, slot) => sum + Math.ceil(renderedTextWidth(slot.text, slot.fontSize, slot.fontFamily)), 0)
-    : 0;
-  const width = Math.min(originalWidth, singleLine > 244 && singleLine <= 280 ? singleLine : 244), inner = width - 2 * padding;
+  const width = originalWidth, inner = width - 2 * padding;
   const parts = new Map<string, PlacedSlot>();
   let bottom = padding;
   const order = new Map(['name', 'technology', 'responsibility', 'tag'].map((role, i) => [role, i]));

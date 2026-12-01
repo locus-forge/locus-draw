@@ -38,7 +38,11 @@ describe('compact reading trees', () => {
     const slot = (role: string, text: string, fontSize: number) => ({role, text, fontSize, fontFamily: 2, lineHeight: 1.25});
     const title = slot('name', 'Plants', 20);
     const small = compactTreeCard([slot('tag','GARDEN',12), title, slot('technology','[Ready]',14)],320);
-    expect(small.width).toBeLessThan(320);
+    expect(small.width).toBe(320);
+    const mediumTitle = 'Choose a planting schedule';
+    const medium = compactTreeCard([slot('name', mediumTitle, 20), slot('technology', '[Waiting for rain]', 14)], 320);
+    expect(medium.parts.get('name')!.text).toBe(mediumTitle);
+    expect(medium.parts.get('technology')!.y).toBeGreaterThan(medium.parts.get('name')!.y);
     expect(small.parts.get('technology')!.x).toBeGreaterThan(small.parts.get('name')!.x + small.parts.get('name')!.width);
     expect(small.parts.get('name')!.y).toBeLessThan(small.parts.get('tag')!.y);
     const long = compactTreeCard([slot('name','An unusually long garden planting and watering schedule',20),
