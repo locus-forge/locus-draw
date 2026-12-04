@@ -2,7 +2,7 @@ import type { Box } from '../graph-layout/types.js';
 import type { DrawingModel, DrawGuideRole, DrawGuideRelation, SceneElementView } from '../scene/types.js';
 import type { CardOptions } from './cards/template.js';
 import { ARCHIMATE_PROFILE } from '../presentation/profiles.js';
-import { cardBodyParts } from './cards/geometry.js';
+import { cardBodyParts, cardFramePaint } from './cards/geometry.js';
 import { glyphParts } from './nativePresentation.js';
 import { cardTemplate } from './cards/template.js';
 
@@ -87,13 +87,13 @@ export function createNativeGuide(model: GuideModel, boxes: ReadonlyMap<string, 
     const groupIds = [`${prefix}:group`];
     if (item.relation) {
       elements.push({ ...base, id: `${prefix}:sample`, type: 'arrow', ...origin, y: origin.y + 13,
-        points: [[0, 0], [26, 0]], startArrowhead: item.startArrowhead ?? null, endArrowhead: item.arrowhead, strokeColor: item.stroke, strokeStyle: item.strokeStyle ?? 'solid', groupIds });
+        points: [[0, 0], [26, 0]], startArrowhead: item.startArrowhead ?? null, endArrowhead: item.arrowhead, strokeColor: item.stroke, strokeStyle: item.strokeStyle ?? 'solid', strokeWidth: item.strokeWidth ?? base.strokeWidth, groupIds });
     } else {
-      elements.push({ ...base, id: `${prefix}:sample`, type: item.shape, ...origin, width: 28, height: 26,
-        backgroundColor: item.body && item.body !== 'rectangle' ? 'transparent' : item.fill, strokeColor: item.body && item.body !== 'rectangle' ? 'transparent' : item.stroke, ...(item.shape === 'rectangle' ? { roundness: Object.hasOwn(item, 'roundness') ? item.roundness : { type: 3, value: 4 } } : {}), groupIds });
+      elements.push({ ...base, id: `${prefix}:sample`, type: item.shape, ...origin, strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? base.strokeWidth, width: 28, height: 26,
+        ...cardFramePaint(item.body, item), ...(item.shape === 'rectangle' ? { roundness: Object.hasOwn(item, 'roundness') ? item.roundness : { type: 3, value: 4 } } : {}), groupIds });
       for (const part of cardBodyParts(item.body, { ...origin, width: 28, height: 26 }, item, 6)) {
         const { role, ...shape } = part;
-        elements.push({ ...base, ...shape, id: `${prefix}:${role}`, groupIds });
+        elements.push({ ...base, ...shape, strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? shape.strokeWidth, id: `${prefix}:${role}`, groupIds });
       }
       for (const part of glyphParts(item.glyph, 20, { legacy: template ? template.id === undefined : legacy, template })) {
         const { role, x, y, points, paint, ...shape } = part;
