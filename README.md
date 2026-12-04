@@ -71,7 +71,7 @@ and build into a new directory. [View the example PNG][package-reservation-image
 
 ![Authoring a diagram with Locus Draw, from a PlantUML or JS/TS source through export, inspection, and revision][author-workflow]
 
-[Open the editable workflow][author-workflow-scene] · [See how it was drawn][author-workflow-source]
+[See how it was drawn][author-workflow-source] · [Rebuild an editable copy][repository-figure-rebuild]
 
 Existing Draw sources that use `LM_*` calls remain supported through
 [`--mode legacy`][package-legacy].
@@ -114,9 +114,9 @@ renderer and its native libraries carry their own notices in the package.
 [package-skill]: skills/locus-draw/SKILL.md
 [package-docs]: docs/index.md
 [author-workflow]: docs/guides/working-in-the-repository/resources/author-workflow.png
-[author-workflow-scene]: docs/guides/working-in-the-repository/resources/author-workflow.excalidraw
 [author-workflow-source]: docs/guides/working-in-the-repository/resources/author-workflow.mjs
 [repository-map]: docs/guides/working-in-the-repository/resources/repository-tree.png
 [repository-guide]: docs/guides/working-in-the-repository/working-in-the-repository.md
+[repository-figure-rebuild]: docs/guides/working-in-the-repository/working-in-the-repository.md#rebuild-these-figures
 [package-license]: LICENSE
 [package-provenance]: assets/PROVENANCE.md

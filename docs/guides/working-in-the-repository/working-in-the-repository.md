@@ -2,10 +2,10 @@
 title: Working in the Locus Draw repository
 type: guide
 status: active
-updated: "2026-12-04T23:05:08Z"
-source_commit: "817ace7320b0"
-update_event: "created"
-context: "changes=M files=9"
+updated: "2026-12-04T23:15:00Z"
+source_commit: "806afb18c2fd"
+update_event: "sync"
+context: "changes=M files=6"
 description: "Illustrated map and workflows for the Locus Draw source checkout."
 ---
 
@@ -18,8 +18,8 @@ agent skill, and the documentation and examples that ship with them.
 
 ![Repository tree with callouts for the drawing primitives, the skill entry point, JavaScript references, and runnable examples](resources/repository-tree.png)
 
-[Editable repository map](resources/repository-tree.excalidraw) ·
-[Map source](resources/repository-tree.mjs)
+[Map source](resources/repository-tree.mjs) ·
+[Rebuild an editable copy](#rebuild-these-figures)
 
 The [documentation index](../../index.md) links to the authoring guides and
 contracts. In a source checkout, see **Find the code and tests** in
@@ -37,8 +37,8 @@ PlantUML sources.
 
 ![Authoring a diagram with Locus Draw, from a PlantUML or JS/TS source through export, inspection, and revision](resources/author-workflow.png)
 
-[Editable workflow](resources/author-workflow.excalidraw) ·
-[Workflow source](resources/author-workflow.mjs)
+[Workflow source](resources/author-workflow.mjs) ·
+[Rebuild an editable copy](#rebuild-these-figures)
 
 Build the bundled reservation sequence with the checkout's CLI. Use a fresh
 output directory each time.
@@ -76,5 +76,6 @@ node "$figures/repository-tree.mjs" "$figure_out/repository-tree"
 node "$figures/author-workflow.mjs" "$figure_out/author-workflow"
 ```
 
-Inspect each output's `scene.png` and `scene.excalidraw`. Copy the verified
-pairs beside the corresponding source, using its name for both files.
+Open `scene.excalidraw` from each output directory to inspect or edit the figure.
+When updating a figure in the guide, copy the verified `scene.png` beside its
+JavaScript source using the same base name.
