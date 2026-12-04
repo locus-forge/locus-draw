@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <title>Goalkeeper gloves</title>
+  <path d="M7 11V5.5a1.2 1.2 0 0 1 2.4 0V10"/>
+  <path d="M9.4 10V4.5a1.2 1.2 0 0 1 2.4 0V10"/>
+  <path d="M11.8 10V5a1.2 1.2 0 0 1 2.4 0V10"/>
+  <path d="M14.2 10V6.5a1.2 1.2 0 0 1 2.4 0V13a5.5 5.5 0 0 1-5.5 5.5H9.5A4.5 4.5 0 0 1 5 14v-2.2a1.2 1.2 0 0 1 2-.9"/>
+  <path d="M7.5 18.5v2.5h8v-2.5"/>
+</svg>

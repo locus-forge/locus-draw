@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { AssetRegistry } from "../assets/registry.js";
+import { detectImageMimeType, fileIdPrefixForMimeType, tintSvgBytes } from "../assets/imageMime.js";
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
 
 import { BLUE } from "./colors.js";
@@ -89,8 +90,14 @@ export interface TextOptions {
   style?: TextStyle | null;
 }
 
+export interface EmbedImageOptions {
+  mimeType?: string;
+  mime_type?: string;
+}
+
 export interface AssetPlacementOptions {
   registry?: AssetRegistry | null;
+  tint?: string;
 }
 
 export interface ExcalidrawSceneObject {
@@ -278,13 +285,22 @@ export class Scene {
     return new PlacedBlock(elements, boundsFor(elements));
   }
 
-  embedSvgData(data: Buffer | Uint8Array, x: number, y: number, w: number, h: number): ElementLike {
+  embedImageData(
+    data: Buffer | Uint8Array,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    options: EmbedImageOptions = {},
+  ): ElementLike {
     const bytes = Buffer.from(data);
-    const fileId = `svg_${createHash("sha1").update(bytes).digest("hex").slice(0, 24)}`;
+    const mimeType = options.mimeType ?? options.mime_type ?? detectImageMimeType(bytes);
+    const prefix = fileIdPrefixForMimeType(mimeType);
+    const fileId = `${prefix}_${createHash("sha1").update(bytes).digest("hex").slice(0, 24)}`;
     this.files[fileId] = {
       id: fileId,
-      mimeType: "image/svg+xml",
-      dataURL: `data:image/svg+xml;base64,${bytes.toString("base64")}`,
+      mimeType,
+      dataURL: `data:${mimeType};base64,${bytes.toString("base64")}`,
       created: this.now,
       lastRetrieved: this.now,
     };
@@ -305,6 +321,45 @@ export class Scene {
     return this.add(element);
   }
 
+  embedImage(
+    path: string,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    options: EmbedImageOptions = {},
+  ): ElementLike {
+    const bytes = readFileSync(path);
+    const mimeType = options.mimeType ?? options.mime_type ?? detectImageMimeType(bytes, path);
+    return this.embedImageData(bytes, x, y, w, h, { mimeType });
+  }
+
+  embed_image_data(
+    data: Buffer | Uint8Array,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    options: EmbedImageOptions = {},
+  ): ElementLike {
+    return this.embedImageData(data, x, y, w, h, options);
+  }
+
+  embed_image(
+    path: string,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    options: EmbedImageOptions = {},
+  ): ElementLike {
+    return this.embedImage(path, x, y, w, h, options);
+  }
+
+  embedSvgData(data: Buffer | Uint8Array, x: number, y: number, w: number, h: number): ElementLike {
+    return this.embedImageData(data, x, y, w, h, { mimeType: "image/svg+xml" });
+  }
+
   embedSvg(path: string, x: number, y: number, w: number, h: number): ElementLike {
     return this.embedSvgData(readFileSync(path), x, y, w, h);
   }
@@ -320,13 +375,15 @@ export class Scene {
   placeAsset(iconId: string, x: number, y: number, size = 64, options: AssetPlacementOptions = {}): ElementLike {
     const registry = this.resolveRegistry(options.registry ?? null);
     const asset = registry.resolve(iconId);
-    return this.embedSvgData(asset.data, x, y, size, size);
+    const data = tintSvgBytes(asset.data, asset.mimeType, options.tint);
+    return this.embedImageData(data, x, y, size, size, { mimeType: asset.mimeType });
   }
 
   placeAssetRect(iconId: string, x: number, y: number, w: number, h: number, options: AssetPlacementOptions = {}): ElementLike {
     const registry = this.resolveRegistry(options.registry ?? null);
     const asset = registry.resolve(iconId);
-    return this.embedSvgData(asset.data, x, y, w, h);
+    const data = tintSvgBytes(asset.data, asset.mimeType, options.tint);
+    return this.embedImageData(data, x, y, w, h, { mimeType: asset.mimeType });
   }
 
   place_asset(iconId: string, x: number, y: number, size = 64, options: AssetPlacementOptions = {}): ElementLike {

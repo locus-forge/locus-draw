@@ -171,3 +171,10 @@ console.log(trading.resolve("bull").id);       // trading_bull_01-03
 `.size`.
 
 Numeric codes (`GG-II`) are pack-local: `01-01` in `core` is `robot_agent`; `01-01` in `trading` is `tech_chart_up`.
+
+## Custom asset packs
+
+To add project-local or personal SVG/PNG icon packs alongside `core` and
+`trading`, declare `assetPacks` in `.locus/locus.draw.json` or
+`~/.locus-draw/settings.json` and load them with `AssetRegistry.loadPack()` or
+`AssetRegistry.fromConfig()`. See [Custom asset packs and domain libraries](custom-libraries.md).

@@ -59,13 +59,23 @@ track the file in Git. If the repository ignores the entire `.locus/`
 directory, use a contents rule such as `**/.locus/*` and add the exception
 `!/.locus/locus.draw.json`.
 
-Use strict JSON with the optional keys `method` and `style`. Remove a key to
-inherit its value from the next level.
+Use strict JSON with the optional keys `method`, `style`, `assetPacks`, and
+`libraries`. Remove a key to inherit its value from the next level.
 
 ```json
 {
   "method": "js",
-  "style": "handwritten"
+  "style": "handwritten",
+  "assetPacks": [
+    { "name": "football", "path": "../examples/custom-libraries/football-tactics/pack" }
+  ],
+  "libraries": [
+    {
+      "name": "football-tactics",
+      "path": "../examples/custom-libraries/football-tactics/cards.mjs",
+      "description": "Pitch, player card, tactic note, and pass/press connector helpers."
+    }
+  ]
 }
 ```
 
@@ -73,6 +83,8 @@ inherit its value from the next level.
 | --- | --- |
 | `method` | `text` selects a PlantUML source and transfer, `js` selects programmatic composition |
 | `style` | `plantuml` keeps the source's appearance, `draw` selects the bundled style, `handwritten` selects Excalifont with solid card fills, and a relative `.iuml` path selects a custom PlantUML style |
+| `assetPacks` | Optional array of `{ name, path }` entries pointing to local SVG/PNG icon pack directories (with or without a `manifest.json`). Paths resolve relative to the profile directory (with `~/` expanded against home). Project packs override user packs with the same `name` and appear alongside `core` and `trading` in `locus-draw assets` and `AssetRegistry.fromConfig()`. Reserved names: `core`, `trading`, `all`. |
+| `libraries` | Optional array of `{ name, path, description? }` entries pointing to project-local JS card helper modules or markdown authoring guides. Paths resolve relative to the profile directory (with `~/` supported) and project entries override user entries with the same `name`. |
 
 Resolve a custom style path relative to the profile that sets it. When
 moving a root profile into `.locus/`, update relative paths. For example,

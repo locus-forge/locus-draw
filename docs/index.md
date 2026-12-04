@@ -20,6 +20,7 @@ can also export an authored scene and a PNG with `Scene.export()`.
 - [Author in JavaScript or TypeScript](guides/javascript-authoring.md) — pick a template, compose a diagram or set the appearance.
 - [Draw with an agent](guides/author-with-an-agent/author-with-an-agent.md) — follow the skill from the reader's purpose to the handover.
 - [Use the bundled icons](guides/icon-packs.md) — inspect, search and place the core and trading SVGs.
+- [Build custom asset packs and libraries](guides/custom-libraries.md) — combine local SVG/PNG packs, JS card helpers, and companion domain skills.
 - [Diagram type catalog](../skills/locus-draw/SKILL.md#choose-the-diagram-type) — available sources, editable scenes and PNGs.
 
 ## Look up a contract

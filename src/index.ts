@@ -3,8 +3,27 @@ export {
   AssetRegistry,
   BUNDLED_PACKS,
   bundledManifest,
+  detectImageMimeType,
   getAssetDescriptor,
+  loadConfiguredAssets,
+  loadConfiguredAssetsSync,
+  loadCustomPack,
   searchAssets,
+  searchCustomPack,
+} from "./assets/registry.js";
+export type {
+  AssetOptions,
+  AssetRegistryOptions,
+  CustomAssetDescriptor,
+  CustomAssetManifestItem,
+  CustomAssetSearchResult,
+  CustomPackManifest,
+  ImageMimeType,
+  LoadConfiguredAssetsOptions,
+  LoadPackOptions,
+  LoadedCustomPack,
+  MergeRegistryEntry,
+  PrefixRegistryOptions,
 } from "./assets/registry.js";
 export {
   ASSET_CATEGORIES,
@@ -52,6 +71,7 @@ export type {
 export { BLUE, GRAY, GREEN, LIGHT_GRAY, RED } from "./authoring/colors.js";
 export { measureText } from "./authoring/text.js";
 export { EXCALIFONT, SCENE_EPOCH, Scene, TextStyle } from "./authoring/scene.js";
+export type { AssetPlacementOptions, EmbedImageOptions, SceneOptions } from "./authoring/scene.js";
 export { writeArchitectureSemanticRedraw, writeLocusDrawArchitecture } from "./authoring/examples.js";
 export { readSemanticRedrawSpec, validateSemanticRedrawSpec, writeSemanticRedrawDiagram } from "./authoring/redraw/spec.js";
 export { SEMANTIC_FIGURE_NAMES } from "./authoring/redraw/figure.js";
