@@ -10,6 +10,9 @@ import {
   C4_REFERENCE_PROFILE,
   EDITORIAL_PROFILE,
   EDITORIAL_V2_PROFILE,
+  EDITORIAL_V3_PROFILE,
+  supportsDecision,
+  hasEditorialCardOptions,
   TASK_CARD_PROFILE,
   EDITORIAL_TONES,
   cardSizesForProfile,
@@ -30,11 +33,12 @@ const INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2060\u2063\u2066-\u2069\ufeff]/u
 const NODE_KINDS = ['person', 'system', 'container', 'component', 'store', 'external', 'library', 'artifact'];
 const STATUSES = ['current', 'proposed', 'unknown'];
 const SIDES = ['top', 'right', 'bottom', 'left'];
-const SOURCE_PROFILES = [C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, TASK_CARD_PROFILE];
+const SOURCE_PROFILES = [C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, TASK_CARD_PROFILE];
 export const REGISTERED_SOURCE_PRESENTATION_PROFILES = Object.freeze({
   [C4_REFERENCE_PROFILE]: C4_REFERENCE_PROFILE,
   [EDITORIAL_PROFILE]: EDITORIAL_PROFILE,
   [EDITORIAL_V2_PROFILE]: EDITORIAL_V2_PROFILE,
+  [EDITORIAL_V3_PROFILE]: EDITORIAL_V3_PROFILE,
   [TASK_CARD_PROFILE]: TASK_CARD_PROFILE,
 });
 
@@ -175,7 +179,8 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     if (!exact(node, path, NODE_FIELDS, NODE_OPTIONAL)) return;
     id(node.id, `${path}/id`); remember(node.id, `${path}/id`, 'Node');
     text(node.label, `${path}/label`, 256);
-    if (has(node, 'kind')) oneOf(node.kind, `${path}/kind`, NODE_KINDS, 'PROFILE_KIND');
+    if (has(node, 'kind')) oneOf(node.kind, `${path}/kind`, supportsDecision(source.profile) ? [...NODE_KINDS, 'decision'] : NODE_KINDS, 'PROFILE_KIND');
+    if (node.kind === 'decision' && node.external === true) report('PROFILE_KIND', `${path}/external`, 'A decision must be internal.');
     if (has(node, 'tag')) {
       text(node.tag, `${path}/tag`, 48, { nullable: true });
       if (isEditorialPresentationProfile(source.profile) && typeof node.tag === 'string' && node.tag !== node.tag.toLocaleUpperCase(source.language === 'ru' ? 'ru-RU' : 'en-US')) {
@@ -195,7 +200,7 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     if (node.kind === 'external' && node.external === false) report('PROFILE_KIND', `${path}/external`, 'kind external cannot explicitly set external to false.');
     if (has(node, 'tone')) {
       oneOf(node.tone, `${path}/tone`, EDITORIAL_TONES);
-      if (source.profile !== EDITORIAL_V2_PROFILE) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2.');
+      if (!hasEditorialCardOptions(source.profile)) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2 or editorial-v3.');
       if (node.id === source.accent) report('TONE_CONFLICT', `${path}/tone`, 'Choose either a tone or the author accent for this card.');
     }
     if (has(node, 'size')) oneOf(node.size, `${path}/size`, cardSizesForProfile(source.profile));

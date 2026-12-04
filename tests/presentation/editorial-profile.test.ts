@@ -62,7 +62,7 @@ describe('versioned editorial card presentation', () => {
     expect(REGISTERED_SOURCE_PRESENTATION_PROFILES[EDITORIAL_V2_PROFILE]).toBe(EDITORIAL_V2_PROFILE);
     expect(isEditorialPresentationProfile(EDITORIAL_PROFILE)).toBe(true);
     expect(isEditorialPresentationProfile(EDITORIAL_V2_PROFILE)).toBe(true);
-    expect(isEditorialPresentationProfile('editorial-v3')).toBe(false);
+    expect(isEditorialPresentationProfile('editorial-unknown')).toBe(false);
     expect(parseDiagramSourceText(JSON.stringify(input))).toEqual(input);
     const printed = printPlantumlSource(input), parsed = parsePlantumlSource(printed).source;
     expect(printed).toContain('LM_Profile("editorial-v2")');
@@ -301,8 +301,8 @@ describe('versioned editorial card presentation', () => {
     expect(inspectPresentation(drawing, mixed).valid).toBe(false);
     expect(reconcilePresentation(drawing, saved, mixed).status).toBe('refused');
     const failure = (code: string) => expect.objectContaining({ diagnostics: expect.arrayContaining([expect.objectContaining({ code })]) });
-    expect(() => validateDiagramSource({ ...input, profile: 'editorial-v3' })).toThrowError(failure('PROFILE_KIND'));
-    expect(() => buildScene({ ...drawing, profile: 'editorial-v3' } as any)).toThrow(/Invalid drawing/);
+    expect(() => validateDiagramSource({ ...input, profile: 'editorial-unknown' })).toThrowError(failure('PROFILE_KIND'));
+    expect(() => buildScene({ ...drawing, profile: 'editorial-unknown' } as any)).toThrow(/Invalid drawing/);
     const { accent, ...withoutAccent } = input;
     if (profile === EDITORIAL_PROFILE) expect(() => validateDiagramSource(withoutAccent)).toThrowError(failure('ACCENT_REQUIRED'));
     else expect(validateDiagramSource(withoutAccent)).toBeTruthy();

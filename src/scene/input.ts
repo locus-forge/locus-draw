@@ -1,4 +1,4 @@
-import { EDITORIAL_TONES, cardSizesForProfile } from '../source/profiles.js';
+import { EDITORIAL_TONES, cardSizesForProfile, hasEditorialCardOptions } from '../source/profiles.js';
 import { RELATION_SHAPES, effectiveRelationShape } from '../source/relationShapes.js';
 import { DRAW_RESOURCE_LIMITS as LIMITS, resourceLimit, reserveCompositionWork } from "../limits.js";
 import { DrawSceneError } from "../presentation/errors.js";
@@ -13,7 +13,7 @@ type VisitValue = (value: unknown, path: string) => void;
 const profiles = [
   "legacy", "e2", "c4-2b", "compact-b-structure-v1",
   "compact-b-scenario-candidate-v1", "archimate-application-v1",
-  "c4-reference-v1", "editorial-v1", "editorial-v2", "task-card-v1",
+  "c4-reference-v1", "editorial-v1", "editorial-v2", "editorial-v3", "task-card-v1",
 ];
 const sides = ["top", "right", "bottom", "left"];
 const strokes = ["solid", "dashed", "dotted"];
@@ -186,7 +186,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       if (!closed(presentation, p, ["nodeSizes", "relations", "routing", "accent", "nodeTones"], ["nodeSizes", "relations", "routing"])) return;
       strings(presentation, p, ["accent"]);
       if (presentation.nodeTones !== undefined) {
-        if (template !== "editorial-v2") fail(at(p, "nodeTones"), "Card tones require editorial-v2.");
+        if (!hasEditorialCardOptions(template)) fail(at(p, "nodeTones"), "Card tones require editorial-v2 or editorial-v3.");
         catalog(presentation.nodeTones, at(p, "nodeTones"), (tone, tp) => choice(tone, tp, EDITORIAL_TONES));
       }
       choice(presentation.routing, at(p, "routing"), RELATION_SHAPES);

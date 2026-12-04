@@ -4,7 +4,7 @@ import type { DrawEdge, DrawLayoutInput, DrawingModel, LabelAnchor, SceneElement
 import type { RelationShape, SourceDiagnostic, SourcePort, SourceSide } from '../source/types.js';
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { createWorkBudget, requireWorkBudget, pairSearchBudget, PairComparisonLimit, LayoutResourceError, resourceLimit, assertDerivedBox, assertDerivedPoints, type WorkBudget } from '../limits.js';
-import { C4_REFERENCE_PROFILE, EDITORIAL_V2_PROFILE, diagramRouting, isDiagramPresentationProfile, relationPresentation } from './profiles.js';
+import { C4_REFERENCE_PROFILE, hasEditorialCardOptions, diagramRouting, isDiagramPresentationProfile, relationPresentation } from './profiles.js';
 import { nativeTextWidth, renderedTextWidth } from './cards/text.js';
 import { absoluteRoutePoints as routeEndpoints, measureRoute, terminalTriangle, routeSegments, matchesRouteShape, segmentEntersBox, segmentTouchesBox,
   curveQuality, curvePairQuality, type MeasuredRoute, type RoutePoint } from './routeGeometry.js';
@@ -1103,8 +1103,8 @@ function drawnPairTouchesBox(
 
 export function relationLabelTypography(model: LabelModel) {
   const profile = model.presentationProfile;
-  const fontSize = profile === EDITORIAL_V2_PROFILE ? 13 : profile === C4_REFERENCE_PROFILE || profile === 'task-card-v1' ? 14 : 15;
-  const fontFamily = profile === C4_REFERENCE_PROFILE || profile === EDITORIAL_V2_PROFILE || profile === 'task-card-v1' ? 2 : 3;
+  const fontSize = hasEditorialCardOptions(profile) ? 13 : profile === C4_REFERENCE_PROFILE || profile === 'task-card-v1' ? 14 : 15;
+  const fontFamily = profile === C4_REFERENCE_PROFILE || hasEditorialCardOptions(profile) || profile === 'task-card-v1' ? 2 : 3;
   return {fontSize, fontFamily: model.handwritten ? 5 : fontFamily};
 }
 

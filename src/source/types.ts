@@ -6,7 +6,7 @@ export interface DiagramSource {
   question?: string;
   mainPath?: string[];
   readingTree?: import('./readingTree.js').ReadingTree;
-  profile: 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'task-card-v1';
+  profile: 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'editorial-v3' | 'task-card-v1';
   language?: 'en' | 'ru';
   nodes: SourceNode[];
   relations?: SourceRelation[];
@@ -24,7 +24,7 @@ export type NodeSize = 'normal' | 'wide' | 'extra-wide';
 export interface SourceNode {
   id: string;
   label: string;
-  kind?: 'person' | 'system' | 'container' | 'component' | 'store' | 'external' | 'library' | 'artifact';
+  kind?: 'person' | 'system' | 'container' | 'component' | 'store' | 'external' | 'library' | 'artifact' | 'decision';
   tag?: string | null;
   technology?: string;
   body?: string;

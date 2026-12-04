@@ -30,7 +30,7 @@ import {
 } from "../presentation/relationLabels.js";
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { relationPresentation, diagramRouting } from '../presentation/profiles.js';
-import { EDITORIAL_V2_PROFILE, isDiagramPresentationProfile } from "../presentation/profiles.js";
+import { EDITORIAL_V2_PROFILE, hasEditorialCardOptions, isDiagramPresentationProfile } from "../presentation/profiles.js";
 import { semanticElementId } from "../presentation/identity.js";
 import { DrawSceneError } from "../presentation/errors.js";
 import {
@@ -127,7 +127,7 @@ function inspectPresentationVariant(
   const elements = hydrateSnapshot(current),
     previous = baseline ? hydrateSnapshot(baseline) : undefined;
   model.handwritten = hasHandwrittenText(elements.filter(element => element.part));
-  model.cardHatches = cardHatchStyles(model.template === EDITORIAL_V2_PROFILE && previous ? previous : elements,
+  model.cardHatches = cardHatchStyles(hasEditorialCardOptions(model.template) && previous ? previous : elements,
     element => element.part, model.template);
   const measuredRoutes = new Map<string, MeasuredRoute>();
   let unsupportedShape = false;
@@ -346,7 +346,7 @@ export function reconcilePresentation(
     };
   const before = hydrateSnapshot(previous);
   model.handwritten = hasHandwrittenText(before.filter(element => element.part));
-  if (model.template === EDITORIAL_V2_PROFILE) model.cardHatches = cardHatchStyles(before, element => element.part, model.template);
+  if (hasEditorialCardOptions(model.template)) model.cardHatches = cardHatchStyles(before, element => element.part, model.template);
   const previousById = new Map(
     previous.elements.map((element) => [element.id, element]),
   );

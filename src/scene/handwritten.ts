@@ -1,6 +1,6 @@
 import { EDITORIAL_V2 } from '../presentation/cards/templates/editorial-v2.js';
 
-export type CardHatch = 'legacy' | 'editorial-light';
+export type CardHatch = 'legacy' | 'editorial-light' | 'role-light';
 const lightHatchFill = '#E1E3E6';
 const ordinaryEditorial = EDITORIAL_V2.palette.component;
 type CardPart = { kind: string; role: string; subjectId: string };
@@ -19,7 +19,7 @@ export function handwrittenElement<T extends { type: string; label?: {text?: str
     const white = /^#(?:fff|ffffff)$/i.test(element.backgroundColor);
     let backgroundColor = element.backgroundColor;
     if (white && element.strokeColor && element.strokeColor !== 'transparent') {
-      backgroundColor = card === 'editorial-light' && element.type === 'rectangle' && element.strokeColor === ordinaryEditorial.stroke
+      backgroundColor = card === 'role-light' || card === 'editorial-light' && element.type === 'rectangle' && element.strokeColor === ordinaryEditorial.stroke
         ? lightHatchFill : element.strokeColor;
     }
     return { ...element, backgroundColor, roughness: 1, fillStyle: 'hachure', strokeWidth: Math.max(2, Math.ceil(element.strokeWidth ?? 1)) };
@@ -47,7 +47,7 @@ export function cardHatchStyles<T extends SavedPaint>(elements: readonly T[], pa
     const part = partOf(element);
     if (!isCardFace(part)) continue;
     const light = templateId === EDITORIAL_V2.id && part.role === 'shape' && element.backgroundColor === lightHatchFill;
-    styles.set(part.subjectId, light ? 'editorial-light' : 'legacy');
+    styles.set(part.subjectId, templateId === 'editorial-v3' ? 'role-light' : light ? 'editorial-light' : 'legacy');
   }
   return styles;
 }

@@ -1,11 +1,11 @@
 import type { DrawLayoutInput } from '../scene/types.js';
 
-type DiagramPresentationProfile = 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'task-card-v1';
+type DiagramPresentationProfile = 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'editorial-v3' | 'task-card-v1';
 type PresentationRoutingModel = { layout?: Pick<DrawLayoutInput, 'presentation'> };
 export type RelationPresentation = NonNullable<DrawLayoutInput['presentation']>['relations'][string];
 
-import { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, TASK_CARD_PROFILE, isEditorialPresentationProfile } from '../source/profiles.js';
-export { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, TASK_CARD_PROFILE, isEditorialPresentationProfile };
+import { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile } from '../source/profiles.js';
+export { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile };
 export const ARCHIMATE_PROFILE = 'archimate-application-v1';
 export const STRUCTURE_PROFILE = 'compact-b-structure-v1';
 export const SCENARIO_PROFILE = 'compact-b-scenario-candidate-v1';

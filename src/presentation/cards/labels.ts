@@ -6,6 +6,7 @@ const labels = {
   en: {
     types: { Person: 'Person', 'Software System': 'Software System', Container: 'Container', Component: 'Component', 'Data Store': 'Data Store', Artifact: 'Artifact', Decision: 'Decision' } satisfies TypeLabels,
     statuses: { current: 'Current', proposed: 'Proposed', unknown: 'Unknown' }, external: 'External',
+    emphasis: { negative: 'Negative', positive: 'Positive', caution: 'Caution', accent: 'Accent' },
     flow: 'Call / dependency / flow', data: 'Data transfer',
     claims: { current: 'Solid = current claim', proposed: 'dashed = proposed', unknown: 'dotted = unknown' },
     freshness: 'Claim status is separate from source freshness.',
@@ -19,6 +20,7 @@ const labels = {
   ru: {
     types: { Person: 'Человек', 'Software System': 'Программная система', Container: 'Контейнер', Component: 'Компонент', 'Data Store': 'Хранилище данных', Artifact: 'Артефакт', Decision: 'Решение' } satisfies TypeLabels,
     statuses: { current: 'Действует', proposed: 'Предложение', unknown: 'Неизвестно' }, external: 'Внешний участник',
+    emphasis: { negative: 'Ухудшение', positive: 'Улучшение', caution: 'Внимание', accent: 'Акцент' },
     flow: 'Вызов / зависимость / поток', data: 'Передача данных',
     claims: { current: 'Сплошная линия = действующее утверждение', proposed: 'штриховая = предложение', unknown: 'пунктирная = неизвестно' },
     freshness: 'Статус утверждения не равен свежести источника.',
@@ -33,5 +35,11 @@ const labels = {
 
 // Unknown languages are refused by presentationDiagnostics before generation;
 // the omitted language retains the existing English presentation.
-export const presentationLabels = (language: unknown) => language === 'ru' ? labels.ru : labels.en;
+export function presentationLabels(language: unknown, profile?: string) {
+  const copy = language === 'ru' ? labels.ru : labels.en;
+  if (profile !== 'editorial-v3') return copy;
+  return { ...copy, claims: language === 'ru'
+    ? { current: 'Действующий внешний участник — штриховая рамка', proposed: 'Предложение — подпись и штриховая рамка', unknown: copy.claims.unknown }
+    : { current: 'Current external roles have dashed borders', proposed: 'Proposed claims have a label and dashed border', unknown: copy.claims.unknown } };
+}
 export const diagramLanguage = (model: { nodes: readonly { technical?: { language?: string } }[] }) => model.nodes.length > 0 && model.nodes.every(node => node.technical?.language === 'ru') ? 'ru' : 'en';

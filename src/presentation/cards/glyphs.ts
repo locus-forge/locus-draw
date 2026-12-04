@@ -10,7 +10,8 @@ type GlyphPart = Box & {
 
 export function glyphParts(glyph: string | null | undefined, size = 20,
   { legacy = false, template }: { legacy?: boolean; template?: object } = {}): GlyphPart[] {
-  if ((template as { id?: string } | undefined)?.id === 'c4-2b') return c4GlyphParts(glyph, size);
+  const id = (template as { id?: string } | undefined)?.id;
+  if (id === 'c4-2b' || id === 'editorial-v3') return c4GlyphParts(glyph, size);
   let parts: GlyphPart[];
   if (glyph === 'application-process') parts = [{ role: 'icon-body', type: 'line', x: 1, y: 5, width: 26, height: 18, points: [[0, 4], [16, 4], [16, 0], [26, 9], [16, 18], [16, 14], [0, 14], [0, 4]], paint: 'transparent' }];
   else if (glyph === 'application-component') parts = [{ role: 'icon-body', type: 'rectangle', x: 7, y: 2, width: 19, height: 24, paint: 'transparent' }, { role: 'icon-detail', type: 'rectangle', x: 2, y: 6, width: 10, height: 5, paint: 'panel' }, { role: 'icon-tab', type: 'rectangle', x: 2, y: 17, width: 10, height: 5, paint: 'panel' }];
