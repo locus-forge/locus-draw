@@ -1,3 +1,4 @@
+export { svgExportFiles } from './svgFiles.js';
 import { catalogIdForFile, loadIconFile } from '../assets/browser.js';
 import { semanticElementId } from '../presentation/identity.js';
 import type { BinaryFiles } from '@excalidraw/excalidraw/types';

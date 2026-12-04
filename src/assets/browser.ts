@@ -8,9 +8,9 @@ export { iconFileId, catalogIdForFile } from './iconFile.js';
 
 /** Only exact canonical IDs resolve. The returned text is the packaged UTF-8 SVG. */
 export async function loadIconSvg(id: string): Promise<string> {
-  const index = iconIds.indexOf(id);
-  if (index < 0) throw new RangeError('Unknown bundled icon: ' + id);
-  return (await loaders[index]()).default;
+  const load = loaders.get(id);
+  if (!load) throw new RangeError('Unknown bundled icon: ' + id);
+  return (await load()).default;
 }
 
 /** Materialize a v1 reference from trusted artwork for the editor or an image export. */

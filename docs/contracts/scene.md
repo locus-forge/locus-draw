@@ -62,6 +62,10 @@ maps selected node IDs to their explicit `iconId`, `shape` and `badge` fields.
 Each entry has at least one field. A missing field inherits the selected template.
 Membership, role compatibility, badge length and canonical catalog IDs are checked
 before layout. Official browser conversion embeds one packaged SVG per distinct ID.
+When calling Excalidraw's SVG exporter directly, pass its files through
+`svgExportFiles(files)` from `@locus-forge/locus-draw/scene/browser`. The SVG renderer
+uses CSS selectors for symbol names. This adapter supplies selector-safe names for
+the export while the original scene and file references keep their canonical IDs.
 Catalog images use the `icon-image` part and a `draw-icon:v1:<id>` file reference.
 [Authoring fields and examples](../../skills/locus-draw/references/node-appearance.md)
 

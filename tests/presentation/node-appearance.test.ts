@@ -1,3 +1,7 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { exportDrawing } from '../../src/standalone/node/exportDrawing.js';
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { expect, it } from 'vitest';
@@ -79,6 +83,34 @@ it('rejects incompatible roles, hidden artwork, malformed badges, duplicates and
   }
 });
 
+it('rejects edited outline vertices, resized frames and changed badge type sizes', () => {
+  const input = toDrawing(withAppearance({shape:'hexagon',badge:'verified'}));
+  const before = snapshot(buildScene(input));
+  for (const [role,change,code] of [
+    ['card-outline',{points:[[0,0],[100,0],[100,100],[0,0]]},'NODE_SHAPE_CHANGED'],
+    ['shape',{width:700},'NODE_APPEARANCE_GEOMETRY_CHANGED'],
+    ['badge',{fontSize:30},'NODE_BADGE_CHANGED'],
+  ] as const) {
+    const state = structuredClone(before);
+    Object.assign(state.elements.find(e => e.id === 'lm:node:gate:' + role)!, change);
+    expect(inspectPresentation(input,state).diagnostics.some(d => d.code === code)).toBe(true);
+  }
+});
+
+it('uses the expanded component frame for the outline and intrinsic header for the badge', () => {
+  const input = toDrawing(withAppearance({shape:'hexagon', badge:'report.json', iconId}));
+  input.layout.family = 'component';
+  input.layout.presentation!.routing = 'orthogonal';
+  input.edges = [{id:'group',from:'gate',to:'copy',label:'',kind:'contains',status:'current',displayText:'',authoredText:''}];
+  input.layout.presentation!.relations.group = {display:false,line:'solid',colour:'default'};
+  const state = snapshot(buildScene(input));
+  const get = (role: string) => state.elements.find(e => e.id === 'lm:node:gate:' + role)!;
+  expect(get('shape').width).toBeGreaterThan(320);
+  expect(get('badge').x - get('badge-shape').x).toBe(6);
+  expect(get('card-outline').width).toBe(get('shape').width);
+  expect(inspectPresentation(input,state).diagnostics.filter(d => d.code.startsWith('NODE_'))).toEqual([]);
+});
+
 const chromiumPath=process.env.CHROMIUM_PATH ?? chromium.executablePath();
 it.skipIf(!existsSync(chromiumPath)).each(['editorial-v2','editorial-v3','c4-modern-v1'] as const)(
   'restores two independent %s icon slots from a single trusted SVG file',async profile=>{
@@ -93,4 +125,16 @@ it.skipIf(!existsSync(chromiumPath)).each(['editorial-v2','editorial-v3','c4-mod
     const images=scene.elements.filter(e=>e.type==='image');
     expect(images).toHaveLength(2);
     expect(images.every(e=>e.fileId===file && e.groupIds.length===1)).toBe(true);
+    if (profile === 'editorial-v2') {
+      const dir = await mkdtemp(join(tmpdir(),'draw-icon-export-'));
+      try {
+        const output = join(dir,'export');
+        await exportDrawing(scene as Parameters<typeof exportDrawing>[0], output, {chromiumPath,svg:true});
+        const svg = await readFile(join(output,'scene.svg'),'utf8');
+        expect(svg).toContain(scene.files[file].dataURL);
+        expect(svg.match(/<use\s/g)).toHaveLength(2);
+        const reopened = JSON.parse(await readFile(join(output,'scene.excalidraw'),'utf8'));
+        expect(reopened.files[file].id).toBe(file);
+      } finally { await rm(dir,{recursive:true,force:true}); }
+    }
   },60000);

@@ -22,10 +22,10 @@ Each example follows a market quote through verification to a report and an audi
 | Modern C4 | [PlantUML](../assets/examples/presentation-profiles/c4-modern-v1.puml) | [Excalidraw](../assets/examples/presentation-profiles/c4-modern-v1.excalidraw) | [PNG](../assets/examples/presentation-profiles/c4-modern-v1.png) |
 | Per-node appearance on v2 | [PlantUML](../assets/examples/presentation-profiles/node-appearance.puml) | [Excalidraw](../assets/examples/presentation-profiles/node-appearance.excalidraw) | [PNG](../assets/examples/presentation-profiles/node-appearance.png) |
 
-Run from a project with Draw installed:
+Run from a project with Draw installed. Set `CHROMIUM_PATH` to the Chrome or Chromium executable as described in [runtime setup](runtime.md).
 
 ```sh
 npx --no-install locus-draw build --mode legacy --style default \
   --source node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/presentation-profiles/node-appearance.puml \
-  --out-dir quote-review
+  --out-dir quote-review --chromium "$CHROMIUM_PATH"
 ```

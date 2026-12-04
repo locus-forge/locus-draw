@@ -115,7 +115,9 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
     });
     const anatomy = nodeTextTiers(node, {}, family === 'sequence' ? box.width : undefined, options);
     const { tiers, contentHeight, headerInset = 0 } = anatomy;
-    for (const { role, ...shape } of nativeCardDecorations(node, box, options)) elements.push({
+    const contentBox = container && template.nodeAppearance && Object.hasOwn(template.nodeAppearance, node.id)
+      ? {...box, width:anatomy.width} : box;
+    for (const { role, ...shape } of nativeCardDecorations(node, contentBox, options)) elements.push({
       ...identity(model, 'node', node.id, role), ...shape, groupIds,
     });
     let y = box.y + (nodeShape(node, family, options) === 'rectangle' ? anatomy.padding + headerInset
