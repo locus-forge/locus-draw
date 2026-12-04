@@ -32,14 +32,17 @@ it('round-trips a decision annotation and rejects ambiguous, repeated and unknow
   const decision = toDrawing(parsed).nodes.find(node => node.id === 'gate')!;
   expect(decision.kind).toBe('decision');
   expect(Object.hasOwn(decision.technical, 'type')).toBe(false);
-  for (const invalid of [
-    printed.replace('editorial-v3', 'editorial-v2'),
-    printed.replace('LM_Decision(gate)', 'LM_Decision(missing)'),
-    printed.replace('LM_Decision(gate)', 'LM_Decision(gate)\nLM_Decision(gate)'),
-    printed.replace('LM_Decision(gate)', 'LM_Decision(store)'),
-    printed.replace('LM_Decision(gate)', 'LM_Decision(report)'),
-    printed.replace('LM_Decision(gate)', 'LM_Decision(tool)'),
-  ]) expect(() => parsePlantumlSource(invalid)).toThrow();
+  const annotation = printed.split('\n').findIndex(line => line === 'LM_Decision(gate)') + 1;
+  for (const [invalid, code, line] of [
+    [printed.replace('editorial-v3', 'editorial-v2'), 'PROFILE_KIND', annotation],
+    [printed.replace('LM_Decision(gate)', 'LM_Decision(missing)'), 'LM_TARGET_UNKNOWN', annotation],
+    [printed.replace('LM_Decision(gate)', 'LM_Decision(gate)\nLM_Decision(gate)'), 'LM_DUPLICATE', annotation + 1],
+    [printed.replace('LM_Decision(gate)', 'LM_Decision(store)'), 'PROFILE_KIND', annotation],
+    [printed.replace('LM_Decision(gate)', 'LM_Decision(report)'), 'PROFILE_KIND', annotation],
+    [printed.replace('LM_Decision(gate)', 'LM_Decision(tool)'), 'PROFILE_KIND', annotation],
+  ] as const) expect(() => parsePlantumlSource(invalid)).toThrowError(expect.objectContaining({
+    diagnostics: expect.arrayContaining([expect.objectContaining({ code, line })]),
+  }));
 });
 
 it('measures a role header, preserves the authored copy, and matches both guides to visible card faces', async () => {
