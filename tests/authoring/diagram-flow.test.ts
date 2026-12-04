@@ -244,4 +244,28 @@ describe("diagram.flow GraphSpec API", () => {
 
     expect(() => g.layout()).toThrowError(/annotation/);
   });
+
+  it("uses consistent handwritten metrics when measuring and placing edge labels", () => {
+    const scene = new Scene({ style: "handwritten", seed: 20260705 });
+    const result = diagram.flow(scene, {
+      defaults: {
+        edge: { label: { width: 145, maxLines: 2 } },
+      },
+      nodes: {
+        a: { title: "Billing", bullets: ["creates invoice"] },
+        b: { title: "Ledger", bullets: ["records entry"] },
+      },
+      edges: [
+        { from: "a", to: "b", label: "Billing service status" },
+      ],
+    }).layout();
+
+    expect(result.validation.ok).toBe(true);
+    const labelElement = result.edgeLabels[0];
+    expect(labelElement).toBeTruthy();
+    expect(String(labelElement.text)).toBe("Billing service status");
+    const labelBounds = elementBounds(labelElement);
+    const cardTop = Math.min(result.nodes.a.bounds.top, result.nodes.b.bounds.top);
+    expect(cardTop - labelBounds.bottom).toBeCloseTo(18, 5);
+  });
 });

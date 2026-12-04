@@ -5,6 +5,7 @@ import {
   fitText,
   layout,
   measureText,
+  textBox,
 } from "../../src/index.js";
 
 describe("composable primitives and authoring ergonomics", () => {
@@ -62,6 +63,25 @@ describe("composable primitives and authoring ergonomics", () => {
     expect(balanced.lines[balanced.lines.length - 1].length).toBeGreaterThanOrEqual(
       plain.lines[plain.lines.length - 1].length,
     );
+  });
+
+  it("rejects non-object options in measureText and defaults textBox metrics on handwritten scenes", () => {
+    expect(() => measureText("Sample", 14 as never)).toThrow(TypeError);
+    expect(() => measureText("Sample", 14 as never)).toThrow(/\{ size: 14, metrics: "handwritten" \}/);
+    expect(() => measureText("Sample", null as never)).toThrow(TypeError);
+    expect(() => measureText("Sample", [] as never)).toThrow(TypeError);
+    expect(measureText("Sample").width).toBeGreaterThan(0);
+    expect(measureText("Sample", undefined).width).toBe(measureText("Sample", {}).width);
+
+    const handwrittenScene = new Scene({ style: "handwritten", seed: 110 });
+    const defaultBox = textBox(handwrittenScene, 0, 0, "Billing service status", { width: 145, size: 12 });
+    const approxBox = textBox(handwrittenScene, 0, 40, "Billing service status", {
+      width: 145,
+      size: 12,
+      metrics: "approximate",
+    });
+    expect(defaultBox.fitted.lines).toHaveLength(1);
+    expect(approxBox.fitted.lines).toHaveLength(2);
   });
 
   it("draws native editable folderGlyph, fileGlyph, badge, and pill blocks", () => {

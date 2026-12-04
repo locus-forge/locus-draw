@@ -71,8 +71,9 @@ Use [view conventions](references/views.md) to refine the reader’s question.
    to copy and include a style file.
    JS/TS styling lives in the script. Use [semantic templates](references/semantic-templates.md)
    for bounded C4 containers, sequences, swimlanes, and banded processes.
-   Use [JS composition and layout](references/javascript-layout.md) for
-   content-sized cards, nested sections, vertical owner columns, or custom routes.
+   Use [JS composition and layout](references/javascript-layout.md) with
+   `nodeCard` for content-sized cards, nested sections, vertical owner columns,
+   or custom routes.
 3. **Place the flow.** Write the relationships before placing cards. Make the
    entry visible and follow the links through to the outcome. Build PlantUML as
    written first and use [grid placement](references/placement.md) where alignment

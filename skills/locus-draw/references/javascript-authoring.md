@@ -2,8 +2,9 @@
 
 Write a JavaScript ES module (`.mjs`) or a TypeScript file (`.ts`) that imports
 the public Draw API from `@locus-forge/locus-draw`. The script writes an
-editable `.excalidraw` scene. Use the [package setup](runtime.md#install-draw) if Draw needs
-to be installed in the project that will run the script.
+editable `.excalidraw` scene. Use [package setup](runtime.md#install-draw) to
+install Draw locally, or [projects without local `node_modules`](runtime.md#projects-without-local-node_modules)
+when running `.mjs` scripts against a global installation.
 
 ## Choose the API by meaning
 
@@ -28,10 +29,50 @@ to be installed in the project that will run the script.
 - For nested sections, custom geometry, or a tree, read
   [composition and layout](javascript-layout.md).
 
+## Measured cards and text
+
+For cards with titles and body copy, prefer `nodeCard(...)` over hand-built
+`scene.rect()` + `scene.text()` + manual `\n` breaks. On
+`new Scene({ style: "handwritten" })`, `nodeCard` wraps text with Excalifont
+metrics automatically, computes card height, groups elements, and exposes
+`.block` (with `bindingTarget`) for `layout.row`, `layout.column`,
+`layout.fitPanel`, and `layout.connectRouted`.
+
+```js
+import { Scene, layout, nodeCard } from "@locus-forge/locus-draw";
+
+const scene = new Scene({ style: "handwritten", seed: 42 });
+const review = nodeCard(scene, {
+  id: "review",
+  title: "Review change",
+  rows: [{ text: "Checks assumptions and verifies guard behavior.", size: 16, minSize: 15, maxLines: 3 }],
+  x: 40,
+  y: 40,
+  width: 300,
+  titleSize: 20,
+  strict: true,
+});
+review.frame.backgroundColor = "#e7f1fc";
+```
+
+`nodeCard` fits **height** to the chosen `width` (default `320` px); its default
+`titleSize` (`17`) and `bulletSize` (`13`, shrinking to `11` under the default
+2-line cap) are compact, so pass explicit `titleSize` and `rows` when targeting
+document-readable scale. To avoid empty horizontal slack on short copy, choose a
+narrower `width` or call `fitCard({ id, title, rows, metrics: "handwritten" })`
+without a fixed `width`.
+
+For standalone wrapped text blocks, use `textBox(scene, x, y, text, { width, size })`
+(which also defaults to handwritten metrics on a handwritten scene) or `fitText`.
+When measuring manually with `measureText(content, options)`, always pass an
+options object such as `{ size: 16, metrics: "handwritten" }`.
+
 ## Export a scene and PNG
 
 Copy [review-build.mjs](../assets/common-cases/review-build.mjs) into a project
-with Draw installed. Set `CHROMIUM_PATH` to a local Chrome or Chromium executable.
+with Draw installed to see the minimal export and bound-connector lifecycle
+(use `nodeCard` above for text-heavy cards). Set `CHROMIUM_PATH` to a local
+Chrome or Chromium executable.
 
 ```sh
 node review-build.mjs out/review-build
@@ -47,7 +88,8 @@ argument (the browser timeout defaults to 60000 ms).
 Use `await scene.export(outDir, { svg: true })` to add `scene.svg` beside
 `scene.png`. Draw renders both from the same scene.
 
-Each card groups a frame with its label and uses `.withBindingTarget(frame)`.
+Each card groups a frame with its label and uses `.withBindingTarget(frame)`
+(`nodeCard` sets this on `card.block`).
 `connectRouted(scene, review, build, { from: "bottom", to: "top",
 bindings: true })` takes its endpoints from those frames.
 Move a card in the source and rerun to calculate the full route. In the saved
@@ -55,10 +97,12 @@ scene, dragging a card moves the bound end. The editor controls how its
 intermediate points respond. For a precise manual path, pass absolute points
 in travel order to `scene.line(...)` or `scene.arrow(...)`.
 
-A text element with an explicit `width` (or `w`) has a fixed-width text box.
-If a line exceeds it, the editor wraps the text and the build report gives
-`TEXT_WIDTH_OVERFLOW`, the element ID, position, measured and allocated widths.
-Widen the box or insert a line break. Text without a width grows to fit.
+A raw `scene.text()` element with an explicit `width` (or `w`) has a fixed-width
+text box. If a line exceeds it, the editor wraps the text and the build report
+gives `TEXT_WIDTH_OVERFLOW`, the element ID, position, measured and allocated
+widths. Prefer `nodeCard`, `textBox`, or `fitText` so lines wrap to measured
+widths instead of widening boxes or inserting manual `\n` breaks. Text without a
+width grows to fit.
 
 ## Reuse an SVG diagram
 
@@ -112,8 +156,15 @@ elements where their role calls for it. Keep the node IDs and edge directions.
 | What to style | How |
 | --- | --- |
 | Text | Pass `family: EXCALIFONT` to `scene.text()` for Excalidraw's hand-drawn typeface. Pass `family: 2` for sans serif. |
-| Card | Pass `color`, `strokeWidth`, and `dashed` to `scene.rect()`. Set `backgroundColor`, `roundness`, and `roughness` on the returned rectangle. |
+| Card | Prefer `nodeCard()` for text cards and adjust `card.frame` (`backgroundColor`, `strokeColor`, `roughness`). For custom frames, pass `color`, `strokeWidth`, `dashed`, `backgroundColor`, `roughness`, and `cornerRadius` to `scene.rect()`. |
 | Connector | Pass `color`, `strokeWidth`, `dashed`, and the desired `path` to `layout.connectRouted()`. Set `roughness` on the returned `arrow`. Use dashes consistently where they indicate a different kind of relation. |
+
+**Readable scale.** Start around 950–1400 px wide for document diagrams with
+26–34 px diagram titles, 18–22 px card titles, 15–18 px body text, and 14–15 px
+edge labels (see [C4 component](../assets/types/c4-component/draw-code.mjs)).
+Judge the exported PNG at its intended display size: if the canvas must grow
+wider, raise font sizes proportionally or stack/split sections rather than
+leaving 13–14 px copy on an oversized canvas.
 
 For a PlantUML-like appearance, start with clean strokes (`roughness = 0`)
 and the [visual grammar of the view](views.md). Excalifont can change the

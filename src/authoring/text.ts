@@ -7,6 +7,12 @@ export function measureText(
   content: string,
   options: { size?: number; width?: number | null; family?: number; lineHeight?: number; metrics?: TextMetrics } = {},
 ): Bounds {
+  if (typeof options !== "object" || options === null || Array.isArray(options)) {
+    const actual = options === null ? "null" : Array.isArray(options) ? "array" : `${typeof options} (${String(options)})`;
+    throw new TypeError(
+      `measureText(content, options) expects an options object such as { size: 14, metrics: "handwritten" }, got ${actual}.`,
+    );
+  }
   const size = options.size ?? 18;
   const lineHeight = options.lineHeight ?? 1.22;
   const lines = content.split("\n");
@@ -35,7 +41,8 @@ export interface PlacedTextBox {
 }
 
 export function textBox(scene: Scene, x: number, y: number, content: string, options: TextBoxOptions): PlacedTextBox {
-  const fitted = fitText(content, options);
+  const metrics = options.metrics ?? (scene.style === "handwritten" ? "handwritten" : undefined);
+  const fitted = fitText(content, { ...options, ...(metrics !== undefined ? { metrics } : {}) });
   const element = scene.text(x, y, fitted.text, {
     size: fitted.size,
     color: options.color,
