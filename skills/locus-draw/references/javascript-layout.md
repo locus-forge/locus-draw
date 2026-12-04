@@ -65,6 +65,18 @@ runner. The same code runs as `diagram.mjs` with Node.js. Open
   full-width band. Drop `minWidth`/`minHeight` so the frame hugs its content, or
   just draw the bare node and connect to it.
 
+### Composable annotation and hierarchy primitives
+
+For annotated directory trees, code/config walkthroughs, and side-rail notes, combine these smaller reusable blocks from `layout` rather than calculating pixel coordinates by hand:
+
+- `layout.folderGlyph(scene, x, y)` and `layout.fileGlyph(scene, x, y)` draw crisp, native editable vector micro-icons (`roughness: 0`, zero embedded raster images).
+- `layout.badge(scene, x, y, label)` and `layout.pill(scene, x, y, text)` draw optically centered numbered circles and measured rounded chips with native binding targets.
+- `layout.indentedTree(scene, root, options)` draws a vertical indented list with soft rounded branch guides (`branchRadius`, default `8`), folder/file glyphs, and either `"pill"` (tight filename highlight with bindable anchor) or `"band"` (full-width row highlight with right-aligned badge) highlights.
+- `layout.calloutRail(scene, items, options)` places an aligned right-hand column of balanced-wrapped note cards (`balanceLines: true`), either connected to left anchors with bound horizontal dashed arrows (`connect: true, bindings: true`) or height-equalized without arrows (`connect: false, targetHeight`).
+- `layout.windowFrame(scene, content, options)` wraps any placed block in a framed window header with optional traffic-light dots, title, right chip, and divider, keeping the frame z-ordered behind its content.
+
+See [File tree in JavaScript](js/type-file-tree.md) for the bound callout-rail composition and [Windowed walkthrough with numbered badges](common-cases.md#windowed-walkthrough-with-numbered-badges) for the arrow-free dense layout.
+
 ### Layout family choice
 
 Before drawing, choose a layout family and write down the reason in your working
@@ -89,11 +101,16 @@ pass `reservedTopBand` to `layout.tree(...)`, `layout.processFlow(...)`, or
 
 ### Connections and routing
 
-- Use `layout.connect(scene, source, target)` as the default connection helper.
-  It infers port sides and keeps aligned ports connected by a straight line.
-  For facing offset ports with a clear passage, it uses one shallow curve
-  with straight approaches. Use `layout.connectRouted` when you need the
-  route points. Pass obstacles when a connection needs clearance.
+- **Soft connectors are the default across JavaScript layouts.** Use
+  `layout.connect(scene, source, target)` as the default connection helper: it
+  keeps aligned ports straight, uses one shallow curve with straight approaches
+  between clear offset ports, and softens every multi-segment bend with rounded
+  corners (`cornerRadius: 18` by default, including `path: "orthogonal"`,
+  `path: "outer"`, `layout.tree`, `layout.horizontalTree`, `layout.routeEdges`,
+  and `layout.indentedTree`). Pass `cornerRadius: 0` (or `branchRadius: 0`)
+  only when sharp 90° corners are explicitly needed. Use `layout.connectRouted`
+  when you need the route points. Pass obstacles when a connection needs
+  clearance.
 - Avoid drawing arrows through titles, labels, or icon panels. Route arrows along
   empty corridors between levels. For provenance, audit, restore, and feedback
   links, prefer `secondaryEdges` with an outer lane or a `sidecar` note over a
@@ -138,7 +155,14 @@ connector paths need to be predictable. Set the grid before drawing cards.
 - `tree` — parent/child hierarchy that branches.
 - `wide-tree` — still vertical hierarchy, but nodes need wider panels for context.
 - `horizontal-tree` — parent/child hierarchy that reads left-to-right, with depths
-  as columns and tight `leafGap` spacing for final leaf rows.
+  as columns and tight `leafGap` spacing for final leaf rows. Use this for
+  conceptual capability or taxonomy trees with icon cards and aligned right-hand
+  `sidecars` (for on-disk directory hierarchies, prefer `layout.indentedTree`
+  in [File tree](js/type-file-tree.md)).
+
+![Conceptual horizontal hierarchy built with layout.horizontalTree and aligned right-hand sidecars](../assets/common-cases/horizontal-tree.png)
+
+[Horizontal tree source](../assets/common-cases/horizontal-tree.mjs) · [Editable scene](../assets/common-cases/horizontal-tree.excalidraw) · [Full PNG](../assets/common-cases/horizontal-tree.png)
 - `process-flow` — explicitly chosen rows alternating left-to-right and right-to-left.
   For a long chain, choose the reading direction and available space first.
 - a custom pipeline / swimlane — when phases, owners, or environments matter more than ancestry (draw it directly with `layout.section(...)` + `layout.row(...)`; see the foundational example in [custom composition](#custom-composition)).

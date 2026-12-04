@@ -16,6 +16,7 @@ to be installed in the project that will run the script.
 | Measurements by row and column | [Heatmap template](js/type-heatmap.md) | Validates a rectangular matrix and derives positions, fills and the numeric legend. |
 | A small named graph outside these genres | `diagram.flow(scene, ...)` | Measured rows, not a general graph solver |
 | A hierarchy or a long process | `layout.tree`, `layout.processFlow` | Same tree data; choose the reading direction and whether to wrap |
+| An annotated repository or directory tree | [File tree](js/type-file-tree.md) using `layout.indentedTree` and `layout.calloutRail` | Native folder/file glyphs and bound callout cards; use [windowed badges](common-cases.md#windowed-walkthrough-with-numbered-badges) for dense trees |
 | Nested sections or an editable redraw | `layout.*` | Explicit composition; some advanced geometry remains caller-controlled |
 
 - Use [custom composition](javascript-layout.md) for the centered C4 cards and
@@ -119,8 +120,11 @@ and the [visual grammar of the view](views.md). Excalifont can change the
 typeface while preserving the shapes and layout. On custom C4 cards, use
 `scene.text()` with `align: "center"` and the measured inner card width.
 Use [the layout connectors](javascript-layout.md#connections-and-routing) for
-straight runs and shallow curves. Use `scene.arrow()` for explicit
-waypoints.
+soft connectors by default: straight runs, shallow curves between clear offset
+ports, and softly rounded bends on orthogonal corridors and tree forks
+(`layout.tree`, `layout.horizontalTree`, `layout.indentedTree`). Use
+`scene.arrow()` with `roundness: { type: 2 }` only when explicit waypoints are
+required.
 
 ## Declare nodes and relationships
 
