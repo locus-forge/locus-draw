@@ -2,10 +2,10 @@
 title: API reference
 type: overview
 status: active
-updated: "2026-12-04T15:38:10Z"
-source_commit: "25adc2a05daa"
+updated: "2026-12-04T18:26:35Z"
+source_commit: "9298047fc0f2"
 update_event: "sync"
-context: "changes=XL files=34"
+context: "changes=L files=18"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 
@@ -392,7 +392,7 @@ legend or expect a validator warning.
 
 Two bundled packs ship as package data:
 
-- `AssetRegistry.bundled()` — default `core` pack (neutral `agents` + `data` groups, 64 icons).
+- `AssetRegistry.bundled()` — default `core` pack (76 icons in the `agents`, `data` and `arch` groups).
 - `AssetRegistry.bundled("trading")` — thematic fintech pack (64 icons in a single `trading` group).
 
 ```ts
@@ -422,10 +422,13 @@ if (isIconId(id)) {
 }
 ```
 
-`iconIds` is a frozen list of 128 canonical IDs. The entry point uses dynamic
+`iconIds` is a frozen list of 140 canonical IDs. The entry point uses dynamic
 imports so a bundler with code splitting can defer each icon until requested.
 `loadIconFile(id)` returns the packaged SVG as a base64 Excalidraw file under
-`draw-icon:v1:<id>`. Repeated node references share one entry in the exported scene.
+`draw-icon:v1:<id>`. For the `arch_*` drawings, `loadIconFile(id, ink)` resolves the SVG stroke
+and appends the lowercase six-digit ink to the file key. Repeated references with
+the same ink share one entry. Use `catalogIconForFile(fileId)` to recover the
+original catalog ID and optional ink when hydrating a saved scene.
 
 Custom assets:
 

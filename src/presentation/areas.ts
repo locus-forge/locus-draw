@@ -1,3 +1,4 @@
+import { isModernProfile } from './profiles.js';
 import { matchesPresentationFont } from "../scene/handwritten.js";
 import type { AreaBox, Box, Point, Size } from '../graph-layout/types.js';
 import type { WorkBudget } from '../limits.js';
@@ -184,8 +185,8 @@ export function measureAreaHeader(model: DrawingModel, id: string, width: number
 export function areaStyle(model: Pick<DrawingModel, 'presentationProfile'>, area: Area) {
   const c4 = model.presentationProfile === C4_REFERENCE_PROFILE;
   return {
-    strokeColor: model.presentationProfile === 'c4-modern-v1' ? '#89A696' : c4 ? '#7A8797' : '#A9AAAE',
-    backgroundColor: c4 || area.style === 'outline' ? 'transparent' : model.presentationProfile === 'c4-modern-v1' ? '#EBF2ED' : '#F0F0F1',
+    strokeColor: isModernProfile(model.presentationProfile) ? '#89A696' : c4 ? '#7A8797' : '#A9AAAE',
+    backgroundColor: c4 || area.style === 'outline' ? 'transparent' : isModernProfile(model.presentationProfile) ? '#EBF2ED' : '#F0F0F1',
     fillStyle: 'solid', roughness: 0, opacity: 100, strokeWidth: 1,
     strokeStyle: c4 || area.style === 'dashed' ? 'dashed' as const : 'solid' as const,
     roundness: c4 ? null : { type: 3, value: 8 },
@@ -200,7 +201,7 @@ function textPart(model: DrawingModel, area: Area, role: string, subjectId: stri
     groupIds: [areaGroupId(model, area.id)], type: 'text',
     x: box.x + 24, y, width, height: lineHeight(text, fontSize), text, originalText: source,
     fontSize, fontFamily: 2, lineHeight: 1.25, textAlign: align, verticalAlign: 'top',
-    strokeColor: model.presentationProfile === 'c4-modern-v1' ? '#315B4F' : '#4F5D75', backgroundColor: 'transparent', fillStyle: 'solid',
+    strokeColor: isModernProfile(model.presentationProfile) ? '#315B4F' : '#4F5D75', backgroundColor: 'transparent', fillStyle: 'solid',
     strokeWidth: 1, strokeStyle: 'solid', roughness: 0, opacity: 100,
   };
 }

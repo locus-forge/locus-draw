@@ -12,6 +12,7 @@ import {
   EDITORIAL_PROFILE,
   EDITORIAL_V2_PROFILE,
   EDITORIAL_V3_PROFILE,
+  C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE,
   C4_MODERN_PROFILE,
   supportsDecision,
   hasEditorialCardOptions,
@@ -35,12 +36,14 @@ const INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2060\u2063\u2066-\u2069\ufeff]/u
 const NODE_KINDS = ['person', 'system', 'container', 'component', 'store', 'external', 'library', 'artifact'];
 const STATUSES = ['current', 'proposed', 'unknown'];
 const SIDES = ['top', 'right', 'bottom', 'left'];
-const SOURCE_PROFILES = [C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, TASK_CARD_PROFILE];
+const SOURCE_PROFILES = [C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, TASK_CARD_PROFILE];
 export const REGISTERED_SOURCE_PRESENTATION_PROFILES = Object.freeze({
   [C4_REFERENCE_PROFILE]: C4_REFERENCE_PROFILE,
   [EDITORIAL_PROFILE]: EDITORIAL_PROFILE,
   [EDITORIAL_V2_PROFILE]: EDITORIAL_V2_PROFILE,
   [EDITORIAL_V3_PROFILE]: EDITORIAL_V3_PROFILE,
+  [C4_MODERN_V2_PROFILE]: C4_MODERN_V2_PROFILE,
+  [EDITORIAL_V4_PROFILE]: EDITORIAL_V4_PROFILE,
   [C4_MODERN_PROFILE]: C4_MODERN_PROFILE,
   [TASK_CARD_PROFILE]: TASK_CARD_PROFILE,
 });
@@ -203,7 +206,7 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     if (node.kind === 'external' && node.external === false) report('PROFILE_KIND', `${path}/external`, 'kind external cannot explicitly set external to false.');
     for (const field of appearanceFields) {
       if (has(node, field) && !supportsNodeAppearance(source.profile))
-        report('PROFILE_KIND', at(path, field), 'Node appearance requires editorial-v2, editorial-v3 or c4-modern-v1.');
+        report('PROFILE_KIND', at(path, field), 'Node appearance requires an editorial role-card profile, editorial-v2 or a modern C4 profile.');
     }
     if (has(node, 'iconId') && !isIconId(node.iconId)) report('INVALID_ICON', at(path, 'iconId'), 'Use a canonical bundled icon ID.');
     if (has(node, 'shape') && !validNodeShape(node.shape, node.kind ?? 'component'))
@@ -212,7 +215,7 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
       report('INVALID_BADGE', at(path, 'badge'), 'Badge text must be one trimmed line of 1–24 characters.');
     if (has(node, 'tone')) {
       oneOf(node.tone, `${path}/tone`, EDITORIAL_TONES);
-      if (!hasEditorialCardOptions(source.profile)) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2 or editorial-v3.');
+      if (!hasEditorialCardOptions(source.profile)) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2, editorial-v3 or editorial-v4.');
       if (node.id === source.accent) report('TONE_CONFLICT', `${path}/tone`, 'Choose either a tone or the author accent for this card.');
     }
     if (has(node, 'size')) oneOf(node.size, `${path}/size`, cardSizesForProfile(source.profile));

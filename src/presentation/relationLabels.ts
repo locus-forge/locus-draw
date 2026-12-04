@@ -1,3 +1,4 @@
+import { isModernProfile } from './profiles.js';
 import { matchesPresentationFont } from "../scene/handwritten.js";
 import type { Box, EdgeRoute, Position } from '../graph-layout/types.js';
 import type { DrawEdge, DrawLayoutInput, DrawingModel, LabelAnchor, SceneElementView } from '../scene/types.js';
@@ -1127,8 +1128,8 @@ function drawnPairTouchesBox(
 
 export function relationLabelTypography(model: LabelModel) {
   const profile = model.presentationProfile;
-  const fontSize = hasEditorialCardOptions(profile) ? 13 : profile === C4_REFERENCE_PROFILE || profile === 'c4-modern-v1' || profile === 'task-card-v1' ? 14 : 15;
-  const fontFamily = profile === C4_REFERENCE_PROFILE || profile === 'c4-modern-v1' || hasEditorialCardOptions(profile) || profile === 'task-card-v1' ? 2 : 3;
+  const fontSize = hasEditorialCardOptions(profile) ? 13 : profile === C4_REFERENCE_PROFILE || isModernProfile(profile) || profile === 'task-card-v1' ? 14 : 15;
+  const fontFamily = profile === C4_REFERENCE_PROFILE || isModernProfile(profile) || hasEditorialCardOptions(profile) || profile === 'task-card-v1' ? 2 : 3;
   return {fontSize, fontFamily: model.handwritten ? 5 : fontFamily};
 }
 
@@ -1227,8 +1228,8 @@ function collisionSafeAnchor(anchor: LabelAnchor, label: SizedElement, ownPoints
 
 /** Reanchor only mapped presentation parts after native arrow geometry changes. */
 export function reanchorDiagramLabels(elements: SceneElementView[], budget = createWorkBudget("inspection"), model?: RouteModel) {
-  const modern = model ? model.presentationProfile === 'c4-modern-v1'
-    : elements.some(e => e.part?.kind === 'node' && e.part.role === 'shape' && e.part.presentation === 'c4-modern-v1');
+  const modern = model ? isModernProfile(model.presentationProfile)
+    : elements.some(e => e.part?.kind === 'node' && e.part.role === 'shape' && isModernProfile(e.part.presentation));
   function labelRoute(element: SceneElementView) {
     const paint = model ? routePaint(model, element.part!.subjectId) : modern &&
       (element.endArrowhead === 'arrow' || element.endArrowhead === 'triangle') && element.strokeWidth && element.strokeStyle
@@ -1581,7 +1582,7 @@ export function assertPlacedCurveLabels(model: RouteModel, labels: ReadonlyMap<s
   if (budget.purpose !== 'build') return;
   for (const [id, label] of labels) {
     if (!label.noSlot) continue;
-    if (model.presentationProfile === 'c4-modern-v1')
+    if (isModernProfile(model.presentationProfile))
       throw declaredRouteObstructed(id, 'No label position clears the painted routes. Move the cards or change the label position.');
     if (edgeShape(model, id) !== 'curved') continue;
     throw unreadableCurve(id, 'No collision-free label slot remains on the final route set.',
