@@ -2,10 +2,10 @@
 title: Source admission API
 type: overview
 status: active
-updated: "2026-12-04T14:44:00Z"
-source_commit: "551652b9b7cc"
+updated: "2026-12-04T15:07:23Z"
+source_commit: "b2de9587b2a9"
 update_event: "sync"
-context: "changes=L files=27"
+context: "changes=L files=28"
 description: "Defines source admission, validation and CommonMark consumers."
 ---
 
@@ -78,7 +78,7 @@ generator serializes `isPlainText` and `parseRelationshipBody` together from the
 installed ESM functions; keep that pair self-contained. Map-specific URL,
 asset-namespace, document, and archive policies remain in Map.
 
-`C4_REFERENCE_PROFILE`, `EDITORIAL_PROFILE` (v1), `EDITORIAL_V2_PROFILE`, `EDITORIAL_V3_PROFILE`, and
+`C4_REFERENCE_PROFILE`, `C4_MODERN_PROFILE`, `EDITORIAL_PROFILE` (v1), `EDITORIAL_V2_PROFILE`, `EDITORIAL_V3_PROFILE`, and
 `REGISTERED_SOURCE_PRESENTATION_PROFILES` describe the admitted source profiles;
 they do not promise that a downstream compiler is installed. Map retains
 `compileDiagramSource`, its model and chain contracts, and adapters that translate

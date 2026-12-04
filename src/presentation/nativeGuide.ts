@@ -1,3 +1,4 @@
+import { isRoleCardProfile } from './profiles.js';
 import type { Box } from '../graph-layout/types.js';
 import type { DrawingModel, DrawGuideRole, DrawGuideRelation, SceneElementView } from '../scene/types.js';
 import type { CardOptions } from './cards/template.js';
@@ -96,7 +97,7 @@ export function createNativeGuide(model: GuideModel, boxes: ReadonlyMap<string, 
       for (const part of cardBodyParts(item.body, { ...origin, width: 28, height: 26 }, item, 6)) {
         const { role, ...shape } = part;
         elements.push(handwrittenElement({ ...base, ...shape,
-          ...(template.id === 'editorial-v3' && role === 'card-cap' ? { backgroundColor: item.panel } : {}),
+          ...(isRoleCardProfile(template.id) && role === 'card-cap' ? { backgroundColor: item.panel } : {}),
           strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? shape.strokeWidth, id: `${prefix}:${role}`, groupIds }, cardHatch));
       }
       for (const part of glyphParts(item.glyph, 20, { legacy: template ? template.id === undefined : legacy, template })) {

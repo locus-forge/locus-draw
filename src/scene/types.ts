@@ -26,6 +26,7 @@ export type DrawProfile =
   | "editorial-v1"
   | "editorial-v2"
   | "editorial-v3"
+  | "c4-modern-v1"
   | "task-card-v1";
 export interface DrawNode {
   id: string;

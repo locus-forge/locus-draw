@@ -4,7 +4,7 @@ import {
 } from "../presentation/conversion.js";
 import { hydrateSnapshot } from "./snapshot.js";
 import { DrawSceneError } from "../presentation/errors.js";
-import { isEditorialPresentationProfile } from "../presentation/profiles.js";
+import { pageBackground } from "../presentation/profiles.js";
 import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { DrawSceneBuild, SceneElement } from "./types.js";
@@ -131,7 +131,7 @@ export async function convertScene(build: DrawSceneBuild) {
       exportEmbedScene: false,
       exportBackground: true,
       viewBackgroundColor:
-        isEditorialPresentationProfile(build.profile) ? "#F5F5F5" : "#ffffff",
+        pageBackground(build.profile),
       exportWithDarkMode: false,
     },
     files: {},

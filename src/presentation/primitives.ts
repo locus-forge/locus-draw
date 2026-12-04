@@ -1,3 +1,4 @@
+export { C4_MODERN } from './cards/templates/c4-modern.js';
 import type { LayoutRuntime } from '../graph-layout/runtime-types.js';
 import {
   autoLayout as runAutoLayout, toLayoutRequest as createLayoutRequest,
