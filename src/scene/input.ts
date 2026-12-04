@@ -246,6 +246,13 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
     }
   }
 
+  // A zero stroke is replaced during official restore. The native key leaves
+  // eight units between a role swatch and its label.
+  function guideStrokeWidth(width: unknown, path: string) {
+    if (width !== undefined && (typeof width !== 'number' || !Number.isFinite(width) || width <= 0 || width > 8))
+      fail(path, 'Guide stroke width must be greater than zero and at most 8.');
+  }
+
   function guide(value: unknown, path: string) {
     const keys = ["title", "scope", "roles", "relationKeys", "fillLabel", "appearance", "claims", "orderHint"];
     if (!closed(value, path, keys, keys)) return;
@@ -257,7 +264,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       optionalChoice(role, p, "glyph", glyphs);
       optionalChoice(role, p, "body", ["rectangle", "hexagon", "cylinder", "document"]);
       optionalChoice(role, p, "strokeStyle", strokes);
-      if (role.strokeWidth !== undefined) range(role.strokeWidth, at(p, "strokeWidth"), 0, LIMITS.inputCoordinate);
+      guideStrokeWidth(role.strokeWidth, at(p, "strokeWidth"));
       if (role.roundness !== undefined && role.roundness !== null && closed(role.roundness, at(p, "roundness"), ["type", "value"], ["type"])) {
         choice(role.roundness.type, at(at(p, "roundness"), "type"), [1, 2, 3]);
         if (role.roundness.value !== undefined)
@@ -270,7 +277,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       choice(relation.arrowhead, at(p, "arrowhead"), arrowheads);
       optionalChoice(relation, p, "startArrowhead", arrowheads);
       optionalChoice(relation, p, "strokeStyle", strokes);
-      if (relation.strokeWidth !== undefined) range(relation.strokeWidth, at(p, "strokeWidth"), 0, LIMITS.inputCoordinate);
+      guideStrokeWidth(relation.strokeWidth, at(p, "strokeWidth"));
     });
   }
 

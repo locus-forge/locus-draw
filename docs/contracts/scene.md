@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-12-01T14:59:09Z"
-source_commit: "21665638eddb"
+updated: "2026-12-04T14:26:48Z"
+source_commit: "a1a94a4ce93d"
 update_event: "sync"
-context: "changes=M files=9"
+context: "changes=S files=3"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -86,8 +86,7 @@ source and Map semantic rules remain with their existing owners.
 `body`, `fill`, `stroke`, `ink`, `panel`, optional `roundness.type/value`, `strokeStyle` and `strokeWidth`). The body can be
 `rectangle`, `hexagon`, `cylinder` or a folded-corner `document`.
 `DrawGuideRelation` describes a relation sample (`id`, `label`, `stroke`, `arrowhead`,
-optional `startArrowhead`, `strokeStyle` and `strokeWidth`). These replace an open arbitrary-record
-contract; document metadata is not reading-key content.
+optional `startArrowhead`, `strokeStyle` and `strokeWidth`). Both sample widths must be finite, greater than zero and at most 8 scene units.
 
 Required fields, nested object/list types, finite numbers and closed choices are
 validated before placement. A required field cannot be omitted or set to `undefined`;
