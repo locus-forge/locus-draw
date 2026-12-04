@@ -26,3 +26,14 @@ it('draws a folded document and authored stroke widths in the native guide', () 
   expect(elements.find(e => e.id.endsWith('file:card-fold'))?.points).toHaveLength(3);
   expect(elements.find(e => e.id.endsWith('support:sample'))).toMatchObject({ strokeWidth: 1.7, endArrowhead: 'arrow' });
 });
+
+it.each([['#123', ':112233'], ['navy', ':000080'], ['var(--ink)', '']])(
+  'renders prepared guide ink %s without inserting CSS into the image key', (ink, suffix) => {
+    const iconId = 'arch_terminal_03-01';
+    const elements = createNativeGuide({ id: 'example', presentationProfile: 'editorial-v4' },
+      new Map([['a', { x: 0, y: 0, width: 320, height: 100 }]]),
+      { title: 'Key', scope: '', claims: '', orderHint: '', fillLabel: '', appearance: '',
+        roles: [{ id: 'cli', label: 'CLI', shape: 'rectangle', fill: '#fff', stroke: '#111',
+          panel: '#eee', ink, iconId }], relationKeys: [] }, text => text, (_model, role) => role);
+    expect(elements.find(el => el.type === 'image')?.fileId).toBe('draw-icon:v1:' + iconId + suffix);
+  });

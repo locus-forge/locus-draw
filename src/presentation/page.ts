@@ -1,3 +1,4 @@
+import { isModernProfile } from './profiles.js';
 import { isRoleCardProfile } from './profiles.js';
 import { editorialToneFor } from '../source/profiles.js';
 import { SAVED_NARROW_EDITORIAL_CARD } from './cards/templates/editorial-v2.js';
@@ -60,7 +61,7 @@ const box = (element: SceneElementView): Box => ({ x: element.x, y: element.y, w
 const titleFontSize = (model: DrawingModel) => model.presentationProfile === C4_REFERENCE_PROFILE ? 31 : 40;
 const pageHeaderSpecs = (model: DrawingModel) => [
   ...(model.page!.eyebrow ? [{ role: 'eyebrow', source: model.page!.eyebrow, size: 12, gap: 8, color: '#5A6580' }] : []),
-  { role: 'title', source: model.page!.title, size: titleFontSize(model), gap: model.page!.question ? 8 : 0, color: model.presentationProfile === 'c4-modern-v1' ? '#172C32' : '#2D3142' },
+  { role: 'title', source: model.page!.title, size: titleFontSize(model), gap: model.page!.question ? 8 : 0, color: isModernProfile(model.presentationProfile) ? '#172C32' : '#2D3142' },
   ...(model.page!.question ? [{ role: 'question', source: model.page!.question, size: 18, gap: 0, color: '#4F5D75' }] : []),
 ];
 const canonicalAutoPageWidth = (model: DrawingModel, budget: WorkBudget) => {

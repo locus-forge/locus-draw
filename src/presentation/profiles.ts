@@ -1,27 +1,27 @@
 import type { DrawLayoutInput } from '../scene/types.js';
 
-type DiagramPresentationProfile = 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'editorial-v3' | 'c4-modern-v1' | 'task-card-v1';
+type DiagramPresentationProfile = 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'editorial-v3' | 'editorial-v4' | 'c4-modern-v2' | 'c4-modern-v1' | 'task-card-v1';
 type PresentationRoutingModel = { layout?: Pick<DrawLayoutInput, 'presentation'> };
 export type RelationPresentation = NonNullable<DrawLayoutInput['presentation']>['relations'][string];
 
-import { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, isRoleCardProfile, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile } from '../source/profiles.js';
-export { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, isRoleCardProfile, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile };
+import { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile } from '../source/profiles.js';
+export { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile };
 export const ARCHIMATE_PROFILE = 'archimate-application-v1';
 export const STRUCTURE_PROFILE = 'compact-b-structure-v1';
 export const SCENARIO_PROFILE = 'compact-b-scenario-candidate-v1';
 export const DIAGRAM_CARD_PRESENTATION = 'diagram-card-v1';
 export const isDecisionNode = (node: { kind?: string } | null | undefined) => node?.kind === 'decision';
-export const isDiagramPresentationProfile = (value: unknown): value is DiagramPresentationProfile => value === C4_MODERN_PROFILE || value === C4_REFERENCE_PROFILE || value === TASK_CARD_PROFILE || isEditorialPresentationProfile(value);
+export const isDiagramPresentationProfile = (value: unknown): value is DiagramPresentationProfile => isModernProfile(value) || value === C4_REFERENCE_PROFILE || value === TASK_CARD_PROFILE || isEditorialPresentationProfile(value);
 export const relationPresentation = (input: PresentationRoutingModel, id: string): RelationPresentation => input.layout?.presentation?.relations?.[id] ?? {display:true,line:'solid',colour:'default'};
 export const diagramRouting = (input: PresentationRoutingModel) => input.layout?.presentation?.routing ?? 'orthogonal';
 export function pageBackground(profile: unknown) {
-  return profile === C4_MODERN_PROFILE ? '#FBF8F2' : isEditorialPresentationProfile(profile) ? '#F5F5F5' : '#ffffff';
+  return isModernProfile(profile) ? '#FBF8F2' : isEditorialPresentationProfile(profile) ? '#F5F5F5' : '#ffffff';
 }
 
 /** Authored choices resolve identically in the router, the scene, and both keys. */
 export function diagramEdgeStyle(model: PresentationRoutingModel & { presentationProfile?: string }, id: string) {
   const { colour, line } = relationPresentation(model, id);
-  const modern = model.presentationProfile === C4_MODERN_PROFILE;
+  const modern = isModernProfile(model.presentationProfile);
   const reference = model.presentationProfile === C4_REFERENCE_PROFILE;
   const primary = modern && colour === 'accent' && line === 'solid';
   const support = modern && colour === 'muted' && line === 'dashed';
@@ -34,6 +34,6 @@ export function diagramEdgeStyle(model: PresentationRoutingModel & { presentatio
 }
 // Earlier profiles retain their historical centerline clearance policy.
 export function routePaint(model: PresentationRoutingModel & { presentationProfile?: string }, id: string) {
-  return model.presentationProfile === C4_MODERN_PROFILE ? diagramEdgeStyle(model, id) : undefined;
+  return isModernProfile(model.presentationProfile) ? diagramEdgeStyle(model, id) : undefined;
 }
 export const BUILD_FIT = Object.freeze({viewport:Object.freeze({width:1898,height:909}),minZoom:0.1,maxZoom:30,paddingFraction:0.94,maxSideDrop:0.2});

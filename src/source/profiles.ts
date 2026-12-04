@@ -5,16 +5,22 @@ export const EDITORIAL_PROFILE = 'editorial-v1';
 export const EDITORIAL_V2_PROFILE = 'editorial-v2';
 export const EDITORIAL_V3_PROFILE = 'editorial-v3';
 export const C4_MODERN_PROFILE = 'c4-modern-v1';
+export const C4_MODERN_V2_PROFILE = 'c4-modern-v2';
+export const EDITORIAL_V4_PROFILE = 'editorial-v4';
+export const isTitleFirstProfile = (profile: unknown): profile is typeof C4_MODERN_V2_PROFILE | typeof EDITORIAL_V4_PROFILE =>
+  profile === C4_MODERN_V2_PROFILE || profile === EDITORIAL_V4_PROFILE;
+export const isModernProfile = (profile: unknown): profile is typeof C4_MODERN_PROFILE | typeof C4_MODERN_V2_PROFILE =>
+  profile === C4_MODERN_PROFILE || profile === C4_MODERN_V2_PROFILE;
 export const TASK_CARD_PROFILE = 'task-card-v1';
 export const EDITORIAL_TONES = Object.freeze(['negative', 'caution', 'positive'] as const);
 export type EditorialTone = typeof EDITORIAL_TONES[number];
 export function editorialToneFor(tones: Readonly<Record<string, EditorialTone>> | undefined, id: string) {
   return tones && Object.hasOwn(tones, id) ? tones[id] : undefined;
 }
-export const hasEditorialCardOptions = (profile: unknown): profile is typeof EDITORIAL_V2_PROFILE | typeof EDITORIAL_V3_PROFILE =>
-  profile === EDITORIAL_V2_PROFILE || profile === EDITORIAL_V3_PROFILE;
-export const isRoleCardProfile = (profile: unknown): profile is typeof EDITORIAL_V3_PROFILE | typeof C4_MODERN_PROFILE =>
-  profile === EDITORIAL_V3_PROFILE || profile === C4_MODERN_PROFILE;
+export const hasEditorialCardOptions = (profile: unknown): profile is typeof EDITORIAL_V2_PROFILE | typeof EDITORIAL_V3_PROFILE | typeof EDITORIAL_V4_PROFILE =>
+  profile === EDITORIAL_V2_PROFILE || profile === EDITORIAL_V3_PROFILE || profile === EDITORIAL_V4_PROFILE;
+export const isRoleCardProfile = (profile: unknown): profile is typeof EDITORIAL_V3_PROFILE | typeof C4_MODERN_PROFILE | typeof C4_MODERN_V2_PROFILE | typeof EDITORIAL_V4_PROFILE =>
+  profile === EDITORIAL_V3_PROFILE || profile === C4_MODERN_PROFILE || isTitleFirstProfile(profile);
 export const supportsDecision = isRoleCardProfile;
 const standardSizes = Object.freeze(['normal', 'wide'] as const);
 const editorialSizes = Object.freeze([...standardSizes, 'extra-wide'] as const);

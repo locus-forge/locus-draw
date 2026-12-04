@@ -798,7 +798,7 @@ describe("bundled and public asset search", () => {
         ),
         "utf8",
       ));
-      expect(bundledManifest(pack)).toEqual(baseline);
+      expect(bundledManifest(pack).filter(item => !item.id.startsWith("arch_"))).toEqual(baseline);
     }
   });
 

@@ -4,11 +4,10 @@
 
 The project maintainers attested on 2026-07-18 that the complete bundled `core`
 and `trading` SVG asset set was authored for this project. This is the explicit
-provenance statement for all 128 assets listed in the two canonical v2
-manifests:
+provenance statement for the original 128 assets in the two manifests.
 
-- `assets/core/manifest.json` — 64 project-authored SVGs.
-- `assets/trading/manifest.json` — 64 project-authored SVGs.
+- `assets/core/manifest.json` — 64 original project-authored SVGs.
+- `assets/trading/manifest.json` — 64 original project-authored SVGs.
 
 Each manifest descriptor binds this statement to the shipped file through its
 exact `provenance.svg_sha256` value.
@@ -27,3 +26,7 @@ missing, its recorded hash differs, its attestation binding is absent, or its
 SPDX identifier is not the allowed `MIT` value. Any future third-party asset
 requires a separately verified source, license, and attribution before it can
 enter a bundled manifest.
+
+## Architecture outlines
+
+The twelve `arch_*` drawings were authored for Locus Draw on a 24-unit grid. They ship under the project’s MIT license in the core pack. Their descriptors reference this section and identify the packaged SVG before any per-card ink is applied.

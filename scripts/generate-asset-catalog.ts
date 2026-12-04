@@ -82,6 +82,7 @@ export const GENERATED_CATALOG_PATHS = [
   "assets/trading/manifest.json",
   "assets/trading/manifest.csv",
   "catalog-review/assets/v1/trading/index.html",
+  "catalog-review/assets/v1/architecture/index.html",
   "src/source/iconIds.ts",
 ] as const;
 
@@ -230,7 +231,7 @@ function escapeHtml(value: string): string {
 function renderContactSheet(
   pack: BundledAssetPack,
   descriptors: readonly AssetDescriptor[],
-  digest: string,
+  digest?: string,
 ): string {
   const cards = descriptors.map((descriptor) => `      <article class="asset" data-asset-id="${escapeHtml(descriptor.id)}">
         <img src="../../../../assets/${pack}/svg/${escapeHtml(descriptor.filename)}" alt="" width="160" height="160">
@@ -264,7 +265,7 @@ function renderContactSheet(
 <body>
   <header>
     <h1>${pack} asset catalog</h1>
-    <p class="meta">${descriptors.length} assets · catalog SHA-256 ${digest}</p>
+    <p class="meta">${descriptors.length} assets${digest ? " · catalog SHA-256 " + digest : ""}</p>
   </header>
   <main class="catalog">
 ${cards}
@@ -359,14 +360,13 @@ function validateCatalogReleasePolicy(
   manifests: Readonly<Record<BundledAssetPack, ParsedAssetManifest>>,
   descriptors: readonly AssetDescriptor[],
 ): void {
-  if (descriptors.length !== 128) throw new Error("bundled catalog must contain exactly 128 assets");
   const descriptorById = new Map(descriptors.map((descriptor) => [descriptor.id, descriptor]));
   for (const descriptor of descriptors) {
     const provenance = descriptor.provenance;
     if (
       provenance.source_kind !== "project-authored"
       || provenance.source_url !== PROJECT_SOURCE_URL
-      || provenance.source_ref !== PROVENANCE_SOURCE_REF
+      || provenance.source_ref !== (descriptor.group === "arch" ? "assets/PROVENANCE.md#architecture-outlines" : PROVENANCE_SOURCE_REF)
       || provenance.license_spdx !== "MIT"
       || provenance.license_url !== PROJECT_LICENSE_URL
       || provenance.attribution !== PROJECT_ATTRIBUTION
@@ -381,9 +381,6 @@ function validateCatalogReleasePolicy(
     }
   }
   for (const pack of PACKS) {
-    if (manifests[pack].assets.length !== 64) {
-      throw new Error(`${pack}: bundled manifest must contain exactly 64 assets`);
-    }
     const manifestFilenames = new Set(
       manifests[pack].assets.map((item) => descriptorById.get(item.id)?.filename),
     );
@@ -421,7 +418,7 @@ function validateFrozenLegacyBaseline(
     sourceRoot,
     `catalog-review/assets/v1/baseline/${pack}-manifest-v1.json`,
   );
-  const expected = canonicalJson(legacyManifest(descriptors));
+  const expected = canonicalJson(legacyManifest(descriptors.filter(item => !item.id.startsWith("arch_"))));
   const frozen = readFileSync(path, "utf8");
   if (frozen !== expected) {
     throw new Error(
@@ -465,6 +462,8 @@ export function generateAssetCatalog(
   validateDescriptorEvidence(sourceRoot, descriptors);
   const digest = catalogSha256(descriptors);
 
+  const legacy = descriptors.filter(asset => !asset.id.startsWith("arch_"));
+  const legacyDigest = catalogSha256(legacy);
   const outputs = new Map<string, string>();
   let offset = 0;
   for (const pack of PACKS) {
@@ -476,9 +475,11 @@ export function generateAssetCatalog(
     outputs.set(`assets/${pack}/manifest.csv`, renderCsv(pack, envelope.assets));
     outputs.set(
       `catalog-review/assets/v1/${pack}/index.html`,
-      renderContactSheet(pack, envelope.assets, digest),
+      renderContactSheet(pack, envelope.assets.filter(asset => !asset.id.startsWith("arch_")), legacyDigest),
     );
   }
+  outputs.set("catalog-review/assets/v1/architecture/index.html",
+    renderContactSheet("core", descriptors.filter(asset => asset.id.startsWith("arch_"))));
   outputs.set("src/source/iconIds.ts", [
     "// Generated from the core and trading manifests by assets:generate.",
     "export const iconIds: readonly string[] = Object.freeze([",

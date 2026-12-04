@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-12-04T15:38:10Z"
-source_commit: "25adc2a05daa"
+updated: "2026-12-04T18:31:16Z"
+source_commit: "4af2d4deb3eb"
 update_event: "sync"
-context: "changes=XL files=34"
+context: "changes=M files=5"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -48,7 +48,7 @@ choices, and optional prepared reading-key content. Relations carry separate
 evidence, assets, cue approval or UI state. `profile` is explicit; `template`
 selects an existing saved template when a document consumer needs it. Supported
 markers include `legacy`, `e2`, `c4-2b`, compact structure, scenario candidate,
-ArchiMate application, C4 reference, `c4-modern-v1`, `editorial-v1`, `editorial-v2` and `editorial-v3`. Family is semantic, component,
+ArchiMate application, C4 reference, `c4-modern-v1`, `c4-modern-v2`, and `editorial-v1` through `editorial-v4`. Family is semantic, component,
 sequence or decision. Existing IDs, seeds, paint order and profile measurements
 are retained. Unknown profiles fail before placement.
 The modern C4 profile uses warm paper, role-colored faces and badges, tinted
@@ -57,21 +57,23 @@ Its primary and supporting arrows use the width and head resolved from the autho
 relation style. Label placement and move repair measure the two open wings or the
 filled triangle, including the stroke width and short final segment.
 
-For editorial-v2, editorial-v3 and modern C4, `layout.presentation.nodeAppearance`
+For editorial-v2 through editorial-v4 and modern C4, `layout.presentation.nodeAppearance`
 maps selected node IDs to their explicit `iconId`, `shape` and `badge` fields.
 Each entry has at least one field. A missing field inherits the selected template.
 Membership, role compatibility, badge length and canonical catalog IDs are checked
-before layout. Official browser conversion embeds one packaged SVG per distinct ID.
+before layout. Official browser conversion embeds one packaged SVG per distinct file key.
 When calling Excalidraw's SVG exporter directly, pass its files through
 `svgExportFiles(files)` from `@locus-forge/locus-draw/scene/browser`. The SVG renderer
 uses CSS selectors for symbol names. This adapter supplies selector-safe names for
 the export while the original scene and file references keep their canonical IDs.
-Catalog images use the `icon-image` part and a `draw-icon:v1:<id>` file reference.
+Catalog images use the `icon-image` part. Original artwork uses `draw-icon:v1:<id>`.
+Tinted monoline artwork uses `draw-icon:v1:<id>:<rrggbb>`, with lowercase hex digits.
+Pass the file key to `catalogIconForFile` from `assets/browser` to recover its ID and ink.
 [Authoring fields and examples](../../skills/locus-draw/references/node-appearance.md)
 
 The editorial markers select distinct native templates: v1 retains its outlined
 tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifiers,
-14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. All three retain the paper background,
+14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. V4 puts the title first and suppresses the generic component label and glyph on action cards. All four retain the paper background,
 accent identity and native editable text. Saved geometry keeps its exact marker;
 scene admission rejects parts from different editorial templates.
 
@@ -145,7 +147,7 @@ encode the cross-record refinement.
 | Hint | Exactly one `SourceHint` form: row/column/lane list, or node with place/below/rightOf |
 | Route and port side | top/right/bottom/left (`graph-layout/pipeline.ts`, source port contract) |
 | Relation line / colour token | solid/dashed/dotted / default/api/accent/muted (`nativePresentation.js:nativeEdgeStyle`) |
-| Card size / routing | `cardSizesForProfile(template ?? profile)` includes `extra-wide` for `editorial-v2` and `editorial-v3` / orthogonal, rounded, straight, curved |
+| Card size / routing | `cardSizesForProfile(template ?? profile)` includes `extra-wide` for `editorial-v2` through `editorial-v4` / orthogonal, rounded, straight, curved |
 | Area style | dashed/tinted/outline (`areas.js:areaStyle`) |
 | Label anchor | Required at in [0.1,0.9], side above/below/left/right, gap in [8,24]; or literal `auto` |
 | Port fraction | Required finite at in [0.1,0.9] after source projection |

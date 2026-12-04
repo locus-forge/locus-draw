@@ -4228,6 +4228,606 @@
       ]
     },
     {
+      "id": "arch_terminal_03-01",
+      "language": "en",
+      "label": "Terminal prompt",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_terminal_03-01.svg#title:Terminal prompt"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "arch_terminal_03-01",
+      "language": "ru",
+      "label": "Командная строка",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_terminal_03-01.svg#title:Terminal prompt"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "arch_browser_03-02",
+      "language": "en",
+      "label": "Browser window",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_browser_03-02.svg#title:Browser window"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "arch_browser_03-02",
+      "language": "ru",
+      "label": "Окно браузера",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_browser_03-02.svg#title:Browser window"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "arch_config_file_03-03",
+      "language": "en",
+      "label": "Configuration file",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_config_file_03-03.svg#title:Configuration file"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "arch_config_file_03-03",
+      "language": "ru",
+      "label": "Файл конфигурации",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_config_file_03-03.svg#title:Configuration file"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "arch_skill_booklet_03-04",
+      "language": "en",
+      "label": "Instruction booklet",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_skill_booklet_03-04.svg#title:Instruction booklet"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "arch_skill_booklet_03-04",
+      "language": "ru",
+      "label": "Сборник инструкций",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_skill_booklet_03-04.svg#title:Instruction booklet"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "arch_build_package_03-05",
+      "language": "en",
+      "label": "Build package",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_build_package_03-05.svg#title:Build package"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;data"
+        }
+      ]
+    },
+    {
+      "id": "arch_build_package_03-05",
+      "language": "ru",
+      "label": "Пакет сборки",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_build_package_03-05.svg#title:Build package"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;data"
+        }
+      ]
+    },
+    {
+      "id": "arch_adapter_03-06",
+      "language": "en",
+      "label": "Protocol adapter",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_adapter_03-06.svg#title:Protocol adapter"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;service"
+        }
+      ]
+    },
+    {
+      "id": "arch_adapter_03-06",
+      "language": "ru",
+      "label": "Адаптер протокола",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_adapter_03-06.svg#title:Protocol adapter"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;service"
+        }
+      ]
+    },
+    {
+      "id": "arch_message_queue_03-07",
+      "language": "en",
+      "label": "Message queue",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_message_queue_03-07.svg#title:Message queue"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;event"
+        }
+      ]
+    },
+    {
+      "id": "arch_message_queue_03-07",
+      "language": "ru",
+      "label": "Очередь сообщений",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_message_queue_03-07.svg#title:Message queue"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;event"
+        }
+      ]
+    },
+    {
+      "id": "arch_git_repository_03-08",
+      "language": "en",
+      "label": "Git repository",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_git_repository_03-08.svg#title:Git repository"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "arch_git_repository_03-08",
+      "language": "ru",
+      "label": "Репозиторий Git",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_git_repository_03-08.svg#title:Git repository"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "arch_folder_03-09",
+      "language": "en",
+      "label": "Local folder",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_folder_03-09.svg#title:Local folder"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "arch_folder_03-09",
+      "language": "ru",
+      "label": "Локальная папка",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_folder_03-09.svg#title:Local folder"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "arch_markdown_document_03-10",
+      "language": "en",
+      "label": "Markdown document",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_markdown_document_03-10.svg#title:Markdown document"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "arch_markdown_document_03-10",
+      "language": "ru",
+      "label": "Документ Markdown",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_markdown_document_03-10.svg#title:Markdown document"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "arch_inspector_03-11",
+      "language": "en",
+      "label": "Inspector lens",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_inspector_03-11.svg#title:Inspector lens"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;general;control"
+        }
+      ]
+    },
+    {
+      "id": "arch_inspector_03-11",
+      "language": "ru",
+      "label": "Лупа инспектора",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_inspector_03-11.svg#title:Inspector lens"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;general;control"
+        }
+      ]
+    },
+    {
+      "id": "arch_validation_shield_03-12",
+      "language": "en",
+      "label": "Validation shield",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_validation_shield_03-12.svg#title:Validation shield"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:security;general;control"
+        }
+      ]
+    },
+    {
+      "id": "arch_validation_shield_03-12",
+      "language": "ru",
+      "label": "Щит проверки",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "svg-title",
+          "ref": "assets/core/svg/arch_validation_shield_03-12.svg#title:Validation shield"
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:security;general;control"
+        }
+      ]
+    },
+    {
       "id": "trading_tech_chart_up_01-01",
       "language": "en",
       "label": "Tech Chart Up",

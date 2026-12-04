@@ -29,11 +29,11 @@ when the system changes.
 
 ## Install
 
-Use Node.js `^20.19.0 || >=22.12.0`. To install version 0.2.0 once it is
+Use Node.js `^20.19.0 || >=22.12.0`. To install version 0.3.0 once it is
 published to npm, run this in the project where you want to draw:
 
 ```sh
-npm install @locus-forge/locus-draw@0.2.0
+npm install @locus-forge/locus-draw@0.3.0
 ```
 
 Before the first release, you can install the verified candidate tarball in

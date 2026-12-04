@@ -192,7 +192,7 @@ function validateLedger(ledger) {
     ledger.catalog_schema_version !== 2 ||
     ledger.taxonomy_version !== 1 ||
     !Array.isArray(ledger.records) ||
-    ledger.records.length !== 256
+    ledger.records.length < 256
   ) {
     throw new Error("Descriptor evidence ledger has an invalid v1 envelope.");
   }
@@ -752,8 +752,8 @@ export async function runBenchmark(options) {
   const catalogByQualifiedId = new Map();
   for (const pack of corpus.packs) {
     const ids = runtime.AssetRegistry.bundled(pack).ids();
-    if (ids.length !== 64) {
-      throw new Error(`Bundled pack '${pack}' has ${ids.length} ids, expected 64.`);
+    if (ids.filter(id => !id.startsWith('arch_')).length !== 64) {
+      throw new Error(`Bundled pack '${pack}' must retain its 64 legacy IDs.`);
     }
     for (const id of ids) {
       const descriptor = runtime.getAssetDescriptor(pack, id);
@@ -765,9 +765,9 @@ export async function runBenchmark(options) {
       catalogByQualifiedId.set(`${pack}:${id}`, canonical);
     }
   }
-  if (catalogByQualifiedId.size !== 128) {
+  if (catalogByQualifiedId.size !== snapshotEntries.length) {
     throw new Error(
-      `Combined catalog has ${catalogByQualifiedId.size} qualified ids, expected 128.`,
+      `Combined catalog has ${catalogByQualifiedId.size} qualified ids for ${snapshotEntries.length} descriptors.`,
     );
   }
   for (const query of corpus.queries) {

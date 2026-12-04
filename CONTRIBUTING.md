@@ -29,7 +29,7 @@ npm ci --no-audit --no-fund
 npm run typecheck
 npm run release:check
 npm run public:check
-npm run pack:npm -- --version 0.2.0 --out-dir build/release-candidate
+npm run pack:npm -- --version 0.3.0 --out-dir build/release-candidate
 ```
 
 Install the resulting tarball in an empty consumer project and run the

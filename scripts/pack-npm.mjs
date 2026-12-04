@@ -21,6 +21,7 @@ async function main() {
   try { await lstat(out); throw new Error("The output directory must be new."); }
   catch (error) { if (error.code !== "ENOENT") throw error; }
   const inputs = [...metadata.files.filter(name => name !== "dist"), "src/", "tsconfig.json", "package.json", "LICENSE",
+    "catalog-review/assets/v1/baseline/",
     "scripts/build-browser-icons.mjs", "scripts/build-standalone-client.mjs", "scripts/renderer-font-notices.txt", "scripts/renderer-upstream-licenses.txt"];
   const options = { cwd: root, maxBuffer: 4 * 1024 * 1024 };
   if ((await exec("git", ["ls-files", "--others", "--exclude-standard", "-z", "--", ...inputs], options)).stdout)

@@ -7,7 +7,7 @@ const ids = [];
 for (const pack of ['core', 'trading']) {
   const dir = new URL('./assets/' + pack + '/', root);
   const manifest = JSON.parse(await readFile(new URL('manifest.json', dir), 'utf8'));
-  assert.equal(manifest.assets.length, 64);
+  assert.equal(manifest.assets.length, pack === 'core' ? 76 : 64);
   for (const { id, filename } of manifest.assets) {
     ids.push(id);
     assert.ok(isIconId(id));
@@ -15,6 +15,6 @@ for (const pack of ['core', 'trading']) {
   }
 }
 assert.deepEqual(iconIds, ids);
-assert.equal(new Set(ids).size, 128);
+assert.equal(new Set(ids).size, 140);
 await assert.rejects(loadIconSvg('../core/manifest.json'), RangeError);
-console.log('Verified all 128 packaged SVGs through assets/browser.');
+console.log('Verified all 140 packaged SVGs through assets/browser.');
