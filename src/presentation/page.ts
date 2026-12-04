@@ -943,7 +943,7 @@ export function inspectEditorialHatchPair(model: DrawingModel, part: ProtectedPa
   byId: ElementIndex, report: ElementReporter) {
   const profile = model.template ?? model.presentationProfile;
   if ((profile !== EDITORIAL_V2_PROFILE && !isRoleCardProfile(profile)) || !part.sampleNodeId || !part.sample) return;
-  const outline = isRoleCardProfile(profile) ? byId.get(semanticElementId('node', part.sampleNodeId, 'card-outline')) : undefined;
+  const outline = byId.get(semanticElementId('node', part.sampleNodeId, 'card-outline'));
   const owner = outline ?? byId.get(semanticElementId('node', part.sampleNodeId, 'shape'));
   const sample = part.sample;
   if (![sample.fillStyle, swatch?.fillStyle, owner?.fillStyle].includes('hachure')) return;

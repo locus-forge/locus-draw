@@ -1,3 +1,4 @@
+import { iconFileId } from '../assets/iconFile.js';
 import { editorialToneFor } from '../source/profiles.js';
 import type { Box } from '../graph-layout/types.js';
 import type { DrawingModel, DrawNode, DrawEdge, DrawArrowhead, DrawStrokeStyle, DrawGuideRole, DrawGuideRelation } from '../scene/types.js';
@@ -46,6 +47,8 @@ export type NativePresentation = {
   glyph: string | null;
   palette: Palette;
   typeLabel: string | null | undefined;
+  iconId?: string;
+  badge?: string;
   strokeStyle?: DrawStrokeStyle;
   strokeWidth?: number;
   body?: DrawGuideRole['body'];
@@ -83,6 +86,16 @@ function savedRole(node: DrawNode): NativePresentation {
 }
 export function resolveNativePresentation(node: DrawNode, options?: CardOptions): NativePresentation {
   const template = cardTemplate(options);
+  const base = resolveRole(node, template, options);
+  const catalog = template.nodeAppearance;
+  if (!catalog || !Object.hasOwn(catalog, node.id)) return base;
+  const { shape, iconId, badge } = catalog[node.id];
+  const strokeStyle = base.strokeStyle ?? (node.status === 'unknown' ? 'dotted' : node.status === 'proposed' ? 'dashed' : 'solid');
+  return { ...base, strokeStyle, ...(isDiagramCardTemplate(template) && {strokeWidth:template.card.strokeWidth}), ...(shape && {body: shape === 'card' ? 'rectangle' : shape}),
+    ...(iconId && {iconId}), ...(badge && {badge}) };
+}
+
+function resolveRole(node: DrawNode, template: ReturnType<typeof modelCardTemplate>, options?: CardOptions): NativePresentation {
   if (template.id === ARCHIMATE_PROFILE) return { shape: 'rectangle', glyph: node.notation!.type, palette: node.notation!.type === 'data-object' ? template.palette.data : template.palette.application, typeLabel: archimateTypeLabel(node.notation!.type), roundness: node.notation!.type === 'application-process' ? { type: 3, value: 12 } : null };
   if (template.id === SCENARIO_PROFILE) {
     const names: Record<string, string | undefined> = (options?.guideLanguage ?? node.technical?.language) === 'ru'
@@ -153,7 +166,7 @@ export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, op
   const template = cardTemplate(options), resolved = resolveNativePresentation(node, { template });
   const { glyph, palette } = resolved;
   if (template.id === STRUCTURE_PROFILE || template.id === SCENARIO_PROFILE) return [];
-  const header = isRoleCardTemplate(template) ? roleHeaderBox(template, resolved, box.width) : undefined;
+  const header = isDiagramCardTemplate(template) ? roleHeaderBox(template, resolved, box.width) : undefined;
   if (!header && isDiagramPresentationProfile(template.id) && glyph !== 'person') return [];
   const card = glyph === 'person' ? template.person : template.card;
   const current = template.id === 'c4-2b';
@@ -165,6 +178,13 @@ export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, op
     roundness: template.id === 'c4-modern-v1' && glyph === 'person' ? null : { type: 3, value: 5 }, strokeWidth: 0 }] : current ? [{ role: 'icon-badge', type: glyph === 'person' ? 'ellipse' : 'rectangle', x: box.x + (box.width-template.card.badgeSize)/2,
     y: box.y + top, width: template.card.badgeSize, height: template.card.badgeSize, strokeColor: 'transparent',
     backgroundColor: palette.badge, strokeWidth: 0, roundness: glyph === 'person' ? null : { type: 3, value: 8 } }] : [];
+  if (resolved.iconId && header) {
+    const offset = (header.width - card.glyphSize) / 2;
+    return [...badge, { role: 'icon-image', type: 'image', x: box.x + header.x + offset, y: box.y + header.y + offset,
+      width: card.glyphSize, height: card.glyphSize, fileId: iconFileId(resolved.iconId),
+      status: 'saved', scale: [1, 1], crop: null, roundness: null, strokeWidth: 0 }];
+  }
+  if (header && !glyph) return [];
   return [...badge, ...glyphParts(glyph, card.glyphSize, { legacy: template.id === undefined, template }).map(({ x, y, points, paint, ...part }) => {
     const [dx, dy] = points?.[0] ?? [0, 0];
     return { ...part, x: box.x + left + (header ? (header.width - card.glyphSize) / 2 : 0) + x + dx,
@@ -177,6 +197,13 @@ export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, op
 }
 export function nativeCardDecorations(node: DrawNode, box: Box, options?: CardOptions) {
   const template = cardTemplate(options);
+  if (template.nodeAppearance && Object.hasOwn(template.nodeAppearance, node.id) && template.nodeAppearance[node.id].badge) {
+    const badge = nativeCardLayout(node, {}, box.width, {template}).badgeBox!;
+    const { palette } = resolveNativePresentation(node,{template});
+    return [{ role:'badge-shape', type:'rectangle', ...badge, x:box.x+badge.x, y:box.y+badge.y,
+      backgroundColor:palette.panel, strokeColor:palette.ink, fillStyle:'solid', strokeWidth:1,
+      strokeStyle:'solid' as const, roughness:0, opacity:100, roundness:{type:3,value:4} }];
+  }
   if (template.id === 'task-card-v1') {
     const anatomy = nativeCardLayout(node, {}, box.width, { template });
     const outcome = anatomy.tiers.find(tier => tier.role === 'outcome');
@@ -195,7 +222,8 @@ export function nativeCardDecorations(node: DrawNode, box: Box, options?: CardOp
 }
 export function nativeCardBody(node: DrawNode, box: Box, options?: CardOptions) {
   const template = cardTemplate(options), resolved = resolveNativePresentation(node, { template });
-  const parts = cardBodyParts(resolved.body, box, resolved.palette, (template.card as { capHeight?: number }).capHeight);
+  const parts = cardBodyParts(resolved.body, box, resolved.palette, (template.card as { capHeight?: number }).capHeight ?? (template.id === 'editorial-v2' ? 24 : undefined));
+  if (template.id === 'editorial-v2') return parts.map(part => ({ ...part, strokeWidth: template.card.strokeWidth }));
   if (!isRoleCardTemplate(template)) return parts;
   return parts.map(part => ({ ...part, strokeStyle: resolved.strokeStyle, strokeWidth: template.card.strokeWidth,
     backgroundColor: part.role === 'card-cap' ? resolved.palette.panel : part.backgroundColor }));
@@ -227,7 +255,8 @@ export function roleLegendLabel(node: DrawNode, template: ReturnType<typeof mode
 /** Model-backed, present-only key with explicit authored types. No label or
  * layout guesses. */
 export function nativeLegend(model: Pick<DrawingModel, 'nodes' | 'edges' | 'presentationProfile'> & Partial<Pick<DrawingModel, 'layout'>>, options?: CardOptions) {
-  if (isRoleCardProfile(model.presentationProfile) && !options?.template) {
+  const extended = isRoleCardProfile(model.presentationProfile) || !!model.layout?.presentation?.nodeAppearance;
+  if (extended && !options?.template) {
     options = { ...options, template: modelCardTemplate({ ...model, layout: model.layout ?? { family: 'semantic' } }) };
   }
   const roles = new Map<string, NativeLegendRole>();
@@ -236,12 +265,13 @@ export function nativeLegend(model: Pick<DrawingModel, 'nodes' | 'edges' | 'pres
     const { shape, glyph, body, typeLabel, palette: { fill, stroke, ink, panel } } = resolved;
     const labels = presentationLabels(options?.guideLanguage ?? node.technical?.language, model.presentationProfile);
     const roleLabel = model.presentationProfile !== ARCHIMATE_PROFILE && isDecisionNode(node) ? labels.types.Decision : typeLabel;
-    const label = isRoleCardProfile(model.presentationProfile)
+    const label = extended
       ? roleLegendLabel(node, cardTemplate(options), resolved, options?.guideLanguage) : roleLabel;
     const saved = savedRole(node);
-    const id = isRoleCardProfile(model.presentationProfile) ? JSON.stringify([label, glyph, body, fill, stroke, resolved.strokeStyle])
+    const id = extended ? JSON.stringify([label, glyph, body, fill, stroke, resolved.strokeStyle, resolved.iconId])
       : model.presentationProfile === ARCHIMATE_PROFILE ? node.notation!.type : JSON.stringify([node.technical.external === true, saved.shape, saved.glyph, label]);
-    roles.set(id, { id, label, shape, glyph, body, fill, stroke, ink, panel,
+    roles.set(id, { id, label, shape, glyph: resolved.iconId ? null : glyph, body, fill, stroke, ink, panel,
+      ...(resolved.iconId && {iconId:resolved.iconId}),
       ...(resolved.strokeStyle ? { strokeStyle: resolved.strokeStyle, strokeWidth: resolved.strokeWidth } : {}), ...(model.presentationProfile === ARCHIMATE_PROFILE ? { roundness: resolved.roundness } : {}) });
   }
   if (model.presentationProfile === ARCHIMATE_PROFILE) {

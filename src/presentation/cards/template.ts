@@ -17,6 +17,7 @@ import { TASK_CARD } from './templates/task-card.js';
 type Context = {
   handwritten?: boolean;
   accentId?: string;
+  nodeAppearance?: NonNullable<DrawingModel['layout']['presentation']>['nodeAppearance'];
   nodeTones?: Record<string, import('../../source/profiles.js').EditorialTone>;
   nodeSizes?: Record<string, NodeSize>;
   hideComponentType?: boolean;
@@ -66,6 +67,7 @@ export function contextualCardTemplate(model: TemplateContext, template: CardTem
   if (isDiagramPresentationProfile(template.id)) return {
     ...template,
     nodeTones: model.layout?.presentation?.nodeTones,
+    nodeAppearance: model.layout?.presentation?.nodeAppearance,
     accentId: model.layout?.presentation?.accent,
     nodeSizes: model.layout?.presentation?.nodeSizes,
   };

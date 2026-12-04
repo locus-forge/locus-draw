@@ -2,10 +2,10 @@
 title: API reference
 type: overview
 status: active
-updated: "2026-12-04T14:26:48Z"
-source_commit: "a1a94a4ce93d"
+updated: "2026-12-04T15:38:10Z"
+source_commit: "25adc2a05daa"
 update_event: "sync"
-context: "changes=S files=3"
+context: "changes=XL files=34"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 
@@ -424,6 +424,8 @@ if (isIconId(id)) {
 
 `iconIds` is a frozen list of 128 canonical IDs. The entry point uses dynamic
 imports so a bundler with code splitting can defer each icon until requested.
+`loadIconFile(id)` returns the packaged SVG as a base64 Excalidraw file under
+`draw-icon:v1:<id>`. Repeated node references share one entry in the exported scene.
 
 Custom assets:
 

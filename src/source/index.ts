@@ -1,3 +1,4 @@
+export { supportsNodeAppearance, type NodeAppearance, type NodeShape } from './nodeAppearance.js';
 export type * from './types.js';
 export { readingTreeProblem, type ReadingTree } from './readingTree.js';
 export { DrawSourceError } from './errors.js';

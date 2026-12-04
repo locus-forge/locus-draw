@@ -1,3 +1,4 @@
+import { appearanceFields, isIconId, supportsNodeAppearance, validNodeBadge, validNodeShape } from './nodeAppearance.js';
 import { readingTreeProblem } from "./readingTree.js";
 
 import { RELATION_SHAPES, effectiveRelationShape } from './relationShapes.js';
@@ -24,7 +25,7 @@ import { DrawSourceError } from './errors.js';
 const ROOT_FIELDS = ['schemaVersion', 'id', 'title', 'profile', 'nodes', 'layout'];
 const ROOT_OPTIONAL = ['question', 'language', 'relations', 'areas', 'page', 'accent', 'mainPath', 'readingTree'];
 const NODE_FIELDS = ['id', 'label'];
-const NODE_OPTIONAL = ['kind', 'tag', 'technology', 'body', 'outcome', 'details', 'detailsFormat', 'sources', 'external', 'size', 'status', 'tone'];
+const NODE_OPTIONAL = [...appearanceFields, 'kind', 'tag', 'technology', 'body', 'outcome', 'details', 'detailsFormat', 'sources', 'external', 'size', 'status', 'tone'];
 const RELATION_FIELDS = ['id', 'from', 'to'];
 const RELATION_OPTIONAL = ['kind', 'label', 'technology', 'details', 'detailsFormat', 'sources', 'condition', 'status', 'displayLabel', 'line', 'colour', 'labelPosition', 'ports', 'route', 'shape'];
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/u;
@@ -200,6 +201,15 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     if (has(node, 'sources')) citations(node.sources, `${path}/sources`);
     if (has(node, 'external') && typeof node.external !== 'boolean') report('INVALID_TYPE', `${path}/external`, 'external must be boolean.');
     if (node.kind === 'external' && node.external === false) report('PROFILE_KIND', `${path}/external`, 'kind external cannot explicitly set external to false.');
+    for (const field of appearanceFields) {
+      if (has(node, field) && !supportsNodeAppearance(source.profile))
+        report('PROFILE_KIND', at(path, field), 'Node appearance requires editorial-v2, editorial-v3 or c4-modern-v1.');
+    }
+    if (has(node, 'iconId') && !isIconId(node.iconId)) report('INVALID_ICON', at(path, 'iconId'), 'Use a canonical bundled icon ID.');
+    if (has(node, 'shape') && !validNodeShape(node.shape, node.kind ?? 'component'))
+      report('PROFILE_KIND', at(path, 'shape'), 'Choose a card shape compatible with the declared node kind.');
+    if (has(node, 'badge') && !validNodeBadge(node.badge))
+      report('INVALID_BADGE', at(path, 'badge'), 'Badge text must be one trimmed line of 1–24 characters.');
     if (has(node, 'tone')) {
       oneOf(node.tone, `${path}/tone`, EDITORIAL_TONES);
       if (!hasEditorialCardOptions(source.profile)) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2 or editorial-v3.');

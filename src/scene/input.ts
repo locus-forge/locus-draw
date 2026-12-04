@@ -1,3 +1,4 @@
+import { appearanceFields, isIconId, supportsNodeAppearance, validNodeBadge, validNodeShape } from '../source/nodeAppearance.js';
 import { EDITORIAL_TONES, cardSizesForProfile, hasEditorialCardOptions } from '../source/profiles.js';
 import { RELATION_SHAPES, effectiveRelationShape } from '../source/relationShapes.js';
 import { DRAW_RESOURCE_LIMITS as LIMITS, resourceLimit, reserveCompositionWork } from "../limits.js";
@@ -149,7 +150,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       if (!nodeForm && value.node !== undefined) fail(at(path, "node"), "A list hint cannot also specify a node.");
     }
   }
-  function layout(value: unknown, path: string, template: unknown) {
+  function layout(value: unknown, path: string, template: unknown, profile: unknown) {
     if (!closed(value, path, ["family", "mode", "direction", "hints", "nodeHints", "positions", "routes", "grid", "areas", "presentation"], ["family"])) return;
     choice(value.family, at(path, "family"), ["semantic", "decision", "sequence", "component"]);
     optionalChoice(value, path, "mode", ["auto", "grid", "explicit"]);
@@ -183,8 +184,17 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       });
     if (value.presentation !== undefined) {
       const presentation = value.presentation, p = at(path, "presentation");
-      if (!closed(presentation, p, ["nodeSizes", "relations", "routing", "accent", "nodeTones"], ["nodeSizes", "relations", "routing"])) return;
+      if (!closed(presentation, p, ["nodeSizes", "relations", "routing", "accent", "nodeTones", "nodeAppearance"], ["nodeSizes", "relations", "routing"])) return;
       strings(presentation, p, ["accent"]);
+      if (presentation.nodeAppearance !== undefined) {
+        if (!supportsNodeAppearance(profile) || !supportsNodeAppearance(template)) fail(at(p, 'nodeAppearance'), 'This template does not support per-node appearance.');
+        catalog(presentation.nodeAppearance, at(p, 'nodeAppearance'), (entry, ep) => {
+          if (!closed(entry, ep, appearanceFields)) return;
+          if (!appearanceFields.some(field => entry[field] !== undefined)) fail(ep, 'An appearance entry needs at least one field.');
+          if (entry.iconId !== undefined && !isIconId(entry.iconId)) fail(at(ep,'iconId'), 'Unknown canonical icon ID.');
+          if (entry.badge !== undefined && !validNodeBadge(entry.badge)) fail(at(ep,'badge'), 'Expected one trimmed line of 1–24 characters.');
+        });
+      }
       if (presentation.nodeTones !== undefined) {
         if (!hasEditorialCardOptions(template)) fail(at(p, "nodeTones"), "Card tones require editorial-v2 or editorial-v3.");
         catalog(presentation.nodeTones, at(p, "nodeTones"), (tone, tp) => choice(tone, tp, EDITORIAL_TONES));
@@ -253,15 +263,17 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       fail(path, 'Guide stroke width must be greater than zero and at most 8.');
   }
 
-  function guide(value: unknown, path: string) {
+  function guide(value: unknown, path: string, profile: unknown) {
     const keys = ["title", "scope", "roles", "relationKeys", "fillLabel", "appearance", "claims", "orderHint"];
     if (!closed(value, path, keys, keys)) return;
     strings(value, path, ["title", "scope", "fillLabel", "appearance", "claims", "orderHint"]);
     list(value.roles, at(path, "roles"), (role, p) => {
-      if (!closed(role, p, ["id", "label", "shape", "glyph", "body", "fill", "stroke", "ink", "panel", "roundness", "strokeStyle", "strokeWidth"], ["id", "label", "shape", "fill", "stroke", "ink", "panel"])) return;
+      if (!closed(role, p, ["id", "label", "shape", "glyph", "iconId", "body", "fill", "stroke", "ink", "panel", "roundness", "strokeStyle", "strokeWidth"], ["id", "label", "shape", "fill", "stroke", "ink", "panel"])) return;
       strings(role, p, ["id", "label", "fill", "stroke", "ink", "panel"]);
       choice(role.shape, at(p, "shape"), ["rectangle", "diamond", "ellipse"]);
       optionalChoice(role, p, "glyph", glyphs);
+      if (role.iconId !== undefined && (!supportsNodeAppearance(profile) || !isIconId(role.iconId)))
+        fail(at(p,'iconId'), 'Expected a supported profile and canonical icon ID.');
       optionalChoice(role, p, "body", ["rectangle", "hexagon", "cylinder", "document"]);
       optionalChoice(role, p, "strokeStyle", strokes);
       guideStrokeWidth(role.strokeWidth, at(p, "strokeWidth"));
@@ -345,6 +357,18 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
     }
 
     keys(layout.grid?.cells, nodeIds, "/layout/grid/cells", "node");
+    const appearance = layout.presentation?.nodeAppearance;
+    if (appearance) {
+      keys(appearance, nodeIds, "/layout/presentation/nodeAppearance", "node");
+      for (const node of value.nodes) {
+        if (!Object.hasOwn(appearance, node.id)) continue;
+        const shape = appearance[node.id].shape;
+        const role = node.technical.type === 'Data Store' ? 'store' : node.technical.type === 'Artifact' ? 'artifact'
+          : node.kind === 'decision' ? 'decision' : node.kind === 'component' && node.technical.type === 'Component' ? 'component' : undefined;
+        if (shape !== undefined && !validNodeShape(shape, role))
+          fail(at(at('/layout/presentation/nodeAppearance', node.id), 'shape'), 'Shape conflicts with the declared role.');
+      }
+    }
     keys(layout.presentation?.nodeSizes, nodeIds, "/layout/presentation/nodeSizes", "node");
     keys(layout.presentation?.nodeTones, nodeIds, "/layout/presentation/nodeTones", "node");
     if (layout.presentation?.accent && Object.hasOwn(layout.presentation.nodeTones ?? {}, layout.presentation.accent))
@@ -461,9 +485,9 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
         fail(at(p, "notation"), "The ArchiMate profile requires prepared relation notation.");
       if (edge.notation !== undefined && closed(edge.notation, at(p, "notation"), ["type", "mode", "owner"], ["type"])) strings(edge.notation, at(p, "notation"), ["type", "mode", "owner"]);
     });
-    layout(input.layout, "/layout", template);
+    layout(input.layout, "/layout", template, input.profile);
     if (input.page !== undefined) page(input.page, "/page");
-    if (input.guide !== undefined) guide(input.guide, "/guide");
+    if (input.guide !== undefined) guide(input.guide, "/guide", input.profile);
     else if (!isDiagramPresentationProfile(input.profile)) fail("/guide", "Prepared reading-key content is required.");
     if (!diagnostics.length) {
       // Shape validation above admits the visual fields before any reference traversal.

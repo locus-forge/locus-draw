@@ -85,6 +85,8 @@ Each node requires `id` and a 1–256-character `label`. Optional fields are:
 - `size`: `normal` by default, `wide`, or `extra-wide` in `editorial-v2` and `editorial-v3`.
 - `status`: `current` by default, `proposed`, or `unknown`.
 
+Use [per-node appearance](node-appearance.md) for optional `iconId`, `shape`, and `badge` fields on editorial-v2, editorial-v3 and c4-modern-v1.
+
 ### Relations
 
 In `c4-modern-v1`, use `colour: "accent"` with `line: "solid"` for a 3.6-unit teal triangle,

@@ -1,3 +1,5 @@
+import { hasHandwrittenText } from '../scene/handwritten.js';
+import type { Box } from '../graph-layout/types.js';
 import { semanticElementId } from "../presentation/identity.js";
 import { modelCardTemplate } from "../presentation/cards/template.js";
 import { nodeSize } from "../presentation/layout.js";
@@ -13,7 +15,7 @@ import { edgeGroupId } from "../presentation/relationLabels.js";
 import { isDiagramPresentationProfile } from "../presentation/profiles.js";
 import type { DrawingModel, LabelAnchor, PresentationSnapshot, SceneElement, ScenePart } from "../scene/types.js";
 
-type DescribedPart = ScenePart & { expectedType: string };
+type DescribedPart = ScenePart & { expectedType: string; slot?: Box; fileId?: string; badge?: string };
 export type GeometryReporter = (code: string, element: Pick<SceneElement, "id"> | null | undefined, message: string) => void;
 
 /** Describe canonical parts without invoking placement, routing or a runtime. */
@@ -22,7 +24,7 @@ export function describeParts(model: DrawingModel): DescribedPart[] {
     family = model.layout.family,
     options = { template };
   const parts: DescribedPart[] = [];
-  const add = (kind: ScenePart["kind"], subjectId: string, role: string, extra: Pick<DescribedPart, "expectedType" | "groupId" | "presentation">) =>
+  const add = (kind: ScenePart["kind"], subjectId: string, role: string, extra: Omit<DescribedPart, "kind" | "subjectId" | "role" | "elementId">) =>
     parts.push({
       elementId: semanticElementId(kind, subjectId, role),
       kind,
@@ -60,11 +62,19 @@ export function describeParts(model: DrawingModel): DescribedPart[] {
         options,
       ),
       ...anatomy.tiers,
-    ])
+    ]) {
+      const authored = template.nodeAppearance && Object.hasOwn(template.nodeAppearance, node.id);
+      const protectedRole = authored && ['icon-image','badge-shape','badge','card-cap','card-outline','card-fold'].includes(part.role);
+      const slot = !protectedRole ? undefined : 'x' in part ? {x:part.x, y:part.y, width:part.width, height:part.height}
+        : {x:part.inset, y:part.y!, width:part.width, height:part.height};
       add("node", node.id, part.role, {
+        ...(slot && {slot}),
+        ...('fileId' in part && {fileId:part.fileId}),
+        ...(part.role === 'badge' && 'text' in part && {badge:part.text}),
         groupId,
         expectedType: "type" in part ? part.type ?? "text" : "text",
       });
+    }
     if (family === "sequence")
       add("node", node.id, "lifeline", { groupId, expectedType: "rectangle" });
   }
@@ -114,10 +124,6 @@ export function validLabelAnchor(anchor: unknown): anchor is LabelAnchor {
   return typeof gap === "number" && Number.isFinite(gap) && gap >= 8 && gap <= 24;
 }
 export function inspectCatalog(model: DrawingModel, snapshot: PresentationSnapshot, report: GeometryReporter) {
-  const expected = new Map(
-      describeParts(model).map((part) => [part.elementId, part]),
-    ),
-    seen = new Set();
   const geometry = snapshot?.geometry;
   if (
     !Array.isArray(snapshot?.elements) ||
@@ -133,6 +139,14 @@ export function inspectCatalog(model: DrawingModel, snapshot: PresentationSnapsh
     );
     return;
   }
+  let measuredModel = model;
+  if (model.layout.presentation?.nodeAppearance) {
+    const mappedIds = new Set(geometry.parts.map(part => part?.elementId));
+    const mapped = snapshot.elements.filter(element => element && mappedIds.has(element.id));
+    measuredModel = {...model, handwritten: hasHandwrittenText(mapped)};
+  }
+  const expected = new Map(describeParts(measuredModel).map(part => [part.elementId, part]));
+  const seen = new Set<string>();
   for (const part of geometry.parts as readonly ScenePart[]) {
     if (
       !part ||
@@ -229,6 +243,19 @@ export function inspectCatalog(model: DrawingModel, snapshot: PresentationSnapsh
         element,
         "A primitive must retain the type selected by its presentation role.",
       );
+    if (part.slot && element && !element.isDeleted) {
+      const frame = elementsById.get(semanticElementId('node', part.subjectId, 'shape'));
+      const expected = part.slot;
+      if (!frame || !(Math.abs(element.x-frame.x-expected.x) <= .25 && Math.abs(element.y-frame.y-expected.y) <= .25
+        && Math.abs(element.width!-expected.width) <= .25 && Math.abs(element.height!-expected.height) <= .25))
+        report('NODE_APPEARANCE_GEOMETRY_CHANGED', element, 'The appearance part must stay in its measured card slot.');
+      if (part.fileId && (element.fileId !== part.fileId || element.crop != null || (element.angle ?? 0) !== 0
+        || !Array.isArray(element.scale) || element.scale.length !== 2 || element.scale.some(scale => scale !== 1)
+        || !Array.isArray(element.groupIds) || element.groupIds.length !== 1))
+        report('NODE_ICON_CHANGED', element, 'The image must retain its canonical catalog file ID.');
+      if (part.badge !== undefined && (element.text !== part.badge || element.originalText !== part.badge))
+        report('NODE_BADGE_CHANGED', element, 'The badge must retain its authored text.');
+    }
     if (element && !element.isDeleted && ["node", "edge"].includes(part.kind)) {
       const groups = element.groupIds;
       // Bound-label legacy relations have no canonical group. Decision cards

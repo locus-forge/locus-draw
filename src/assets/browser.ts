@@ -1,12 +1,22 @@
 import { loaders } from './generated/loaders.js';
+import { iconIds } from '../source/iconIds.js';
+import { iconFileId } from './iconFile.js';
 
-/** Stable v1 identities. Listing or validating an ID loads no SVG bytes. */
-export const iconIds: readonly string[] = Object.freeze([...loaders.keys()]);
-export const isIconId = (id: string): boolean => loaders.has(id);
+export { iconIds };
+export { isIconId } from '../source/nodeAppearance.js';
+export { iconFileId, catalogIdForFile } from './iconFile.js';
 
 /** Only exact canonical IDs resolve. The returned text is the packaged UTF-8 SVG. */
 export async function loadIconSvg(id: string): Promise<string> {
-  const load = loaders.get(id);
-  if (!load) throw new RangeError('Unknown bundled icon: ' + id);
-  return (await load()).default;
+  const index = iconIds.indexOf(id);
+  if (index < 0) throw new RangeError('Unknown bundled icon: ' + id);
+  return (await loaders[index]()).default;
+}
+
+/** Materialize a v1 reference from trusted artwork for the editor or an image export. */
+export async function loadIconFile(iconId: string) {
+  const svg = await loadIconSvg(iconId);
+  const binary = Array.from(new TextEncoder().encode(svg), byte => String.fromCharCode(byte)).join('');
+  return { id: iconFileId(iconId), mimeType: 'image/svg+xml' as const, created: 1,
+    dataURL: 'data:image/svg+xml;base64,' + btoa(binary) };
 }

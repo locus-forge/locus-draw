@@ -10,6 +10,8 @@ format and destination. Draw text uses PlantUML for layout and transfers its
 composition to Excalidraw. Draw code uses the public JS/TS API to compose
 scenes from data, templates, or explicit placement.
 
+For schema-v1 diagrams, [choose the card presentation](references/presentation-profiles.md) to compare editorial and C4 role cards, select catalog icons, or customize a node.
+
 ## First setup and route
 
 From the consuming project, install Draw if needed using [package setup](references/runtime.md#install-draw).

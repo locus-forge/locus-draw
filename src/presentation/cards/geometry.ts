@@ -1,7 +1,7 @@
 import type { Box } from '../../graph-layout/types.js';
 import type { DrawNode } from '../../scene/types.js';
 import type { NativePresentation } from '../nativePresentation.js';
-import { isDiagramCardTemplate, isRoleCardTemplate, type CardTemplate, type DiagramTemplate } from './template.js';
+import { isDiagramCardTemplate, isRoleCardTemplate, type CardTemplate, type DiagramTemplate, type RoleCardTemplate } from './template.js';
 import { ARCHIMATE_PROFILE } from '../profiles.js';
 import type { SourceDiagnostic } from '../../source/types.js';
 import { taskCardLayout } from './taskLayout.js';
@@ -43,6 +43,7 @@ export interface CardLayout {
   glyphSize: number;
   textInset?: number;
   headerInset?: number;
+  badgeBox?: Box;
 }
 
 /** Width of a cut corner on both the card face and its content box. */
@@ -51,8 +52,13 @@ function cornerCut(width: number) {
 }
 
 /** Relative badge bounds shared by text measurement and native glyph placement. */
-export function roleHeaderBox(template: Extract<DiagramTemplate, { id: 'editorial-v3' | 'c4-modern-v1' }>, resolved: NativePresentation, width: number) {
-  const { padding, badgeSize, capHeight } = template.card;
+export function roleHeaderBox(template: RoleCardTemplate, resolved: NativePresentation, width: number): Box;
+export function roleHeaderBox(template: DiagramTemplate, resolved: NativePresentation, width: number): Box | undefined;
+export function roleHeaderBox(template: DiagramTemplate, resolved: NativePresentation, width: number) {
+  if (!isRoleCardTemplate(template) && !resolved.iconId && !resolved.badge) return undefined;
+  const { padding } = template.card;
+  const badgeSize = isRoleCardTemplate(template) ? template.card.badgeSize : resolved.glyph || resolved.iconId ? 32 : 0;
+  const capHeight = 'capHeight' in template.card ? template.card.capHeight : 24;
   return { x: padding + (resolved.body === 'hexagon' ? cornerCut(width) : 0),
     y: padding + (resolved.body === 'cylinder' ? capHeight : 0), width: badgeSize, height: badgeSize };
 }
@@ -65,10 +71,11 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
   const extraWide = 'extraWide' in template && size === 'extra-wide' ? template.extraWide : undefined;
   const width = requestedWidth ?? extraWide?.width ?? (size === 'wide' ? card.wideWidth : card.width);
   const maxHeight = extraWide?.maxHeight ?? card.maxHeight;
-  const header = isRoleCardTemplate(template) ? roleHeaderBox(template, resolved, width) : undefined;
+  const header = roleHeaderBox(template, resolved, width);
+  const roleText = isRoleCardTemplate(template) ? resolved.typeLabel : undefined;
   const growCopy = extraWide !== undefined || template.id === 'c4-modern-v1';
   const sources = [
-    ...(header && resolved.typeLabel ? [{ role: 'type', originalText: resolved.typeLabel, displayText: resolved.typeLabel,
+    ...(header && roleText ? [{ role: 'type', originalText: roleText, displayText: roleText,
       fontSize: card.typeSize, maxLines: 2, fontFamily: template.id === 'c4-modern-v1' ? 3 : 2, color: resolved.palette.ink }] : []),
     ...(node.technical?.tag ? [{ role: 'tag', originalText: node.technical.tag, displayText: node.technical.tag, fontSize: card.tagSize, maxLines: 1, fontFamily: centered || cleanEditorial ? 2 : 3, color: centered ? resolved.palette.text : '#5A6580' }] : []),
     { role: 'name', originalText: node.label, displayText: node.label, fontSize: card.nameSize, maxLines: growCopy ? Infinity : 2, fontFamily: 2, color: resolved.palette.text },
@@ -87,9 +94,29 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
   const rightInset = inset + (resolved.body === 'document' ? cornerCut(width) : 0);
   const editorialPerson = !header && isEditorialPresentationProfile(template.id) && resolved.glyph === 'person';
   const hasTag = sources.some(source => source.role === 'tag');
-  let y = header?.y ?? (card.padding + (resolved.body === 'cylinder' ? 20 : 0));
+  const measureBadge = template.handwritten ? handwrittenTextWidth : nativeTextWidth;
+  let badgeBox: Box | undefined, inlineBadge = false;
+  if (resolved.badge && header) {
+    const badgeWidth = Math.ceil(measureBadge(resolved.badge, card.tagSize)) + 16;
+    if (badgeWidth > width - inset - rightInset) {
+      const message = 'Badge on card ' + node.id + ' exceeds the available header width.';
+      throw Object.assign(new Error(message), { code:'CARD_TEXT_OVERFLOW',
+        diagnostics:[{code:'CARD_TEXT_OVERFLOW', path:'/nodes/' + node.id + '/badge', message}] });
+    }
+    const roleWidth = roleText ? measureBadge(roleText, card.typeSize) * (template.id === 'c4-modern-v1' && !template.handwritten ? 1.25 : 1) : 0;
+    const right = width - rightInset;
+    inlineBadge = header.x + header.width + (header.width ? card.glyphGap : 0) + roleWidth + (roleWidth ? 8 : 0) <= right-badgeWidth;
+    const height = card.tagSize * 1.25 + 8;
+    badgeBox = { x: header.width ? right-badgeWidth : inset, y: header.y + (inlineBadge ? Math.max(0,(header.height-height)/2) : header.height + 6),
+      width: badgeWidth, height };
+  }
+  let y = header?.y ?? (card.padding + (resolved.body === 'cylinder' ? (template.id === 'editorial-v2' ? 24 : 20) : 0));
   const tiers = sources.map((source, index): CardTier => {
     let gap = index === 0 ? 0 : 6;
+    if (header && source.role !== 'type' && (badgeBox || resolved.iconId)) {
+      y = Math.max(y, header.y + header.height, badgeBox ? badgeBox.y + badgeBox.height : 0);
+      if (index === 0) gap = 8;
+    }
     if (cleanEditorial && index > 0) {
       if (source.role === 'name') gap = 8;
       if (source.role === 'responsibility') gap = 10;
@@ -101,7 +128,8 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
     }
     const sharesGlyphRow = editorialPerson && (source.role === 'tag' || source.role === 'name' && !hasTag);
     const tierInset = header && source.role === 'type' ? header.x + header.width + card.glyphGap : sharesGlyphRow ? card.padding + card.glyphSize + card.glyphGap : inset;
-    const tierWidth = width - tierInset - rightInset;
+    const tierWidth = source.role === 'type' && badgeBox && inlineBadge
+      ? badgeBox.x - 8 - tierInset : width - tierInset - rightInset;
     const measure = template.handwritten ? handwrittenTextWidth : source.fontFamily === 3 ? (text: string, size: number) => nativeTextWidth(text, size) * 1.25 : nativeTextWidth;
     const text = wrapNativeText(source.displayText, tierWidth, source.fontSize, measure);
     const lines = text.split('\n').length;
@@ -116,9 +144,13 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
     if (header && source.role === 'type') {
       tier.y = y + Math.max(0, (header.height - height) / 2);
       y += Math.max(header.height, height);
+      if (badgeBox && !inlineBadge) badgeBox.y = y + 6;
     } else y += height;
     return tier;
   });
+  if (badgeBox && resolved.badge) tiers.push({role:'badge', originalText:resolved.badge, text:resolved.badge,
+    fontSize:card.tagSize, fontFamily:2, inset:badgeBox.x+6, y:badgeBox.y+4,
+    width:badgeBox.width-12, height:card.tagSize*1.25, gap:0, color:resolved.palette.ink });
   const height = Math.max(card.minHeight, y + card.padding);
   if (height > maxHeight) {
     const error: CardTextError = new Error(`Card ${node.id} exceeds the ${maxHeight}-unit profile height budget.`);
@@ -126,7 +158,7 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
     error.diagnostics = [{ code: error.code, path: `/nodes/${node.id}`, message: error.message }];
     throw error;
   }
-  return { width, height, tiers, padding: card.padding, contentHeight: height - 2 * card.padding,
+  return { width, height, tiers, ...(badgeBox && {badgeBox}), padding: card.padding, contentHeight: height - 2 * card.padding,
     textAlign: centered ? 'center' : 'left', glyph: resolved.glyph, glyphSize: card.glyphSize };
 }
 

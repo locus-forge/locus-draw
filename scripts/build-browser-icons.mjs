@@ -15,10 +15,10 @@ for (const pack of ['core', 'trading']) {
     const name = 'icon-' + loaders.length;
     const svg = await readFile(new URL(pack + '/svg/' + filename, assets), 'utf8');
     await writeFile(new URL(name + '.ts', output), 'const svg: string = ' + JSON.stringify(svg) + ';\nexport default svg;\n');
-    loaders.push('  [' + JSON.stringify(id) + ', () => import("./' + name + '.js")],');
+    loaders.push('  () => import("./' + name + '.js"),');
   }
 }
 await writeFile(new URL('loaders.ts', output), [
-  'export const loaders = new Map<string, () => Promise<{ default: string }>>([',
-  ...loaders, ']);', '',
+  'export const loaders: readonly (() => Promise<{ default: string }>)[] = [',
+  ...loaders, '];', '',
 ].join('\n'));
