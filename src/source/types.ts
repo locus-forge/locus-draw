@@ -1,3 +1,4 @@
+import type { NodeAppearance } from './nodeAppearance.js';
 /** Schema-v1 authoring data. Validation copies input and freezes only the root. */
 export interface DiagramSource {
   schemaVersion: 1;
@@ -21,7 +22,7 @@ export type DetailsFormat = 'commonmark-v1';
 export type SourceSide = 'top' | 'right' | 'bottom' | 'left';
 export interface SourcePoint { x: number; y: number }
 export type NodeSize = 'normal' | 'wide' | 'extra-wide';
-export interface SourceNode {
+export interface SourceNode extends NodeAppearance {
   id: string;
   label: string;
   kind?: 'person' | 'system' | 'container' | 'component' | 'store' | 'external' | 'library' | 'artifact' | 'decision';

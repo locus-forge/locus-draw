@@ -1,5 +1,7 @@
+import { hasHandwrittenText } from '../scene/handwritten.js';
+import type { Box } from '../graph-layout/types.js';
 import { semanticElementId } from "../presentation/identity.js";
-import { modelCardTemplate } from "../presentation/cards/template.js";
+import { activeNodeAppearance, modelCardTemplate } from "../presentation/cards/template.js";
 import { nodeSize } from "../presentation/layout.js";
 import { nodeTextTiers, nodeGroupId } from "../presentation/presentation.js";
 import {
@@ -13,16 +15,16 @@ import { edgeGroupId } from "../presentation/relationLabels.js";
 import { isDiagramPresentationProfile } from "../presentation/profiles.js";
 import type { DrawingModel, LabelAnchor, PresentationSnapshot, SceneElement, ScenePart } from "../scene/types.js";
 
-type DescribedPart = ScenePart & { expectedType: string };
+type DescribedPart = ScenePart & { expectedType: string; slot?: Box; points?: number[][]; fileId?: string; badge?: string; fontSize?: number; fontFamily?: number };
 export type GeometryReporter = (code: string, element: Pick<SceneElement, "id"> | null | undefined, message: string) => void;
 
 /** Describe canonical parts without invoking placement, routing or a runtime. */
-export function describeParts(model: DrawingModel): DescribedPart[] {
+export function describeParts(model: DrawingModel, frames?: ReadonlyMap<string, SceneElement>): DescribedPart[] {
   const template = modelCardTemplate(model),
     family = model.layout.family,
     options = { template };
   const parts: DescribedPart[] = [];
-  const add = (kind: ScenePart["kind"], subjectId: string, role: string, extra: Pick<DescribedPart, "expectedType" | "groupId" | "presentation">) =>
+  const add = (kind: ScenePart["kind"], subjectId: string, role: string, extra: Omit<DescribedPart, "kind" | "subjectId" | "role" | "elementId">) =>
     parts.push({
       elementId: semanticElementId(kind, subjectId, role),
       kind,
@@ -39,11 +41,18 @@ export function describeParts(model: DrawingModel): DescribedPart[] {
         (edge) => edge.kind === "contains" && edge.from === node.id,
       );
     const groupId = nodeGroupId(node);
+    const authored = template.nodeAppearance && Object.hasOwn(template.nodeAppearance, node.id);
     add("node", node.id, "shape", {
       groupId,
       expectedType: nativeShape(node, options),
+      ...(authored && !container && {slot:box}),
       ...(template.id === undefined ? {} : { presentation: template.id }),
     });
+    const frame = authored && container ? frames?.get(semanticElementId('node', node.id, 'shape')) : undefined;
+    // Expanded component boundaries own the silhouette. Text, badges and icons
+    // still occupy the intrinsic header width used to place the children.
+    const bodyBox = frame && typeof frame.width === 'number' && typeof frame.height === 'number'
+      ? {...box, width:frame.width, height:frame.height} : box;
     const anatomy = nodeTextTiers(
       node,
       {},
@@ -51,7 +60,7 @@ export function describeParts(model: DrawingModel): DescribedPart[] {
       options,
     );
     for (const part of [
-      ...nativeCardBody(node, box, options),
+      ...nativeCardBody(node, bodyBox, options),
       ...nativeCardDecorations(node, box, options),
       ...nativeCardGlyphs(
         node,
@@ -60,11 +69,19 @@ export function describeParts(model: DrawingModel): DescribedPart[] {
         options,
       ),
       ...anatomy.tiers,
-    ])
+    ]) {
+      const protectedRole = authored && ['icon-image','badge-shape','badge','card-cap','card-outline','card-fold'].includes(part.role);
+      const slot = !protectedRole ? undefined : 'x' in part ? {x:part.x, y:part.y, width:part.width, height:part.height}
+        : {x:part.inset, y:part.y!, width:part.width, height:part.height};
       add("node", node.id, part.role, {
+        ...(slot && {slot}),
+        ...(slot && 'points' in part && Array.isArray(part.points) ? {points:part.points} : {}),
+        ...('fileId' in part && {fileId:part.fileId}),
+        ...(part.role === 'badge' && 'text' in part && {badge:part.text, fontSize:part.fontSize, fontFamily:template.handwritten ? 5 : part.fontFamily ?? 2}),
         groupId,
         expectedType: "type" in part ? part.type ?? "text" : "text",
       });
+    }
     if (family === "sequence")
       add("node", node.id, "lifeline", { groupId, expectedType: "rectangle" });
   }
@@ -114,10 +131,6 @@ export function validLabelAnchor(anchor: unknown): anchor is LabelAnchor {
   return typeof gap === "number" && Number.isFinite(gap) && gap >= 8 && gap <= 24;
 }
 export function inspectCatalog(model: DrawingModel, snapshot: PresentationSnapshot, report: GeometryReporter) {
-  const expected = new Map(
-      describeParts(model).map((part) => [part.elementId, part]),
-    ),
-    seen = new Set();
   const geometry = snapshot?.geometry;
   if (
     !Array.isArray(snapshot?.elements) ||
@@ -133,6 +146,16 @@ export function inspectCatalog(model: DrawingModel, snapshot: PresentationSnapsh
     );
     return;
   }
+  let measuredModel = model;
+  let frames: Map<string, SceneElement> | undefined;
+  if (activeNodeAppearance(model.layout.presentation?.nodeAppearance)) {
+    const mappedIds = new Set(geometry.parts.map(part => part?.elementId));
+    const mapped = snapshot.elements.filter(element => element && mappedIds.has(element.id));
+    measuredModel = {...model, handwritten: hasHandwrittenText(mapped)};
+    if (model.layout.family === 'component') frames = new Map(mapped.map(element => [element.id, element]));
+  }
+  const expected = new Map(describeParts(measuredModel, frames).map(part => [part.elementId, part]));
+  const seen = new Set<string>();
   for (const part of geometry.parts as readonly ScenePart[]) {
     if (
       !part ||
@@ -229,6 +252,27 @@ export function inspectCatalog(model: DrawingModel, snapshot: PresentationSnapsh
         element,
         "A primitive must retain the type selected by its presentation role.",
       );
+    if (part.slot && element && !element.isDeleted) {
+      const frame = elementsById.get(semanticElementId('node', part.subjectId, 'shape'));
+      const expected = part.slot;
+      if (!frame || !(Math.abs(element.x-frame.x-expected.x) <= .25 && Math.abs(element.y-frame.y-expected.y) <= .25
+        && Math.abs(element.width!-expected.width) <= .25 && Math.abs(element.height!-expected.height) <= .25))
+        report('NODE_APPEARANCE_GEOMETRY_CHANGED', element, 'The appearance part must stay in its measured card slot.');
+      if (part.points && (!Array.isArray(element.points) || element.points.length !== part.points.length
+        || part.points.some(([x,y], i) => {
+          const point = element.points![i];
+          return !Array.isArray(point) || point.length !== 2 || !(Math.abs(x-point[0]) <= .25 && Math.abs(y-point[1]) <= .25);
+        }))) report('NODE_SHAPE_CHANGED', element, 'The card must retain its authored outline and fold.');
+      if ((element.angle ?? 0) !== 0 || (element.opacity ?? 100) !== 100)
+        report('NODE_APPEARANCE_CHANGED', element, 'The appearance part must stay visible and unrotated.');
+      if (part.fileId && (element.fileId !== part.fileId || element.crop != null || (element.angle ?? 0) !== 0
+        || !Array.isArray(element.scale) || element.scale.length !== 2 || element.scale.some(scale => scale !== 1)
+        || !Array.isArray(element.groupIds) || element.groupIds.length !== 1))
+        report('NODE_ICON_CHANGED', element, 'The image must retain its canonical catalog file ID.');
+      if (part.badge !== undefined && (element.text !== part.badge || element.originalText !== part.badge
+        || element.fontSize !== part.fontSize || element.fontFamily !== part.fontFamily || element.lineHeight !== 1.25))
+        report('NODE_BADGE_CHANGED', element, 'The badge must retain its authored text.');
+    }
     if (element && !element.isDeleted && ["node", "edge"].includes(part.kind)) {
       const groups = element.groupIds;
       // Bound-label legacy relations have no canonical group. Decision cards

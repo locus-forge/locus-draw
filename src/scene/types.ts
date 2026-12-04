@@ -127,6 +127,7 @@ export interface DrawLayoutInput {
   }[];
   presentation?: {
     nodeSizes: Record<string, NodeSize>;
+    nodeAppearance?: Record<string, import('../source/nodeAppearance.js').NodeAppearance>;
     nodeTones?: Record<string, import("../source/profiles.js").EditorialTone>;
     relations: Record<
       string,
@@ -161,6 +162,7 @@ export interface DrawGuideRole {
   label: string;
   shape: "rectangle" | "diamond" | "ellipse";
   glyph?: DrawGlyph | null;
+  iconId?: string;
   body?: "rectangle" | "hexagon" | "cylinder" | "document";
   strokeStyle?: DrawStrokeStyle;
   strokeWidth?: number;

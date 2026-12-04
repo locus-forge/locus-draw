@@ -1,0 +1,27 @@
+@startuml node-appearance
+!include <C4/C4_Component>
+!include ../../locus-map.puml
+LM_Profile("editorial-v2")
+title Publish a quote
+skinparam linetype ortho
+System_Ext(feed, "Market feed")
+Component(verify, "Verify quote")
+Component(report, "Quote report", $tags="artifact")
+ContainerDb(archive, "Audit log")
+LM_Rel("supply", feed, verify, "Submit")
+LM_Rel("publish", verify, report, "Checks pass", $tags="accent")
+LM_Rel("record", verify, archive, "Record", $tags="muted+dashed")
+LM_Icon(feed, "trading_order_book_01-15")
+LM_Icon(verify, "data_data_quality_check_02-11")
+LM_NodeShape(verify, "hexagon")
+LM_Badge(verify, "quality check")
+LM_NodeShape(report, "document")
+LM_Badge(report, "report.json")
+LM_NodeShape(archive, "cylinder")
+LM_Details("publish", "The quote passed the quality checks.")
+LM_Condition("publish", "The quote passed the quality checks.")
+LM_Cell(feed, 0, 0)
+LM_Cell(verify, 0, 1)
+LM_Cell(report, 0, 2)
+LM_Cell(archive, 1, 1)
+@enduml

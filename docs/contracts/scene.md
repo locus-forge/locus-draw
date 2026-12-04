@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-12-04T15:07:23Z"
-source_commit: "b2de9587b2a9"
+updated: "2026-12-04T15:38:10Z"
+source_commit: "25adc2a05daa"
 update_event: "sync"
-context: "changes=L files=28"
+context: "changes=XL files=34"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -57,6 +57,18 @@ Its primary and supporting arrows use the width and head resolved from the autho
 relation style. Label placement and move repair measure the two open wings or the
 filled triangle, including the stroke width and short final segment.
 
+For editorial-v2, editorial-v3 and modern C4, `layout.presentation.nodeAppearance`
+maps selected node IDs to their explicit `iconId`, `shape` and `badge` fields.
+Each entry has at least one field. A missing field inherits the selected template.
+Membership, role compatibility, badge length and canonical catalog IDs are checked
+before layout. Official browser conversion embeds one packaged SVG per distinct ID.
+When calling Excalidraw's SVG exporter directly, pass its files through
+`svgExportFiles(files)` from `@locus-forge/locus-draw/scene/browser`. The SVG renderer
+uses CSS selectors for symbol names. This adapter supplies selector-safe names for
+the export while the original scene and file references keep their canonical IDs.
+Catalog images use the `icon-image` part and a `draw-icon:v1:<id>` file reference.
+[Authoring fields and examples](../../skills/locus-draw/references/node-appearance.md)
+
 The editorial markers select distinct native templates: v1 retains its outlined
 tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifiers,
 14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. All three retain the paper background,
@@ -89,7 +101,7 @@ including escaped IDs inside catalogs. Records are checked without mutating the 
 source and Map semantic rules remain with their existing owners.
 
 `DrawGuideRole` describes the native role sample (`id`, `label`, `shape`, `glyph`,
-`body`, `fill`, `stroke`, `ink`, `panel`, optional `roundness.type/value`, `strokeStyle` and `strokeWidth`). The body can be
+`body`, `fill`, `stroke`, `ink`, `panel`, optional `roundness.type/value`, `strokeStyle`, `strokeWidth` and catalog `iconId`). The body can be
 `rectangle`, `hexagon`, `cylinder` or a folded-corner `document`.
 `DrawGuideRelation` describes a relation sample (`id`, `label`, `stroke`, `arrowhead`,
 optional `startArrowhead`, `strokeStyle` and `strokeWidth`). Both sample widths must be finite, greater than zero and at most 8 scene units.

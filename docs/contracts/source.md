@@ -2,10 +2,10 @@
 title: Source admission API
 type: overview
 status: active
-updated: "2026-12-04T15:07:23Z"
-source_commit: "b2de9587b2a9"
+updated: "2026-12-04T15:38:10Z"
+source_commit: "25adc2a05daa"
 update_event: "sync"
-context: "changes=L files=28"
+context: "changes=XL files=34"
 description: "Defines source admission, validation and CommonMark consumers."
 ---
 
@@ -86,6 +86,8 @@ they do not promise that a downstream compiler is installed. Map retains
 `isEditorialPresentationProfile(value)` recognizes the three exact editorial markers
 for their shared source policy. Fresh editorial diagrams should explicitly select
 `editorial-v2`; opening a saved v1 scene preserves its original template. Select `editorial-v3` for measured role headers, storage and decision silhouettes, and dashed external cards.
+`supportsNodeAppearance(profile)` identifies the three profiles that accept
+[per-node icon, shape and badge fields](../../skills/locus-draw/references/node-appearance.md).
 `supportsDecision(profile)` identifies profiles that accept a schema-v1 decision.
 `hasEditorialCardOptions(profile)` identifies profiles that accept tones and extra-wide cards.
 

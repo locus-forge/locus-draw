@@ -114,6 +114,15 @@ Rel($from, $to, $label, $techn, "", "", $tags)
 !unquoted procedure LM_LegendItem($id, $label, $sample)
 !endprocedure
 
+!procedure LM_Icon($id, $iconId)
+!endprocedure
+
+!procedure LM_NodeShape($id, $shape)
+!endprocedure
+
+!procedure LM_Badge($id, $text)
+!endprocedure
+
 !procedure LM_Decision($id)
 !endprocedure
 

@@ -439,6 +439,9 @@ quoted otherwise (relation IDs such as `"api-orders"`).
 | --- | --- | --- |
 | `LM_Question(text)` | `question` | once |
 | `LM_Language(code)` | `language` | once |
+| `LM_Icon(node, iconId)` | A [canonical catalog ID](icon-catalog.md) on a supported card profile | once per node |
+| `LM_NodeShape(node, shape)` | A [role-compatible card outline](node-appearance.md) | once per node |
+| `LM_Badge(node, text)` | A trimmed single-line badge of 1–24 characters | once per node |
 | `LM_Decision(node)` | Marks an internal `Component` as a decision in `editorial-v3` or `c4-modern-v1`. | once per node |
 | `LM_Tone(node, tone)` | `tone` in `editorial-v2` or `editorial-v3`: `negative`, `caution` or `positive`. Draw renders the tone. The PlantUML preview accepts the declaration. | once per node |
 | `LM_Profile(id)` | `profile` | once |

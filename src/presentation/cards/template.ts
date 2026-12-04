@@ -17,6 +17,7 @@ import { TASK_CARD } from './templates/task-card.js';
 type Context = {
   handwritten?: boolean;
   accentId?: string;
+  nodeAppearance?: NonNullable<DrawingModel['layout']['presentation']>['nodeAppearance'];
   nodeTones?: Record<string, import('../../source/profiles.js').EditorialTone>;
   nodeSizes?: Record<string, NodeSize>;
   hideComponentType?: boolean;
@@ -56,6 +57,11 @@ export function cardTemplate({ template, legacy = false }: { template?: object; 
 }
 
 type TemplateContext = Pick<DrawingModel, 'nodes' | 'handwritten' | 'layout' | 'savedNarrowEditorial'>;
+/** A projection can filter out the last styled node. Its empty catalog inherits the profile. */
+export function activeNodeAppearance(catalog: Context['nodeAppearance']) {
+  for (const id in catalog) if (Object.hasOwn(catalog, id)) return catalog;
+  return undefined;
+}
 /** One visibility policy for generation, saved admission and the visible key. */
 export function contextualCardTemplate(model: TemplateContext, template: CardTemplate): CardTemplate {
   if (!model) return template;
@@ -66,6 +72,7 @@ export function contextualCardTemplate(model: TemplateContext, template: CardTem
   if (isDiagramPresentationProfile(template.id)) return {
     ...template,
     nodeTones: model.layout?.presentation?.nodeTones,
+    nodeAppearance: activeNodeAppearance(model.layout?.presentation?.nodeAppearance),
     accentId: model.layout?.presentation?.accent,
     nodeSizes: model.layout?.presentation?.nodeSizes,
   };
