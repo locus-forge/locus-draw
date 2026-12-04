@@ -2,7 +2,7 @@ const paint = (fill: string, stroke: string, ink: string, panel: string) => Obje
   fill, stroke, ink, panel, badge: panel, text: '#172C32', secondary: '#43565C',
 });
 const component = paint('#F8FFFB', '#568678', '#1A594E', '#DAEFE5');
-const card = Object.freeze({ width: 280, wideWidth: 360, minHeight: 132, maxHeight: 360, padding: 16,
+const card = Object.freeze({ width: 280, wideWidth: 360, minHeight: 132, maxHeight: 1200, padding: 16,
   nameSize: 24, technologySize: 14, responsibilitySize: 16, tagSize: 13, typeSize: 14,
   radius: 13, glyphSize: 21, glyphGap: 10, badgeSize: 34, capHeight: 24, strokeWidth: 1.65 });
 

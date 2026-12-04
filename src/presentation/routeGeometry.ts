@@ -1372,6 +1372,7 @@ export function terminalHead(route: MeasuredRoute, kind = route.paint?.endArrowh
   const distanceToSample = distance(end, sample);
   if (distanceToSample <= CONTACT_EPSILON) return [];
   const length = Math.min(kind === 'arrow' ? 25 : 15, distance(route.points.at(-2)!, end) / 2);
+  if (route.paint && length <= CONTACT_EPSILON) return [];
   const dx = (sample[0] - end[0]) * length / distanceToSample;
   const dy = (sample[1] - end[1]) * length / distanceToSample;
   const angle = (kind === 'arrow' ? 20 : 25) * Math.PI / 180;
@@ -1468,7 +1469,7 @@ export function curveQuality(route: MeasuredRoute): CurveQuality {
   return cached.quality;
 }
 
-/** Painted parallel runs and native filled-head direction, never control chords.
+/** Painted parallel runs and native head direction, never control chords.
  * Port exemptions are arc-length limited at matching endpoints, not entire edges. */
 export function curvePairQuality(own: MeasuredRoute, other: MeasuredRoute): CurvePairQuality {
   let cache = pairQualityCaches.get(own);

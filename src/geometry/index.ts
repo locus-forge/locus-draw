@@ -36,7 +36,7 @@ import { DrawSceneError } from "../presentation/errors.js";
 import {
   elementBounds,
   pointOnBoxBoundary,
-  pointsNear, portPointForBox, measureRoute, matchesRouteShape, headTouchesBox, strokeRadius,
+  pointsNear, portPointForBox, measureRoute, matchesRouteShape, terminalHead, headTouchesBox, strokeRadius,
   type MeasuredRoute, type RouteBox,
 } from "../presentation/routeGeometry.js";
 import type { Box, FitPolicy } from "../graph-layout/types.js";
@@ -139,9 +139,12 @@ function inspectPresentationVariant(
     else {
       const paint = routePaint(model, edge.id);
       if (paint && (arrow.strokeColor !== paint.strokeColor || arrow.strokeWidth !== paint.strokeWidth
-        || arrow.strokeStyle !== paint.strokeStyle || arrow.endArrowhead !== paint.endArrowhead || arrow.startArrowhead != null))
+        || arrow.opacity !== 100 || arrow.roughness !== 0 || arrow.strokeStyle !== paint.strokeStyle || arrow.endArrowhead !== paint.endArrowhead || arrow.startArrowhead != null))
         report('EDGE_STYLE_CHANGED', arrow, 'The relation must retain its authored stroke and arrowhead.');
-      measuredRoutes.set(edge.id, measureRoute(arrow, {budget,path:'/inspection/routes',paint}));
+      const measured = measureRoute(arrow, {budget,path:'/inspection/routes',paint});
+      if (paint && !terminalHead(measured).length)
+        report('DEGENERATE_ARROWHEAD', arrow, 'The final route segment must leave room for a visible arrowhead.');
+      measuredRoutes.set(edge.id, measured);
     }
   }
   if (unsupportedShape) return {valid:false, diagnostics, counts:{parts:current.geometry.parts.length}};
@@ -183,6 +186,20 @@ function inspectPresentationVariant(
       const route = measuredRoutes.get(edge.id);
       const source = byId.get(semanticElementId('node', edge.from, 'shape'));
       const target = byId.get(semanticElementId('node', edge.to, 'shape'));
+      if (route?.paint) {
+        if ((arrow.startBinding?.elementId ?? arrow.start?.id) !== source?.id
+          || (arrow.endBinding?.elementId ?? arrow.end?.id) !== target?.id)
+          report('EDGE_BINDING_CHANGED', arrow, 'The relation must stay bound to its declared source and target.');
+        for (const node of model.nodes) {
+          budget.charge('comparisons', 1, '/inspection/routes');
+          const frame = byId.get(semanticElementId('node', node.id, 'shape'));
+          if (!frame || frame.isDeleted) continue;
+          const endpoint = node.id === edge.from || node.id === edge.to;
+          if ((!endpoint && route.touchesBox(frame as Box, 4 + strokeRadius(route)))
+            || headTouchesBox(route, elementBounds(frame as Box), 4, endpoint))
+            report('EDGE_CARD_CLEARANCE', arrow, 'The painted relation must clear card ' + JSON.stringify(node.id) + '.');
+        }
+      }
       if (route && source && target) {
         const ports = relationPresentation(model, edge.id).ports;
         const sourceBounds = elementBounds(source as Box), targetBounds = elementBounds(target as Box);
@@ -212,8 +229,8 @@ function inspectPresentationVariant(
           );
         }
         const ownDistance = route.distanceToBox(label as Box) - strokeRadius(route);
-        if (route.paint && headTouchesBox(route, elementBounds(label as Box), 4))
-          report('EDGE_LABEL_HEAD_COLLISION', label, 'A relation label must clear its painted arrowhead.');
+        if (route.paint && (route.touchesBox(label as Box, 4 + strokeRadius(route)) || headTouchesBox(route, elementBounds(label as Box), 4)))
+          report('EDGE_LABEL_ROUTE_COLLISION', label, 'A relation label and its mask must clear the painted route and arrowhead.');
         let foreignDistance = Infinity;
         for (const [id, foreign] of measuredRoutes) {
           budget.charge('comparisons', 1, '/inspection/labels');
@@ -431,7 +448,7 @@ export function reconcilePresentation(
     .map(element => [element.id, element.autoRoute!]));
   const endpoints = reconcileDiagramEndpoints(model, before, retained, budget, diagnostics, false, options.routeHistory, options.gestureActive);
   const bindings = reconcileDiagramBindings(model, before, endpoints, budget);
-  const labels = reconcileDiagramLabels(before, bindings, budget);
+  const labels = reconcileDiagramLabels(before, bindings, budget, model);
   const notes = reconcileAutoPageNotes(model, before, labels);
   return {...reconciliation(current, notes), diagnostics};
   } catch (error) {
@@ -465,6 +482,8 @@ export function reconcileLabelGeometry(
       : reanchorDiagramLabels(hydrateSnapshot(current), budget),
   );
   } catch (error) {
+    if (error instanceof DrawSceneError && error.diagnostics.every(d => d.code === 'DECLARED_ROUTE_OBSTRUCTED'))
+      return {status: 'refused', patches: [], geometry: current.geometry, diagnostics: error.diagnostics};
     if (!(error instanceof LayoutResourceError)) throw error;
     return {status: 'refused', patches: [], geometry: current?.geometry, complete: false, limited: true, diagnostics: error.diagnostics};
   }

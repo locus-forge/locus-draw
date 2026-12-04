@@ -667,8 +667,10 @@ export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: Rout
     const end = ports.to ? portPoint(boxes.get(edge.to)!, ports.to) : route.points.at(-1)!;
     const sourceSide = ports.from?.side ?? route.sourceSide, targetSide = ports.to?.side ?? route.targetSide;
     const waypoints = model.layout.routes?.[edge.id]?.waypoints;
-    if (waypoints?.length) points = authoredOrthogonal(start, end, sourceSide, targetSide, waypoints);
-    else {
+    if (waypoints?.length) {
+      points = authoredOrthogonal(start, end, sourceSide, targetSide, waypoints);
+      if (paint && !simpleRouteClear(points, edge, boxes, textObstacles, budget, shape, paint)) throw declaredRouteObstructed(edge.id);
+    } else {
       points = simpleOrthogonalCandidates(start, end, sourceSide, targetSide, budget, path)
         .find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
       const existing = compactPoints(route.points);
@@ -823,7 +825,7 @@ export function reconcileDiagramEndpoints(
     const recalled = recallRoutes(routeHistory, previousElements, elements, automaticIds, gestureActive);
     if (!movedNodes.size) return elements;
     if (recalled) {
-      const candidate = reanchorDiagramLabels(recalled, budget);
+      const candidate = reanchorDiagramLabels(recalled, budget, model);
       const routes = new Map(candidate.filter(e => e.type === 'arrow' && !e.isDeleted && e.part?.kind === 'edge')
         .map(e => [e.part!.subjectId, routeEndpoints(e as RoutedElement)]));
       const accepted = candidate.filter(e => automaticIds.has(e.id)).every(arrow => {
@@ -944,7 +946,18 @@ export function reconcileDiagramEndpoints(
     ).some(candidate => candidate.length === beforePoints.length && candidate.every((point, index) => same(point, beforePoints[index])));
     const automatic = !model.layout.routes?.[edge.id]?.waypoints?.length && (provenance === true || legacyGenerated);
     if (!anyEndpointMoved) {
-      if (!automatic) continue;
+      if (!automatic) {
+        const paint = routePaint(model, edge.id);
+        if (paint) {
+          const measured = measuredPoints(incomingPoints, shape, budget, path, paint);
+          for (const id of movedNodes) {
+            const box = boxes.get(id);
+            if (box && drawnPairTouchesBox({route: measured, checkHead: true}, box, budget, path))
+              throw declaredRouteObstructed(edge.id);
+          }
+        }
+        continue;
+      }
       if (!blockedNeighbors.has(edge.id)) {
         const xs = incomingPoints.map(point => point[0]), ys = incomingPoints.map(point => point[1]);
         const region = {x:Math.min(...xs) - 128, y:Math.min(...ys) - 128,
@@ -995,6 +1008,14 @@ export function reconcileDiagramEndpoints(
       if (!Array.isArray(points) || points.length < 2 || points.length > 256) {
         if (choice.ports?.from || choice.ports?.to) throw declaredRouteObstructed(edge.id);
         continue;
+      }
+      const paint = routePaint(model, edge.id);
+      if (paint && !automatic) {
+        const measured = measuredPoints(points, shape, work, path, paint);
+        for (const [id, box] of boxes) {
+          if (drawnPairTouchesBox({route: measured, checkHead: true}, box, work, path, id === edge.from || id === edge.to))
+            throw declaredRouteObstructed(edge.id);
+        }
       }
       work.list(points.length, path); work.charge('values', points.length * 3, path);
       const [x, y] = points[0], local = points.map(point => [point[0] - x, point[1] - y]);
@@ -1193,15 +1214,26 @@ function collisionSafeAnchor(anchor: LabelAnchor, label: SizedElement, ownPoints
   const gaps = [...new Set([anchor.gap, 8, 16, 24])];
   for (const at of [...new Set(fractions)]) for (const side of sides) for (const gap of gaps) {
     const candidate = { at, side, gap }, box = boxAtAnchor(ownPoints, label.width, label.height, candidate, path);
-    const ownDistance = ownPoints.distanceToBox(box);
-    const foreignDistance = Math.min(Infinity, ...foreignRoutes.map(points => points.distanceToBox(box)));
+    if (ownPoints.paint && (ownPoints.touchesBox(box, 4 + strokeRadius(ownPoints)) || headTouchesBox(ownPoints, bounds(box), 4))) continue;
+    if (foreignRoutes.some(route => route.paint && headTouchesBox(route, bounds(box), 4))) continue;
+    const ownDistance = ownPoints.distanceToBox(box) - strokeRadius(ownPoints);
+    const foreignDistance = Math.min(Infinity, ...foreignRoutes.map(points => points.distanceToBox(box) - strokeRadius(points)));
     if (ownDistance <= Math.max(24, 2 * label.fontSize!) && foreignDistance > ownDistance + 4) return candidate;
   }
+  if (ownPoints.paint) throw declaredRouteObstructed(label.part!.subjectId, 'The label needs a clear position along its relation.');
   return anchor;
 }
 
 /** Reanchor only mapped presentation parts after native arrow geometry changes. */
-export function reanchorDiagramLabels(elements: SceneElementView[], budget = createWorkBudget("inspection")) {
+export function reanchorDiagramLabels(elements: SceneElementView[], budget = createWorkBudget("inspection"), model?: RouteModel) {
+  const modern = model ? model.presentationProfile === 'c4-modern-v1'
+    : elements.some(e => e.part?.kind === 'node' && e.part.role === 'shape' && e.part.presentation === 'c4-modern-v1');
+  function labelRoute(element: SceneElementView) {
+    const paint = model ? routePaint(model, element.part!.subjectId) : modern &&
+      (element.endArrowhead === 'arrow' || element.endArrowhead === 'triangle') && element.strokeWidth && element.strokeStyle
+      ? { endArrowhead: element.endArrowhead, strokeWidth: element.strokeWidth, strokeStyle: element.strokeStyle } : undefined;
+    return measureRoute(element, {budget, path:'/inspection/labels', paint});
+  }
   budget.list(elements.length, "/inspection/labels");
   const byEdgeRole = new Map<string, SizedElement>();
   for (const element of elements) {
@@ -1212,7 +1244,7 @@ export function reanchorDiagramLabels(elements: SceneElementView[], budget = cre
     const mapping = element.part;
     return mapping?.kind === 'edge' && mapping.role === 'arrow' && !element.isDeleted && finiteRoute(element);
   }).map(element => [element.part!.subjectId,
-    measureRoute(element, {budget, path:'/inspection/labels'})]));
+    labelRoute(element)]));
   const replacements = new Map<string, SceneElementView>();
   for (const arrow of elements) {
     const mapping = arrow.part, anchor = arrow.labelAnchor;
@@ -1249,7 +1281,7 @@ function anchorFromLabel(points: MeasuredRoute, label: SizedElement): LabelAncho
 const arrowGeometry = (arrow: SceneElementView | undefined) => JSON.stringify([arrow?.x, arrow?.y, arrow?.points, arrow?.roundness, arrow?.roughness]);
 
 /** Distinguish direct label movement from arrow geometry edits in the viewer. */
-export function reconcileDiagramLabels(previousElements: SceneElementView[], elements: SceneElementView[], budget = createWorkBudget("inspection")) {
+export function reconcileDiagramLabels(previousElements: SceneElementView[], elements: SceneElementView[], budget = createWorkBudget("inspection"), model?: RouteModel) {
   budget.list(previousElements.length, "/inspection/labels"); budget.list(elements.length, "/inspection/labels");
   const previous = new Map(previousElements.map(element => [element.id, element]));
   const byEdgeRole = new Map<string, SizedElement>();
@@ -1276,7 +1308,7 @@ export function reconcileDiagramLabels(previousElements: SceneElementView[], ele
     }
   }
   const reconciled = replacements.size ? elements.map(element => replacements.get(element.id) ?? element) : elements;
-  return reanchorDiagramLabels(reconciled, budget);
+  return reanchorDiagramLabels(reconciled, budget, model);
 }
 
 /** Public calls own a fresh budget; the eighth argument is internal forwarding only. */
@@ -1331,6 +1363,7 @@ export function relationLabelGeometry(
         || !authored && areaBoundaries.some(segment => {budget.charge('comparisons',1,path); return segmentTouchesBox(segment, bounds(box),8);})) continue;
       if (headTouchesBox(ownRoute, bounds(box), 4)) continue;
       if (foreignRoutes.some(route => route.touchesBox(box, 4 + strokeRadius(route)) || route.paint && headTouchesBox(route, bounds(box), 4))) continue;
+      if (ownRoute.paint && ownRoute.touchesBox(box, 4 + strokeRadius(ownRoute))) continue;
       const ownDistance = ownRoute.distanceToBox(box) - strokeRadius(ownRoute);
       if (ownDistance > Math.max(24, 2 * fontSize)) continue;
       if (foreignRoutes.some(route => route.distanceToBox(box) - strokeRadius(route) <= ownDistance + 4)) continue;
@@ -1539,7 +1572,10 @@ const unreadableCurve = (id: string, reason: string, repair = curveReadabilityRe
 export function assertPlacedCurveLabels(model: RouteModel, labels: ReadonlyMap<string, RelationLabelGeometry>, budget: WorkBudget) {
   if (budget.purpose !== 'build') return;
   for (const [id, label] of labels) {
-    if (!label.noSlot || edgeShape(model, id) !== 'curved') continue;
+    if (!label.noSlot) continue;
+    if (model.presentationProfile === 'c4-modern-v1')
+      throw declaredRouteObstructed(id, 'No label position clears the painted routes. Move the cards or change the label position.');
+    if (edgeShape(model, id) !== 'curved') continue;
     throw unreadableCurve(id, 'No collision-free label slot remains on the final route set.',
       curveLabelSlotRepair(Boolean(model.layout.routes?.[id]?.waypoints?.length)));
   }
@@ -1584,14 +1620,14 @@ function pairBaseCost(points: Points, length: number, paint?: RoutePaint) {
     const a = points[i], b = points[i + 2], dx = point[0] - a[0], dy = point[1] - a[1];
     return sum + Math.abs(Math.atan2(dx * (b[1] - point[1]) - dy * (b[0] - point[0]), dx * (b[0] - point[0]) + dy * (b[1] - point[1]))) / (Math.PI / 2);
   }, 0);
-  // Excalidraw halves the final point distance, up to a 15-unit triangle.
+  // Both native heads shrink to half of a short final segment.
   const shortHead = Math.max(0, terminalApproach(paint) - pointDistance(points.at(-2)!, points.at(-1)!));
   const shortSource = Math.max(0, 12 - pointDistance(points[0], points[1]));
   return length + 8 * turns + 4 * (shortHead + shortSource);
 }
 
 function fullHeadCandidate(points: Points, shape: RelationShape, budget: WorkBudget, path: string, shorten: boolean, paint?: RoutePaint) {
-  // Reserve the same radius consumed by rounded geometry before the native 30-unit approach.
+  // Reserve the radius consumed by rounding before the full native head.
   const length = terminalApproach(paint) + (shape === 'rounded' ? ROUNDED_RADIUS : shape === 'curved' && budget.purpose === 'build' ? 15 : 0);
   if (points.length < 4 || !shorten && pointDistance(points.at(-2)!, points.at(-1)!) >= length) return null;
   budget.charge('values', points.length * 2, path); budget.charge('comparisons', points.length * 2, path);
@@ -1663,6 +1699,7 @@ export function selectRelationPair(
     return true;
   };
   if (manual || shape === 'straight') {
+    if (paint && !clear(points, budget)) throw declaredRouteObstructed(edge.id, clearanceFailure ?? undefined);
     if (checkQuality) {
       const reason = curveDefect(measuredPoints(points, shape, budget, path, paint));
       if (reason) throw unreadableCurve(edge.id, reason);

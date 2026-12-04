@@ -11,7 +11,7 @@ import { isDecisionNode } from '../../presentation/profiles.js';
 import { handwrittenTextWidth } from './handwrittenMetrics.js';
 import { nativeTextWidth, wrapNativeText } from './text.js';
 import { presentationLabels } from './labels.js';
-import { C4_REFERENCE_PROFILE, isRoleCardProfile, hasEditorialCardOptions, isEditorialPresentationProfile } from '../../presentation/profiles.js';
+import { C4_REFERENCE_PROFILE, hasEditorialCardOptions, isEditorialPresentationProfile } from '../../presentation/profiles.js';
 
 type CompactTemplate = Extract<CardTemplate, { id: typeof STRUCTURE_PROFILE | typeof SCENARIO_PROFILE }>;
 type SavedTemplate = Extract<CardTemplate, { id: 'e2' | undefined | typeof ARCHIMATE_PROFILE }>;
@@ -66,16 +66,17 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
   const width = requestedWidth ?? extraWide?.width ?? (size === 'wide' ? card.wideWidth : card.width);
   const maxHeight = extraWide?.maxHeight ?? card.maxHeight;
   const header = isRoleCardTemplate(template) ? roleHeaderBox(template, resolved, width) : undefined;
+  const growCopy = extraWide !== undefined || template.id === 'c4-modern-v1';
   const sources = [
     ...(header && resolved.typeLabel ? [{ role: 'type', originalText: resolved.typeLabel, displayText: resolved.typeLabel,
       fontSize: card.typeSize, maxLines: 2, fontFamily: template.id === 'c4-modern-v1' ? 3 : 2, color: resolved.palette.ink }] : []),
     ...(node.technical?.tag ? [{ role: 'tag', originalText: node.technical.tag, displayText: node.technical.tag, fontSize: card.tagSize, maxLines: 1, fontFamily: centered || cleanEditorial ? 2 : 3, color: centered ? resolved.palette.text : '#5A6580' }] : []),
-    { role: 'name', originalText: node.label, displayText: node.label, fontSize: card.nameSize, maxLines: extraWide ? Infinity : 2, fontFamily: 2, color: resolved.palette.text },
+    { role: 'name', originalText: node.label, displayText: node.label, fontSize: card.nameSize, maxLines: growCopy ? Infinity : 2, fontFamily: 2, color: resolved.palette.text },
     ...(node.technical?.technology ? [{ role: 'technology', originalText: node.technical.technology,
       displayText: centered ? `[${node.technical.technology}]` : node.technical.technology,
-      fontSize: card.technologySize, maxLines: 2, fontFamily: centered || cleanEditorial ? 2 : 3, color: resolved.palette.secondary }] : []),
+      fontSize: card.technologySize, maxLines: template.id === 'c4-modern-v1' ? Infinity : 2, fontFamily: centered || cleanEditorial ? 2 : 3, color: resolved.palette.secondary }] : []),
     ...(node.technical?.responsibility ? [{ role: 'responsibility', originalText: node.technical.responsibility,
-      displayText: node.technical.responsibility, fontSize: card.responsibilitySize, maxLines: extraWide ? Infinity : centered ? 4 : 3,
+      displayText: node.technical.responsibility, fontSize: card.responsibilitySize, maxLines: growCopy ? Infinity : centered ? 4 : 3,
       fontFamily: 2, color: centered ? resolved.palette.text : resolved.palette.secondary }] : []),
     ...(node.status === 'current' ? [] : [{ role: 'claim', originalText: presentationLabels(node.technical?.language).statuses[node.status],
       displayText: presentationLabels(node.technical?.language).statuses[node.status], fontSize: card.tagSize,
