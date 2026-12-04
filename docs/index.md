@@ -2,10 +2,10 @@
 title: Locus Draw documentation
 type: index
 status: active
-updated: "2026-11-29T01:21:22Z"
-source_commit: "3a254f9b267e"
+updated: "2026-12-04T23:05:08Z"
+source_commit: "817ace7320b0"
 update_event: "sync"
-context: "changes=L files=21"
+context: "changes=M files=9"
 description: "Directs readers to authoring guides, interface contracts and system design."
 ---
 
@@ -32,6 +32,7 @@ can also export an authored scene and a PNG with `Scene.export()`.
 
 ## Understand how Draw works
 
+- [Working in the repository](guides/working-in-the-repository/working-in-the-repository.md) — find the source and skill, build from a checkout, and verify changes.
 - [From source to scene](system-design/source-to-scene/source-to-scene.md) — component boundaries and the PlantUML transfer sequence.
 - [Diagram layout and appearance](system-design/layout-rendering/layout-rendering.md) — how layouts, cards and connections support reading order.
 - [Process-band design](system-design/flow-band/flow-band.md) and the [DSL lexicon](system-design/dsl-lexicon.md) — the `flow.band` contract and checked field names.
