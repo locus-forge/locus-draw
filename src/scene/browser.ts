@@ -1,5 +1,5 @@
 export { svgExportFiles } from './svgFiles.js';
-import { catalogIdForFile, loadIconFile } from '../assets/browser.js';
+import { catalogIconForFile, loadIconFile } from '../assets/browser.js';
 import { semanticElementId } from '../presentation/identity.js';
 import type { BinaryFiles } from '@excalidraw/excalidraw/types';
 import {
@@ -122,17 +122,17 @@ export async function convertScene(build: DrawSceneBuild) {
     elements: skeleton,
     geometry: build.geometry,
   });
-  const icons = new Set<string>();
+  const icons = new Map<string, { id: string; ink?: string }>();
   for (const element of sources) {
     if (element.type !== 'image') continue;
-    const id = catalogIdForFile(element.fileId), part = element.part;
-    if (!id || part?.kind !== 'node' || part.role !== 'icon-image' || element.id !== semanticElementId('node', part.subjectId, part.role))
+    const icon = catalogIconForFile(element.fileId), part = element.part;
+    if (typeof element.fileId !== 'string' || !icon || part?.kind !== 'node' || part.role !== 'icon-image' || element.id !== semanticElementId('node', part.subjectId, part.role))
       throw new DrawSceneError('Unexpected catalog image.', [{code:'INVALID_ICON', path:'/elements/' + element.id,
         message:'A fresh image must occupy its mapped node icon slot and reference a packaged icon.'}]);
-    icons.add(id);
+    icons.set(element.fileId, icon);
   }
-  const files = Object.fromEntries(await Promise.all([...icons].map(async id => {
-    const file = await loadIconFile(id);
+  const files = Object.fromEntries(await Promise.all([...icons.values()].map(async ({ id, ink }) => {
+    const file = await loadIconFile(id, ink);
     return [file.id, file];
   }))) as BinaryFiles;
   // DrawSceneBuild supplies the converter's native skeleton fields without a runtime peer import.

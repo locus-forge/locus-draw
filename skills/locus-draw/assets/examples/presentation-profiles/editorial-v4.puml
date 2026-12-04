@@ -1,0 +1,17 @@
+@startuml editorial-v4
+!include <C4/C4_Component>
+!include ../../locus-map.puml
+LM_Profile("editorial-v4")
+title Build a local preview
+skinparam linetype ortho
+Component(checkout, "Git checkout", $descr="Holds the versioned sources.")
+Component(build, "Build the preview", "Node.js", "Compiles the selected revision.")
+Component(viewer, "Browser viewer", $descr="Opens the generated page.")
+LM_Icon(checkout, "arch_git_repository_03-08")
+LM_Icon(viewer, "arch_browser_03-02")
+LM_Rel("read", checkout, build, "Read")
+LM_Rel("preview", build, viewer, "Open")
+LM_Cell(checkout, 0, 0)
+LM_Cell(build, 0, 1)
+LM_Cell(viewer, 0, 2)
+@enduml

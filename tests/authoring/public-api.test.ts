@@ -221,9 +221,9 @@ describe("layout and geometry", () => {
 
     expect(() => layout.node(scene, {
       title: "Repository",
-      iconId: "folder",
+      iconId: "missing_folder",
       bullets: ["source folders"],
-    })).toThrow(/Unknown asset id 'folder'.*server_stack/s);
+    })).toThrow(/Unknown asset id 'missing_folder'.*server_stack/s);
   });
 
   it("fits section panels around real child bounds and keeps children below the header", () => {

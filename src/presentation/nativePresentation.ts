@@ -186,7 +186,7 @@ export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, op
   if (resolved.iconId && header) {
     const offset = (header.width - card.glyphSize) / 2;
     return [...badge, { role: 'icon-image', type: 'image', x: box.x + header.x + offset, y: box.y + header.y + offset,
-      width: card.glyphSize, height: card.glyphSize, fileId: iconFileId(resolved.iconId),
+      width: card.glyphSize, height: card.glyphSize, fileId: iconFileId(resolved.iconId, palette.ink),
       status: 'saved', scale: [1, 1], crop: null, roundness: null, strokeWidth: 0 }];
   }
   if (header && !glyph) return [];

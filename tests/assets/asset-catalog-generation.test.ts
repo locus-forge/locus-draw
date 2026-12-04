@@ -58,7 +58,7 @@ describe("asset catalog generation", () => {
 
     const result = generateAssetCatalog({ sourceRoot: REPO_ROOT, outputRoot });
 
-    expect(result.assetCount).toBe(128);
+    expect(result.assetCount).toBe(140);
     expect(result.outputPaths).toEqual(GENERATED_CATALOG_PATHS);
     for (const path of GENERATED_CATALOG_PATHS) {
       expect(readFileSync(join(outputRoot, path))).toEqual(readFileSync(join(REPO_ROOT, path)));

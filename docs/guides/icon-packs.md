@@ -2,10 +2,10 @@
 title: Bundled icon packs
 type: overview
 status: active
-updated: "2026-11-29T01:21:22Z"
-source_commit: "3a254f9b267e"
+updated: "2026-12-04T18:31:16Z"
+source_commit: "4af2d4deb3eb"
 update_event: "sync"
-context: "changes=L files=21"
+context: "changes=M files=5"
 description: "Describes core and trading SVGs, discovery commands and registry integration."
 ---
 
@@ -13,7 +13,7 @@ description: "Describes core and trading SVGs, discovery commands and registry i
 
 Bundled SVG assets ship as npm package data in two packs:
 
-- `core` (default, 64 icons) — neutral `agents` and `data` groups for ML, agent workflows, and data platforms.
+- `core` (default, 76 icons) — architecture outlines plus agent and data illustrations.
 - `trading` (64 icons) — thematic fintech pack for markets, positions, derivatives, execution.
 
 After the package is installed, do not guess the physical path. Use the CLI or the TypeScript registry.
@@ -114,7 +114,7 @@ changes the throwing, case-sensitive exact lookup contract.
 
 ## Groups
 
-- `core` pack groups: `agents` (33), `data` (31).
+- `core` pack groups: `agents` (33), `data` (31), `arch` (12).
 - `trading` pack groups: `trading` (64).
 
 When writing generic diagrams, prefer `core` neutral aliases such as `robot_agent`, `tool_call`, `api_connector`, `data_catalog`, `vector_database`, `prompt_template`, `guardrails`, `monitoring_dashboard`. Switch to `trading` only when the diagram is genuinely about markets, positions, derivatives, or execution.
@@ -160,7 +160,7 @@ import { AssetRegistry } from "@locus-forge/locus-draw";
 
 const core = AssetRegistry.bundled();
 const trading = AssetRegistry.bundled("trading");
-console.log(core.groups());                    // { agents: [...], data: [...] }
+console.log(core.groups());                    // { agents: [...], data: [...], arch: [...] }
 console.log(core.ids().slice(0, 10));
 console.log(core.resolve("robot_agent").id);   // agents_robot_agent_01-01
 console.log(trading.resolve("bull").id);       // trading_bull_01-03

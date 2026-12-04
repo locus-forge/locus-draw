@@ -8,7 +8,14 @@ const loaders = [];
 const seen = new Set();
 for (const pack of ['core', 'trading']) {
   const manifest = JSON.parse(await readFile(new URL(pack + '/manifest.json', assets), 'utf8'));
-  if (manifest.assets.length !== 64) throw new Error('Expected 64 icons in ' + pack);
+  const baseline = JSON.parse(await readFile(new URL(
+    '../catalog-review/assets/v1/baseline/' + pack + '-manifest-v1.json', import.meta.url), 'utf8'));
+  const legacy = new Map(baseline.map(item => [item.id, item.filename]));
+  for (const { id, filename } of manifest.assets) {
+    if (legacy.get(id) === filename) legacy.delete(id);
+    else if (pack !== 'core' || !/^arch_[a-z0-9_]+_[0-9]+-[0-9]+$/.test(id) || filename !== id + '.svg') throw new Error('Unexpected bundled icon: ' + id);
+  }
+  if (legacy.size) throw new Error('Missing legacy icon: ' + [...legacy.keys()][0]);
   for (const { id, filename } of manifest.assets) {
     if (seen.has(id)) throw new Error('Duplicate canonical icon ID: ' + id);
     seen.add(id);

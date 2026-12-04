@@ -76,7 +76,7 @@ describe("semantic-redraw-spec", () => {
     const sections = spec.sections as Array<Record<string, unknown>>;
     const firstCards = sections[0].cards as Array<Record<string, unknown>>;
     firstCards[0].bullets = "standard app structure";
-    firstCards[1].iconId = "folder";
+    firstCards[1].iconId = "missing_folder";
 
     const result = validateSemanticRedrawSpec(spec);
     expect(result.errors.map((issue) => issue.code)).toEqual(expect.arrayContaining(["INVALID_BULLETS", "UNKNOWN_ICON_ID"]));

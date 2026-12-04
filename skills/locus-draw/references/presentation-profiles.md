@@ -1,17 +1,30 @@
 # Choose a card presentation
 
 Use these profiles for schema-v1 JSON or C4 PlantUML with Draw's `LM_*` annotations.
-Set JSON `profile` or call `LM_Profile("editorial-v3")` after including `locus-map.puml`.
+Set JSON `profile` or call `LM_Profile("editorial-v4")` after including `locus-map.puml`.
 The CLI applies these recipes with `build --mode legacy`. A new output directory receives an editable Excalidraw scene and a PNG. Select `--style default` for crisp lettering or `--style handwritten` for Excalifont.
 
 | Reader's question | Choose | Visible cues |
 | --- | --- | --- |
+| Which action comes next? | [Title-first editorial](profiles/editorial-v4.md) | A verb-led title, optional metadata and explicit decision and object cues |
+| What is each element responsible for? | [Title-first C4](profiles/c4-modern-v2.md) | Name, bracketed C4 role and technology, then responsibility |
 | What does each step do? | `editorial-v2` | Light cards, quiet borders, optional editorial emphasis |
 | Which steps are decisions, stores or external participants? | [Editorial role cards](profiles/editorial-v3.md) | Role glyphs, a hexagonal decision, a cylinder for storage, labeled external cards |
 | Which path is primary and which interactions support it? | [Modern C4](profiles/c4-modern-v1.md) | Role colors and badges, tinted boundaries, two authored connector weights and heads |
-| Which specific tool, file or check should readers recognize? | [Per-node appearance](node-appearance.md) on any of these three profiles | An optional catalog icon, role-compatible outline or short badge |
+| Which specific tool, file or check should readers recognize? | [Per-node appearance](node-appearance.md) on the profiles above | An optional catalog icon, role-compatible outline or short badge |
 
-## Compare the same diagram
+Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for a literal match that distinguishes sibling nodes of the same role. Use at most three to five explicit catalog icons per view. Avoid busy multicolor icons inside decision hexagons and storage cylinders.
+
+## Compare title-first cards
+
+Open the two previews to compare the same checkout, build step and browser. The build step shows bracketed C4 metadata on the architecture card and just the authored technology on the editorial card.
+
+| Profile | Source | Editable scene | Preview |
+| --- | --- | --- | --- |
+| `c4-modern-v2` | [PlantUML](../assets/examples/presentation-profiles/c4-modern-v2.puml) | [Excalidraw](../assets/examples/presentation-profiles/c4-modern-v2.excalidraw) | [PNG](../assets/examples/presentation-profiles/c4-modern-v2.png) |
+| `editorial-v4` | [PlantUML](../assets/examples/presentation-profiles/editorial-v4.puml) | [Excalidraw](../assets/examples/presentation-profiles/editorial-v4.excalidraw) | [PNG](../assets/examples/presentation-profiles/editorial-v4.png) |
+
+## Compare earlier profiles
 
 Each example follows a market quote through verification to a report and an audit log. The two role profiles declare verification as a decision. The v2 examples use a component. The visible “Checks pass” relation carries the full condition in its details.
 

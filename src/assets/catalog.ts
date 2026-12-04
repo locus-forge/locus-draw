@@ -707,8 +707,9 @@ export function validateBundledCatalog(
     if (manifest.pack !== pack) {
       fail(`${pack} manifest declares pack '${manifest.pack}'`);
     }
-    if (manifest.assets.length !== 64) {
-      fail(`${pack} manifest must contain exactly 64 assets`);
+    const legacy = manifest.assets.filter(item => !item.id.startsWith("arch_"));
+    if (legacy.length !== 64 || (pack === "trading" && legacy.length !== manifest.assets.length)) {
+      fail(`${pack} must retain its 64 legacy assets; architecture additions belong in core`);
     }
     validateAssetManifestItems(manifest.assets, pack);
 
