@@ -425,21 +425,21 @@ describe('PlantUML transfer geometry', () => {
   });
 });
 
-it('keeps labels readable when handwritten hatching exposes paper underneath a solid C4 card', () => {
+it('preserves solid C4 cards and their text colors when switching to handwriting', () => {
   const svg = svgOf('cases/case-02.svg');
   const original = convertPlantumlSvg(svg);
   const styled = convertPlantumlSvg(svg, { style: 'handwritten' });
-  expect(styled.elements.filter(e => e.type === 'arrow')).toEqual(original.elements.filter(e => e.type === 'arrow'));
-  expect(styled.elements.find(e => e.id === 'canvas')).toEqual(original.elements.find(e => e.id === 'canvas'));
-  const card = styled.elements.find(e => e.fillStyle === 'hachure' && (e.groupIds as string[]).length)!;
-  const labels = styled.elements.filter(e => e.type === 'text' && (e.groupIds as string[]).includes((card.groupIds as string[])[0]!));
+  expect(styled.elements.filter(e => e.type !== 'text')).toEqual(original.elements.filter(e => e.type !== 'text'));
+  const labels = styled.elements.filter(e => e.type === 'text');
   expect(labels.length).toBeGreaterThan(0);
-  expect(labels.every(e => e.fontFamily === 5 && e.strokeColor !== '#FFFFFF')).toBe(true);
+  expect(labels.every(e => e.fontFamily === 5)).toBe(true);
+  expect(labels.map(e => e.strokeColor)).toEqual(original.elements.filter(e => e.type === 'text').map(e => e.strokeColor));
 });
 
-it('adapts named and alpha CSS colors to handwritten paper', () => {
+it('keeps named and alpha CSS colors on a handwritten card and its text', () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="80"><g class="node" id="n"><title>n</title><rect x="10" y="10" width="145" height="50" fill="navy" stroke="black"/><text x="25" y="40" fill="#ffffffdd">Service API</text></g></svg>';
-  const page = convertPlantumlSvg(svg, {style: 'handwritten'});
-  expect(page.elements.find(e => e.type === 'text')?.strokeColor).toBe('#000000');
-  expect(page.elements.find(e => e.fillStyle === 'hachure')?.backgroundColor).not.toBe('navy');
+  const original = convertPlantumlSvg(svg);
+  const page = convertPlantumlSvg(svg, { style: 'handwritten' });
+  expect(page.elements.find(e => e.type === 'text')?.strokeColor).toBe(original.elements.find(e => e.type === 'text')?.strokeColor);
+  expect(page.elements.some(e => e.fillStyle === 'hachure')).toBe(false);
 });

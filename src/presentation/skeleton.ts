@@ -1,13 +1,15 @@
+import { isRoleCardProfile } from './profiles.js';
 import type { Box } from '../graph-layout/types.js';
 import type { LayoutRuntime } from '../graph-layout/runtime-types.js';
 import type { WorkBudget } from '../limits.js';
-import type { DrawingModel, DrawSceneBuild, SceneElementView, ScenePart } from '../scene/types.js';
+import type { BuildOptions, DrawingModel, DrawSceneBuild, SceneElementView, ScenePart } from '../scene/types.js';
 import type { SourceDiagnostic } from '../source/types.js';
 import type { AreaBoundary, RelationLabelGeometry } from './relationLabels.js';
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { relationPresentation, diagramRouting } from './profiles.js';
 import { createWorkBudget, assertDerivedBox, assertDerivedPoints, assertSceneGeometry } from '../limits.js';
-import { ARCHIMATE_PROFILE } from '../presentation/profiles.js';
+import { cardHatchStyles, handwrittenElement, isCardFace } from '../scene/handwritten.js';
+import { ARCHIMATE_PROFILE, EDITORIAL_V2_PROFILE } from '../presentation/profiles.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nativeNodeStyle, nativeEdgeStyle, nativeCardGlyphs, nativeCardBody, nativeCardDecorations } from './nativePresentation.js';
 import { compareIds, semanticElementId, stableSeed } from './identity.js';
@@ -15,7 +17,7 @@ import { EDGE_FONT_SIZE, layoutModel, type ResolvedLayout } from './layout.js';
 import { resolveEdgeDisplay } from './edgeText.js';
 import { createGuideSkeleton, nodeGroupId, nodeShape, nodeTextTiers, normalizedText, presentationStyle } from './presentation.js';
 import { createPageLayer, legendStyleDiagnostics, pageLegendElementId, pageNoteElementId, pageRoleElementId, resolvedLegend } from './page.js';
-import { isDiagramPresentationProfile, isEditorialPresentationProfile } from '../presentation/profiles.js';
+import { isDiagramPresentationProfile, pageBackground } from '../presentation/profiles.js';
 import { diagramRoute, edgeGroupId, relationLabelGeometry, relationLabelText, selectRelationPair, assertPlacedCurveLabels, assertReadableCurves } from './relationLabels.js';
 
 import { DrawSceneError as SceneAdapterError } from './errors.js';
@@ -59,6 +61,7 @@ function routedGeometry(route: { points: number[][] }) {
 
 /** Pure official skeleton; not renderer-ready until converted. */
 type BuildSkeletonOptions = {
+  handwrittenCardFill?: BuildOptions['handwrittenCardFill'];
   onLayoutDiagnostics?: (diagnostics: SourceDiagnostic[]) => void;
   onTextSlots?: (slots: DrawSceneBuild['textSlots']) => void;
   sourceDescription?: string;
@@ -66,14 +69,14 @@ type BuildSkeletonOptions = {
 };
 
 export function createSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
-  { onLayoutDiagnostics, onTextSlots, sourceDescription, budget }: BuildSkeletonOptions = {}) {
-  return buildSceneSkeleton(input, engines, { onLayoutDiagnostics, onTextSlots, sourceDescription, budget }).elements;
+  options: BuildSkeletonOptions = {}) {
+  return buildSceneSkeleton(input, engines, options).elements;
 }
 
 /** Elements and diagnostics of one computation for the measurement consumer. */
 export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
-  { onLayoutDiagnostics, onTextSlots, sourceDescription, budget = createWorkBudget() }: BuildSkeletonOptions = {}) {
-  const model = input;
+  { onLayoutDiagnostics, onTextSlots, sourceDescription, handwrittenCardFill, budget = createWorkBudget() }: BuildSkeletonOptions = {}) {
+  let model = input;
   budget.list(model.nodes.length, '/nodes'); budget.list(model.edges.length, '/edges');
   const family = model.layout.family;
   const template = modelCardTemplate(model), options = { template, sourceDescription };
@@ -112,7 +115,9 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
     });
     const anatomy = nodeTextTiers(node, {}, family === 'sequence' ? box.width : undefined, options);
     const { tiers, contentHeight, headerInset = 0 } = anatomy;
-    for (const { role, ...shape } of nativeCardDecorations(node, box, options)) elements.push({
+    const contentBox = container && template.nodeAppearance && Object.hasOwn(template.nodeAppearance, node.id)
+      ? {...box, width:anatomy.width} : box;
+    for (const { role, ...shape } of nativeCardDecorations(node, contentBox, options)) elements.push({
       ...identity(model, 'node', node.id, role), ...shape, groupIds,
     });
     let y = box.y + (nodeShape(node, family, options) === 'rectangle' ? anatomy.padding + headerInset
@@ -197,13 +202,6 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
       return (relationLabelText(model, right)?.length ?? 0)
         - (relationLabelText(model, left)?.length ?? 0) || compareIds(left, right);
     });
-    budget.charge('comparisons', labelOrder.length, '/layout/labels');
-    const visibleLabels = labelOrder.filter(edge => relationLabelText(model, edge));
-    budget.list(visibleLabels.length, '/layout/labels');
-    budget.charge('values', visibleLabels.length, '/layout/labels');
-    if (visibleLabels.length * Math.max(1, diagramRoutes.size) * 128 > 250_000) throw new SceneAdapterError('Diagram label placement exceeded its bounded comparison budget.', [{
-      code: 'LABEL_COMPARISON_LIMIT', path: '/layout', message: 'Reduce visible relation-label density or provide clearer explicit routes.',
-    }]);
     const occupied: Box[] = [];
     for (const [index, edge] of labelOrder.entries()) {
       const route = layout.edgeRoutes?.get(edge.id), points = diagramRoutes.get(edge.id);
@@ -277,7 +275,7 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
       elements.push({
         ...identity(model, 'edge', edge.id, 'label-mask'), type: 'rectangle', groupIds,
         x: mask.x - 4, y: mask.y - 4, width: mask.width + 8, height: mask.height + 8,
-        strokeColor: 'transparent', backgroundColor: isEditorialPresentationProfile(model.presentationProfile) ? '#F5F5F5' : '#ffffff',
+        strokeColor: 'transparent', backgroundColor: pageBackground(model.presentationProfile),
         fillStyle: 'solid', strokeWidth: 0, strokeStyle: 'solid', roughness: 0, opacity: 100, roundness: null,
       });
       elements.push({
@@ -291,11 +289,22 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   }
   const graphElements = elements.slice(pageLayer.areaElements.length);
   budget.list(graphElements.length, '/scene');
+  const hatchCards = model.handwritten && handwrittenCardFill === 'hachure' && template.id !== ARCHIMATE_PROFILE
+    && model.presentationProfile !== ARCHIMATE_PROFILE;
+  const recipe = isRoleCardProfile(template.id) ? 'role-light' : template.id === EDITORIAL_V2_PROFILE ? 'editorial-light' : 'legacy';
+  if (hatchCards) {
+    for (const [index, element] of graphElements.entries()) {
+      if (isCardFace(element.part)) graphElements[index] = handwrittenElement(element, recipe);
+    }
+    model = { ...model, cardHatches: cardHatchStyles(graphElements, element => element.part, template.id) };
+  }
   const finalPageLayer = createPageLayer(model, layout, {budget, graphElements});
   assertSceneGeometry(finalPageLayer.areaElements, '/layout/areas', budget);
   assertSceneGeometry(finalPageLayer.pageElements, '/page', budget);
   const completedElements = [...finalPageLayer.areaElements, ...graphElements];
-  const result = [...(model.guide ? createGuideSkeleton(model, layout.boxes, completedElements, options) : []),
+  const result = [...(model.guide ? createGuideSkeleton(model, layout.boxes, completedElements, {
+      ...options, cardHatch: hatchCards && (isRoleCardProfile(template.id) || template.nodeAppearance) ? recipe : undefined,
+    }) : []),
     ...completedElements, ...finalPageLayer.pageElements];
   assertSceneGeometry(result, '/scene', budget);
   onLayoutDiagnostics?.(structuredClone(layoutDiagnostics));

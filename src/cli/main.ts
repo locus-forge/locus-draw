@@ -1,5 +1,5 @@
 const SOURCE_HELP =
-  "Locus Draw source commands:\n  locus-draw compile --source diagram.puml --out source.map.json\n  locus-draw build --source diagram.puml --out-dir new-directory --chromium executable [--plantuml executable] [--mode transfer|legacy]\n  locus-draw preview --source diagram.puml --out-dir new-preview-directory\n  locus-draw style add --dir source-directory [--project directory]\n  locus-draw settings [--project directory]\n\n";
+  "Locus Draw source commands:\n  locus-draw compile --source diagram.puml --out source.map.json\n  locus-draw build --source diagram.puml --out-dir new-directory --chromium executable [--plantuml executable] [--mode transfer|legacy] [--svg]\n  locus-draw preview --source diagram.puml --out-dir new-preview-directory\n  locus-draw style add --dir source-directory [--project directory]\n  locus-draw settings [--project directory]\n\n";
 
 export async function main(args = process.argv.slice(2)): Promise<number> {
   const [command] = args;

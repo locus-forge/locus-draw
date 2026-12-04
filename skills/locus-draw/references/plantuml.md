@@ -304,6 +304,7 @@ carry meaning; `locus-map.puml` declares them so PlantUML draws them too.
 | `external` | node | `external: true` |
 | `library`, `artifact` | container or component node | `kind` |
 | `wide` | node | `size: "wide"` |
+| `extra-wide` | node in `editorial-v2` or `editorial-v3` | `size: "extra-wide"` (420 units) |
 | `proposed`, `unknown` | node, relation | `status` |
 | `dashed` | area | `style` (C4) |
 | `tinted`, `outline` | area | `style` (editorial) |
@@ -328,7 +329,7 @@ sizes belong to the profile.
 | `footer <text>` or a `footer … end footer` block | `page.footer` |
 | `LM_Question(text)` | optional `question`; omission stays absent, a present empty/invalid value fails validation |
 | `LM_Language(code)` | `language`: `en` (default) or `ru` |
-| `LM_Profile(id)` | `profile`: `c4-reference-v1` (default), `editorial-v1`, `editorial-v2` or `task-card-v1`; exact IDs only |
+| `LM_Profile(id)` | `profile`: `c4-reference-v1` (default), `editorial-v1`, `editorial-v2`, `editorial-v3`, `c4-modern-v1` or `task-card-v1`; exact IDs only |
 
 `title`, `header`, `footer`, one layout direction (`LAYOUT_TOP_DOWN()`,
 `LAYOUT_LEFT_RIGHT()`, `LAYOUT_LANDSCAPE()`), `skinparam linetype`, and one
@@ -438,6 +439,11 @@ quoted otherwise (relation IDs such as `"api-orders"`).
 | --- | --- | --- |
 | `LM_Question(text)` | `question` | once |
 | `LM_Language(code)` | `language` | once |
+| `LM_Icon(node, iconId)` | A [canonical catalog ID](icon-catalog.md) on a supported card profile | once per node |
+| `LM_NodeShape(node, shape)` | A [role-compatible card outline](node-appearance.md) | once per node |
+| `LM_Badge(node, text)` | A trimmed single-line badge of 1–24 characters | once per node |
+| `LM_Decision(node)` | Marks an internal `Component` as a decision in `editorial-v3` or `c4-modern-v1`. | once per node |
+| `LM_Tone(node, tone)` | `tone` in `editorial-v2` or `editorial-v3`: `negative`, `caution` or `positive`. Draw renders the tone. The PlantUML preview accepts the declaration. | once per node |
 | `LM_Profile(id)` | `profile` | once |
 | `LM_NodeOrder(ids)`, `LM_AreaOrder(ids)` | order of `nodes`, `areas`; `ids` is one space-separated string | once |
 | `LM_Rel(id, from, to, label, techn, tags, dir)` | relation with an explicit ID | – |

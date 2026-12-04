@@ -56,6 +56,12 @@ export function verifyInputContract(api) {
     return build;
   }
   admit();
+  admit(i => Object.assign(i.guide.roles[0], {body: "document", strokeStyle: "dashed", strokeWidth: 1.7}));
+  refuse("/guide/roles/0/strokeStyle", i => {i.guide.roles[0].strokeStyle = "double";}, "choices");
+  for (const path of ["/guide/roles/0/strokeWidth", "/guide/relationKeys/0/strokeWidth"]) {
+    for (const invalid of [0, -1, 8.01, NaN, Infinity, "1.7"]) refuse(path, i => set(i, path, invalid), "ranges");
+    admit(i => set(i, path, 8));
+  }
   admit(i => { delete i.layout.grid.gap; });
   // Independent inventory of every required record field, including optional records when present.
   const records = [

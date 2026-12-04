@@ -15,7 +15,7 @@ to be installed in the project that will run the script.
 | Lanes across ordered stages, wrapping or feedback | `flow.band` template | Engine owns card sizes, band wrapping and ports |
 | Measurements by row and column | [Heatmap template](js/type-heatmap.md) | Validates a rectangular matrix and derives positions, fills and the numeric legend. |
 | A small named graph outside these genres | `diagram.flow(scene, ...)` | Measured rows, not a general graph solver |
-| A hierarchy or a long process | `layout.tree`, `layout.processFlow` | Same tree data; the planner can pick the family |
+| A hierarchy or a long process | `layout.tree`, `layout.processFlow` | Same tree data; choose the reading direction and whether to wrap |
 | Nested sections or an editable redraw | `layout.*` | Explicit composition; some advanced geometry remains caller-controlled |
 
 - Use [custom composition](javascript-layout.md) for the centered C4 cards and
@@ -43,10 +43,12 @@ The package supplies the official Excalidraw renderer and fonts. Relative
 output paths resolve from the working directory. Choose a fresh directory
 for each build. You can pass `{ chromiumPath, timeoutMs }` as the second
 argument (the browser timeout defaults to 60000 ms).
+Use `await scene.export(outDir, { svg: true })` to add `scene.svg` beside
+`scene.png`. Draw renders both from the same scene.
 
 Each card groups a frame with its label and uses `.withBindingTarget(frame)`.
-`connectRouted(scene, review, build, { from: "bottom", to: "top", path:
-"orthogonal", bindings: true })` takes its endpoints from those frames.
+`connectRouted(scene, review, build, { from: "bottom", to: "top",
+bindings: true })` takes its endpoints from those frames.
 Move a card in the source and rerun to calculate the full route. In the saved
 scene, dragging a card moves the bound end. The editor controls how its
 intermediate points respond. For a precise manual path, pass absolute points
@@ -56,6 +58,28 @@ A text element with an explicit `width` (or `w`) has a fixed-width text box.
 If a line exceeds it, the editor wraps the text and the build report gives
 `TEXT_WIDTH_OVERFLOW`, the element ID, position, measured and allocated widths.
 Widen the box or insert a line break. Text without a width grows to fit.
+
+## Reuse an SVG diagram
+
+Copy [fragment.puml](../assets/examples/svg-reuse/fragment.puml) and
+[reuse.mjs](../assets/examples/svg-reuse/reuse.mjs) into your project.
+With Draw and PlantUML installed and `CHROMIUM_PATH` set, run:
+
+```sh
+npx --no-install locus-draw build --source fragment.puml --style handwritten --out-dir out/fragment --svg
+node reuse.mjs out/fragment/fragment.svg out/reuse
+```
+
+`scene.embedSvg(path, x, y, width, height)` stores the SVG bytes in the
+receiving scene and places an image at `(x, y)`. Match the dimensions' ratio
+to the SVG's `viewBox`. The script places the same SVG twice. Each image can
+be moved or resized independently. To change the fragment's shapes, arrows,
+or text, edit its source or scene, export it again, and rebuild the receiving scene.
+
+| Diagram | Files |
+| --- | --- |
+| Request flow | [SVG](../assets/examples/svg-reuse/fragment.svg) · [Editable scene](../assets/examples/svg-reuse/fragment.excalidraw) · [PNG](../assets/examples/svg-reuse/fragment.png) |
+| Two placements | [SVG](../assets/examples/svg-reuse/reuse.svg) · [Editable scene](../assets/examples/svg-reuse/reuse.excalidraw) · [PNG](../assets/examples/svg-reuse/reuse.png) |
 
 ## Choose the appearance
 
@@ -70,8 +94,8 @@ const scene = new Scene({ style: "handwritten" });
 
 For a template, pass `buildDiagramSpec(spec, { style: "handwritten" })`.
 Apply the selected style when adapting a starter or catalog example, even if
-its original constructor omits it. The preset uses Excalifont for all text and
-diagonal fills for cards; it does not italicize text. Constructors do not read
+its original constructor omits it. The preset uses Excalifont and preserves
+the drawing's fills. Constructors do not read
 profiles. `style: "default"` disables the preset but does not select a plain
 font: `scene.text()` still defaults to Excalifont. For a configured or requested
 plain appearance, use `style: "default"`, pass `family: 2` to every text call,
@@ -94,8 +118,9 @@ For a PlantUML-like appearance, start with clean strokes (`roughness = 0`)
 and the [visual grammar of the view](views.md). Excalifont can change the
 typeface while preserving the shapes and layout. On custom C4 cards, use
 `scene.text()` with `align: "center"` and the measured inner card width.
-With explicit points in `scene.arrow()`, use `roundness: { type: 2 }` for
-soft bends.
+Use [the layout connectors](javascript-layout.md#connections-and-routing) for
+straight runs and shallow curves. Use `scene.arrow()` for explicit
+waypoints.
 
 ## Declare nodes and relationships
 
@@ -156,7 +181,8 @@ Strict templates own their geometry: C4 uses a bounded grid, sequence lays out
 participants and message order, swimlane places activities by ownership and flow,
 and band wraps lane/stage cells into bands. Authors supply semantic order and
 membership, not pixel coordinates. For hierarchies and long processes, describe
-the tree as data and let `layout.planTreeLayout` choose the family; see
+the tree as data and choose a layout for the reader. The automatic planner
+keeps a top-down reading direction; see
 [tree specifications](javascript-layout.md#tree-layout-and-data-only-specs).
 For explicit sections and rows, use the
 [grid with half-steps](javascript-layout.md#grid-with-half-steps). Place

@@ -73,8 +73,8 @@ notes or final answer:
 - `tree` for real top-down hierarchy.
 - `horizontal-tree` for left-to-right concept trees with compact leaf spacing.
 - `wide-tree` for deep vertical hierarchy that needs wider panels.
-- `process-flow` for long linear process spines that would otherwise become a
-  tall narrow tree.
+- `process-flow` only when alternating rows suit the reader, for example a
+  compact print layout where every turn keeps the sequence clear.
 - `pipeline`/`swimlane` for phase ownership.
 - `contract comparison` for two formats or two responsibilities.
 
@@ -90,13 +90,17 @@ pass `reservedTopBand` to `layout.tree(...)`, `layout.processFlow(...)`, or
 ### Connections and routing
 
 - Use `layout.connect(scene, source, target)` as the default connection helper.
-  It infers the nearest sensible sides from placed blocks and uses orthogonal
-  routing. Add `direction`, `from`, `to`, `path: "auto"`, or `obstacles` only
-  when the diagram needs a local routing override.
+  It infers port sides and keeps aligned ports connected by a straight line.
+  For facing offset ports with a clear passage, it uses one shallow curve
+  with straight approaches. Use `layout.connectRouted` when you need the
+  route points. Pass obstacles when a connection needs clearance.
 - Avoid drawing arrows through titles, labels, or icon panels. Route arrows along
   empty corridors between levels. For provenance, audit, restore, and feedback
   links, prefer `secondaryEdges` with an outer lane or a `sidecar` note over a
   hand-drawn reverse arrow through the primary trunk.
+
+See the [JavaScript Common Cases example](common-cases.md#javascript-connections)
+for the runnable source and exported scene.
 
 ## Grid with half-steps
 
@@ -111,21 +115,20 @@ connector paths need to be predictable. Set the grid before drawing cards.
    Use an explicit `±0.5` level offset when a shared or side card belongs
    between two guides. A half-step is half the spacing between guides on that
    axis. Keep a branch that reads down in one column.
-3. **Connect measured card edges.** Keep aligned ports straight. For paths
-   that must turn, use `layout.connectRouted` with rounded bends. This example
-   connects a card to a lower card and uses the default corner radius.
+3. **Connect measured card edges.** Align ports for a straight handoff. Leave
+   the path unset for a shallow curve between offset cards. This example
+   connects a card to a lower card with straight approaches at both ports.
 
    ```js
-   layout.connectRouted(scene, currentCard, nextCard, {
+   layout.connect(scene, currentCard, nextCard, {
      from: "bottom",
      to: "top",
-     path: "orthogonal",
    });
    ```
 
    Pass the intended sides for other directions. Increase clearance if card
-   sizes or labels leave too little room for a turn. Use `cornerRadius` when
-   the figure needs a particular radius.
+   sizes or labels leave too little room for a connection. Set
+   `path: "orthogonal"` when the line must follow an orthogonal corridor.
 4. **Inspect the scene or PNG.** Check alignment in both axes, arrow direction,
    readable labels, and clearance around cards. Fix placement or ports in the
    source and regenerate.
@@ -136,18 +139,20 @@ connector paths need to be predictable. Set the grid before drawing cards.
 - `wide-tree` — still vertical hierarchy, but nodes need wider panels for context.
 - `horizontal-tree` — parent/child hierarchy that reads left-to-right, with depths
   as columns and tight `leafGap` spacing for final leaf rows.
-- `process-flow` — a long linear process that would otherwise become a tall narrow ladder; it wraps into rows that snake left-to-right then right-to-left.
+- `process-flow` — explicitly chosen rows alternating left-to-right and right-to-left.
+  For a long chain, choose the reading direction and available space first.
 - a custom pipeline / swimlane — when phases, owners, or environments matter more than ancestry (draw it directly with `layout.section(...)` + `layout.row(...)`; see the foundational example in [custom composition](#custom-composition)).
 
 ### Data-only CLI fallback
 
-Save the spec below as `spec.json`. Let the CLI choose the family:
+Save the spec below as `spec.json`. With no layout preference, `auto` uses
+a measured top-down tree, including for long chains:
 
 ```bash
 locus-draw tree-spec spec.json --layout auto --out diagram.excalidraw
 ```
 
-Force the wrapped process layout when the input is a process spine:
+Choose wrapped rows explicitly when the turns help the reader follow the intended sequence:
 
 ```bash
 locus-draw tree-spec spec.json --layout process-flow --out diagram.excalidraw

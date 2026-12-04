@@ -1,6 +1,25 @@
+import type { NodeSize } from './types.js';
+
 export const C4_REFERENCE_PROFILE = 'c4-reference-v1';
 export const EDITORIAL_PROFILE = 'editorial-v1';
 export const EDITORIAL_V2_PROFILE = 'editorial-v2';
+export const EDITORIAL_V3_PROFILE = 'editorial-v3';
+export const C4_MODERN_PROFILE = 'c4-modern-v1';
 export const TASK_CARD_PROFILE = 'task-card-v1';
+export const EDITORIAL_TONES = Object.freeze(['negative', 'caution', 'positive'] as const);
+export type EditorialTone = typeof EDITORIAL_TONES[number];
+export function editorialToneFor(tones: Readonly<Record<string, EditorialTone>> | undefined, id: string) {
+  return tones && Object.hasOwn(tones, id) ? tones[id] : undefined;
+}
+export const hasEditorialCardOptions = (profile: unknown): profile is typeof EDITORIAL_V2_PROFILE | typeof EDITORIAL_V3_PROFILE =>
+  profile === EDITORIAL_V2_PROFILE || profile === EDITORIAL_V3_PROFILE;
+export const isRoleCardProfile = (profile: unknown): profile is typeof EDITORIAL_V3_PROFILE | typeof C4_MODERN_PROFILE =>
+  profile === EDITORIAL_V3_PROFILE || profile === C4_MODERN_PROFILE;
+export const supportsDecision = isRoleCardProfile;
+const standardSizes = Object.freeze(['normal', 'wide'] as const);
+const editorialSizes = Object.freeze([...standardSizes, 'extra-wide'] as const);
+export const cardSizesForProfile = (profile: unknown): readonly NodeSize[] =>
+  hasEditorialCardOptions(profile) ? editorialSizes : standardSizes;
+
 export const isEditorialPresentationProfile = (value: unknown): boolean =>
-  value === EDITORIAL_PROFILE || value === EDITORIAL_V2_PROFILE;
+  value === EDITORIAL_PROFILE || hasEditorialCardOptions(value);

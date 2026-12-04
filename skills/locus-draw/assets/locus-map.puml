@@ -16,6 +16,7 @@ AddElementTag("external", $bgColor="#8c8c8c", $borderColor="#7a7a7a", $legendTex
 AddElementTag("library", $legendText="library")
 AddElementTag("artifact", $legendText="artifact")
 AddElementTag("wide")
+AddElementTag("extra-wide")
 AddElementTag("proposed", $borderStyle=DashedLine(), $legendText="proposed")
 AddElementTag("unknown", $borderStyle=DottedLine(), $legendText="unknown")
 
@@ -111,6 +112,21 @@ Rel($from, $to, $label, $techn, "", "", $tags)
 !unquoted procedure LM_Legend($title="", $position="", $mode="")
 !endprocedure
 !unquoted procedure LM_LegendItem($id, $label, $sample)
+!endprocedure
+
+!procedure LM_Icon($id, $iconId)
+!endprocedure
+
+!procedure LM_NodeShape($id, $shape)
+!endprocedure
+
+!procedure LM_Badge($id, $text)
+!endprocedure
+
+!procedure LM_Decision($id)
+!endprocedure
+
+!procedure LM_Tone($id, $tone)
 !endprocedure
 
 !procedure LM_Outcome($id, $text)

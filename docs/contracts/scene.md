@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-11-29T01:21:22Z"
-source_commit: "3a254f9b267e"
+updated: "2026-12-04T15:38:10Z"
+source_commit: "25adc2a05daa"
 update_event: "sync"
-context: "changes=L files=21"
+context: "changes=XL files=34"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -48,14 +48,50 @@ choices, and optional prepared reading-key content. Relations carry separate
 evidence, assets, cue approval or UI state. `profile` is explicit; `template`
 selects an existing saved template when a document consumer needs it. Supported
 markers include `legacy`, `e2`, `c4-2b`, compact structure, scenario candidate,
-ArchiMate application, C4 reference, `editorial-v1` and `editorial-v2`. Family is semantic, component,
+ArchiMate application, C4 reference, `c4-modern-v1`, `editorial-v1`, `editorial-v2` and `editorial-v3`. Family is semantic, component,
 sequence or decision. Existing IDs, seeds, paint order and profile measurements
 are retained. Unknown profiles fail before placement.
+The modern C4 profile uses warm paper, role-colored faces and badges, tinted
+boundaries, a cylinder for storage, a folded sheet for artifacts and a hexagon for decisions.
+Its primary and supporting arrows use the width and head resolved from the authored
+relation style. Label placement and move repair measure the two open wings or the
+filled triangle, including the stroke width and short final segment.
+
+For editorial-v2, editorial-v3 and modern C4, `layout.presentation.nodeAppearance`
+maps selected node IDs to their explicit `iconId`, `shape` and `badge` fields.
+Each entry has at least one field. A missing field inherits the selected template.
+Membership, role compatibility, badge length and canonical catalog IDs are checked
+before layout. Official browser conversion embeds one packaged SVG per distinct ID.
+When calling Excalidraw's SVG exporter directly, pass its files through
+`svgExportFiles(files)` from `@locus-forge/locus-draw/scene/browser`. The SVG renderer
+uses CSS selectors for symbol names. This adapter supplies selector-safe names for
+the export while the original scene and file references keep their canonical IDs.
+Catalog images use the `icon-image` part and a `draw-icon:v1:<id>` file reference.
+[Authoring fields and examples](../../skills/locus-draw/references/node-appearance.md)
+
 The editorial markers select distinct native templates: v1 retains its outlined
 tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifiers,
-14-unit body text and a thin subdued frame. Both retain the paper background,
+14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. All three retain the paper background,
 accent identity and native editable text. Saved geometry keeps its exact marker;
-scene admission rejects a mixture of v1 and v2 parts.
+scene admission rejects parts from different editorial templates.
+
+To hatch handwritten cards, call
+`buildScene(input, { runtime, style: "handwritten", handwrittenCardFill: "hachure" })`.
+Omitting `handwrittenCardFill` or selecting `"solid"` keeps the authored fills.
+C4 and other supported profiles reuse their original hatch colors on painted card faces,
+including the outline and cap of a C4 data store. ArchiMate keeps its prescribed paint.
+The neutral `editorial-v2` card uses a pale gray hatch (`#E1E3E6`) and a separate outline
+(`#A9AAAE`). The accent retains its tinted hatch. Node legend samples follow
+their owners. Text, relation strokes and geometry keep the handwritten default.
+
+Document adapters can call `cardHatchStyles(elements, partOf, template.id)` from
+`@locus-forge/locus-draw/scene`. The callback identifies the mapped kind, role
+and subject ID. Pass the resulting `cardHatches` map to `protectedSceneParts`.
+For a referenced owner, compare its paint with
+`handwrittenElement({ type: "rectangle", ...canonicalPaint }, cardHatches.get(nodeId))`. Use the admitted
+baseline to select the recipe during a save. On reopen, use the saved node faces.
+An older neutral owner and sample both retain their original gray hatch.
+A mixed pair or an altered protected paint fails inspection.
 
 The declared visual records are closed at runtime, including nodes/technical/notation,
 edges/notation, layout hints/catalog values/areas/presentation choices, page notes/legend
@@ -65,10 +101,10 @@ including escaped IDs inside catalogs. Records are checked without mutating the 
 source and Map semantic rules remain with their existing owners.
 
 `DrawGuideRole` describes the native role sample (`id`, `label`, `shape`, `glyph`,
-`body`, `fill`, `stroke`, `ink`, `panel`, optional `roundness.type/value`).
+`body`, `fill`, `stroke`, `ink`, `panel`, optional `roundness.type/value`, `strokeStyle`, `strokeWidth` and catalog `iconId`). The body can be
+`rectangle`, `hexagon`, `cylinder` or a folded-corner `document`.
 `DrawGuideRelation` describes a relation sample (`id`, `label`, `stroke`, `arrowhead`,
-optional `startArrowhead` and `strokeStyle`). These replace an open arbitrary-record
-contract; document metadata is not reading-key content.
+optional `startArrowhead`, `strokeStyle` and `strokeWidth`). Both sample widths must be finite, greater than zero and at most 8 scene units.
 
 Required fields, nested object/list types, finite numbers and closed choices are
 validated before placement. A required field cannot be omitted or set to `undefined`;
@@ -80,7 +116,7 @@ title/profile/nodes/edges/layout; each node's id/label/kind/status/technical; ea
 edge's id/from/to/label/kind/status and both prepared text channels; layout family.
 A present page requires title/notes, even if notes is empty; question is optional. A present
 guide requires all its text fields and both arrays. Role samples require
-id/label/shape/fill/stroke/ink/panel; glyph, body and roundness are optional.
+id/label/shape/fill/stroke/ink/panel. Glyph, body, roundness, stroke style and width are optional.
 Relation samples require id/label/stroke/arrowhead (null is an explicit arrowhead).
 Present notation requires type; its remaining vocabulary and node/edge kinds stay
 open strings, owned by the caller. Technical fields are generally optional, with
@@ -109,17 +145,17 @@ encode the cross-record refinement.
 | Hint | Exactly one `SourceHint` form: row/column/lane list, or node with place/below/rightOf |
 | Route and port side | top/right/bottom/left (`graph-layout/pipeline.ts`, source port contract) |
 | Relation line / colour token | solid/dashed/dotted / default/api/accent/muted (`nativePresentation.js:nativeEdgeStyle`) |
-| Card size / routing | normal/wide / orthogonal/rounded/straight/curved (`profiles.js`) |
+| Card size / routing | `cardSizesForProfile(template ?? profile)` includes `extra-wide` for `editorial-v2` and `editorial-v3` / orthogonal, rounded, straight, curved |
 | Area style | dashed/tinted/outline (`areas.js:areaStyle`) |
 | Label anchor | Required at in [0.1,0.9], side above/below/left/right, gap in [8,24]; or literal `auto` |
 | Port fraction | Required finite at in [0.1,0.9] after source projection |
 | Note tone | normal/aside; omitted retains the existing default |
 | Legend | auto forbids items; declared requires items. Each sample selects exactly one node/relation/area. Position bottom/bottom-right |
 | Guide shape | rectangle/diamond/ellipse: native Excalidraw shape primitives |
-| Guide body | rectangle/hexagon/cylinder (`cards/geometry.js:cardBodyParts`); omission adds no decorative body |
+| Guide body | rectangle/hexagon/cylinder/document. The native key uses `cardBodyParts` for composite shapes. |
 | Guide glyph | person/software-system/container/component/data-store/artifact/decision/application-process/application-component/data-object (`cards/glyphs.js`); null or omission draws no glyph |
 | Guide arrows | All twelve Excalidraw 0.18.1 `Arrowhead` values declared in `DrawArrowhead`, or null; omitted startArrowhead defaults to null |
-| Guide stroke | solid/dashed/dotted (Excalidraw `StrokeStyle`); omitted defaults to solid |
+| Guide stroke | solid/dashed/dotted. Role and relation samples default to a solid, 1.5-unit stroke. Valid widths are greater than 0 and at most 8. |
 | Guide roundness | null or required type 1/2/3 (Excalidraw `ROUNDNESS`); optional finite value in [0, 2**24]; omitted retains native default |
 
 Positions, waypoint coordinates and group offsets are finite scene units in

@@ -21,7 +21,7 @@ async function main() {
   try { await lstat(out); throw new Error("The output directory must be new."); }
   catch (error) { if (error.code !== "ENOENT") throw error; }
   const inputs = [...metadata.files.filter(name => name !== "dist"), "src/", "tsconfig.json", "package.json", "LICENSE",
-    "scripts/build-standalone-client.mjs", "scripts/renderer-font-notices.txt", "scripts/renderer-upstream-licenses.txt"];
+    "scripts/build-browser-icons.mjs", "scripts/build-standalone-client.mjs", "scripts/renderer-font-notices.txt", "scripts/renderer-upstream-licenses.txt"];
   const options = { cwd: root, maxBuffer: 4 * 1024 * 1024 };
   if ((await exec("git", ["ls-files", "--others", "--exclude-standard", "-z", "--", ...inputs], options)).stdout)
     throw new Error("Stage the intended new package inputs before packing. Untracked product files are refused.");
@@ -38,6 +38,7 @@ async function main() {
     // Build the staged source into an empty dist, as `npm run build` does: compile, then the
     // prebuilt export page that `build` serves. The build dependency link is never packaged.
     await symlink(join(root, "node_modules"), join(stage, "node_modules"), "dir");
+    await exec(process.execPath, [join(stage, "scripts/build-browser-icons.mjs")], { ...options, cwd: stage });
     await exec(process.execPath, [join(root, "node_modules/typescript/bin/tsc"), "--project", join(stage, "tsconfig.json")], options);
     await exec(process.execPath, [join(stage, "scripts/build-standalone-client.mjs")], { ...options, cwd: stage });
     // npm's README viewer resolves relative links against GitHub. Use the

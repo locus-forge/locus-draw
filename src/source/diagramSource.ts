@@ -1,3 +1,6 @@
+import { appearanceFields, isIconId, supportsNodeAppearance, validNodeBadge, validNodeShape } from './nodeAppearance.js';
+import { readingTreeProblem } from "./readingTree.js";
+
 import { RELATION_SHAPES, effectiveRelationShape } from './relationShapes.js';
 import type { DiagramSource, JsonValue, SourceDiagnostic, SourceReporter } from './types.js';
 
@@ -8,15 +11,21 @@ import {
   C4_REFERENCE_PROFILE,
   EDITORIAL_PROFILE,
   EDITORIAL_V2_PROFILE,
+  EDITORIAL_V3_PROFILE,
+  C4_MODERN_PROFILE,
+  supportsDecision,
+  hasEditorialCardOptions,
   TASK_CARD_PROFILE,
+  EDITORIAL_TONES,
+  cardSizesForProfile,
   isEditorialPresentationProfile,
 } from './profiles.js';
 import { DrawSourceError } from './errors.js';
 
 const ROOT_FIELDS = ['schemaVersion', 'id', 'title', 'profile', 'nodes', 'layout'];
-const ROOT_OPTIONAL = ['question', 'language', 'relations', 'areas', 'page', 'accent', 'mainPath'];
+const ROOT_OPTIONAL = ['question', 'language', 'relations', 'areas', 'page', 'accent', 'mainPath', 'readingTree'];
 const NODE_FIELDS = ['id', 'label'];
-const NODE_OPTIONAL = ['kind', 'tag', 'technology', 'body', 'outcome', 'details', 'detailsFormat', 'sources', 'external', 'size', 'status'];
+const NODE_OPTIONAL = [...appearanceFields, 'kind', 'tag', 'technology', 'body', 'outcome', 'details', 'detailsFormat', 'sources', 'external', 'size', 'status', 'tone'];
 const RELATION_FIELDS = ['id', 'from', 'to'];
 const RELATION_OPTIONAL = ['kind', 'label', 'technology', 'details', 'detailsFormat', 'sources', 'condition', 'status', 'displayLabel', 'line', 'colour', 'labelPosition', 'ports', 'route', 'shape'];
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/u;
@@ -26,11 +35,13 @@ const INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2060\u2063\u2066-\u2069\ufeff]/u
 const NODE_KINDS = ['person', 'system', 'container', 'component', 'store', 'external', 'library', 'artifact'];
 const STATUSES = ['current', 'proposed', 'unknown'];
 const SIDES = ['top', 'right', 'bottom', 'left'];
-const SOURCE_PROFILES = [C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, TASK_CARD_PROFILE];
+const SOURCE_PROFILES = [C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, TASK_CARD_PROFILE];
 export const REGISTERED_SOURCE_PRESENTATION_PROFILES = Object.freeze({
   [C4_REFERENCE_PROFILE]: C4_REFERENCE_PROFILE,
   [EDITORIAL_PROFILE]: EDITORIAL_PROFILE,
   [EDITORIAL_V2_PROFILE]: EDITORIAL_V2_PROFILE,
+  [EDITORIAL_V3_PROFILE]: EDITORIAL_V3_PROFILE,
+  [C4_MODERN_PROFILE]: C4_MODERN_PROFILE,
   [TASK_CARD_PROFILE]: TASK_CARD_PROFILE,
 });
 
@@ -171,7 +182,8 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     if (!exact(node, path, NODE_FIELDS, NODE_OPTIONAL)) return;
     id(node.id, `${path}/id`); remember(node.id, `${path}/id`, 'Node');
     text(node.label, `${path}/label`, 256);
-    if (has(node, 'kind')) oneOf(node.kind, `${path}/kind`, NODE_KINDS, 'PROFILE_KIND');
+    if (has(node, 'kind')) oneOf(node.kind, `${path}/kind`, supportsDecision(source.profile) ? [...NODE_KINDS, 'decision'] : NODE_KINDS, 'PROFILE_KIND');
+    if (node.kind === 'decision' && node.external === true) report('PROFILE_KIND', `${path}/external`, 'A decision must be internal.');
     if (has(node, 'tag')) {
       text(node.tag, `${path}/tag`, 48, { nullable: true });
       if (isEditorialPresentationProfile(source.profile) && typeof node.tag === 'string' && node.tag !== node.tag.toLocaleUpperCase(source.language === 'ru' ? 'ru-RU' : 'en-US')) {
@@ -189,7 +201,21 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     if (has(node, 'sources')) citations(node.sources, `${path}/sources`);
     if (has(node, 'external') && typeof node.external !== 'boolean') report('INVALID_TYPE', `${path}/external`, 'external must be boolean.');
     if (node.kind === 'external' && node.external === false) report('PROFILE_KIND', `${path}/external`, 'kind external cannot explicitly set external to false.');
-    if (has(node, 'size')) oneOf(node.size, `${path}/size`, ['normal', 'wide']);
+    for (const field of appearanceFields) {
+      if (has(node, field) && !supportsNodeAppearance(source.profile))
+        report('PROFILE_KIND', at(path, field), 'Node appearance requires editorial-v2, editorial-v3 or c4-modern-v1.');
+    }
+    if (has(node, 'iconId') && !isIconId(node.iconId)) report('INVALID_ICON', at(path, 'iconId'), 'Use a canonical bundled icon ID.');
+    if (has(node, 'shape') && !validNodeShape(node.shape, node.kind ?? 'component'))
+      report('PROFILE_KIND', at(path, 'shape'), 'Choose a card shape compatible with the declared node kind.');
+    if (has(node, 'badge') && !validNodeBadge(node.badge))
+      report('INVALID_BADGE', at(path, 'badge'), 'Badge text must be one trimmed line of 1–24 characters.');
+    if (has(node, 'tone')) {
+      oneOf(node.tone, `${path}/tone`, EDITORIAL_TONES);
+      if (!hasEditorialCardOptions(source.profile)) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2 or editorial-v3.');
+      if (node.id === source.accent) report('TONE_CONFLICT', `${path}/tone`, 'Choose either a tone or the author accent for this card.');
+    }
+    if (has(node, 'size')) oneOf(node.size, `${path}/size`, cardSizesForProfile(source.profile));
     if (has(node, 'status')) oneOf(node.status, `${path}/status`, STATUSES);
   }, 1);
   const nodeIds = new Set(nodes.map(node => node?.id).filter(value => typeof value === 'string'));
@@ -445,8 +471,8 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
   }
 
   if (isEditorialPresentationProfile(source.profile)) {
-    if (!has(source, 'accent')) report('ACCENT_REQUIRED', '/accent', 'Editorial profile requires one internal accent node ID.');
-    else {
+    if (source.profile === EDITORIAL_PROFILE && !has(source, 'accent')) report('ACCENT_REQUIRED', '/accent', 'editorial-v1 requires one internal accent node ID.');
+    if (has(source, 'accent')) {
       id(source.accent, '/accent');
       const accent = nodes.find(node => node?.id === source.accent);
       if (!accent) report('BROKEN_REFERENCE', '/accent', `Unknown accent node ${String(source.accent)}.`);
@@ -481,6 +507,10 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
   }
 
   if (truncated) diagnostics.push({ code: 'DIAGNOSTICS_OMITTED', path: '', message: 'Additional source diagnostics were omitted after the first 100.' });
+  if (source.readingTree !== undefined && !diagnostics.length) {
+    const problem = readingTreeProblem(source.readingTree, [...nodeIds], source.relations ?? []);
+    if (problem) report('INVALID_READING_TREE', '/readingTree', problem);
+  }
   if (diagnostics.length) throw new DrawSourceError(diagnostics);
   return Object.freeze(source) as Readonly<DiagramSource>;
 }

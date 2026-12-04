@@ -2,10 +2,10 @@
 title: Source admission API
 type: overview
 status: active
-updated: "2026-11-26T22:14:07Z"
-source_commit: "8d6980f379bd"
+updated: "2026-12-04T15:38:10Z"
+source_commit: "25adc2a05daa"
 update_event: "sync"
-context: "changes=XL files=230 task=T-15"
+context: "changes=XL files=34"
 description: "Defines source admission, validation and CommonMark consumers."
 ---
 
@@ -16,6 +16,13 @@ its C4-PlantUML subset. It parses, validates, prints, and reports source locatio
 It performs no filesystem or network I/O and imports no Map, rendering, layout,
 or optional engine runtime. Recognized includes are declarations only; neither
 their targets nor preprocessor expressions are evaluated.
+
+A JSON source can declare `readingTree: { rootId, edgeIds }` for interactive
+consumers. List the existing parent relation IDs in sibling reading order.
+Each non-root node must have one parent and every node must be reachable
+from the root. Omit the declaration for a graph with additional relations.
+The editable drawing uses its declared layout. PlantUML source
+printing refuses a reading tree because the macro subset cannot express it.
 
 ```ts
 import {
@@ -71,14 +78,18 @@ generator serializes `isPlainText` and `parseRelationshipBody` together from the
 installed ESM functions; keep that pair self-contained. Map-specific URL,
 asset-namespace, document, and archive policies remain in Map.
 
-`C4_REFERENCE_PROFILE`, `EDITORIAL_PROFILE` (v1), `EDITORIAL_V2_PROFILE`, and
+`C4_REFERENCE_PROFILE`, `C4_MODERN_PROFILE`, `EDITORIAL_PROFILE` (v1), `EDITORIAL_V2_PROFILE`, `EDITORIAL_V3_PROFILE`, and
 `REGISTERED_SOURCE_PRESENTATION_PROFILES` describe the admitted source profiles;
 they do not promise that a downstream compiler is installed. Map retains
 `compileDiagramSource`, its model and chain contracts, and adapters that translate
 `DrawSourceError` into the existing `MapAuthoringError` contract.
-`isEditorialPresentationProfile(value)` recognizes both exact editorial markers
+`isEditorialPresentationProfile(value)` recognizes the three exact editorial markers
 for their shared source policy. Fresh editorial diagrams should explicitly select
-`editorial-v2`; opening a saved v1 scene preserves its original template.
+`editorial-v2`; opening a saved v1 scene preserves its original template. Select `editorial-v3` for measured role headers, storage and decision silhouettes, and dashed external cards.
+`supportsNodeAppearance(profile)` identifies the three profiles that accept
+[per-node icon, shape and badge fields](../../skills/locus-draw/references/node-appearance.md).
+`supportsDecision(profile)` identifies profiles that accept a schema-v1 decision.
+`hasEditorialCardOptions(profile)` identifies profiles that accept tones and extra-wide cards.
 
 This extraction itself added no grammar or shape behavior. Later work added
 relation shapes: a source selects `orthogonal`, `rounded`, `straight` or `curved`

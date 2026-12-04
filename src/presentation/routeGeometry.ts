@@ -37,7 +37,9 @@ export interface RouteArrow {
   angle?: number;
   elbowed?: boolean;
 }
+export type RoutePaint = { endArrowhead: 'arrow' | 'triangle'; strokeWidth: number; strokeStyle: 'solid' | 'dashed' | 'dotted' };
 export interface MeasuredRoute {
+  paint?: RoutePaint;
   kind: 'polyline' | 'native-curve';
   complete: true;
   /** Canonical editable points, never adaptive samples. */
@@ -85,7 +87,7 @@ type CurveState = BudgetContext & Pick<CurveMetrics, 'leaves' | 'sourceLengths' 
   & {kind: 'native-curve'; points: RoutePoint[]; cubics: Cubic[]};
 type PolylineState = BudgetContext & {kind: 'polyline'; points: RoutePoint[]};
 type RouteState = PolylineState | CurveState;
-type MeasurementOptions = {budget?: WorkBudget; path?: string; lazy?: boolean};
+type MeasurementOptions = {budget?: WorkBudget; path?: string; lazy?: boolean; paint?: RoutePaint};
 
 const internals = new WeakMap<MeasuredRoute, RouteState>();
 
@@ -1296,7 +1298,11 @@ export function measureRoute(arrow: ArrowGeometryInput, _internalOptions?: Measu
   budget.charge('values', arrow.points.length, path);
   const points = absoluteRoutePoints(arrow as ArrowGeometry);
   assertDerivedPoints(points, path);
-  if (arrow.roundness == null) return polylineRoute(points, budget, path);
+  if (arrow.roundness == null) {
+    const route = polylineRoute(points, budget, path);
+    if (internal.paint) route.paint = internal.paint;
+    return route;
+  }
   if (
     arrow.roundness?.type !== 2 ||
     (arrow.roughness ?? 0) !== 0 ||
@@ -1308,6 +1314,7 @@ export function measureRoute(arrow: ArrowGeometryInput, _internalOptions?: Measu
       'Native curve measurement requires roundness type 2, roughness 0, angle 0, and no elbow.',
     );
   const route = curveRoute(points, budget, path);
+  if (internal.paint) route.paint = internal.paint;
   if (!internal.lazy) route.length;
   return route;
 }
@@ -1345,18 +1352,70 @@ export function routeSegments(route: MeasuredRoute): Segment[] {
 }
 
 /** Excalidraw 0.18.1's filled triangle, using its final cubic's 0.7 tangent sample. */
-export function terminalTriangle(route: MeasuredRoute): [RoutePoint, RoutePoint, RoutePoint] | [] {
+export function terminalTriangle(route: MeasuredRoute) {
+  return terminalHead(route, 'triangle');
+}
+
+export function terminalApproach(paint?: RoutePaint) {
+  return paint?.endArrowhead === 'arrow' ? 50 : 30;
+}
+
+/** RoughJS widens dashed and dotted lines by half a unit in Excalidraw 0.18.1. */
+export function strokeRadius(route: MeasuredRoute) {
+  return route.paint ? (route.paint.strokeWidth + (route.paint.strokeStyle === 'solid' ? 0 : 0.5)) / 2 : 0;
+}
+
+export function terminalHead(route: MeasuredRoute, kind = route.paint?.endArrowhead ?? 'triangle'): [RoutePoint, RoutePoint, RoutePoint] | [] {
   const state = internals.get(route)!, end = route.end;
   const cubic = state.kind === 'native-curve' ? state.cubics.at(-1) : null;
   const sample = cubic ? cubicAt(cubic, 0.7) : route.points.at(-2)!;
   const distanceToSample = distance(end, sample);
   if (distanceToSample <= CONTACT_EPSILON) return [];
-  const length = Math.min(15, distance(route.points.at(-2)!, end) / 2);
+  const length = Math.min(kind === 'arrow' ? 25 : 15, distance(route.points.at(-2)!, end) / 2);
+  if (route.paint && length <= CONTACT_EPSILON) return [];
   const dx = (sample[0] - end[0]) * length / distanceToSample;
   const dy = (sample[1] - end[1]) * length / distanceToSample;
-  const angle = 25 * Math.PI / 180;
+  const angle = (kind === 'arrow' ? 20 : 25) * Math.PI / 180;
   return [end, [end[0] + dx * Math.cos(angle) - dy * Math.sin(angle), end[1] + dx * Math.sin(angle) + dy * Math.cos(angle)],
     [end[0] + dx * Math.cos(angle) + dy * Math.sin(angle), end[1] - dx * Math.sin(angle) + dy * Math.cos(angle)]];
+}
+
+/** The open head has two wings. Only a filled head has a base and an interior. */
+export function headTouchesBox(route: MeasuredRoute, box: RouteBox, clearance: number, endpoint = false) {
+  const head = terminalHead(route);
+  if (!head.length) return false;
+  const [tip, left, right] = head;
+  const filled = route.paint?.endArrowhead !== 'arrow';
+  const hits = (a: RoutePoint, b: RoutePoint) => endpoint || (!route.paint && clearance === 0)
+    ? segmentEntersBox([a, b], box) : segmentTouchesBox([a, b], box, clearance + strokeRadius(route));
+  if (hits(tip, left) || hits(tip, right) || filled && hits(left, right)) return true;
+  // A tiny obstacle can be entirely inside the fill without crossing a side.
+  if (!route.paint || !filled) return false;
+  const x = (box.left + box.right) / 2, y = (box.top + box.bottom) / 2;
+  const cross = (a: RoutePoint, b: RoutePoint) => (b[0]-a[0])*(y-a[1]) - (b[1]-a[1])*(x-a[0]);
+  const signs = [cross(tip, left), cross(left, right), cross(right, tip)];
+  return signs.every(v => v > 0) || signs.every(v => v < 0);
+}
+
+/** Remove the small contact cap where a bound stroke meets the card border. */
+function outsidePort(box: RouteBox, [x, y]: RoutePoint, radius: number): RouteBox[] {
+  const left = Math.max(box.left, x-radius), right = Math.min(box.right, x+radius);
+  const top = Math.max(box.top, y-radius), bottom = Math.min(box.bottom, y+radius);
+  if (left >= right || top >= bottom) return [box];
+  return [{...box, bottom:top}, {...box, top:bottom}, {...box, top, bottom, right:left},
+    {...box, top, bottom, left:right}].filter(b => b.right > b.left && b.bottom > b.top);
+}
+
+/** Check the painted shaft and head. Only the binding cap can touch its own card. */
+export function paintedRouteTouchesBox(route: MeasuredRoute, box: Box, endpoint = false) {
+  const bounds = elementBounds(box), radius = strokeRadius(route);
+  if (!endpoint) return route.touchesBox(box, 4 + radius) || headTouchesBox(route, bounds, 4);
+  if (route.intersectsBox(box) || headTouchesBox(route, bounds, 0, true)) return true;
+  let strips = [{left:bounds.left-radius, right:bounds.right+radius, top:bounds.top-radius, bottom:bounds.bottom+radius}];
+  for (const tip of [route.start, route.end]) {
+    if (pointOnBoxBoundary(tip, bounds)) strips = strips.flatMap(b => outsidePort(b, tip, 2*radius));
+  }
+  return strips.some(strip => route.intersectsBox(strip) || headTouchesBox(route, strip, 0, true));
 }
 
 // Scene-unit readability policy: two full heads (30) bound a local bend or
@@ -1431,7 +1490,7 @@ export function curveQuality(route: MeasuredRoute): CurveQuality {
   return cached.quality;
 }
 
-/** Painted parallel runs and native filled-head direction, never control chords.
+/** Painted parallel runs and native head direction, never control chords.
  * Port exemptions are arc-length limited at matching endpoints, not entire edges. */
 export function curvePairQuality(own: MeasuredRoute, other: MeasuredRoute): CurvePairQuality {
   let cache = pairQualityCaches.get(own);
@@ -1439,7 +1498,8 @@ export function curvePairQuality(own: MeasuredRoute, other: MeasuredRoute): Curv
   const cached = cache.get(other);
   if (cached) return cached;
   const {segments, state} = qualitySamples(own), foreign = qualitySamples(other).segments;
-  const {clearance, window} = CURVE_QUALITY_LIMITS;
+  const {window} = CURVE_QUALITY_LIMITS;
+  const clearance = CURVE_QUALITY_LIMITS.clearance + strokeRadius(own) + strokeRadius(other);
   const sharedStart = [other.start, other.end].some(p => distance(own.start, p) <= clearance);
   const sharedEnd = [other.start, other.end].some(p => distance(own.end, p) <= clearance);
   let covered = 0, overlapLength = 0;
@@ -1473,7 +1533,7 @@ export function curvePairQuality(own: MeasuredRoute, other: MeasuredRoute): Curv
     for (const [low, high] of intervals) {overlapLength += Math.max(0, high - Math.max(end, low)); end = Math.max(end, high);}
     covered += length;
   }
-  const a = terminalTriangle(own), b = terminalTriangle(other);
+  const a = terminalHead(own), b = terminalHead(other);
   const direction = (head: [RoutePoint, RoutePoint, RoutePoint]): RoutePoint => [(head[1][0] + head[2][0]) / 2 - head[0][0], (head[1][1] + head[2][1]) / 2 - head[0][1]];
   const tipDistance = distance(own.end, other.end);
   const headDegrees = a.length && b.length ? angleBetween(direction(a), direction(b)) * 180 / Math.PI : 0;

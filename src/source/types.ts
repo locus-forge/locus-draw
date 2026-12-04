@@ -1,3 +1,4 @@
+import type { NodeAppearance } from './nodeAppearance.js';
 /** Schema-v1 authoring data. Validation copies input and freezes only the root. */
 export interface DiagramSource {
   schemaVersion: 1;
@@ -5,7 +6,8 @@ export interface DiagramSource {
   title: string;
   question?: string;
   mainPath?: string[];
-  profile: 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'task-card-v1';
+  readingTree?: import('./readingTree.js').ReadingTree;
+  profile: 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'editorial-v3' | 'c4-modern-v1' | 'task-card-v1';
   language?: 'en' | 'ru';
   nodes: SourceNode[];
   relations?: SourceRelation[];
@@ -19,10 +21,11 @@ export type SourceStatus = 'current' | 'proposed' | 'unknown';
 export type DetailsFormat = 'commonmark-v1';
 export type SourceSide = 'top' | 'right' | 'bottom' | 'left';
 export interface SourcePoint { x: number; y: number }
-export interface SourceNode {
+export type NodeSize = 'normal' | 'wide' | 'extra-wide';
+export interface SourceNode extends NodeAppearance {
   id: string;
   label: string;
-  kind?: 'person' | 'system' | 'container' | 'component' | 'store' | 'external' | 'library' | 'artifact';
+  kind?: 'person' | 'system' | 'container' | 'component' | 'store' | 'external' | 'library' | 'artifact' | 'decision';
   tag?: string | null;
   technology?: string;
   body?: string;
@@ -31,7 +34,8 @@ export interface SourceNode {
   detailsFormat?: DetailsFormat;
   sources?: string[];
   external?: boolean;
-  size?: 'normal' | 'wide';
+  size?: NodeSize;
+  tone?: import('./profiles.js').EditorialTone;
   status?: SourceStatus;
 }
 export type RelationShape = 'orthogonal' | 'rounded' | 'straight' | 'curved';

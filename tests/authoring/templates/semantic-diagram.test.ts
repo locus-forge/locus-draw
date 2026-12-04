@@ -451,5 +451,6 @@ it("applies the named style to a programmatic C4 template and its node cards", (
   if (!result.ok) throw new Error("Expected a valid C4 template.");
   const elements = result.scene.toObject().elements;
   expect(elements.filter(e => e.type === "text").every(e => e.fontFamily === 5)).toBe(true);
-  expect(elements.filter(e => e.fillStyle === "hachure" && e.backgroundColor !== "transparent").length).toBeGreaterThanOrEqual(3);
+  expect(elements.some(e => e.fillStyle === "hachure")).toBe(false);
+  expect(result.scene.toObject().appState.currentItemFillStyle).toBe("solid");
 });

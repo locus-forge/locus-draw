@@ -15,6 +15,7 @@ export type {
   PresentationReconciliation,
 } from "../scene/types.js";
 export * from "./index.js";
+export { compactTreeCaption, compactTreeCard, layoutCompactTree } from "./compactTree.js";
 
 // Public calls own their budgets. Internal callers use the same functions
 // through their implementation modules when forwarding a valid capability.

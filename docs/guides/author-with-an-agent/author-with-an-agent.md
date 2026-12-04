@@ -19,7 +19,7 @@ agent then builds, inspects the PNG or scene and hands the files over.
 ![Plain PlantUML, PlantUML with Draw extensions, and the default JavaScript or TypeScript route produce editable Excalidraw scenes and PNGs](../../../locus-draw.png)
 
 The [overview source](resources/author-with-an-agent.mjs) uses Draw's JS API
-with `style: "handwritten"` for Excalifont text and hatched card fills.
+with `style: "handwritten"` for Excalifont text and keeps the authored card fills.
 Its three inputs distinguish plain PlantUML, PlantUML with Draw extensions
 (`LM_Details(...)`, `LM_Sources(...)` and grid placement), and JavaScript/TypeScript.
 The skill recommends JS/TS when no request or saved preference selects a route.

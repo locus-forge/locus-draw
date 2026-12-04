@@ -23,6 +23,7 @@ export function printPlantumlPreview(input: unknown): string {
 
 function printSource(input: unknown, includeDetails: boolean): string {
   const source = validateDiagramSource(input), lines: string[] = [];
+  if (includeDetails && source.readingTree) syntaxError('TEXT_NOT_REPRESENTABLE', 'Keep a source with readingTree in JSON to preserve its ordered branch declaration.');
   for (const object of [...source.nodes, ...(source.areas ?? [])]) {
     if (!isPlantumlAlias(object.id)) syntaxError('ALIAS_INVALID', 'Cannot print node or area ID ' + object.id + ' as a PlantUML alias.');
   }
@@ -50,7 +51,7 @@ function printSource(input: unknown, includeDetails: boolean): string {
   const emitNode = (node: SourceNode, indent = '') => {
     const kind = node.kind ?? 'component';
     const macro = { person: 'Person', system: 'System', container: 'Container', component: 'Component',
-      external: 'System_Ext', store: 'ContainerDb', library: 'Component', artifact: 'Component' }[kind];
+      external: 'System_Ext', store: 'ContainerDb', library: 'Component', artifact: 'Component', decision: 'Component' }[kind];
     const args = [node.id, q(node.label)], tags = [];
     const technology = !['person', 'system', 'external'].includes(kind);
     if (technology) named(args, 'techn', node.technology);
@@ -58,7 +59,7 @@ function printSource(input: unknown, includeDetails: boolean): string {
     if (source.accent === node.id) tags.push('accent');
     if (node.external && kind !== 'external') tags.push('external');
     if (['library', 'artifact'].includes(kind)) tags.push(kind);
-    if (node.size === 'wide') tags.push('wide');
+    if (node.size && node.size !== 'normal') tags.push(node.size);
     if (node.status && node.status !== 'current') tags.push(node.status);
     if (tags.length) named(args, 'tags', tags.join('+'));
     call(macro, args, indent); emittedNodes.push(node.id);
@@ -91,6 +92,11 @@ function printSource(input: unknown, includeDetails: boolean): string {
   }
   for (const node of source.nodes) {
     if (node.tag !== undefined) call('LM_Tag', [node.id, q(node.tag ?? '')]);
+    if (node.kind === 'decision') call('LM_Decision', [node.id]);
+    if (node.iconId) call('LM_Icon', [node.id, q(node.iconId)]);
+    if (node.shape) call('LM_NodeShape', [node.id, q(node.shape)]);
+    if (node.badge) call('LM_Badge', [node.id, q(node.badge)]);
+    if (node.tone) call('LM_Tone', [node.id, q(node.tone)]);
     if (node.outcome !== undefined) call('LM_Outcome', [node.id, q(node.outcome)]);
     if (['person', 'system', 'external'].includes(node.kind ?? '') && node.technology !== undefined) call('LM_Technology', [node.id, q(node.technology)]);
   }

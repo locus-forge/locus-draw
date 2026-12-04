@@ -1,6 +1,6 @@
 ---
 name: locus-draw
-description: "Create editable Excalidraw scenes and PNG diagrams with PlantUML or JavaScript/TypeScript. Use for C4 architecture, processes, sequences, state machines, data models, and schedules."
+description: "Create editable Excalidraw scenes and PNG or SVG images from PlantUML or JavaScript/TypeScript. Reuse SVG diagrams in JS/TS scenes. Use for C4 architecture, processes, sequences, state machines, data models, and schedules."
 ---
 
 # Locus Draw
@@ -9,6 +9,8 @@ Choose the diagram that answers the reader's question. Keep the requested
 format and destination. Draw text uses PlantUML for layout and transfers its
 composition to Excalidraw. Draw code uses the public JS/TS API to compose
 scenes from data, templates, or explicit placement.
+
+For schema-v1 diagrams, [choose the card presentation](references/presentation-profiles.md) to compare editorial and C4 role cards, select catalog icons, or customize a node.
 
 ## First setup and route
 
@@ -29,14 +31,16 @@ change a profile unless the user asks to save a preference.
 Apply the selected appearance explicitly. For handwritten, use
 `new Scene({ style: "handwritten" })` or `buildDiagramSpec(spec, { style: "handwritten" })`
 in JS/TS; for PlantUML transfer, use `build --style handwritten`. This preset uses
-Excalifont throughout and diagonal card fills; handwriting is a typeface, not italics.
+Excalifont throughout and keeps solid card fills.
 Open [settings](references/settings.md) for precedence examples or to save a preference.
 
 | Need | Route |
 | --- | --- |
-| Editable scene and PNG from a text source | **Draw text.** Open the PlantUML page in the catalog, then follow [transfer](references/transfer.md). A single `build` writes both. |
-| PNG rendered by PlantUML itself | **Native PlantUML.** Use the same PlantUML page and source. Follow [native PNG](references/transfer.md#native-png) for the command. |
-| Recommended for a new diagram; also for programs, Draw templates, or custom composition | **Draw code.** Open a JavaScript page in the catalog, then use [JS/TS authoring](references/javascript-authoring.md) when choosing APIs, styling, or adapting a script. For a PNG and editable scene in one run, use [Scene.export](references/javascript-authoring.md#export-a-scene-and-png). |
+| Editable scene or image from PlantUML | **Draw text.** Open the catalog's PlantUML page, then [transfer](references/transfer.md) for the scene, PNG, and optional SVG. |
+| Image rendered by PlantUML itself | **Native PlantUML.** Use the same PlantUML page and source. Choose [PNG](references/transfer.md#native-png) or [SVG](references/transfer.md#native-svg). |
+| Code, templates, or custom composition | **Draw code.** Open the catalog's JavaScript page, then [JS/TS authoring](references/javascript-authoring.md) for the API, style, and export. |
+
+To place a finished fragment in another scene, follow [Reuse an SVG diagram](references/javascript-authoring.md#reuse-an-svg-diagram).
 
 ## Choose the diagram type
 
@@ -69,19 +73,19 @@ Use [view conventions](references/views.md) to refine the reader’s question.
    for bounded C4 containers, sequences, swimlanes, and banded processes.
    Use [JS composition and layout](references/javascript-layout.md) for
    content-sized cards, nested sections, vertical owner columns, or custom routes.
-3. **Place only what needs moving.** Build PlantUML as written first. When an
-   element needs a different location, use [grid placement](references/placement.md)
-   for named shapes. For JS composition, align card centers to row and column
-   guides. Use a half-step to offset a card between guides, fit cards to the text,
-   and hold labels near their lines. Use soft bends or a short diagonal where
-   they make the path easier to follow.
+3. **Place the flow.** Write the relationships before placing cards. Make the
+   entry visible and follow the links through to the outcome. Build PlantUML as
+   written first and use [grid placement](references/placement.md) where alignment
+   clarifies a link. In JS, place supporting cards near the step that uses them.
+   Use `layout.connect` for straight aligned links and shallow curves between
+   clear offset ports.
 4. **Attach supporting information.** Use [transfer details and sources](references/details.md)
    to attach supporting Markdown and citations to named PlantUML elements.
    Keep conditions, actions, and other facts needed to follow the diagram visible.
 
 ## Check and hand over
 
-Open the PNG at its intended size. Trace the path or message order, check
+Open the exported image at its intended size. Trace the path or message order, check
 endpoints, branch conditions and payload labels, and verify the text fits.
 Open the scene separately when editability matters. Use [checks](references/checks.md)
 for the appropriate evidence and [transfer diagnostics](references/transfer.md#diagnose-a-refusal)

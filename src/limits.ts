@@ -29,9 +29,12 @@ export class LayoutResourceError extends Error {
 export function resourceLimit(path: string, message: string): never {
   throw new LayoutResourceError(path, message);
 }
+type WorkKind = 'values' | 'textUnits' | 'candidates' | 'comparisons';
+type WorkBalance = Record<WorkKind, number>;
+
 export interface WorkBudget {
   readonly purpose: "build" | "inspection";
-  charge(kind: 'values' | 'textUnits' | 'candidates' | 'comparisons', count: number, path: string): void;
+  charge(kind: WorkKind, count: number, path: string): void;
   list(length: number, path: string): void;
   text(value: string, path: string): void;
 }
@@ -47,8 +50,8 @@ export function requireWorkBudget(value: unknown): WorkBudget {
 export class PairComparisonLimit extends Error {
   constructor(readonly searchReduced = true) { super(); }
 }
-const budgetBalances = new WeakMap<WorkBudget, Record<'values' | 'textUnits' | 'candidates' | 'comparisons', number>>();
-const comparisonAllowances = new WeakMap<WorkBudget, Record<'values' | 'textUnits' | 'candidates' | 'comparisons', number>>();
+const budgetBalances = new WeakMap<WorkBudget, WorkBalance>();
+const comparisonAllowances = new WeakMap<WorkBudget, WorkBalance>();
 export function pairSearchBudget(parent: WorkBudget, phase = () => 'expansion', remainingRelations = 1): WorkBudget {
   const used = {comparisons:0,candidates:0,values:0,textUnits:0};
   const firstUsed = {...used};
@@ -56,7 +59,7 @@ export function pairSearchBudget(parent: WorkBudget, phase = () => 'expansion', 
   if (!comparisonAllowances.has(parent)) comparisonAllowances.set(parent, {comparisons:750_000,candidates:8_000,values:50_000,textUnits:50_000});
   const child: WorkBudget = Object.freeze({
     purpose: parent.purpose,
-    charge(kind: 'values' | 'textUnits' | 'candidates' | 'comparisons', count: number, path: string) {
+    charge(kind: WorkKind, count: number, path: string) {
       const stage = phase(), first = stage === 'first';
       const tally = first ? firstUsed : used;
       const ceilings = first || stage === 'required' ? {comparisons:750_000,candidates:DRAW_RESOURCE_LIMITS.pathCandidates,values:50_000,textUnits:50_000}
@@ -93,13 +96,17 @@ export function pairSearchBudget(parent: WorkBudget, phase = () => 'expansion', 
 }
 /** A fresh operation owns this object. Explicitly pass it through retries and Fit. */
 export function createWorkBudget(purpose: "build" | "inspection" = "build"): WorkBudget {
-  const left: Record<'values' | 'textUnits' | 'candidates' | 'comparisons', number> = {values: DRAW_RESOURCE_LIMITS.values, textUnits: DRAW_RESOURCE_LIMITS.textUnits,
+  const left: WorkBalance = {values: DRAW_RESOURCE_LIMITS.values, textUnits: DRAW_RESOURCE_LIMITS.textUnits,
     candidates: DRAW_RESOURCE_LIMITS.candidates, comparisons: DRAW_RESOURCE_LIMITS.comparisons};
   const budget: WorkBudget = {
     purpose,
     charge(kind, count, path) {
-      if (!Number.isSafeInteger(count) || count < 0 || count > left[kind])
-        resourceLimit(path, `The operation exhausted its ${kind} budget (${DRAW_RESOURCE_LIMITS[kind]}).`);
+      if (!Number.isSafeInteger(count) || count < 0)
+        resourceLimit(path, `Invalid ${kind} budget charge.`);
+      if (count > left[kind]) {
+        const limit = DRAW_RESOURCE_LIMITS[kind];
+        resourceLimit(path, `The operation exhausted its ${kind} budget (${limit}). Used ${limit - left[kind]} units. The next step needs ${count}.`);
+      }
       left[kind] -= count;
     },
     list(length, path) {

@@ -1,3 +1,6 @@
+import { isRoleCardProfile } from './profiles.js';
+import { editorialToneFor } from '../source/profiles.js';
+import { SAVED_NARROW_EDITORIAL_CARD } from './cards/templates/editorial-v2.js';
 import { handwrittenElement, matchesPresentationFont } from "../scene/handwritten.js";
 import type { Box } from '../graph-layout/types.js';
 import type { WorkBudget } from '../limits.js';
@@ -34,10 +37,11 @@ import { createWorkBudget, requireWorkBudget, LayoutResourceError, DRAW_RESOURCE
 const update = <T extends SceneElementView>(element: T, changes: Partial<SceneElementView>): T => ({...element,...changes});
 import { stableSeed, semanticElementId } from './identity.js';
 import { handwrittenTextWidth } from './cards/handwrittenMetrics.js';
-import { wrapPresentationText, matchesNativeText } from './cards/text.js';
+import { wrapPresentationText, matchesNativeText, nativeTextWidth } from './cards/text.js';
+import { diagramLanguage, presentationLabels } from './cards/labels.js';
 import { modelCardTemplate } from './cards/template.js';
-import { nativeEdgeStyle, nativeNodeStyle, resolveNativePresentation } from './nativePresentation.js';
-import { relationPresentation, C4_REFERENCE_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
+import { nativeEdgeStyle, nativeNodeStyle, resolveNativePresentation, roleLegendLabel } from './nativePresentation.js';
+import { relationPresentation, C4_REFERENCE_PROFILE, EDITORIAL_V2_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
 import { areaElementId, areaGroupId, areaSceneParts, areaStyle, canonicalAutoAreaGeometries, createAreaSkeleton } from './areas.js';
 import { nodeSize } from './layout.js';
 import { resolveGridLayout } from './gridLayout.js';
@@ -56,7 +60,7 @@ const box = (element: SceneElementView): Box => ({ x: element.x, y: element.y, w
 const titleFontSize = (model: DrawingModel) => model.presentationProfile === C4_REFERENCE_PROFILE ? 31 : 40;
 const pageHeaderSpecs = (model: DrawingModel) => [
   ...(model.page!.eyebrow ? [{ role: 'eyebrow', source: model.page!.eyebrow, size: 12, gap: 8, color: '#5A6580' }] : []),
-  { role: 'title', source: model.page!.title, size: titleFontSize(model), gap: model.page!.question ? 8 : 0, color: '#2D3142' },
+  { role: 'title', source: model.page!.title, size: titleFontSize(model), gap: model.page!.question ? 8 : 0, color: model.presentationProfile === 'c4-modern-v1' ? '#172C32' : '#2D3142' },
   ...(model.page!.question ? [{ role: 'question', source: model.page!.question, size: 18, gap: 0, color: '#4F5D75' }] : []),
 ];
 const canonicalAutoPageWidth = (model: DrawingModel, budget: WorkBudget) => {
@@ -178,10 +182,12 @@ function sampleTreatment(model: DrawingModel, item: LegendRow, owners: ReturnTyp
 const sampleOwner = (item: LegendRow) => Object.entries(item.sample).map(([kind, id]) => `${kind}:${id}`).join(', ');
 
 function usedLegendItems(model: DrawingModel): LegendRow[] {
+  const template = modelCardTemplate(model);
   return [
     ...model.nodes.map(node => ({
-      label: [node.technical?.external === true ? 'External' : '',
-        model.layout?.presentation?.accent === node.id ? 'accent' : '',
+      label: isRoleCardProfile(template.id) ? roleLegendLabel(node, template, resolveNativePresentation(node, { template }))
+        : [node.technical?.external === true ? 'External' : '',
+        editorialToneFor(model.layout?.presentation?.nodeTones, node.id) ?? (model.layout?.presentation?.accent === node.id ? 'accent' : ''),
         node.technical?.type ?? node.kind, node.status === 'current' ? '' : node.status].filter(Boolean).join(' '),
       sample: { node: node.id },
     })),
@@ -198,10 +204,30 @@ export function resolvedLegend(model: DrawingModel) {
   return resolveLegend(model);
 }
 
+/** Keep authored titles intact and explain only the status cues that occur on this page. */
+function claimLines(model: DrawingModel): string[] {
+  if (!isRoleCardProfile(model.presentationProfile)) return [];
+  const { claims } = presentationLabels(diagramLanguage(model), model.presentationProfile);
+  return [
+    model.nodes.some(node => node.technical.external && node.status === 'current') && claims.current,
+    model.nodes.some(node => node.status === 'proposed') && claims.proposed,
+    model.nodes.some(node => node.status === 'unknown') && claims.unknown,
+  ].filter((line): line is string => Boolean(line));
+}
+
+function legendFont(model: DrawingModel) {
+  return model.presentationProfile === C4_REFERENCE_PROFILE || isRoleCardProfile(model.presentationProfile) ? 2 : 3;
+}
+
+function legendHeading(model: DrawingModel, title: string) {
+  return [title, ...claimLines(model)].join('\n');
+}
+
 function resolveLegend(model: DrawingModel, owners?: ReturnType<typeof sampleOwnerIndex>): ResolvedLegend | null {
   const legend = model.page?.legend;
   if (legend === false || legend === undefined) return null;
-  if (legend.mode === 'declared') return { ...legend, title: legend.title ?? 'Legend', position: legend.position ?? 'bottom', items: legend.items ?? [] };
+  const title = legend.title ?? (isRoleCardProfile(model.presentationProfile) && diagramLanguage(model) === 'ru' ? 'Обозначения' : 'Legend');
+  if (legend.mode === 'declared') return { ...legend, title, position: legend.position ?? 'bottom', items: legend.items ?? [] };
   owners ??= sampleOwnerIndex(model);
   const items: SourceLegendItem[] = [], treatments = new Set<string>();
   for (const item of usedLegendItems(model)) {
@@ -210,7 +236,7 @@ function resolveLegend(model: DrawingModel, owners?: ReturnType<typeof sampleOwn
     treatments.add(key);
     items.push({ id: `${Object.keys(item.sample)[0]}-${items.length + 1}`, ...item });
   }
-  return { mode: 'auto', title: legend.title ?? 'Legend', position: legend.position ?? 'bottom', items };
+  return { mode: 'auto', title, position: legend.position ?? 'bottom', items };
 }
 
 // Count collision groups before materializing diagnostics; preserve first-row order.
@@ -275,8 +301,9 @@ function sampleSpec(model: DrawingModel, item: LegendRow, owners: ReturnType<typ
       ...style,
       ...(style.strokeColor === 'transparent' && style.backgroundColor === 'transparent'
         ? { strokeColor: resolved.palette.stroke, backgroundColor: resolved.palette.fill } : {}) };
-    return styled && model.presentationProfile !== 'archimate-application-v1' && (model.handwritten || model.hatchedNodes?.has(node.id))
-      ? handwrittenElement(sample, true) : sample;
+    const hatch = model.cardHatches?.get(node.id) ?? model.hatchedNodes?.has(node.id);
+    return styled && model.presentationProfile !== 'archimate-application-v1' && hatch
+      ? handwrittenElement(sample, hatch) : sample;
   }
   if (item.sample.relation) {
     const edge = owners.relation.get(item.sample.relation)!;
@@ -309,7 +336,9 @@ function legendLayout(model: DrawingModel) {
     const label = wrapPresentationText(model, item.label, 280, 13), sample = sampleSpec(model, item, owners);
     return { item, label, sample, height: Math.max(sample.height! || 2, textHeight(label, 13)) };
   });
-  const width = Math.max(220, ...rows.map(row => 58 + Math.min(280,
+  const measure = model.handwritten ? handwrittenTextWidth : nativeTextWidth;
+  const claimWidths = claimLines(model).map(line => measure(line, 14) + 16);
+  const width = Math.max(220, ...claimWidths, ...rows.map(row => 58 + Math.min(280,
     Math.max(...row.label.split('\n').map(line => model.handwritten ? handwrittenTextWidth(line, 13) : line.length * 8)))));
   return { legend, rows, width };
 }
@@ -353,10 +382,10 @@ function legendElements(model: DrawingModel, bounds: Pick<PageBounds, 'minX' | '
   const layout = legendLayout(model);
   if (!layout) return { elements: [], bottom: startY };
   const { legend, rows, width } = layout;
-  const groupId = pageGroupId(model), fontFamily = model.presentationProfile === C4_REFERENCE_PROFILE ? 2 : 3;
+  const groupId = pageGroupId(model), fontFamily = legendFont(model);
   const x = legend.position === 'bottom-right' ? bounds.maxX - width : bounds.minX;
   const title = textElement(model, { id: pageLegendElementId(model, 'title', 'title'), subjectId: 'legend:title', role: 'legend-title',
-    source: legend.title, x, y: startY, width, fontSize: 14, groupId, fontFamily, color: '#2D3142' });
+    source: legendHeading(model, legend.title), x, y: startY, width, fontSize: 14, groupId, fontFamily, color: '#2D3142' });
   const elements = [title];
   let y = title.y + title.height! + 8;
   for (const row of rows) {
@@ -591,12 +620,12 @@ export function pageSceneParts(model: DrawingModel) {
   }
   const owners = sampleOwnerIndex(model), legend = resolveLegend(model, owners);
   if (legend) {
-    addText(pageLegendElementId(model, 'title', 'title'), 'legend:title', 'legend-title', legend.title, 14, c4 ? 2 : 3);
+    addText(pageLegendElementId(model, 'title', 'title'), 'legend:title', 'legend-title', legendHeading(model, legend.title), 14, legendFont(model));
     for (const item of legend.items) {
       const sample = sampleSpec(model, item, owners);
       result.set(pageLegendElementId(model, item.id, 'sample'), { subjectId: `legend:${item.id}`, role: 'legend-sample',
-        type: sample.type, sample, groupId: pageGroupId(model), mapped: true });
-      addText(pageLegendElementId(model, item.id, 'label'), `legend:${item.id}`, 'legend-label', item.label, 13, c4 ? 2 : 3);
+        type: sample.type, sample, ...(item.sample.node ? { sampleNodeId: item.sample.node } : {}), groupId: pageGroupId(model), mapped: true });
+      addText(pageLegendElementId(model, item.id, 'label'), `legend:${item.id}`, 'legend-label', item.label, 13, legendFont(model));
     }
   }
   return result;
@@ -652,11 +681,15 @@ export function verifiedNodeGroupTranslation(previousElements: ElementList, elem
   return { dx, dy };
 }
 
+function autoBelowNoteDimensionsAtWidth(model: DrawingModel, note: PageNote, width: number) {
+  return { width, height: textHeight(wrapPresentationText(model, note.text, width, 14), 14) };
+}
+
 function canonicalAutoBelowNoteDimensions(model: DrawingModel, note: PageNote) {
   const node = model.nodes.find(candidate => candidate.id === note.below);
   if (!node) return null;
   const width = nodeSize(node, model.layout?.family ?? 'semantic', false, modelCardTemplate(model)).width;
-  return { width, height: textHeight(wrapPresentationText(model, note.text, width, 14), 14) };
+  return autoBelowNoteDimensionsAtWidth(model, note, width);
 }
 
 /** Repair a graph-anchored note only after its complete owner card moved.
@@ -664,6 +697,7 @@ function canonicalAutoBelowNoteDimensions(model: DrawingModel, note: PageNote) {
 export function reconcileAutoPageNotes<T extends SceneElementView>(model: DrawingModel, previousElements: readonly T[], elements: readonly T[]): readonly T[] {
   if (!Array.isArray(previousElements) || !Array.isArray(elements)) return Array.isArray(elements) ? elements : previousElements;
   if (model.layout?.mode !== 'auto') return elements;
+  const previousById = new Map(previousElements.map(element => [element.id, element]));
   const byId = new Map(elements.map(element => [element.id, element])), replacements = new Map<string, T>();
   for (const note of (model.page?.notes ?? []).filter(candidate => candidate.below)) {
     if (!verifiedNodeGroupTranslation(previousElements, elements, note.below!)) continue;
@@ -671,7 +705,12 @@ export function reconcileAutoPageNotes<T extends SceneElementView>(model: Drawin
     const element = byId.get(pageNoteElementId(model, note.id));
     if (!target || target.isDeleted || !element || element.isDeleted) continue;
     if (element.originalText !== note.text || !matchesNativeText(element.text, note.text)) continue;
-    const dimensions = canonicalAutoBelowNoteDimensions(model, note);
+    const previous = previousById.get(element.id);
+    const narrow = (model.template ?? model.presentationProfile) === EDITORIAL_V2_PROFILE && previous
+      && Math.abs(previous.width! - SAVED_NARROW_EDITORIAL_CARD.width) <= 0.25
+      ? autoBelowNoteDimensionsAtWidth(model, note, SAVED_NARROW_EDITORIAL_CARD.width) : null;
+    const dimensions = narrow && Math.abs(previous!.height! - narrow.height) <= 0.25
+      ? narrow : canonicalAutoBelowNoteDimensions(model, note);
     if (!dimensions) continue;
     const { width, height } = dimensions;
     const x = target.x, y = target.y + target.height! + 12;
@@ -806,7 +845,7 @@ function inspectCanonicalPageCopy(model: DrawingModel, byId: ElementIndex, repor
     return;
   }
   const { legend, rows, width: legendWidth } = legendSpec;
-  const titleHeight = textHeight(wrapPresentationText(model, legend.title, legendWidth, 14), 14);
+  const titleHeight = textHeight(wrapPresentationText(model, legendHeading(model, legend.title), legendWidth, 14), 14);
   if (Math.abs(title.width! - legendWidth) > 0.25
     || Math.abs(title.height! - titleHeight) > 0.25) {
     report('PAGE_PART_POSITION_CHANGED', title, 'The protected legend title must retain its canonical size.');
@@ -899,6 +938,27 @@ function inspectFixedPageGeometry(model: DrawingModel, elements: ElementList, ex
     'Protected fixed-layout parts may move only with their complete page or area group.');
 }
 
+/** Check the actual owner and swatch against one recipe for reopening and live edits. */
+export function inspectEditorialHatchPair(model: DrawingModel, part: ProtectedPart, swatch: SceneElementView | undefined,
+  byId: ElementIndex, report: ElementReporter) {
+  const profile = model.template ?? model.presentationProfile;
+  if ((profile !== EDITORIAL_V2_PROFILE && !isRoleCardProfile(profile)) || !part.sampleNodeId || !part.sample) return;
+  const outline = byId.get(semanticElementId('node', part.sampleNodeId, 'card-outline'));
+  const owner = outline ?? byId.get(semanticElementId('node', part.sampleNodeId, 'shape'));
+  const sample = part.sample;
+  if (![sample.fillStyle, swatch?.fillStyle, owner?.fillStyle].includes('hachure')) return;
+
+  const matches = (element: SceneElementView | undefined) => element && !element.isDeleted
+    && (['backgroundColor', 'strokeColor', 'strokeStyle', 'strokeWidth', 'fillStyle', 'roughness', 'opacity'] as const)
+      .every(key => element[key] === sample[key]);
+  if (!matches(owner)) report('LEGEND_OWNER_STYLE_CHANGED', owner, 'An editorial card must keep the paint represented by its legend sample.');
+  if (!matches(swatch) || (swatch?.startArrowhead ?? null) !== (sample.startArrowhead ?? null)
+    || (swatch?.endArrowhead ?? null) !== (sample.endArrowhead ?? null)) {
+    report('LEGEND_SAMPLE_CHANGED', swatch, 'A hatched editorial sample must keep the paint of its owner.');
+  }
+  return true;
+}
+
 /** Protected page copy/samples keep canonical identity and grouping while the whole group may move. */
 export function inspectPageScene(model: DrawingModel, elements: ElementList, report: ElementReporter,
   options: { baselineElements?: ElementList; budget?: WorkBudget } = {}) {
@@ -924,7 +984,7 @@ export function inspectPageScene(model: DrawingModel, elements: ElementList, rep
     if (part.type === 'text' && Math.abs(element.height! - textHeight(element.text!, part.fontSize!)) > 0.25) {
       report('PAGE_PART_POSITION_CHANGED', element, 'Protected page text height must follow its canonical visible lines and role metrics.');
     }
-    if (part.sample) {
+    if (part.sample && !inspectEditorialHatchPair(model, part, element, byId, report)) {
       if (part.sample.fillStyle === 'hachure' && element.fillStyle !== 'hachure')
         report('LEGEND_SAMPLE_CHANGED', element, 'The sample must retain the diagonal card fill.');
       for (const key of ['strokeColor', 'backgroundColor', 'strokeStyle', 'strokeWidth', 'opacity', 'startArrowhead', 'endArrowhead'] as const) {

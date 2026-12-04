@@ -1,3 +1,4 @@
+import { appearanceFields } from './nodeAppearance.js';
 import type { DiagramSource, SourceHint } from "./types.js";
 import type { DrawSceneInput, DrawLayoutHint, LabelAnchor } from "../scene/types.js";
 import { validateDiagramSource } from "./diagramSource.js";
@@ -26,11 +27,11 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
   const source = validateDiagramSource(input);
   const language = source.language ?? "en";
   const nodes = source.nodes.map((node) => {
-    const [kind, type] = TYPE[node.kind ?? "component"];
+    const [kind, type] = node.kind === "decision" ? ["decision", undefined] : TYPE[node.kind ?? "component"];
     const external = node.kind === "external" || node.external === true;
     const authoredTag = Object.hasOwn(node, "tag")
       ? node.tag
-      : source.profile === C4_REFERENCE_PROFILE
+      : source.profile === C4_REFERENCE_PROFILE && type
         ? `«${type.toLocaleLowerCase("en-US")}»`
         : undefined;
     return {
@@ -39,7 +40,7 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
       kind,
       status: node.status ?? "current",
       technical: {
-        type,
+        ...(type === undefined ? {} : { type }),
         responsibility: node.body ?? "",
         ...(node.outcome === undefined ? {} : { outcome: node.outcome }),
         language,
@@ -106,6 +107,11 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
       ];
     }),
   );
+  const appearances = source.nodes.flatMap(node => {
+    const fields = appearanceFields.filter(field => Object.hasOwn(node, field)).map(field => [field, node[field]]);
+    return fields.length ? [[node.id, Object.fromEntries(fields)]] : [];
+  });
+  const tones = source.nodes.flatMap(node => node.tone ? [[node.id, node.tone] as const] : []);
   const layout: DrawSceneInput["layout"] = {
     family: "semantic",
     mode: source.layout.mode,
@@ -113,6 +119,8 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
       nodeSizes: Object.fromEntries(
         source.nodes.map((node) => [node.id, node.size ?? "normal"]),
       ),
+      ...(appearances.length ? {nodeAppearance: Object.fromEntries(appearances)} : {}),
+      ...(tones.length && { nodeTones: Object.fromEntries(tones) }),
       relations: relationChoices,
       routing: source.layout.routing ?? "curved",
       ...(source.accent === undefined ? {} : { accent: source.accent }),

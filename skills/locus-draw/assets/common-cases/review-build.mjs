@@ -13,5 +13,5 @@ function card(id, title, x, y, width, height) {
 
 const review = card("review", "Review", 1119, 213, 333, 171);
 const build = card("build", "Build", 1034, 566, 418, 173);
-connectRouted(scene, review, build, { from: "bottom", to: "top", path: "orthogonal", bindings: true });
+connectRouted(scene, review, build, { from: "bottom", to: "top", bindings: true });
 await scene.export(process.argv[2] ?? "out/review-build");

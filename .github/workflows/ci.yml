@@ -84,6 +84,8 @@ jobs:
           node_modules/.bin/locus-draw --help
           cp "$GITHUB_WORKSPACE/tests/installed/skill/js-export.mjs" .
           node js-export.mjs
+          cp "$GITHUB_WORKSPACE/tests/installed/assets/browser.mjs" browser-icons.mjs
+          node browser-icons.mjs
           node_modules/.bin/locus-draw compile --source "node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.puml" --out source.map.json
           node_modules/.bin/locus-draw build --source "node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.puml" --out-dir out --chromium "$CHROMIUM_PATH" --mode legacy
       - name: Scan the actual unpacked archive
@@ -154,7 +156,7 @@ jobs:
         shell: pwsh
         run: |
           $jarDir = New-Item -ItemType Directory "$env:RUNNER_TEMP/plantuml-jar"
-          Invoke-WebRequest 'https://repo.maven.apache.org/maven2/net/sourceforge/plantuml/plantuml/1.2026.6/plantuml-1.2026.6.jar' -OutFile "$jarDir/plantuml.jar"
+          Invoke-WebRequest 'https://github.com/plantuml/plantuml/releases/download/v1.2026.6/plantuml-1.2026.6.jar' -OutFile "$jarDir/plantuml.jar"
           jpackage --type app-image --win-console --name PlantUML --dest "$env:RUNNER_TEMP" --input "$jarDir" --main-jar plantuml.jar --runtime-image "$env:JAVA_HOME"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $dot = Get-Command dot.exe -ErrorAction SilentlyContinue

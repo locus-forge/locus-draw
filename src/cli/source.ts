@@ -21,16 +21,17 @@ const fail = (code: string, path: string, message: string) =>
 export const BUILD_MODES = Object.freeze(["transfer", "legacy"] as const);
 /** The `build` usage that `locus-draw build --help` prints after the source. */
 export const BUILD_HELP = [
-  "--out-dir new-directory [--chromium executable] [--timeout milliseconds] [--plantuml executable] [--mode transfer|legacy] [--style default|handwritten]",
+  "--out-dir new-directory [--chromium executable] [--timeout milliseconds] [--plantuml executable] [--mode transfer|legacy] [--style default|handwritten] [--svg]",
   "  A .puml source is transferred by default: the installed PlantUML (--plantuml, LOCUS_DRAW_PLANTUML or plantuml on PATH)",
   "  draws it, and every page becomes <stem>.excalidraw, <stem>.png and <stem>.grid.json (then <stem>_001.*, ...) plus diagnostics.json.",
+  "  --svg also exports <stem>.svg for each transferred page, from the same scene as its PNG.",
   "  <stem>.grid.json gives the page's grid (step, origin) and the cell of each named element's center.",
   "  Source lines `'draw: place <name> at (<x>, <y>)` move a named element's center to a cell (steps of 0.5) and",
   "  reroute its links; `'draw: grid step (<x>, <y>)` sets the step instead of measuring it from PlantUML's layout.",
   "  A block comment `/' LM_Details(<name>)` ... `'/` (CommonMark kept as written) and a line comment",
   "  `' LM_Sources(<name>, <source>, ...)` give a named element details and sources: a page with them also gets",
   "  <stem>.details.json, each entry bound to the scene element by its id and name.",
-  "  --style handwritten applies Excalifont and diagonal card fills; default keeps the source appearance.",
+  "  --style handwritten applies Excalifont and keeps authored fills; default keeps the source appearance.",
   "  --mode legacy builds the previous Draw dialect (LM_* declarations, source.map.json, <id>.excalidraw, <id>.png);",
   "  a .map.json source always uses it. --timeout bounds the PlantUML run and each browser step.",
 ].join("\n");
@@ -85,13 +86,19 @@ async function readSource(path: string): Promise<ParsedSource> {
 export async function sourceMain(args: string[]) {
   const [command, ...rest] = args;
   const flags: SourceFlags = {};
+  let svg = false;
   if (rest.includes("--help")) {
     process.stdout.write(
       `locus-draw ${command} --source diagram.puml ${command === "compile" ? "--out source.map.json" : command === "preview" ? "--out-dir new-preview-directory" : BUILD_HELP}\n`,
     );
     return 0;
   }
-  for (let index = 0; index < rest.length; index += 2) {
+  for (let index = 0; index < rest.length; index++) {
+    if (rest[index] === "--svg") {
+      if (svg) throw fail("CLI_ARGUMENT", "/svg", "Duplicate option --svg.");
+      svg = true;
+      continue;
+    }
     const key = SOURCE_OPTIONS.find((option) => option === rest[index]);
     const value = rest[index + 1];
     if (
@@ -106,14 +113,18 @@ export async function sourceMain(args: string[]) {
         `Unknown, duplicate or incomplete option ${rest[index]}.`,
       );
     flags[key] = value;
+    index++;
   }
   if (!flags["--source"])
     throw fail("CLI_ARGUMENT", "/source", "--source is required.");
   // A .puml build is transferred from PlantUML's SVG unless --mode legacy is given.
   if (command !== "build" && flags["--style"] !== undefined)
     throw fail("CLI_ARGUMENT", "/style", "--style belongs to build.");
+  const mode = buildMode(command, { ...flags, "--source": flags["--source"] });
+  if (svg && mode !== "transfer")
+    throw fail("CLI_ARGUMENT", "/svg", "--svg applies only to a transfer build from PlantUML.");
   const style = command === "build" ? await (await import("./settings.js")).resolveBuildStyle(flags["--style"]) : undefined;
-  if (buildMode(command, { ...flags, "--source": flags["--source"] }) === "transfer") {
+  if (mode === "transfer") {
     const { transferBuild } = await import("../standalone/node/transfer.js");
     return transferBuild(flags["--source"], {
       outDir: flags["--out-dir"],
@@ -122,6 +133,7 @@ export async function sourceMain(args: string[]) {
       timeoutMs: flags["--timeout"] ? Number(flags["--timeout"]) : 60000,
       style,
       plantumlPath: flags["--plantuml"],
+      svg,
     });
   }
   const parsed = await readSource(flags["--source"]);

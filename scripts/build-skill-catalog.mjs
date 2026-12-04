@@ -146,6 +146,33 @@ for (const line of catalog.split("\n")) {
 }
 if (!categories.length) throw new Error("Empty diagram type catalog.");
 
+const typeCount = categories.length;
+const connectorStem = "offset-routing";
+const connectorPath = `assets/common-cases/${connectorStem}`;
+const connectorSource = `${connectorPath}.mjs`;
+const connectorGuide = "common-cases.md";
+sources[connectorSource] = await text(join(skill, connectorSource));
+guides[connectorGuide] = guide(
+  "# JavaScript connections\n\n" + section(await text(join(refs, connectorGuide)), "JavaScript connections"),
+);
+const connectorScene = await text(join(skill, `${connectorPath}.excalidraw`));
+categories.unshift({
+  key: connectorStem,
+  name: "Offset connectors",
+  family: "Authoring examples",
+  description: "Compare a direct diagonal, the default shallow curve, and a rounded orthogonal route between identical ports.",
+  examples: [{ js: {
+    sourcePath: connectorSource,
+    guide: connectorGuide,
+    filename: `${connectorStem}.mjs`,
+    stem: connectorStem,
+    command: `node ${connectorStem}.mjs out/${connectorStem}`,
+    png: png(await readFile(join(skill, `${connectorPath}.png`)), connectorStem),
+    scene: connectorScene,
+    writesPng: true,
+  } }],
+});
+
 const output = process.argv[2]
   ? resolve(process.argv[2])
   : join(
@@ -168,4 +195,4 @@ try {
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }
-console.log(`${categories.length} diagram categories: ${output}`);
+console.log(`${typeCount} diagram categories and 1 authoring example: ${output}`);

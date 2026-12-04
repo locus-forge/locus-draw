@@ -1,5 +1,23 @@
 # Common Cases — choosing arrow ports
 
+## JavaScript connections
+
+For JS/TS, [connect placed cards](javascript-layout.md#connections-and-routing)
+with `layout.connect`. Aligned ports give a straight arrow. When facing ports
+are offset with a clear passage, the default is a shallow curve. The same
+endpoints below show a direct diagonal, the default curve, and an orthogonal
+route for a reserved corridor.
+
+![The same offset ports connected by a direct diagonal, a shallow curve, and a rounded orthogonal route](../assets/common-cases/offset-routing.png)
+
+[JavaScript comparison source](../assets/common-cases/offset-routing.mjs) · [Editable scene](../assets/common-cases/offset-routing.excalidraw) · [Full PNG](../assets/common-cases/offset-routing.png)
+
+For a bound arrow that follows the cards when moved, see the
+[Review to Build source](../assets/common-cases/review-build.mjs) and its
+[editable scene](../assets/common-cases/review-build.excalidraw).
+
+## PlantUML legacy examples
+
 Use these examples for Locus Map and Draw sources that use `LM_*` and build with `--mode legacy`. Start with the direction a reader should follow through a card. Use the same row or column for a straight handoff. Give branches separate attachment points in the same order as their destinations. Reserve an outside path for work that goes back.
 
 | What the reader follows | First choice |
@@ -22,7 +40,7 @@ A **port** is the point on a card where the line starts or ends. A **bend** chan
 
 For a vertical process, build the longest title and body at reading size first. Keep the title on one line when the extra width fits the branch row. Keep deliberate line breaks in stage lists. Widening every card while leaving every column in place can widen the whole diagram. Bring the two researchers closer once their actual widths and the label corridors are known.
 
-In the legacy DSL the author selects a profile with `LM_Profile`. The profile supplies the rectangle width, padding and fonts. Draw wraps the text within the available width and calculates height from the resulting lines, subject to the profile's minimum and maximum. In `editorial-v1` both ordinary and `wide` cards are 232 units wide. In `c4-reference-v1` the ordinary width is 264 and the `wide` tag selects 320. Switching profiles also changes the palette and text alignment. Ordinary PlantUML and JavaScript have their own sizing controls.
+In the legacy DSL the author selects a profile with `LM_Profile`. The profile supplies the rectangle width, padding and fonts. Draw wraps the text within the available width and calculates height from the resulting lines, subject to the profile's minimum and maximum. In `editorial-v1` both ordinary and `wide` cards are 232 units wide. In `editorial-v2` both are 320 units wide. In `c4-reference-v1` the ordinary width is 264 and the `wide` tag selects 320. Switching profiles also changes the palette and text alignment. Ordinary PlantUML and JavaScript have their own sizing controls.
 
 ![Two wide researcher cards between the main guides with clarification on the review level](../assets/common-cases/compact-research.png)
 

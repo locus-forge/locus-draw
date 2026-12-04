@@ -1,4 +1,4 @@
-import { hasHandwrittenText, hatchedNodeIds } from "../scene/handwritten.js";
+import { hasHandwrittenText, cardHatchStyles } from "../scene/handwritten.js";
 import { createWorkBudget, LayoutResourceError, DRAW_RESOURCE_LIMITS as LIMITS, resourceLimit, inspectSnapshotResources, reserveCompositionWork } from '../limits.js';
 import { drawingModel } from "../scene/input.js";
 import { hydrateSnapshot, splitElements } from "../scene/snapshot.js";
@@ -9,6 +9,7 @@ import {
 } from "../presentation/areas.js";
 import {
   inspectPageScene,
+  inspectEditorialHatchPair,
   matchesRelationSample,
   protectedSceneParts,
   protectedGroupGeometryCatalog,
@@ -29,13 +30,13 @@ import {
 } from "../presentation/relationLabels.js";
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { relationPresentation, diagramRouting } from '../presentation/profiles.js';
-import { isDiagramPresentationProfile } from "../presentation/profiles.js";
+import { EDITORIAL_V2_PROFILE, hasEditorialCardOptions, isRoleCardProfile, isDiagramPresentationProfile, routePaint } from "../presentation/profiles.js";
 import { semanticElementId } from "../presentation/identity.js";
 import { DrawSceneError } from "../presentation/errors.js";
 import {
   elementBounds,
   pointOnBoxBoundary,
-  pointsNear, portPointForBox, measureRoute, matchesRouteShape,
+  pointsNear, portPointForBox, measureRoute, matchesRouteShape, paintedRouteTouchesBox, terminalHead, headTouchesBox, strokeRadius,
   type MeasuredRoute, type RouteBox,
 } from "../presentation/routeGeometry.js";
 import type { Box, FitPolicy } from "../graph-layout/types.js";
@@ -61,13 +62,32 @@ const reportTo = (diagnostics: SourceDiagnostic[]): GeometryReporter => (code, e
     message,
   });
 };
+type InspectionOptions = {
+  baseline?: PresentationSnapshot;
+  persistedGroups?: Readonly<Record<string, RelativeBox>>;
+  savedNarrowEditorial?: boolean;
+};
+
 export function inspectPresentation(
-  input: DrawSceneInput,
-  current: PresentationSnapshot,
-  { baseline, persistedGroups }: {
-    baseline?: PresentationSnapshot;
-    persistedGroups?: Readonly<Record<string, RelativeBox>>;
-  } = {},
+  input: DrawSceneInput, current: PresentationSnapshot, options: InspectionOptions = {},
+): PresentationInspection {
+  const currentGeometry = inspectPresentationVariant(input, current, options);
+  if ((input.template ?? input.profile) !== EDITORIAL_V2_PROFILE || options.savedNarrowEditorial !== undefined
+    || currentGeometry.valid || currentGeometry.limited
+    || !currentGeometry.diagnostics.some(item => /^(PAGE_PART_POSITION_CHANGED|AREA_(MEMBER_OUTSIDE|NOTE_BOUNDARY|ROUTE_OUTSIDE))$/.test(item.code))) return currentGeometry;
+  // Require one complete protected geometry, including areas and notes.
+  try {
+    const narrow = inspectPresentationVariant(input, current, { ...options, savedNarrowEditorial: true });
+    return narrow.valid ? narrow : currentGeometry;
+  } catch (error) {
+    if (!(error instanceof Error) || !('code' in error) || error.code !== 'CARD_TEXT_OVERFLOW') throw error;
+    return currentGeometry;
+  }
+}
+
+function inspectPresentationVariant(
+  input: DrawSceneInput, current: PresentationSnapshot,
+  { baseline, persistedGroups, savedNarrowEditorial }: InspectionOptions,
 ): PresentationInspection {
   const budget = createWorkBudget('inspection');
   try {
@@ -76,6 +96,7 @@ export function inspectPresentation(
   const model: ReturnType<typeof drawingModel> = {
     ...drawingModel(input, {budget}),
     persistedGroups: baseline ? undefined : persistedGroups,
+    savedNarrowEditorial,
   };
   const diagnostics: SourceDiagnostic[] = [];
   const report = reportTo(diagnostics);
@@ -106,7 +127,8 @@ export function inspectPresentation(
   const elements = hydrateSnapshot(current),
     previous = baseline ? hydrateSnapshot(baseline) : undefined;
   model.handwritten = hasHandwrittenText(elements.filter(element => element.part));
-  model.hatchedNodes = hatchedNodeIds(elements, element => element.part);
+  model.cardHatches = cardHatchStyles((hasEditorialCardOptions(model.template) || isRoleCardProfile(model.template)) && previous ? previous : elements,
+    element => element.part, model.template);
   const measuredRoutes = new Map<string, MeasuredRoute>();
   let unsupportedShape = false;
   if (isDiagramPresentationProfile(model.presentationProfile)) for (const edge of model.edges) {
@@ -114,7 +136,16 @@ export function inspectPresentation(
     if (!arrow || arrow.isDeleted) continue;
     const shape = effectiveRelationShape(relationPresentation(model, edge.id), diagramRouting(model));
     if (!matchesRouteShape(arrow, shape)) { unsupportedShape = true; report('UNSUPPORTED_ROUTE_STYLE', arrow, 'The native route must retain its declared shape.'); }
-    else measuredRoutes.set(edge.id, measureRoute(arrow, {budget,path:'/inspection/routes'}));
+    else {
+      const paint = routePaint(model, edge.id);
+      if (paint && (arrow.strokeColor !== paint.strokeColor || arrow.strokeWidth !== paint.strokeWidth
+        || arrow.opacity !== 100 || arrow.roughness !== 0 || arrow.strokeStyle !== paint.strokeStyle || arrow.endArrowhead !== paint.endArrowhead || arrow.startArrowhead != null))
+        report('EDGE_STYLE_CHANGED', arrow, 'The relation must retain its authored stroke and arrowhead.');
+      const measured = measureRoute(arrow, {budget,path:'/inspection/routes',paint});
+      if (paint && !terminalHead(measured).length)
+        report('DEGENERATE_ARROWHEAD', arrow, 'The final route segment must leave room for a visible arrowhead.');
+      measuredRoutes.set(edge.id, measured);
+    }
   }
   if (unsupportedShape) return {valid:false, diagnostics, counts:{parts:current.geometry.parts.length}};
   inspectAreaScene(model, elements, report);
@@ -155,6 +186,23 @@ export function inspectPresentation(
       const route = measuredRoutes.get(edge.id);
       const source = byId.get(semanticElementId('node', edge.from, 'shape'));
       const target = byId.get(semanticElementId('node', edge.to, 'shape'));
+      if (route?.paint) {
+        if ((arrow.startBinding?.elementId ?? arrow.start?.id) !== source?.id
+          || (arrow.endBinding?.elementId ?? arrow.end?.id) !== target?.id)
+          report('EDGE_BINDING_CHANGED', arrow, 'The relation must stay bound to its declared source and target.');
+        for (const node of model.nodes) {
+          budget.charge('comparisons', 1, '/inspection/routes');
+          const frame = byId.get(semanticElementId('node', node.id, 'shape'));
+          if (!frame || frame.isDeleted) continue;
+          const endpoint = node.id === edge.from || node.id === edge.to;
+          if (paintedRouteTouchesBox(route, frame as Box, endpoint))
+            report('EDGE_CARD_CLEARANCE', arrow, 'The painted relation must clear card ' + JSON.stringify(node.id) + '.');
+          if (label && !label.isDeleted && mask && !mask.isDeleted
+            && mask.x < frame.x + frame.width! && frame.x < mask.x + mask.width!
+            && mask.y < frame.y + frame.height! && frame.y < mask.y + mask.height!)
+            report('EDGE_LABEL_CARD_COLLISION', label, 'The label mask must clear card ' + JSON.stringify(node.id) + '.');
+        }
+      }
       if (route && source && target) {
         const ports = relationPresentation(model, edge.id).ports;
         const sourceBounds = elementBounds(source as Box), targetBounds = elementBounds(target as Box);
@@ -183,11 +231,17 @@ export function inspectPresentation(
             "The relation label must retain canonical rendered-font metrics; the legacy Helvetica width remains accepted for saved scenes.",
           );
         }
-        const ownDistance = route.distanceToBox(label as Box);
+        const ownDistance = route.distanceToBox(label as Box) - strokeRadius(route);
+        if (route.paint && (route.touchesBox(label as Box, 4 + strokeRadius(route)) || headTouchesBox(route, elementBounds(label as Box), 4)))
+          report('EDGE_LABEL_ROUTE_COLLISION', label, 'A relation label and its mask must clear the painted route and arrowhead.');
         let foreignDistance = Infinity;
         for (const [id, foreign] of measuredRoutes) {
           budget.charge('comparisons', 1, '/inspection/labels');
-          if (id !== edge.id) foreignDistance = Math.min(foreignDistance, foreign.distanceToBox(label as Box));
+          if (id !== edge.id) {
+            foreignDistance = Math.min(foreignDistance, foreign.distanceToBox(label as Box) - strokeRadius(foreign));
+            if (foreign.paint && headTouchesBox(foreign, elementBounds(label as Box), 4))
+              report('EDGE_LABEL_HEAD_COLLISION', label, 'A relation label must clear neighboring arrowheads.');
+          }
         }
         if (ownDistance > Math.max(24, 2 * label.fontSize!) || foreignDistance <= ownDistance + 4)
           report('EDGE_LABEL_ASSOCIATION_CHANGED', label, 'The label must remain associated with its measured path.');
@@ -322,6 +376,9 @@ export function reconcilePresentation(
       geometry: current.geometry,
       diagnostics,
     };
+  const before = hydrateSnapshot(previous);
+  model.handwritten = hasHandwrittenText(before.filter(element => element.part));
+  if ((hasEditorialCardOptions(model.template) || isRoleCardProfile(model.template))) model.cardHatches = cardHatchStyles(before, element => element.part, model.template);
   const previousById = new Map(
     previous.elements.map((element) => [element.id, element]),
   );
@@ -330,6 +387,7 @@ export function reconcilePresentation(
   );
   for (const [id, part] of protectedSceneParts(model)) {
     budget.charge('comparisons', 1, '/inspection/repair/page');
+    inspectEditorialHatchPair(model, part, currentById.get(id), currentById, report);
     if (part.sample?.type === 'arrow' && !matchesRelationSample(currentById.get(id), part.sample))
       report('LEGEND_SAMPLE_CHANGED', currentById.get(id), 'A repair cannot change the canonical relation sample.');
   }
@@ -371,8 +429,7 @@ export function reconcilePresentation(
       geometry: current.geometry,
       diagnostics,
     };
-  const before = hydrateSnapshot(previous);
-  model.handwritten = hasHandwrittenText(before.filter(element => element.part));
+
   const rawIncoming = hydrateSnapshot(current),
     incoming = options.restoreBoundEndpoints
       ? restoreDiagramBoundEndpoints(model, before, rawIncoming, budget) : rawIncoming;
@@ -394,7 +451,7 @@ export function reconcilePresentation(
     .map(element => [element.id, element.autoRoute!]));
   const endpoints = reconcileDiagramEndpoints(model, before, retained, budget, diagnostics, false, options.routeHistory, options.gestureActive);
   const bindings = reconcileDiagramBindings(model, before, endpoints, budget);
-  const labels = reconcileDiagramLabels(before, bindings, budget);
+  const labels = reconcileDiagramLabels(before, bindings, budget, model);
   const notes = reconcileAutoPageNotes(model, before, labels);
   return {...reconciliation(current, notes), diagnostics};
   } catch (error) {
@@ -428,6 +485,8 @@ export function reconcileLabelGeometry(
       : reanchorDiagramLabels(hydrateSnapshot(current), budget),
   );
   } catch (error) {
+    if (error instanceof DrawSceneError && error.diagnostics.every(d => d.code === 'DECLARED_ROUTE_OBSTRUCTED'))
+      return {status: 'refused', patches: [], geometry: current.geometry, diagnostics: error.diagnostics};
     if (!(error instanceof LayoutResourceError)) throw error;
     return {status: 'refused', patches: [], geometry: current?.geometry, complete: false, limited: true, diagnostics: error.diagnostics};
   }

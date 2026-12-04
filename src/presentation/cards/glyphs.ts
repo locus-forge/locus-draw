@@ -10,7 +10,9 @@ type GlyphPart = Box & {
 
 export function glyphParts(glyph: string | null | undefined, size = 20,
   { legacy = false, template }: { legacy?: boolean; template?: object } = {}): GlyphPart[] {
-  if ((template as { id?: string } | undefined)?.id === 'c4-2b') return c4GlyphParts(glyph, size);
+  const id = (template as { id?: string } | undefined)?.id;
+  if (id === 'c4-modern-v1') return modernGlyphParts(glyph, size);
+  if (id === 'c4-2b' || id === 'editorial-v3') return c4GlyphParts(glyph, size);
   let parts: GlyphPart[];
   if (glyph === 'application-process') parts = [{ role: 'icon-body', type: 'line', x: 1, y: 5, width: 26, height: 18, points: [[0, 4], [16, 4], [16, 0], [26, 9], [16, 18], [16, 14], [0, 14], [0, 4]], paint: 'transparent' }];
   else if (glyph === 'application-component') parts = [{ role: 'icon-body', type: 'rectangle', x: 7, y: 2, width: 19, height: 24, paint: 'transparent' }, { role: 'icon-detail', type: 'rectangle', x: 2, y: 6, width: 10, height: 5, paint: 'panel' }, { role: 'icon-tab', type: 'rectangle', x: 2, y: 17, width: 10, height: 5, paint: 'panel' }];
@@ -83,4 +85,24 @@ function c4GlyphParts(glyph: string | null | undefined, size: number): GlyphPart
   const scale=size/28;
   return parts.map(part=>({...part,x:part.x*scale,y:part.y*scale,width:part.width*scale,height:part.height*scale,
     ...(part.points?{points:part.points.map(point=>point.map(value=>value*scale))}:{})}));
+}
+
+/** Modern role marks use 21-unit outlines inside a 34-unit panel. */
+function modernGlyphParts(glyph: string | null | undefined, size: number): GlyphPart[] {
+  const outlines: Record<string, number[][][]> = {
+    component: [[[3,4],[18,4],[18,17],[3,17],[3,4]], [[3,9],[18,9]], [[9,9],[9,17]]],
+    'software-system': [[[10,4],[3,4],[3,18],[17,18],[17,11]], [[9,12],[18,3],[12,3]], [[18,3],[18,9]]],
+    'data-store': [[[4,5],[17,5]], [[4,10],[17,10]], [[4,15],[17,15]]],
+    decision: [[[3,11],[8,16],[18,5]]],
+  };
+  const paths = glyph && Object.hasOwn(outlines, glyph) ? outlines[glyph] : undefined;
+  if (!paths) return c4GlyphParts(glyph, size);
+  const scale = size / 21;
+  return paths.map((path, i) => {
+    const [x, y] = path[0];
+    const xs = path.map(p => p[0]), ys = path.map(p => p[1]);
+    return { role: ['icon-body', 'icon-detail', 'icon-tab'][i], type: 'line', paint: 'transparent',
+      x: x * scale, y: y * scale, width: (Math.max(...xs) - Math.min(...xs)) * scale,
+      height: (Math.max(...ys) - Math.min(...ys)) * scale, points: path.map(([px, py]) => [(px-x)*scale, (py-y)*scale]) };
+  });
 }

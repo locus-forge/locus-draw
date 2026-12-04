@@ -70,6 +70,18 @@ while (pending.length) {
   }
 }
 assert.deepEqual([...reached].sort(), files.sort(), 'Every packaged resource must be reachable.');
+const profiles = new URL('./assets/examples/presentation-profiles/', skill);
+for (const stem of ['editorial-v2','editorial-v3','c4-modern-v1','node-appearance']) {
+  const source = parsePlantumlSource(await readFile(new URL(stem + '.puml', profiles), 'utf8')).source;
+  assert.equal(source.profile, stem === 'node-appearance' ? 'editorial-v2' : stem);
+  const scene = JSON.parse(await readFile(new URL(stem + '.excalidraw', profiles), 'utf8'));
+  const gateLabel = scene.elements.find(e => e.id === 'lm:edge:publish:label');
+  assert.equal(gateLabel?.text.replace(/\s+/gu, ' '), 'Checks pass');
+  assert.match(source.relations.find(e => e.id === 'publish').details, /quality checks/);
+  const iconRefs = source.nodes.filter(node => node.iconId).map(node => 'draw-icon:v1:' + node.iconId);
+  assert.deepEqual(Object.keys(scene.files).sort(), [...new Set(iconRefs)].sort());
+  for (const ref of iconRefs) assert.ok(scene.elements.some(e => e.type === 'image' && e.fileId === ref));
+}
 const sections = ['When to use it', 'Related types', 'Minimal source',
   'Walk through the complete example', 'Limits', 'Run the example'];
 

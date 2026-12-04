@@ -2,7 +2,7 @@
 
 Use this route for ordinary PlantUML. PlantUML lays out the source and Draw
 transfers its SVG pages to editable Excalidraw shapes, text, and lines. Draw
-exports each PNG from the corresponding scene after Excalidraw restores it.
+exports each image from the corresponding scene after Excalidraw restores it.
 For the previous C4 subset or schema-v1 JSON use the [legacy commands](runtime.md#legacy-source-commands).
 
 ## Run a build
@@ -26,6 +26,8 @@ npx --no-install locus-draw build --source diagram.puml --out-dir out/attempt-1 
 ```
 
 Use a fresh output directory. The command also reads `CHROMIUM_PATH` directly.
+Add `--svg` to export SVG alongside PNG from the same scene. Both images
+include Draw's appearance and placement.
 `--timeout` accepts a budget in milliseconds per attempt. A successful run
 writes the following:
 
@@ -33,6 +35,7 @@ writes the following:
 | --- | --- |
 | `<stem>.excalidraw` | The editable scene, with PlantUML geometry, labels and links transferred where supported |
 | `<stem>.png` | Image exported from that scene |
+| `<stem>.svg` | Vector image exported from the same scene when requested with `--svg` |
 | `<stem>.grid.json` | Named shapes and their centers, grid cells, and placements |
 | `<stem>.details.json` | Details and sources for named elements, when the page has records |
 | `diagnostics.json` | PlantUML version, page files, renderer checks, simplifications, and warnings |
@@ -50,6 +53,14 @@ diagram directory when keeping the packaged PNG intact.
 
 ```sh
 plantuml -tpng diagram.puml
+```
+
+## Native SVG
+
+Use PlantUML directly for a vector image with PlantUML's rendering.
+
+```sh
+plantuml -tsvg diagram.puml
 ```
 
 Draw directives for [placement](placement.md) and [details](details.md) are
@@ -75,6 +86,7 @@ URLs, paths or links outside the roots, variable-built include paths,
 `!import`, external `!theme … from`, file-reading functions, `<img>`, and
 DOT `image`, `shapefile`, `imagepath`, and `fontpath`. The Graphviz guard
 also checks the DOT PlantUML generates after preprocessing.
+To place a finished SVG in a Draw scene, use [JS/TS composition](javascript-authoring.md#reuse-an-svg-diagram).
 
 ## Diagnose a refusal
 

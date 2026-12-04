@@ -7,6 +7,7 @@ import type {
 import type { LayoutRuntime } from "../graph-layout/runtime-types.js";
 import type {
   SourceDiagnostic,
+  NodeSize,
   SourceHint,
   SourceLegend,
   SourceNote,
@@ -24,6 +25,8 @@ export type DrawProfile =
   | "c4-reference-v1"
   | "editorial-v1"
   | "editorial-v2"
+  | "editorial-v3"
+  | "c4-modern-v1"
   | "task-card-v1";
 export interface DrawNode {
   id: string;
@@ -123,7 +126,9 @@ export interface DrawLayoutInput {
     notes?: { id: string; text: string }[];
   }[];
   presentation?: {
-    nodeSizes: Record<string, "normal" | "wide">;
+    nodeSizes: Record<string, NodeSize>;
+    nodeAppearance?: Record<string, import('../source/nodeAppearance.js').NodeAppearance>;
+    nodeTones?: Record<string, import("../source/profiles.js").EditorialTone>;
     relations: Record<
       string,
       {
@@ -157,7 +162,10 @@ export interface DrawGuideRole {
   label: string;
   shape: "rectangle" | "diamond" | "ellipse";
   glyph?: DrawGlyph | null;
-  body?: "rectangle" | "hexagon" | "cylinder";
+  iconId?: string;
+  body?: "rectangle" | "hexagon" | "cylinder" | "document";
+  strokeStyle?: DrawStrokeStyle;
+  strokeWidth?: number;
   fill: string;
   stroke: string;
   ink: string;
@@ -171,6 +179,7 @@ export interface DrawGuideRelation {
   stroke: string;
   arrowhead: DrawArrowhead | null;
   startArrowhead?: DrawArrowhead | null;
+  strokeWidth?: number;
   strokeStyle?: DrawStrokeStyle;
 }
 
@@ -216,6 +225,8 @@ export interface DrawSceneInput {
 export interface DrawingModel extends Omit<DrawSceneInput, "profile"> {
   handwritten?: boolean;
   hatchedNodes?: ReadonlySet<string>;
+  cardHatches?: ReadonlyMap<string, import("./handwritten.js").CardHatch>;
+  savedNarrowEditorial?: boolean;
   profile?: DrawProfile;
   presentationProfile?: Exclude<DrawProfile, "legacy">;
   persistedGroups?: Readonly<Record<string, RelativeBox>>;
@@ -341,4 +352,4 @@ export interface PresentationReconciliation {
   geometry: PresentationGeometry;
   diagnostics: SourceDiagnostic[];
 }
-export type BuildOptions = { runtime?: LayoutRuntime; style?: "default" | "handwritten" };
+export type BuildOptions = { runtime?: LayoutRuntime; style?: "default" | "handwritten"; handwrittenCardFill?: "solid" | "hachure" };

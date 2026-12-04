@@ -20,7 +20,7 @@ const BOUNDARY = /^(Boundary|System_Boundary|Container_Boundary|Enterprise_Bound
 const DIRECTION: Record<string, string> = { D: 'D', Down: 'D', U: 'U', Up: 'U', L: 'L', Left: 'L', R: 'R', Right: 'R', Neighbor: 'R' };
 const TAGS: Record<string, Record<string, [string, string | boolean]>> = {
   node: { accent: ['accent', true], external: ['external', true], library: ['kind', 'library'], artifact: ['kind', 'artifact'],
-    wide: ['size', 'wide'], proposed: ['status', 'proposed'], unknown: ['status', 'unknown'] },
+    wide: ['size', 'wide'], 'extra-wide': ['size', 'extra-wide'], proposed: ['status', 'proposed'], unknown: ['status', 'unknown'] },
   relation: { accent: ['colour', 'accent'], api: ['colour', 'api'], muted: ['colour', 'muted'], async: ['line', 'dashed'],
     dashed: ['line', 'dashed'], dotted: ['line', 'dotted'], data: ['kind', 'data'], call: ['kind', 'call'],
     dependency: ['kind', 'dependency'], nolabel: ['displayLabel', false], proposed: ['status', 'proposed'], unknown: ['status', 'unknown'] },
@@ -29,7 +29,8 @@ const TAGS: Record<string, Record<string, [string, string | boolean]>> = {
 const LM_ARGS: Record<string, string[]> = {
   LM_Question: ['text'], LM_Language: ['code'], LM_Profile: ['profile'], LM_NodeOrder: ['ids'], LM_MainPath: ['ids'], LM_AreaOrder: ['ids'],
   LM_Rel: ['id', 'from', 'to', 'label', 'techn', 'tags', 'dir'],
-  LM_Tag: ['id', 'text'], LM_Outcome: ['id', 'text'], LM_Technology: ['id', 'text'], LM_Details: ['id', 'text'],
+  LM_Icon: ['id', 'iconId'], LM_NodeShape: ['id', 'shape'], LM_Badge: ['id', 'text'],
+  LM_Decision: ['id'], LM_Tag: ['id', 'text'], LM_Outcome: ['id', 'text'], LM_Tone: ['id', 'tone'], LM_Technology: ['id', 'text'], LM_Details: ['id', 'text'],
   LM_Sources: ['id', ...Array.from({ length: 16 }, (_, i) => 's' + (i + 1))],
   LM_Condition: ['rel', 'text'], LM_Cell: ['id', 'row', 'column'], LM_GridGap: ['x', 'y'],
   LM_Position: ['id', 'x', 'y'], LM_Row: ['ids'], LM_Column: ['ids'], LM_Lane: ['ids'], LM_Place: ['id', 'place'],
@@ -441,14 +442,22 @@ export function parsePlantumlSource(text: unknown, { sourcePath = '<input>' } = 
         const object = target(v.area, 'area', p.area);
         object.notes ??= []; add(object.notes, mark({ id: v.id, text: v.text }, row, { id: p.id, text: p.text }), row); continue;
       }
-      const kind = ['LM_Tag', 'LM_Outcome', 'LM_Technology', 'LM_Cell', 'LM_Position'].includes(name) ? 'node'
+      const kind = ['LM_Icon', 'LM_NodeShape', 'LM_Badge', 'LM_Decision', 'LM_Tag', 'LM_Tone', 'LM_Outcome', 'LM_Technology', 'LM_Cell', 'LM_Position'].includes(name) ? 'node'
         : ['LM_Details', 'LM_Sources'].includes(name) ? 'node or relation' : 'relation';
       const id = v.id ?? v.rel, object = target(id, kind, p.id ?? p.rel);
       if (!['LM_Details', 'LM_Sources'].includes(name)) requireOnce(name + ':' + id, row, true);
-      if (name === 'LM_Tag') {
+      if (name === 'LM_Icon' || name === 'LM_NodeShape' || name === 'LM_Badge') {
+        const field = LM_ARGS[name][1];
+        set(object, name === 'LM_Badge' ? 'badge' : field, v[field], p[field]);
+      } else if (name === 'LM_Decision') {
+        if (object.kind !== 'component' || object.external === true)
+          syntaxError('PROFILE_KIND', 'LM_Decision requires an internal Component declaration.', row);
+        set(object, 'kind', 'decision', p.id);
+      } else if (name === 'LM_Tag') {
         if (nodeMacros.get(object)!.type) syntaxError('LM_DUPLICATE', 'LM_Tag and $type both set the node tag.', row);
         set(object, 'tag', v.text === '' ? null : v.text, p.text);
       } else if (name === 'LM_Outcome') set(object, 'outcome', v.text, p.text);
+      else if (name === 'LM_Tone') set(object, 'tone', v.tone, p.tone);
       else if (name === 'LM_Technology') {
         if (nodeMacros.get(object)!.technology) syntaxError('LM_DUPLICATE', 'This macro already has $techn; use that argument.', row);
         set(object, 'technology', v.text, p.text);

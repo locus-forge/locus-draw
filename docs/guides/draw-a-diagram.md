@@ -2,11 +2,11 @@
 title: Getting started
 type: guide
 status: active
-updated: "2026-11-30T20:11:19Z"
-source_commit: "1571c1753847"
-update_event: "user_request"
+updated: "2026-12-04T00:56:30Z"
+source_commit: "77be66944202"
+update_event: "sync"
 context: "changes=M files=7"
-description: "Install and build a diagram with release 0.1.1."
+description: "Install and build a diagram with release 0.2.0."
 ---
 
 # Getting started
@@ -28,7 +28,7 @@ for some diagram types, Graphviz. See the [runtime requirements](../../skills/lo
 
 ```sh
 # in the project that will hold your diagrams
-npm install @locus-forge/locus-draw@0.1.1
+npm install @locus-forge/locus-draw@0.2.0
 export CHROMIUM_PATH='<CHROMIUM_EXECUTABLE>'  # full path to the browser binary
 ```
 

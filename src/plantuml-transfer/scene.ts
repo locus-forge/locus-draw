@@ -1,4 +1,4 @@
-import { handwrittenTransfer } from "./handwritten.js";
+import { handwrittenElement } from "../scene/handwritten.js";
 import type { SourceDiagnostic } from '../source/types.js';
 import { parseSvgDocument } from './svg-document.js';
 import { readPrimitives, primitiveBox, type Owner, type Primitive } from './primitives.js';
@@ -674,7 +674,7 @@ export function convertPlantumlSvg(svg: string, { page = 1, style: appearance }:
   return {
     diagramType: set.diagramType,
     canvas: set.canvas,
-    elements: appearance === 'handwritten' ? handwrittenTransfer(elements, background ?? '#ffffff') : elements,
+    elements: appearance === 'handwritten' ? elements.map(element => handwrittenElement(element)) : elements,
     files,
     appState: { viewBackgroundColor: background ?? '#ffffff' },
     textAnchors,

@@ -82,6 +82,7 @@ export const GENERATED_CATALOG_PATHS = [
   "assets/trading/manifest.json",
   "assets/trading/manifest.csv",
   "catalog-review/assets/v1/trading/index.html",
+  "src/source/iconIds.ts",
 ] as const;
 
 interface EvidenceSource {
@@ -478,6 +479,12 @@ export function generateAssetCatalog(
       renderContactSheet(pack, envelope.assets, digest),
     );
   }
+  outputs.set("src/source/iconIds.ts", [
+    "// Generated from the core and trading manifests by assets:generate.",
+    "export const iconIds: readonly string[] = Object.freeze([",
+    ...descriptors.map(asset => "  " + JSON.stringify(asset.id) + ","),
+    "]);", "",
+  ].join("\n"));
   writeOrCheck(outputs, outputRoot, options.check ?? false);
   return {
     catalogSha256: digest,
