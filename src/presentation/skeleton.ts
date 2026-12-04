@@ -289,9 +289,10 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   }
   const graphElements = elements.slice(pageLayer.areaElements.length);
   budget.list(graphElements.length, '/scene');
-  if (model.handwritten && handwrittenCardFill === 'hachure' && template.id !== ARCHIMATE_PROFILE
-    && model.presentationProfile !== ARCHIMATE_PROFILE) {
-    const recipe = isRoleCardProfile(template.id) ? 'role-light' : template.id === EDITORIAL_V2_PROFILE ? 'editorial-light' : 'legacy';
+  const hatchCards = model.handwritten && handwrittenCardFill === 'hachure' && template.id !== ARCHIMATE_PROFILE
+    && model.presentationProfile !== ARCHIMATE_PROFILE;
+  const recipe = isRoleCardProfile(template.id) ? 'role-light' : template.id === EDITORIAL_V2_PROFILE ? 'editorial-light' : 'legacy';
+  if (hatchCards) {
     for (const [index, element] of graphElements.entries()) {
       if (isCardFace(element.part)) graphElements[index] = handwrittenElement(element, recipe);
     }
@@ -302,7 +303,7 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   assertSceneGeometry(finalPageLayer.pageElements, '/page', budget);
   const completedElements = [...finalPageLayer.areaElements, ...graphElements];
   const result = [...(model.guide ? createGuideSkeleton(model, layout.boxes, completedElements, {
-      ...options, cardHatch: model.handwritten && handwrittenCardFill === 'hachure' && isRoleCardProfile(template.id) ? 'role-light' : undefined,
+      ...options, cardHatch: hatchCards && (isRoleCardProfile(template.id) || template.nodeAppearance) ? recipe : undefined,
     }) : []),
     ...completedElements, ...finalPageLayer.pageElements];
   assertSceneGeometry(result, '/scene', budget);
