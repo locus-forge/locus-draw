@@ -777,4 +777,36 @@ describe("legend sample treatments", () => {
       expect(report.diagnostics.some((d) => ["LEGEND_SAMPLE_CHANGED", "MISSING_PAGE_PART"].includes(d.code))).toBe(true);
     }
   });
+
+  it("validates wrapped page notes with overflowing trailing or repeated spaces without PAGE_TEXT_CHANGED", () => {
+    const trailingSpaces = `${Array(5).fill("Check").join(" ")}            `;
+    const multiParagraph = `${trailingSpaces}\n      Check      status`;
+    for (const [id, text, expectedPrefix] of [
+      ["trailing", trailingSpaces, Array(5).fill("Check").join(" ")],
+      ["multi", multiParagraph, `${Array(5).fill("Check").join(" ")}\n`],
+    ] as const) {
+      const input = toDrawing(
+        lowerSource(
+          {
+            notes: [{ id, text, below: "target" }],
+          },
+          "explicit",
+        ),
+      );
+      const built = snapshot(buildScene(input));
+      const report = inspectPresentation(input, built);
+      expect(report.diagnostics.filter((d) => d.code === "PAGE_TEXT_CHANGED")).toEqual([]);
+      expect(report.valid).toBe(true);
+
+      const noteEl = built.elements.find((e) => e.id === pageNoteElementId(input, id))!;
+      expect(noteEl.originalText).toBe(text);
+      expect(String(noteEl.text).startsWith(expectedPrefix)).toBe(true);
+      expect(String(noteEl.text)).not.toBe(text);
+
+      const tampered = structuredClone(built);
+      const edited = tampered.elements.find((e) => e.id === pageNoteElementId(input, id))!;
+      edited.text = String(edited.text).replace("Check", "Chack");
+      expect(inspectPresentation(input, tampered).diagnostics.some((d) => d.code === "PAGE_TEXT_CHANGED")).toBe(true);
+    }
+  });
 });

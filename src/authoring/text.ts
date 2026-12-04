@@ -41,17 +41,27 @@ export interface PlacedTextBox {
 }
 
 export function textBox(scene: Scene, x: number, y: number, content: string, options: TextBoxOptions): PlacedTextBox {
-  const fitOptions = options.metrics === undefined && scene.style === "handwritten"
-    ? Object.assign(Object.create(options) as TextBoxOptions, { metrics: "handwritten" as const })
-    : options;
-  const fitted = fitText(content, fitOptions);
+  const width = options.width;
+  const family = options.family;
+  const fitted = fitText(content, {
+    width,
+    maxLines: options.maxLines,
+    size: options.size,
+    minSize: options.minSize,
+    lineHeight: options.lineHeight,
+    overflow: options.overflow,
+    id: options.id,
+    family,
+    metrics: options.metrics ?? (scene.style === "handwritten" ? "handwritten" : undefined),
+    balanceLines: options.balanceLines,
+  });
   const element = scene.text(x, y, fitted.text, {
     size: fitted.size,
     color: options.color,
-    width: options.width,
+    width,
     align: options.align,
     valign: options.valign,
-    family: options.family,
+    family,
     lineHeight: fitted.lineHeight,
   });
   const block = new PlacedBlock([element], boundsFor([element]));

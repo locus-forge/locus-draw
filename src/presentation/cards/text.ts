@@ -68,6 +68,7 @@ export function wrapNativeText(content: string, width: number, fontSize: number,
 export function matchesNativeText(visible: unknown, source: unknown) {
   if (typeof visible !== 'string' || typeof source !== 'string') return false;
   const expected = [...source.replace(/\r\n?/gu, '\n')], actual = [...visible.replace(/\r\n?/gu, '\n')];
+  const isHorizSpace = (ch: string | undefined) => ch !== undefined && ch !== '\n' && /\s/u.test(ch);
   const boundaries = new Set([0]); let count = 0;
   for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(expected.join(''))) {
     count += [...segment].length; boundaries.add(count);
@@ -75,14 +76,26 @@ export function matchesNativeText(visible: unknown, source: unknown) {
   let i = 0, j = 0;
   while (i < expected.length && j < actual.length) {
     if (expected[i] === actual[j]) { i++; j++; continue; }
-    if (actual[j] === '\n' && expected[i] !== '\n' && /\s/u.test(expected[i])) {
-      while (i < expected.length && expected[i] !== '\n' && /\s/u.test(expected[i])) i++;
+    if (actual[j] === '\n' && isHorizSpace(expected[i])) {
+      while (isHorizSpace(expected[i])) i++;
+      if (expected[i] === '\n') i++;
       j++;
       continue;
     }
+    if (isHorizSpace(expected[i]) && (i === 0 || expected[i - 1] === '\n')) {
+      let k = i;
+      while (isHorizSpace(expected[k])) k++;
+      if (k < expected.length && expected[k] === actual[j]) {
+        i = k;
+        continue;
+      }
+    }
     if (actual[j] === '\n' && i > 0 && boundaries.has(i) && expected[i] !== '\n'
-      && !/\s/u.test(expected[i]) && !/\s/u.test(expected[i - 1])) { j++; continue; }
+      && !isHorizSpace(expected[i]) && !isHorizSpace(expected[i - 1])) { j++; continue; }
     return false;
+  }
+  if (j === actual.length) {
+    while (isHorizSpace(expected[i])) i++;
   }
   return i === expected.length && j === actual.length;
 }

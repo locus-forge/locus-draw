@@ -84,12 +84,19 @@ describe("composable primitives and authoring ergonomics", () => {
     expect(approxBox.fitted.lines).toHaveLength(2);
 
     class GetterOptions {
-      get width() { return 145; }
+      #width = 145;
+      get width() { return this.#width; }
       get size() { return 12; }
     }
     const getterBox = textBox(handwrittenScene, 0, 80, "Billing service status", new GetterOptions());
     expect(getterBox.fitted.lines).toHaveLength(1);
     expect(getterBox.element.width).toBe(145);
+
+    const frozenOptions = Object.freeze({ width: 55, size: 14, metrics: undefined });
+    const frozenBox = textBox(handwrittenScene, 0, 100, "Check      status", frozenOptions);
+    expect(frozenBox.overflowed).toBe(false);
+    expect(frozenBox.fitted.lines).toEqual(["Check", "status"]);
+    expect(frozenBox.fitted.width).toBeLessThanOrEqual(55);
 
     const repeatedSpacesNarrow = textBox(handwrittenScene, 0, 120, "Check      status", { width: 45, size: 14 });
     expect(repeatedSpacesNarrow.overflowed).toBe(false);
