@@ -4397,6 +4397,789 @@
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
       }
+    },
+    {
+      "id": "arch_terminal_03-01",
+      "name": "terminal",
+      "filename": "arch_terminal_03-01.svg",
+      "code": "03-01",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 1,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "terminal"
+      ],
+      "labels": {
+        "en": "Terminal prompt",
+        "ru": "Командная строка"
+      },
+      "descriptions": {
+        "en": "Terminal window with a command prompt.",
+        "ru": "Окно терминала с приглашением к вводу команды."
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "terminal",
+          "cli",
+          "shell",
+          "console"
+        ],
+        "ru": [
+          "терминал",
+          "консоль",
+          "команда"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "command line"
+        ],
+        "ru": [
+          "командный интерпретатор"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "60c79a6f20d77c7591e42e7ae1e82842219ef9c4e1fe3c667d12a6361d4a532b",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_browser_03-02",
+      "name": "browser",
+      "filename": "arch_browser_03-02.svg",
+      "code": "03-02",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 2,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "browser"
+      ],
+      "labels": {
+        "en": "Browser window",
+        "ru": "Окно браузера"
+      },
+      "descriptions": {
+        "en": "Browser window with an address bar.",
+        "ru": "Окно браузера с адресной строкой."
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "browser",
+          "viewer",
+          "client"
+        ],
+        "ru": [
+          "браузер",
+          "просмотр",
+          "клиент"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "web viewer"
+        ],
+        "ru": [
+          "веб-клиент"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "ddc55041183f2b8e425b6040523e11c6c7c02572604547fac6143708c9bac245",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_config_file_03-03",
+      "name": "config_file",
+      "filename": "arch_config_file_03-03.svg",
+      "code": "03-03",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 3,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "config_file"
+      ],
+      "labels": {
+        "en": "Configuration file",
+        "ru": "Файл конфигурации"
+      },
+      "descriptions": {
+        "en": "Curly braces on a folded configuration file.",
+        "ru": "Фигурные скобки на листе с загнутым углом."
+      },
+      "categories": [
+        "data"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "config",
+          "configuration",
+          "settings",
+          "json",
+          "toml"
+        ],
+        "ru": [
+          "конфигурация",
+          "настройки",
+          "файл"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "configuration document"
+        ],
+        "ru": [
+          "параметры проекта"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "c65c0b4b15f1f048602067c1901c2e656e588605f3986ee59e85b014f4d8723f",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_skill_booklet_03-04",
+      "name": "skill_booklet",
+      "filename": "arch_skill_booklet_03-04.svg",
+      "code": "03-04",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 4,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "skill_booklet"
+      ],
+      "labels": {
+        "en": "Instruction booklet",
+        "ru": "Сборник инструкций"
+      },
+      "descriptions": {
+        "en": "Open booklet for a skill or playbook.",
+        "ru": "Открытый сборник инструкций для выполнения процедуры."
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "booklet",
+          "skill",
+          "playbook",
+          "guide",
+          "instructions"
+        ],
+        "ru": [
+          "инструкция",
+          "руководство",
+          "навык"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "instruction manual"
+        ],
+        "ru": [
+          "учебное пособие"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "d4b35cdbc19f7b2365db10b87152bd8e4073574fecffff796d22c3da924c90f0",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_build_package_03-05",
+      "name": "build_package",
+      "filename": "arch_build_package_03-05.svg",
+      "code": "03-05",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 5,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "build_package"
+      ],
+      "labels": {
+        "en": "Build package",
+        "ru": "Пакет сборки"
+      },
+      "descriptions": {
+        "en": "Sealed box representing a build artifact.",
+        "ru": "Закрытая коробка обозначает пакет сборки."
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "build",
+          "package",
+          "compiler",
+          "bundle"
+        ],
+        "ru": [
+          "сборка",
+          "пакет",
+          "компилятор"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "software package"
+        ],
+        "ru": [
+          "пакет поставки"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "98f8bebf28873c90d0ea22162b93faaa558c6b36bbbeaf6bfacb46c7c89d99fa",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_adapter_03-06",
+      "name": "adapter",
+      "filename": "arch_adapter_03-06.svg",
+      "code": "03-06",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 6,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "adapter"
+      ],
+      "labels": {
+        "en": "Protocol adapter",
+        "ru": "Адаптер протокола"
+      },
+      "descriptions": {
+        "en": "Adapter joining two different connectors.",
+        "ru": "Переходник соединяет разъёмы двух типов."
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "adapter",
+          "bridge",
+          "connector",
+          "protocol"
+        ],
+        "ru": [
+          "адаптер",
+          "мост",
+          "протокол"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "protocol bridge"
+        ],
+        "ru": [
+          "преобразователь протоколов"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "service",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "fa83314853b388e0afaf857259183037e268ae7ee4d8f9c216a40e719f845054",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_message_queue_03-07",
+      "name": "message_queue",
+      "filename": "arch_message_queue_03-07.svg",
+      "code": "03-07",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 7,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "message_queue"
+      ],
+      "labels": {
+        "en": "Message queue",
+        "ru": "Очередь сообщений"
+      },
+      "descriptions": {
+        "en": "Three buffered messages and an outgoing arrow.",
+        "ru": "Три сообщения в очереди и стрелка выхода."
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "queue",
+          "fifo",
+          "bus",
+          "buffer",
+          "message"
+        ],
+        "ru": [
+          "очередь",
+          "шина",
+          "буфер",
+          "сообщение"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "message bus"
+        ],
+        "ru": [
+          "шина сообщений"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "5506ebb4f8518e55888c9a3c0190abeb8ee0a06786de827045b36ff117fa4a19",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_git_repository_03-08",
+      "name": "git_repository",
+      "filename": "arch_git_repository_03-08.svg",
+      "code": "03-08",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 8,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "git_repository"
+      ],
+      "labels": {
+        "en": "Git repository",
+        "ru": "Репозиторий Git"
+      },
+      "descriptions": {
+        "en": "Connected branch and commit nodes in a Git repository.",
+        "ru": "Ветка и связанные коммиты в репозитории Git."
+      },
+      "categories": [
+        "data"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "git",
+          "repository",
+          "branch",
+          "checkout"
+        ],
+        "ru": [
+          "репозиторий",
+          "ветка",
+          "коммит"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "source checkout"
+        ],
+        "ru": [
+          "рабочая копия"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "9e35e1051aeb41b8fde1130a5b84635a8e5b89f9592fb7e77279b9898d6b37d8",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_folder_03-09",
+      "name": "folder",
+      "filename": "arch_folder_03-09.svg",
+      "code": "03-09",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 9,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "folder"
+      ],
+      "labels": {
+        "en": "Local folder",
+        "ru": "Локальная папка"
+      },
+      "descriptions": {
+        "en": "Tabbed folder for a local library.",
+        "ru": "Папка с выступом для локальной библиотеки."
+      },
+      "categories": [
+        "data"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "folder",
+          "directory",
+          "library",
+          "local"
+        ],
+        "ru": [
+          "папка",
+          "каталог",
+          "библиотека"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "local library"
+        ],
+        "ru": [
+          "локальная библиотека"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "7d62c275d71016516c964e5691680e2cea36a8d93f3d8ad8604b37e3f0d2b183",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_markdown_document_03-10",
+      "name": "markdown_document",
+      "filename": "arch_markdown_document_03-10.svg",
+      "code": "03-10",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 10,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "markdown_document"
+      ],
+      "labels": {
+        "en": "Markdown document",
+        "ru": "Документ Markdown"
+      },
+      "descriptions": {
+        "en": "Markdown mark on a task document.",
+        "ru": "Значок Markdown на документе задачи."
+      },
+      "categories": [
+        "data"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "markdown",
+          "task",
+          "document",
+          "md"
+        ],
+        "ru": [
+          "задача",
+          "документ",
+          "разметка"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "task file"
+        ],
+        "ru": [
+          "файл задачи"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "aadd4ef4d6821e962184f662c7596f654f4aaf635ded863559b262e2323cc2c0",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_inspector_03-11",
+      "name": "inspector",
+      "filename": "arch_inspector_03-11.svg",
+      "code": "03-11",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 11,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "inspector"
+      ],
+      "labels": {
+        "en": "Inspector lens",
+        "ru": "Лупа инспектора"
+      },
+      "descriptions": {
+        "en": "Search lens for inspecting an object.",
+        "ru": "Лупа для поиска и проверки объекта."
+      },
+      "categories": [
+        "observability"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "inspector",
+          "search",
+          "lens",
+          "inspect"
+        ],
+        "ru": [
+          "инспектор",
+          "поиск",
+          "лупа"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "search tool"
+        ],
+        "ru": [
+          "инструмент поиска"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "036cee8f179da560a98e9654a1a27c8efbeeb8d84e51498217f2f0f09801a5ac",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "arch_validation_shield_03-12",
+      "name": "validation_shield",
+      "filename": "arch_validation_shield_03-12.svg",
+      "code": "03-12",
+      "group": "arch",
+      "group_index": 3,
+      "icon_index": 12,
+      "viewBox": "0 0 24 24",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "validation_shield"
+      ],
+      "labels": {
+        "en": "Validation shield",
+        "ru": "Щит проверки"
+      },
+      "descriptions": {
+        "en": "Check inside a shield for a successful validation.",
+        "ru": "Галочка внутри щита обозначает успешную проверку."
+      },
+      "categories": [
+        "security"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "validation",
+          "shield",
+          "check",
+          "verify"
+        ],
+        "ru": [
+          "проверка",
+          "щит",
+          "подтверждение"
+        ]
+      },
+      "synonyms": {
+        "en": [
+          "validation result"
+        ],
+        "ru": [
+          "результат проверки"
+        ]
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#architecture-outlines",
+        "license_spdx": "MIT",
+        "svg_sha256": "c2d5ea9f1c7e86a02437675bee4ad70d247bcf4c8066c755b666dd60c95c5ba2",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
     }
   ]
 }

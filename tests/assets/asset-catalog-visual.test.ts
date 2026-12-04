@@ -48,7 +48,12 @@ describe("asset catalog visual evidence", () => {
       const renderedIds = [...html.matchAll(/data-asset-id="([^"]+)"/gu)]
         .map((match) => match[1]);
 
-      expect(renderedIds).toEqual(manifest.assets.map(({ id }) => id));
+      expect(renderedIds).toEqual(manifest.assets.filter(({ id }) => !id.startsWith("arch_")).map(({ id }) => id));
+      if (pack === "core") {
+        const additions = readFileSync(join(REVIEW_ROOT, "architecture/index.html"), "utf8");
+        const ids = [...additions.matchAll(/data-asset-id="([^"]+)"/gu)].map(match => match[1]);
+        expect(ids).toEqual(manifest.assets.filter(({ id }) => id.startsWith("arch_")).map(({ id }) => id));
+      }
       expect(new Set(renderedIds).size).toBe(64);
     }
   });

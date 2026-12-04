@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
+import { catalogIconForFile } from '@locus-forge/locus-draw/assets/browser';
 import { parsePlantumlSource, printPlantumlSource, validateDiagramSource, DrawSourceError } from '@locus-forge/locus-draw/source';
 
 // Run from a clean tarball consumer: resolution must use its installed package.
@@ -81,6 +82,22 @@ for (const stem of ['editorial-v2','editorial-v3','c4-modern-v1','node-appearanc
   const iconRefs = source.nodes.filter(node => node.iconId).map(node => 'draw-icon:v1:' + node.iconId);
   assert.deepEqual(Object.keys(scene.files).sort(), [...new Set(iconRefs)].sort());
   for (const ref of iconRefs) assert.ok(scene.elements.some(e => e.type === 'image' && e.fileId === ref));
+}
+for (const profile of ['c4-modern-v2', 'editorial-v4']) {
+  const source = parsePlantumlSource(await readFile(new URL(profile + '.puml', profiles), 'utf8')).source;
+  const scene = JSON.parse(await readFile(new URL(profile + '.excalidraw', profiles), 'utf8'));
+  assert.equal(source.profile, profile);
+  for (const node of source.nodes.filter(node => node.iconId)) {
+    const image = scene.elements.find(element => element.id === 'lm:node:' + node.id + ':icon-image');
+    const ref = catalogIconForFile(image?.fileId);
+    assert.equal(ref?.id, node.iconId);
+    assert.match(ref.ink, /^#[0-9a-f]{6}$/);
+    const svg = Buffer.from(scene.files[image.fileId].dataURL.split(',')[1], 'base64').toString('utf8');
+    assert.ok(svg.includes('stroke="' + ref.ink + '"'));
+  }
+  const buildRole = scene.elements.find(element => element.id === 'lm:node:build:type');
+  if (profile === 'c4-modern-v2') assert.equal(buildRole.text, '[Component: Node.js]');
+  else assert.equal(buildRole, undefined);
 }
 const sections = ['When to use it', 'Related types', 'Minimal source',
   'Walk through the complete example', 'Limits', 'Run the example'];

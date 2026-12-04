@@ -1,6 +1,8 @@
 # Change one card
 
-Use any combination of these optional schema-v1 node fields with `editorial-v2`, `editorial-v3` or `c4-modern-v1`. Each omitted field inherits its profile treatment.
+Use any combination of these optional schema-v1 node fields with `editorial-v2` through `editorial-v4`, or either modern C4 profile. Each omitted field inherits its profile treatment.
+
+Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for a literal match that distinguishes sibling nodes of the same role. Use at most three to five explicit catalog icons per view. Avoid busy multicolor icons inside decision hexagons and storage cylinders.
 
 | Field | PlantUML annotation | Accepted values |
 | --- | --- | --- |
@@ -10,15 +12,13 @@ Use any combination of these optional schema-v1 node fields with `editorial-v2`,
 
 ```json
 {
-  "id": "verify",
+  "id": "checkout",
   "kind": "component",
-  "label": "Verify quote",
-  "iconId": "data_data_quality_check_02-11",
-  "shape": "hexagon",
-  "badge": "quality check"
+  "label": "Git checkout",
+  "iconId": "arch_git_repository_03-08"
 }
 ```
 
-The component keeps its semantic kind. Its icon, badge, and outline move with the card, and arrows bind to its rectangular frame. An authored tag, technology and claim each retain their own text tier. Use the relation annotation `LM_Shape` for connector routing.
+The component keeps its semantic kind. Its icon, badge, and outline move with the card, and arrows bind to its rectangular frame. The title-first profiles combine visible role and technology in one metadata row. Authored tags and claims have separate rows. Use the relation annotation `LM_Shape` for connector routing.
 
-The compiler emits the authored fields under `layout.presentation.nodeAppearance.verify`. A standalone Excalidraw export embeds each selected SVG once, keyed by `draw-icon:v1:<canonical-id>`. See the [working example](../assets/examples/presentation-profiles/node-appearance.puml).
+The compiler emits the authored fields under `layout.presentation.nodeAppearance.checkout`. A standalone Excalidraw export embeds each selected SVG once per ink variant. Monoline keys append a lowercase six-digit ink to `draw-icon:v1:<canonical-id>`. See the [working example](../assets/examples/presentation-profiles/node-appearance.puml).

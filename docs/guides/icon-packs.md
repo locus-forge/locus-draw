@@ -13,7 +13,7 @@ description: "Describes core and trading SVGs, discovery commands and registry i
 
 Bundled SVG assets ship as npm package data in two packs:
 
-- `core` (default, 64 icons) — neutral `agents` and `data` groups for ML, agent workflows, and data platforms.
+- `core` (default, 76 icons) — architecture outlines plus agent and data illustrations.
 - `trading` (64 icons) — thematic fintech pack for markets, positions, derivatives, execution.
 
 After the package is installed, do not guess the physical path. Use the CLI or the TypeScript registry.

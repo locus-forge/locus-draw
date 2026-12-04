@@ -102,7 +102,7 @@ export function createNativeGuide(model: GuideModel, boxes: ReadonlyMap<string, 
           strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? shape.strokeWidth, id: `${prefix}:${role}`, groupIds }, cardHatch));
       }
       if (item.iconId) elements.push({ ...base, ...origin, x:origin.x+4, y:origin.y+3, id:prefix+':icon-image',
-        type:'image', fileId:iconFileId(item.iconId), width:20, height:20, scale:[1,1], status:'saved', groupIds });
+        type:'image', fileId:iconFileId(item.iconId, item.ink), width:20, height:20, scale:[1,1], status:'saved', groupIds });
       for (const part of glyphParts(item.iconId ? null : item.glyph, 20, { legacy: template ? template.id === undefined : legacy, template })) {
         const { role, x, y, points, paint, ...shape } = part;
         // Official restore translates a line's first point into its origin.

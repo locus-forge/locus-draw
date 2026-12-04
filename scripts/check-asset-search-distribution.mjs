@@ -61,8 +61,8 @@ function assertPackageContents(files) {
   const svgPaths = paths.filter((path) =>
     /^assets\/(?:core|trading)\/svg\/[^/]+\.svg$/u.test(path),
   );
-  if (svgPaths.length !== 128) {
-    throw new Error(`Packed artifact has ${svgPaths.length} SVGs, expected 128.`);
+  if (svgPaths.length !== 140) {
+    throw new Error(`Packed artifact has ${svgPaths.length} SVGs, expected 140.`);
   }
   const forbidden = paths.filter((path) => FORBIDDEN_PACKAGE_PATH.test(path));
   if (forbidden.length > 0) {
