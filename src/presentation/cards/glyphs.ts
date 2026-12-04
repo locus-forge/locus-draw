@@ -11,6 +11,7 @@ type GlyphPart = Box & {
 export function glyphParts(glyph: string | null | undefined, size = 20,
   { legacy = false, template }: { legacy?: boolean; template?: object } = {}): GlyphPart[] {
   const id = (template as { id?: string } | undefined)?.id;
+  if (id === 'editorial-v4' || id === 'c4-modern-v2') return titleFirstGlyph(glyph, size);
   if (id === 'c4-modern-v1') return modernGlyphParts(glyph, size);
   if (id === 'c4-2b' || id === 'editorial-v3') return c4GlyphParts(glyph, size);
   let parts: GlyphPart[];
@@ -104,5 +105,35 @@ function modernGlyphParts(glyph: string | null | undefined, size: number): Glyph
     return { role: ['icon-body', 'icon-detail', 'icon-tab'][i], type: 'line', paint: 'transparent',
       x: x * scale, y: y * scale, width: (Math.max(...xs) - Math.min(...xs)) * scale,
       height: (Math.max(...ys) - Math.min(...ys)) * scale, points: path.map(([px, py]) => [(px-x)*scale, (py-y)*scale]) };
+  });
+}
+
+/** Coordinates are on a shared 24-unit grid. Each path becomes an editable scene part. */
+function titleFirstGlyph(glyph: string | null | undefined, size: number): GlyphPart[] {
+  type Outline = ['ellipse' | 'rectangle', number, number, number, number] | ['line', ...[number, number][]];
+  const outlines: Record<string, Outline[]> = {
+    person: [['ellipse', 8, 2, 8, 8], ['line', [3, 22], [3, 19], [5, 15], [9, 13], [15, 13], [19, 15], [21, 19], [21, 22]]],
+    'software-system': [['rectangle', 2, 3, 20, 18], ['rectangle', 5, 8, 5, 8], ['rectangle', 14, 8, 5, 8]],
+    container: [['rectangle', 2, 4, 20, 16], ['line', [2, 9], [22, 9]]],
+    component: [['line', [12, 2], [21, 7], [21, 17], [12, 22], [3, 17], [3, 7], [12, 2]],
+      ['line', [3, 7], [12, 12], [21, 7]], ['line', [12, 12], [12, 22]]],
+    'data-store': [['ellipse', 3, 2, 18, 7], ['line', [3, 5.5], [3, 18], [5, 20], [9, 21.5], [15, 21.5], [19, 20], [21, 18], [21, 5.5]]],
+    artifact: [['line', [5, 2], [14, 2], [20, 8], [20, 22], [5, 22], [5, 2]], ['line', [14, 2], [14, 8], [20, 8]]],
+    decision: [['line', [12, 2], [22, 12], [12, 22], [2, 12], [12, 2]]],
+  };
+  if (!glyph || !Object.hasOwn(outlines, glyph)) return [];
+  const scale = size / 24;
+  return outlines[glyph].map((outline, index) => {
+    const role = ['icon-body', 'icon-detail', 'icon-tab'][index];
+    if (outline[0] !== 'line') {
+      const [type, x, y, w, h] = outline;
+      return { role, type, x: x * scale, y: y * scale, width: w * scale, height: h * scale, paint: 'transparent' };
+    }
+    const [, ...path] = outline;
+    const [x, y] = path[0];
+    const xs = path.map(p => p[0]), ys = path.map(p => p[1]);
+    return { role, type: 'line', paint: 'transparent', x: x * scale, y: y * scale,
+      width: (Math.max(...xs) - Math.min(...xs)) * scale, height: (Math.max(...ys) - Math.min(...ys)) * scale,
+      points: path.map(([px, py]) => [(px - x) * scale, (py - y) * scale]) };
   });
 }

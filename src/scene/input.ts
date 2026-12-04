@@ -14,7 +14,7 @@ type VisitValue = (value: unknown, path: string) => void;
 const profiles = [
   "legacy", "e2", "c4-2b", "compact-b-structure-v1",
   "compact-b-scenario-candidate-v1", "archimate-application-v1",
-  "c4-reference-v1", "editorial-v1", "editorial-v2", "editorial-v3", "c4-modern-v1", "task-card-v1",
+  "c4-reference-v1", "editorial-v1", "editorial-v2", "editorial-v3", "editorial-v4", "c4-modern-v2", "c4-modern-v1", "task-card-v1",
 ];
 const sides = ["top", "right", "bottom", "left"];
 const strokes = ["solid", "dashed", "dotted"];
@@ -196,7 +196,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
         });
       }
       if (presentation.nodeTones !== undefined) {
-        if (!hasEditorialCardOptions(template)) fail(at(p, "nodeTones"), "Card tones require editorial-v2 or editorial-v3.");
+        if (!hasEditorialCardOptions(template)) fail(at(p, "nodeTones"), "Card tones require editorial-v2, editorial-v3 or editorial-v4.");
         catalog(presentation.nodeTones, at(p, "nodeTones"), (tone, tp) => choice(tone, tp, EDITORIAL_TONES));
       }
       choice(presentation.routing, at(p, "routing"), RELATION_SHAPES);

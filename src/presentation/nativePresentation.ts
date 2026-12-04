@@ -32,7 +32,7 @@ import {
   C4_REFERENCE_PROFILE,
   EDITORIAL_PROFILE,
   diagramEdgeStyle,
-  isRoleCardProfile,
+  isRoleCardProfile, isTitleFirstProfile,
   isEditorialPresentationProfile,
   isDiagramPresentationProfile,
   relationPresentation,
@@ -118,13 +118,16 @@ function resolveRole(node: DrawNode, template: ReturnType<typeof modelCardTempla
     const role = decision ? 'decision' : type === 'Person' ? 'person' : type === 'Data Store' ? 'store'
       : type === 'Artifact' ? 'artifact' : external ? 'external' : 'component';
     const tone = editorialToneFor(template.nodeTones, node.id);
-    const key = external ? 'external' : role;
-    const palette = template.id === 'editorial-v3'
+    const titleFirst = isTitleFirstProfile(template.id);
+    const ordinary = template.id === 'editorial-v4' && !external && !decision && (type ?? 'Component') === 'Component';
+    const key = external ? 'external' : titleFirst && type === 'Container' ? 'container'
+      : titleFirst && type === 'Software System' ? 'system' : role;
+    const palette = (template.id === 'editorial-v3' || template.id === 'editorial-v4')
       ? template.palette[tone ?? (template.accentId === node.id ? 'accent' : key)] : template.palette[key];
     const typeLabel = decision ? labels.types.Decision : (labels.types as Record<string, string>)[type ?? 'Component'] ?? type;
-    return { shape: 'rectangle', body: role === 'store' ? 'cylinder' : decision ? 'hexagon' : template.id === 'c4-modern-v1' && role === 'artifact' ? 'document' : 'rectangle',
-      glyph: role === 'external' ? 'software-system' : decision ? 'decision' : template.id === 'c4-modern-v1' && role === 'component' ? 'component' : NATIVE_PRESENTATION.get(type ?? 'Component')?.glyph ?? 'component',
-      typeLabel: external ? [labels.external, typeLabel].join(' · ') : typeLabel, palette,
+    return { shape: 'rectangle', body: role === 'store' ? 'cylinder' : decision ? 'hexagon' : (titleFirst || template.id === 'c4-modern-v1') && role === 'artifact' ? 'document' : 'rectangle',
+      glyph: ordinary ? null : role === 'external' ? 'software-system' : decision ? 'decision' : template.id === 'c4-modern-v1' && role === 'component' ? 'component' : NATIVE_PRESENTATION.get(type ?? 'Component')?.glyph ?? 'component',
+      typeLabel: ordinary ? null : external ? [labels.external, typeLabel].join(' · ') : typeLabel, palette,
       strokeWidth: template.card.strokeWidth,
       strokeStyle: node.status === 'unknown' ? 'dotted' : external || node.status === 'proposed' ? 'dashed' : 'solid' };
   }
@@ -166,14 +169,16 @@ export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, op
   const template = cardTemplate(options), resolved = resolveNativePresentation(node, { template });
   const { glyph, palette } = resolved;
   if (template.id === STRUCTURE_PROFILE || template.id === SCENARIO_PROFILE) return [];
-  const header = isDiagramCardTemplate(template) ? roleHeaderBox(template, resolved, box.width) : undefined;
+  const titleFirst = isTitleFirstProfile(template.id);
+  const header = titleFirst ? cardLayout(node, resolved, {}, box.width, template).glyphBox
+    : isDiagramCardTemplate(template) ? roleHeaderBox(template, resolved, box.width) : undefined;
   if (!header && isDiagramPresentationProfile(template.id) && glyph !== 'person') return [];
   const card = glyph === 'person' ? template.person : template.card;
   const current = template.id === 'c4-2b';
   const top = header ? header.y : current ? card.padding + (node.technical?.type === 'Data Store' ? 16 : 0)
     : template.id === undefined && glyph === 'person' && !container ? (box.height - card.glyphSize) / 2 : card.padding;
   const left = header ? header.x : current ? (box.width - card.glyphSize) / 2 : card.padding;
-  const badge = header ? [{ role: 'icon-badge', type: template.id === 'c4-modern-v1' && glyph === 'person' ? 'ellipse' : 'rectangle', x: box.x + left, y: box.y + top,
+  const badge = titleFirst ? [] : header ? [{ role: 'icon-badge', type: template.id === 'c4-modern-v1' && glyph === 'person' ? 'ellipse' : 'rectangle', x: box.x + left, y: box.y + top,
     width: header.width, height: header.height, backgroundColor: palette.panel, strokeColor: 'transparent',
     roundness: template.id === 'c4-modern-v1' && glyph === 'person' ? null : { type: 3, value: 5 }, strokeWidth: 0 }] : current ? [{ role: 'icon-badge', type: glyph === 'person' ? 'ellipse' : 'rectangle', x: box.x + (box.width-template.card.badgeSize)/2,
     y: box.y + top, width: template.card.badgeSize, height: template.card.badgeSize, strokeColor: 'transparent',
@@ -192,7 +197,7 @@ export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, op
       ...(points ? { points: points.map(([px, py]) => [px-dx, py-dy]) } : {}),
       strokeColor: palette.ink,
       backgroundColor: paint === 'ink' ? palette.ink : paint === 'panel' ? palette.panel : 'transparent',
-      strokeWidth: 2.5, roundness: null, startArrowhead: null, endArrowhead: null };
+      strokeWidth: titleFirst ? 1.8 : 2.5, roundness: null, startArrowhead: null, endArrowhead: null };
   })];
 }
 export function nativeCardDecorations(node: DrawNode, box: Box, options?: CardOptions) {
@@ -233,7 +238,7 @@ export function nativeNodeStyle(node: DrawNode, options?: CardOptions) {
   if (template.id === ARCHIMATE_PROFILE) return { strokeColor: palette.stroke, backgroundColor: palette.fill, strokeStyle: 'solid' as const, roundness };
   return { ...cardFramePaint(body, palette), ...(strokeStyle ? { strokeStyle } : {}),
     ...(isDiagramCardTemplate(template) ? { strokeWidth: template.card.strokeWidth } : {}),
-    ...(shape === 'rectangle' ? { roundness: { type: 3, value: template.id === 'c4-modern-v1' && node.technical.type === 'Person' ? template.person.radius : nativePerson(node) && template.id === 'c4-2b' ? template.card.personRadius : (template.card as { radius?: number }).radius ?? 12 } } : {}) };
+    ...(shape === 'rectangle' ? { roundness: { type: 3, value: (template.id === 'c4-modern-v1' || template.id === 'c4-modern-v2') && node.technical.type === 'Person' ? template.person.radius : nativePerson(node) && template.id === 'c4-2b' ? template.card.personRadius : (template.card as { radius?: number }).radius ?? 12 } } : {}) };
 }
 export function nativeEdgeStyle(edge: DrawEdge, model?: Pick<DrawingModel, 'presentationProfile' | 'layout'>): NativeEdgeStyle {
   if (model?.presentationProfile === ARCHIMATE_PROFILE) return archimateRelationStyle(edge);
@@ -248,7 +253,8 @@ export function roleLegendLabel(node: DrawNode, template: ReturnType<typeof mode
   resolved: NativePresentation, language = node.technical?.language) {
   const labels = presentationLabels(language);
   const emphasis = editorialToneFor(template.nodeTones, node.id) ?? (template.accentId === node.id ? 'accent' : undefined);
-  return [resolved.typeLabel, emphasis && labels.emphasis[emphasis],
+  const role = resolved.typeLabel ?? (template.id === 'editorial-v4' ? (language === 'ru' ? 'Действие' : 'Action') : undefined);
+  return [role, emphasis && labels.emphasis[emphasis],
     node.status !== 'current' && labels.statuses[node.status]].filter(Boolean).join(' · ');
 }
 

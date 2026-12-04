@@ -1,3 +1,4 @@
+export { C4_MODERN_V2, EDITORIAL_V4 } from './cards/templates/title-first.js';
 export { C4_MODERN } from './cards/templates/c4-modern.js';
 import type { LayoutRuntime } from '../graph-layout/runtime-types.js';
 import {

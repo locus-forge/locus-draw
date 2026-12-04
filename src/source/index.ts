@@ -2,7 +2,7 @@ export { supportsNodeAppearance, type NodeAppearance, type NodeShape } from './n
 export type * from './types.js';
 export { readingTreeProblem, type ReadingTree } from './readingTree.js';
 export { DrawSourceError } from './errors.js';
-export { EDITORIAL_TONES, type EditorialTone, C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, isRoleCardProfile, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, cardSizesForProfile, isEditorialPresentationProfile } from './profiles.js';
+export { EDITORIAL_TONES, type EditorialTone, C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, cardSizesForProfile, isEditorialPresentationProfile } from './profiles.js';
 export { parseDiagramSourceText, validateDiagramSource, REGISTERED_SOURCE_PRESENTATION_PROFILES } from './diagramSource.js';
 export { parsePlantumlSource } from './plantumlSource.js';
 export { printPlantumlSource, printPlantumlPreview } from './printPlantumlSource.js';
