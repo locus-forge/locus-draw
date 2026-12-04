@@ -82,6 +82,29 @@ describe("composable primitives and authoring ergonomics", () => {
     });
     expect(defaultBox.fitted.lines).toHaveLength(1);
     expect(approxBox.fitted.lines).toHaveLength(2);
+
+    class GetterOptions {
+      get width() { return 145; }
+      get size() { return 12; }
+    }
+    const getterBox = textBox(handwrittenScene, 0, 80, "Billing service status", new GetterOptions());
+    expect(getterBox.fitted.lines).toHaveLength(1);
+    expect(getterBox.element.width).toBe(145);
+
+    const repeatedSpacesNarrow = textBox(handwrittenScene, 0, 120, "Check      status", { width: 45, size: 14 });
+    expect(repeatedSpacesNarrow.overflowed).toBe(false);
+    expect(repeatedSpacesNarrow.fitted.lines[0]).toBe("Check");
+    expect(repeatedSpacesNarrow.fitted.width).toBeLessThanOrEqual(45);
+
+    const repeatedSpaces = textBox(handwrittenScene, 0, 160, "Check      status", { width: 55, size: 14 });
+    expect(repeatedSpaces.overflowed).toBe(false);
+    expect(repeatedSpaces.fitted.lines).toEqual(["Check", "status"]);
+    expect(repeatedSpaces.fitted.width).toBeLessThanOrEqual(55);
+
+    const helveticaSpaces = fitText("Check      status", { width: 55, size: 14, metrics: "helvetica" });
+    expect(helveticaSpaces.overflowed).toBe(false);
+    expect(helveticaSpaces.lines).toEqual(["Check", "status"]);
+    expect(helveticaSpaces.width).toBeLessThanOrEqual(55);
   });
 
   it("draws native editable folderGlyph, fileGlyph, badge, and pill blocks", () => {

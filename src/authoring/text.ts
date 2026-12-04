@@ -41,8 +41,10 @@ export interface PlacedTextBox {
 }
 
 export function textBox(scene: Scene, x: number, y: number, content: string, options: TextBoxOptions): PlacedTextBox {
-  const metrics = options.metrics ?? (scene.style === "handwritten" ? "handwritten" : undefined);
-  const fitted = fitText(content, { ...options, ...(metrics !== undefined ? { metrics } : {}) });
+  const fitOptions = options.metrics === undefined && scene.style === "handwritten"
+    ? Object.assign(Object.create(options) as TextBoxOptions, { metrics: "handwritten" as const })
+    : options;
+  const fitted = fitText(content, fitOptions);
   const element = scene.text(x, y, fitted.text, {
     size: fitted.size,
     color: options.color,

@@ -39,12 +39,15 @@ export const renderedTextWidth = (text: string, size: number, fontFamily = 2) =>
 export function wrapNativeText(content: string, width: number, fontSize: number, measure = nativeTextWidth) {
   return content.replace(/\r\n?/gu, '\n').split('\n').map(paragraph => {
     const lines: string[] = [], tokens = paragraph.match(/\s+|\S+/gu) || [];
-    let line = '';
-    const nextLine = () => { lines.push(line.endsWith(' ') ? line.slice(0, -1) : line); line = ''; };
+    let line = '', pendingSpace = '';
+    const nextLine = () => { lines.push(line); line = ''; pendingSpace = ''; };
     for (const token of tokens) {
-      if (/^\s+$/u.test(token)) { line += token; continue; }
-      if (line && measure(line + token, fontSize) > width) nextLine();
-      if (measure(token, fontSize) <= width) { line += token; continue; }
+      if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
+      if (line && measure(line + pendingSpace + token, fontSize) > width) nextLine();
+      const prefix = pendingSpace && measure(line + pendingSpace + token, fontSize) <= width ? pendingSpace : '';
+      pendingSpace = '';
+      if (measure(line + prefix + token, fontSize) <= width) { line += prefix + token; continue; }
+      if (line) nextLine();
       // Prefer authored hyphens as word boundaries. Only a still-overwide
       // segment may fall back to grapheme wrapping.
       const pieces = token.match(/.*?-(?=.)|.+/gu) || [token];
@@ -57,7 +60,7 @@ export function wrapNativeText(content: string, width: number, fontSize: number,
         }
       }
     }
-    lines.push(line);
+    lines.push(pendingSpace && measure(line + pendingSpace, fontSize) <= width ? line + pendingSpace : line);
     return lines.join('\n');
   }).join('\n');
 }
@@ -72,9 +75,13 @@ export function matchesNativeText(visible: unknown, source: unknown) {
   let i = 0, j = 0;
   while (i < expected.length && j < actual.length) {
     if (expected[i] === actual[j]) { i++; j++; continue; }
-    if (actual[j] === '\n' && expected[i] === ' ') { i++; j++; continue; }
+    if (actual[j] === '\n' && expected[i] !== '\n' && /\s/u.test(expected[i])) {
+      while (i < expected.length && expected[i] !== '\n' && /\s/u.test(expected[i])) i++;
+      j++;
+      continue;
+    }
     if (actual[j] === '\n' && i > 0 && boundaries.has(i) && expected[i] !== '\n'
-      && expected[i] !== ' ' && expected[i - 1] !== ' ' && expected[i - 1] !== '\n') { j++; continue; }
+      && !/\s/u.test(expected[i]) && !/\s/u.test(expected[i - 1])) { j++; continue; }
     return false;
   }
   return i === expected.length && j === actual.length;
