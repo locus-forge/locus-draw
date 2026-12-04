@@ -16,7 +16,7 @@ const c4TypePalettes: Record<string, PaletteKey | undefined> = { ...diagramTypeP
 import { archimateTypeLabel, archimateRelationStyle } from './archimatePresentation.js';
 import { ARCHIMATE_PROFILE } from '../presentation/profiles.js';
 import { STRUCTURE_PROFILE, SCENARIO_PROFILE } from '../presentation/profiles.js';
-import { cardTemplate, currentCardTemplate, isDiagramCardTemplate, isRoleCardTemplate, modelCardTemplate } from './cards/template.js';
+import { activeNodeAppearance, cardTemplate, currentCardTemplate, isDiagramCardTemplate, isRoleCardTemplate, modelCardTemplate } from './cards/template.js';
 import { E2 } from './cards/templates/e2.js';
 import { cardLayout, cardBodyParts, cardFramePaint, roleHeaderBox } from './cards/geometry.js';
 import { nativeTextWidth } from './cards/text.js';
@@ -255,7 +255,7 @@ export function roleLegendLabel(node: DrawNode, template: ReturnType<typeof mode
 /** Model-backed, present-only key with explicit authored types. No label or
  * layout guesses. */
 export function nativeLegend(model: Pick<DrawingModel, 'nodes' | 'edges' | 'presentationProfile'> & Partial<Pick<DrawingModel, 'layout'>>, options?: CardOptions) {
-  const extended = isRoleCardProfile(model.presentationProfile) || !!model.layout?.presentation?.nodeAppearance;
+  const extended = isRoleCardProfile(model.presentationProfile) || !!activeNodeAppearance(model.layout?.presentation?.nodeAppearance);
   if (extended && !options?.template) {
     options = { ...options, template: modelCardTemplate({ ...model, layout: model.layout ?? { family: 'semantic' } }) };
   }

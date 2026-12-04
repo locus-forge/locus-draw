@@ -5,7 +5,8 @@ import { exportDrawing } from '../../src/standalone/node/exportDrawing.js';
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { expect, it } from 'vitest';
-import { buildScene } from '../../src/scene/index.js';
+import { buildScene, presentation } from '../../src/scene/index.js';
+import { drawingModel } from '../../src/scene/input.js';
 import { inspectPresentation } from '../../src/geometry/index.js';
 import { parsePlantumlSource, printPlantumlSource, toDrawing, type DiagramSource, type NodeAppearance } from '../../src/source/index.js';
 import { buildDrawing } from '../../src/standalone/node/build.js';
@@ -109,6 +110,17 @@ it('uses the expanded component frame for the outline and intrinsic header for t
   expect(get('badge').x - get('badge-shape').x).toBe(6);
   expect(get('card-outline').width).toBe(get('shape').width);
   expect(inspectPresentation(input,state).diagnostics.filter(d => d.code.startsWith('NODE_'))).toEqual([]);
+});
+
+it('inherits the original reading key when a view filters out its last appearance entry', () => {
+  const input = toDrawing(base), view = structuredClone(input);
+  view.layout.presentation!.nodeAppearance = {};
+  const plain = presentation.nativeLegend(drawingModel(input));
+  expect(presentation.nativeLegend(drawingModel(view))).toEqual(plain);
+  for (const model of [input,view]) Object.assign(model,{guide:{roles:plain.roles,relationKeys:plain.relations,
+    title:'Key',scope:'',fillLabel:'',appearance:'',claims:'',orderHint:''}});
+  const options = {style:'handwritten',handwrittenCardFill:'hachure'} as const;
+  expect(buildScene(view,options).elements).toEqual(buildScene(input,options).elements);
 });
 
 const chromiumPath=process.env.CHROMIUM_PATH ?? chromium.executablePath();

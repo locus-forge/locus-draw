@@ -1,7 +1,7 @@
 import { hasHandwrittenText } from '../scene/handwritten.js';
 import type { Box } from '../graph-layout/types.js';
 import { semanticElementId } from "../presentation/identity.js";
-import { modelCardTemplate } from "../presentation/cards/template.js";
+import { activeNodeAppearance, modelCardTemplate } from "../presentation/cards/template.js";
 import { nodeSize } from "../presentation/layout.js";
 import { nodeTextTiers, nodeGroupId } from "../presentation/presentation.js";
 import {
@@ -148,7 +148,7 @@ export function inspectCatalog(model: DrawingModel, snapshot: PresentationSnapsh
   }
   let measuredModel = model;
   let frames: Map<string, SceneElement> | undefined;
-  if (model.layout.presentation?.nodeAppearance) {
+  if (activeNodeAppearance(model.layout.presentation?.nodeAppearance)) {
     const mappedIds = new Set(geometry.parts.map(part => part?.elementId));
     const mapped = snapshot.elements.filter(element => element && mappedIds.has(element.id));
     measuredModel = {...model, handwritten: hasHandwrittenText(mapped)};
