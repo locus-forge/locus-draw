@@ -11,7 +11,7 @@ import { isDecisionNode } from '../../presentation/profiles.js';
 import { handwrittenTextWidth } from './handwrittenMetrics.js';
 import { nativeTextWidth, wrapNativeText } from './text.js';
 import { presentationLabels } from './labels.js';
-import { C4_REFERENCE_PROFILE, EDITORIAL_V2_PROFILE, isEditorialPresentationProfile } from '../../presentation/profiles.js';
+import { C4_REFERENCE_PROFILE, EDITORIAL_V3_PROFILE, hasEditorialCardOptions, isEditorialPresentationProfile } from '../../presentation/profiles.js';
 
 type CompactTemplate = Extract<CardTemplate, { id: typeof STRUCTURE_PROFILE | typeof SCENARIO_PROFILE }>;
 type SavedTemplate = Extract<CardTemplate, { id: 'e2' | undefined | typeof ARCHIMATE_PROFILE }>;
@@ -50,15 +50,25 @@ function cornerCut(width: number) {
   return Math.min(24, width * 0.12);
 }
 
+/** Relative badge bounds shared by text measurement and native glyph placement. */
+export function roleHeaderBox(template: Extract<DiagramTemplate, { id: 'editorial-v3' }>, resolved: NativePresentation, width: number) {
+  const { padding, badgeSize, capHeight } = template.card;
+  return { x: padding + (resolved.body === 'hexagon' ? cornerCut(width) : 0),
+    y: padding + (resolved.body === 'cylinder' ? capHeight : 0), width: badgeSize, height: badgeSize };
+}
+
 function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWidth: number | undefined, template: DiagramTemplate): CardLayout {
   const card = resolved.glyph === 'person' ? template.person : template.card;
   const centered = template.id === C4_REFERENCE_PROFILE;
-  const cleanEditorial = template.id === EDITORIAL_V2_PROFILE;
+  const cleanEditorial = hasEditorialCardOptions(template.id);
   const size = template.nodeSizes?.[node.id];
-  const extraWide = cleanEditorial && size === 'extra-wide' ? template.extraWide : undefined;
+  const extraWide = 'extraWide' in template && size === 'extra-wide' ? template.extraWide : undefined;
   const width = requestedWidth ?? extraWide?.width ?? (size === 'wide' ? card.wideWidth : card.width);
   const maxHeight = extraWide?.maxHeight ?? card.maxHeight;
+  const header = template.id === EDITORIAL_V3_PROFILE ? roleHeaderBox(template, resolved, width) : undefined;
   const sources = [
+    ...(header && resolved.typeLabel ? [{ role: 'type', originalText: resolved.typeLabel, displayText: resolved.typeLabel,
+      fontSize: card.typeSize, maxLines: 2, fontFamily: 2, color: resolved.palette.ink }] : []),
     ...(node.technical?.tag ? [{ role: 'tag', originalText: node.technical.tag, displayText: node.technical.tag, fontSize: card.tagSize, maxLines: 1, fontFamily: centered || cleanEditorial ? 2 : 3, color: centered ? resolved.palette.text : '#5A6580' }] : []),
     { role: 'name', originalText: node.label, displayText: node.label, fontSize: card.nameSize, maxLines: extraWide ? Infinity : 2, fontFamily: 2, color: resolved.palette.text },
     ...(node.technical?.technology ? [{ role: 'technology', originalText: node.technical.technology,
@@ -74,9 +84,9 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
   const sideCut = resolved.body === 'hexagon' ? cornerCut(width) : 0;
   const inset = card.padding + sideCut;
   const rightInset = inset + (resolved.body === 'document' ? cornerCut(width) : 0);
-  const editorialPerson = isEditorialPresentationProfile(template.id) && resolved.glyph === 'person';
+  const editorialPerson = !header && isEditorialPresentationProfile(template.id) && resolved.glyph === 'person';
   const hasTag = sources.some(source => source.role === 'tag');
-  let y = card.padding + (resolved.body === 'cylinder' ? 20 : 0);
+  let y = header?.y ?? (card.padding + (resolved.body === 'cylinder' ? 20 : 0));
   const tiers = sources.map((source, index): CardTier => {
     let gap = index === 0 ? 0 : 6;
     if (cleanEditorial && index > 0) {
@@ -89,7 +99,7 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
       if (y < clearY) { gap += clearY - y; y = clearY; }
     }
     const sharesGlyphRow = editorialPerson && (source.role === 'tag' || source.role === 'name' && !hasTag);
-    const tierInset = sharesGlyphRow ? card.padding + card.glyphSize + card.glyphGap : inset;
+    const tierInset = header && source.role === 'type' ? header.x + header.width + card.glyphGap : sharesGlyphRow ? card.padding + card.glyphSize + card.glyphGap : inset;
     const tierWidth = width - tierInset - rightInset;
     const measure = template.handwritten ? handwrittenTextWidth : source.fontFamily === 3 ? (text: string, size: number) => nativeTextWidth(text, size) * 1.25 : nativeTextWidth;
     const text = wrapNativeText(source.displayText, tierWidth, source.fontSize, measure);
@@ -102,7 +112,10 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
     }
     const height = lines * source.fontSize * 1.25;
     const tier: CardTier = { ...source, text, inset: tierInset, y, width: tierWidth, height, gap, textAlign: centered ? 'center' : 'left' };
-    y += height;
+    if (header && source.role === 'type') {
+      tier.y = y + Math.max(0, (header.height - height) / 2);
+      y += Math.max(header.height, height);
+    } else y += height;
     return tier;
   });
   const height = Math.max(card.minHeight, y + card.padding);

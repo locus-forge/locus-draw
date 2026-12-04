@@ -915,8 +915,10 @@ function inspectFixedPageGeometry(model: DrawingModel, elements: ElementList, ex
 /** Check the actual owner and swatch against one recipe for reopening and live edits. */
 export function inspectEditorialHatchPair(model: DrawingModel, part: ProtectedPart, swatch: SceneElementView | undefined,
   byId: ElementIndex, report: ElementReporter) {
-  if ((model.template ?? model.presentationProfile) !== EDITORIAL_V2_PROFILE || !part.sampleNodeId || !part.sample) return;
-  const owner = byId.get(semanticElementId('node', part.sampleNodeId, 'shape'));
+  const profile = model.template ?? model.presentationProfile;
+  if ((profile !== EDITORIAL_V2_PROFILE && profile !== 'editorial-v3') || !part.sampleNodeId || !part.sample) return;
+  const outline = profile === 'editorial-v3' ? byId.get(semanticElementId('node', part.sampleNodeId, 'card-outline')) : undefined;
+  const owner = outline ?? byId.get(semanticElementId('node', part.sampleNodeId, 'shape'));
   const sample = part.sample;
   if (![sample.fillStyle, swatch?.fillStyle, owner?.fillStyle].includes('hachure')) return;
 

@@ -93,7 +93,9 @@ export function createNativeGuide(model: GuideModel, boxes: ReadonlyMap<string, 
         ...cardFramePaint(item.body, item), ...(item.shape === 'rectangle' ? { roundness: Object.hasOwn(item, 'roundness') ? item.roundness : { type: 3, value: 4 } } : {}), groupIds });
       for (const part of cardBodyParts(item.body, { ...origin, width: 28, height: 26 }, item, 6)) {
         const { role, ...shape } = part;
-        elements.push({ ...base, ...shape, strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? shape.strokeWidth, id: `${prefix}:${role}`, groupIds });
+        elements.push({ ...base, ...shape,
+          ...(template.id === 'editorial-v3' && role === 'card-cap' ? { backgroundColor: item.panel } : {}),
+          strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? shape.strokeWidth, id: `${prefix}:${role}`, groupIds });
       }
       for (const part of glyphParts(item.glyph, 20, { legacy: template ? template.id === undefined : legacy, template })) {
         const { role, x, y, points, paint, ...shape } = part;

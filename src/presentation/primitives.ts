@@ -32,6 +32,7 @@ export { C4_2B } from './cards/templates/c4-2b.js';
 export { COMPACT_B } from './cards/templates/compact-b.js';
 export { C4_REFERENCE } from './cards/templates/c4-reference.js';
 export { EDITORIAL } from './cards/templates/editorial.js';
+export { EDITORIAL_V3 } from './cards/templates/editorial-v3.js';
 export { EDITORIAL_V2 } from './cards/templates/editorial-v2.js';
 export { ARCHIMATE } from './cards/templates/archimate.js';
 export { LEGACY } from './cards/templates/legacy.js';

@@ -26,11 +26,11 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
   const source = validateDiagramSource(input);
   const language = source.language ?? "en";
   const nodes = source.nodes.map((node) => {
-    const [kind, type] = TYPE[node.kind ?? "component"];
+    const [kind, type] = node.kind === "decision" ? ["decision", undefined] : TYPE[node.kind ?? "component"];
     const external = node.kind === "external" || node.external === true;
     const authoredTag = Object.hasOwn(node, "tag")
       ? node.tag
-      : source.profile === C4_REFERENCE_PROFILE
+      : source.profile === C4_REFERENCE_PROFILE && type
         ? `«${type.toLocaleLowerCase("en-US")}»`
         : undefined;
     return {
@@ -39,7 +39,7 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
       kind,
       status: node.status ?? "current",
       technical: {
-        type,
+        ...(type === undefined ? {} : { type }),
         responsibility: node.body ?? "",
         ...(node.outcome === undefined ? {} : { outcome: node.outcome }),
         language,

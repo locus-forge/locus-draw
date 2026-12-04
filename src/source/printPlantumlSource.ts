@@ -51,7 +51,7 @@ function printSource(input: unknown, includeDetails: boolean): string {
   const emitNode = (node: SourceNode, indent = '') => {
     const kind = node.kind ?? 'component';
     const macro = { person: 'Person', system: 'System', container: 'Container', component: 'Component',
-      external: 'System_Ext', store: 'ContainerDb', library: 'Component', artifact: 'Component' }[kind];
+      external: 'System_Ext', store: 'ContainerDb', library: 'Component', artifact: 'Component', decision: 'Component' }[kind];
     const args = [node.id, q(node.label)], tags = [];
     const technology = !['person', 'system', 'external'].includes(kind);
     if (technology) named(args, 'techn', node.technology);
@@ -92,6 +92,7 @@ function printSource(input: unknown, includeDetails: boolean): string {
   }
   for (const node of source.nodes) {
     if (node.tag !== undefined) call('LM_Tag', [node.id, q(node.tag ?? '')]);
+    if (node.kind === 'decision') call('LM_Decision', [node.id]);
     if (node.tone) call('LM_Tone', [node.id, q(node.tone)]);
     if (node.outcome !== undefined) call('LM_Outcome', [node.id, q(node.outcome)]);
     if (['person', 'system', 'external'].includes(node.kind ?? '') && node.technology !== undefined) call('LM_Technology', [node.id, q(node.technology)]);

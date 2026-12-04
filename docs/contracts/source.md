@@ -2,10 +2,10 @@
 title: Source admission API
 type: overview
 status: active
-updated: "2026-11-26T22:14:07Z"
-source_commit: "8d6980f379bd"
+updated: "2026-12-04T14:44:00Z"
+source_commit: "551652b9b7cc"
 update_event: "sync"
-context: "changes=XL files=230 task=T-15"
+context: "changes=L files=27"
 description: "Defines source admission, validation and CommonMark consumers."
 ---
 
@@ -78,14 +78,16 @@ generator serializes `isPlainText` and `parseRelationshipBody` together from the
 installed ESM functions; keep that pair self-contained. Map-specific URL,
 asset-namespace, document, and archive policies remain in Map.
 
-`C4_REFERENCE_PROFILE`, `EDITORIAL_PROFILE` (v1), `EDITORIAL_V2_PROFILE`, and
+`C4_REFERENCE_PROFILE`, `EDITORIAL_PROFILE` (v1), `EDITORIAL_V2_PROFILE`, `EDITORIAL_V3_PROFILE`, and
 `REGISTERED_SOURCE_PRESENTATION_PROFILES` describe the admitted source profiles;
 they do not promise that a downstream compiler is installed. Map retains
 `compileDiagramSource`, its model and chain contracts, and adapters that translate
 `DrawSourceError` into the existing `MapAuthoringError` contract.
-`isEditorialPresentationProfile(value)` recognizes both exact editorial markers
+`isEditorialPresentationProfile(value)` recognizes the three exact editorial markers
 for their shared source policy. Fresh editorial diagrams should explicitly select
-`editorial-v2`; opening a saved v1 scene preserves its original template.
+`editorial-v2`; opening a saved v1 scene preserves its original template. Select `editorial-v3` for measured role headers, storage and decision silhouettes, and dashed external cards.
+`supportsDecision(profile)` identifies profiles that accept a schema-v1 decision.
+`hasEditorialCardOptions(profile)` identifies profiles that accept tones and extra-wide cards.
 
 This extraction itself added no grammar or shape behavior. Later work added
 relation shapes: a source selects `orthogonal`, `rounded`, `straight` or `curved`

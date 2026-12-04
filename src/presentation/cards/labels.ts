@@ -33,5 +33,11 @@ const labels = {
 
 // Unknown languages are refused by presentationDiagnostics before generation;
 // the omitted language retains the existing English presentation.
-export const presentationLabels = (language: unknown) => language === 'ru' ? labels.ru : labels.en;
+export function presentationLabels(language: unknown, profile?: string) {
+  const copy = language === 'ru' ? labels.ru : labels.en;
+  if (profile !== 'editorial-v3') return copy;
+  return { ...copy, claims: language === 'ru'
+    ? { current: 'Действующие внешние участники обозначены штриховой рамкой', proposed: 'предложения отмечены текстом и штриховой рамкой', unknown: copy.claims.unknown }
+    : { current: 'Current external roles have dashed borders', proposed: 'proposed claims have a label and dashed border', unknown: copy.claims.unknown } };
+}
 export const diagramLanguage = (model: { nodes: readonly { technical?: { language?: string } }[] }) => model.nodes.length > 0 && model.nodes.every(node => node.technical?.language === 'ru') ? 'ru' : 'en';

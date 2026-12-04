@@ -288,7 +288,7 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   budget.list(graphElements.length, '/scene');
   if (model.handwritten && handwrittenCardFill === 'hachure' && template.id !== ARCHIMATE_PROFILE
     && model.presentationProfile !== ARCHIMATE_PROFILE) {
-    const recipe = template.id === EDITORIAL_V2_PROFILE ? 'editorial-light' : 'legacy';
+    const recipe = template.id === 'editorial-v3' ? 'role-light' : template.id === EDITORIAL_V2_PROFILE ? 'editorial-light' : 'legacy';
     for (const [index, element] of graphElements.entries()) {
       if (isCardFace(element.part)) graphElements[index] = handwrittenElement(element, recipe);
     }

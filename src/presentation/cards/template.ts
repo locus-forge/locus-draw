@@ -10,6 +10,7 @@ import { LEGACY } from './templates/legacy.js';
 import { C4_REFERENCE } from './templates/c4-reference.js';
 import { EDITORIAL } from './templates/editorial.js';
 import { EDITORIAL_V2, SAVED_NARROW_EDITORIAL_CARD } from './templates/editorial-v2.js';
+import { EDITORIAL_V3 } from './templates/editorial-v3.js';
 import { TASK_CARD } from './templates/task-card.js';
 
 type Context = {
@@ -21,14 +22,14 @@ type Context = {
 };
 type ScenarioCard = Omit<typeof COMPACT_B, 'id'> & { id: typeof SCENARIO_PROFILE };
 export type CardTemplate = (typeof ARCHIMATE | typeof LEGACY | typeof E2 | typeof C4_2B
-  | typeof COMPACT_B | typeof C4_REFERENCE | typeof EDITORIAL | typeof EDITORIAL_V2
+  | typeof COMPACT_B | typeof C4_REFERENCE | typeof EDITORIAL | typeof EDITORIAL_V2 | typeof EDITORIAL_V3
   | typeof TASK_CARD | ScenarioCard) & Context;
-export type DiagramTemplate = Extract<CardTemplate, { id: typeof C4_REFERENCE.id | typeof EDITORIAL.id | typeof EDITORIAL_V2.id | typeof TASK_CARD.id }>;
+export type DiagramTemplate = Extract<CardTemplate, { id: typeof C4_REFERENCE.id | typeof EDITORIAL.id | typeof EDITORIAL_V2.id | typeof EDITORIAL_V3.id | typeof TASK_CARD.id }>;
 export const isDiagramCardTemplate = (template: CardTemplate): template is DiagramTemplate => isDiagramPresentationProfile(template.id);
 export type CardOptions = { template?: CardTemplate; legacy?: boolean; guideLanguage?: string };
 
 export const currentCardTemplate = () => C4_2B;
-export const supportedCardPresentation = (marker: unknown) => marker === undefined || marker === 'e2' || marker === C4_2B.id || marker === COMPACT_B.id || marker === SCENARIO_PROFILE || marker === ARCHIMATE.id || marker === C4_REFERENCE.id || marker === EDITORIAL.id || marker === EDITORIAL_V2.id || marker === TASK_CARD.id;
+export const supportedCardPresentation = (marker: unknown) => marker === undefined || marker === 'e2' || marker === C4_2B.id || marker === COMPACT_B.id || marker === SCENARIO_PROFILE || marker === ARCHIMATE.id || marker === C4_REFERENCE.id || marker === EDITORIAL.id || marker === EDITORIAL_V2.id || marker === EDITORIAL_V3.id || marker === TASK_CARD.id;
 export function savedCardTemplate(marker: unknown): CardTemplate {
   if (marker === ARCHIMATE.id) return ARCHIMATE;
   if (marker === undefined) return LEGACY;
@@ -37,6 +38,7 @@ export function savedCardTemplate(marker: unknown): CardTemplate {
   if (marker === COMPACT_B.id) return COMPACT_B;
   if (marker === C4_REFERENCE.id) return C4_REFERENCE;
   if (marker === EDITORIAL.id) return EDITORIAL;
+  if (marker === EDITORIAL_V3.id) return EDITORIAL_V3;
   if (marker === EDITORIAL_V2.id) return EDITORIAL_V2;
   if (marker === TASK_CARD.id) return TASK_CARD;
   if (marker === SCENARIO_PROFILE) return { ...COMPACT_B, id: SCENARIO_PROFILE };
