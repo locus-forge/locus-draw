@@ -159,7 +159,9 @@ export interface DrawGuideRole {
   label: string;
   shape: "rectangle" | "diamond" | "ellipse";
   glyph?: DrawGlyph | null;
-  body?: "rectangle" | "hexagon" | "cylinder";
+  body?: "rectangle" | "hexagon" | "cylinder" | "document";
+  strokeStyle?: DrawStrokeStyle;
+  strokeWidth?: number;
   fill: string;
   stroke: string;
   ink: string;
@@ -173,6 +175,7 @@ export interface DrawGuideRelation {
   stroke: string;
   arrowhead: DrawArrowhead | null;
   startArrowhead?: DrawArrowhead | null;
+  strokeWidth?: number;
   strokeStyle?: DrawStrokeStyle;
 }
 

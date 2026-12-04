@@ -410,6 +410,21 @@ trading.resolve("bull");
 Use `core.ids().length` for counts and `core.ids()` for iteration. Do not call
 `core.size` or `core.keys()`; those are not part of the API.
 
+Browser consumers can enumerate both packs, validate canonical IDs and request
+one packaged SVG at a time. Unknown IDs reject with a `RangeError`.
+
+```ts
+import { iconIds, isIconId, loadIconSvg } from "@locus-forge/locus-draw/assets/browser";
+
+const id = "agents_robot_agent_01-01";
+if (isIconId(id)) {
+  const svg = await loadIconSvg(id);
+}
+```
+
+`iconIds` is a frozen list of 128 canonical IDs. The entry point uses dynamic
+imports so a bundler with code splitting can defer each icon until requested.
+
 Custom assets:
 
 ```ts

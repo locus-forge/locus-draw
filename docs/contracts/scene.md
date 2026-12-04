@@ -83,9 +83,10 @@ including escaped IDs inside catalogs. Records are checked without mutating the 
 source and Map semantic rules remain with their existing owners.
 
 `DrawGuideRole` describes the native role sample (`id`, `label`, `shape`, `glyph`,
-`body`, `fill`, `stroke`, `ink`, `panel`, optional `roundness.type/value`).
+`body`, `fill`, `stroke`, `ink`, `panel`, optional `roundness.type/value`, `strokeStyle` and `strokeWidth`). The body can be
+`rectangle`, `hexagon`, `cylinder` or a folded-corner `document`.
 `DrawGuideRelation` describes a relation sample (`id`, `label`, `stroke`, `arrowhead`,
-optional `startArrowhead` and `strokeStyle`). These replace an open arbitrary-record
+optional `startArrowhead`, `strokeStyle` and `strokeWidth`). These replace an open arbitrary-record
 contract; document metadata is not reading-key content.
 
 Required fields, nested object/list types, finite numbers and closed choices are

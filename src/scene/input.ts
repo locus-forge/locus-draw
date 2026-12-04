@@ -251,11 +251,13 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
     if (!closed(value, path, keys, keys)) return;
     strings(value, path, ["title", "scope", "fillLabel", "appearance", "claims", "orderHint"]);
     list(value.roles, at(path, "roles"), (role, p) => {
-      if (!closed(role, p, ["id", "label", "shape", "glyph", "body", "fill", "stroke", "ink", "panel", "roundness"], ["id", "label", "shape", "fill", "stroke", "ink", "panel"])) return;
+      if (!closed(role, p, ["id", "label", "shape", "glyph", "body", "fill", "stroke", "ink", "panel", "roundness", "strokeStyle", "strokeWidth"], ["id", "label", "shape", "fill", "stroke", "ink", "panel"])) return;
       strings(role, p, ["id", "label", "fill", "stroke", "ink", "panel"]);
       choice(role.shape, at(p, "shape"), ["rectangle", "diamond", "ellipse"]);
       optionalChoice(role, p, "glyph", glyphs);
-      optionalChoice(role, p, "body", ["rectangle", "hexagon", "cylinder"]);
+      optionalChoice(role, p, "body", ["rectangle", "hexagon", "cylinder", "document"]);
+      optionalChoice(role, p, "strokeStyle", strokes);
+      if (role.strokeWidth !== undefined) range(role.strokeWidth, at(p, "strokeWidth"), 0, LIMITS.inputCoordinate);
       if (role.roundness !== undefined && role.roundness !== null && closed(role.roundness, at(p, "roundness"), ["type", "value"], ["type"])) {
         choice(role.roundness.type, at(at(p, "roundness"), "type"), [1, 2, 3]);
         if (role.roundness.value !== undefined)
@@ -263,11 +265,12 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       }
     });
     list(value.relationKeys, at(path, "relationKeys"), (relation, p) => {
-      if (!closed(relation, p, ["id", "label", "stroke", "arrowhead", "startArrowhead", "strokeStyle"], ["id", "label", "stroke", "arrowhead"])) return;
+      if (!closed(relation, p, ["id", "label", "stroke", "arrowhead", "startArrowhead", "strokeStyle", "strokeWidth"], ["id", "label", "stroke", "arrowhead"])) return;
       strings(relation, p, ["id", "label", "stroke"]);
       choice(relation.arrowhead, at(p, "arrowhead"), arrowheads);
       optionalChoice(relation, p, "startArrowhead", arrowheads);
       optionalChoice(relation, p, "strokeStyle", strokes);
+      if (relation.strokeWidth !== undefined) range(relation.strokeWidth, at(p, "strokeWidth"), 0, LIMITS.inputCoordinate);
     });
   }
 

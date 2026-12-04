@@ -103,7 +103,12 @@
       "types": "./dist/cli/settings.d.ts",
       "default": "./dist/cli/settings.js"
     },
-    "./skill": "./skills/locus-draw/SKILL.md"
+    "./skill": "./skills/locus-draw/SKILL.md",
+    "./assets/browser": {
+      "types": "./dist/assets/browser.d.ts",
+      "import": "./dist/assets/browser.js",
+      "default": "./dist/assets/browser.js"
+    }
   },
   "bin": {
     "locus-draw": "dist/bin/locus-draw.js"
@@ -121,7 +126,7 @@
   ],
   "scripts": {
     "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
-    "build": "tsc -p tsconfig.json && node scripts/build-standalone-client.mjs",
+    "build": "node scripts/build-browser-icons.mjs && tsc -p tsconfig.json && node scripts/build-standalone-client.mjs",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "assets:generate": "tsx scripts/generate-asset-catalog.ts",

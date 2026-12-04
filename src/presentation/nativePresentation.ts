@@ -17,7 +17,7 @@ import { ARCHIMATE_PROFILE } from '../presentation/profiles.js';
 import { STRUCTURE_PROFILE, SCENARIO_PROFILE } from '../presentation/profiles.js';
 import { cardTemplate, currentCardTemplate, isDiagramCardTemplate } from './cards/template.js';
 import { E2 } from './cards/templates/e2.js';
-import { cardLayout, cardBodyParts } from './cards/geometry.js';
+import { cardLayout, cardBodyParts, cardFramePaint } from './cards/geometry.js';
 import { nativeTextWidth } from './cards/text.js';
 import { glyphParts } from './cards/glyphs.js';
 import { diagramLanguage, presentationLabels } from './cards/labels.js';
@@ -44,7 +44,7 @@ export type NativePresentation = {
   glyph: string | null;
   palette: Palette;
   typeLabel: string | null | undefined;
-  body?: 'rectangle' | 'hexagon' | 'cylinder';
+  body?: DrawGuideRole['body'];
   roundness?: { type: 1 | 2 | 3; value?: number } | null;
 };
 export type NativeEdgeStyle = {
@@ -176,8 +176,7 @@ export function nativeCardBody(node: DrawNode, box: Box, options?: CardOptions) 
 export function nativeNodeStyle(node: DrawNode, options?: CardOptions) {
   const template = cardTemplate(options), { palette, shape, body, roundness } = resolveNativePresentation(node, { template });
   if (template.id === ARCHIMATE_PROFILE) return { strokeColor: palette.stroke, backgroundColor: palette.fill, strokeStyle: 'solid' as const, roundness };
-  return { strokeColor: body && body !== 'rectangle' ? 'transparent' : palette.stroke,
-    backgroundColor: body && body !== 'rectangle' ? 'transparent' : palette.fill,
+  return { ...cardFramePaint(body, palette),
     ...(isDiagramCardTemplate(template) ? { strokeWidth: template.card.strokeWidth } : {}),
     ...(shape === 'rectangle' ? { roundness: { type: 3, value: nativePerson(node) && template.id === 'c4-2b' ? template.card.personRadius : (template.card as { radius?: number }).radius ?? 12 } } : {}) };
 }

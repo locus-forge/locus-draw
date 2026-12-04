@@ -45,6 +45,11 @@ export interface CardLayout {
   headerInset?: number;
 }
 
+/** Width of a cut corner on both the card face and its content box. */
+function cornerCut(width: number) {
+  return Math.min(24, width * 0.12);
+}
+
 function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWidth: number | undefined, template: DiagramTemplate): CardLayout {
   const card = resolved.glyph === 'person' ? template.person : template.card;
   const centered = template.id === C4_REFERENCE_PROFILE;
@@ -66,7 +71,9 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
       displayText: presentationLabels(node.technical?.language).statuses[node.status], fontSize: card.tagSize,
       maxLines: 1, fontFamily: 2, color: resolved.palette.secondary }]),
   ];
-  const inset = card.padding;
+  const sideCut = resolved.body === 'hexagon' ? cornerCut(width) : 0;
+  const inset = card.padding + sideCut;
+  const rightInset = inset + (resolved.body === 'document' ? cornerCut(width) : 0);
   const editorialPerson = isEditorialPresentationProfile(template.id) && resolved.glyph === 'person';
   const hasTag = sources.some(source => source.role === 'tag');
   let y = card.padding + (resolved.body === 'cylinder' ? 20 : 0);
@@ -83,7 +90,7 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
     }
     const sharesGlyphRow = editorialPerson && (source.role === 'tag' || source.role === 'name' && !hasTag);
     const tierInset = sharesGlyphRow ? card.padding + card.glyphSize + card.glyphGap : inset;
-    const tierWidth = width - tierInset - card.padding;
+    const tierWidth = width - tierInset - rightInset;
     const measure = template.handwritten ? handwrittenTextWidth : source.fontFamily === 3 ? (text: string, size: number) => nativeTextWidth(text, size) * 1.25 : nativeTextWidth;
     const text = wrapNativeText(source.displayText, tierWidth, source.fontSize, measure);
     const lines = text.split('\n').length;
@@ -216,13 +223,29 @@ export function cardLayout(node: DrawNode, resolved: NativePresentation, copy: C
     headerInset, textInset: inset, padding: card.padding, textAlign: 'center' };
 }
 
+/** Composite silhouettes carry their own paint around a transparent bindable frame. */
+export function cardFramePaint(body: NativePresentation['body'], palette: { stroke: string; fill: string }) {
+  const composite = body !== undefined && body !== 'rectangle';
+  return { strokeColor: composite ? 'transparent' : palette.stroke,
+    backgroundColor: composite ? 'transparent' : palette.fill };
+}
+
 /** Decorative native body parts share the canonical rectangle's group/bounds.
  * The rectangle remains the official bindable endpoint; no second renderer. */
 export function cardBodyParts(body: NativePresentation['body'], box: Box, palette: { stroke: string; fill: string }, capHeight = 38) {
   const { x, y, width: w, height: h } = box;
   const base = { x, y, strokeColor: palette.stroke, backgroundColor: palette.fill, strokeWidth: 1.5,
     roundness: null, startArrowhead: null, endArrowhead: null };
-  const cut = Math.min(24, w * .12);
+  const cut = cornerCut(w);
+  if (body === 'document') {
+    const fold = Math.min(cut, h / 4);
+    return [
+      { ...base, role: 'card-outline', type: 'line', width: w, height: h,
+        points: [[0, 0], [w-fold, 0], [w, fold], [w, h], [0, h], [0, 0]] },
+      { ...base, role: 'card-fold', type: 'line', x: x+w-fold, width: fold, height: fold,
+        backgroundColor: 'transparent', points: [[0, 0], [0, fold], [fold, fold]] },
+    ];
+  }
   if (body === 'hexagon') return [{ ...base, role: 'card-outline', type: 'line', width: w, height: h,
     points: [[0, 0], [w-2*cut, 0], [w-cut, h/2], [w-2*cut, h], [0, h], [-cut, h/2], [0, 0]], x: x+cut }];
   if (body !== 'cylinder') return [];

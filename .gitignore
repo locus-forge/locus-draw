@@ -1,4 +1,6 @@
 node_modules/
+# Browser icon modules are generated from the packaged SVGs at build time.
+/src/assets/generated/
 dist/
 build/
 coverage/
