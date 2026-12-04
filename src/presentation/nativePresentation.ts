@@ -218,6 +218,14 @@ export function nativeEdgeStyle(edge: DrawEdge, model?: Pick<DrawingModel, 'pres
     startArrowhead: null, endArrowhead: edge.kind === 'data' ? 'triangle' : 'arrow' };
 }
 
+export function roleLegendLabel(node: DrawNode, template: ReturnType<typeof modelCardTemplate>,
+  resolved: NativePresentation, language = node.technical?.language) {
+  const labels = presentationLabels(language);
+  const emphasis = editorialToneFor(template.nodeTones, node.id) ?? (template.accentId === node.id ? 'accent' : undefined);
+  return [resolved.typeLabel, emphasis && labels.emphasis[emphasis],
+    node.status !== 'current' && labels.statuses[node.status]].filter(Boolean).join(' · ');
+}
+
 /** Model-backed, present-only key with explicit authored types. No label or
  * layout guesses. */
 export function nativeLegend(model: Pick<DrawingModel, 'nodes' | 'edges' | 'presentationProfile'> & Partial<Pick<DrawingModel, 'layout'>>, options?: CardOptions) {
@@ -230,8 +238,8 @@ export function nativeLegend(model: Pick<DrawingModel, 'nodes' | 'edges' | 'pres
     const { shape, glyph, body, typeLabel, palette: { fill, stroke, ink, panel } } = resolved;
     const labels = presentationLabels(options?.guideLanguage ?? node.technical?.language, model.presentationProfile);
     const roleLabel = model.presentationProfile !== ARCHIMATE_PROFILE && isDecisionNode(node) ? labels.types.Decision : typeLabel;
-    const label = model.presentationProfile === EDITORIAL_V3_PROFILE && node.status !== 'current'
-      ? [roleLabel, labels.statuses[node.status]].join(' · ') : roleLabel;
+    const label = model.presentationProfile === EDITORIAL_V3_PROFILE
+      ? roleLegendLabel(node, cardTemplate(options), resolved, options?.guideLanguage) : roleLabel;
     const saved = savedRole(node);
     const id = model.presentationProfile === EDITORIAL_V3_PROFILE ? JSON.stringify([label, glyph, body, fill, stroke, resolved.strokeStyle])
       : model.presentationProfile === ARCHIMATE_PROFILE ? node.notation!.type : JSON.stringify([node.technical.external === true, saved.shape, saved.glyph, label]);

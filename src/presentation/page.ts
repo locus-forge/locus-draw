@@ -36,9 +36,10 @@ import { createWorkBudget, requireWorkBudget, LayoutResourceError, DRAW_RESOURCE
 const update = <T extends SceneElementView>(element: T, changes: Partial<SceneElementView>): T => ({...element,...changes});
 import { stableSeed, semanticElementId } from './identity.js';
 import { handwrittenTextWidth } from './cards/handwrittenMetrics.js';
-import { wrapPresentationText, matchesNativeText } from './cards/text.js';
+import { wrapPresentationText, matchesNativeText, nativeTextWidth } from './cards/text.js';
+import { diagramLanguage, presentationLabels } from './cards/labels.js';
 import { modelCardTemplate } from './cards/template.js';
-import { nativeEdgeStyle, nativeNodeStyle, resolveNativePresentation } from './nativePresentation.js';
+import { nativeEdgeStyle, nativeNodeStyle, resolveNativePresentation, roleLegendLabel } from './nativePresentation.js';
 import { relationPresentation, C4_REFERENCE_PROFILE, EDITORIAL_V2_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
 import { areaElementId, areaGroupId, areaSceneParts, areaStyle, canonicalAutoAreaGeometries, createAreaSkeleton } from './areas.js';
 import { nodeSize } from './layout.js';
@@ -180,9 +181,11 @@ function sampleTreatment(model: DrawingModel, item: LegendRow, owners: ReturnTyp
 const sampleOwner = (item: LegendRow) => Object.entries(item.sample).map(([kind, id]) => `${kind}:${id}`).join(', ');
 
 function usedLegendItems(model: DrawingModel): LegendRow[] {
+  const template = modelCardTemplate(model);
   return [
     ...model.nodes.map(node => ({
-      label: [node.technical?.external === true ? 'External' : '',
+      label: template.id === 'editorial-v3' ? roleLegendLabel(node, template, resolveNativePresentation(node, { template }))
+        : [node.technical?.external === true ? 'External' : '',
         editorialToneFor(model.layout?.presentation?.nodeTones, node.id) ?? (model.layout?.presentation?.accent === node.id ? 'accent' : ''),
         node.technical?.type ?? node.kind, node.status === 'current' ? '' : node.status].filter(Boolean).join(' '),
       sample: { node: node.id },
@@ -200,10 +203,30 @@ export function resolvedLegend(model: DrawingModel) {
   return resolveLegend(model);
 }
 
+/** Keep authored titles intact and explain only the status cues that occur on this page. */
+function claimLines(model: DrawingModel): string[] {
+  if (model.presentationProfile !== 'editorial-v3') return [];
+  const { claims } = presentationLabels(diagramLanguage(model), model.presentationProfile);
+  return [
+    model.nodes.some(node => node.technical.external && node.status === 'current') && claims.current,
+    model.nodes.some(node => node.status === 'proposed') && claims.proposed,
+    model.nodes.some(node => node.status === 'unknown') && claims.unknown,
+  ].filter((line): line is string => Boolean(line));
+}
+
+function legendFont(model: DrawingModel) {
+  return model.presentationProfile === C4_REFERENCE_PROFILE || model.presentationProfile === 'editorial-v3' ? 2 : 3;
+}
+
+function legendHeading(model: DrawingModel, title: string) {
+  return [title, ...claimLines(model)].join('\n');
+}
+
 function resolveLegend(model: DrawingModel, owners?: ReturnType<typeof sampleOwnerIndex>): ResolvedLegend | null {
   const legend = model.page?.legend;
   if (legend === false || legend === undefined) return null;
-  if (legend.mode === 'declared') return { ...legend, title: legend.title ?? 'Legend', position: legend.position ?? 'bottom', items: legend.items ?? [] };
+  const title = legend.title ?? (model.presentationProfile === 'editorial-v3' && diagramLanguage(model) === 'ru' ? 'Обозначения' : 'Legend');
+  if (legend.mode === 'declared') return { ...legend, title, position: legend.position ?? 'bottom', items: legend.items ?? [] };
   owners ??= sampleOwnerIndex(model);
   const items: SourceLegendItem[] = [], treatments = new Set<string>();
   for (const item of usedLegendItems(model)) {
@@ -212,7 +235,7 @@ function resolveLegend(model: DrawingModel, owners?: ReturnType<typeof sampleOwn
     treatments.add(key);
     items.push({ id: `${Object.keys(item.sample)[0]}-${items.length + 1}`, ...item });
   }
-  return { mode: 'auto', title: legend.title ?? 'Legend', position: legend.position ?? 'bottom', items };
+  return { mode: 'auto', title, position: legend.position ?? 'bottom', items };
 }
 
 // Count collision groups before materializing diagnostics; preserve first-row order.
@@ -312,7 +335,9 @@ function legendLayout(model: DrawingModel) {
     const label = wrapPresentationText(model, item.label, 280, 13), sample = sampleSpec(model, item, owners);
     return { item, label, sample, height: Math.max(sample.height! || 2, textHeight(label, 13)) };
   });
-  const width = Math.max(220, ...rows.map(row => 58 + Math.min(280,
+  const measure = model.handwritten ? handwrittenTextWidth : nativeTextWidth;
+  const claimWidths = claimLines(model).map(line => measure(line, 14) + 16);
+  const width = Math.max(220, ...claimWidths, ...rows.map(row => 58 + Math.min(280,
     Math.max(...row.label.split('\n').map(line => model.handwritten ? handwrittenTextWidth(line, 13) : line.length * 8)))));
   return { legend, rows, width };
 }
@@ -356,10 +381,10 @@ function legendElements(model: DrawingModel, bounds: Pick<PageBounds, 'minX' | '
   const layout = legendLayout(model);
   if (!layout) return { elements: [], bottom: startY };
   const { legend, rows, width } = layout;
-  const groupId = pageGroupId(model), fontFamily = model.presentationProfile === C4_REFERENCE_PROFILE ? 2 : 3;
+  const groupId = pageGroupId(model), fontFamily = legendFont(model);
   const x = legend.position === 'bottom-right' ? bounds.maxX - width : bounds.minX;
   const title = textElement(model, { id: pageLegendElementId(model, 'title', 'title'), subjectId: 'legend:title', role: 'legend-title',
-    source: legend.title, x, y: startY, width, fontSize: 14, groupId, fontFamily, color: '#2D3142' });
+    source: legendHeading(model, legend.title), x, y: startY, width, fontSize: 14, groupId, fontFamily, color: '#2D3142' });
   const elements = [title];
   let y = title.y + title.height! + 8;
   for (const row of rows) {
@@ -594,12 +619,12 @@ export function pageSceneParts(model: DrawingModel) {
   }
   const owners = sampleOwnerIndex(model), legend = resolveLegend(model, owners);
   if (legend) {
-    addText(pageLegendElementId(model, 'title', 'title'), 'legend:title', 'legend-title', legend.title, 14, c4 ? 2 : 3);
+    addText(pageLegendElementId(model, 'title', 'title'), 'legend:title', 'legend-title', legendHeading(model, legend.title), 14, legendFont(model));
     for (const item of legend.items) {
       const sample = sampleSpec(model, item, owners);
       result.set(pageLegendElementId(model, item.id, 'sample'), { subjectId: `legend:${item.id}`, role: 'legend-sample',
         type: sample.type, sample, ...(item.sample.node ? { sampleNodeId: item.sample.node } : {}), groupId: pageGroupId(model), mapped: true });
-      addText(pageLegendElementId(model, item.id, 'label'), `legend:${item.id}`, 'legend-label', item.label, 13, c4 ? 2 : 3);
+      addText(pageLegendElementId(model, item.id, 'label'), `legend:${item.id}`, 'legend-label', item.label, 13, legendFont(model));
     }
   }
   return result;
@@ -819,7 +844,7 @@ function inspectCanonicalPageCopy(model: DrawingModel, byId: ElementIndex, repor
     return;
   }
   const { legend, rows, width: legendWidth } = legendSpec;
-  const titleHeight = textHeight(wrapPresentationText(model, legend.title, legendWidth, 14), 14);
+  const titleHeight = textHeight(wrapPresentationText(model, legendHeading(model, legend.title), legendWidth, 14), 14);
   if (Math.abs(title.width! - legendWidth) > 0.25
     || Math.abs(title.height! - titleHeight) > 0.25) {
     report('PAGE_PART_POSITION_CHANGED', title, 'The protected legend title must retain its canonical size.');

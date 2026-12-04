@@ -298,7 +298,9 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   assertSceneGeometry(finalPageLayer.areaElements, '/layout/areas', budget);
   assertSceneGeometry(finalPageLayer.pageElements, '/page', budget);
   const completedElements = [...finalPageLayer.areaElements, ...graphElements];
-  const result = [...(model.guide ? createGuideSkeleton(model, layout.boxes, completedElements, options) : []),
+  const result = [...(model.guide ? createGuideSkeleton(model, layout.boxes, completedElements, {
+      ...options, cardHatch: model.handwritten && handwrittenCardFill === 'hachure' && template.id === 'editorial-v3' ? 'role-light' : undefined,
+    }) : []),
     ...completedElements, ...finalPageLayer.pageElements];
   assertSceneGeometry(result, '/scene', budget);
   onLayoutDiagnostics?.(structuredClone(layoutDiagnostics));

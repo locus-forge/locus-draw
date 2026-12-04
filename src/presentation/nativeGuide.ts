@@ -4,10 +4,11 @@ import type { CardOptions } from './cards/template.js';
 import { ARCHIMATE_PROFILE } from '../presentation/profiles.js';
 import { cardBodyParts, cardFramePaint } from './cards/geometry.js';
 import { glyphParts } from './nativePresentation.js';
+import { handwrittenElement, type CardHatch } from '../scene/handwritten.js';
 import { cardTemplate } from './cards/template.js';
 
 /** Exported key uses the same native primitives as the diagram, not an overlay. */
-export type GuideOptions = CardOptions & { guidePlacement?: 'above' | 'below'; minimumFontSize?: number };
+export type GuideOptions = CardOptions & { guidePlacement?: 'above' | 'below'; minimumFontSize?: number; cardHatch?: CardHatch };
 type GuideModel = Pick<DrawingModel, 'id' | 'presentationProfile'>;
 type LegendItem = (DrawGuideRole & { relation: false }) | (DrawGuideRelation & { relation: true });
 type GuideItem = { item?: undefined; role: string; text: string; originalText: string; fontSize: number; y: number }
@@ -20,6 +21,7 @@ export function createNativeGuide(model: GuideModel, boxes: ReadonlyMap<string, 
   template,
   guidePlacement,
   minimumFontSize = 0,
+  cardHatch,
 }: GuideOptions = {}): SceneElementView[] {
   template = cardTemplate({ legacy, template });
   const boxValues = [...boxes.values()];
@@ -89,13 +91,13 @@ export function createNativeGuide(model: GuideModel, boxes: ReadonlyMap<string, 
       elements.push({ ...base, id: `${prefix}:sample`, type: 'arrow', ...origin, y: origin.y + 13,
         points: [[0, 0], [26, 0]], startArrowhead: item.startArrowhead ?? null, endArrowhead: item.arrowhead, strokeColor: item.stroke, strokeStyle: item.strokeStyle ?? 'solid', strokeWidth: item.strokeWidth ?? base.strokeWidth, groupIds });
     } else {
-      elements.push({ ...base, id: `${prefix}:sample`, type: item.shape, ...origin, strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? base.strokeWidth, width: 28, height: 26,
-        ...cardFramePaint(item.body, item), ...(item.shape === 'rectangle' ? { roundness: Object.hasOwn(item, 'roundness') ? item.roundness : { type: 3, value: 4 } } : {}), groupIds });
+      elements.push(handwrittenElement({ ...base, id: `${prefix}:sample`, type: item.shape, ...origin, strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? base.strokeWidth, width: 28, height: 26,
+        ...cardFramePaint(item.body, item), ...(item.shape === 'rectangle' ? { roundness: Object.hasOwn(item, 'roundness') ? item.roundness : { type: 3, value: 4 } } : {}), groupIds }, cardHatch));
       for (const part of cardBodyParts(item.body, { ...origin, width: 28, height: 26 }, item, 6)) {
         const { role, ...shape } = part;
-        elements.push({ ...base, ...shape,
+        elements.push(handwrittenElement({ ...base, ...shape,
           ...(template.id === 'editorial-v3' && role === 'card-cap' ? { backgroundColor: item.panel } : {}),
-          strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? shape.strokeWidth, id: `${prefix}:${role}`, groupIds });
+          strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? shape.strokeWidth, id: `${prefix}:${role}`, groupIds }, cardHatch));
       }
       for (const part of glyphParts(item.glyph, 20, { legacy: template ? template.id === undefined : legacy, template })) {
         const { role, x, y, points, paint, ...shape } = part;

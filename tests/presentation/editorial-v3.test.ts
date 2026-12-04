@@ -78,6 +78,29 @@ it('measures a role header, preserves the authored copy, and matches both guides
   expect(guide.relations[0].arrowhead).toBe('triangle');
 });
 
+it('explains shared dashes in the exported page key and keeps native hatched samples in sync', async () => {
+  const input = toDrawing({ ...source, language: 'ru', accent: 'editor' });
+  const model = drawingModel(input);
+  const legend = presentation.nativeLegend(model);
+  expect(legend.roles.some(role => role.label?.includes('Акцент'))).toBe(true);
+  input.guide = { title: 'Ключ', scope: '', fillLabel: '', appearance: '', claims: '', orderHint: '',
+    roles: legend.roles as NonNullable<typeof input.guide>['roles'], relationKeys: legend.relations };
+  const build = buildScene(input, { runtime: await createLayoutRuntime(), style: 'handwritten', handwrittenCardFill: 'hachure' });
+  const heading = build.elements.find(e => e.id.endsWith(':legend:title:title'))!;
+  expect(heading.originalText).toContain('Действующий внешний участник');
+  expect(heading.originalText).toContain('Предложение');
+  for (const id of ['tool', 'store', 'gate', 'report']) {
+    const node = model.nodes.find(n => n.id === id)!;
+    const resolved = presentation.resolveNativePresentation(node, {template: presentation.modelCardTemplate(model)});
+    const role = legend.roles.find(r => r.fill === resolved.palette.fill && r.body === resolved.body && r.stroke === resolved.palette.stroke)!;
+    const part = resolved.body === 'rectangle' ? 'shape' : 'card-outline';
+    const face = build.elements.find(e => e.id === semanticElementId('node', id, part))!;
+    const guide = build.elements.find(e => e.id.endsWith('key:role:' + role.id + ':' + (part === 'shape' ? 'sample' : part)));
+    expect(guide).toMatchObject({ backgroundColor: face.backgroundColor, strokeColor: face.strokeColor,
+      strokeWidth: face.strokeWidth, strokeStyle: face.strokeStyle, fillStyle: 'hachure', roughness: 1 });
+  }
+});
+
 const chromiumPath = process.env.CHROMIUM_PATH ?? chromium.executablePath();
 it.skipIf(!existsSync(chromiumPath)).each(['default', 'handwritten'] as const)(
   'exports the %s page with official restored bindings and a painted external swatch', async style => {
@@ -86,5 +109,8 @@ it.skipIf(!existsSync(chromiumPath)).each(['default', 'handwritten'] as const)(
     expect(result.checks.pngBytes).toBeGreaterThan(1000);
     const arrow = result.scene.elements.find(item => item.id === 'lm:edge:approve:arrow');
     expect(arrow).toMatchObject({ startBinding: { elementId: 'lm:node:gate:shape' }, endBinding: { elementId: 'lm:node:store:shape' } });
+    expect(result.scene.elements.find(e => e.id.endsWith(':legend:title:title'))).toMatchObject({
+      originalText: expect.stringContaining('Proposed claims have a label and dashed border'),
+    });
     expect(result.scene.elements.some(e => e.id.includes(':legend:') && e.strokeColor === '#7E8A99' && e.strokeStyle === 'dashed')).toBe(true);
   }, 60000);
