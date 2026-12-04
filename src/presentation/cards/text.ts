@@ -77,10 +77,18 @@ export function matchesNativeText(visible: unknown, source: unknown) {
   while (i < expected.length && j < actual.length) {
     if (expected[i] === actual[j]) { i++; j++; continue; }
     if (actual[j] === '\n' && isHorizSpace(expected[i])) {
-      while (isHorizSpace(expected[i])) i++;
-      if (expected[i] === '\n') i++;
-      j++;
-      continue;
+      let k = i;
+      while (isHorizSpace(expected[k])) k++;
+      if (expected[k] === '\n') {
+        i = k + 1;
+        j++;
+        continue;
+      }
+      if (i > 0 && j > 0 && expected[i - 1] !== '\n' && actual[j - 1] !== '\n' && k < expected.length) {
+        i = k;
+        j++;
+        continue;
+      }
     }
     if (isHorizSpace(expected[i]) && (i === 0 || expected[i - 1] === '\n')) {
       let k = i;
@@ -90,7 +98,8 @@ export function matchesNativeText(visible: unknown, source: unknown) {
         continue;
       }
     }
-    if (actual[j] === '\n' && i > 0 && boundaries.has(i) && expected[i] !== '\n'
+    if (actual[j] === '\n' && i > 0 && j > 0 && boundaries.has(i)
+      && expected[i] !== '\n' && expected[i - 1] !== '\n' && actual[j - 1] !== '\n'
       && !isHorizSpace(expected[i]) && !isHorizSpace(expected[i - 1])) { j++; continue; }
     return false;
   }
