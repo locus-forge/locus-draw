@@ -63,7 +63,17 @@ export interface BaseOptions {
   strokeWidth?: number;
   stroke_width?: number;
   dashed?: boolean;
-  roundness?: { type: number } | null;
+  backgroundColor?: string;
+  background_color?: string;
+  fillStyle?: "solid" | "hachure" | "cross-hatch";
+  fill_style?: "solid" | "hachure" | "cross-hatch";
+  roughness?: number;
+  opacity?: number;
+  roundness?: { type: number; value?: number } | null;
+  cornerRadius?: number;
+  corner_radius?: number;
+  startArrowhead?: string | null;
+  endArrowhead?: string | null;
 }
 
 export interface TextOptions {
@@ -143,24 +153,31 @@ export class Scene {
   }
 
   rect(x: number, y: number, w: number, h: number, options: BaseOptions = {}): ElementLike {
+    assertFiniteNumbers("rect", { x, y, w, h });
     const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2, options.dashed ?? false);
     Object.assign(element, { type: "rectangle", x, y, width: w, height: h });
+    applyBaseOptions(element, options);
     return this.add(element);
   }
 
   ellipse(x: number, y: number, w: number, h: number, options: BaseOptions = {}): ElementLike {
-    const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2);
+    assertFiniteNumbers("ellipse", { x, y, w, h });
+    const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2, options.dashed ?? false);
     Object.assign(element, { type: "ellipse", x, y, width: w, height: h });
+    applyBaseOptions(element, options);
     return this.add(element);
   }
 
   diamond(x: number, y: number, w: number, h: number, options: BaseOptions = {}): ElementLike {
+    assertFiniteNumbers("diamond", { x, y, w, h });
     const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2, options.dashed ?? false);
     Object.assign(element, { type: "diamond", x, y, width: w, height: h });
+    applyBaseOptions(element, options);
     return this.add(element);
   }
 
   text(x: number, y: number, content: string, options: TextOptions = {}): ElementLike {
+    assertFiniteNumbers("text", { x, y });
     let size = options.size ?? 18;
     let color = options.color ?? BLUE;
     let family = options.family ?? EXCALIFONT;
@@ -219,6 +236,7 @@ export class Scene {
       endArrowhead: null,
       roundness: options.roundness !== undefined ? options.roundness : points.length > 2 ? null : { type: 2 },
     });
+    applyBaseOptions(element, options, { preserveRoundness: true });
     return this.add(element);
   }
 
@@ -235,10 +253,11 @@ export class Scene {
       lastCommittedPoint: null,
       startBinding: null,
       endBinding: null,
-      startArrowhead: null,
-      endArrowhead: "arrow",
+      startArrowhead: options.startArrowhead ?? null,
+      endArrowhead: options.endArrowhead !== undefined ? options.endArrowhead : "arrow",
       roundness: options.roundness !== undefined ? options.roundness : points.length > 2 ? null : { type: 2 },
     });
+    applyBaseOptions(element, options, { preserveRoundness: true });
     return this.add(element);
   }
 
@@ -369,8 +388,11 @@ export class Scene {
     writeFileSync(path, this.toJson({ indent: 2 }), "utf8");
   }
 
-  /** Export the scene, PNG, diagnostics and optional SVG to a new directory. */
-  async export(outDir: string, options: { chromiumPath?: string; timeoutMs?: number; svg?: boolean } = {}): Promise<void> {
+  /** Export the scene, PNG, diagnostics and optional SVG to a new directory (or replace an existing one with `overwrite: true`). */
+  async export(
+    outDir: string,
+    options: { chromiumPath?: string; timeoutMs?: number; svg?: boolean; overwrite?: boolean } = {},
+  ): Promise<void> {
     const destination = resolve(outDir);
     const chromiumPath = options.chromiumPath ?? process.env.CHROMIUM_PATH;
     const browser = { ...options, chromiumPath: chromiumPath && resolve(chromiumPath) };
@@ -425,9 +447,44 @@ class SeededRandom {
   }
 }
 
+function assertFiniteNumbers(label: string, values: Record<string, number>): void {
+  for (const [name, value] of Object.entries(values)) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new Error(`Scene.${label} requires a finite number for '${name}' (got ${String(value)}).`);
+    }
+  }
+}
+
+function applyBaseOptions(
+  element: ElementLike,
+  options: BaseOptions,
+  { preserveRoundness = false }: { preserveRoundness?: boolean } = {},
+): void {
+  const backgroundColor = options.backgroundColor ?? options.background_color;
+  if (backgroundColor !== undefined) element.backgroundColor = backgroundColor;
+  const fillStyle = options.fillStyle ?? options.fill_style;
+  if (fillStyle !== undefined) element.fillStyle = fillStyle;
+  if (options.roughness !== undefined) element.roughness = options.roughness;
+  if (options.opacity !== undefined) element.opacity = options.opacity;
+  if (!preserveRoundness) {
+    const cornerRadius = options.cornerRadius ?? options.corner_radius;
+    if (options.roundness !== undefined) {
+      element.roundness = options.roundness;
+    } else if (cornerRadius !== undefined) {
+      element.roundness = cornerRadius > 0 ? { type: 3, value: cornerRadius } : null;
+    }
+  }
+}
+
 function pointBounds(points: Array<[number, number]>): [number, number, number, number] {
   if (points.length === 0) {
     throw new Error("At least one point is required.");
+  }
+  for (let index = 0; index < points.length; index += 1) {
+    const [x, y] = points[index];
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      throw new Error(`Point at index ${index} requires finite coordinates (got [${String(x)}, ${String(y)}]).`);
+    }
   }
   return [
     Math.min(...points.map(([x]) => x)),

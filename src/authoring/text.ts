@@ -1,17 +1,21 @@
 import type { Scene } from "./scene.js";
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
-import { fitText, FitTextOptions, FittedText } from "../card/text-fit.js";
+import { fitText, FitTextOptions, FittedText, TextMetrics, textWidth } from "../card/text-fit.js";
 export * from "../card/text-fit.js";
 
 export function measureText(
   content: string,
-  options: { size?: number; width?: number | null; family?: number; lineHeight?: number } = {},
+  options: { size?: number; width?: number | null; family?: number; lineHeight?: number; metrics?: TextMetrics } = {},
 ): Bounds {
   const size = options.size ?? 18;
   const lineHeight = options.lineHeight ?? 1.22;
   const lines = content.split("\n");
   const fixedWidth = options.width ?? null;
-  const measuredWidth = fixedWidth ?? Math.max(...lines.map((line) => line.length), 0) * size * 0.62;
+  const measuredWidth = fixedWidth ?? (
+    options.metrics && options.metrics !== "approximate"
+      ? textWidth(content, size, options.metrics)
+      : Math.max(...lines.map((line) => line.length), 0) * size * 0.62
+  );
   return new Bounds(0, 0, measuredWidth, lines.length * size * lineHeight);
 }
 

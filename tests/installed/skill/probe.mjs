@@ -136,7 +136,7 @@ const categoryRows = [...catalog.matchAll(/^\| <a id="([a-z0-9-]+)"><\/a>([^|]+)
 const categoryKeys = categoryRows.map(row => row[1]);
 // Keys are the type-reference slugs in the Diagram Design catalog at 1acb877.
 const expectedKeys = `architecture architecture-delta it-state flowchart sequence state er steps timeline git-graph
-swimlane quadrant radar polar loop nested tree org-chart layers exploded axonometric-plan venn pyramid bar waterfall treemap heatmap line gantt scatter high-level process medallion
+swimlane quadrant radar polar loop nested tree file-tree org-chart layers exploded axonometric-plan venn pyramid bar waterfall treemap heatmap line gantt scatter high-level process medallion
 data-flow dp-integration dp-security-matrix sankey fishbone wardley kanban journey service-blueprint deployment dependency
 uml-class story-map db-schema sbgn requirement-traceability event-modeling unit-grid schedule-network`.split(/\s+/);
 assert.deepEqual(categoryKeys.toSorted(), expectedKeys.toSorted(), 'Catalog categories must match the source keys.');

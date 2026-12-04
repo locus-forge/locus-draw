@@ -77,8 +77,10 @@ Use [view conventions](references/views.md) to refine the reader’s question.
    entry visible and follow the links through to the outcome. Build PlantUML as
    written first and use [grid placement](references/placement.md) where alignment
    clarifies a link. In JS, place supporting cards near the step that uses them.
-   Use `layout.connect` for straight aligned links and shallow curves between
-   clear offset ports.
+   Use `layout.connect` and the layout primitives for soft connectors by default:
+   straight aligned links, shallow curves between clear offset ports, and
+   softly rounded bends on every multi-segment or tree turn (avoid sharp 90°
+   corners unless explicitly requested with `cornerRadius: 0`).
 4. **Attach supporting information.** Use [transfer details and sources](references/details.md)
    to attach supporting Markdown and citations to named PlantUML elements.
    Keep conditions, actions, and other facts needed to follow the diagram visible.
