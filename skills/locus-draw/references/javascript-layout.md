@@ -158,7 +158,10 @@ connector paths need to be predictable. Set the grid before drawing cards.
   as columns and tight `leafGap` spacing for final leaf rows. Use this for
   conceptual capability or taxonomy trees with icon cards and aligned right-hand
   `sidecars` (for on-disk directory hierarchies, prefer `layout.indentedTree`
-  in [File tree](js/type-file-tree.md)).
+  in [File tree](js/type-file-tree.md)). Prefer cards roughly 20–30% wider than
+  default when reasonable titles would otherwise wrap: single-line titles reduce
+  row height and fit more sibling branches on one screen without stretching cards
+  into wide banners.
 
 ![Conceptual horizontal hierarchy built with layout.horizontalTree and aligned right-hand sidecars](../assets/common-cases/horizontal-tree.png)
 
