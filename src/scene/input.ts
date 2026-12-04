@@ -13,7 +13,7 @@ type VisitValue = (value: unknown, path: string) => void;
 const profiles = [
   "legacy", "e2", "c4-2b", "compact-b-structure-v1",
   "compact-b-scenario-candidate-v1", "archimate-application-v1",
-  "c4-reference-v1", "editorial-v1", "editorial-v2", "editorial-v3", "task-card-v1",
+  "c4-reference-v1", "editorial-v1", "editorial-v2", "editorial-v3", "c4-modern-v1", "task-card-v1",
 ];
 const sides = ["top", "right", "bottom", "left"];
 const strokes = ["solid", "dashed", "dotted"];

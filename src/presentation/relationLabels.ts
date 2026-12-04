@@ -4,9 +4,9 @@ import type { DrawEdge, DrawLayoutInput, DrawingModel, LabelAnchor, SceneElement
 import type { RelationShape, SourceDiagnostic, SourcePort, SourceSide } from '../source/types.js';
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { createWorkBudget, requireWorkBudget, pairSearchBudget, PairComparisonLimit, LayoutResourceError, resourceLimit, assertDerivedBox, assertDerivedPoints, type WorkBudget } from '../limits.js';
-import { C4_REFERENCE_PROFILE, hasEditorialCardOptions, diagramRouting, isDiagramPresentationProfile, relationPresentation } from './profiles.js';
+import { C4_REFERENCE_PROFILE, hasEditorialCardOptions, diagramRouting, routePaint, isDiagramPresentationProfile, relationPresentation } from './profiles.js';
 import { nativeTextWidth, renderedTextWidth } from './cards/text.js';
-import { absoluteRoutePoints as routeEndpoints, measureRoute, terminalTriangle, routeSegments, matchesRouteShape, segmentEntersBox, segmentTouchesBox,
+import { absoluteRoutePoints as routeEndpoints, measureRoute, terminalHead, terminalApproach, strokeRadius, headTouchesBox, type RoutePaint, routeSegments, matchesRouteShape, segmentEntersBox, segmentTouchesBox,
   curveQuality, curvePairQuality, type MeasuredRoute, type RoutePoint } from './routeGeometry.js';
 import { DrawSceneError, relationRouteRepair, curveReadabilityRepair, curveLabelSlotRepair } from './errors.js';
 import { recallRoutes, type RouteHistory } from './routeHistory.js';
@@ -65,15 +65,16 @@ const ROUNDED_RADIUS = 16;
 const edgeShape = (model: RouteModel, id: string) => effectiveRelationShape(relationPresentation(model, id), diagramRouting(model));
 // Shape each candidate before any obstacle or label decision.
 const candidatePoints = (points: Points, shape: RelationShape, budget: WorkBudget, path: string) => shape === 'rounded' ? rounded(points, budget, path) : points;
-const metricCaches = new WeakMap<WorkBudget, WeakMap<Points, Map<RelationShape, MeasuredRoute>>>();
-function measuredPoints(points: Points, shape: RelationShape, budget: WorkBudget, path: string): MeasuredRoute {
+const metricCaches = new WeakMap<WorkBudget, WeakMap<Points, Map<string, MeasuredRoute>>>();
+function measuredPoints(points: Points, shape: RelationShape, budget: WorkBudget, path: string, paint?: RoutePaint): MeasuredRoute {
   let cache = metricCaches.get(budget);
   if (!cache) metricCaches.set(budget, cache = new WeakMap());
   let shapes = cache.get(points);
   if (!shapes) cache.set(points, shapes = new Map());
-  if (!shapes.has(shape)) shapes.set(shape, measureRoute({x:0,y:0,points,angle:0,roughness:0,
-    roundness:shape === 'curved' ? {type:2} : null}, {budget,path,lazy:true}));
-  return shapes.get(shape)!;
+  const key = paint ? [shape, paint.endArrowhead, paint.strokeWidth, paint.strokeStyle].join('/') : shape;
+  if (!shapes.has(key)) shapes.set(key, measureRoute({x:0,y:0,points,angle:0,roughness:0,
+    roundness:shape === 'curved' ? {type:2} : null}, {budget,path,lazy:true,paint}));
+  return shapes.get(key)!;
 }
 function boundaryToward(box: Box, target: PointInput): RoutePoint {
   const center: RoutePoint = [box.x + box.width / 2, box.y + box.height / 2];
@@ -203,15 +204,17 @@ function simpleOrthogonalCandidates(start: number[], end: number[], sourceSide: 
   });
 }
 
-function simpleRouteClear(points: Points, edge: EdgeEndpoints, boxes: Boxes, textObstacles: readonly Box[], budget: WorkBudget, shape: RelationShape = 'orthogonal') {
+function simpleRouteClear(points: Points, edge: EdgeEndpoints, boxes: Boxes, textObstacles: readonly Box[], budget: WorkBudget, shape: RelationShape = 'orthogonal', paint?: RoutePaint) {
   const path = resourcePath(budget, edge.id);
   budget.list(points.length, path); budget.charge('values', points.length, path);
-  const route = measuredPoints(candidatePoints(points, shape, budget, path), shape, budget, path);
+  const route = measuredPoints(candidatePoints(points, shape, budget, path), shape, budget, path, paint);
   for (const [id, box] of boxes) {
     budget.charge('comparisons', 1, path);
-    if (id === edge.from || id === edge.to ? route.intersectsBox(box) : route.touchesBox(box, 4)) return false;
+    const endpoint = id === edge.from || id === edge.to;
+    if (endpoint ? route.intersectsBox(box) : route.touchesBox(box, 4 + strokeRadius(route))) return false;
+    if (paint && headTouchesBox(route, bounds(box), 4, endpoint)) return false;
   }
-  return !textObstacles.some(box => { budget.charge('comparisons', 1, path); return route.touchesBox(box, 4); });
+  return !textObstacles.some(box => { budget.charge('comparisons', 1, path); return route.touchesBox(box, 4 + strokeRadius(route)) || Boolean(paint && headTouchesBox(route, bounds(box), 4)); });
 }
 
 function authoredOrthogonal(start: number[], end: number[], sourceSide: SourceSide, targetSide: SourceSide, waypoints: readonly Position[] | undefined, preserveWaypoints = false) {
@@ -332,7 +335,7 @@ function obstacleDetourCandidates(start: number[], end: number[], sourceSide: So
   ].map(compactPoints).filter(candidate => followsPortDirections(candidate, sourceSide, targetSide));
 }
 
-function defaultTextClearRoute(edge: EdgeEndpoints, route: RouteSides, boxes: Boxes, textObstacles: readonly Box[], budget: WorkBudget, path: string, shape: RelationShape = 'orthogonal') {
+function defaultTextClearRoute(edge: EdgeEndpoints, route: RouteSides, boxes: Boxes, textObstacles: readonly Box[], budget: WorkBudget, path: string, shape: RelationShape = 'orthogonal', paint?: RoutePaint) {
   const source = boxes.get(edge.from), target = boxes.get(edge.to);
   if (!source || !target) return null;
   const pairs: [SourceSide, SourceSide][] = [[route.sourceSide, route.targetSide],
@@ -357,7 +360,7 @@ function defaultTextClearRoute(edge: EdgeEndpoints, route: RouteSides, boxes: Bo
     budget.list(simple.length + detours.length, path);
     budget.charge('values', simple.length + detours.length, path);
     for (const candidate of [...simple, ...detours]) {
-      if (simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape)) candidates.push(candidate);
+      if (simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint)) candidates.push(candidate);
     }
   }
   budget.list(candidates.length, path);
@@ -619,7 +622,7 @@ export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: Rout
   if (!isDiagramPresentationProfile(model.presentationProfile)) return route.points;
   const choice = relationPresentation(model, edge.id), ports = choice.ports;
   let points: Points | null | undefined = route.points;
-  const shape = edgeShape(model, edge.id);
+  const shape = edgeShape(model, edge.id), paint = routePaint(model, edge.id);
   if (shape === 'straight' || shape === 'curved') {
     const source = boxes.get(edge.from)!, target = boxes.get(edge.to)!;
     const waypoints = model.layout.routes?.[edge.id]?.waypoints;
@@ -636,7 +639,7 @@ export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: Rout
         : compactPoints(route.points);
     points = waypoints?.length ? points : compactPoints(points);
     assertDerivedPoints(points, path, budget);
-    if (!simpleRouteClear(points, edge, boxes, textObstacles, budget, shape)) {
+    if (!simpleRouteClear(points, edge, boxes, textObstacles, budget, shape, paint)) {
       const sourceSide = ports?.from?.side ?? route.sourceSide, targetSide = ports?.to?.side ?? route.targetSide;
       if (shape === 'straight') throw declaredRouteObstructed(edge.id);
       if (waypoints?.length) {
@@ -647,13 +650,13 @@ export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: Rout
             `Relation ${JSON.stringify(edge.id)} has authored waypoint ${index + 1} [${point.join(', ')}] within the required 4-unit clearance of protected page text [${text.x}, ${text.y}, ${text.width}, ${text.height}]. Move this waypoint away from the text or move the page text.`);
         }
         const supported = boundedCurveSupports(authoredOrthogonal(start, end, sourceSide, targetSide, waypoints, true), budget, path);
-        if (supported && simpleRouteClear(supported, edge, boxes, textObstacles, budget, shape)) return supported;
+        if (supported && simpleRouteClear(supported, edge, boxes, textObstacles, budget, shape, paint)) return supported;
         throw declaredRouteObstructed(edge.id);
       }
       const candidates = [...simpleOrthogonalCandidates(start, end, sourceSide, targetSide, budget, path, true),
         ...obstacleDetourCandidates(start, end, sourceSide, targetSide, boxes, textObstacles, budget, path)];
       candidates.push(...candidates.map(candidate => boundedCurveSupports(candidate, budget, path)).filter(candidate => candidate !== null));
-      points = candidates.find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape));
+      points = candidates.find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
       if (!points) throw declaredRouteObstructed(edge.id);
     }
     return points;
@@ -667,24 +670,24 @@ export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: Rout
     if (waypoints?.length) points = authoredOrthogonal(start, end, sourceSide, targetSide, waypoints);
     else {
       points = simpleOrthogonalCandidates(start, end, sourceSide, targetSide, budget, path)
-        .find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape));
+        .find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
       const existing = compactPoints(route.points);
       if (!points && same(existing[0], start) && same(existing.at(-1)!, end)
         && followsPortDirections(existing, sourceSide, targetSide)
-        && simpleRouteClear(existing, edge, boxes, textObstacles, budget, shape)) points = existing;
+        && simpleRouteClear(existing, edge, boxes, textObstacles, budget, shape, paint)) points = existing;
       if (!points) {
         const repaired = repairMovedEndpointCorridors(route.points, {
           sourceBox: boxes.get(edge.from)!, targetBox: boxes.get(edge.to)!, sourcePort: start, targetPort: end,
           sourceSide, targetSide, sourceMoved: true, targetMoved: true,
         }, budget, path);
-        if (repaired && simpleRouteClear(repaired, edge, boxes, textObstacles, budget, shape)) points = repaired;
+        if (repaired && simpleRouteClear(repaired, edge, boxes, textObstacles, budget, shape, paint)) points = repaired;
       }
       if (!points) points = obstacleDetourCandidates(start, end, sourceSide, targetSide, boxes, textObstacles, budget, path)
-        .find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape));
+        .find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
       if (!points) throw declaredRouteObstructed(edge.id);
     }
-  } else if (!simpleRouteClear(points, edge, boxes, textObstacles, budget, shape)) {
-    points = defaultTextClearRoute(edge, route, boxes, textObstacles, budget, path, shape);
+  } else if (!simpleRouteClear(points, edge, boxes, textObstacles, budget, shape, paint)) {
+    points = defaultTextClearRoute(edge, route, boxes, textObstacles, budget, path, shape, paint);
     if (!points) throw new DrawSceneError('No bounded default-port route clears the protected page text.', [{
       code: 'DEFAULT_ROUTE_TEXT_OBSTRUCTED', path: `/relations/${edge.id}`,
       message: 'Move the cards or declare an explicit route whose painted path clears protected page and area text.',
@@ -840,7 +843,7 @@ export function reconcileDiagramEndpoints(
         const obstacles = new Map<string, Box>([...boxes, ...text.filter(e => e.part?.kind !== 'edge').map(e => [e.id, e] as const)]);
         const saved = recalled.find(e => e.id === arrow.id)!;
         if (JSON.stringify(saved.labelAnchor) !== JSON.stringify(arrow.labelAnchor)
-          || !simpleRouteClear(points, edge, obstacles, occupied, budget, edgeShape(model, edge.id))) return false;
+          || !simpleRouteClear(points, edge, obstacles, occupied, budget, edgeShape(model, edge.id), routePaint(model, edge.id))) return false;
         const label = candidate.find(e => e.part?.kind === 'edge' && e.part.subjectId === edge.id && e.part.role === 'label');
         const checked = relationLabelGeometry(model, label ? {...edge, displayText: label.text} : edge,
           points, obstacles, occupied, routes, [], budget, arrow.labelAnchor);
@@ -866,8 +869,8 @@ export function reconcileDiagramEndpoints(
     const path = resourcePath(budget, edge.id);
     budget.charge('values', arrow.points.length * 3, path);
     const points = routeEndpoints(arrow), shape = edgeShape(model, edge.id);
-    const route = measuredPoints(points, shape, budget, path);
-    const pair = {route, head: terminalTriangle(route),
+    const route = measuredPoints(points, shape, budget, path, routePaint(model, edge.id));
+    const pair = {route, checkHead: true,
       label: currentByRole.get(`edge\u0000${edge.id}\u0000label`) as SizedElement | undefined,
       mask: currentByRole.get(`edge\u0000${edge.id}\u0000label-mask`) as SizedElement | undefined};
     for (const id of movedNodes) {
@@ -979,14 +982,14 @@ export function reconcileDiagramEndpoints(
             targetSide: choice.ports?.to?.side ?? sideForPoint(targetBox, ends[1])},
           moved, obstacles, occupied, foreignRoutes, [], work, {previous: beforePoints, diagnostics, remainingRelations: remaining});
         points = selected.points;
-        if (!simpleRouteClear(points, edge, boxes, [], work, shape)
+        if (!simpleRouteClear(points, edge, boxes, [], work, shape, routePaint(model, edge.id))
           || shape !== 'curved' && shape !== 'straight' && !validMovedEndpointRoute(points, options, Boolean(choice.ports?.from), Boolean(choice.ports?.to), work, path)) throw declaredRouteObstructed(edge.id);
       } else {
         if (!anyEndpointMoved) continue;
         if (shape === 'straight' || shape === 'curved') {
           points = shape === 'straight' ? [sourcePort, targetPort]
             : incomingPoints.map((point, index) => index === 0 ? sourcePort : index === incomingPoints.length - 1 ? targetPort : point);
-          if (!simpleRouteClear(points, edge, boxes, [], work, shape)) throw declaredRouteObstructed(edge.id);
+          if (!simpleRouteClear(points, edge, boxes, [], work, shape, routePaint(model, edge.id))) throw declaredRouteObstructed(edge.id);
         } else points = repairMovedEndpointCorridors(incomingPoints, options, work, path);
       }
       if (!Array.isArray(points) || points.length < 2 || points.length > 256) {
@@ -1092,19 +1095,19 @@ const intersects = (left: Box, right: Box, clearance = 4) => left.x < right.x + 
 
 /** The parts actually drawn, shared by candidate admission and uncapped move safety. */
 function drawnPairTouchesBox(
-  {route, head = [], label, mask}: {route?: MeasuredRoute; head?: RoutePoint[]; label?: Box; mask?: Box},
+  {route, checkHead, label, mask}: {route?: MeasuredRoute; checkHead?: boolean; label?: Box; mask?: Box},
   box: Box, budget: WorkBudget, path: string, endpoint = false,
 ) {
   budget.charge('comparisons', 1, path);
-  if (route && (endpoint ? route.intersectsBox(box) : route.touchesBox(box, 4))
+  if (route && (endpoint ? route.intersectsBox(box) : route.touchesBox(box, 4 + strokeRadius(route)))
     || label && intersects(label, box) || mask && intersects(mask, box, 0)) return true;
-  return head.some((point, index) => segmentEntersBox([point, head[(index + 1) % head.length]], bounds(box)));
+  return Boolean(route && checkHead && headTouchesBox(route, bounds(box), route.paint ? 4 : 0, endpoint));
 }
 
 export function relationLabelTypography(model: LabelModel) {
   const profile = model.presentationProfile;
-  const fontSize = hasEditorialCardOptions(profile) ? 13 : profile === C4_REFERENCE_PROFILE || profile === 'task-card-v1' ? 14 : 15;
-  const fontFamily = profile === C4_REFERENCE_PROFILE || hasEditorialCardOptions(profile) || profile === 'task-card-v1' ? 2 : 3;
+  const fontSize = hasEditorialCardOptions(profile) ? 13 : profile === C4_REFERENCE_PROFILE || profile === 'c4-modern-v1' || profile === 'task-card-v1' ? 14 : 15;
+  const fontFamily = profile === C4_REFERENCE_PROFILE || profile === 'c4-modern-v1' || hasEditorialCardOptions(profile) || profile === 'task-card-v1' ? 2 : 3;
   return {fontSize, fontFamily: model.handwritten ? 5 : fontFamily};
 }
 
@@ -1289,13 +1292,13 @@ export function relationLabelGeometry(
   const originalMetrics = relationLabelMetrics(model, edge, budget);
   const metrics = relationRouteLabelMetrics(model, edge, points, budget, originalMetrics);
   if (!metrics || !originalMetrics) return null;
-  const ownRoute = measuredPoints(points, edgeShape(model, edge.id), budget, path);
+  const ownRoute = measuredPoints(points, edgeShape(model, edge.id), budget, path, routePaint(model, edge.id));
   budget.charge('values', boxes.size + routes.size, path);
   budget.charge('comparisons', routes.size, path);
   const obstacles = [...boxes.values()];
   const foreignRoutes: MeasuredRoute[] = [];
   for (const [id, route] of routes) {
-    if (id !== edge.id) foreignRoutes.push(measuredPoints(route, edgeShape(model, id), budget, path));
+    if (id !== edge.id) foreignRoutes.push(measuredPoints(route, edgeShape(model, id), budget, path, routePaint(model, id)));
   }
   const { fontSize, fontFamily } = metrics;
   const choice = relationPresentation(model, edge.id);
@@ -1313,7 +1316,7 @@ export function relationLabelGeometry(
   if (authored && choice.ports) candidates = candidates.flatMap(anchor => [anchor,
     ...[8, 16, 24].filter(gap => gap !== anchor.gap).map(gap => ({...anchor, gap}))]);
   if (validAnchor(preferredAnchor)) candidates.unshift(preferredAnchor);
-  const head = terminalTriangle(ownRoute);
+
   const locations = new Map<number, RoutePoint>();
   const cachedRoute = {pointAt(at: number) {
     if (!locations.has(at)) locations.set(at, ownRoute.pointAt(at));
@@ -1326,11 +1329,11 @@ export function relationLabelGeometry(
       if (obstacles.some(node => drawnPairTouchesBox({label:box}, node, budget, path))
         || occupied.some(other => {budget.charge('comparisons',1,path); return intersects(box,other);})
         || !authored && areaBoundaries.some(segment => {budget.charge('comparisons',1,path); return segmentTouchesBox(segment, bounds(box),8);})) continue;
-      if (head.some((point, index) => segmentTouchesBox([point, head[(index + 1) % head.length]], bounds(box), 4))) continue;
-      if (foreignRoutes.some(route => route.touchesBox(box, 4))) continue;
-      const ownDistance = ownRoute.distanceToBox(box);
+      if (headTouchesBox(ownRoute, bounds(box), 4)) continue;
+      if (foreignRoutes.some(route => route.touchesBox(box, 4 + strokeRadius(route)) || route.paint && headTouchesBox(route, bounds(box), 4))) continue;
+      const ownDistance = ownRoute.distanceToBox(box) - strokeRadius(ownRoute);
       if (ownDistance > Math.max(24, 2 * fontSize)) continue;
-      if (foreignRoutes.some(route => route.distanceToBox(box) <= ownDistance + 4)) continue;
+      if (foreignRoutes.some(route => route.distanceToBox(box) - strokeRadius(route) <= ownDistance + 4)) continue;
       return { text: fitted.text, fontSize, fontFamily, anchor, box };
     }
   }
@@ -1545,7 +1548,7 @@ export function assertPlacedCurveLabels(model: RouteModel, labels: ReadonlyMap<s
 /** A final check is necessary: later pair selection can change a foreign route. */
 export function assertReadableCurves(model: RouteModel, routes: Routes, budget: WorkBudget) {
   if (![...routes.keys()].some(id => edgeShape(model, id) === 'curved')) return;
-  const measured = [...routes].map(([id, points]): [string, MeasuredRoute] => [id, measuredPoints(points, edgeShape(model, id), budget, resourcePath(budget,id))]);
+  const measured = [...routes].map(([id, points]): [string, MeasuredRoute] => [id, measuredPoints(points, edgeShape(model, id), budget, resourcePath(budget,id), routePaint(model, id))]);
   for (const [id, own] of measured) {
     if (edgeShape(model, id) !== 'curved') continue;
     const reason = curveDefect(own, measured.filter(([other]) => other !== id));
@@ -1572,24 +1575,24 @@ function pairScore(points: Points, own: MeasuredRoute, foreign: MeasuredRoute[],
   }
   const stability = previous && previous.length === points.length
     ? points.reduce((sum, point, index) => sum + pointDistance(point, previous[index]), 0) : 0;
-  return pairBaseCost(points, own.length) + (own.kind === 'native-curve' && budget.purpose === 'build' ? 2 * points.length : 0)
+  return pairBaseCost(points, own.length, own.paint) + (own.kind === 'native-curve' && budget.purpose === 'build' ? 2 * points.length : 0)
     + 120 * crossings + 40 * contacts + 4 * shared + Math.min(1, 0.005 * stability);
 }
 
-function pairBaseCost(points: Points, length: number) {
+function pairBaseCost(points: Points, length: number, paint?: RoutePaint) {
   const turns = points.slice(1, -1).reduce((sum, point, i) => {
     const a = points[i], b = points[i + 2], dx = point[0] - a[0], dy = point[1] - a[1];
     return sum + Math.abs(Math.atan2(dx * (b[1] - point[1]) - dy * (b[0] - point[0]), dx * (b[0] - point[0]) + dy * (b[1] - point[1]))) / (Math.PI / 2);
   }, 0);
   // Excalidraw halves the final point distance, up to a 15-unit triangle.
-  const shortHead = Math.max(0, 30 - pointDistance(points.at(-2)!, points.at(-1)!));
+  const shortHead = Math.max(0, terminalApproach(paint) - pointDistance(points.at(-2)!, points.at(-1)!));
   const shortSource = Math.max(0, 12 - pointDistance(points[0], points[1]));
   return length + 8 * turns + 4 * (shortHead + shortSource);
 }
 
-function fullHeadCandidate(points: Points, shape: RelationShape, budget: WorkBudget, path: string, shorten = false) {
+function fullHeadCandidate(points: Points, shape: RelationShape, budget: WorkBudget, path: string, shorten: boolean, paint?: RoutePaint) {
   // Reserve the same radius consumed by rounded geometry before the native 30-unit approach.
-  const length = shape === 'rounded' ? 30 + ROUNDED_RADIUS : shape === 'curved' && budget.purpose === 'build' ? 45 : 30;
+  const length = terminalApproach(paint) + (shape === 'rounded' ? ROUNDED_RADIUS : shape === 'curved' && budget.purpose === 'build' ? 15 : 0);
   if (points.length < 4 || !shorten && pointDistance(points.at(-2)!, points.at(-1)!) >= length) return null;
   budget.charge('values', points.length * 2, path); budget.charge('comparisons', points.length * 2, path);
   points = compactPoints(points);
@@ -1624,7 +1627,7 @@ export function selectRelationPair(
   // native history keep their existing repair contract; never regenerate Undo.
   const checkQuality = shape === 'curved' && budget.purpose === 'build';
   const manual = Boolean(model.layout.routes?.[edge.id]?.waypoints?.length);
-  const choice = relationPresentation(model, edge.id);
+  const choice = relationPresentation(model, edge.id), paint = routePaint(model, edge.id);
   const source = boxes.get(edge.from)!, target = boxes.get(edge.to)!;
   const sourceSide = choice.ports?.from?.side ?? route.sourceSide;
   const targetSide = choice.ports?.to?.side ?? route.targetSide;
@@ -1645,15 +1648,15 @@ export function selectRelationPair(
     if (shape !== 'curved' && (choice.ports?.from || choice.ports?.to)
       && !followsPortDirections(candidate, choice.ports?.from?.side ?? sideForPoint(source, candidate[0]),
         choice.ports?.to?.side ?? sideForPoint(target, candidate.at(-1)!))) return false;
-    const measured = measuredPoints(candidate, shape, work, path);
-    const head = terminalTriangle(measured);
-    if (head.length !== 3) {clearanceFailure ??= 'The native terminal triangle is degenerate.'; return false;}
+    const measured = measuredPoints(candidate, shape, work, path, paint);
+    const head = terminalHead(measured);
+    if (head.length !== 3) {clearanceFailure ??= 'The native arrowhead is degenerate.'; return false;}
     for (const [id, box] of boxes) {
-      if (!drawnPairTouchesBox({route: measured, head}, box, work, path, id === edge.from || id === edge.to)) continue;
+      if (!drawnPairTouchesBox({route: measured, checkHead: true}, box, work, path, id === edge.from || id === edge.to)) continue;
       clearanceFailure ??= `The rendered route or head intersects obstacle ${JSON.stringify(id)} at [${box.x}, ${box.y}, ${box.width}, ${box.height}].`;
       return false;
     }
-    for (const box of occupied) if (measured.touchesBox(box,4)) {
+    for (const box of occupied) if (measured.touchesBox(box, 4 + strokeRadius(measured)) || paint && headTouchesBox(measured, bounds(box), 4)) {
       clearanceFailure ??= `The rendered route violates the 4-unit clearance of a placed label at [${box.x}, ${box.y}, ${box.width}, ${box.height}].`;
       return false;
     }
@@ -1661,7 +1664,7 @@ export function selectRelationPair(
   };
   if (manual || shape === 'straight') {
     if (checkQuality) {
-      const reason = curveDefect(measuredPoints(points, shape, budget, path));
+      const reason = curveDefect(measuredPoints(points, shape, budget, path, paint));
       if (reason) throw unreadableCurve(edge.id, reason);
     }
     return {points, label: labelFor(points, budget)};
@@ -1687,7 +1690,7 @@ export function selectRelationPair(
   const selection: {best: RelationPair | null; pending: RelationPair | null} = {best: null, pending: null};
   let score = Infinity, qualityFailure: string | null = null;
   const foreignFor = (work: WorkBudget) => [...routes].filter(([id]) => id !== edge.id)
-    .map(([id, values]) => measuredPoints(values, edgeShape(model, id), work, path));
+    .map(([id, values]) => measuredPoints(values, edgeShape(model, id), work, path, routePaint(model, id)));
   // Every edge owns its short search; only expansion consumes the shared allowance.
   let stage: string = 'first', foreign: MeasuredRoute[] | null = null;
   const work = pairSearchBudget(budget, () => stage, remainingRelations);
@@ -1705,11 +1708,11 @@ export function selectRelationPair(
     const key = JSON.stringify(candidate);
     if (seen.has(key)) return true;
     seen.add(key);
-    if (selection.best && pairBaseCost(candidate, routeLength(candidate)) >= score - 1e-6) return true;
+    if (selection.best && pairBaseCost(candidate, routeLength(candidate), paint) >= score - 1e-6) return true;
     if (!clear(candidate, work)) return false;
     if (checkQuality) {
-      const reason = curveDefect(measuredPoints(candidate, shape, work, path), [...routes]
-        .filter(([id]) => id !== edge.id).map(([id, values]) => [id, measuredPoints(values, edgeShape(model,id), work,path)]));
+      const reason = curveDefect(measuredPoints(candidate, shape, work, path, paint), [...routes]
+        .filter(([id]) => id !== edge.id).map(([id, values]) => [id, measuredPoints(values, edgeShape(model,id), work,path, routePaint(model, id))]));
       if (reason) {qualityFailure ??= reason; return false;}
     }
     const label = labelFor(candidate, work);
@@ -1720,7 +1723,7 @@ export function selectRelationPair(
     }
     if (!selection.best) {selection.best = {points: candidate, label}; stage = 'required';}
     if (!foreign) foreign = foreignFor(work);
-    const measured = measuredPoints(candidate, shape, work, path);
+    const measured = measuredPoints(candidate, shape, work, path, paint);
     const value = pairScore(candidate, measured, foreign, previous, work, path);
     if (value < score - 1e-6) { selection.best = {points: candidate, label}; score = value; }
     return true;
@@ -1730,7 +1733,7 @@ export function selectRelationPair(
     if (checkQuality && candidate.length > 3) {
       evaluate(sparseCurveSupports(candidate, work, path));
     }
-    if (!previous && shape === 'curved' && selection.best && pairBaseCost(candidate, routeLength(candidate)) >= score - 1e-6) return;
+    if (!previous && shape === 'curved' && selection.best && pairBaseCost(candidate, routeLength(candidate), paint) >= score - 1e-6) return;
     if (!previous && shape === 'curved' && candidate.length > 2
       && candidate.some((point, index) => index && pointDistance(candidate[index - 1], point) > 30)) {
       const support = boundedCurveSupports(candidate, work, path);
@@ -1740,7 +1743,7 @@ export function selectRelationPair(
   try {
     for (const candidate of initial) {
       if (checkQuality) visit(candidate);
-      const fullHead = fullHeadCandidate(candidate, shape, work, path, shortenHead);
+      const fullHead = fullHeadCandidate(candidate, shape, work, path, shortenHead, paint);
       if (fullHead) visit(candidatePoints(fullHead, shape, work, path));
       if (!checkQuality) visit(candidate);
     }
@@ -1772,7 +1775,7 @@ export function selectRelationPair(
       alternatives.sort((a, b) => { work.charge('comparisons', 1, path); return routeLength(a) - routeLength(b); });
       for (const candidate of alternatives) {
         if (checkQuality) visit(candidatePoints(candidate, shape, work, path));
-        const fullHead = fullHeadCandidate(candidate, shape, work, path, shortenHead);
+        const fullHead = fullHeadCandidate(candidate, shape, work, path, shortenHead, paint);
         if (fullHead) visit(candidatePoints(fullHead, shape, work, path));
         if (!checkQuality) visit(candidatePoints(candidate, shape, work, path));
       }
@@ -1784,7 +1787,7 @@ export function selectRelationPair(
       alternatives.sort((a, b) => { work.charge('comparisons', 1, path); return routeLength(a) - routeLength(b); });
       for (const candidate of alternatives) {
         if (checkQuality) visit(candidatePoints(candidate, shape, work, path));
-        const fullHead = fullHeadCandidate(candidate, shape, work, path, shortenHead);
+        const fullHead = fullHeadCandidate(candidate, shape, work, path, shortenHead, paint);
         if (fullHead) visit(candidatePoints(fullHead, shape, work, path));
         if (!checkQuality) visit(candidatePoints(candidate, shape, work, path));
       }

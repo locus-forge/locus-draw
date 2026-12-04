@@ -1,3 +1,4 @@
+import { isRoleCardProfile } from './profiles.js';
 import { editorialToneFor } from '../source/profiles.js';
 import { SAVED_NARROW_EDITORIAL_CARD } from './cards/templates/editorial-v2.js';
 import { handwrittenElement, matchesPresentationFont } from "../scene/handwritten.js";
@@ -59,7 +60,7 @@ const box = (element: SceneElementView): Box => ({ x: element.x, y: element.y, w
 const titleFontSize = (model: DrawingModel) => model.presentationProfile === C4_REFERENCE_PROFILE ? 31 : 40;
 const pageHeaderSpecs = (model: DrawingModel) => [
   ...(model.page!.eyebrow ? [{ role: 'eyebrow', source: model.page!.eyebrow, size: 12, gap: 8, color: '#5A6580' }] : []),
-  { role: 'title', source: model.page!.title, size: titleFontSize(model), gap: model.page!.question ? 8 : 0, color: '#2D3142' },
+  { role: 'title', source: model.page!.title, size: titleFontSize(model), gap: model.page!.question ? 8 : 0, color: model.presentationProfile === 'c4-modern-v1' ? '#172C32' : '#2D3142' },
   ...(model.page!.question ? [{ role: 'question', source: model.page!.question, size: 18, gap: 0, color: '#4F5D75' }] : []),
 ];
 const canonicalAutoPageWidth = (model: DrawingModel, budget: WorkBudget) => {
@@ -184,7 +185,7 @@ function usedLegendItems(model: DrawingModel): LegendRow[] {
   const template = modelCardTemplate(model);
   return [
     ...model.nodes.map(node => ({
-      label: template.id === 'editorial-v3' ? roleLegendLabel(node, template, resolveNativePresentation(node, { template }))
+      label: isRoleCardProfile(template.id) ? roleLegendLabel(node, template, resolveNativePresentation(node, { template }))
         : [node.technical?.external === true ? 'External' : '',
         editorialToneFor(model.layout?.presentation?.nodeTones, node.id) ?? (model.layout?.presentation?.accent === node.id ? 'accent' : ''),
         node.technical?.type ?? node.kind, node.status === 'current' ? '' : node.status].filter(Boolean).join(' '),
@@ -205,7 +206,7 @@ export function resolvedLegend(model: DrawingModel) {
 
 /** Keep authored titles intact and explain only the status cues that occur on this page. */
 function claimLines(model: DrawingModel): string[] {
-  if (model.presentationProfile !== 'editorial-v3') return [];
+  if (!isRoleCardProfile(model.presentationProfile)) return [];
   const { claims } = presentationLabels(diagramLanguage(model), model.presentationProfile);
   return [
     model.nodes.some(node => node.technical.external && node.status === 'current') && claims.current,
@@ -215,7 +216,7 @@ function claimLines(model: DrawingModel): string[] {
 }
 
 function legendFont(model: DrawingModel) {
-  return model.presentationProfile === C4_REFERENCE_PROFILE || model.presentationProfile === 'editorial-v3' ? 2 : 3;
+  return model.presentationProfile === C4_REFERENCE_PROFILE || isRoleCardProfile(model.presentationProfile) ? 2 : 3;
 }
 
 function legendHeading(model: DrawingModel, title: string) {
@@ -225,7 +226,7 @@ function legendHeading(model: DrawingModel, title: string) {
 function resolveLegend(model: DrawingModel, owners?: ReturnType<typeof sampleOwnerIndex>): ResolvedLegend | null {
   const legend = model.page?.legend;
   if (legend === false || legend === undefined) return null;
-  const title = legend.title ?? (model.presentationProfile === 'editorial-v3' && diagramLanguage(model) === 'ru' ? 'Обозначения' : 'Legend');
+  const title = legend.title ?? (isRoleCardProfile(model.presentationProfile) && diagramLanguage(model) === 'ru' ? 'Обозначения' : 'Legend');
   if (legend.mode === 'declared') return { ...legend, title, position: legend.position ?? 'bottom', items: legend.items ?? [] };
   owners ??= sampleOwnerIndex(model);
   const items: SourceLegendItem[] = [], treatments = new Set<string>();
@@ -941,8 +942,8 @@ function inspectFixedPageGeometry(model: DrawingModel, elements: ElementList, ex
 export function inspectEditorialHatchPair(model: DrawingModel, part: ProtectedPart, swatch: SceneElementView | undefined,
   byId: ElementIndex, report: ElementReporter) {
   const profile = model.template ?? model.presentationProfile;
-  if ((profile !== EDITORIAL_V2_PROFILE && profile !== 'editorial-v3') || !part.sampleNodeId || !part.sample) return;
-  const outline = profile === 'editorial-v3' ? byId.get(semanticElementId('node', part.sampleNodeId, 'card-outline')) : undefined;
+  if ((profile !== EDITORIAL_V2_PROFILE && !isRoleCardProfile(profile)) || !part.sampleNodeId || !part.sample) return;
+  const outline = isRoleCardProfile(profile) ? byId.get(semanticElementId('node', part.sampleNodeId, 'card-outline')) : undefined;
   const owner = outline ?? byId.get(semanticElementId('node', part.sampleNodeId, 'shape'));
   const sample = part.sample;
   if (![sample.fillStyle, swatch?.fillStyle, owner?.fillStyle].includes('hachure')) return;

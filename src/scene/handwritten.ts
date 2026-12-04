@@ -1,3 +1,4 @@
+import { isRoleCardProfile } from '../source/profiles.js';
 import { EDITORIAL_V2 } from '../presentation/cards/templates/editorial-v2.js';
 
 export type CardHatch = 'legacy' | 'editorial-light' | 'role-light';
@@ -47,7 +48,7 @@ export function cardHatchStyles<T extends SavedPaint>(elements: readonly T[], pa
     const part = partOf(element);
     if (!isCardFace(part)) continue;
     const light = templateId === EDITORIAL_V2.id && part.role === 'shape' && element.backgroundColor === lightHatchFill;
-    styles.set(part.subjectId, templateId === 'editorial-v3' ? 'role-light' : light ? 'editorial-light' : 'legacy');
+    styles.set(part.subjectId, isRoleCardProfile(templateId) ? 'role-light' : light ? 'editorial-light' : 'legacy');
   }
   return styles;
 }

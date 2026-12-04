@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-12-04T14:26:48Z"
-source_commit: "a1a94a4ce93d"
+updated: "2026-12-04T15:07:23Z"
+source_commit: "b2de9587b2a9"
 update_event: "sync"
-context: "changes=S files=3"
+context: "changes=L files=28"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -48,9 +48,15 @@ choices, and optional prepared reading-key content. Relations carry separate
 evidence, assets, cue approval or UI state. `profile` is explicit; `template`
 selects an existing saved template when a document consumer needs it. Supported
 markers include `legacy`, `e2`, `c4-2b`, compact structure, scenario candidate,
-ArchiMate application, C4 reference, `editorial-v1`, `editorial-v2` and `editorial-v3`. Family is semantic, component,
+ArchiMate application, C4 reference, `c4-modern-v1`, `editorial-v1`, `editorial-v2` and `editorial-v3`. Family is semantic, component,
 sequence or decision. Existing IDs, seeds, paint order and profile measurements
 are retained. Unknown profiles fail before placement.
+The modern C4 profile uses warm paper, role-colored faces and badges, tinted
+boundaries, a cylinder for storage, a folded sheet for artifacts and a hexagon for decisions.
+Its primary and supporting arrows use the width and head resolved from the authored
+relation style. Label placement and move repair measure the two open wings or the
+filled triangle, including the stroke width and short final segment.
+
 The editorial markers select distinct native templates: v1 retains its outlined
 tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifiers,
 14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. All three retain the paper background,

@@ -1,3 +1,4 @@
+import { isRoleCardProfile } from './profiles.js';
 import type { Box } from '../graph-layout/types.js';
 import type { LayoutRuntime } from '../graph-layout/runtime-types.js';
 import type { WorkBudget } from '../limits.js';
@@ -16,7 +17,7 @@ import { EDGE_FONT_SIZE, layoutModel, type ResolvedLayout } from './layout.js';
 import { resolveEdgeDisplay } from './edgeText.js';
 import { createGuideSkeleton, nodeGroupId, nodeShape, nodeTextTiers, normalizedText, presentationStyle } from './presentation.js';
 import { createPageLayer, legendStyleDiagnostics, pageLegendElementId, pageNoteElementId, pageRoleElementId, resolvedLegend } from './page.js';
-import { isDiagramPresentationProfile, isEditorialPresentationProfile } from '../presentation/profiles.js';
+import { isDiagramPresentationProfile, pageBackground } from '../presentation/profiles.js';
 import { diagramRoute, edgeGroupId, relationLabelGeometry, relationLabelText, selectRelationPair, assertPlacedCurveLabels, assertReadableCurves } from './relationLabels.js';
 
 import { DrawSceneError as SceneAdapterError } from './errors.js';
@@ -272,7 +273,7 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
       elements.push({
         ...identity(model, 'edge', edge.id, 'label-mask'), type: 'rectangle', groupIds,
         x: mask.x - 4, y: mask.y - 4, width: mask.width + 8, height: mask.height + 8,
-        strokeColor: 'transparent', backgroundColor: isEditorialPresentationProfile(model.presentationProfile) ? '#F5F5F5' : '#ffffff',
+        strokeColor: 'transparent', backgroundColor: pageBackground(model.presentationProfile),
         fillStyle: 'solid', strokeWidth: 0, strokeStyle: 'solid', roughness: 0, opacity: 100, roundness: null,
       });
       elements.push({
@@ -288,7 +289,7 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   budget.list(graphElements.length, '/scene');
   if (model.handwritten && handwrittenCardFill === 'hachure' && template.id !== ARCHIMATE_PROFILE
     && model.presentationProfile !== ARCHIMATE_PROFILE) {
-    const recipe = template.id === 'editorial-v3' ? 'role-light' : template.id === EDITORIAL_V2_PROFILE ? 'editorial-light' : 'legacy';
+    const recipe = isRoleCardProfile(template.id) ? 'role-light' : template.id === EDITORIAL_V2_PROFILE ? 'editorial-light' : 'legacy';
     for (const [index, element] of graphElements.entries()) {
       if (isCardFace(element.part)) graphElements[index] = handwrittenElement(element, recipe);
     }
@@ -299,7 +300,7 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   assertSceneGeometry(finalPageLayer.pageElements, '/page', budget);
   const completedElements = [...finalPageLayer.areaElements, ...graphElements];
   const result = [...(model.guide ? createGuideSkeleton(model, layout.boxes, completedElements, {
-      ...options, cardHatch: model.handwritten && handwrittenCardFill === 'hachure' && template.id === 'editorial-v3' ? 'role-light' : undefined,
+      ...options, cardHatch: model.handwritten && handwrittenCardFill === 'hachure' && isRoleCardProfile(template.id) ? 'role-light' : undefined,
     }) : []),
     ...completedElements, ...finalPageLayer.pageElements];
   assertSceneGeometry(result, '/scene', budget);

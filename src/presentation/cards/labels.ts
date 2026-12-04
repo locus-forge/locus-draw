@@ -1,3 +1,4 @@
+import { isRoleCardProfile } from '../profiles.js';
 // Authored diagram language, independent of the editor's interface language.
 // Canonical C4 types and claim statuses remain their closed machine values.
 export const PRESENTATION_LANGUAGES = Object.freeze(['en', 'ru']);
@@ -37,7 +38,7 @@ const labels = {
 // the omitted language retains the existing English presentation.
 export function presentationLabels(language: unknown, profile?: string) {
   const copy = language === 'ru' ? labels.ru : labels.en;
-  if (profile !== 'editorial-v3') return copy;
+  if (!isRoleCardProfile(profile)) return copy;
   return { ...copy, claims: language === 'ru'
     ? { current: 'Действующий внешний участник — штриховая рамка', proposed: 'Предложение — подпись и штриховая рамка', unknown: copy.claims.unknown }
     : { current: 'Current external roles have dashed borders', proposed: 'Proposed claims have a label and dashed border', unknown: copy.claims.unknown } };

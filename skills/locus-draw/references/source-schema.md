@@ -38,7 +38,7 @@ Required fields:
 
 - `schemaVersion`: `1`.
 - `id`, `title`: document identity and reader-facing title, 1–256 characters.
-- `profile`: `c4-reference-v1`, `editorial-v1`, `editorial-v2`, `editorial-v3` or `task-card-v1`.
+- `profile`: `c4-reference-v1`, `editorial-v1`, `editorial-v2`, `editorial-v3`, `c4-modern-v1` or `task-card-v1`.
 - `nodes`: one to 500 node records.
 - `layout`: placement and routing record.
 
@@ -61,7 +61,7 @@ Each node requires `id` and a 1–256-character `label`. Optional fields are:
 
 - `kind`: `person`, `system`, `container`, `component` (default), `store`,
   `external`, `library`, or `artifact`.
-  With `editorial-v3`, use `kind: "decision"` for an internal decision. Draw gives it a hexagonal body and compiles it without a C4 type.
+  With `editorial-v3` or `c4-modern-v1`, use `kind: "decision"` for an internal decision. Draw gives it a hexagonal body and compiles it without a C4 type.
 - `tag`: 1–48 visible characters, or `null` to suppress the C4 default tag.
   An omitted C4 tag becomes the lowercase C4 type in `«…»`; editorial tags must
   be authored in uppercase.
@@ -86,6 +86,12 @@ Each node requires `id` and a 1–256-character `label`. Optional fields are:
 - `status`: `current` by default, `proposed`, or `unknown`.
 
 ### Relations
+
+In `c4-modern-v1`, use `colour: "accent"` with `line: "solid"` for a 3.6-unit teal triangle,
+or `colour: "muted"` with `line: "dashed"` for a 1.7-unit slate open arrow.
+Set each relation independently, including parallel relations. Give a gate a short
+visible relation label and record its full condition in the details.
+
 
 Each relation requires `id`, `from`, and `to`. Optional fields are:
 
@@ -132,7 +138,7 @@ not a perpendicular segment. Obstacles never cause a silent shape change.
 `roughness: 0`; waypoints are ordered points on the curve. Labels, distances,
 collisions and bounds use the painted cubic, not its control polyline.
 Legacy orthogonal/rounded scenes and legend samples retain their old admission.
-Only the semantic family with `c4-reference-v1`, `editorial-v1`, `editorial-v2`, `editorial-v3` or `task-card-v1` supports the new shapes.
+Only the semantic family with `c4-reference-v1`, `editorial-v1`, `editorial-v2`, `editorial-v3`, `c4-modern-v1` or `task-card-v1` supports the new shapes.
 
 Placement modes are:
 

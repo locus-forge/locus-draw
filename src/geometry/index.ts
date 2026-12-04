@@ -30,13 +30,13 @@ import {
 } from "../presentation/relationLabels.js";
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { relationPresentation, diagramRouting } from '../presentation/profiles.js';
-import { EDITORIAL_V2_PROFILE, hasEditorialCardOptions, isDiagramPresentationProfile } from "../presentation/profiles.js";
+import { EDITORIAL_V2_PROFILE, hasEditorialCardOptions, isRoleCardProfile, isDiagramPresentationProfile, routePaint } from "../presentation/profiles.js";
 import { semanticElementId } from "../presentation/identity.js";
 import { DrawSceneError } from "../presentation/errors.js";
 import {
   elementBounds,
   pointOnBoxBoundary,
-  pointsNear, portPointForBox, measureRoute, matchesRouteShape,
+  pointsNear, portPointForBox, measureRoute, matchesRouteShape, headTouchesBox, strokeRadius,
   type MeasuredRoute, type RouteBox,
 } from "../presentation/routeGeometry.js";
 import type { Box, FitPolicy } from "../graph-layout/types.js";
@@ -127,7 +127,7 @@ function inspectPresentationVariant(
   const elements = hydrateSnapshot(current),
     previous = baseline ? hydrateSnapshot(baseline) : undefined;
   model.handwritten = hasHandwrittenText(elements.filter(element => element.part));
-  model.cardHatches = cardHatchStyles(hasEditorialCardOptions(model.template) && previous ? previous : elements,
+  model.cardHatches = cardHatchStyles((hasEditorialCardOptions(model.template) || isRoleCardProfile(model.template)) && previous ? previous : elements,
     element => element.part, model.template);
   const measuredRoutes = new Map<string, MeasuredRoute>();
   let unsupportedShape = false;
@@ -136,7 +136,13 @@ function inspectPresentationVariant(
     if (!arrow || arrow.isDeleted) continue;
     const shape = effectiveRelationShape(relationPresentation(model, edge.id), diagramRouting(model));
     if (!matchesRouteShape(arrow, shape)) { unsupportedShape = true; report('UNSUPPORTED_ROUTE_STYLE', arrow, 'The native route must retain its declared shape.'); }
-    else measuredRoutes.set(edge.id, measureRoute(arrow, {budget,path:'/inspection/routes'}));
+    else {
+      const paint = routePaint(model, edge.id);
+      if (paint && (arrow.strokeColor !== paint.strokeColor || arrow.strokeWidth !== paint.strokeWidth
+        || arrow.strokeStyle !== paint.strokeStyle || arrow.endArrowhead !== paint.endArrowhead || arrow.startArrowhead != null))
+        report('EDGE_STYLE_CHANGED', arrow, 'The relation must retain its authored stroke and arrowhead.');
+      measuredRoutes.set(edge.id, measureRoute(arrow, {budget,path:'/inspection/routes',paint}));
+    }
   }
   if (unsupportedShape) return {valid:false, diagnostics, counts:{parts:current.geometry.parts.length}};
   inspectAreaScene(model, elements, report);
@@ -205,11 +211,17 @@ function inspectPresentationVariant(
             "The relation label must retain canonical rendered-font metrics; the legacy Helvetica width remains accepted for saved scenes.",
           );
         }
-        const ownDistance = route.distanceToBox(label as Box);
+        const ownDistance = route.distanceToBox(label as Box) - strokeRadius(route);
+        if (route.paint && headTouchesBox(route, elementBounds(label as Box), 4))
+          report('EDGE_LABEL_HEAD_COLLISION', label, 'A relation label must clear its painted arrowhead.');
         let foreignDistance = Infinity;
         for (const [id, foreign] of measuredRoutes) {
           budget.charge('comparisons', 1, '/inspection/labels');
-          if (id !== edge.id) foreignDistance = Math.min(foreignDistance, foreign.distanceToBox(label as Box));
+          if (id !== edge.id) {
+            foreignDistance = Math.min(foreignDistance, foreign.distanceToBox(label as Box) - strokeRadius(foreign));
+            if (foreign.paint && headTouchesBox(foreign, elementBounds(label as Box), 4))
+              report('EDGE_LABEL_HEAD_COLLISION', label, 'A relation label must clear neighboring arrowheads.');
+          }
         }
         if (ownDistance > Math.max(24, 2 * label.fontSize!) || foreignDistance <= ownDistance + 4)
           report('EDGE_LABEL_ASSOCIATION_CHANGED', label, 'The label must remain associated with its measured path.');
@@ -346,7 +358,7 @@ export function reconcilePresentation(
     };
   const before = hydrateSnapshot(previous);
   model.handwritten = hasHandwrittenText(before.filter(element => element.part));
-  if (hasEditorialCardOptions(model.template)) model.cardHatches = cardHatchStyles(before, element => element.part, model.template);
+  if ((hasEditorialCardOptions(model.template) || isRoleCardProfile(model.template))) model.cardHatches = cardHatchStyles(before, element => element.part, model.template);
   const previousById = new Map(
     previous.elements.map((element) => [element.id, element]),
   );
