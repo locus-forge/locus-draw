@@ -52,9 +52,11 @@ runner. The same code runs as `diagram.mjs` with Node.js. Open
 ### Containers and sections
 
 - For named node/box diagrams, prefer `diagram.flow(...)` before scene-level
-  helpers. Use `layout.node`, `layout.row`, `layout.column`, `layout.section`,
-  `layout.fitPanel`, and `layout.connect` when the diagram is a custom scene
-  rather than a GraphSpec flow.
+  helpers. For custom scenes with text cards, prefer `nodeCard(scene, ...)`
+  over manual `scene.rect` + `scene.text`, and pass `card.block` into
+  `layout.row`, `layout.column`, `layout.section`, `layout.fitPanel`, and
+  `layout.connect` / `layout.connectRouted`. Use `layout.node` when you want
+  a built-in icon panel.
 - Use `layout.panel(...)` only as a low-level fixed rectangle primitive. For
   nested containers, sections, phases, swimlanes, or parent regions with child
   blocks inside, use `layout.section(...)` or `layout.fitPanel(...)` so the

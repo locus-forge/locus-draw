@@ -22,15 +22,51 @@ For ordinary PlantUML input, follow [transfer](transfer.md) for the PlantUML and
 Graphviz requirements. The legacy source commands below use neither PlantUML
 nor Java.
 
-## Locate the installed skill
+### Projects without local `node_modules`
 
-Resolve the file export from the consumer, not a neighbouring source checkout:
+Node ESM ignores global installs and `NODE_PATH`, and `npx -p` only extends
+`PATH` without enabling bare ESM imports. Never hardcode a machine-specific
+`file:///.../.nvm/.../dist/index.js` path in a diagram script.
 
-```sh
-node --input-type=module -e 'console.log(import.meta.resolve("@locus-forge/locus-draw/skill"))'
+When Draw is installed globally (`npm install -g @locus-forge/locus-draw`) and
+the repository has no `package.json` or local `node_modules`, load the root API
+(including `layout`) in one `createRequire` call inside your `.mjs` script:
+
+```js
+import { createRequire } from "node:module";
+const { Scene, nodeCard, layout } = createRequire(import.meta.url)("@locus-forge/locus-draw");
 ```
 
-Read the returned `SKILL.md` file URL as Markdown.
+Run with `NODE_PATH` set to the matching global root (`node` and `npm` must
+belong to the same installation; a nearer local `node_modules` takes precedence
+when present):
+
+```sh
+# POSIX shell
+NODE_PATH="$(npm root -g)" node diagram.mjs out/diagram
+```
+
+```powershell
+# PowerShell
+$env:NODE_PATH = (npm root -g); node diagram.mjs out/diagram
+```
+
+Keep a local project install for typed `.ts` scripts.
+
+## Locate the installed skill
+
+Resolve the packaged skill path from the consuming project (or with `NODE_PATH`
+for a global install), not a neighbouring source checkout:
+
+```sh
+# Local project install
+node -p 'require.resolve("@locus-forge/locus-draw/skill")'
+
+# Global install without local node_modules (POSIX shell; PowerShell: set $env:NODE_PATH first)
+NODE_PATH="$(npm root -g)" node -p 'require.resolve("@locus-forge/locus-draw/skill")'
+```
+
+Read the returned `SKILL.md` filesystem path as Markdown.
 
 ## Legacy source commands
 

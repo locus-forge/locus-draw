@@ -5,6 +5,7 @@ import {
   fitText,
   layout,
   measureText,
+  textBox,
 } from "../../src/index.js";
 
 describe("composable primitives and authoring ergonomics", () => {
@@ -62,6 +63,55 @@ describe("composable primitives and authoring ergonomics", () => {
     expect(balanced.lines[balanced.lines.length - 1].length).toBeGreaterThanOrEqual(
       plain.lines[plain.lines.length - 1].length,
     );
+  });
+
+  it("rejects non-object options in measureText and defaults textBox metrics on handwritten scenes", () => {
+    expect(() => measureText("Sample", 14 as never)).toThrow(TypeError);
+    expect(() => measureText("Sample", 14 as never)).toThrow(/\{ size: 14, metrics: "handwritten" \}/);
+    expect(() => measureText("Sample", null as never)).toThrow(TypeError);
+    expect(() => measureText("Sample", [] as never)).toThrow(TypeError);
+    expect(measureText("Sample").width).toBeGreaterThan(0);
+    expect(measureText("Sample", undefined).width).toBe(measureText("Sample", {}).width);
+
+    const handwrittenScene = new Scene({ style: "handwritten", seed: 110 });
+    const defaultBox = textBox(handwrittenScene, 0, 0, "Billing service status", { width: 145, size: 12 });
+    const approxBox = textBox(handwrittenScene, 0, 40, "Billing service status", {
+      width: 145,
+      size: 12,
+      metrics: "approximate",
+    });
+    expect(defaultBox.fitted.lines).toHaveLength(1);
+    expect(approxBox.fitted.lines).toHaveLength(2);
+
+    class GetterOptions {
+      #width = 145;
+      get width() { return this.#width; }
+      get size() { return 12; }
+    }
+    const getterBox = textBox(handwrittenScene, 0, 80, "Billing service status", new GetterOptions());
+    expect(getterBox.fitted.lines).toHaveLength(1);
+    expect(getterBox.element.width).toBe(145);
+
+    const frozenOptions = Object.freeze({ width: 55, size: 14, metrics: undefined });
+    const frozenBox = textBox(handwrittenScene, 0, 100, "Check      status", frozenOptions);
+    expect(frozenBox.overflowed).toBe(false);
+    expect(frozenBox.fitted.lines).toEqual(["Check", "status"]);
+    expect(frozenBox.fitted.width).toBeLessThanOrEqual(55);
+
+    const repeatedSpacesNarrow = textBox(handwrittenScene, 0, 120, "Check      status", { width: 45, size: 14 });
+    expect(repeatedSpacesNarrow.overflowed).toBe(false);
+    expect(repeatedSpacesNarrow.fitted.lines[0]).toBe("Check");
+    expect(repeatedSpacesNarrow.fitted.width).toBeLessThanOrEqual(45);
+
+    const repeatedSpaces = textBox(handwrittenScene, 0, 160, "Check      status", { width: 55, size: 14 });
+    expect(repeatedSpaces.overflowed).toBe(false);
+    expect(repeatedSpaces.fitted.lines).toEqual(["Check", "status"]);
+    expect(repeatedSpaces.fitted.width).toBeLessThanOrEqual(55);
+
+    const helveticaSpaces = fitText("Check      status", { width: 55, size: 14, metrics: "helvetica" });
+    expect(helveticaSpaces.overflowed).toBe(false);
+    expect(helveticaSpaces.lines).toEqual(["Check", "status"]);
+    expect(helveticaSpaces.width).toBeLessThanOrEqual(55);
   });
 
   it("draws native editable folderGlyph, fileGlyph, badge, and pill blocks", () => {
