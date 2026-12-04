@@ -2,16 +2,16 @@
 title: Package surface and distribution
 type: overview
 status: active
-updated: "2026-11-30T22:43:45Z"
-source_commit: "3ff7bcaf3f36"
-update_event: "user_request"
-context: "changes=L files=17"
-description: "Release 0.1.1 package identity and distribution."
+updated: "2026-12-04T00:56:30Z"
+source_commit: "77be66944202"
+update_event: "sync"
+context: "changes=M files=7"
+description: "Release 0.2.0 package identity and distribution."
 ---
 
 # Package surface and distribution
 
-Locus Draw is the `@locus-forge/locus-draw` package. The release version is `0.1.1`.
+Locus Draw is the `@locus-forge/locus-draw` package. The release version is `0.2.0`.
 Its repository is [`locus-forge/locus-draw`](https://github.com/locus-forge/locus-draw).
 The repository metadata, issue URL, homepage, lockfile, CLI package identity and
 installed-package probes use that identity.
