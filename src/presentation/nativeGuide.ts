@@ -1,5 +1,5 @@
 import { iconFileId } from '../assets/iconFile.js';
-import { isRoleCardProfile } from './profiles.js';
+import { isRoleCardProfile, isTitleFirstProfile } from './profiles.js';
 import type { Box } from '../graph-layout/types.js';
 import type { DrawingModel, DrawGuideRole, DrawGuideRelation, SceneElementView } from '../scene/types.js';
 import type { CardOptions } from './cards/template.js';
@@ -112,7 +112,7 @@ export function createNativeGuide(model: GuideModel, boxes: ReadonlyMap<string, 
         elements.push({ ...base, ...shape, id: `${prefix}:${role}`, x: origin.x + 4 + x + dx, y: origin.y + 3 + y + dy,
           ...(points ? { points: points.map(([px, py]) => [px - dx, py - dy]) } : {}),
           backgroundColor: paint === 'ink' ? item.ink : paint === 'panel' ? item.panel : 'transparent',
-          strokeColor: item.ink, strokeWidth: 2.5, groupIds, startArrowhead: null, endArrowhead: null });
+          strokeColor: item.ink, strokeWidth: isTitleFirstProfile(template.id) ? 1.8 : 2.5, groupIds, startArrowhead: null, endArrowhead: null });
       }
     }
     elements.push({ ...base, id: `${prefix}:label`, type: 'text', x: origin.x + 36, y: origin.y + 5,

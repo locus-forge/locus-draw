@@ -1,3 +1,4 @@
+import { titleFirstLayout } from './titleFirstLayout.js';
 import type { Box } from '../../graph-layout/types.js';
 import type { DrawNode } from '../../scene/types.js';
 import type { NativePresentation } from '../nativePresentation.js';
@@ -44,6 +45,7 @@ export interface CardLayout {
   textInset?: number;
   headerInset?: number;
   badgeBox?: Box;
+  glyphBox?: Box;
 }
 
 /** Width of a cut corner on both the card face and its content box. */
@@ -236,6 +238,7 @@ function compactLayout(node: DrawNode, resolved: NativePresentation, copy: CardC
 
 export function cardLayout(node: DrawNode, resolved: NativePresentation, copy: CardCopy, requestedWidth: number | undefined, template: CardTemplate): CardLayout {
   if (isDiagramCardTemplate(template)) {
+    if (template.id === 'editorial-v4' || template.id === 'c4-modern-v2') return titleFirstLayout(node, resolved, requestedWidth, template);
     if (template.id === 'task-card-v1') return taskCardLayout(node, resolved, requestedWidth ?? template.card.width, template);
     return diagramLayout(node, resolved, requestedWidth, template);
   }
