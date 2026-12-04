@@ -69,6 +69,7 @@ export function matchesNativeText(visible: unknown, source: unknown) {
   if (typeof visible !== 'string' || typeof source !== 'string') return false;
   const expected = [...source.replace(/\r\n?/gu, '\n')], actual = [...visible.replace(/\r\n?/gu, '\n')];
   const isHorizSpace = (ch: string | undefined) => ch !== undefined && ch !== '\n' && /\s/u.test(ch);
+  const isVisible = (ch: string | undefined) => ch !== undefined && ch !== '\n' && !isHorizSpace(ch);
   const boundaries = new Set([0]); let count = 0;
   for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(expected.join(''))) {
     count += [...segment].length; boundaries.add(count);
@@ -76,7 +77,7 @@ export function matchesNativeText(visible: unknown, source: unknown) {
   let i = 0, j = 0;
   while (i < expected.length && j < actual.length) {
     if (expected[i] === actual[j]) { i++; j++; continue; }
-    if (actual[j] === '\n' && isHorizSpace(expected[i])) {
+    if (actual[j] === '\n' && isHorizSpace(expected[i]) && !isHorizSpace(expected[i - 1])) {
       let k = i;
       while (isHorizSpace(expected[k])) k++;
       if (expected[k] === '\n') {
@@ -84,7 +85,7 @@ export function matchesNativeText(visible: unknown, source: unknown) {
         j++;
         continue;
       }
-      if (i > 0 && j > 0 && expected[i - 1] !== '\n' && actual[j - 1] !== '\n' && k < expected.length) {
+      if (isVisible(expected[i - 1]) && isVisible(expected[k]) && isVisible(actual[j - 1])) {
         i = k;
         j++;
         continue;
@@ -93,17 +94,16 @@ export function matchesNativeText(visible: unknown, source: unknown) {
     if (isHorizSpace(expected[i]) && (i === 0 || expected[i - 1] === '\n')) {
       let k = i;
       while (isHorizSpace(expected[k])) k++;
-      if (k < expected.length && expected[k] === actual[j]) {
+      if (isVisible(expected[k]) && expected[k] === actual[j]) {
         i = k;
         continue;
       }
     }
-    if (actual[j] === '\n' && i > 0 && j > 0 && boundaries.has(i)
-      && expected[i] !== '\n' && expected[i - 1] !== '\n' && actual[j - 1] !== '\n'
-      && !isHorizSpace(expected[i]) && !isHorizSpace(expected[i - 1])) { j++; continue; }
+    if (actual[j] === '\n' && boundaries.has(i)
+      && isVisible(expected[i - 1]) && isVisible(expected[i]) && isVisible(actual[j - 1])) { j++; continue; }
     return false;
   }
-  if (j === actual.length) {
+  if (j === actual.length && (j === 0 || !isHorizSpace(actual[j - 1]))) {
     while (isHorizSpace(expected[i])) i++;
   }
   return i === expected.length && j === actual.length;

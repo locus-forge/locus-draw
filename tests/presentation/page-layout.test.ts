@@ -809,19 +809,24 @@ describe("legend sample treatments", () => {
       expect(inspectPresentation(input, tampered).diagnostics.some((d) => d.code === "PAGE_TEXT_CHANGED")).toBe(true);
     }
 
-    // Moving a soft wrap from paragraph 2 onto the paragraph boundary inserts a blank line
-    // at the exact same element height and must still be rejected as PAGE_TEXT_CHANGED.
-    const twoParagraphs = `First paragraph\n${Array(6).fill("Check").join(" ")}`;
-    const blankLineInput = toDrawing(
-      lowerSource({ notes: [{ id: "blank-line", text: twoParagraphs, below: "target" }] }, "explicit"),
-    );
-    const blankLineBuilt = snapshot(buildScene(blankLineInput));
-    expect(inspectPresentation(blankLineInput, blankLineBuilt).valid).toBe(true);
-    const movedWrap = structuredClone(blankLineBuilt);
-    const movedEl = movedWrap.elements.find((e) => e.id === pageNoteElementId(blankLineInput, "blank-line"))!;
-    const [para1, ...para2Lines] = String(movedEl.text).split("\n");
-    expect(para2Lines.length).toBe(2);
-    movedEl.text = `${para1}\n\n${para2Lines.join(" ")}`;
-    expect(inspectPresentation(blankLineInput, movedWrap).diagnostics.some((d) => d.code === "PAGE_TEXT_CHANGED")).toBe(true);
+    // Moving a soft wrap from paragraph 2 onto the paragraph boundary (or into its
+    // leading indentation) inserts a blank line at the exact same height and must
+    // still be rejected as PAGE_TEXT_CHANGED.
+    for (const [id, twoParagraphs, indent] of [
+      ["blank-line", `First paragraph\n${Array(6).fill("Check").join(" ")}`, ""],
+      ["indented-blank-line", `First paragraph\n  ${Array(6).fill("Check").join(" ")}`, " "],
+    ] as const) {
+      const blankLineInput = toDrawing(
+        lowerSource({ notes: [{ id, text: twoParagraphs, below: "target" }] }, "explicit"),
+      );
+      const blankLineBuilt = snapshot(buildScene(blankLineInput));
+      expect(inspectPresentation(blankLineInput, blankLineBuilt).valid).toBe(true);
+      const movedWrap = structuredClone(blankLineBuilt);
+      const movedEl = movedWrap.elements.find((e) => e.id === pageNoteElementId(blankLineInput, id))!;
+      const [para1, ...para2Lines] = String(movedEl.text).split("\n");
+      expect(para2Lines.length).toBe(2);
+      movedEl.text = `${para1}\n${indent}\n${para2Lines.join(" ").trimStart()}`;
+      expect(inspectPresentation(blankLineInput, movedWrap).diagnostics.some((d) => d.code === "PAGE_TEXT_CHANGED")).toBe(true);
+    }
   });
 });
