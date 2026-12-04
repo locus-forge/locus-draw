@@ -1,3 +1,4 @@
+import { color } from 'd3-color';
 import { iconFileId } from '../assets/iconFile.js';
 import { isRoleCardProfile, isTitleFirstProfile } from './profiles.js';
 import type { Box } from '../graph-layout/types.js';
@@ -101,8 +102,13 @@ export function createNativeGuide(model: GuideModel, boxes: ReadonlyMap<string, 
           ...(isRoleCardProfile(template.id) && role === 'card-cap' ? { backgroundColor: item.panel } : {}),
           strokeStyle: item.strokeStyle ?? base.strokeStyle, strokeWidth: item.strokeWidth ?? shape.strokeWidth, id: `${prefix}:${role}`, groupIds }, cardHatch));
       }
-      if (item.iconId) elements.push({ ...base, ...origin, x:origin.x+4, y:origin.y+3, id:prefix+':icon-image',
-        type:'image', fileId:iconFileId(item.iconId, item.ink), width:20, height:20, scale:[1,1], status:'saved', groupIds });
+      if (item.iconId) {
+        // Prepared guides accept CSS ink. Encode only resolved opaque RGB colors in catalog keys.
+        const ink = color(item.ink);
+        elements.push({ ...base, x: origin.x + 4, y: origin.y + 3, id: prefix + ':icon-image',
+          type: 'image', fileId: iconFileId(item.iconId, ink?.opacity === 1 ? ink.formatHex() : undefined),
+          width: 20, height: 20, scale: [1, 1], status: 'saved', groupIds });
+      }
       for (const part of glyphParts(item.iconId ? null : item.glyph, 20, { legacy: template ? template.id === undefined : legacy, template })) {
         const { role, x, y, points, paint, ...shape } = part;
         // Official restore translates a line's first point into its origin.

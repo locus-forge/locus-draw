@@ -52,6 +52,8 @@ it('ships twelve readable outline drawings on a common 24-unit grid', async () =
     const svg = await loadIconSvg(id);
     expect(svg).toContain('width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"');
     expect(svg).toContain('stroke-linecap="round" stroke-linejoin="round"');
-    expect([...svg.matchAll(/<(?:path|rect|circle|ellipse|line|polyline|polygon)\b/g)].length).toBeLessThanOrEqual(5);
+    const primitives = svg.match(/<(?:path|rect|circle|ellipse|line|polyline|polygon)\b/g) ?? [];
+    expect(primitives.length).toBeGreaterThan(0);
+    expect(primitives.length).toBeLessThanOrEqual(5);
   }
 });
