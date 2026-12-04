@@ -98,7 +98,7 @@ title/profile/nodes/edges/layout; each node's id/label/kind/status/technical; ea
 edge's id/from/to/label/kind/status and both prepared text channels; layout family.
 A present page requires title/notes, even if notes is empty; question is optional. A present
 guide requires all its text fields and both arrays. Role samples require
-id/label/shape/fill/stroke/ink/panel; glyph, body and roundness are optional.
+id/label/shape/fill/stroke/ink/panel. Glyph, body, roundness, stroke style and width are optional.
 Relation samples require id/label/stroke/arrowhead (null is an explicit arrowhead).
 Present notation requires type; its remaining vocabulary and node/edge kinds stay
 open strings, owned by the caller. Technical fields are generally optional, with
@@ -134,10 +134,10 @@ encode the cross-record refinement.
 | Note tone | normal/aside; omitted retains the existing default |
 | Legend | auto forbids items; declared requires items. Each sample selects exactly one node/relation/area. Position bottom/bottom-right |
 | Guide shape | rectangle/diamond/ellipse: native Excalidraw shape primitives |
-| Guide body | rectangle/hexagon/cylinder (`cards/geometry.js:cardBodyParts`); omission adds no decorative body |
+| Guide body | rectangle/hexagon/cylinder/document. The native key uses `cardBodyParts` for composite shapes. |
 | Guide glyph | person/software-system/container/component/data-store/artifact/decision/application-process/application-component/data-object (`cards/glyphs.js`); null or omission draws no glyph |
 | Guide arrows | All twelve Excalidraw 0.18.1 `Arrowhead` values declared in `DrawArrowhead`, or null; omitted startArrowhead defaults to null |
-| Guide stroke | solid/dashed/dotted (Excalidraw `StrokeStyle`); omitted defaults to solid |
+| Guide stroke | solid/dashed/dotted. Role and relation samples default to a solid, 1.5-unit stroke. Valid widths are greater than 0 and at most 8. |
 | Guide roundness | null or required type 1/2/3 (Excalidraw `ROUNDNESS`); optional finite value in [0, 2**24]; omitted retains native default |
 
 Positions, waypoint coordinates and group offsets are finite scene units in
