@@ -76,6 +76,12 @@ The [documentation index][package-docs] links to the API, CLI and design
 guides. After installation you can also read it offline at
 `node_modules/@locus-forge/locus-draw/docs/index.md`.
 
+## Acknowledgments
+
+Locus Draw targets the scene format of [Excalidraw](https://github.com/excalidraw/excalidraw)
+and uses [`@excalidraw/excalidraw`](https://www.npmjs.com/package/@excalidraw/excalidraw)
+to export PNGs. Locus Draw is an independent project and is not affiliated with Excalidraw.
+
 ## License
 
 Locus Draw is distributed under the [MIT license][package-license]. The
