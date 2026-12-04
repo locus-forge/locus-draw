@@ -36,7 +36,7 @@ import { DrawSceneError } from "../presentation/errors.js";
 import {
   elementBounds,
   pointOnBoxBoundary,
-  pointsNear, portPointForBox, measureRoute, matchesRouteShape, terminalHead, headTouchesBox, strokeRadius,
+  pointsNear, portPointForBox, measureRoute, matchesRouteShape, paintedRouteTouchesBox, terminalHead, headTouchesBox, strokeRadius,
   type MeasuredRoute, type RouteBox,
 } from "../presentation/routeGeometry.js";
 import type { Box, FitPolicy } from "../graph-layout/types.js";
@@ -195,9 +195,12 @@ function inspectPresentationVariant(
           const frame = byId.get(semanticElementId('node', node.id, 'shape'));
           if (!frame || frame.isDeleted) continue;
           const endpoint = node.id === edge.from || node.id === edge.to;
-          if ((!endpoint && route.touchesBox(frame as Box, 4 + strokeRadius(route)))
-            || headTouchesBox(route, elementBounds(frame as Box), 4, endpoint))
+          if (paintedRouteTouchesBox(route, frame as Box, endpoint))
             report('EDGE_CARD_CLEARANCE', arrow, 'The painted relation must clear card ' + JSON.stringify(node.id) + '.');
+          if (label && !label.isDeleted && mask && !mask.isDeleted
+            && mask.x < frame.x + frame.width! && frame.x < mask.x + mask.width!
+            && mask.y < frame.y + frame.height! && frame.y < mask.y + mask.height!)
+            report('EDGE_LABEL_CARD_COLLISION', label, 'The label mask must clear card ' + JSON.stringify(node.id) + '.');
         }
       }
       if (route && source && target) {

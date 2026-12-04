@@ -6,7 +6,7 @@ import { effectiveRelationShape } from '../source/relationShapes.js';
 import { createWorkBudget, requireWorkBudget, pairSearchBudget, PairComparisonLimit, LayoutResourceError, resourceLimit, assertDerivedBox, assertDerivedPoints, type WorkBudget } from '../limits.js';
 import { C4_REFERENCE_PROFILE, hasEditorialCardOptions, diagramRouting, routePaint, isDiagramPresentationProfile, relationPresentation } from './profiles.js';
 import { nativeTextWidth, renderedTextWidth } from './cards/text.js';
-import { absoluteRoutePoints as routeEndpoints, measureRoute, terminalHead, terminalApproach, strokeRadius, headTouchesBox, type RoutePaint, routeSegments, matchesRouteShape, segmentEntersBox, segmentTouchesBox,
+import { absoluteRoutePoints as routeEndpoints, measureRoute, terminalHead, terminalApproach, strokeRadius, headTouchesBox, paintedRouteTouchesBox, type RoutePaint, routeSegments, matchesRouteShape, segmentEntersBox, segmentTouchesBox,
   curveQuality, curvePairQuality, type MeasuredRoute, type RoutePoint } from './routeGeometry.js';
 import { DrawSceneError, relationRouteRepair, curveReadabilityRepair, curveLabelSlotRepair } from './errors.js';
 import { recallRoutes, type RouteHistory } from './routeHistory.js';
@@ -211,8 +211,7 @@ function simpleRouteClear(points: Points, edge: EdgeEndpoints, boxes: Boxes, tex
   for (const [id, box] of boxes) {
     budget.charge('comparisons', 1, path);
     const endpoint = id === edge.from || id === edge.to;
-    if (endpoint ? route.intersectsBox(box) : route.touchesBox(box, 4 + strokeRadius(route))) return false;
-    if (paint && headTouchesBox(route, bounds(box), 4, endpoint)) return false;
+    if (paint ? paintedRouteTouchesBox(route, box, endpoint) : endpoint ? route.intersectsBox(box) : route.touchesBox(box, 4)) return false;
   }
   return !textObstacles.some(box => { budget.charge('comparisons', 1, path); return route.touchesBox(box, 4 + strokeRadius(route)) || Boolean(paint && headTouchesBox(route, bounds(box), 4)); });
 }
@@ -1120,9 +1119,10 @@ function drawnPairTouchesBox(
   box: Box, budget: WorkBudget, path: string, endpoint = false,
 ) {
   budget.charge('comparisons', 1, path);
-  if (route && (endpoint ? route.intersectsBox(box) : route.touchesBox(box, 4 + strokeRadius(route)))
+  if (route?.paint && paintedRouteTouchesBox(route, box, endpoint)) return true;
+  if (route && !route.paint && (endpoint ? route.intersectsBox(box) : route.touchesBox(box, 4))
     || label && intersects(label, box) || mask && intersects(mask, box, 0)) return true;
-  return Boolean(route && checkHead && headTouchesBox(route, bounds(box), route.paint ? 4 : 0, endpoint));
+  return Boolean(route && !route.paint && checkHead && headTouchesBox(route, bounds(box), 0, endpoint));
 }
 
 export function relationLabelTypography(model: LabelModel) {
@@ -1207,13 +1207,14 @@ function labelBox(ownRoute: Pick<MeasuredRoute, 'pointAt'>, metrics: RelationLab
   return boxAtAnchor(ownRoute, metrics.width, metrics.height, anchor, path);
 }
 
-function collisionSafeAnchor(anchor: LabelAnchor, label: SizedElement, ownPoints: MeasuredRoute, foreignRoutes: MeasuredRoute[], _budget: WorkBudget, path: string) {
+function collisionSafeAnchor(anchor: LabelAnchor, label: SizedElement, ownPoints: MeasuredRoute, foreignRoutes: MeasuredRoute[], budget: WorkBudget, path: string, obstacles: readonly Box[] = []) {
   const fractions = [anchor.at, ...[0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4]
     .map(offset => Number((anchor.at + offset).toFixed(4))).filter(at => at >= 0.1 && at <= 0.9)];
   const sides = [anchor.side, ...LABEL_SIDES.filter(side => side !== anchor.side)];
   const gaps = [...new Set([anchor.gap, 8, 16, 24])];
   for (const at of [...new Set(fractions)]) for (const side of sides) for (const gap of gaps) {
     const candidate = { at, side, gap }, box = boxAtAnchor(ownPoints, label.width, label.height, candidate, path);
+    if (obstacles.some(other => { budget.charge('comparisons', 1, path); return intersects(box, other); })) continue;
     if (ownPoints.paint && (ownPoints.touchesBox(box, 4 + strokeRadius(ownPoints)) || headTouchesBox(ownPoints, bounds(box), 4))) continue;
     if (foreignRoutes.some(route => route.paint && headTouchesBox(route, bounds(box), 4))) continue;
     const ownDistance = ownPoints.distanceToBox(box) - strokeRadius(ownPoints);
@@ -1246,18 +1247,25 @@ export function reanchorDiagramLabels(elements: SceneElementView[], budget = cre
   }).map(element => [element.part!.subjectId,
     labelRoute(element)]));
   const replacements = new Map<string, SceneElementView>();
+  const fixed = modern ? elements.filter((e): e is SizedElement => !e.isDeleted
+    && (e.part?.kind === 'node' && e.part.role === 'shape' || e.part?.kind === 'page' && e.type === 'text')) : [];
+  const occupied = new Map<string, Box>();
+  if (modern) for (const element of byEdgeRole.values())
+    if (element.part?.role === 'label' && !element.isDeleted) occupied.set(element.id, element);
   for (const arrow of elements) {
     const mapping = arrow.part, anchor = arrow.labelAnchor;
     if (mapping?.kind !== 'edge' || mapping.role !== 'arrow' || !validAnchor(anchor) || arrow.isDeleted || !finiteRoute(arrow)) continue;
     const label = byEdgeRole.get(`${mapping.subjectId}\u0000label`), mask = byEdgeRole.get(`${mapping.subjectId}\u0000label-mask`);
     if (!label || !mask || label.isDeleted || mask.isDeleted) continue;
     const points = routes.get(mapping.subjectId)!;
+    occupied.delete(label.id);
     const nextAnchor = collisionSafeAnchor(anchor, label, points,
-      [...routes.entries()].filter(([edgeId]) => edgeId !== mapping.subjectId).map(([, route]) => route), budget, resourcePath(budget, mapping.subjectId));
+      [...routes.entries()].filter(([edgeId]) => edgeId !== mapping.subjectId).map(([, route]) => route), budget, resourcePath(budget, mapping.subjectId), modern ? [...fixed, ...occupied.values()] : []);
     if (JSON.stringify(nextAnchor) !== JSON.stringify(anchor)) replacements.set(arrow.id, update(arrow, {
       labelAnchor: nextAnchor,
     }));
     const box = boxAtAnchor(points, label.width, label.height, nextAnchor, resourcePath(budget, mapping.subjectId));
+    if (modern) occupied.set(label.id, box);
     if (Math.abs(label.x - box.x) > 0.01 || Math.abs(label.y - box.y) > 0.01) replacements.set(label.id, update(label, { x: box.x, y: box.y }));
     const maskBox = { x: box.x - 4, y: box.y - 4, width: box.width + 8, height: box.height + 8 };
     if (Math.abs(mask.x - maskBox.x) > 0.01 || Math.abs(mask.y - maskBox.y) > 0.01
@@ -1681,7 +1689,7 @@ export function selectRelationPair(
   let clearanceFailure = null, labelFailure = false;
   const clear = (candidate: Points, work: WorkBudget) => {
     if (shape === 'orthogonal' && candidate.some((point, i) => i && Math.abs(point[0] - candidate[i-1][0]) > 1e-6 && Math.abs(point[1] - candidate[i-1][1]) > 1e-6)) return false;
-    if (shape !== 'curved' && (choice.ports?.from || choice.ports?.to)
+    if ((shape === 'orthogonal' || shape === 'rounded') && (choice.ports?.from || choice.ports?.to)
       && !followsPortDirections(candidate, choice.ports?.from?.side ?? sideForPoint(source, candidate[0]),
         choice.ports?.to?.side ?? sideForPoint(target, candidate.at(-1)!))) return false;
     const measured = measuredPoints(candidate, shape, work, path, paint);

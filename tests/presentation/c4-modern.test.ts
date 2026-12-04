@@ -99,16 +99,31 @@ it('enforces full stroke clearance on authored corridors at build, after a move 
   }));
 });
 
-it('repositions an authored label when a shorter route brings an open wing into its mask', async () => {
+it.each([560, 620])('keeps a repaired label clear of the head and its card after a %i-unit move', async delta => {
   const input=toDrawing({...corridor,relations:[{...corridor.relations![0],label:'Observe stock',line:'dashed',colour:'muted',
     labelPosition:{at:.8,side:'above',gap:8},route:{waypoints:[{x:450,y:166}]}}]});
   const before=snapshot(buildScene(input,{runtime:await createLayoutRuntime()})), moved=structuredClone(before);
-  moveNode(moved,'b',-560,0);
+  moveNode(moved,'b',-delta,0);
   const result=reconcilePresentation(input,before,moved);
   expect(result.status).toBe('repaired');
   const after=apply(moved,result);
   expect(after.geometry.labelAnchors['lm:edge:e:arrow']).not.toMatchObject({at:.8,side:'above',gap:8});
   expect(inspectPresentation(input,after).valid).toBe(true);
+});
+
+it('admits a diagonal straight connection with explicit ports and refuses a painted rail inside its endpoint', async () => {
+  const runtime = await createLayoutRuntime();
+  const diagonal = toDrawing({...corridor, nodes:corridor.nodes.slice(0,2), relations:[{
+    id:'e', from:'a', to:'b', shape:'straight', colour:'muted', line:'dashed',
+    ports:{from:{side:'right'},to:{side:'left'}},
+  }],layout:{mode:'explicit',positions:{a:{x:100,y:100},b:{x:1200,y:300}}}});
+  const built = snapshot(buildScene(diagonal,{runtime}));
+  expect(inspectPresentation(diagonal,built).valid).toBe(true);
+  const rail = toDrawing({...corridor,relations:[{...corridor.relations![0],
+    route:{waypoints:[{x:450,y:166},{x:450,y:130},{x:1199,y:130},{x:1199,y:166}]}}]});
+  expect(()=>buildScene(rail,{runtime})).toThrowError(expect.objectContaining({
+    diagnostics:expect.arrayContaining([expect.objectContaining({code:'DECLARED_ROUTE_OBSTRUCTED'})]),
+  }));
 });
 
 const chromiumPath=process.env.CHROMIUM_PATH ?? chromium.executablePath();

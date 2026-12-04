@@ -1397,6 +1397,27 @@ export function headTouchesBox(route: MeasuredRoute, box: RouteBox, clearance: n
   return signs.every(v => v > 0) || signs.every(v => v < 0);
 }
 
+/** Remove the small contact cap where a bound stroke meets the card border. */
+function outsidePort(box: RouteBox, [x, y]: RoutePoint, radius: number): RouteBox[] {
+  const left = Math.max(box.left, x-radius), right = Math.min(box.right, x+radius);
+  const top = Math.max(box.top, y-radius), bottom = Math.min(box.bottom, y+radius);
+  if (left >= right || top >= bottom) return [box];
+  return [{...box, bottom:top}, {...box, top:bottom}, {...box, top, bottom, right:left},
+    {...box, top, bottom, left:right}].filter(b => b.right > b.left && b.bottom > b.top);
+}
+
+/** Check the painted shaft and head. Only the binding cap can touch its own card. */
+export function paintedRouteTouchesBox(route: MeasuredRoute, box: Box, endpoint = false) {
+  const bounds = elementBounds(box), radius = strokeRadius(route);
+  if (!endpoint) return route.touchesBox(box, 4 + radius) || headTouchesBox(route, bounds, 4);
+  if (route.intersectsBox(box) || headTouchesBox(route, bounds, 0, true)) return true;
+  let strips = [{left:bounds.left-radius, right:bounds.right+radius, top:bounds.top-radius, bottom:bounds.bottom+radius}];
+  for (const tip of [route.start, route.end]) {
+    if (pointOnBoxBoundary(tip, bounds)) strips = strips.flatMap(b => outsidePort(b, tip, 2*radius));
+  }
+  return strips.some(strip => route.intersectsBox(strip) || headTouchesBox(route, strip, 0, true));
+}
+
 // Scene-unit readability policy: two full heads (30) bound a local bend or
 // shared port approach; four units are the existing painted-route clearance.
 export const CURVE_QUALITY_LIMITS = Object.freeze({
