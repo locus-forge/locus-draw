@@ -753,7 +753,7 @@ export async function runBenchmark(options) {
   for (const pack of corpus.packs) {
     const ids = runtime.AssetRegistry.bundled(pack).ids();
     if (ids.filter(id => !id.startsWith('arch_')).length !== 64) {
-      throw new Error(`Bundled pack '${pack}' has ${ids.length} ids, expected 64.`);
+      throw new Error(`Bundled pack '${pack}' must retain its 64 legacy IDs.`);
     }
     for (const id of ids) {
       const descriptor = runtime.getAssetDescriptor(pack, id);

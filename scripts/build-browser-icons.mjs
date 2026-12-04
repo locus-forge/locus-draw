@@ -13,7 +13,7 @@ for (const pack of ['core', 'trading']) {
   const legacy = new Map(baseline.map(item => [item.id, item.filename]));
   for (const { id, filename } of manifest.assets) {
     if (legacy.get(id) === filename) legacy.delete(id);
-    else if (pack !== 'core' || !id.startsWith('arch_')) throw new Error('Unexpected bundled icon: ' + id);
+    else if (pack !== 'core' || !/^arch_[a-z0-9_]+_[0-9]+-[0-9]+$/.test(id) || filename !== id + '.svg') throw new Error('Unexpected bundled icon: ' + id);
   }
   if (legacy.size) throw new Error('Missing legacy icon: ' + [...legacy.keys()][0]);
   for (const { id, filename } of manifest.assets) {

@@ -2,10 +2,10 @@
 title: API reference
 type: overview
 status: active
-updated: "2026-12-04T15:38:10Z"
-source_commit: "25adc2a05daa"
+updated: "2026-12-04T18:26:35Z"
+source_commit: "9298047fc0f2"
 update_event: "sync"
-context: "changes=XL files=34"
+context: "changes=L files=18"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 

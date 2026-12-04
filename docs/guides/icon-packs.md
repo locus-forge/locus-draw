@@ -2,10 +2,10 @@
 title: Bundled icon packs
 type: overview
 status: active
-updated: "2026-11-29T01:21:22Z"
-source_commit: "3a254f9b267e"
+updated: "2026-12-04T18:26:35Z"
+source_commit: "9298047fc0f2"
 update_event: "sync"
-context: "changes=L files=21"
+context: "changes=L files=19"
 description: "Describes core and trading SVGs, discovery commands and registry integration."
 ---
 
