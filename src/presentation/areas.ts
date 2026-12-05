@@ -30,7 +30,7 @@ import { stableSeed, semanticElementId } from './identity.js';
 import { matchesNativeText } from './nativePresentation.js';
 import { wrapPresentationText } from './cards/text.js';
 import { areaGeometry as sharedAreaGeometry, areaGeometries as sharedAreaGeometries } from '../graph-layout/index.js';
-import { C4_REFERENCE_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
+import { C4_REFERENCE_PROFILE, EDITORIAL_V5_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
 import { RouteGeometryError, measureRoute, absoluteRoutePoints, segmentEntersBox, routeSegments } from './routeGeometry.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nodeSize } from './layout.js';
@@ -448,10 +448,11 @@ function inspectAreaLayoutWithinBudget(model: DrawingModel, elements: readonly S
   const areas = model.layout?.areas ?? [], diagramProfile = isDiagramPresentationProfile(model.presentationProfile);
   // Build-only: interactive inspection and saved-document admission keep their existing contract.
   const notes = [];
+  const textOptions = { typography: model.presentationProfile === EDITORIAL_V5_PROFILE };
   if (checkNoteBoundaries) for (const element of elements) {
     if (element.isDeleted || element.part?.kind !== 'page' || !['note', 'area-note'].includes(element.part.role)) continue;
     budget.text(element.text ?? '', '/inspection/areas/notes');
-    const lines = paintedTextLines(element, budget);
+    const lines = paintedTextLines(element, budget, textOptions);
     if (lines) notes.push({ element, lines });
   }
   const nodeBoxes = new Map<string, Box>();
@@ -531,7 +532,12 @@ function inspectAreaLayoutWithinBudget(model: DrawingModel, elements: readonly S
     const adjacent = unobstructedFacing(edge.from, edge.to, sourceBox, targetBox);
     if (!adjacent) continue;
     const declaredPorts = model.layout?.presentation?.relations?.[edge.id]?.ports;
-    const hasExplicitRoute = Boolean(declaredPorts?.from || declaredPorts?.to || model.layout?.routes?.[edge.id]?.waypoints?.length);
+    const hasWaypoints = Boolean(model.layout?.routes?.[edge.id]?.waypoints?.length);
+    const requestsNonFacingPort = Boolean(
+      (declaredPorts?.from && declaredPorts.from.side !== adjacent.facingFrom)
+      || (declaredPorts?.to && declaredPorts.to.side !== adjacent.facingTo),
+    );
+    const hasExplicitRoute = hasWaypoints || requestsNonFacingPort;
     const actualFrom = sideForPoint(sourceBox, route[0]), actualTo = sideForPoint(targetBox, route.at(-1)!);
     const abandonedFacing = actualFrom !== adjacent.facingFrom || actualTo !== adjacent.facingTo;
     const ratio = adjacent.gap > 0 ? length / adjacent.gap : 0;

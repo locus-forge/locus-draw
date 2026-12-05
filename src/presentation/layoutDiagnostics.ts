@@ -1,6 +1,6 @@
 import { createWorkBudget, LayoutResourceError, assertDerivedBox, assertDerivedPoints, type WorkBudget } from '../limits.js';
 import { absoluteRoutePoints, elementBounds, measureRoute, routeSegments, RouteGeometryError, type MeasuredRoute, type RouteBox, type RoutePoint } from './routeGeometry.js';
-import { isDiagramPresentationProfile } from './profiles.js';
+import { EDITORIAL_V5_PROFILE, isDiagramPresentationProfile } from './profiles.js';
 import { renderedTextWidth } from './cards/text.js';
 import type { Box } from '../graph-layout/types.js';
 import type { SceneElementView } from '../scene/types.js';
@@ -59,14 +59,17 @@ export function containsBox(parent: PositionedBox, child: PositionedBox) {
   });
 }
 
-function measurePaintedText(text: MeasurableText | null | undefined, budget: WorkBudget) {
+type PaintedTextOptions = { typography?: boolean };
+
+function measurePaintedText(text: MeasurableText | null | undefined, budget: WorkBudget, options?: PaintedTextOptions) {
   if (text?.type !== 'text' || !finite(text.x) || !finite(text.y)
     || !finite(text.width) || !finite(text.height) || !finite(text.fontSize)) return null;
   const { x, y, width, height, fontSize } = text;
+  const textPath = budget.purpose === 'inspection' ? '/inspection/text' : '/layout/text';
   const lines = String(text.text ?? '').split('\n'), lineHeight = height / lines.length;
   const boxes = lines.map((line, index) => {
-    budget.charge('comparisons', 1, '/inspection/text');
-    const lineWidth = line.length ? Math.min(width, renderedTextWidth(line, fontSize, text.fontFamily)) : 0;
+    budget.charge('comparisons', 1, textPath);
+    const lineWidth = line.length ? Math.min(width, renderedTextWidth(line, fontSize, text.fontFamily, options)) : 0;
     const offset = text.textAlign === 'center' ? (width - lineWidth) / 2
       : text.textAlign === 'right' ? width - lineWidth : 0;
     return { x: x + offset, y: y + index * lineHeight, width: lineWidth, height: lineHeight };
@@ -74,15 +77,33 @@ function measurePaintedText(text: MeasurableText | null | undefined, budget: Wor
   return { boxes, y, height };
 }
 
-export function paintedTextLines(text: MeasurableText | null | undefined, budget: WorkBudget): Box[] | null {
-  return measurePaintedText(text, budget)?.boxes ?? null;
+export function paintedTextLines(text: MeasurableText | null | undefined, budget: WorkBudget, options?: PaintedTextOptions): Box[] | null {
+  return measurePaintedText(text, budget, options)?.boxes ?? null;
 }
 
-export function paintedTextBox(text: MeasurableText | null | undefined, budget: WorkBudget): Box | null {
-  const measured = measurePaintedText(text, budget);
+export function paintedTextBox(text: MeasurableText | null | undefined, budget: WorkBudget, options?: PaintedTextOptions): Box | null {
+  const measured = measurePaintedText(text, budget, options);
   if (!measured) return null;
   const widest = measured.boxes.reduce((a, b) => a.width >= b.width ? a : b);
   return { x: widest.x, y: measured.y, width: widest.width, height: measured.height };
+}
+
+/** Painted bounding box for a text obstacle, falling back to container bounds when unmeasurable.
+ * Returns null when the text has no painted glyphs or nonpositive dimensions. */
+export function paintedTextObstacle(
+  text: Partial<MeasurableText> | null | undefined,
+  budget: WorkBudget,
+  options?: PaintedTextOptions,
+): Box | null {
+  if (text?.type !== 'text' || !finite(text.x) || !finite(text.y)
+    || !finite(text.width) || !finite(text.height)) return null;
+  if (typeof text.text === 'string' && finite(text.fontSize)) {
+    const painted = paintedTextBox(text as MeasurableText, budget, options);
+    if (painted) return painted.width > 0 && painted.height > 0 ? painted : null;
+  }
+  return text.width > 0 && text.height > 0
+    ? { x: text.x, y: text.y, width: text.width, height: text.height }
+    : null;
 }
 
 /** Read-only clearance diagnostics for actual converted/saved scene geometry.
@@ -110,6 +131,7 @@ function inspectLayoutWithinBudget(scene: DiagnosticScene | null | undefined, {
   const arrows: InspectedRoute[] = [], unsupported: string[] = [];
   const byId = new Map(elements.map(element => [element.id, element]));
   const strictEndpointRoutes = elements.some(element => isDiagramPresentationProfile(element.part?.presentation));
+  const textOptions = elements.some(element => element.part?.presentation === EDITORIAL_V5_PROFILE) ? { typography: true } : undefined;
   const maximumRoutePoints = strictEndpointRoutes ? 256 : 18;
   const overlap = (a: RouteBox, b: RouteBox, minimum = 0) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > minimum
     && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > minimum;
@@ -118,7 +140,7 @@ function inspectLayoutWithinBudget(scene: DiagnosticScene | null | undefined, {
   const expanded = (box: RouteBox, gap: number) => ({ left: box.left - gap, top: box.top - gap, right: box.right + gap, bottom: box.bottom + gap });
   const paintedTextBounds = (text: SceneElementView) => {
     // Keep the original TypeError and property access when a glyph label is unmeasurable.
-    const box = paintedTextBox(text, operationBudget)!;
+    const box = paintedTextBox(text, operationBudget, textOptions)!;
     return { left: box.x, top: box.y, right: box.x + box.width, bottom: box.y + box.height };
   };
   for (const e of elements) {
@@ -146,9 +168,12 @@ function inspectLayoutWithinBudget(scene: DiagnosticScene | null | undefined, {
     } else if (node) nodes.push({ ...e, box: elementBounds(geometry) });
     else if (glyph) glyphs.push({ ...e, box: elementBounds(geometry) });
     else {
-      const box = e.containerId && byId.get(e.containerId)?.type === 'arrow' ? boundTextBox(e, byId.get(e.containerId)) : null;
-      assertDerivedBox(box ?? geometry, "/inspection/text");
-      texts.push({ ...e, box: elementBounds(box ?? geometry) });
+      const bound = e.containerId && byId.get(e.containerId)?.type === 'arrow'
+        ? boundTextBox(e, byId.get(e.containerId)) : null;
+      const usePainted = !bound && e.part?.kind !== 'edge' && e.part?.kind !== 'node' && typeof e.text === 'string';
+      const box = bound ?? (usePainted ? (paintedTextBox(e, operationBudget, textOptions) ?? geometry) : geometry);
+      assertDerivedBox(box, "/inspection/text");
+      texts.push({ ...e, box: elementBounds(box) });
     }
   }
   const counts = { edgeNodeIntersections: 0, edgeTextIntersections: 0, edgeCrossings: 0, nodeOverlaps: 0, textOverlaps: 0, textNodeOverlaps: 0,

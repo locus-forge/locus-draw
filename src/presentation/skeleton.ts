@@ -9,7 +9,7 @@ import { effectiveRelationShape } from '../source/relationShapes.js';
 import { relationPresentation, diagramRouting } from './profiles.js';
 import { createWorkBudget, assertDerivedBox, assertDerivedPoints, assertSceneGeometry } from '../limits.js';
 import { cardHatchStyles, handwrittenElement, isCardFace } from '../scene/handwritten.js';
-import { ARCHIMATE_PROFILE, EDITORIAL_V2_PROFILE } from '../presentation/profiles.js';
+import { ARCHIMATE_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V5_PROFILE } from '../presentation/profiles.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nativeNodeStyle, nativeEdgeStyle, nativeCardGlyphs, nativeCardBody, nativeCardDecorations } from './nativePresentation.js';
 import { compareIds, semanticElementId, stableSeed } from './identity.js';
@@ -18,6 +18,7 @@ import { resolveEdgeDisplay } from './edgeText.js';
 import { createGuideSkeleton, nodeGroupId, nodeShape, nodeTextTiers, normalizedText, presentationStyle } from './presentation.js';
 import { createPageLayer, legendStyleDiagnostics, pageLegendElementId, pageNoteElementId, pageRoleElementId, resolvedLegend } from './page.js';
 import { isDiagramPresentationProfile, pageBackground } from '../presentation/profiles.js';
+import { paintedTextObstacle } from './layoutDiagnostics.js';
 import { diagramRoute, edgeGroupId, relationLabelGeometry, relationLabelText, selectRelationPair, assertPlacedCurveLabels, assertReadableCurves } from './relationLabels.js';
 
 import { DrawSceneError as SceneAdapterError } from './errors.js';
@@ -163,9 +164,13 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   budget.charge('values', obstacleElements.length, '/layout/obstacles');
   budget.charge('comparisons', obstacleElements.length, '/layout/obstacles');
   const lowerPageIds = autoLowerPageElementIds(model, budget);
+  const textOptions = { typography: model.presentationProfile === EDITORIAL_V5_PROFILE };
   const routeTextObstacles = obstacleElements
     .filter(element => element.type === 'text' && !lowerPageIds.has(element.id))
-    .map(element => ({ x: element.x, y: element.y, width: element.width, height: element.height }));
+    .flatMap(element => {
+      const box = paintedTextObstacle(model.handwritten ? { ...element, fontFamily: 5 } : element, budget, textOptions);
+      return box ? [box] : [];
+    });
   budget.list(routeTextObstacles.length, '/layout/obstacles');
   budget.charge('values', routeTextObstacles.length, '/layout/obstacles');
   budget.list(layout.orderedEdges.length, '/layout/routes');

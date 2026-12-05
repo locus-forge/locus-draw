@@ -102,7 +102,7 @@ const corridor = (change: (value: any) => void = () => {}) => {
 // label into its slot, and n00-n01 has already used the one retry the final pass allows.
 const contested = (change: (value: any) => void = () => {}) => {
   const value = {
-    schemaVersion: 1, id: 'row', title: 'Row', question: 'Where do the labels go?', profile: 'c4-reference-v1',
+    schemaVersion: 1, id: 'row', title: 'Row', question: 'Where do the labels go across the entire row of connected cards when the top band is occupied by heading copy?', profile: 'c4-reference-v1',
     nodes: ['n00', 'n01', 'n02'].map(id => ({ id, label: id })),
     relations: [
       { id: 'n02-n00', from: 'n02', to: 'n00', label: 'delivery', shape: 'orthogonal', ports: { from: { side: 'right' }, to: { side: 'left' } } },
@@ -142,11 +142,11 @@ it.each([
   }
 });
 
-it('does not offer label wrapping when the wrapped dense grid still has an unreadable curve at flow10', async () => {
+it('does not offer label wrapping when the wrapped dense grid still has an unreadable curve at flow7', async () => {
   const source = parsePlantumlSource(text).source;
   for (const relation of source.relations!) relation.label = relation.label?.replaceAll(' ', '\n');
   const diagnostic = refusal(source);
-  expect(diagnostic).toMatchObject({ code: 'CURVE_UNREADABLE', path: '/relations/flow10' });
+  expect(diagnostic).toMatchObject({ code: 'CURVE_UNREADABLE', path: '/relations/flow7' });
   expect(diagnostic.message).toContain('Rendered curve');
   expect(diagnostic.message).not.toContain('\\n');
 });

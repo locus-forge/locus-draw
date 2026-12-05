@@ -42,11 +42,12 @@ import { wrapPresentationText, matchesNativeText, nativeTextWidth } from './card
 import { diagramLanguage, presentationLabels } from './cards/labels.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nativeEdgeStyle, nativeNodeStyle, resolveNativePresentation, roleLegendLabel } from './nativePresentation.js';
-import { relationPresentation, C4_REFERENCE_PROFILE, EDITORIAL_V2_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
+import { relationPresentation, C4_REFERENCE_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V5_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
 import { areaElementId, areaGroupId, areaSceneParts, areaStyle, canonicalAutoAreaGeometries, createAreaSkeleton } from './areas.js';
 import { nodeSize } from './layout.js';
 import { resolveGridLayout } from './gridLayout.js';
 import { RouteGeometryError, measureRoute, segmentEntersBox } from './routeGeometry.js';
+import { paintedTextObstacle } from './layoutDiagnostics.js';
 import { compileLayoutHints } from './layoutHints.js';
 import { mainPathExtent } from './autoLayout/shared.js';
 
@@ -898,9 +899,15 @@ function inspectAutoBelowNotes(model: DrawingModel, elements: ElementList, byId:
     if (translatedPlacement) {
       const collisions = inspectPageLayout(model, elements).filter(item => item.ids!.includes(element.id));
       const pageIds = new Set(protectedSceneParts(model).keys());
-      const overlapsText = elements.some(other => other.id !== element.id && !other.isDeleted && other.type === 'text' && pageIds.has(other.id)
-        && element.x - 4 < other.x + other.width! && other.x - 4 < element.x + element.width!
-        && element.y - 4 < other.y + other.height! && other.y - 4 < element.y + element.height!);
+      const textOptions = { typography: model.presentationProfile === EDITORIAL_V5_PROFILE };
+      const elementBox = paintedTextObstacle(element, budget, textOptions);
+      const overlapsText = Boolean(elementBox && elements.some(other => {
+        if (other.id === element.id || other.isDeleted || other.type !== 'text' || !pageIds.has(other.id)) return false;
+        const otherBox = paintedTextObstacle(other, budget, textOptions);
+        return Boolean(otherBox
+          && elementBox.x - 4 < otherBox.x + otherBox.width && otherBox.x - 4 < elementBox.x + elementBox.width
+          && elementBox.y - 4 < otherBox.y + otherBox.height && otherBox.y - 4 < elementBox.y + elementBox.height);
+      }));
       if (collisions.length || overlapsText) report('PAGE_GRAPH_COLLISION', element,
         'A translated protected note must clear the graph and other protected page text.');
     }
@@ -1026,12 +1033,16 @@ function inspectPageLayoutWithinBudget(model: DrawingModel, elements: ElementLis
     if (owner?.kind === 'edge' && owner.role === 'label') labels.push(element);
     if (pageIds.has(element.id) && element.type === 'text') protectedText.push(element);
   }
-  const overlap = (left: SceneElementView, right: SceneElementView, gap = 0) => left.x - gap < right.x + right.width! && right.x - gap < left.x + left.width!
-    && left.y - gap < right.y + right.height! && right.y - gap < left.y + left.height!;
+  const overlap = (left: Box, right: SceneElementView, gap = 0) => left.x - gap < right.x + right.width! && right.x - gap < left.x + left.width
+    && left.y - gap < right.y + right.height! && right.y - gap < left.y + left.height;
   const diagnostics: { code: string; ids: string[] }[] = [];
+  const textOptions = { typography: model.presentationProfile === EDITORIAL_V5_PROFILE };
   for (const text of protectedText) {
-    for (const target of [...nodes, ...labels]) if (overlap(text, target, 4)) diagnostics.push({ code: 'PAGE_GRAPH_COLLISION', ids: [text.id, target.id] });
-    const textBox = { left: text.x - 4, top: text.y - 4, right: text.x + text.width! + 4, bottom: text.y + text.height! + 4 };
+    if (typeof text.text === 'string') budget.text(text.text, '/inspection/page/text');
+    const painted = paintedTextObstacle(text, budget, textOptions);
+    if (!painted) continue;
+    for (const target of [...nodes, ...labels]) if (overlap(painted, target, 4)) diagnostics.push({ code: 'PAGE_GRAPH_COLLISION', ids: [text.id, target.id] });
+    const textBox = { left: painted.x - 4, top: painted.y - 4, right: painted.x + painted.width + 4, bottom: painted.y + painted.height + 4 };
     for (const arrow of arrows) {
       if (arrow.route.intersectsBox(textBox)) {
         diagnostics.push({ code: 'PAGE_GRAPH_COLLISION', ids: [text.id, arrow.id] });
