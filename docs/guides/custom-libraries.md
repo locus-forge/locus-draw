@@ -30,6 +30,9 @@ For runnable references covering external packs and full custom libraries, see:
 - [examples/custom-libraries/football-tactics/](../../examples/custom-libraries/football-tactics/README.md) — 16 monochrome football SVGs + PNG club crest, JS card helpers, and companion skill.
 - [examples/custom-libraries/science-pack/](../../examples/custom-libraries/science-pack/README.md) — 64 monochrome math, statistics, physics, and biology icons (`science`).
 - [examples/custom-libraries/humanities-pack/](../../examples/custom-libraries/humanities-pack/README.md) — 64 monochrome philosophy and psychology icons (`humanities`).
+- [examples/custom-libraries/business-pack/](../../examples/custom-libraries/business-pack/README.md) — 64 monochrome product, sales, marketing, corporate finance, and personal finance icons (`business`).
+- [examples/custom-libraries/health-pack/](../../examples/custom-libraries/health-pack/README.md) — 64 monochrome clinical care, anatomy, vitals, nutrition, fitness, and recovery icons (`health`).
+- [examples/custom-libraries/travel-pack/](../../examples/custom-libraries/travel-pack/README.md) — 64 monochrome transport, documents, luggage, navigation, and stay icons (`travel`).
 
 ## Layer 1: Custom SVG and PNG asset packs
 

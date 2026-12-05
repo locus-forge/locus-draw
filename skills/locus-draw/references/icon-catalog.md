@@ -6,7 +6,7 @@ For a **local server**, choose `data_server_stack_02-02` when its hosting role d
 
 ## Bundled icon packs
 
-Draw bundles four packs (268 icons total): `core` (76 icons: `agents`, `data`, and twelve 24-unit `arch_*` outlines), `trading` (64 icons), `general` (64 monochrome `currentColor` icons across `people-roles`, `study-knowledge`, `process-decisions`, `time-status-tools`), and `tech` (64 monochrome `currentColor` icons across `hardware-os`, `data-structures-algo`, `backend-cloud-net`, `devtools-security`). Optional external packs (`science`, `humanities`, `football`) load through `assetPacks`.
+Draw bundles four packs (268 icons total): `core` (76 icons: `agents`, `data`, and twelve 24-unit `arch_*` outlines), `trading` (64 icons), `general` (64 monochrome `currentColor` icons across `people-roles`, `study-knowledge`, `process-decisions`, `time-status-tools`), and `tech` (64 monochrome `currentColor` icons across `hardware-os`, `data-structures-algo`, `backend-cloud-net`, `devtools-security`). Optional external packs (`science`, `humanities`, `business`, `health`, `travel`, `football`) load through `assetPacks`.
 
 | Recognizable object | Canonical ID |
 | --- | --- |

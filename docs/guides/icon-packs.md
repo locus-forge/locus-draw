@@ -18,7 +18,7 @@ Bundled SVG assets ship as npm package data in four physical packs (268 icons to
 - `general` (64 icons) — monochrome `currentColor` icons across `people-roles` (16), `study-knowledge` (16), `process-decisions` (16), and `time-status-tools` (16).
 - `tech` (64 icons) — monochrome `currentColor` icons across `hardware-os` (16), `data-structures-algo` (16), `backend-cloud-net` (16), and `devtools-security` (16).
 
-Optional domain packs (`science`, `humanities`, and `football`) live under `examples/custom-libraries/` and load through `assetPacks` without bloating the core npm package.
+Optional domain packs (`science`, `humanities`, `business`, `health`, `travel`, and `football`) live under `examples/custom-libraries/` and load through `assetPacks` without bloating the core npm package.
 
 After the package is installed, do not guess the physical path. Use the CLI or the TypeScript registry.
 
@@ -198,4 +198,4 @@ Numeric codes (`GG-II`) are pack-local: `01-01` in `core` is `robot_agent`; `01-
 
 ## Custom and external asset packs
 
-Optional specialist packs ship under `examples/custom-libraries/` (`science-pack`, `humanities-pack`, and `football-tactics/pack`). To add these or your own project-local/personal SVG/PNG icon packs alongside `core`, `trading`, `general`, and `tech`, declare `assetPacks` in `.locus/locus.draw.json` or `~/.locus-draw/settings.json` and load them with `AssetRegistry.loadPack()` or `AssetRegistry.fromConfig()`. See [Custom asset packs and domain libraries](custom-libraries.md).
+Optional specialist packs ship under `examples/custom-libraries/` (`science-pack`, `humanities-pack`, `business-pack`, `health-pack`, `travel-pack`, and `football-tactics/pack`). To add these or your own project-local/personal SVG/PNG icon packs alongside `core`, `trading`, `general`, and `tech`, declare `assetPacks` in `.locus/locus.draw.json` or `~/.locus-draw/settings.json` and load them with `AssetRegistry.loadPack()` or `AssetRegistry.fromConfig()`. See [Custom asset packs and domain libraries](custom-libraries.md).

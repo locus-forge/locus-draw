@@ -1,0 +1,1568 @@
+{
+  "schema_version": 1,
+  "pack": "travel",
+  "description": "Monochrome transport, travel documents, luggage, navigation, lodging, and visitor SVG icons.",
+  "assets": [
+    {
+      "id": "flight",
+      "name": "flight",
+      "filename": "svg/flight.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Flight",
+      "description": "A banking passenger jet with swept wings and a narrow tail.",
+      "keywords": [
+        "flight",
+        "airplane",
+        "jet",
+        "aviation"
+      ],
+      "synonyms": [
+        "plane",
+        "air-travel"
+      ]
+    },
+    {
+      "id": "train",
+      "name": "train",
+      "filename": "svg/train.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Train",
+      "description": "A blunt locomotive front above two diverging rails.",
+      "keywords": [
+        "train",
+        "rail",
+        "locomotive",
+        "railway"
+      ],
+      "synonyms": [
+        "express",
+        "commuter"
+      ]
+    },
+    {
+      "id": "metro",
+      "name": "metro",
+      "filename": "svg/metro.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Metro",
+      "description": "A subway carriage facing out from a broad semicircular tunnel.",
+      "keywords": [
+        "metro",
+        "subway",
+        "underground",
+        "transit"
+      ],
+      "synonyms": [
+        "tube",
+        "rapid-transit"
+      ]
+    },
+    {
+      "id": "tram",
+      "name": "tram",
+      "filename": "svg/tram.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Tram",
+      "description": "A streetcar in profile with a tall diamond pantograph touching an overhead line.",
+      "keywords": [
+        "tram",
+        "streetcar",
+        "light-rail",
+        "trolley"
+      ],
+      "synonyms": [
+        "cable",
+        "urban-rail"
+      ]
+    },
+    {
+      "id": "bus",
+      "name": "bus",
+      "filename": "svg/bus.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Bus",
+      "description": "A single front-facing city bus with a wide windshield and two round headlights.",
+      "keywords": [
+        "bus",
+        "coach",
+        "shuttle",
+        "transit"
+      ],
+      "synonyms": [
+        "public-transport",
+        "route"
+      ]
+    },
+    {
+      "id": "hot-air-balloon",
+      "name": "hot_air_balloon",
+      "filename": "svg/hot-air-balloon.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "hot_air_balloon"
+      ],
+      "label": "Hot Air Balloon",
+      "description": "A bulbous hot-air balloon with a squared basket below.",
+      "keywords": [
+        "balloon",
+        "aerial",
+        "sightseeing",
+        "flight"
+      ],
+      "synonyms": [
+        "scenic",
+        "adventure"
+      ]
+    },
+    {
+      "id": "camper-van",
+      "name": "camper_van",
+      "filename": "svg/camper-van.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "camper_van"
+      ],
+      "label": "Camper Van",
+      "description": "A side-view camper van with a high pop-up roof and two broad wheels.",
+      "keywords": [
+        "camper",
+        "rv",
+        "vanlife",
+        "roadtrip"
+      ],
+      "synonyms": [
+        "motorhome",
+        "caravan"
+      ]
+    },
+    {
+      "id": "taxi",
+      "name": "taxi",
+      "filename": "svg/taxi.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Taxi",
+      "description": "A compact three-quarter taxi with an oversized roof light and a broad checker band.",
+      "keywords": [
+        "taxi",
+        "cab",
+        "car",
+        "hire"
+      ],
+      "synonyms": [
+        "airport-taxi",
+        "chauffeur"
+      ]
+    },
+    {
+      "id": "motor-scooter",
+      "name": "motor_scooter",
+      "filename": "svg/motor-scooter.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "motor_scooter"
+      ],
+      "label": "Motor Scooter",
+      "description": "A two-wheel motor scooter with a low footboard and rounded rear body.",
+      "keywords": [
+        "scooter",
+        "moped",
+        "vespa",
+        "motorbike"
+      ],
+      "synonyms": [
+        "two-wheeler",
+        "rental"
+      ]
+    },
+    {
+      "id": "ferry",
+      "name": "ferry",
+      "filename": "svg/ferry.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Ferry",
+      "description": "A broad two-deck ferry bow above a single wave.",
+      "keywords": [
+        "ferry",
+        "boat",
+        "ship",
+        "crossing"
+      ],
+      "synonyms": [
+        "harbor",
+        "maritime"
+      ]
+    },
+    {
+      "id": "bike-share",
+      "name": "bike_share",
+      "filename": "svg/bike-share.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "bike_share"
+      ],
+      "label": "Bike Share",
+      "description": "A step-through bicycle docked against a tall square post.",
+      "keywords": [
+        "bike-share",
+        "bicycle",
+        "dock",
+        "micromobility"
+      ],
+      "synonyms": [
+        "rental-bike",
+        "cycling"
+      ]
+    },
+    {
+      "id": "rideshare",
+      "name": "rideshare",
+      "filename": "svg/rideshare.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Rideshare",
+      "description": "A low front-view car directly below one large map pin.",
+      "keywords": [
+        "rideshare",
+        "carpool",
+        "pickup",
+        "ride-hailing"
+      ],
+      "synonyms": [
+        "cab",
+        "driver"
+      ]
+    },
+    {
+      "id": "airport-walkway",
+      "name": "airport_walkway",
+      "filename": "svg/airport-walkway.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "airport_walkway"
+      ],
+      "label": "Airport Walkway",
+      "description": "A standing passenger on a long sloped moving walkway with a handrail.",
+      "keywords": [
+        "walkway",
+        "travelator",
+        "concourse",
+        "terminal"
+      ],
+      "synonyms": [
+        "moving-walkway",
+        "airport"
+      ]
+    },
+    {
+      "id": "cable-car",
+      "name": "cable_car",
+      "filename": "svg/cable-car.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "cable_car"
+      ],
+      "label": "Cable Car",
+      "description": "A passenger cabin hanging from a sloped cable by one upright arm.",
+      "keywords": [
+        "cable-car",
+        "gondola",
+        "tramway",
+        "mountain"
+      ],
+      "synonyms": [
+        "lift",
+        "aerial"
+      ]
+    },
+    {
+      "id": "charging-station",
+      "name": "charging_station",
+      "filename": "svg/charging-station.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "charging_station",
+        "ev",
+        "ev-charging"
+      ],
+      "label": "Charging Station",
+      "description": "A charging pedestal with a lightning bolt and a cable that curves up to a plug.",
+      "keywords": [
+        "ev",
+        "charging",
+        "electric",
+        "station"
+      ],
+      "synonyms": [
+        "charger",
+        "supercharger"
+      ]
+    },
+    {
+      "id": "accessible-transit",
+      "name": "accessible_transit",
+      "filename": "svg/accessible-transit.svg",
+      "group": "transport",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "accessible_transit"
+      ],
+      "label": "Accessible Transit",
+      "description": "A full wheelchair symbol resting on a simple rising ramp line.",
+      "keywords": [
+        "accessible",
+        "wheelchair",
+        "ramp",
+        "ada"
+      ],
+      "synonyms": [
+        "step-free",
+        "mobility"
+      ]
+    },
+    {
+      "id": "passport",
+      "name": "passport",
+      "filename": "svg/passport.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Passport",
+      "description": "A closed booklet with a large globe on the cover.",
+      "keywords": [
+        "passport",
+        "id",
+        "booklet",
+        "international"
+      ],
+      "synonyms": [
+        "visa",
+        "travel-doc"
+      ]
+    },
+    {
+      "id": "customs-stamp",
+      "name": "customs_stamp",
+      "filename": "svg/customs-stamp.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "customs_stamp"
+      ],
+      "label": "Customs Stamp",
+      "description": "A squat rubber stamp with a broad handle pressing a rectangular border mark.",
+      "keywords": [
+        "customs",
+        "stamp",
+        "immigration",
+        "entry"
+      ],
+      "synonyms": [
+        "visa-stamp",
+        "border"
+      ]
+    },
+    {
+      "id": "boarding-pass",
+      "name": "boarding_pass",
+      "filename": "svg/boarding-pass.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "boarding_pass"
+      ],
+      "label": "Boarding Pass",
+      "description": "A long notched ticket stub with one large jet silhouette.",
+      "keywords": [
+        "boarding-pass",
+        "ticket",
+        "flight",
+        "stub"
+      ],
+      "synonyms": [
+        "e-ticket",
+        "seat"
+      ]
+    },
+    {
+      "id": "boarding-gate",
+      "name": "boarding_gate",
+      "filename": "svg/boarding-gate.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "boarding_gate"
+      ],
+      "label": "Boarding Gate",
+      "description": "Two gate posts joined by a swing barrier, with a right-pointing arrow above them.",
+      "keywords": [
+        "gate",
+        "departure",
+        "boarding",
+        "terminal"
+      ],
+      "synonyms": [
+        "concourse",
+        "turnstile"
+      ]
+    },
+    {
+      "id": "reservation",
+      "name": "reservation",
+      "filename": "svg/reservation.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Reservation",
+      "description": "A low service bell resting on a short booking slip.",
+      "keywords": [
+        "reservation",
+        "booking",
+        "concierge",
+        "bell"
+      ],
+      "synonyms": [
+        "confirmation",
+        "itinerary"
+      ]
+    },
+    {
+      "id": "travel-insurance",
+      "name": "travel_insurance",
+      "filename": "svg/travel-insurance.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "travel_insurance"
+      ],
+      "label": "Travel Insurance",
+      "description": "A broad shield containing an umbrella with a hooked handle.",
+      "keywords": [
+        "insurance",
+        "coverage",
+        "protection",
+        "policy"
+      ],
+      "synonyms": [
+        "medical-cover",
+        "safety"
+      ]
+    },
+    {
+      "id": "currency-exchange",
+      "name": "currency_exchange",
+      "filename": "svg/currency-exchange.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "currency_exchange"
+      ],
+      "label": "Currency Exchange",
+      "description": "Two round coins flanking a pair of broad opposing arrows.",
+      "keywords": [
+        "currency",
+        "exchange",
+        "forex",
+        "money"
+      ],
+      "synonyms": [
+        "fx",
+        "conversion"
+      ]
+    },
+    {
+      "id": "travel-atm",
+      "name": "travel_atm",
+      "filename": "svg/travel-atm.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "travel_atm",
+        "atm"
+      ],
+      "label": "Travel ATM",
+      "description": "A tall cash machine with one banknote extending from a broad slot.",
+      "keywords": [
+        "atm",
+        "cash",
+        "withdrawal",
+        "money"
+      ],
+      "synonyms": [
+        "cash-machine",
+        "bank"
+      ]
+    },
+    {
+      "id": "sim-card",
+      "name": "sim_card",
+      "filename": "svg/sim-card.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "sim_card",
+        "sim"
+      ],
+      "label": "SIM Card",
+      "description": "A clipped-corner SIM card with three broad contact pads.",
+      "keywords": [
+        "sim",
+        "esim",
+        "roaming",
+        "mobile"
+      ],
+      "synonyms": [
+        "cellular",
+        "data-plan"
+      ]
+    },
+    {
+      "id": "checked-baggage",
+      "name": "checked_baggage",
+      "filename": "svg/checked-baggage.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "checked_baggage"
+      ],
+      "label": "Checked Baggage",
+      "description": "An upright hard-shell suitcase with three ribs, an extended handle, and two caster wheels.",
+      "keywords": [
+        "baggage",
+        "suitcase",
+        "luggage",
+        "checked"
+      ],
+      "synonyms": [
+        "bag-drop",
+        "trunk"
+      ]
+    },
+    {
+      "id": "carry-on",
+      "name": "carry_on",
+      "filename": "svg/carry-on.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "carry_on"
+      ],
+      "label": "Carry-On",
+      "description": "A horizontal soft-sided duffel with a central loop handle and two broad straps.",
+      "keywords": [
+        "carry-on",
+        "duffel",
+        "cabin-bag",
+        "hand-luggage"
+      ],
+      "synonyms": [
+        "weekender",
+        "overhead"
+      ]
+    },
+    {
+      "id": "luggage-claim",
+      "name": "luggage_claim",
+      "filename": "svg/luggage-claim.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "luggage_claim"
+      ],
+      "label": "Luggage Claim",
+      "description": "An oval carousel with a segmented belt carrying two ribbed parcels.",
+      "keywords": [
+        "carousel",
+        "baggage-claim",
+        "arrivals",
+        "luggage"
+      ],
+      "synonyms": [
+        "belt",
+        "pickup"
+      ]
+    },
+    {
+      "id": "travel-alert",
+      "name": "travel_alert",
+      "filename": "svg/travel-alert.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "travel_alert"
+      ],
+      "label": "Travel Alert",
+      "description": "A warning triangle with a broad exclamation mark.",
+      "keywords": [
+        "alert",
+        "advisory",
+        "delay",
+        "warning"
+      ],
+      "synonyms": [
+        "disruption",
+        "notice"
+      ]
+    },
+    {
+      "id": "security-screening",
+      "name": "security_screening",
+      "filename": "svg/security-screening.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "security_screening"
+      ],
+      "label": "Security Screening",
+      "description": "A rectangular scanner arch with a short roller conveyor extending from both sides.",
+      "keywords": [
+        "security",
+        "checkpoint",
+        "scanner",
+        "tsa"
+      ],
+      "synonyms": [
+        "xray",
+        "screening"
+      ]
+    },
+    {
+      "id": "border-control",
+      "name": "border_control",
+      "filename": "svg/border-control.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "border_control"
+      ],
+      "label": "Border Control",
+      "description": "A border officer behind a broad counter with one upright flag.",
+      "keywords": [
+        "border",
+        "immigration",
+        "customs",
+        "officer"
+      ],
+      "synonyms": [
+        "passport-control",
+        "checkpoint"
+      ]
+    },
+    {
+      "id": "travel-adapter",
+      "name": "travel_adapter",
+      "filename": "svg/travel-adapter.svg",
+      "group": "documents-luggage",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "travel_adapter"
+      ],
+      "label": "Travel Adapter",
+      "description": "A squat plug block with two projecting round prongs and a front socket.",
+      "keywords": [
+        "adapter",
+        "plug",
+        "power",
+        "outlet"
+      ],
+      "synonyms": [
+        "converter",
+        "socket"
+      ]
+    },
+    {
+      "id": "map-pin",
+      "name": "map_pin",
+      "filename": "svg/map-pin.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "map_pin"
+      ],
+      "label": "Map Pin",
+      "description": "A single teardrop map pin with a round center cutout.",
+      "keywords": [
+        "pin",
+        "location",
+        "marker",
+        "place"
+      ],
+      "synonyms": [
+        "poi",
+        "destination"
+      ]
+    },
+    {
+      "id": "itinerary",
+      "name": "itinerary",
+      "filename": "svg/itinerary.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Itinerary",
+      "description": "Two open circular stops connected by a stepped line.",
+      "keywords": [
+        "itinerary",
+        "schedule",
+        "stops",
+        "plan"
+      ],
+      "synonyms": [
+        "route",
+        "trip-plan"
+      ]
+    },
+    {
+      "id": "waypoint",
+      "name": "waypoint",
+      "filename": "svg/waypoint.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Waypoint",
+      "description": "A large diamond stop on a bent route line.",
+      "keywords": [
+        "waypoint",
+        "stopover",
+        "checkpoint",
+        "route"
+      ],
+      "synonyms": [
+        "node",
+        "leg"
+      ]
+    },
+    {
+      "id": "transfer-station",
+      "name": "transfer_station",
+      "filename": "svg/transfer-station.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "transfer_station"
+      ],
+      "label": "Transfer Station",
+      "description": "A large white interchange ring linking two pairs of parallel track lines.",
+      "keywords": [
+        "transfer",
+        "interchange",
+        "hub",
+        "connection"
+      ],
+      "synonyms": [
+        "junction",
+        "layover"
+      ]
+    },
+    {
+      "id": "round-trip",
+      "name": "round_trip",
+      "filename": "svg/round-trip.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "round_trip"
+      ],
+      "label": "Round Trip",
+      "description": "An elongated loop with two bold arrowheads pointing in opposite directions.",
+      "keywords": [
+        "round-trip",
+        "return",
+        "loop",
+        "two-way"
+      ],
+      "synonyms": [
+        "outbound-inbound",
+        "commute"
+      ]
+    },
+    {
+      "id": "detour",
+      "name": "detour",
+      "filename": "svg/detour.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Detour",
+      "description": "A single bent arrow curving around a striped barrier.",
+      "keywords": [
+        "detour",
+        "reroute",
+        "roadblock",
+        "alternate"
+      ],
+      "synonyms": [
+        "diversion",
+        "bypass"
+      ]
+    },
+    {
+      "id": "walking-route",
+      "name": "walking_route",
+      "filename": "svg/walking-route.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "walking_route"
+      ],
+      "label": "Walking Route",
+      "description": "Two shoeprints above a dashed right-angle route.",
+      "keywords": [
+        "walking",
+        "pedestrian",
+        "path",
+        "footsteps"
+      ],
+      "synonyms": [
+        "directions",
+        "stroll"
+      ]
+    },
+    {
+      "id": "street-map",
+      "name": "street_map",
+      "filename": "svg/street-map.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "street_map"
+      ],
+      "label": "Street Map",
+      "description": "A folded map with two wide streets crossing its center.",
+      "keywords": [
+        "map",
+        "streets",
+        "city-map",
+        "guide"
+      ],
+      "synonyms": [
+        "atlas",
+        "cartography"
+      ]
+    },
+    {
+      "id": "gps-offline",
+      "name": "gps_offline",
+      "filename": "svg/gps-offline.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "gps_offline",
+        "gps"
+      ],
+      "label": "GPS Offline",
+      "description": "A satellite dish with a bold diagonal slash across its signal arcs.",
+      "keywords": [
+        "gps",
+        "offline",
+        "satellite",
+        "no-signal"
+      ],
+      "synonyms": [
+        "disconnected",
+        "navigation"
+      ]
+    },
+    {
+      "id": "time-zone",
+      "name": "time_zone",
+      "filename": "svg/time-zone.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "time_zone"
+      ],
+      "label": "Time Zone",
+      "description": "A globe half-overlapped by one large clock face.",
+      "keywords": [
+        "timezone",
+        "clock",
+        "jetlag",
+        "utc"
+      ],
+      "synonyms": [
+        "world-time",
+        "offset"
+      ]
+    },
+    {
+      "id": "weather-forecast",
+      "name": "weather_forecast",
+      "filename": "svg/weather-forecast.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "weather_forecast"
+      ],
+      "label": "Weather Forecast",
+      "description": "A sun peeking above a cloud with two bold raindrops below.",
+      "keywords": [
+        "weather",
+        "forecast",
+        "rain",
+        "climate"
+      ],
+      "synonyms": [
+        "conditions",
+        "sun"
+      ]
+    },
+    {
+      "id": "elevation",
+      "name": "elevation",
+      "filename": "svg/elevation.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Elevation",
+      "description": "Two overlapping peaks beside a vertical double-headed arrow.",
+      "keywords": [
+        "elevation",
+        "altitude",
+        "mountain",
+        "peaks"
+      ],
+      "synonyms": [
+        "ascent",
+        "terrain"
+      ]
+    },
+    {
+      "id": "trailhead",
+      "name": "trailhead",
+      "filename": "svg/trailhead.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Trailhead",
+      "description": "A directional signpost planted above the start of a winding trail.",
+      "keywords": [
+        "trailhead",
+        "hiking",
+        "signpost",
+        "trail"
+      ],
+      "synonyms": [
+        "outdoors",
+        "path"
+      ]
+    },
+    {
+      "id": "travel-first-aid",
+      "name": "travel_first_aid",
+      "filename": "svg/travel-first-aid.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "travel_first_aid"
+      ],
+      "label": "Travel First Aid",
+      "description": "Two broad adhesive bandages crossed in an X.",
+      "keywords": [
+        "first-aid",
+        "bandages",
+        "medical",
+        "kit"
+      ],
+      "synonyms": [
+        "health",
+        "emergency"
+      ]
+    },
+    {
+      "id": "emergency-contact",
+      "name": "emergency_contact",
+      "filename": "svg/emergency-contact.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "emergency_contact"
+      ],
+      "label": "Emergency Contact",
+      "description": "A telephone handset centered inside a life ring.",
+      "keywords": [
+        "emergency",
+        "helpline",
+        "phone",
+        "sos"
+      ],
+      "synonyms": [
+        "assistance",
+        "rescue"
+      ]
+    },
+    {
+      "id": "meeting-point",
+      "name": "meeting_point",
+      "filename": "svg/meeting-point.svg",
+      "group": "navigation",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "meeting_point"
+      ],
+      "label": "Meeting Point",
+      "description": "Four short arrows converging on two standing figures.",
+      "keywords": [
+        "meeting-point",
+        "rendezvous",
+        "assembly",
+        "group"
+      ],
+      "synonyms": [
+        "gather",
+        "pickup-spot"
+      ]
+    },
+    {
+      "id": "hotel",
+      "name": "hotel",
+      "filename": "svg/hotel.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Hotel",
+      "description": "A tall hotel facade with a grid of windows and a central arched canopy.",
+      "keywords": [
+        "hotel",
+        "lodging",
+        "stay",
+        "accommodation"
+      ],
+      "synonyms": [
+        "resort",
+        "inn"
+      ]
+    },
+    {
+      "id": "hostel",
+      "name": "hostel",
+      "filename": "svg/hostel.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Hostel",
+      "description": "Two stacked bunks with a short ladder at the foot.",
+      "keywords": [
+        "hostel",
+        "bunk",
+        "dorm",
+        "budget-stay"
+      ],
+      "synonyms": [
+        "backpacker",
+        "shared-room"
+      ]
+    },
+    {
+      "id": "campsite",
+      "name": "campsite",
+      "filename": "svg/campsite.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Campsite",
+      "description": "A triangular tent with one bold open flap.",
+      "keywords": [
+        "campsite",
+        "tent",
+        "camping",
+        "outdoors"
+      ],
+      "synonyms": [
+        "campground",
+        "bivouac"
+      ]
+    },
+    {
+      "id": "holiday-rental",
+      "name": "holiday_rental",
+      "filename": "svg/holiday-rental.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "holiday_rental"
+      ],
+      "label": "Holiday Rental",
+      "description": "A low cabin with a chimney, broad windows, and an attached deck.",
+      "keywords": [
+        "cabin",
+        "rental",
+        "vacation-home",
+        "cottage"
+      ],
+      "synonyms": [
+        "villa",
+        "chalet"
+      ]
+    },
+    {
+      "id": "check-in",
+      "name": "check_in",
+      "filename": "svg/check-in.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "check_in"
+      ],
+      "label": "Check-In",
+      "description": "A broad arrival arrow descending into the center of an open hotel guestbook.",
+      "keywords": [
+        "check-in",
+        "arrival",
+        "reception",
+        "guestbook"
+      ],
+      "synonyms": [
+        "registration",
+        "front-desk"
+      ]
+    },
+    {
+      "id": "check-out",
+      "name": "check_out",
+      "filename": "svg/check-out.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "check_out"
+      ],
+      "label": "Check-Out",
+      "description": "A freestanding key drop box with a slot and a large key suspended above it.",
+      "keywords": [
+        "check-out",
+        "departure",
+        "key-drop",
+        "exit"
+      ],
+      "synonyms": [
+        "leave",
+        "checkout"
+      ]
+    },
+    {
+      "id": "luggage-storage",
+      "name": "luggage_storage",
+      "filename": "svg/luggage-storage.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "luggage_storage"
+      ],
+      "label": "Luggage Storage",
+      "description": "A row of three lockers with one door swung open.",
+      "keywords": [
+        "locker",
+        "storage",
+        "cloakroom",
+        "bags"
+      ],
+      "synonyms": [
+        "left-luggage",
+        "deposit"
+      ]
+    },
+    {
+      "id": "restaurant",
+      "name": "restaurant",
+      "filename": "svg/restaurant.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Restaurant",
+      "description": "A crossed fork and knife in a wide X.",
+      "keywords": [
+        "restaurant",
+        "dining",
+        "food",
+        "cutlery"
+      ],
+      "synonyms": [
+        "cafe",
+        "eatery"
+      ]
+    },
+    {
+      "id": "water-refill",
+      "name": "water_refill",
+      "filename": "svg/water-refill.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "water_refill"
+      ],
+      "label": "Water Refill",
+      "description": "A side-view faucet dispensing a single large droplet into open space.",
+      "keywords": [
+        "water",
+        "refill",
+        "fountain",
+        "tap"
+      ],
+      "synonyms": [
+        "drinking-water",
+        "hydration"
+      ]
+    },
+    {
+      "id": "public-restroom",
+      "name": "public_restroom",
+      "filename": "svg/public-restroom.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "public_restroom"
+      ],
+      "label": "Public Restroom",
+      "description": "A side-view toilet with a broad bowl and an upright cistern.",
+      "keywords": [
+        "restroom",
+        "toilet",
+        "bathroom",
+        "wc"
+      ],
+      "synonyms": [
+        "washroom",
+        "lavatory"
+      ]
+    },
+    {
+      "id": "museum",
+      "name": "museum",
+      "filename": "svg/museum.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Museum",
+      "description": "A framed picture of two mountain peaks and a solid sun, suspended from a wall hanger.",
+      "keywords": [
+        "museum",
+        "gallery",
+        "exhibit",
+        "art"
+      ],
+      "synonyms": [
+        "culture",
+        "attraction"
+      ]
+    },
+    {
+      "id": "landmark",
+      "name": "landmark",
+      "filename": "svg/landmark.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Landmark",
+      "description": "A tapered obelisk on a two-step stone plinth.",
+      "keywords": [
+        "landmark",
+        "monument",
+        "obelisk",
+        "sight"
+      ],
+      "synonyms": [
+        "heritage",
+        "attraction"
+      ]
+    },
+    {
+      "id": "guided-tour",
+      "name": "guided_tour",
+      "filename": "svg/guided-tour.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "guided_tour"
+      ],
+      "label": "Guided Tour",
+      "description": "A walking guide raising a pennant over one follower.",
+      "keywords": [
+        "tour",
+        "guide",
+        "excursion",
+        "group"
+      ],
+      "synonyms": [
+        "walking-tour",
+        "sightseeing"
+      ]
+    },
+    {
+      "id": "beach",
+      "name": "beach",
+      "filename": "svg/beach.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "label": "Beach",
+      "description": "A tilted parasol planted beside a single wave.",
+      "keywords": [
+        "beach",
+        "coast",
+        "parasol",
+        "ocean"
+      ],
+      "synonyms": [
+        "seaside",
+        "shore"
+      ]
+    },
+    {
+      "id": "scenic-viewpoint",
+      "name": "scenic_viewpoint",
+      "filename": "svg/scenic-viewpoint.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "scenic_viewpoint"
+      ],
+      "label": "Scenic Viewpoint",
+      "description": "A two-lens binocular viewer mounted on a single pedestal.",
+      "keywords": [
+        "viewpoint",
+        "overlook",
+        "scenic",
+        "binoculars"
+      ],
+      "synonyms": [
+        "vista",
+        "lookout"
+      ]
+    },
+    {
+      "id": "visitor-center",
+      "name": "visitor_center",
+      "filename": "svg/visitor-center.svg",
+      "group": "stay-visit",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "visitor_center"
+      ],
+      "label": "Visitor Center",
+      "description": "A peaked information kiosk with a large lowercase i cut out of its front.",
+      "keywords": [
+        "visitor-center",
+        "info",
+        "information",
+        "kiosk"
+      ],
+      "synonyms": [
+        "tourist-office",
+        "help"
+      ]
+    }
+  ]
+}

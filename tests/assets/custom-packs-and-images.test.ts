@@ -26,6 +26,15 @@ const SCIENCE_PACK_DIR = fileURLToPath(
 const HUMANITIES_PACK_DIR = fileURLToPath(
   new URL("../../examples/custom-libraries/humanities-pack", import.meta.url),
 );
+const BUSINESS_PACK_DIR = fileURLToPath(
+  new URL("../../examples/custom-libraries/business-pack", import.meta.url),
+);
+const HEALTH_PACK_DIR = fileURLToPath(
+  new URL("../../examples/custom-libraries/health-pack", import.meta.url),
+);
+const TRAVEL_PACK_DIR = fileURLToPath(
+  new URL("../../examples/custom-libraries/travel-pack", import.meta.url),
+);
 const FOOTBALL_CREST_PNG = readFileSync(join(FOOTBALL_PACK_DIR, "team_crest.png"));
 const CLI_ENTRY = fileURLToPath(new URL("../../src/bin/locus-draw.ts", import.meta.url));
 const TSX_LOADER = createRequire(import.meta.url).resolve("tsx");
@@ -524,4 +533,150 @@ describe("external science and humanities packs", () => {
     expect(humSearch.status, humSearch.stderr).toBe(0);
     expect(humSearch.stdout).toContain("humanities:emotion-spectrum [psychology-emotion-social] — Emotion spectrum:");
   }, 60_000);
+});
+
+describe("external business, health, and travel packs", () => {
+  it("loads all 3 packs (64 icons, 4 groups of 16), validates SVG hygiene, resolves acronyms, and verifies habit-tracker 2x2 geometry", () => {
+    const packSpecs = [
+      {
+        name: "business",
+        dir: BUSINESS_PACK_DIR,
+        groups: ["product-teams", "sales-marketing", "company-finance", "personal-finance"],
+      },
+      {
+        name: "health",
+        dir: HEALTH_PACK_DIR,
+        groups: ["care", "body-vitals", "nutrition", "fitness-recovery"],
+      },
+      {
+        name: "travel",
+        dir: TRAVEL_PACK_DIR,
+        groups: ["transport", "documents-luggage", "navigation", "stay-visit"],
+      },
+    ] as const;
+
+    const cyrillicRe = /[\u0400-\u04FF]/;
+
+    for (const spec of packSpecs) {
+      const manifestRaw = readFileSync(join(spec.dir, "manifest.json"), "utf8");
+      const readmeRaw = readFileSync(join(spec.dir, "README.md"), "utf8");
+      expect(cyrillicRe.test(manifestRaw), `${spec.name} manifest Cyrillic`).toBe(false);
+      expect(cyrillicRe.test(readmeRaw), `${spec.name} README Cyrillic`).toBe(false);
+
+      const registry = AssetRegistry.loadPack(spec.dir, { pack: spec.name });
+      expect(registry.ids()).toHaveLength(64);
+
+      const groups = registry.groups();
+      expect(Object.keys(groups)).toEqual([...spec.groups]);
+      for (const group of spec.groups) {
+        expect(groups[group], `${spec.name}:${group}`).toHaveLength(16);
+      }
+
+      for (const id of registry.ids()) {
+        expect(id).not.toMatch(/^pack-/);
+        const asset = registry.resolve(id);
+        const svg = asset.data.toString("utf8");
+        expect(svg, `${spec.name}:${id} viewBox`).toContain('viewBox="0 0 512 512"');
+        expect(svg, `${spec.name}:${id} currentColor`).toContain("currentColor");
+        expect(cyrillicRe.test(svg), `${spec.name}:${id} Cyrillic`).toBe(false);
+      }
+    }
+
+    // Verify the 4 polished <desc> wordings and habit-tracker 2x2 geometry.
+    const business = AssetRegistry.loadPack(BUSINESS_PACK_DIR, { pack: "business" });
+    const health = AssetRegistry.loadPack(HEALTH_PACK_DIR, { pack: "health" });
+    expect(business.resolve("support-ticket").data.toString("utf8")).toContain(
+      "<desc>A notched ticket framing a large headset.</desc>",
+    );
+    expect(business.resolve("acquisition-cost").data.toString("utf8")).toContain(
+      "<desc>A price tag with a large customer bust centered inside it.</desc>",
+    );
+    expect(business.resolve("emergency-fund").data.toString("utf8")).toContain(
+      "<desc>A money pouch with a life ring centered on its front.</desc>",
+    );
+    expect(health.resolve("meal-prep").data.toString("utf8")).toContain(
+      "<desc>A wide open lunchbox divided into two compartments with a raised lid.</desc>",
+    );
+
+    const habitSvg = health.resolve("habit-tracker").data.toString("utf8");
+    expect(habitSvg).toContain("<desc>A two-by-two grid of four square checkboxes with three checked.</desc>");
+    const habitPath = habitSvg.match(/d="([^"]+)"/)?.[1] ?? "";
+    expect(habitPath.length).toBeGreaterThan(200);
+    // Extract M/L/H/V coordinate extents from the 2x2 rounded-rect outer vertices.
+    const xCoords: number[] = [];
+    const yCoords: number[] = [];
+    for (const m of habitPath.matchAll(/[ML]\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g)) {
+      xCoords.push(Number(m[1]));
+      yCoords.push(Number(m[2]));
+    }
+    for (const m of habitPath.matchAll(/H\s*(-?\d+(?:\.\d+)?)/g)) {
+      xCoords.push(Number(m[1]));
+    }
+    for (const m of habitPath.matchAll(/V\s*(-?\d+(?:\.\d+)?)/g)) {
+      yCoords.push(Number(m[1]));
+    }
+    const width = Math.max(...xCoords) - Math.min(...xCoords);
+    const height = Math.max(...yCoords) - Math.min(...yCoords);
+    const aspectRatio = Math.max(width, height) / Math.min(width, height);
+    expect(width).toBeGreaterThan(280);
+    expect(height).toBeGreaterThan(280);
+    expect(aspectRatio).toBeLessThan(1.15);
+
+    // Wire all three packs into settings and verify CLI kebab-case --group filtering & acronym searches.
+    const root = makeTempDir("locus-draw-bht-packs-");
+    const home = join(root, "home");
+    const project = join(root, "project");
+    mkdirSync(home, { recursive: true });
+    mkdirSync(join(project, ".git"), { recursive: true });
+    mkdirSync(join(project, ".locus"), { recursive: true });
+    writeFileSync(
+      join(project, ".locus", "locus.draw.json"),
+      JSON.stringify({
+        assetPacks: [
+          { name: "business", path: BUSINESS_PACK_DIR },
+          { name: "health", path: HEALTH_PACK_DIR },
+          { name: "travel", path: TRAVEL_PACK_DIR },
+        ],
+      }),
+    );
+
+    const bizList = runCli(project, home, "assets", "--pack", "business", "list", "--group", "company-finance", "--limit", "16", "--offset", "0");
+    expect(bizList.status, bizList.stderr).toBe(0);
+    expect(bizList.stdout).toContain("Showing 1-16 of 16");
+    expect(bizList.stdout).toContain("business:cash-flow");
+
+    const healthList = runCli(project, home, "assets", "--pack", "health", "list", "--group", "fitness-recovery", "--limit", "16", "--offset", "0");
+    expect(healthList.status, healthList.stderr).toBe(0);
+    expect(healthList.stdout).toContain("Showing 1-16 of 16");
+    expect(healthList.stdout).toContain("health:habit-tracker");
+
+    const travelList = runCli(project, home, "assets", "--pack", "travel", "list", "--group", "documents-luggage", "--limit", "16", "--offset", "0");
+    expect(travelList.status, travelList.stderr).toBe(0);
+    expect(travelList.stdout).toContain("Showing 1-16 of 16");
+    expect(travelList.stdout).toContain("travel:boarding-pass");
+
+    const acronymCases: Array<[string, string, string]> = [
+      ["mrr", "business", "monthly-recurring-revenue"],
+      ["sla", "business", "service-level-agreement"],
+      ["cac", "business", "acquisition-cost"],
+      ["okr", "business", "objectives-results"],
+      ["clv", "business", "customer-lifetime-value"],
+      ["po", "business", "purchase-order"],
+      ["spo2", "health", "oxygen-saturation"],
+      ["ecg", "health", "heart-rate"],
+      ["bp", "health", "blood-pressure"],
+      ["rx", "health", "prescription"],
+      ["gps", "travel", "gps-offline"],
+      ["sim", "travel", "sim-card"],
+      ["atm", "travel", "travel-atm"],
+      ["ev", "travel", "charging-station"],
+    ];
+
+    for (const [query, pack, expectedId] of acronymCases) {
+      const searchRun = runCli(project, home, "assets", "search", query, "--pack", pack, "--limit", "3", "--json");
+      expect(searchRun.status, `${query} in ${pack}: ${searchRun.stderr}`).toBe(0);
+      const hits = JSON.parse(searchRun.stdout) as Array<{ result: { pack: string; id: string } }>;
+      expect(hits[0]?.result, `acronym ${query}`).toMatchObject({ pack, id: expectedId });
+    }
+  }, 90_000);
 });
