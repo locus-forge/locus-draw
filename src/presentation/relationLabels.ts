@@ -7,6 +7,7 @@ import { effectiveRelationShape } from '../source/relationShapes.js';
 import { createWorkBudget, requireWorkBudget, pairSearchBudget, PairComparisonLimit, LayoutResourceError, resourceLimit, assertDerivedBox, assertDerivedPoints, type WorkBudget } from '../limits.js';
 import { C4_REFERENCE_PROFILE, EDITORIAL_V5_PROFILE, hasEditorialCardOptions, diagramRouting, routePaint, isDiagramPresentationProfile, relationPresentation } from './profiles.js';
 import { nativeTextWidth, renderedTextWidth } from './cards/text.js';
+import { paintedTextObstacle } from './layoutDiagnostics.js';
 import { absoluteRoutePoints as routeEndpoints, measureRoute, terminalHead, terminalApproach, strokeRadius, headTouchesBox, paintedRouteTouchesBox, type RoutePaint, routeSegments, matchesRouteShape, segmentEntersBox, segmentTouchesBox,
   curveQuality, curvePairQuality, type MeasuredRoute, type RoutePoint } from './routeGeometry.js';
 import { DrawSceneError, relationRouteRepair, curveReadabilityRepair, curveLabelSlotRepair } from './errors.js';
@@ -306,35 +307,93 @@ function usableTerminalApproach(points: Points, port: PointInput, side: SourceSi
   return points.length >= 2 && same(points.at(-1)!, port) && approachesPort(points.at(-2)!, port, side);
 }
 
+const TEXT_CLUSTER_GAP = 18;
+
+function pageTextObstacleEntries(
+  text: readonly SizedElement[],
+  budget: WorkBudget,
+  options?: { typography?: boolean },
+): [string, Box][] {
+  return text.flatMap((element): [string, Box][] => {
+    if (element.part?.kind === 'edge') return [];
+    const box = paintedTextObstacle(element, budget, options);
+    return box ? [[element.id, box]] : [];
+  });
+}
+
+function clusterTextObstacles(textObstacles: readonly Box[], budget: WorkBudget, path: string): Box[] {
+  if (textObstacles.length <= 1) return textObstacles.map(box => ({ ...box }));
+  const clusters = textObstacles.map(box => ({ ...box }));
+  let merged = true;
+  while (merged) {
+    merged = false;
+    for (let i = 0; i < clusters.length && !merged; i += 1) {
+      const a = clusters[i];
+      for (let j = i + 1; j < clusters.length; j += 1) {
+        const b = clusters[j];
+        budget.charge('comparisons', 1, path);
+        if (a.x - TEXT_CLUSTER_GAP <= b.x + b.width && b.x - TEXT_CLUSTER_GAP <= a.x + a.width
+          && a.y - TEXT_CLUSTER_GAP <= b.y + b.height && b.y - TEXT_CLUSTER_GAP <= a.y + a.height) {
+          const left = Math.min(a.x, b.x), top = Math.min(a.y, b.y);
+          const right = Math.max(a.x + a.width, b.x + b.width);
+          const bottom = Math.max(a.y + a.height, b.y + b.height);
+          clusters[i] = { x: left, y: top, width: right - left, height: bottom - top };
+          clusters.splice(j, 1);
+          merged = true;
+          break;
+        }
+      }
+    }
+  }
+  return clusters;
+}
+
 function obstacleDetourCandidates(start: number[], end: number[], sourceSide: SourceSide, targetSide: SourceSide, boxes: Boxes, textObstacles: readonly Box[], budget: WorkBudget, path: string): Points[] {
-  const obstacleCount = boxes.size + textObstacles.length, candidateCount = textObstacles.length * 4 + 4;
-  budget.list(obstacleCount, path); budget.list(candidateCount, path);
+  const obstacleCount = boxes.size + textObstacles.length;
+  budget.list(obstacleCount, path);
+  const clusters = clusterTextObstacles(textObstacles, budget, path);
+  const candidateCount = clusters.length * 8 + 4;
+  budget.list(candidateCount, path);
   budget.charge('values', obstacleCount * 5 + candidateCount * 8, path);
   budget.charge('candidates', candidateCount, path);
   budget.charge('comparisons', obstacleCount * 4 + candidateCount * 8, path);
-  const obstacles = [...boxes.values(), ...textObstacles];
+  const obstacles = [...boxes.values(), ...clusters];
   if (!obstacles.length) return [];
   const sourceStub = outwardStub(start, sourceSide), targetStub = outwardStub(end, targetSide);
   const left = Math.min(...obstacles.map(item => item.x)) - 24;
   const right = Math.max(...obstacles.map(item => item.x + item.width)) + 24;
   const top = Math.min(...obstacles.map(item => item.y)) - 24;
   const bottom = Math.max(...obstacles.map(item => item.y + item.height)) + 24;
-  const local = textObstacles.flatMap(obstacle => {
+  const local = clusters.flatMap(obstacle => {
     const leftEdge = obstacle.x - 12, rightEdge = obstacle.x + obstacle.width + 12;
     const topEdge = obstacle.y - 12, bottomEdge = obstacle.y + obstacle.height + 12;
     return [
       [start, sourceStub, [sourceStub[0], topEdge], [leftEdge, topEdge], [leftEdge, bottomEdge], [targetStub[0], bottomEdge], targetStub, end],
       [start, sourceStub, [sourceStub[0], topEdge], [rightEdge, topEdge], [rightEdge, bottomEdge], [targetStub[0], bottomEdge], targetStub, end],
+      [start, sourceStub, [sourceStub[0], bottomEdge], [leftEdge, bottomEdge], [leftEdge, topEdge], [targetStub[0], topEdge], targetStub, end],
+      [start, sourceStub, [sourceStub[0], bottomEdge], [rightEdge, bottomEdge], [rightEdge, topEdge], [targetStub[0], topEdge], targetStub, end],
       [start, sourceStub, [leftEdge, sourceStub[1]], [leftEdge, topEdge], [rightEdge, topEdge], [rightEdge, targetStub[1]], targetStub, end],
       [start, sourceStub, [leftEdge, sourceStub[1]], [leftEdge, bottomEdge], [rightEdge, bottomEdge], [rightEdge, targetStub[1]], targetStub, end],
+      [start, sourceStub, [rightEdge, sourceStub[1]], [rightEdge, topEdge], [leftEdge, topEdge], [leftEdge, targetStub[1]], targetStub, end],
+      [start, sourceStub, [rightEdge, sourceStub[1]], [rightEdge, bottomEdge], [leftEdge, bottomEdge], [leftEdge, targetStub[1]], targetStub, end],
     ];
   });
+  const seen = new Set<string>();
   return [...local,
     [start, sourceStub, [left, sourceStub[1]], [left, targetStub[1]], targetStub, end],
     [start, sourceStub, [right, sourceStub[1]], [right, targetStub[1]], targetStub, end],
     [start, sourceStub, [sourceStub[0], top], [targetStub[0], top], targetStub, end],
     [start, sourceStub, [sourceStub[0], bottom], [targetStub[0], bottom], targetStub, end],
-  ].map(compactPoints).filter(candidate => followsPortDirections(candidate, sourceSide, targetSide));
+  ].map(compactPoints).filter(candidate => {
+    budget.charge('comparisons', 1, path);
+    const key = JSON.stringify(candidate);
+    if (seen.has(key) || !followsPortDirections(candidate, sourceSide, targetSide)) return false;
+    seen.add(key);
+    return true;
+  }).sort((leftRoute, rightRoute) => {
+    budget.charge('comparisons', leftRoute.length + rightRoute.length, path);
+    return routeLength(leftRoute) - routeLength(rightRoute);
+  });
 }
 
 function defaultTextClearRoute(edge: EdgeEndpoints, route: RouteSides, boxes: Boxes, textObstacles: readonly Box[], budget: WorkBudget, path: string, shape: RelationShape = 'orthogonal', paint?: RoutePaint) {
@@ -345,7 +404,7 @@ function defaultTextClearRoute(edge: EdgeEndpoints, route: RouteSides, boxes: Bo
     ['left', 'right'], ['right', 'left'], ['top', 'bottom'], ['bottom', 'top']];
   const seen = new Set(), candidates = [];
   budget.list(pairs.length, path);
-  const maximumCandidates = pairs.length * (10 + textObstacles.length * 4);
+  const maximumCandidates = pairs.length * (10 + textObstacles.length * 8);
   budget.list(maximumCandidates, path);
   budget.charge('values', maximumCandidates, path);
   for (const [sourceSide, targetSide] of pairs) {
@@ -854,7 +913,7 @@ export function reconcileDiagramEndpoints(
         const text = candidate.filter((e): e is SizedElement => e.type === 'text' && !e.isDeleted && e.part?.kind !== 'node'
           && !(e.part?.kind === 'edge' && e.part.subjectId === edge.id));
         const occupied = text.filter(e => e.part?.kind === 'edge');
-        const obstacles = new Map<string, Box>([...boxes, ...text.filter(e => e.part?.kind !== 'edge').map(e => [e.id, e] as const)]);
+        const obstacles = new Map<string, Box>([...boxes, ...pageTextObstacleEntries(text, budget, { typography: model.presentationProfile === EDITORIAL_V5_PROFILE })]);
         const saved = recalled.find(e => e.id === arrow.id)!;
         if (JSON.stringify(saved.labelAnchor) !== JSON.stringify(arrow.labelAnchor)
           || !simpleRouteClear(points, edge, obstacles, occupied, budget, edgeShape(model, edge.id), routePaint(model, edge.id))) return false;
@@ -903,6 +962,14 @@ export function reconcileDiagramEndpoints(
     }
   }
   const required = (edge: EdgeEndpoints) => movedNodes.has(edge.from) || movedNodes.has(edge.to) || blockedNeighbors.has(edge.id);
+  const textOptions = { typography: model.presentationProfile === EDITORIAL_V5_PROFILE };
+  let cachedPageTextObstacles: [string, Box][] | undefined;
+  const pageTextObstacles = () => cachedPageTextObstacles ??= pageTextObstacleEntries(
+    elements.filter((element): element is SizedElement => !element.isDeleted && element.type === 'text'
+      && element.part?.kind !== 'node' && element.part?.kind !== 'edge'),
+    budget,
+    textOptions,
+  );
   let nearbyChecked = 0;
   let remainingRelations = model.edges.length;
   for (const requiredPass of [true, false]) for (const edge of model.edges) {
@@ -929,11 +996,11 @@ export function reconcileDiagramEndpoints(
       && beforePoints.length === 2 && !model.layout.routes?.[edge.id]?.waypoints?.length
       && !beforeArrow.roundness && !arrow.roundness;
     const bridgeObstacles = bridgePorts ? () => {
+      const edgeLabels = elements.filter((element): element is SizedElement => !element.isDeleted && element.type === 'text'
+        && element.part?.kind === 'edge' && !(element.part.subjectId === edge.id && element.part.role === 'label'));
       const obstacles = {
         boxes: [...boxes].filter(([id]) => id !== edge.from && id !== edge.to).map(([, box]) => box),
-        text: elements.filter((element): element is SizedElement => !element.isDeleted && element.type === 'text'
-          && element.part?.kind !== 'node' && !(element.part?.kind === 'edge'
-            && element.part.subjectId === edge.id && element.part.role === 'label')),
+        text: [...edgeLabels, ...pageTextObstacles().map(([, box]) => box)],
       };
       budget.list(obstacles.boxes.length, path); budget.list(obstacles.text.length, path);
       budget.charge('values', (obstacles.boxes.length + obstacles.text.length) * 4, path);
@@ -989,13 +1056,12 @@ export function reconcileDiagramEndpoints(
     try {
       let points: Points | null, selected: RelationPair | undefined;
       if (automatic) {
-        const text = elements.filter((element): element is SizedElement => !element.isDeleted && element.type === 'text'
-          && element.part?.kind !== 'node' && !(element.part?.kind === 'edge' && element.part.subjectId === edge.id));
-        const obstacles = new Map<string, Box>([...boxes, ...text.filter(element => element.part?.kind !== 'edge').map(element => [element.id, element] as const)]);
+        const occupied = elements.filter((element): element is SizedElement => !element.isDeleted && element.type === 'text'
+          && element.part?.kind === 'edge' && element.part.subjectId !== edge.id);
+        const obstacles = new Map<string, Box>([...boxes, ...pageTextObstacles()]);
         const foreignRoutes = new Map(elements.filter(element => element.type === 'arrow' && !element.isDeleted
           && element.part?.kind === 'edge' && finiteRoute(element)).map(element =>
             [element.part!.subjectId, routeEndpoints((replacements.get(element.id) ?? element) as RoutedElement)]));
-        const occupied = text.filter(element => element.part?.kind === 'edge');
         const direct = directEndpoints(sourceBox, targetBox, choice.ports);
         const ends = [choice.ports?.from ? sourcePort : direct[0], choice.ports?.to ? targetPort : direct[1]];
         const moved = incomingPoints.map((point, index) => index === 0 ? ends[0] : index === incomingPoints.length - 1 ? ends[1] : point);
@@ -1264,8 +1330,17 @@ export function reanchorDiagramLabels(elements: SceneElementView[], budget = cre
   }).map(element => [element.part!.subjectId,
     labelRoute(element)]));
   const replacements = new Map<string, SceneElementView>();
-  const fixed = modern ? elements.filter((e): e is SizedElement => !e.isDeleted
-    && (e.part?.kind === 'node' && e.part.role === 'shape' || e.part?.kind === 'page' && e.type === 'text')) : [];
+  const typography = model ? model.presentationProfile === EDITORIAL_V5_PROFILE
+    : elements.some(e => e.part?.kind === 'node' && e.part.role === 'shape' && e.part.presentation === EDITORIAL_V5_PROFILE);
+  const fixed: Box[] = modern ? elements.flatMap((e): Box[] => {
+    if (e.isDeleted) return [];
+    if (e.part?.kind === 'node' && e.part.role === 'shape') return [e as SizedElement];
+    if (e.part?.kind === 'page' && e.type === 'text') {
+      const box = paintedTextObstacle(e, budget, { typography });
+      return box ? [box] : [];
+    }
+    return [];
+  }) : [];
   const occupied = new Map<string, Box>();
   if (modern) for (const element of byEdgeRole.values())
     if (element.part?.role === 'label' && !element.isDeleted) occupied.set(element.id, element);
