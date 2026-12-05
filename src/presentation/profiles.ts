@@ -13,7 +13,7 @@ export const DIAGRAM_CARD_PRESENTATION = 'diagram-card-v1';
 export const isDecisionNode = (node: { kind?: string } | null | undefined) => node?.kind === 'decision';
 export const isDiagramPresentationProfile = (value: unknown): value is DiagramPresentationProfile => isModernProfile(value) || value === C4_REFERENCE_PROFILE || value === TASK_CARD_PROFILE || isEditorialPresentationProfile(value);
 export const relationPresentation = (input: PresentationRoutingModel, id: string): RelationPresentation => input.layout?.presentation?.relations?.[id] ?? {display:true,line:'solid',colour:'default'};
-export const diagramRouting = (input: PresentationRoutingModel) => input.layout?.presentation?.routing ?? 'orthogonal';
+export const diagramRouting = (input: PresentationRoutingModel) => input.layout?.presentation?.routing ?? 'curved';
 export function pageBackground(profile: unknown) {
   return isModernProfile(profile) ? '#FBF8F2' : isEditorialPresentationProfile(profile) ? '#F5F5F5' : '#ffffff';
 }

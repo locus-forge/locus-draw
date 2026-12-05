@@ -53,20 +53,20 @@ export async function buildWithDefaultRouting<T>(source: DiagramSource, build: (
     if (!canRetryDefaultRouting(source, curvedError)) throw curvedError;
     let result: T;
     try {
-      result = await build({ ...source, layout: { ...source.layout, routing: 'orthogonal' } });
-    } catch (orthogonalError) {
+      result = await build({ ...source, layout: { ...source.layout, routing: 'rounded' } });
+    } catch (roundedError) {
       // The same refusal under both shapes means the default was not the cause.
-      if (reasonKeys(orthogonalError) === reasonKeys(curvedError)) throw curvedError;
+      if (reasonKeys(roundedError) === reasonKeys(curvedError)) throw curvedError;
       throw new DrawSourceError([
         ...failedDiagnostics(curvedError).map(item => ({ ...item, message: `Default curved attempt: ${item.message}` })),
-        ...failedDiagnostics(orthogonalError).map(item => ({ ...item, message: `Orthogonal fallback attempt: ${item.message}` })),
+        ...failedDiagnostics(roundedError).map(item => ({ ...item, message: `Rounded fallback attempt: ${item.message}` })),
       ]);
     }
     return {
       result,
       diagnostics: refusalReasons(curvedError).filter(item => item.code !== 'DIAGRAM_CHECK_FAILED').map(item => ({
         code: 'DEFAULT_ROUTING_FALLBACK', severity: 'warning', path: item.path,
-        message: `Default curved routing failed (${item.code}): ${item.message} Built the diagram with orthogonal default routing for ${source.relations?.filter(relation => relation.shape === undefined).map(relation => JSON.stringify(relation.id)).join(', ')}; explicit relation shapes are unchanged. To keep curves, revise the named route, ports, labels or spacing. To accept orthogonal routing and remove this warning, set skinparam linetype ortho in .puml or layout.routing="orthogonal" in .map.json.`,
+        message: `Default curved routing failed (${item.code}): ${item.message} Built the diagram with rounded default routing for ${source.relations?.filter(relation => relation.shape === undefined).map(relation => JSON.stringify(relation.id)).join(', ')}; explicit relation shapes are unchanged. To keep curves, revise the named route, ports, labels or spacing. To accept soft rounded routing and remove this warning, set LM_LineShape(rounded) in .puml or layout.routing="rounded" in .map.json (use skinparam linetype ortho or layout.routing="orthogonal" only when sharp 90° corners are explicitly requested).`,
       })),
     };
   }

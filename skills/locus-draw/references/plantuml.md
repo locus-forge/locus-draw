@@ -419,7 +419,7 @@ dropped with `LAYOUT_HINT_IGNORED`.
 `LM_LineShape` overrides `linetype` regardless of line order. A relation's
 `LM_Shape` overrides that global choice, even when both values are equal.
 The JSON contract uses `layout.routing` and optional `relations[].shape`;
-JSON without routing uses the same curved default and conditional orthogonal retry.
+JSON without routing uses the same `curved` default and conditional soft `rounded` retry in Draw CLI builds. Use `skinparam linetype ortho` / `layout.routing: "orthogonal"` only when sharp 90° corners are explicitly requested.
 `straight` is one segment and refuses `LM_Route` with `SHAPE_ROUTE_CONFLICT`.
 `curved` keeps native editable points and measures the actual cubic for labels,
 collisions and bounds. Fixed ports are exact without requiring right angles.
@@ -638,26 +638,29 @@ relations are `buyer-api`, `api-db`, and `api-pay`.
 ## Default routing and fallback
 
 Without an explicit global shape (`skinparam linetype`, `LM_LineShape` or JSON
-`layout.routing`), both source formats build curves: a clear two-point path stays
-straight, and a detour uses a native editable curve. Draw and Map retry the whole
-diagram with an orthogonal default if a routing-dependent failure prevents the
-curve. Explicit `LM_Shape` / `relations[].shape` values stay unchanged. An explicit
-global `curved` choice still refuses instead of falling back.
+`layout.routing`), both source formats build native curves (`curved`): a clear
+two-point path stays straight, and a detour uses a native editable curve. Draw
+source builds retry the whole diagram with soft `rounded` routing if a
+routing-dependent failure prevents the curve. Explicit `LM_Shape` /
+`relations[].shape` values stay unchanged. An explicit global `curved` choice
+still refuses instead of falling back.
 
-A successful retry emits `DEFAULT_ROUTING_FALLBACK` with `severity: warning`, the
-relation or reader-check cause, and a repair. It appears in command output and
-`diagnostics.json` (Draw) or `check.json` (Map); it does not fail the build. To remove
-the warning, either fix the named route, ports, labels or spacing so curves pass,
-or accept orthogonal routing explicitly with `skinparam linetype ortho` or
-`layout.routing: "orthogonal"`. Only route-dependent refusals retry, not source,
-environment, browser or card-content errors; each attempt gets the full timeout,
-and a refusal identical in both attempts is reported once. See
+A successful Draw retry emits `DEFAULT_ROUTING_FALLBACK` with
+`severity: warning`, the relation or reader-check cause, and a repair. It
+appears in command output and `diagnostics.json`; it does not fail the build.
+To remove the warning, either fix the named route, ports, labels or spacing so
+curves pass, or accept soft rounded routing explicitly with
+`LM_LineShape(rounded)` or `layout.routing: "rounded"`. Choose `orthogonal`
+(`skinparam linetype ortho` or `layout.routing: "orthogonal"`) only when sharp
+90° corners are explicitly requested. Only route-dependent refusals retry, not
+source, environment, browser or card-content errors; each attempt gets the full
+timeout, and a refusal identical in both attempts is reported once. See
 [checks](checks.md#default-routing-and-fallback) for the exact list.
 
 Import, compile and print preserve an absent global setting. A rebuild of an old
-`.map.json` without `routing` now requests curves. Saved documents keep their
-geometry when opened or saved; a fallback document records the actual orthogonal
-default, while `source.map.json` retains the author's absent setting.
+`.map.json` without `routing` requests curves. Saved documents keep their stored
+geometry when opened or saved; a fallback document records the actual `rounded`
+routing, while `source.map.json` retains the author's absent setting.
 
 ## Declared main reading path
 

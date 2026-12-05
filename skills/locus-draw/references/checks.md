@@ -80,12 +80,14 @@ and routing. These preservation rules apply to every repair below.
 
 | Diagnostic | What to do |
 | --- | --- |
-| `DECLARED_ROUTE_OBSTRUCTED` | Read the relation ID in `message`. If its cards overlap, or the relation is already orthogonal, move the cards or declare clear waypoints; shape changes will not help. Otherwise switch all relations to orthogonal: `skinparam linetype ortho` in `.puml`, replacing any other `linetype`, `LM_LineShape` and `LM_Shape`; `layout.routing: "orthogonal"` in `.map.json`, removing relation shape overrides. For one relation, add `LM_Shape("rel", orthogonal)`, or put it in place of that relation's existing `LM_Shape`; in `.map.json`, merge `{"id":"rel","shape":"orthogonal"}` into the existing relation object with that id, keeping its `from` and `to`; other relations may still fail. Keep the quotes: a `Rel` ID contains a hyphen. In a sparse layout a larger gap may be enough. |
-| `CURVE_UNREADABLE` | Fresh builds only. Explicit curved routing refuses; an absent global setting allows an orthogonal retry with `DEFAULT_ROUTING_FALLBACK`. Read the relation ID and reason in `message`. **Label without a slot**, reason `No collision-free label slot remains on the final route set`: shorten that label. If the relation has waypoints, you can instead delete its `LM_Route` in `.puml` or its `route` in `.map.json`. If it has none, you can instead move the cards further apart with `LM_Position` / `layout.positions`, or `LM_GridGap` / `layout.gap` on a grid. Orthogonal routing may also help but is not guaranteed: waypoints stay and can keep the label blocked, and without them the conflict can move to another relation's label as `LABEL_NO_SLOT`. **Unreadable curve**, any other reason: first switch all relations to orthogonal as above. To keep curves, revise the named waypoints, port placement or card spacing. Changing one relation or wrapping labels alone may leave another unreadable curve. Any of these can expose a different refusal, so rebuild after each change. |
-| `LAYOUT_RESOURCE_LIMIT` | Keep the limit. Only an exhausted budget at `/layout/labels/<rel>` carries routing repairs. The budget is shared, so `<rel>` is where the search ran out and may not be the cause. If the relations are curved, switch all of them to orthogonal as above. To keep curves, the one-relation change or a `\n` in that relation's label may be enough but often is not. A larger gap can increase the search. For other resource refusals, reduce the named collection, text, coordinates or diagram size only within the preservation rules above; otherwise propose a split or scope change. Do not interpret every resource refusal as a routing problem. |
+| `DECLARED_ROUTE_OBSTRUCTED` | Read the relation ID in `message`. If its cards overlap, or the relation is already rounded or orthogonal, move the cards or declare clear waypoints; shape changes will not help. Otherwise switch all relations to soft rounded bends: `LM_LineShape(rounded)` in `.puml`, replacing any other `linetype`, `LM_LineShape` and `LM_Shape`; `layout.routing: "rounded"` in `.map.json`, removing relation shape overrides. For one relation, add `LM_Shape("rel", rounded)`, or put it in place of that relation's existing `LM_Shape`; in `.map.json`, merge `{"id":"rel","shape":"rounded"}` into the existing relation object with that id, keeping its `from` and `to`; other relations may still fail. Use `orthogonal` (`skinparam linetype ortho` / `layout.routing: "orthogonal"`) only when sharp 90° corners are explicitly requested. Keep the quotes: a `Rel` ID contains a hyphen. In a sparse layout a larger gap may be enough. |
+| `CURVE_UNREADABLE` | Fresh builds only. Explicit curved routing refuses; an absent global setting allows a soft `rounded` retry with `DEFAULT_ROUTING_FALLBACK` in Draw CLI source builds. Read the relation ID and reason in `message`. **Label without a slot**, reason `No collision-free label slot remains on the final route set`: shorten that label. If the relation has waypoints, you can instead delete its `LM_Route` in `.puml` or its `route` in `.map.json`. If it has none, you can instead move the cards further apart with `LM_Position` / `layout.positions`, or `LM_GridGap` / `layout.gap` on a grid. Soft `rounded` routing may also help but is not guaranteed: waypoints stay and can keep the label blocked, and without them the conflict can move to another relation's label as `LABEL_NO_SLOT`. **Unreadable curve**, any other reason: first switch all relations to `rounded` as above. To keep curves, revise the named waypoints, port placement or card spacing. Changing one relation or wrapping labels alone may leave another unreadable curve. Any of these can expose a different refusal, so rebuild after each change. |
+| `LAYOUT_RESOURCE_LIMIT` | Keep the limit. Only an exhausted budget at `/layout/labels/<rel>` carries routing repairs. The budget is shared, so `<rel>` is where the search ran out and may not be the cause. If the relations are curved, switch all of them to `rounded` as above. To keep curves, the one-relation change or a `\n` in that relation's label may be enough but often is not. A larger gap can increase the search. For other resource refusals, reduce the named collection, text, coordinates or diagram size only within the preservation rules above; otherwise propose a split or scope change. Do not interpret every resource refusal as a routing problem. |
 | `RENDERED_TEXT_MIN` | Use the reading scale defined by the consumer. For a Map source read by panning, use Map’s multi-screen checks. Apply a whole-image Fit limit when the requested delivery has fixed dimensions. |
 | `PAGE_PART_HIDDEN` | A card can cover an area heading after gaps shrink. Move the offending card/cell or restore enough space below the heading, then recheck the whole page; do not remove the heading or relax visibility checks. |
-| `EDGE_ROUTE_DETOUR` | If the label is wider than the corridor, insert `\n` in the label or create label room with a different anchor/gap. Otherwise move endpoints closer or reorder cells to clear the route. Recheck fit after enlarging gaps. |
+| `EDGE_ROUTE_DETOUR` | Measured against the direct orthogonal distance between endpoint card boundaries (`> 4×`). If the label is wider than the corridor, insert `\n` in the label or create label room with a different anchor/gap. Otherwise move endpoints closer or reorder cells to clear the route. Recheck fit after enlarging gaps. |
+| `ADJACENT_EDGE_DETOUR` | Warning on directly adjacent cards when a route detours more than `2.5×` the card-to-card gap or abandons the facing sides (for example `bottom`/`bottom` on horizontal neighbours). Widen the gap, shorten/wrap the label, or move transit edges out of the shared corridor. |
+| `TIGHT_CORRIDOR` | Warning when transit relations split a horizontal corridor between adjacent cards so the remaining free sub-span is cramped (`< 64px`) or forces the adjacent label outside the corridor. Increase `layout.gap` / `LM_GridGap`, wrap the label, or reorder crossing cells. |
 | `AREA_ROUTE_OUTSIDE` | For an internal relation, keep its members in neighbouring cells with a free corridor inside the area. If the label is wider than the gap, wrap the label, move it with `LM_LabelAt` / `labelPosition`, or increase the gap; recheck fit and area headings. |
 
 Routing repairs are included in `message` alongside the existing `code` and
@@ -128,22 +130,25 @@ When preparing a legacy diagram with a main path, check its [direction-first pla
 ### Default routing and fallback
 
 Without an explicit global shape (`skinparam linetype`, `LM_LineShape` or JSON
-`layout.routing`), both source formats build curves: a clear two-point path stays
-straight, and a detour uses a native editable curve. Draw and Map retry the whole
-diagram with an orthogonal default if a routing-dependent failure prevents the
-curve. Explicit `LM_Shape` / `relations[].shape` values stay unchanged. An explicit
-global `curved` choice still refuses instead of falling back.
+`layout.routing`), both source formats build native curves (`curved`): a clear
+two-point path stays straight, and a detour uses a native editable curve. Draw
+source builds retry the whole diagram with soft `rounded` routing if a
+routing-dependent failure prevents the curve. Explicit `LM_Shape` /
+`relations[].shape` values stay unchanged. An explicit global `curved` choice
+still refuses instead of falling back. Choose `orthogonal`
+(`skinparam linetype ortho` or `layout.routing: "orthogonal"`) only when sharp
+90° corners are explicitly requested.
 
-A successful retry emits `DEFAULT_ROUTING_FALLBACK` with `severity: warning`, the
-relation or reader-check cause, and a repair. It appears in command output and
-`diagnostics.json` (Draw) or `check.json` (Map); it does not fail the build. To remove
-the warning, either fix the named route, ports, labels or spacing so curves pass,
-or accept orthogonal routing explicitly with `skinparam linetype ortho` or
-`layout.routing: "orthogonal"`.
+A successful retry in Draw emits `DEFAULT_ROUTING_FALLBACK` with
+`severity: warning`, the relation or reader-check cause, and a repair. It
+appears in command output and `diagnostics.json`; it does not fail the build.
+To remove the warning, either fix the named route, ports, labels or spacing so
+curves pass, or accept soft rounded routing explicitly with
+`LM_LineShape(rounded)` or `layout.routing: "rounded"`.
 
 Only a refusal that route shape can change starts the retry: `CURVE_UNREADABLE`,
 `DECLARED_ROUTE_OBSTRUCTED` on a curved relation, `LAYOUT_RESOURCE_LIMIT` from the
-curve and label search, `RASTER_LIMIT` at `/export/png`, `LABEL_NO_SLOT`, and Map's
+curve and label search, `RASTER_LIMIT` at `/export/png`, `LABEL_NO_SLOT`, and
 reader checks that follow the routes after scene construction: route/label
 collisions, crossing limits, `MEASUREMENT_COMPLETE`, and the extent-dependent
 `FIT_ZOOM_MIN` and `RENDERED_TEXT_MIN`, because a curved detour can widen the scene
@@ -154,12 +159,12 @@ that the refusal names still retries, because a neighbour inheriting the default
 can be what blocks it; the relation itself stays curved.
 
 Each attempt gets the full timeout and its own work budget, so a build with fallback
-can take up to twice the timeout. If the orthogonal attempt refuses with the same
-code, path and message as the curved one, the default shape was not the cause and
-the original error is reported once. Different reasons are both reported, prefixed
-`Default curved attempt:` and `Orthogonal fallback attempt:`.
+can take up to twice the timeout. If the rounded fallback attempt refuses with the
+same code, path and message as the curved one, the default shape was not the cause
+and the original error is reported once. Different reasons are both reported,
+prefixed `Default curved attempt:` and `Rounded fallback attempt:`.
 
 Import, compile and print preserve an absent global setting. A rebuild of an old
-`.map.json` without `routing` now requests curves. Saved documents keep their
-geometry when opened or saved; a fallback document records the actual orthogonal
-default, while `source.map.json` retains the author's absent setting.
+`.map.json` without `routing` requests curves. Saved documents keep their stored
+geometry when opened or saved; a fallback document records the actual `rounded`
+routing, while `source.map.json` retains the author's absent setting.

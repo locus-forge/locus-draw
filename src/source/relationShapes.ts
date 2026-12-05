@@ -4,4 +4,4 @@ import type { RelationShape } from './types.js';
 export const RELATION_SHAPES: readonly RelationShape[] = Object.freeze(['orthogonal', 'rounded', 'straight', 'curved']);
 
 export const effectiveRelationShape = (relation: { shape?: RelationShape } | null | undefined, routing?: RelationShape): RelationShape =>
-  relation?.shape ?? routing ?? 'orthogonal';
+  relation?.shape ?? routing ?? 'curved';
