@@ -17,6 +17,7 @@ import { cardTemplate, modelCardTemplate } from './cards/template.js';
 import { layoutComponent, layoutSequence } from '../graph-layout/index.js';
 import { ineffectiveLayoutDiagnostics } from './layoutHints.js';
 import { resolveGridLayout } from './gridLayout.js';
+import { titleWrapDiagnostics } from './titleWrapDiagnostics.js';
 export { EDGE_FONT_SIZE } from './nativePresentation.js';
 
 export type ResolvedLayout = Omit<DrawLayout, 'grid'> & {
@@ -114,5 +115,6 @@ export function layoutModel(model: DrawingModel, engines?: LayoutRuntime,
     if (grid) geometry.grid = grid;
   }
   return { ...geometry, diagnostics: [...(geometry.diagnostics ?? []),
+    ...titleWrapDiagnostics(model, template, geometry.boxes, geometry.grid),
     ...ineffectiveLayoutDiagnostics(model.layout).map(item => ({ ...item, severity: 'warning' as const }))] };
 }

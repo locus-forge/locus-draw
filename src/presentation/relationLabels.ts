@@ -5,7 +5,7 @@ import type { DrawEdge, DrawLayoutInput, DrawingModel, LabelAnchor, SceneElement
 import type { RelationShape, SourceDiagnostic, SourcePort, SourceSide } from '../source/types.js';
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { createWorkBudget, requireWorkBudget, pairSearchBudget, PairComparisonLimit, LayoutResourceError, resourceLimit, assertDerivedBox, assertDerivedPoints, type WorkBudget } from '../limits.js';
-import { C4_REFERENCE_PROFILE, hasEditorialCardOptions, diagramRouting, routePaint, isDiagramPresentationProfile, relationPresentation } from './profiles.js';
+import { C4_REFERENCE_PROFILE, EDITORIAL_V5_PROFILE, hasEditorialCardOptions, diagramRouting, routePaint, isDiagramPresentationProfile, relationPresentation } from './profiles.js';
 import { nativeTextWidth, renderedTextWidth } from './cards/text.js';
 import { absoluteRoutePoints as routeEndpoints, measureRoute, terminalHead, terminalApproach, strokeRadius, headTouchesBox, paintedRouteTouchesBox, type RoutePaint, routeSegments, matchesRouteShape, segmentEntersBox, segmentTouchesBox,
   curveQuality, curvePairQuality, type MeasuredRoute, type RoutePoint } from './routeGeometry.js';
@@ -47,6 +47,7 @@ export interface RelationLabelMetrics {
   fontFamily: number;
   width: number;
   legacyWidth: number;
+  typography?: true;
   height: number;
 }
 export interface RelationLabelGeometry {
@@ -1139,7 +1140,8 @@ function drawnPairTouchesBox(
 
 export function relationLabelTypography(model: LabelModel) {
   const profile = model.presentationProfile;
-  const fontSize = hasEditorialCardOptions(profile) ? 13 : profile === C4_REFERENCE_PROFILE || isModernProfile(profile) || profile === 'task-card-v1' ? 14 : 15;
+  const fontSize = profile === EDITORIAL_V5_PROFILE ? 15 : hasEditorialCardOptions(profile) ? 13
+    : profile === C4_REFERENCE_PROFILE || isModernProfile(profile) || profile === 'task-card-v1' ? 14 : 15;
   const fontFamily = profile === C4_REFERENCE_PROFILE || isModernProfile(profile) || hasEditorialCardOptions(profile) || profile === 'task-card-v1' ? 2 : 3;
   return {fontSize, fontFamily: model.handwritten ? 5 : fontFamily};
 }
@@ -1156,11 +1158,13 @@ export function relationLabelMetrics(model: LabelModel, edge: LabelEdge, budget?
     budget.list(lineCount, path); budget.charge('values', lineCount, path);
   }
   const lines = text.split('\n');
+  const typography = model.presentationProfile === EDITORIAL_V5_PROFILE;
   const legacyWidth = Math.max(...lines.map(line => nativeTextWidth(line, fontSize))) + 2;
   return {
     text, fontSize, fontFamily,
-    width: Math.max(...lines.map(line => renderedTextWidth(line, fontSize, fontFamily))) + 2,
+    width: Math.max(...lines.map(line => renderedTextWidth(line, fontSize, fontFamily, { typography }))) + 2,
     legacyWidth,
+    ...(typography && { typography: true as const }),
     height: lines.length * fontSize * 1.25,
   };
 }
@@ -1170,10 +1174,11 @@ export function wrapRelationLabel(metrics: RelationLabelMetrics | null, width: n
   if (!metrics || metrics.text.includes('\n') || metrics.width <= width || !/^[^\s]+(?: [^\s]+)+$/u.test(metrics.text)) return null;
   budget?.charge('comparisons', metrics.text.length, path);
   const {fontSize, fontFamily} = metrics;
-  const empty = renderedTextWidth('', fontSize, fontFamily), space = renderedTextWidth(' ', fontSize, fontFamily) - empty;
+  const empty = renderedTextWidth('', fontSize, fontFamily, metrics);
+  const space = renderedTextWidth(' ', fontSize, fontFamily, metrics) - empty;
   const lines = []; let line = '', used = empty + 2;
   for (const word of metrics.text.split(' ')) {
-    const size = renderedTextWidth(word, fontSize, fontFamily) - empty;
+    const size = renderedTextWidth(word, fontSize, fontFamily, metrics) - empty;
     if (size + empty + 2 > width) return null;
     if (line && used + space + size > width) {
       lines.push(line); if (lines.length === 3) return null;

@@ -1,5 +1,5 @@
 import { handwrittenTextWidth } from "../presentation/cards/handwrittenMetrics.js";
-import { wrapNativeText } from "../presentation/cards/text.js";
+import { balanceSingleParagraph, wrapNativeText } from "../presentation/cards/text.js";
 import { measureText as nativeWidth, wrapText as nativeWrap } from "../graph-layout/text.js";
 
 /**
@@ -276,32 +276,6 @@ function balanceWrappedLines(
     });
   }
   return balanceSingleParagraph(content, initialLines, maxWidth, size, wrap, measure);
-}
-
-function balanceSingleParagraph(
-  paragraph: string,
-  initialLines: string[],
-  maxWidth: number,
-  size: number,
-  wrap: (text: string, width: number, size: number) => string[],
-  measure: (text: string, size: number) => number,
-): string[] {
-  const targetCount = initialLines.length;
-  let lo = Math.max(1, Math.floor(maxWidth * 0.48));
-  let hi = Math.ceil(maxWidth);
-  let best = initialLines;
-  for (let step = 0; step < 12 && lo <= hi; step += 1) {
-    const mid = Math.floor((lo + hi) / 2);
-    const candidate = wrap(paragraph, mid, size);
-    const fitsWidth = candidate.every((line) => measure(line, size) <= maxWidth);
-    if (candidate.length <= targetCount && fitsWidth) {
-      best = candidate;
-      hi = mid - 1;
-    } else {
-      lo = mid + 1;
-    }
-  }
-  return best;
 }
 
 /** Width without wrapping; shared by card sizing and fitting. */

@@ -1,4 +1,4 @@
-export { C4_MODERN_V2, EDITORIAL_V4 } from './cards/templates/title-first.js';
+export { C4_MODERN_V2, EDITORIAL_V4, EDITORIAL_V5 } from './cards/templates/title-first.js';
 export { C4_MODERN } from './cards/templates/c4-modern.js';
 import type { LayoutRuntime } from '../graph-layout/runtime-types.js';
 import {
@@ -20,6 +20,7 @@ export {
   supportedCardPresentation,
 } from './cards/template.js';
 export * from './cards/geometry.js';
+export { requiredTitleCardWidth, resolveTitleFirstWidth } from './cards/titleFirstWidth.js';
 export * from './cards/labels.js';
 export * from './cards/text.js';
 export * from './cards/glyphs.js';

@@ -24,6 +24,9 @@ export function printPlantumlPreview(input: unknown): string {
 function printSource(input: unknown, includeDetails: boolean): string {
   const source = validateDiagramSource(input), lines: string[] = [];
   if (includeDetails && source.readingTree) syntaxError('TEXT_NOT_REPRESENTABLE', 'Keep a source with readingTree in JSON to preserve its ordered branch declaration.');
+  if (includeDetails && (source.layout.cardWidthPolicy !== undefined || source.nodes.some(node => node.width !== undefined))) {
+    syntaxError('TEXT_NOT_REPRESENTABLE', 'Keep a source with cardWidthPolicy or node.width in JSON to preserve its card width controls.');
+  }
   for (const object of [...source.nodes, ...(source.areas ?? [])]) {
     if (!isPlantumlAlias(object.id)) syntaxError('ALIAS_INVALID', 'Cannot print node or area ID ' + object.id + ' as a PlantUML alias.');
   }

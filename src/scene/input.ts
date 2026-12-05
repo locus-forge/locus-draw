@@ -1,5 +1,6 @@
 import { appearanceFields, isIconId, supportsNodeAppearance, validNodeBadge, validNodeShape } from '../source/nodeAppearance.js';
-import { EDITORIAL_TONES, cardSizesForProfile, hasEditorialCardOptions } from '../source/profiles.js';
+import { EDITORIAL_TONES, cardSizesForProfile, hasEditorialCardOptions, supportsCardWidthControl,
+  NODE_WIDTH_MIN, NODE_WIDTH_MAX, FIT_TITLE_MIN_CAP, FIT_TITLE_MAX_CAP } from '../source/profiles.js';
 import { RELATION_SHAPES, effectiveRelationShape } from '../source/relationShapes.js';
 import { DRAW_RESOURCE_LIMITS as LIMITS, resourceLimit, reserveCompositionWork } from "../limits.js";
 import { DrawSceneError } from "../presentation/errors.js";
@@ -14,7 +15,7 @@ type VisitValue = (value: unknown, path: string) => void;
 const profiles = [
   "legacy", "e2", "c4-2b", "compact-b-structure-v1",
   "compact-b-scenario-candidate-v1", "archimate-application-v1",
-  "c4-reference-v1", "editorial-v1", "editorial-v2", "editorial-v3", "editorial-v4", "c4-modern-v2", "c4-modern-v1", "task-card-v1",
+  "c4-reference-v1", "editorial-v1", "editorial-v2", "editorial-v3", "editorial-v4", "editorial-v5", "c4-modern-v2", "c4-modern-v1", "task-card-v1",
 ];
 const sides = ["top", "right", "bottom", "left"];
 const strokes = ["solid", "dashed", "dotted"];
@@ -184,8 +185,25 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       });
     if (value.presentation !== undefined) {
       const presentation = value.presentation, p = at(path, "presentation");
-      if (!closed(presentation, p, ["nodeSizes", "relations", "routing", "accent", "nodeTones", "nodeAppearance"], ["nodeSizes", "relations", "routing"])) return;
+      if (!closed(presentation, p, ["nodeSizes", "relations", "routing", "accent", "nodeTones", "nodeAppearance", "cardWidthPolicy", "nodeWidths"], ["nodeSizes", "relations", "routing"])) return;
       strings(presentation, p, ["accent"]);
+      const widthControl = supportsCardWidthControl(profile) && supportsCardWidthControl(template);
+      if (presentation.cardWidthPolicy !== undefined) {
+        const policy = presentation.cardWidthPolicy, pp = at(p, "cardWidthPolicy");
+        if (!widthControl) fail(pp, "Card width policy requires a title-first profile and template.");
+        if (closed(policy, pp, ["mode", "maxWidth", "hexagonMaxWidth"], ["mode"])) {
+          choice(policy.mode, at(pp, "mode"), ["tier", "fit-title"]);
+          for (const field of ["maxWidth", "hexagonMaxWidth"]) {
+            if (policy.mode === "tier" && Object.hasOwn(policy, field)) fail(at(pp, field), "Width caps require fit-title mode.");
+            if (policy.mode === "fit-title" && policy[field] !== undefined) range(policy[field], at(pp, field), FIT_TITLE_MIN_CAP, FIT_TITLE_MAX_CAP);
+          }
+        }
+      }
+      if (presentation.nodeWidths !== undefined) {
+        const wp = at(p, "nodeWidths");
+        if (!widthControl) fail(wp, "Node widths require a title-first profile and template.");
+        catalog(presentation.nodeWidths, wp, (width, ep) => range(width, ep, NODE_WIDTH_MIN, NODE_WIDTH_MAX));
+      }
       if (presentation.nodeAppearance !== undefined) {
         if (!supportsNodeAppearance(profile) || !supportsNodeAppearance(template)) fail(at(p, 'nodeAppearance'), 'This template does not support per-node appearance.');
         catalog(presentation.nodeAppearance, at(p, 'nodeAppearance'), (entry, ep) => {
@@ -196,7 +214,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
         });
       }
       if (presentation.nodeTones !== undefined) {
-        if (!hasEditorialCardOptions(template)) fail(at(p, "nodeTones"), "Card tones require editorial-v2, editorial-v3 or editorial-v4.");
+        if (!hasEditorialCardOptions(template)) fail(at(p, "nodeTones"), "Card tones require editorial-v2, editorial-v3, editorial-v4 or editorial-v5.");
         catalog(presentation.nodeTones, at(p, "nodeTones"), (tone, tp) => choice(tone, tp, EDITORIAL_TONES));
       }
       choice(presentation.routing, at(p, "routing"), RELATION_SHAPES);
@@ -370,6 +388,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
           fail(at(at('/layout/presentation/nodeAppearance', node.id), 'shape'), 'Shape conflicts with the declared role.');
       }
     }
+    keys(layout.presentation?.nodeWidths, nodeIds, "/layout/presentation/nodeWidths", "node");
     keys(layout.presentation?.nodeSizes, nodeIds, "/layout/presentation/nodeSizes", "node");
     keys(layout.presentation?.nodeTones, nodeIds, "/layout/presentation/nodeTones", "node");
     if (layout.presentation?.accent && Object.hasOwn(layout.presentation.nodeTones ?? {}, layout.presentation.accent))

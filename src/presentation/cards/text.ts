@@ -1,3 +1,4 @@
+import { EDITORIAL_V5_PROFILE } from '../../source/profiles.js';
 import { handwrittenTextWidth } from './handwrittenMetrics.js';
 const nativeAdvances: Record<string, number | undefined> = {
   ' ': 278, '!': 278, '"': 355, '#': 556, '$': 556, '%': 889, '&': 667,
@@ -25,14 +26,27 @@ const cyrillicAdvances: Record<string, number | undefined> = {
   п: 557, р: 557, с: 500, т: 500, у: 500, ф: 833, х: 500, ц: 571,
   ч: 539, ш: 778, щ: 793, ъ: 611, ы: 723, ь: 500, э: 510, ю: 778, я: 559,
 };
-export const nativeTextWidth = (text: string, size: number, legacy = false) => [...text].reduce((sum, char) => sum
-  + (nativeAdvances[char] ?? (!legacy ? cyrillicAdvances[char] : undefined) ?? (/\d/u.test(char) ? 556 : 1000)), 0) / 1000 * size * 1.02 + 2;
+const extendedTypographyAdvances: Record<string, number | undefined> = {
+  '₽': 667, '—': 1000, '–': 557, '«': 557, '»': 557, '№': 901,
+  '…': 1000, '→': 1000, '\u00A0': 278, '−': 584, '×': 584, '≠': 549,
+};
+export function nativeTextWidth(text: string, size: number,
+  legacyOrOptions: boolean | { legacy?: boolean; typography?: boolean } = false) {
+  const legacy = typeof legacyOrOptions === 'boolean' ? legacyOrOptions : legacyOrOptions.legacy;
+  const typography = !legacy && typeof legacyOrOptions === 'object' && legacyOrOptions.typography;
+  return [...text].reduce((sum, char) => sum
+    + (nativeAdvances[char] ?? (!legacy ? cyrillicAdvances[char] : undefined)
+      ?? (typography ? extendedTypographyAdvances[char] : undefined)
+      ?? (/\d/u.test(char) ? 556 : 1000)), 0) / 1000 * size * 1.02 + 2;
+}
+export const nativeTypographyTextWidth = (text: string, size: number) => nativeTextWidth(text, size, { typography: true });
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 // Cascadia Code's rendered advance is 600/1024 em for every supported cell.
 export const cascadiaTextWidth = (text: string, size: number) => [...graphemes.segment(text)].length * size * 600 / 1024;
-export const renderedTextWidth = (text: string, size: number, fontFamily = 2) => fontFamily === 3
-  ? cascadiaTextWidth(text, size) : fontFamily === 5 ? handwrittenTextWidth(text, size) : nativeTextWidth(text, size);
+export const renderedTextWidth = (text: string, size: number, fontFamily = 2, options?: { typography?: boolean }) => fontFamily === 3
+  ? cascadiaTextWidth(text, size) : fontFamily === 5 ? handwrittenTextWidth(text, size)
+    : nativeTextWidth(text, size, { typography: fontFamily === 2 && Boolean(options?.typography) });
 
 /** Native display wrapping changes only line breaks, never the source or word
  * spelling. Browser allocation supplies actual Helvetica measurements. */
@@ -110,6 +124,49 @@ export function matchesNativeText(visible: unknown, source: unknown) {
 }
 
 /** Reserve the same lines during construction and persisted page-geometry checks. */
-export function wrapPresentationText(model: {handwritten?: boolean}, content: string, width: number, size: number) {
-  return wrapNativeText(content, width, size, model.handwritten ? handwrittenTextWidth : nativeTextWidth);
+export function wrapPresentationText(model: { handwritten?: boolean; presentationProfile?: string }, content: string, width: number, size: number) {
+  const measure = model.handwritten ? handwrittenTextWidth
+    : model.presentationProfile === EDITORIAL_V5_PROFILE ? nativeTypographyTextWidth : nativeTextWidth;
+  return wrapNativeText(content, width, size, measure);
+}
+
+export function balanceSingleParagraph(
+  paragraph: string,
+  initialLines: string[],
+  maxWidth: number,
+  size: number,
+  wrap: (text: string, width: number, size: number) => string[],
+  measure: (text: string, size: number) => number,
+  { preserveWholeWords = false }: { preserveWholeWords?: boolean } = {},
+): string[] {
+  const targetCount = initialLines.length;
+  let lo = Math.max(1, Math.floor(maxWidth * 0.48));
+  let hi = Math.ceil(maxWidth);
+  if (preserveWholeWords) {
+    for (const word of paragraph.match(/\S+/gu) ?? []) {
+      const width = measure(word, size);
+      if (width <= maxWidth) {
+        lo = Math.max(lo, Math.ceil(width));
+      } else if (word.includes('-')) {
+        for (const piece of word.match(/.*?-(?=.)|.+/gu) ?? []) {
+          const pieceWidth = measure(piece, size);
+          if (pieceWidth <= maxWidth) lo = Math.max(lo, Math.ceil(pieceWidth));
+        }
+      }
+    }
+    lo = Math.min(lo, hi);
+  }
+  let best = initialLines;
+  for (let step = 0; step < 12 && lo <= hi; step += 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    const candidate = wrap(paragraph, mid, size);
+    const fitsWidth = candidate.every((line) => measure(line, size) <= maxWidth);
+    if (candidate.length <= targetCount && fitsWidth) {
+      best = candidate;
+      hi = mid - 1;
+    } else {
+      lo = mid + 1;
+    }
+  }
+  return best;
 }
