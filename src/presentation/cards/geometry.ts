@@ -1,8 +1,9 @@
 import { titleFirstLayout } from './titleFirstLayout.js';
+import { cornerCut } from './titleFirstWidth.js';
 import type { Box } from '../../graph-layout/types.js';
 import type { DrawNode } from '../../scene/types.js';
 import type { NativePresentation } from '../nativePresentation.js';
-import { isDiagramCardTemplate, isRoleCardTemplate, type CardTemplate, type DiagramTemplate, type RoleCardTemplate } from './template.js';
+import { isDiagramCardTemplate, isRoleCardTemplate, isTitleFirstTemplate, type CardTemplate, type DiagramTemplate, type RoleCardTemplate } from './template.js';
 import { ARCHIMATE_PROFILE } from '../profiles.js';
 import type { SourceDiagnostic } from '../../source/types.js';
 import { taskCardLayout } from './taskLayout.js';
@@ -46,11 +47,6 @@ export interface CardLayout {
   headerInset?: number;
   badgeBox?: Box;
   glyphBox?: Box;
-}
-
-/** Width of a cut corner on both the card face and its content box. */
-function cornerCut(width: number) {
-  return Math.min(24, width * 0.12);
 }
 
 /** Relative badge bounds shared by text measurement and native glyph placement. */
@@ -238,7 +234,7 @@ function compactLayout(node: DrawNode, resolved: NativePresentation, copy: CardC
 
 export function cardLayout(node: DrawNode, resolved: NativePresentation, copy: CardCopy, requestedWidth: number | undefined, template: CardTemplate): CardLayout {
   if (isDiagramCardTemplate(template)) {
-    if (template.id === 'editorial-v4' || template.id === 'c4-modern-v2') return titleFirstLayout(node, resolved, requestedWidth, template);
+    if (isTitleFirstTemplate(template)) return titleFirstLayout(node, resolved, requestedWidth, template);
     if (template.id === 'task-card-v1') return taskCardLayout(node, resolved, requestedWidth ?? template.card.width, template);
     return diagramLayout(node, resolved, requestedWidth, template);
   }

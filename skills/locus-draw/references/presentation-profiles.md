@@ -1,12 +1,13 @@
 # Choose a card presentation
 
 Use these profiles for schema-v1 JSON or C4 PlantUML with Draw's `LM_*` annotations.
-Set JSON `profile` or call `LM_Profile("editorial-v4")` after including `locus-map.puml`.
+Set JSON `profile` or call `LM_Profile("editorial-v5")` after including `locus-map.puml`.
 The CLI applies these recipes with `build --mode legacy`. A new output directory receives an editable Excalidraw scene and a PNG. Select `--style default` for crisp lettering or `--style handwritten` for Excalifont.
 
 | Reader's question | Choose | Visible cues |
 | --- | --- | --- |
-| Which action comes next? | [Title-first editorial](profiles/editorial-v4.md) | A verb-led title, optional metadata and explicit decision and object cues |
+| Which action comes next with balanced type and title-fit widths? | [Balanced title-first editorial (`editorial-v5`)](profiles/editorial-v5.md) | `20/16/14/15/13` type scale, fixed `320/420/520` tiers, balanced multi-line title wrapping, optional `fit-title` width policy |
+| Which action comes next (legacy fixed 420 cap)? | [Title-first editorial (`editorial-v4`)](profiles/editorial-v4.md) | A verb-led title, optional metadata and explicit decision and object cues |
 | What is each element responsible for? | [Title-first C4](profiles/c4-modern-v2.md) | Name, bracketed C4 role and technology, then responsibility |
 | What does each step do? | `editorial-v2` | Light cards, quiet borders, optional editorial emphasis |
 | Which steps are decisions, stores or external participants? | [Editorial role cards](profiles/editorial-v3.md) | Role glyphs, a hexagonal decision, a cylinder for storage, labeled external cards |
@@ -15,7 +16,7 @@ The CLI applies these recipes with `build --mode legacy`. A new output directory
 
 Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for a literal match that distinguishes sibling nodes of the same role. Use at most three to five explicit catalog icons per view. Avoid busy multicolor icons inside decision hexagons and storage cylinders.
 
-On `editorial-v2` through `editorial-v4`, prefer `size: "extra-wide"` (420 units instead of 320, about 30% wider; PlantUML `$tags="extra-wide"`) when reasonable titles wrap onto multiple lines—especially in horizontal (`LR`) trees or longer-word languages such as Russian. Keeping titles on one line makes each card shorter so more sibling nodes fit on one screen, without turning cards into wide banners. For an orthogonal hub with many exclusive outgoing edges on one side (for example 8 or more), keep the hub at standard width or split its ports so the shorter widened edge does not hit `PORT_CAPACITY_EXCEEDED`.
+On `editorial-v5`, prefer schema-v1 JSON with `layout.cardWidthPolicy: { "mode": "fit-title" }` (default `560` cap, dense `512` cap, conservative `hexagonMaxWidth: 420`) or per-node `node.width` (`240..640`) when titles should stay on a single line across quantized modular steps `[320, 420, 480, 512, 560]`; any wrapped title still emits a single `CARD_TITLE_WRAP` summary with exact grid-width deltas. On `editorial-v2` through `editorial-v4`, prefer `size: "extra-wide"` (420 units instead of 320, about 30% wider; PlantUML `$tags="extra-wide"`) when reasonable titles wrap onto multiple lines—especially in horizontal (`LR`) trees or longer-word languages such as Russian. Keeping titles on one line makes each card shorter so more sibling nodes fit on one screen, without turning cards into wide banners. For an orthogonal hub with many exclusive outgoing edges on one side (for example 8 or more), keep the hub at standard width or split its ports so the shorter widened edge does not hit `PORT_CAPACITY_EXCEEDED`.
 
 ## Compare title-first cards
 

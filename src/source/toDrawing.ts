@@ -112,6 +112,7 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
     return fields.length ? [[node.id, Object.fromEntries(fields)]] : [];
   });
   const tones = source.nodes.flatMap(node => node.tone ? [[node.id, node.tone] as const] : []);
+  const widths = source.nodes.flatMap(node => node.width === undefined ? [] : [[node.id, node.width] as const]);
   const layout: DrawSceneInput["layout"] = {
     family: "semantic",
     mode: source.layout.mode,
@@ -119,6 +120,8 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
       nodeSizes: Object.fromEntries(
         source.nodes.map((node) => [node.id, node.size ?? "normal"]),
       ),
+      ...(widths.length ? { nodeWidths: Object.fromEntries(widths) } : {}),
+      ...(source.layout.cardWidthPolicy ? { cardWidthPolicy: source.layout.cardWidthPolicy } : {}),
       ...(appearances.length ? {nodeAppearance: Object.fromEntries(appearances)} : {}),
       ...(tones.length && { nodeTones: Object.fromEntries(tones) }),
       relations: relationChoices,

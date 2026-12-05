@@ -1,6 +1,6 @@
 # Change one card
 
-Use any combination of these optional schema-v1 node fields with `editorial-v2` through `editorial-v4`, or either modern C4 profile. Each omitted field inherits its profile treatment.
+Use any combination of these optional schema-v1 node fields with `editorial-v2` through `editorial-v5`, or either modern C4 profile. Each omitted field inherits its profile treatment.
 
 Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for a literal match that distinguishes sibling nodes of the same role. Use at most three to five explicit catalog icons per view. Avoid busy multicolor icons inside decision hexagons and storage cylinders.
 

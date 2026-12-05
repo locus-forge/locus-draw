@@ -7,7 +7,7 @@ export interface DiagramSource {
   question?: string;
   mainPath?: string[];
   readingTree?: import('./readingTree.js').ReadingTree;
-  profile: 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'editorial-v3' | 'editorial-v4' | 'c4-modern-v2' | 'c4-modern-v1' | 'task-card-v1';
+  profile: 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'editorial-v3' | 'editorial-v4' | 'editorial-v5' | 'c4-modern-v2' | 'c4-modern-v1' | 'task-card-v1';
   language?: 'en' | 'ru';
   nodes: SourceNode[];
   relations?: SourceRelation[];
@@ -35,6 +35,7 @@ export interface SourceNode extends NodeAppearance {
   sources?: string[];
   external?: boolean;
   size?: NodeSize;
+  width?: number;
   tone?: import('./profiles.js').EditorialTone;
   status?: SourceStatus;
 }
@@ -94,7 +95,8 @@ export interface SourceLegendItem {
     | { relation: string; node?: never; area?: never }
     | { area: string; node?: never; relation?: never };
 }
-export type SourceLayout = { routing?: RelationShape } & (
+export type CardWidthPolicy = { mode: 'tier' } | { mode: 'fit-title'; maxWidth?: number; hexagonMaxWidth?: number };
+export type SourceLayout = { routing?: RelationShape; cardWidthPolicy?: CardWidthPolicy } & (
   { mode: 'auto'; direction?: 'TB' | 'LR'; hints?: SourceHint[] }
   | { mode: 'grid'; cells: Record<string, [number, number]>; gap?: [number, number] }
   | { mode: 'explicit'; positions: Record<string, SourcePoint> }
@@ -112,6 +114,7 @@ export interface SourceDiagnostic {
   path: string;
   message: string;
   severity?: 'error' | 'warning';
+  ids?: string[];
   sourcePath?: string;
   line?: number;
   column?: number;

@@ -12,7 +12,8 @@ import {
   EDITORIAL_PROFILE,
   EDITORIAL_V2_PROFILE,
   EDITORIAL_V3_PROFILE,
-  C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE,
+  C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, EDITORIAL_V5_PROFILE,
+  supportsCardWidthControl, NODE_WIDTH_MIN, NODE_WIDTH_MAX, FIT_TITLE_MIN_CAP, FIT_TITLE_MAX_CAP,
   C4_MODERN_PROFILE,
   supportsDecision,
   hasEditorialCardOptions,
@@ -26,7 +27,7 @@ import { DrawSourceError } from './errors.js';
 const ROOT_FIELDS = ['schemaVersion', 'id', 'title', 'profile', 'nodes', 'layout'];
 const ROOT_OPTIONAL = ['question', 'language', 'relations', 'areas', 'page', 'accent', 'mainPath', 'readingTree'];
 const NODE_FIELDS = ['id', 'label'];
-const NODE_OPTIONAL = [...appearanceFields, 'kind', 'tag', 'technology', 'body', 'outcome', 'details', 'detailsFormat', 'sources', 'external', 'size', 'status', 'tone'];
+const NODE_OPTIONAL = [...appearanceFields, 'kind', 'tag', 'technology', 'body', 'outcome', 'details', 'detailsFormat', 'sources', 'external', 'size', 'width', 'status', 'tone'];
 const RELATION_FIELDS = ['id', 'from', 'to'];
 const RELATION_OPTIONAL = ['kind', 'label', 'technology', 'details', 'detailsFormat', 'sources', 'condition', 'status', 'displayLabel', 'line', 'colour', 'labelPosition', 'ports', 'route', 'shape'];
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/u;
@@ -36,7 +37,7 @@ const INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2060\u2063\u2066-\u2069\ufeff]/u
 const NODE_KINDS = ['person', 'system', 'container', 'component', 'store', 'external', 'library', 'artifact'];
 const STATUSES = ['current', 'proposed', 'unknown'];
 const SIDES = ['top', 'right', 'bottom', 'left'];
-const SOURCE_PROFILES = [C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, TASK_CARD_PROFILE];
+const SOURCE_PROFILES = [C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, EDITORIAL_V5_PROFILE, TASK_CARD_PROFILE];
 export const REGISTERED_SOURCE_PRESENTATION_PROFILES = Object.freeze({
   [C4_REFERENCE_PROFILE]: C4_REFERENCE_PROFILE,
   [EDITORIAL_PROFILE]: EDITORIAL_PROFILE,
@@ -44,6 +45,7 @@ export const REGISTERED_SOURCE_PRESENTATION_PROFILES = Object.freeze({
   [EDITORIAL_V3_PROFILE]: EDITORIAL_V3_PROFILE,
   [C4_MODERN_V2_PROFILE]: C4_MODERN_V2_PROFILE,
   [EDITORIAL_V4_PROFILE]: EDITORIAL_V4_PROFILE,
+  [EDITORIAL_V5_PROFILE]: EDITORIAL_V5_PROFILE,
   [C4_MODERN_PROFILE]: C4_MODERN_PROFILE,
   [TASK_CARD_PROFILE]: TASK_CARD_PROFILE,
 });
@@ -215,10 +217,14 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
       report('INVALID_BADGE', at(path, 'badge'), 'Badge text must be one trimmed line of 1–24 characters.');
     if (has(node, 'tone')) {
       oneOf(node.tone, `${path}/tone`, EDITORIAL_TONES);
-      if (!hasEditorialCardOptions(source.profile)) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2, editorial-v3 or editorial-v4.');
+      if (!hasEditorialCardOptions(source.profile)) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2, editorial-v3, editorial-v4 or editorial-v5.');
       if (node.id === source.accent) report('TONE_CONFLICT', `${path}/tone`, 'Choose either a tone or the author accent for this card.');
     }
     if (has(node, 'size')) oneOf(node.size, `${path}/size`, cardSizesForProfile(source.profile));
+    if (has(node, 'width')) {
+      if (!supportsCardWidthControl(source.profile)) report('PROFILE_KIND', `${path}/width`, 'Card width requires a title-first profile.');
+      finite(node.width, `${path}/width`, NODE_WIDTH_MIN, NODE_WIDTH_MAX);
+    }
     if (has(node, 'status')) oneOf(node.status, `${path}/status`, STATUSES);
   }, 1);
   const nodeIds = new Set(nodes.map(node => node?.id).filter(value => typeof value === 'string'));
@@ -364,15 +370,26 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
 
   const layout = source.layout, validatedHints: Record<string, any>[] = [];
   const gridCells = new Map();
-  if (exact(layout, '/layout', ['mode'], ['direction', 'hints', 'cells', 'gap', 'positions', 'routing'])) {
+  if (exact(layout, '/layout', ['mode'], ['direction', 'hints', 'cells', 'gap', 'positions', 'routing', 'cardWidthPolicy'])) {
     oneOf(layout.mode, '/layout/mode', ['auto', 'grid', 'explicit']);
     if (has(layout, 'routing')) {
       oneOf(layout.routing, '/layout/routing', RELATION_SHAPES);
     }
+    if (has(layout, 'cardWidthPolicy')) {
+      const policy = layout.cardWidthPolicy, path = '/layout/cardWidthPolicy';
+      if (!supportsCardWidthControl(source.profile)) report('PROFILE_KIND', path, 'Card width policy requires a title-first profile.');
+      if (exact(policy, path, ['mode'], ['maxWidth', 'hexagonMaxWidth'])) {
+        oneOf(policy.mode, `${path}/mode`, ['tier', 'fit-title']);
+        for (const field of ['maxWidth', 'hexagonMaxWidth']) if (has(policy, field)) {
+          if (policy.mode === 'tier') report('INVALID_VALUE', at(path, field), 'Width caps require fit-title mode.');
+          if (policy.mode === 'fit-title') finite(policy[field], at(path, field), FIT_TITLE_MIN_CAP, FIT_TITLE_MAX_CAP);
+        }
+      }
+    }
     const allowedByMode: Record<string, string[]> = {
-      auto: ['mode', 'direction', 'hints', 'routing'],
-      grid: ['mode', 'cells', 'gap', 'routing'],
-      explicit: ['mode', 'positions', 'routing'],
+      auto: ['mode', 'direction', 'hints', 'routing', 'cardWidthPolicy'],
+      grid: ['mode', 'cells', 'gap', 'routing', 'cardWidthPolicy'],
+      explicit: ['mode', 'positions', 'routing', 'cardWidthPolicy'],
     };
     const allowed = Object.hasOwn(allowedByMode, layout.mode) ? allowedByMode[layout.mode] : ['mode'];
     for (const field of Object.keys(layout)) if (!allowed.includes(field)) report('LAYOUT_MODE_CONFLICT', `/layout/${field}`, `Field ${field} is not available in ${String(layout.mode)} mode.`);

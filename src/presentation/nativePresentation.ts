@@ -1,5 +1,5 @@
 import { iconFileId } from '../assets/iconFile.js';
-import { editorialToneFor } from '../source/profiles.js';
+import { editorialToneFor, isEditorialTitleFirstProfile } from '../source/profiles.js';
 import type { Box } from '../graph-layout/types.js';
 import type { DrawingModel, DrawNode, DrawEdge, DrawArrowhead, DrawStrokeStyle, DrawGuideRole, DrawGuideRelation } from '../scene/types.js';
 import type { CardOptions } from './cards/template.js';
@@ -16,7 +16,7 @@ const c4TypePalettes: Record<string, PaletteKey | undefined> = { ...diagramTypeP
 import { archimateTypeLabel, archimateRelationStyle } from './archimatePresentation.js';
 import { ARCHIMATE_PROFILE } from '../presentation/profiles.js';
 import { STRUCTURE_PROFILE, SCENARIO_PROFILE } from '../presentation/profiles.js';
-import { activeNodeAppearance, cardTemplate, currentCardTemplate, isDiagramCardTemplate, isRoleCardTemplate, modelCardTemplate } from './cards/template.js';
+import { activeNodeAppearance, cardTemplate, currentCardTemplate, isDiagramCardTemplate, isEditorialTitleFirstTemplate, isRoleCardTemplate, modelCardTemplate } from './cards/template.js';
 import { E2 } from './cards/templates/e2.js';
 import { cardLayout, cardBodyParts, cardFramePaint, roleHeaderBox } from './cards/geometry.js';
 import { nativeTextWidth } from './cards/text.js';
@@ -119,10 +119,10 @@ function resolveRole(node: DrawNode, template: ReturnType<typeof modelCardTempla
       : type === 'Artifact' ? 'artifact' : external ? 'external' : 'component';
     const tone = editorialToneFor(template.nodeTones, node.id);
     const titleFirst = isTitleFirstProfile(template.id);
-    const ordinary = template.id === 'editorial-v4' && !external && !decision && (type ?? 'Component') === 'Component';
+    const ordinary = isEditorialTitleFirstProfile(template.id) && !external && !decision && (type ?? 'Component') === 'Component';
     const key = external ? 'external' : titleFirst && type === 'Container' ? 'container'
       : titleFirst && type === 'Software System' ? 'system' : role;
-    const palette = (template.id === 'editorial-v3' || template.id === 'editorial-v4')
+    const palette = (template.id === 'editorial-v3' || isEditorialTitleFirstTemplate(template))
       ? template.palette[tone ?? (template.accentId === node.id ? 'accent' : key)] : template.palette[key];
     const typeLabel = decision ? labels.types.Decision : (labels.types as Record<string, string>)[type ?? 'Component'] ?? type;
     return { shape: 'rectangle', body: role === 'store' ? 'cylinder' : decision ? 'hexagon' : (titleFirst || template.id === 'c4-modern-v1') && role === 'artifact' ? 'document' : 'rectangle',
@@ -253,7 +253,7 @@ export function roleLegendLabel(node: DrawNode, template: ReturnType<typeof mode
   resolved: NativePresentation, language = node.technical?.language) {
   const labels = presentationLabels(language);
   const emphasis = editorialToneFor(template.nodeTones, node.id) ?? (template.accentId === node.id ? 'accent' : undefined);
-  const role = resolved.typeLabel ?? (template.id === 'editorial-v4' ? (language === 'ru' ? 'Действие' : 'Action') : undefined);
+  const role = resolved.typeLabel ?? (isEditorialTitleFirstProfile(template.id) ? (language === 'ru' ? 'Действие' : 'Action') : undefined);
   return [role, emphasis && labels.emphasis[emphasis],
     node.status !== 'current' && labels.statuses[node.status]].filter(Boolean).join(' · ');
 }

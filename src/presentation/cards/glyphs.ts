@@ -1,3 +1,4 @@
+import { isTitleFirstProfile } from '../profiles.js';
 import type { Box } from '../../graph-layout/types.js';
 
 /** Filled reference silhouettes built only from the admitted icon part roles. */
@@ -11,7 +12,7 @@ type GlyphPart = Box & {
 export function glyphParts(glyph: string | null | undefined, size = 20,
   { legacy = false, template }: { legacy?: boolean; template?: object } = {}): GlyphPart[] {
   const id = (template as { id?: string } | undefined)?.id;
-  if (id === 'editorial-v4' || id === 'c4-modern-v2') return titleFirstGlyph(glyph, size);
+  if (isTitleFirstProfile(id)) return titleFirstGlyph(glyph, size);
   if (id === 'c4-modern-v1') return modernGlyphParts(glyph, size);
   if (id === 'c4-2b' || id === 'editorial-v3') return c4GlyphParts(glyph, size);
   let parts: GlyphPart[];

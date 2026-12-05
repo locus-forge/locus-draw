@@ -1,8 +1,8 @@
-import { C4_MODERN_V2, EDITORIAL_V4 } from './templates/title-first.js';
+import { C4_MODERN_V2, EDITORIAL_V4, EDITORIAL_V5 } from './templates/title-first.js';
 import { C4_MODERN } from './templates/c4-modern.js';
-import type { NodeSize } from '../../source/types.js';
+import type { CardWidthPolicy, NodeSize } from '../../source/types.js';
 import type { DrawingModel, DrawProfile } from '../../scene/types.js';
-import { isDiagramPresentationProfile, isRoleCardProfile } from '../profiles.js';
+import { isDiagramPresentationProfile, isEditorialTitleFirstProfile, isRoleCardProfile, isTitleFirstProfile } from '../profiles.js';
 import { SCENARIO_PROFILE } from '../../presentation/profiles.js';
 import { ARCHIMATE } from './templates/archimate.js';
 import { COMPACT_B } from './templates/compact-b.js';
@@ -21,20 +21,26 @@ type Context = {
   nodeAppearance?: NonNullable<DrawingModel['layout']['presentation']>['nodeAppearance'];
   nodeTones?: Record<string, import('../../source/profiles.js').EditorialTone>;
   nodeSizes?: Record<string, NodeSize>;
+  nodeWidths?: Record<string, number>;
+  cardWidthPolicy?: CardWidthPolicy;
   hideComponentType?: boolean;
 };
 type ScenarioCard = Omit<typeof COMPACT_B, 'id'> & { id: typeof SCENARIO_PROFILE };
 export type CardTemplate = (typeof ARCHIMATE | typeof LEGACY | typeof E2 | typeof C4_2B
-  | typeof COMPACT_B | typeof C4_REFERENCE | typeof EDITORIAL | typeof EDITORIAL_V2 | typeof EDITORIAL_V3 | typeof C4_MODERN | typeof C4_MODERN_V2 | typeof EDITORIAL_V4
+  | typeof COMPACT_B | typeof C4_REFERENCE | typeof EDITORIAL | typeof EDITORIAL_V2 | typeof EDITORIAL_V3 | typeof C4_MODERN | typeof C4_MODERN_V2 | typeof EDITORIAL_V4 | typeof EDITORIAL_V5
   | typeof TASK_CARD | ScenarioCard) & Context;
-export type DiagramTemplate = Extract<CardTemplate, { id: typeof C4_REFERENCE.id | typeof EDITORIAL.id | typeof EDITORIAL_V2.id | typeof EDITORIAL_V3.id | typeof C4_MODERN_V2.id | typeof EDITORIAL_V4.id | typeof C4_MODERN.id | typeof TASK_CARD.id }>;
-export type RoleCardTemplate = Extract<CardTemplate, { id: typeof EDITORIAL_V3.id | typeof C4_MODERN_V2.id | typeof EDITORIAL_V4.id | typeof C4_MODERN.id }>;
+export type DiagramTemplate = Extract<CardTemplate, { id: typeof C4_REFERENCE.id | typeof EDITORIAL.id | typeof EDITORIAL_V2.id | typeof EDITORIAL_V3.id | typeof C4_MODERN_V2.id | typeof EDITORIAL_V4.id | typeof EDITORIAL_V5.id | typeof C4_MODERN.id | typeof TASK_CARD.id }>;
+export type RoleCardTemplate = Extract<CardTemplate, { id: typeof EDITORIAL_V3.id | typeof C4_MODERN_V2.id | typeof EDITORIAL_V4.id | typeof EDITORIAL_V5.id | typeof C4_MODERN.id }>;
+export type TitleFirstTemplate = Extract<RoleCardTemplate, { id: typeof C4_MODERN_V2.id | typeof EDITORIAL_V4.id | typeof EDITORIAL_V5.id }>;
+export const isEditorialTitleFirstTemplate = (template: CardTemplate): template is Extract<TitleFirstTemplate,
+  { id: typeof EDITORIAL_V4.id | typeof EDITORIAL_V5.id }> => isEditorialTitleFirstProfile(template.id);
+export const isTitleFirstTemplate = (template: CardTemplate): template is TitleFirstTemplate => isTitleFirstProfile(template.id);
 export const isRoleCardTemplate = (template: CardTemplate): template is RoleCardTemplate => isRoleCardProfile(template.id);
 export const isDiagramCardTemplate = (template: CardTemplate): template is DiagramTemplate => isDiagramPresentationProfile(template.id);
 export type CardOptions = { template?: CardTemplate; legacy?: boolean; guideLanguage?: string };
 
 export const currentCardTemplate = () => C4_2B;
-export const supportedCardPresentation = (marker: unknown) => marker === undefined || marker === 'e2' || marker === C4_2B.id || marker === COMPACT_B.id || marker === SCENARIO_PROFILE || marker === ARCHIMATE.id || marker === C4_REFERENCE.id || marker === EDITORIAL.id || marker === EDITORIAL_V2.id || marker === EDITORIAL_V3.id || marker === C4_MODERN_V2.id || marker === EDITORIAL_V4.id || marker === C4_MODERN.id || marker === TASK_CARD.id;
+export const supportedCardPresentation = (marker: unknown) => marker === undefined || marker === 'e2' || marker === C4_2B.id || marker === COMPACT_B.id || marker === SCENARIO_PROFILE || marker === ARCHIMATE.id || marker === C4_REFERENCE.id || marker === EDITORIAL.id || marker === EDITORIAL_V2.id || marker === EDITORIAL_V3.id || marker === C4_MODERN_V2.id || marker === EDITORIAL_V4.id || marker === EDITORIAL_V5.id || marker === C4_MODERN.id || marker === TASK_CARD.id;
 export function savedCardTemplate(marker: unknown): CardTemplate {
   if (marker === ARCHIMATE.id) return ARCHIMATE;
   if (marker === undefined) return LEGACY;
@@ -45,6 +51,7 @@ export function savedCardTemplate(marker: unknown): CardTemplate {
   if (marker === EDITORIAL.id) return EDITORIAL;
   if (marker === C4_MODERN_V2.id) return C4_MODERN_V2;
   if (marker === EDITORIAL_V4.id) return EDITORIAL_V4;
+  if (marker === EDITORIAL_V5.id) return EDITORIAL_V5;
   if (marker === C4_MODERN.id) return C4_MODERN;
   if (marker === EDITORIAL_V3.id) return EDITORIAL_V3;
   if (marker === EDITORIAL_V2.id) return EDITORIAL_V2;
@@ -78,6 +85,8 @@ export function contextualCardTemplate(model: TemplateContext, template: CardTem
     nodeAppearance: activeNodeAppearance(model.layout?.presentation?.nodeAppearance),
     accentId: model.layout?.presentation?.accent,
     nodeSizes: model.layout?.presentation?.nodeSizes,
+    nodeWidths: model.layout?.presentation?.nodeWidths,
+    cardWidthPolicy: model.layout?.presentation?.cardWidthPolicy,
   };
   if (template.id !== COMPACT_B.id) return template;
   return { ...template, hideComponentType: model.nodes.length > 0
