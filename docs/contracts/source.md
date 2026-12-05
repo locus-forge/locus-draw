@@ -18,11 +18,14 @@ or optional engine runtime. Recognized includes are declarations only; neither
 their targets nor preprocessor expressions are evaluated.
 
 A JSON source can declare `readingTree: { rootId, edgeIds }` for interactive
-consumers. List the existing parent relation IDs in sibling reading order.
-Each non-root node must have one parent and every node must be reachable
-from the root. Omit the declaration for a graph with additional relations.
-The editable drawing uses its declared layout. PlantUML source
-printing refuses a reading tree because the macro subset cannot express it.
+consumers, or `layout.cardWidthPolicy` / `node.width` (`240..640`) for title-first
+profiles. For `readingTree`, list the existing parent relation IDs in sibling reading
+order; each non-root node must have one parent and every node must be reachable
+from the root. Omit it for a graph with additional relations.
+The editable drawing uses its declared layout. Canonical PlantUML source
+printing refuses a reading tree, `cardWidthPolicy`, or `node.width` with
+`TEXT_NOT_REPRESENTABLE` because the macro subset cannot express them
+(`printPlantumlPreview` omits them).
 
 ```ts
 import {
@@ -78,16 +81,17 @@ generator serializes `isPlainText` and `parseRelationshipBody` together from the
 installed ESM functions; keep that pair self-contained. Map-specific URL,
 asset-namespace, document, and archive policies remain in Map.
 
-`C4_REFERENCE_PROFILE`, `C4_MODERN_PROFILE`, `EDITORIAL_PROFILE` (v1), `EDITORIAL_V2_PROFILE`, `EDITORIAL_V3_PROFILE`, and
+`C4_REFERENCE_PROFILE`, `C4_MODERN_PROFILE`, `EDITORIAL_PROFILE` (v1), `EDITORIAL_V2_PROFILE`, `EDITORIAL_V3_PROFILE`, `EDITORIAL_V4_PROFILE`, `EDITORIAL_V5_PROFILE`, and
 `REGISTERED_SOURCE_PRESENTATION_PROFILES` describe the admitted source profiles;
 they do not promise that a downstream compiler is installed. Map retains
 `compileDiagramSource`, its model and chain contracts, and adapters that translate
 `DrawSourceError` into the existing `MapAuthoringError` contract.
-`isEditorialPresentationProfile(value)` recognizes the three exact editorial markers
+`isEditorialPresentationProfile(value)` recognizes the editorial markers
 for their shared source policy. Fresh editorial diagrams should explicitly select
-`editorial-v2`; opening a saved v1 scene preserves its original template. Select `editorial-v3` for measured role headers, storage and decision silhouettes, and dashed external cards.
-`supportsNodeAppearance(profile)` identifies the three profiles that accept
+`editorial-v5` (or `editorial-v4` / `editorial-v2`); opening a saved v1 scene preserves its original template. Select `editorial-v3` for measured role headers, storage and decision silhouettes, and dashed external cards.
+`supportsNodeAppearance(profile)` identifies the profiles that accept
 [per-node icon, shape and badge fields](../../skills/locus-draw/references/node-appearance.md).
+`supportsCardWidthControl(profile)` identifies the title-first profiles (`c4-modern-v2`, `editorial-v4`, `editorial-v5`) that admit `cardWidthPolicy` and `node.width` (`240..640`).
 `supportsDecision(profile)` identifies profiles that accept a schema-v1 decision.
 `hasEditorialCardOptions(profile)` identifies profiles that accept tones and extra-wide cards.
 

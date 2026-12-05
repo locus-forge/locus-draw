@@ -48,7 +48,7 @@ choices, and optional prepared reading-key content. Relations carry separate
 evidence, assets, cue approval or UI state. `profile` is explicit; `template`
 selects an existing saved template when a document consumer needs it. Supported
 markers include `legacy`, `e2`, `c4-2b`, compact structure, scenario candidate,
-ArchiMate application, C4 reference, `c4-modern-v1`, `c4-modern-v2`, and `editorial-v1` through `editorial-v4`. Family is semantic, component,
+ArchiMate application, C4 reference, `c4-modern-v1`, `c4-modern-v2`, and `editorial-v1` through `editorial-v5`. Family is semantic, component,
 sequence or decision. Existing IDs, seeds, paint order and profile measurements
 are retained. Unknown profiles fail before placement.
 The modern C4 profile uses warm paper, role-colored faces and badges, tinted
@@ -57,7 +57,7 @@ Its primary and supporting arrows use the width and head resolved from the autho
 relation style. Label placement and move repair measure the two open wings or the
 filled triangle, including the stroke width and short final segment.
 
-For editorial-v2 through editorial-v4 and modern C4, `layout.presentation.nodeAppearance`
+For editorial-v2 through editorial-v5 and modern C4, `layout.presentation.nodeAppearance`
 maps selected node IDs to their explicit `iconId`, `shape` and `badge` fields.
 Each entry has at least one field. A missing field inherits the selected template.
 Membership, role compatibility, badge length and canonical catalog IDs are checked
@@ -73,7 +73,7 @@ Pass the file key to `catalogIconForFile` from `assets/browser` to recover its I
 
 The editorial markers select distinct native templates: v1 retains its outlined
 tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifiers,
-14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. V4 puts the title first and suppresses the generic component label and glyph on action cards. All four retain the paper background,
+14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. V4 puts the title first and suppresses the generic component label and glyph on action cards. V5 raises body text to 16, metadata to 14, edge labels to 15, and badges/tags to 13, adds an 8-unit body gap, uses `320`/`420`/`520` tiers with `maxHeight: 1200`, enables non-ASCII Helvetica typography advances, balances wrapped titles automatically, and joins `editorial-v4` and `c4-modern-v2` in supporting `layout.presentation.cardWidthPolicy` (`tier` or `fit-title` with caps in `320..640`) and bounded `layout.presentation.nodeWidths` (`240..640`) with width priority `requestedWidth -> nodeWidths -> cardWidthPolicy -> nodeSizes`. All five retain the paper background,
 accent identity and native editable text. Saved geometry keeps its exact marker;
 scene admission rejects parts from different editorial templates.
 
@@ -147,7 +147,7 @@ encode the cross-record refinement.
 | Hint | Exactly one `SourceHint` form: row/column/lane list, or node with place/below/rightOf |
 | Route and port side | top/right/bottom/left (`graph-layout/pipeline.ts`, source port contract) |
 | Relation line / colour token | solid/dashed/dotted / default/api/accent/muted (`nativePresentation.js:nativeEdgeStyle`) |
-| Card size / routing | `cardSizesForProfile(template ?? profile)` includes `extra-wide` for `editorial-v2` through `editorial-v4` / orthogonal, rounded, straight, curved |
+| Card size / routing | `cardSizesForProfile(template ?? profile)` includes `extra-wide` for `editorial-v2` through `editorial-v5` (`nodeWidths` `240..640` and `cardWidthPolicy` on title-first profiles) / orthogonal, rounded, straight, curved |
 | Area style | dashed/tinted/outline (`areas.js:areaStyle`) |
 | Label anchor | Required at in [0.1,0.9], side above/below/left/right, gap in [8,24]; or literal `auto` |
 | Port fraction | Required finite at in [0.1,0.9] after source projection |
