@@ -1,0 +1,990 @@
+import { fitText, textWidth, type TextMetrics } from "../card/text-fit.js";
+import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
+import type { Scene } from "./scene.js";
+import { connectRouted } from "./layout.js";
+
+const EXCALIFONT = 5;
+
+function metricsForScene(scene: Scene, override?: TextMetrics): TextMetrics {
+  if (override) return override;
+  return scene.style === "handwritten" ? "handwritten" : "approximate";
+}
+
+function insertElementsBefore(scene: Scene, moving: ElementLike[], before: ElementLike[]): void {
+  if (moving.length === 0 || before.length === 0) return;
+  const movingSet = new Set(moving);
+  const beforeSet = new Set(before);
+  const remaining = scene.elements.filter((el) => !movingSet.has(el));
+  const insertAt = remaining.findIndex((el) => beforeSet.has(el));
+  if (insertAt < 0) return;
+  scene.elements = [
+    ...remaining.slice(0, insertAt),
+    ...moving,
+    ...remaining.slice(insertAt),
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// 1. Native vector micro-glyphs (folder / file)
+// ---------------------------------------------------------------------------
+
+export interface GlyphOptions {
+  /** Nominal icon width in px (default 16). */
+  size?: number;
+  color?: string;
+  backgroundColor?: string;
+  accentColor?: string;
+  strokeWidth?: number;
+  roughness?: number;
+  group?: boolean;
+}
+
+/** Draw a crisp, editable Excalidraw vector folder micro-glyph (zero raster). */
+export function folderGlyph(scene: Scene, x: number, y: number, options: GlyphOptions = {}): PlacedBlock {
+  const w = options.size ?? 16;
+  const h = Math.round(w * 0.82);
+  const tabW = Math.round(w * 0.44);
+  const tabH = Math.max(3, Math.round(h * 0.28));
+  const color = options.color ?? "#b45309";
+  const backgroundColor = options.backgroundColor ?? "#fef3c7";
+  const tabFill = options.accentColor ?? "#fde68a";
+  const strokeWidth = options.strokeWidth ?? 1.25;
+  const roughness = options.roughness ?? 0;
+
+  const tab = scene.rect(x + 0.5, y, tabW, tabH + 2, {
+    color,
+    backgroundColor: tabFill,
+    fillStyle: "solid",
+    strokeWidth,
+    roughness,
+    cornerRadius: 2,
+  });
+  const body = scene.rect(x, y + tabH, w, h - tabH, {
+    color,
+    backgroundColor,
+    fillStyle: "solid",
+    strokeWidth,
+    roughness,
+    cornerRadius: 2.5,
+  });
+  const elements = [tab, body];
+  if (options.group) scene.group(elements);
+  return new PlacedBlock(elements, boundsFor(elements)).withBindingTarget(body);
+}
+
+/** Draw a crisp, editable Excalidraw vector file micro-glyph (zero raster). */
+export function fileGlyph(scene: Scene, x: number, y: number, options: GlyphOptions = {}): PlacedBlock {
+  const h = options.size ?? 16;
+  const w = Math.round(h * 0.82);
+  const color = options.color ?? "#475569";
+  const backgroundColor = options.backgroundColor ?? "#ffffff";
+  const ruleColor = options.accentColor ?? "#94a3b8";
+  const strokeWidth = options.strokeWidth ?? 1.25;
+  const roughness = options.roughness ?? 0;
+
+  const page = scene.rect(x, y, w, h, {
+    color,
+    backgroundColor,
+    fillStyle: "solid",
+    strokeWidth,
+    roughness,
+    cornerRadius: 2,
+  });
+  const padX = Math.max(2.5, w * 0.22);
+  const y1 = y + h * 0.36;
+  const y2 = y + h * 0.62;
+  const line1 = scene.line([[x + padX, y1], [x + w - padX, y1]], {
+    color: ruleColor,
+    strokeWidth: 1,
+    roughness: 0,
+    roundness: null,
+  });
+  const line2 = scene.line([[x + padX, y2], [x + w - padX * 1.4, y2]], {
+    color: ruleColor,
+    strokeWidth: 1,
+    roughness: 0,
+    roundness: null,
+  });
+  const elements = [page, line1, line2];
+  if (options.group) scene.group(elements);
+  return new PlacedBlock(elements, boundsFor(elements)).withBindingTarget(page);
+}
+
+// ---------------------------------------------------------------------------
+// 2. Measured Badge & Pill primitives
+// ---------------------------------------------------------------------------
+
+export interface BadgeOptions {
+  size?: number;
+  fontSize?: number;
+  color?: string;
+  backgroundColor?: string;
+  textColor?: string;
+  strokeWidth?: number;
+  roughness?: number;
+  group?: boolean;
+}
+
+/** Draw a circular numbered/short badge with optically centered Excalidraw text. */
+export function badge(scene: Scene, x: number, y: number, label: string | number, options: BadgeOptions = {}): PlacedBlock {
+  const diameter = options.size ?? 24;
+  const textStr = String(label);
+  const fontSize = options.fontSize ?? Math.max(11, Math.round(diameter * 0.54));
+  const color = options.color ?? "#1d4ed8";
+  const backgroundColor = options.backgroundColor ?? "#2563eb";
+  const textColor = options.textColor ?? "#ffffff";
+  const strokeWidth = options.strokeWidth ?? 1;
+  const roughness = options.roughness ?? 0;
+
+  const circle = scene.ellipse(x, y, diameter, diameter, {
+    color,
+    backgroundColor,
+    fillStyle: "solid",
+    strokeWidth,
+    roughness,
+  });
+  const lineHeight = 1.15;
+  const textHeight = fontSize * lineHeight;
+  const textY = y + (diameter - textHeight) / 2 + 0.5;
+  const labelEl = scene.text(x, textY, textStr, {
+    size: fontSize,
+    color: textColor,
+    width: diameter,
+    align: "center",
+    family: EXCALIFONT,
+    lineHeight,
+  });
+  const elements = [circle, labelEl];
+  if (options.group !== false) scene.group(elements);
+  return new PlacedBlock(elements, boundsFor([circle])).withBindingTarget(circle);
+}
+
+export interface PillOptions {
+  fontSize?: number;
+  paddingX?: number;
+  paddingY?: number;
+  minWidth?: number;
+  height?: number;
+  color?: string;
+  backgroundColor?: string;
+  textColor?: string;
+  strokeWidth?: number;
+  cornerRadius?: number;
+  roughness?: number;
+  metrics?: TextMetrics;
+  group?: boolean;
+}
+
+/** Draw a measured rounded text pill/chip with native Excalidraw text. */
+export function pill(scene: Scene, x: number, y: number, text: string, options: PillOptions = {}): PlacedBlock {
+  const fontSize = options.fontSize ?? 12;
+  const paddingX = options.paddingX ?? 10;
+  const paddingY = options.paddingY ?? 4;
+  const lineHeight = 1.2;
+  const metrics = metricsForScene(scene, options.metrics);
+  const measuredW = Math.ceil(textWidth(text, fontSize, metrics)) + 4;
+  const width = Math.max(options.minWidth ?? 0, measuredW + paddingX * 2);
+  const textH = fontSize * lineHeight;
+  const height = options.height ?? Math.ceil(textH + paddingY * 2);
+  const color = options.color ?? "#93c5fd";
+  const backgroundColor = options.backgroundColor ?? "#eff6ff";
+  const textColor = options.textColor ?? "#1e40af";
+  const strokeWidth = options.strokeWidth ?? 1;
+  const cornerRadius = options.cornerRadius ?? 6;
+  const roughness = options.roughness ?? 0;
+
+  const rect = scene.rect(x, y, width, height, {
+    color,
+    backgroundColor,
+    fillStyle: "solid",
+    strokeWidth,
+    roughness,
+    cornerRadius,
+  });
+  const textEl = scene.text(x, y + (height - textH) / 2, text, {
+    size: fontSize,
+    color: textColor,
+    width,
+    align: "center",
+    family: EXCALIFONT,
+    lineHeight,
+  });
+  const elements = [rect, textEl];
+  if (options.group !== false) scene.group(elements);
+  return new PlacedBlock(elements, boundsFor([rect])).withBindingTarget(rect);
+}
+
+// ---------------------------------------------------------------------------
+// 3. Indented Tree List primitive
+// ---------------------------------------------------------------------------
+
+export interface IndentedTreeNode {
+  id?: string;
+  name: string;
+  kind?: "folder" | "file" | "none";
+  badge?: string | number;
+  highlighted?: boolean;
+  children?: IndentedTreeNode[];
+}
+
+export interface IndentedTreeOptions {
+  x?: number;
+  y?: number;
+  width?: number;
+  indent?: number;
+  rowHeight?: number;
+  paddingX?: number;
+  paddingY?: number;
+  fontSize?: number;
+  framed?: boolean;
+  frameColor?: string;
+  frameBackground?: string;
+  frameCornerRadius?: number;
+  frameRoughness?: number;
+  highlightStyle?: "pill" | "band";
+  anchorDot?: boolean;
+  /** Soft corner radius on tree branch elbows (default 8; set 0 for sharp 90° bends). */
+  branchRadius?: number;
+  guideColor?: string;
+  accentColor?: string;
+  highlightFill?: string;
+  highlightStroke?: string;
+  folderColor?: string;
+  folderFill?: string;
+  fileColor?: string;
+  fileFill?: string;
+  textColor?: string;
+  highlightTextColor?: string;
+  badgeSize?: number;
+  metrics?: TextMetrics;
+  groupRows?: boolean;
+}
+
+export interface IndentedTreeRow {
+  id: string;
+  path: string;
+  name: string;
+  kind: "folder" | "file" | "none";
+  depth: number;
+  block: PlacedBlock;
+  /** Bindable anchor block (highlight pill/band when present, otherwise row block). */
+  anchorBlock: PlacedBlock;
+  centerY: number;
+  bounds: Bounds;
+}
+
+export interface IndentedTreeResult {
+  block: PlacedBlock;
+  rows: Record<string, IndentedTreeRow>;
+  rowList: IndentedTreeRow[];
+}
+
+interface FlatTreeEntry {
+  id: string;
+  path: string;
+  name: string;
+  kind: "folder" | "file" | "none";
+  depth: number;
+  parentIndex: number;
+  badge?: string | number;
+  highlighted: boolean;
+  childIndices: number[];
+}
+
+class IndentedTreeBlock extends PlacedBlock {
+  constructor(
+    elements: ElementLike[],
+    bounds: Bounds,
+    private readonly rowList: IndentedTreeRow[],
+  ) {
+    super(elements, bounds);
+  }
+
+  translated(dx: number, dy: number): this {
+    super.translated(dx, dy);
+    for (const row of this.rowList) {
+      row.block.bounds = boundsFor(row.block.elements);
+      row.anchorBlock.bounds = boundsFor(row.anchorBlock.elements);
+      row.bounds = row.block.bounds;
+      row.centerY = row.anchorBlock.bounds.centerY;
+    }
+    return this;
+  }
+}
+
+function clampBranchRadius(requested: number, dx: number, dy: number): number {
+  if (!Number.isFinite(requested) || requested <= 0) return 0;
+  const maxR = Math.min(requested, Math.max(0, dx - 1), Math.max(0, dy - 1));
+  return maxR >= 2 ? maxR : 0;
+}
+
+function roundedBranchElbow(trunkX: number, cy: number, targetX: number, r: number): Array<[number, number]> {
+  const start: [number, number] = [trunkX, cy - r];
+  const corner: [number, number] = [trunkX, cy];
+  const endCurve: [number, number] = [trunkX + r, cy];
+  const points: Array<[number, number]> = [start];
+  const steps = 4;
+  for (let step = 1; step <= steps; step += 1) {
+    const t = step / (steps + 1);
+    const inv = 1 - t;
+    points.push([
+      inv * inv * start[0] + 2 * inv * t * corner[0] + t * t * endCurve[0],
+      inv * inv * start[1] + 2 * inv * t * corner[1] + t * t * endCurve[1],
+    ]);
+  }
+  points.push(endCurve);
+  if (targetX > endCurve[0] + 0.5) {
+    points.push([targetX, cy]);
+  }
+  return points;
+}
+
+/** Render a vertical indented hierarchy with soft rounded branch guides and folder/file glyphs. */
+export function indentedTree(
+  scene: Scene,
+  root: IndentedTreeNode,
+  options: IndentedTreeOptions = {},
+): IndentedTreeResult {
+  const x = options.x ?? 0;
+  const y = options.y ?? 0;
+  const highlightStyle = options.highlightStyle ?? "pill";
+  const indent = options.indent ?? 26;
+  const rowHeight = options.rowHeight ?? (highlightStyle === "band" ? 34 : 46);
+  const paddingX = options.paddingX ?? 20;
+  const paddingY = options.paddingY ?? 16;
+  const fontSize = options.fontSize ?? 15;
+  const framed = options.framed ?? true;
+  const anchorDot = options.anchorDot ?? (highlightStyle === "pill");
+  const guideColor = options.guideColor ?? "#cbd5e1";
+  const accentColor = options.accentColor ?? "#2563eb";
+  const highlightFill = options.highlightFill ?? "#eff6ff";
+  const highlightStroke = options.highlightStroke ?? "#93c5fd";
+  const textColor = options.textColor ?? "#0f172a";
+  const highlightTextColor = options.highlightTextColor ?? "#1e3a8a";
+  const badgeSize = options.badgeSize ?? 22;
+  const metrics = metricsForScene(scene, options.metrics);
+  const groupRows = options.groupRows ?? true;
+
+  const entries: FlatTreeEntry[] = [];
+  const usedIds = new Set<string>();
+  const walk = (node: IndentedTreeNode, depth: number, parentIndex: number, parentPath: string): number => {
+    const cleanName = node.name.replace(/\/+$/, "");
+    const path = depth === 0 ? node.name : `${parentPath ? `${parentPath}/` : ""}${node.name}`;
+    const baseId = node.id ?? (depth === 0 ? "root" : `${parentPath ? `${parentPath}/` : ""}${cleanName}`);
+    let id = baseId;
+    let suffix = 2;
+    while (usedIds.has(id)) {
+      id = `${baseId}-${suffix++}`;
+    }
+    usedIds.add(id);
+
+    const index = entries.length;
+    const entry: FlatTreeEntry = {
+      id,
+      path,
+      name: node.name,
+      kind: node.kind ?? (node.children?.length || node.name.endsWith("/") ? "folder" : "file"),
+      depth,
+      parentIndex,
+      badge: node.badge,
+      highlighted: Boolean(node.highlighted ?? node.badge !== undefined),
+      childIndices: [],
+    };
+    entries.push(entry);
+    if (parentIndex >= 0) entries[parentIndex].childIndices.push(index);
+
+    const nextParentPath = depth === 0 ? "" : `${parentPath ? `${parentPath}/` : ""}${cleanName}`;
+    for (const child of node.children ?? []) {
+      walk(child, depth + 1, index, nextParentPath);
+    }
+    return index;
+  };
+  walk(root, 0, -1, "");
+
+  const glyphSlot = 22;
+  const lineHeight = 1.2;
+  const textHeight = fontSize * lineHeight;
+  const pillPadLeft = 10;
+  const pillPadRight = 14;
+  const pillH = Math.min(rowHeight - 8, Math.max(30, Math.ceil(textHeight + 12)));
+
+  let maxContentRight = 0;
+  for (const entry of entries) {
+    const textW = Math.ceil(textWidth(entry.name, fontSize, metrics)) + 6;
+    const baseRight = entry.depth * indent + glyphSlot + textW;
+    const extra = entry.highlighted
+      ? (highlightStyle === "band" ? badgeSize + 36 : pillPadRight + 12)
+      : 8;
+    maxContentRight = Math.max(maxContentRight, baseRight + extra);
+  }
+  const width = options.width ?? Math.max(260, Math.ceil(paddingX * 2 + maxContentRight));
+  const height = paddingY * 2 + entries.length * rowHeight;
+
+  const allElements: ElementLike[] = [];
+  let frameRect: ElementLike | undefined;
+  if (framed) {
+    frameRect = scene.rect(x, y, width, height, {
+      color: options.frameColor ?? "#cbd5e1",
+      backgroundColor: options.frameBackground ?? "#f8fafc",
+      fillStyle: "solid",
+      strokeWidth: 1.25,
+      roughness: options.frameRoughness ?? 0.6,
+      cornerRadius: options.frameCornerRadius ?? 12,
+    });
+    allElements.push(frameRect);
+  }
+
+  const rowCenterY = (index: number) => y + paddingY + index * rowHeight + rowHeight / 2;
+  const rowContentX = (depth: number) => x + paddingX + depth * indent;
+
+  // Draw highlight backgrounds first so branch trunks pass cleanly over band margins
+  const highlightRects = new Map<number, ElementLike>();
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i];
+    if (!entry.highlighted) continue;
+    const cy = rowCenterY(i);
+    if (highlightStyle === "band") {
+      const bandInset = Math.max(8, Math.round(paddingX * 0.55));
+      const bandH = rowHeight - 4;
+      const rect = scene.rect(x + bandInset, cy - bandH / 2, width - bandInset * 2, bandH, {
+        color: highlightStroke,
+        backgroundColor: highlightFill,
+        fillStyle: "solid",
+        strokeWidth: 1,
+        roughness: 0.4,
+        cornerRadius: 6,
+      });
+      highlightRects.set(i, rect);
+      allElements.push(rect);
+    } else {
+      const contentX = rowContentX(entry.depth);
+      const textW = Math.ceil(textWidth(entry.name, fontSize, metrics)) + 6;
+      const px = contentX - pillPadLeft;
+      const pw = Math.min(width - (px - x) - 10, pillPadLeft + glyphSlot + textW + pillPadRight);
+      const rect = scene.rect(px, cy - pillH / 2, pw, pillH, {
+        color: highlightStroke,
+        backgroundColor: highlightFill,
+        fillStyle: "solid",
+        strokeWidth: 1.25,
+        roughness: 0.5,
+        cornerRadius: 8,
+      });
+      highlightRects.set(i, rect);
+      allElements.push(rect);
+    }
+  }
+
+  // Soft rounded branch guides (vertical trunks + smooth curved child elbows)
+  const branchRadius = options.branchRadius ?? 8;
+  const guideElements: ElementLike[] = [];
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i];
+    if (entry.childIndices.length === 0) continue;
+    const trunkX = rowContentX(entry.depth) + 8;
+    const startY = rowCenterY(i) + 10;
+    const lastChildIdx = entry.childIndices[entry.childIndices.length - 1];
+    const lastChild = entries[lastChildIdx];
+    const lastChildY = rowCenterY(lastChildIdx);
+    const lastTargetX = lastChild.highlighted && highlightStyle === "pill"
+      ? rowContentX(lastChild.depth) - pillPadLeft
+      : rowContentX(lastChild.depth) - 4;
+    const lastR = clampBranchRadius(branchRadius, lastTargetX - trunkX, lastChildY - startY);
+
+    if (lastChildY - lastR > startY + 0.5) {
+      guideElements.push(
+        scene.line([[trunkX, startY], [trunkX, lastChildY - lastR]], {
+          color: guideColor,
+          strokeWidth: 1.25,
+          roughness: 0,
+          roundness: null,
+        }),
+      );
+    }
+    for (const childIdx of entry.childIndices) {
+      const child = entries[childIdx];
+      const cy = rowCenterY(childIdx);
+      const targetX = child.highlighted && highlightStyle === "pill"
+        ? rowContentX(child.depth) - pillPadLeft
+        : rowContentX(child.depth) - 4;
+      if (targetX > trunkX + 1) {
+        const r = clampBranchRadius(branchRadius, targetX - trunkX, cy - startY);
+        const pts: Array<[number, number]> = r >= 2
+          ? roundedBranchElbow(trunkX, cy, targetX, r)
+          : [[trunkX, cy], [targetX, cy]];
+        guideElements.push(
+          scene.line(pts, {
+            color: guideColor,
+            strokeWidth: 1.25,
+            roughness: 0,
+            roundness: null,
+          }),
+        );
+      }
+    }
+  }
+  if (guideElements.length > 0 && groupRows) scene.group(guideElements);
+  allElements.push(...guideElements);
+
+  // Foreground rows (glyph + label + optional badge/dot)
+  const rows: Record<string, IndentedTreeRow> = {};
+  const rowList: IndentedTreeRow[] = [];
+
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i];
+    const cy = rowCenterY(i);
+    const contentX = rowContentX(entry.depth);
+    const rowEls: ElementLike[] = [];
+    const highlightRect = highlightRects.get(i);
+    if (highlightRect) rowEls.push(highlightRect);
+
+    let textX = contentX;
+    if (entry.kind === "folder") {
+      const glyph = folderGlyph(scene, contentX, cy - 6.5, {
+        size: 16,
+        color: options.folderColor,
+        backgroundColor: options.folderFill,
+      });
+      rowEls.push(...glyph.elements);
+      textX = contentX + glyphSlot;
+    } else if (entry.kind === "file") {
+      const glyph = fileGlyph(scene, contentX + 1, cy - 8, {
+        size: 16,
+        color: options.fileColor,
+        backgroundColor: options.fileFill,
+      });
+      rowEls.push(...glyph.elements);
+      textX = contentX + glyphSlot;
+    }
+
+    const labelW = Math.ceil(textWidth(entry.name, fontSize, metrics)) + 8;
+    const labelEl = scene.text(textX, cy - textHeight / 2, entry.name, {
+      size: fontSize,
+      color: entry.highlighted ? highlightTextColor : textColor,
+      width: labelW,
+      family: EXCALIFONT,
+      lineHeight,
+    });
+    rowEls.push(labelEl);
+
+    if (entry.badge !== undefined && highlightStyle === "band") {
+      const bandInset = Math.max(8, Math.round(paddingX * 0.55));
+      const bx = x + width - bandInset - badgeSize - 10;
+      const b = badge(scene, bx, cy - badgeSize / 2, entry.badge, {
+        size: badgeSize,
+        backgroundColor: accentColor,
+        color: accentColor,
+        group: false,
+      });
+      rowEls.push(...b.elements);
+    } else if (entry.highlighted && anchorDot && highlightRect) {
+      const dotR = 3.5;
+      const dotX = Number(highlightRect.x) + Number(highlightRect.width) - dotR;
+      const dot = scene.ellipse(dotX, cy - dotR, dotR * 2, dotR * 2, {
+        color: accentColor,
+        backgroundColor: accentColor,
+        fillStyle: "solid",
+        strokeWidth: 1,
+        roughness: 0,
+      });
+      rowEls.push(dot);
+    }
+
+    // Track only newly added foreground elements (highlightRect was already pushed to allElements)
+    for (const el of rowEls) {
+      if (el !== highlightRect) allElements.push(el);
+    }
+    if (groupRows) scene.group(rowEls);
+
+    const rowBlock = new PlacedBlock(rowEls, boundsFor(rowEls));
+    const anchorBlock = highlightRect
+      ? new PlacedBlock([highlightRect], boundsFor([highlightRect])).withBindingTarget(highlightRect)
+      : rowBlock;
+    const rowInfo: IndentedTreeRow = {
+      id: entry.id,
+      path: entry.path,
+      name: entry.name,
+      kind: entry.kind,
+      depth: entry.depth,
+      block: rowBlock,
+      anchorBlock,
+      centerY: cy,
+      bounds: rowBlock.bounds,
+    };
+    rows[entry.id] = rowInfo;
+    rowList.push(rowInfo);
+  }
+
+  const outerBlock = new IndentedTreeBlock(allElements, boundsFor(allElements), rowList);
+  if (frameRect) outerBlock.withBindingTarget(frameRect);
+  return { block: outerBlock, rows, rowList };
+}
+
+// ---------------------------------------------------------------------------
+// 4. Callout Rail primitive
+// ---------------------------------------------------------------------------
+
+export interface CalloutRailItem {
+  id?: string;
+  anchor?: PlacedBlock;
+  anchorY?: number;
+  number?: string | number;
+  title: string;
+  path?: string;
+  body: string;
+}
+
+export interface CalloutRailOptions {
+  x: number;
+  y?: number;
+  width?: number;
+  minGap?: number;
+  /** Draw dashed connectors from each item's `anchor` to its card (default true when anchors exist). */
+  connect?: boolean;
+  /** Emit native Excalidraw bindings when anchors provide a binding target (default true). */
+  bindings?: boolean;
+  dashed?: boolean;
+  connectorColor?: string;
+  strokeWidth?: number;
+  cardBackground?: string;
+  cardBorder?: string;
+  cornerRadius?: number;
+  roughness?: number;
+  badgeSize?: number;
+  badgeColor?: string;
+  badgeTextColor?: string;
+  titleSize?: number;
+  bodySize?: number;
+  titleColor?: string;
+  bodyColor?: string;
+  showPathPill?: boolean;
+  /** When `connect === false`, distribute gap so the stack matches this height cleanly. */
+  targetHeight?: number;
+  balanceLines?: boolean;
+  metrics?: TextMetrics;
+  groupCards?: boolean;
+}
+
+export interface CalloutRailResult {
+  block: PlacedBlock;
+  cards: Record<string, PlacedBlock>;
+  cardList: PlacedBlock[];
+  connectors: ElementLike[];
+}
+
+/** Place an aligned vertical rail of callout cards, optionally connected to left anchors with bound leaders. */
+export function calloutRail(
+  scene: Scene,
+  items: CalloutRailItem[],
+  options: CalloutRailOptions,
+): CalloutRailResult {
+  const x = options.x;
+  const topFloor = options.y ?? 0;
+  const width = options.width ?? 430;
+  const minGap = options.minGap ?? 14;
+  const connect = options.connect ?? items.some((item) => Boolean(item.anchor));
+  const useBindings = options.bindings ?? true;
+  const dashed = options.dashed ?? true;
+  const connectorColor = options.connectorColor ?? "#2563eb";
+  const strokeWidth = options.strokeWidth ?? 1.5;
+  const cardBackground = options.cardBackground ?? "#ffffff";
+  const cardBorder = options.cardBorder ?? "#93c5fd";
+  const cornerRadius = options.cornerRadius ?? 10;
+  const roughness = options.roughness ?? 0.6;
+  const badgeSize = options.badgeSize ?? 24;
+  const badgeColor = options.badgeColor ?? "#2563eb";
+  const badgeTextColor = options.badgeTextColor ?? "#ffffff";
+  const titleSize = options.titleSize ?? 15;
+  const bodySize = options.bodySize ?? 13;
+  const titleColor = options.titleColor ?? "#0f172a";
+  const bodyColor = options.bodyColor ?? "#475569";
+  const showPathPill = options.showPathPill ?? true;
+  const balanceLines = options.balanceLines ?? true;
+  const metrics = metricsForScene(scene, options.metrics);
+  const groupCards = options.groupCards ?? true;
+
+  const padX = 16;
+  const padTop = 12;
+  const padBottom = 13;
+  const titleBodyGap = 6;
+  const badgeGap = 10;
+  const lineHeight = 1.24;
+
+  // Pass 1: measure every card height
+  const measured = items.map((item, index) => {
+    const hasBadge = item.number !== undefined;
+    const textOffsetX = hasBadge ? badgeSize + badgeGap : 0;
+    const bodyWidth = Math.max(80, width - padX * 2 - textOffsetX);
+    const fittedBody = fitText(item.body, {
+      width: bodyWidth,
+      size: bodySize,
+      lineHeight,
+      metrics,
+      balanceLines,
+    });
+    const headerH = Math.max(hasBadge ? badgeSize : 0, Math.ceil(titleSize * 1.2));
+    const height = Math.ceil(padTop + headerH + titleBodyGap + fittedBody.height + padBottom);
+    const desiredCenterY = item.anchorY ?? item.anchor?.bounds.centerY;
+    return { item, index, hasBadge, textOffsetX, bodyWidth, fittedBody, headerH, height, desiredCenterY };
+  });
+
+  // Pass 2: compute Y positions (anchor-aligned monotonic rail OR height-equalized stack)
+  const cardTops: number[] = [];
+  if (connect || measured.some((m) => m.desiredCenterY !== undefined)) {
+    let cursor = topFloor;
+    for (const m of measured) {
+      const idealTop = m.desiredCenterY !== undefined ? m.desiredCenterY - m.height / 2 : cursor;
+      const top = Math.max(cursor, idealTop);
+      cardTops.push(top);
+      cursor = top + m.height + minGap;
+    }
+  } else {
+    const totalCardH = measured.reduce((sum, m) => sum + m.height, 0);
+    const gap = options.targetHeight && measured.length > 1
+      ? Math.max(minGap, (options.targetHeight - totalCardH) / (measured.length - 1))
+      : minGap;
+    let cursor = topFloor;
+    for (const m of measured) {
+      cardTops.push(cursor);
+      cursor += m.height + gap;
+    }
+  }
+
+  // Pass 3: render cards and optional bound connectors
+  const cards: Record<string, PlacedBlock> = {};
+  const cardList: PlacedBlock[] = [];
+  const connectors: ElementLike[] = [];
+  const allElements: ElementLike[] = [];
+
+  for (let i = 0; i < measured.length; i += 1) {
+    const m = measured[i];
+    const cardY = cardTops[i];
+    const cardEls: ElementLike[] = [];
+
+    const cardRect = scene.rect(x, cardY, width, m.height, {
+      color: cardBorder,
+      backgroundColor: cardBackground,
+      fillStyle: "solid",
+      strokeWidth: 1.25,
+      roughness,
+      cornerRadius,
+    });
+    cardEls.push(cardRect);
+
+    const headerMidY = cardY + padTop + m.headerH / 2;
+    if (m.hasBadge) {
+      const b = badge(scene, x + padX, headerMidY - badgeSize / 2, m.item.number!, {
+        size: badgeSize,
+        backgroundColor: badgeColor,
+        color: badgeColor,
+        textColor: badgeTextColor,
+        group: false,
+      });
+      cardEls.push(...b.elements);
+    }
+
+    let pathPillWidth = 0;
+    if (showPathPill && m.item.path) {
+      const pillFont = 11.5;
+      const pillW = Math.ceil(textWidth(m.item.path, pillFont, metrics)) + 4 + 16;
+      const pillH = 22;
+      const p = pill(scene, x + width - padX - pillW, headerMidY - pillH / 2, m.item.path, {
+        fontSize: pillFont,
+        paddingX: 8,
+        height: pillH,
+        color: "#c7d2fe",
+        backgroundColor: "#eef2ff",
+        textColor: "#3730a3",
+        cornerRadius: 6,
+        metrics,
+        group: false,
+      });
+      pathPillWidth = p.bounds.width + 10;
+      cardEls.push(...p.elements);
+    }
+
+    const titleX = x + padX + m.textOffsetX;
+    const titleMaxW = Math.max(60, width - padX * 2 - m.textOffsetX - pathPillWidth);
+    const titleH = titleSize * 1.2;
+    const titleEl = scene.text(titleX, headerMidY - titleH / 2, m.item.title, {
+      size: titleSize,
+      color: titleColor,
+      width: titleMaxW,
+      family: EXCALIFONT,
+      lineHeight: 1.2,
+    });
+    cardEls.push(titleEl);
+
+    const bodyY = cardY + padTop + m.headerH + titleBodyGap;
+    const bodyEl = scene.text(titleX, bodyY, m.fittedBody.text, {
+      size: m.fittedBody.size,
+      color: bodyColor,
+      width: m.bodyWidth,
+      family: EXCALIFONT,
+      lineHeight: m.fittedBody.lineHeight,
+    });
+    cardEls.push(bodyEl);
+
+    if (groupCards) scene.group(cardEls);
+    const cardBlock = new PlacedBlock(cardEls, boundsFor([cardRect])).withBindingTarget(cardRect);
+    const key = m.item.id ?? String(m.item.number ?? i + 1);
+    cards[key] = cardBlock;
+    cardList.push(cardBlock);
+    allElements.push(...cardEls);
+
+    if (connect && m.item.anchor) {
+      const canBind = useBindings && Boolean(m.item.anchor.bindingTarget);
+      const dy = Math.abs(m.item.anchor.bounds.centerY - cardBlock.bounds.centerY);
+      const routed = connectRouted(scene, m.item.anchor, cardBlock, {
+        from: "right",
+        to: "left",
+        path: dashed ? (dy <= 12 ? "straight" : "orthogonal") : undefined,
+        dashed,
+        bindings: canBind,
+        color: connectorColor,
+        strokeWidth,
+      });
+      connectors.push(routed.arrow);
+      allElements.push(routed.arrow);
+    }
+  }
+
+  return {
+    block: new PlacedBlock(allElements, boundsFor(allElements)),
+    cards,
+    cardList,
+    connectors,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 5. Window Frame wrapper primitive
+// ---------------------------------------------------------------------------
+
+export interface WindowFrameOptions {
+  x?: number;
+  y?: number;
+  width?: number;
+  minHeight?: number;
+  title?: string;
+  chip?: string;
+  trafficLights?: boolean;
+  titleBarHeight?: number;
+  paddingX?: number;
+  paddingY?: number;
+  color?: string;
+  backgroundColor?: string;
+  dividerColor?: string;
+  titleColor?: string;
+  cornerRadius?: number;
+  roughness?: number;
+  groupChrome?: boolean;
+}
+
+/** Wrap any placed block in a crisp hand-drawn window frame with titlebar and divider. */
+export function windowFrame(
+  scene: Scene,
+  content: PlacedBlock,
+  options: WindowFrameOptions = {},
+): PlacedBlock {
+  const titleBarHeight = options.titleBarHeight ?? 42;
+  const paddingX = options.paddingX ?? 12;
+  const paddingY = options.paddingY ?? 10;
+  const trafficLights = options.trafficLights ?? true;
+  const x = options.x ?? content.bounds.left - paddingX;
+  const y = options.y ?? content.bounds.top - titleBarHeight - paddingY;
+  const width = options.width ?? Math.max(280, Math.ceil(content.bounds.width + paddingX * 2));
+  const targetContentX = x + paddingX;
+  const targetContentY = y + titleBarHeight + paddingY;
+
+  const dx = targetContentX - content.bounds.left;
+  const dy = targetContentY - content.bounds.top;
+  if (dx !== 0 || dy !== 0) {
+    content.translated(dx, dy);
+  }
+
+  const naturalHeight = titleBarHeight + paddingY * 2 + content.bounds.height;
+  const height = Math.max(options.minHeight ?? 0, Math.ceil(naturalHeight));
+  const color = options.color ?? "#334155";
+  const backgroundColor = options.backgroundColor ?? "#ffffff";
+  const dividerColor = options.dividerColor ?? "#e2e8f0";
+  const titleColor = options.titleColor ?? "#334155";
+  const cornerRadius = options.cornerRadius ?? 14;
+  const roughness = options.roughness ?? 0.7;
+
+  const outerRect = scene.rect(x, y, width, height, {
+    color,
+    backgroundColor,
+    fillStyle: "solid",
+    strokeWidth: 1.5,
+    roughness,
+    cornerRadius,
+  });
+
+  const chromeEls: ElementLike[] = [outerRect];
+  const barCenterY = y + titleBarHeight / 2;
+  let titleLeft = x + 16;
+
+  if (trafficLights) {
+    const dotSize = 10;
+    const dotColors = ["#f87171", "#fbbf24", "#4ade80"];
+    dotColors.forEach((fill, idx) => {
+      chromeEls.push(
+        scene.ellipse(x + 16 + idx * 16, barCenterY - dotSize / 2, dotSize, dotSize, {
+          color: fill,
+          backgroundColor: fill,
+          fillStyle: "solid",
+          strokeWidth: 1,
+          roughness: 0,
+        }),
+      );
+    });
+    titleLeft = x + 16 + 3 * 16 + 10;
+  }
+
+  if (options.chip) {
+    const metrics = metricsForScene(scene);
+    const chipW = Math.ceil(textWidth(options.chip, 12, metrics)) + 24;
+    const chipH = 24;
+    const chipBlock = pill(scene, x + width - 14 - chipW, barCenterY - chipH / 2, options.chip, {
+      fontSize: 12,
+      paddingX: 10,
+      height: chipH,
+      color: "#cbd5e1",
+      backgroundColor: "#f8fafc",
+      textColor: "#475569",
+      cornerRadius: 6,
+      group: false,
+    });
+    chromeEls.push(...chipBlock.elements);
+  }
+
+  if (options.title) {
+    const titleSize = 14;
+    const titleH = titleSize * 1.2;
+    chromeEls.push(
+      scene.text(titleLeft, barCenterY - titleH / 2, options.title, {
+        size: titleSize,
+        color: titleColor,
+        width: Math.max(80, width - (titleLeft - x) - 110),
+        family: EXCALIFONT,
+        lineHeight: 1.2,
+      }),
+    );
+  }
+
+  chromeEls.push(
+    scene.line([[x + 1, y + titleBarHeight], [x + width - 1, y + titleBarHeight]], {
+      color: dividerColor,
+      strokeWidth: 1,
+      roughness: 0,
+      roundness: null,
+    }),
+  );
+
+  // Place outer window rect strictly behind content so rows render on top
+  insertElementsBefore(scene, [outerRect], content.elements);
+  if (options.groupChrome !== false) scene.group(chromeEls);
+
+  const allElements = [...chromeEls, ...content.elements];
+  return new PlacedBlock(allElements, boundsFor([outerRect])).withBindingTarget(outerRect);
+}

@@ -551,9 +551,10 @@ export class FlowDiagram {
     const minSize = defaults?.minSize ?? 10;
     const maxLines = defaults?.maxLines ?? 2;
     const overflow = defaults?.overflow ?? "ellipsis";
+    const metrics = this.scene.style === "handwritten" ? "handwritten" : undefined;
     // Measure first so the box can be centered on the line and lifted by exactly
     // its own height — no author-supplied offset.
-    const fitted = fitText(label, { width, size, minSize, maxLines, overflow, id: `${id}:label` });
+    const fitted = fitText(label, { width, size, minSize, maxLines, overflow, metrics, id: `${id}:label` });
     const base = labelPositionFor(points, source, target, width, fitted.height);
     const placed = textBox(this.scene, base[0], base[1], label, {
       id: `${id}:label`,
@@ -562,6 +563,7 @@ export class FlowDiagram {
       minSize,
       maxLines,
       overflow,
+      metrics,
       color: Colors.external,
       align: "center",
     });
