@@ -261,32 +261,50 @@ export function buildC4DiagramSpec(
     return { ok: false, diagnostics, geometry };
   }
 
+  const metadata: DiagramBuildMetadata = {
+    template: spec.template,
+    ...(spec.palette ? { palette: spec.palette } : {}),
+    system: {
+      id: spec.system.id,
+      name: spec.system.name,
+      description: spec.system.description,
+      path: "$.system",
+      elementIds: renderedSystem.elementIds,
+    },
+    containers: spec.system.containers.map((container, index) => {
+      const card = renderedSystem.cards[index];
+      return {
+        ...container,
+        path: `$.system.containers[${index}]`,
+        elementIds: elementIds(card.block.elements),
+        bounds: card.block.bounds,
+      };
+    }),
+    relationships: renderedRelationships.metadata,
+  };
+
+  scene.registerBinding({
+    target: { kind: "area", id: metadata.system.id },
+    title: metadata.system.name,
+    elementIds: metadata.system.elementIds,
+  });
+  for (const relationship of metadata.relationships) {
+    scene.registerBinding({
+      target: { kind: "edge", id: relationship.id },
+      title: relationship.description,
+      elementIds: relationship.elementIds,
+      anchorId: relationship.elementIds[0],
+      role: relationship.status,
+      endpoints: { from: relationship.from, to: relationship.to },
+    });
+  }
+
   return {
     ok: true,
     scene,
     geometry,
     diagnostics,
-    metadata: {
-      template: spec.template,
-      ...(spec.palette ? { palette: spec.palette } : {}),
-      system: {
-        id: spec.system.id,
-        name: spec.system.name,
-        description: spec.system.description,
-        path: "$.system",
-        elementIds: renderedSystem.elementIds,
-      },
-      containers: spec.system.containers.map((container, index) => {
-        const card = renderedSystem.cards[index];
-        return {
-          ...container,
-          path: `$.system.containers[${index}]`,
-          elementIds: elementIds(card.block.elements),
-          bounds: card.block.bounds,
-        };
-      }),
-      relationships: renderedRelationships.metadata,
-    },
+    metadata,
   };
 }
 

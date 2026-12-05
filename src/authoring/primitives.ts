@@ -3,11 +3,8 @@ import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
 import type { Scene } from "./scene.js";
 import { connectRouted } from "./layout.js";
 
-const EXCALIFONT = 5;
-
 function metricsForScene(scene: Scene, override?: TextMetrics): TextMetrics {
-  if (override) return override;
-  return scene.style === "handwritten" ? "handwritten" : "approximate";
+  return override ?? scene.textMetrics;
 }
 
 function insertElementsBefore(scene: Scene, moving: ElementLike[], before: ElementLike[]): void {
@@ -151,7 +148,6 @@ export function badge(scene: Scene, x: number, y: number, label: string | number
     color: textColor,
     width: diameter,
     align: "center",
-    family: EXCALIFONT,
     lineHeight,
   });
   const elements = [circle, labelEl];
@@ -206,7 +202,6 @@ export function pill(scene: Scene, x: number, y: number, text: string, options: 
     color: textColor,
     width,
     align: "center",
-    family: EXCALIFONT,
     lineHeight,
   });
   const elements = [rect, textEl];
@@ -277,6 +272,12 @@ export interface IndentedTreeResult {
   block: PlacedBlock;
   rows: Record<string, IndentedTreeRow>;
   rowList: IndentedTreeRow[];
+}
+
+const treeRowGuidesMap = new WeakMap<IndentedTreeRow, ElementLike[]>();
+
+export function treeRowGuides(row: IndentedTreeRow): ElementLike[] {
+  return treeRowGuidesMap.get(row) ?? [];
 }
 
 interface FlatTreeEntry {
@@ -477,6 +478,7 @@ export function indentedTree(
   // Soft rounded branch guides (vertical trunks + smooth curved child elbows)
   const branchRadius = options.branchRadius ?? 8;
   const guideElements: ElementLike[] = [];
+  const rowGuides = entries.map((): ElementLike[] => []);
   for (let i = 0; i < entries.length; i += 1) {
     const entry = entries[i];
     if (entry.childIndices.length === 0) continue;
@@ -491,14 +493,14 @@ export function indentedTree(
     const lastR = clampBranchRadius(branchRadius, lastTargetX - trunkX, lastChildY - startY);
 
     if (lastChildY - lastR > startY + 0.5) {
-      guideElements.push(
-        scene.line([[trunkX, startY], [trunkX, lastChildY - lastR]], {
-          color: guideColor,
-          strokeWidth: 1.25,
-          roughness: 0,
-          roundness: null,
-        }),
-      );
+      const trunk = scene.line([[trunkX, startY], [trunkX, lastChildY - lastR]], {
+        color: guideColor,
+        strokeWidth: 1.25,
+        roughness: 0,
+        roundness: null,
+      });
+      guideElements.push(trunk);
+      rowGuides[entry.childIndices[0]].push(trunk);
     }
     for (const childIdx of entry.childIndices) {
       const child = entries[childIdx];
@@ -511,14 +513,14 @@ export function indentedTree(
         const pts: Array<[number, number]> = r >= 2
           ? roundedBranchElbow(trunkX, cy, targetX, r)
           : [[trunkX, cy], [targetX, cy]];
-        guideElements.push(
-          scene.line(pts, {
-            color: guideColor,
-            strokeWidth: 1.25,
-            roughness: 0,
-            roundness: null,
-          }),
-        );
+        const elbow = scene.line(pts, {
+          color: guideColor,
+          strokeWidth: 1.25,
+          roughness: 0,
+          roundness: null,
+        });
+        guideElements.push(elbow);
+        rowGuides[childIdx].push(elbow);
       }
     }
   }
@@ -528,6 +530,7 @@ export function indentedTree(
   // Foreground rows (glyph + label + optional badge/dot)
   const rows: Record<string, IndentedTreeRow> = {};
   const rowList: IndentedTreeRow[] = [];
+  const rowAnchorIds: string[] = [];
 
   for (let i = 0; i < entries.length; i += 1) {
     const entry = entries[i];
@@ -561,7 +564,6 @@ export function indentedTree(
       size: fontSize,
       color: entry.highlighted ? highlightTextColor : textColor,
       width: labelW,
-      family: EXCALIFONT,
       lineHeight,
     });
     rowEls.push(labelEl);
@@ -612,6 +614,16 @@ export function indentedTree(
     };
     rows[entry.id] = rowInfo;
     rowList.push(rowInfo);
+    treeRowGuidesMap.set(rowInfo, [...rowGuides[i]]);
+    const anchorId = String((highlightRect ?? labelEl).id);
+    rowAnchorIds.push(anchorId);
+    scene.registerBinding({
+      target: { kind: "node", id: entry.id },
+      title: entry.name,
+      elementIds: [...rowEls, ...rowGuides[i]].map((element) => String(element.id)),
+      anchorId,
+      parentId: rowAnchorIds[entry.parentIndex],
+    });
   }
 
   const outerBlock = new IndentedTreeBlock(allElements, boundsFor(allElements), rowList);
@@ -809,7 +821,6 @@ export function calloutRail(
       size: titleSize,
       color: titleColor,
       width: titleMaxW,
-      family: EXCALIFONT,
       lineHeight: 1.2,
     });
     cardEls.push(titleEl);
@@ -819,7 +830,6 @@ export function calloutRail(
       size: m.fittedBody.size,
       color: bodyColor,
       width: m.bodyWidth,
-      family: EXCALIFONT,
       lineHeight: m.fittedBody.lineHeight,
     });
     cardEls.push(bodyEl);
@@ -831,6 +841,7 @@ export function calloutRail(
     cardList.push(cardBlock);
     allElements.push(...cardEls);
 
+    let leader: ElementLike | undefined;
     if (connect && m.item.anchor) {
       const canBind = useBindings && Boolean(m.item.anchor.bindingTarget);
       const dy = Math.abs(m.item.anchor.bounds.centerY - cardBlock.bounds.centerY);
@@ -843,9 +854,16 @@ export function calloutRail(
         color: connectorColor,
         strokeWidth,
       });
-      connectors.push(routed.arrow);
-      allElements.push(routed.arrow);
+      leader = routed.arrow;
+      connectors.push(leader);
+      allElements.push(leader);
     }
+    scene.registerBinding({
+      target: { kind: "area", id: key },
+      title: m.item.title,
+      elementIds: [...cardEls, ...(leader ? [leader] : [])].map((element) => String(element.id)),
+      anchorId: String(cardRect.id),
+    });
   }
 
   return {
@@ -966,7 +984,6 @@ export function windowFrame(
         size: titleSize,
         color: titleColor,
         width: Math.max(80, width - (titleLeft - x) - 110),
-        family: EXCALIFONT,
         lineHeight: 1.2,
       }),
     );

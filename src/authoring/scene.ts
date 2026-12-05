@@ -5,8 +5,12 @@ import { AssetRegistry } from "../assets/registry.js";
 import { detectImageMimeType, fileIdPrefixForMimeType, tintSvgBytes } from "../assets/imageMime.js";
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
 
-import { BLUE } from "./colors.js";
-import { measureText } from "./text.js";
+import { BLUE, resolveColor, type ColorRole } from "./colors.js";
+import { getAssetProvenance, getElementMeta, setAssetProvenance, setElementMeta, type SceneTarget } from "./htmlMeta.js";
+import { toHtmlDocument } from "../html/package.js";
+import { renderSceneHtml } from "../html/svgRenderer.js";
+import type { HtmlRenderResult, RenderHtmlOptions, SceneBinding, SceneToHtmlOptions } from "../html/types.js";
+import { measureText, type TextMetrics } from "./text.js";
 
 export const WHITE = "transparent";
 export const EXCALIFONT = 5;
@@ -39,6 +43,7 @@ export class TextStyle {
 }
 
 export interface SceneOptions {
+  target?: SceneTarget;
   style?: "default" | "handwritten";
   seed?: number;
   assetRegistry?: AssetRegistry | null;
@@ -64,6 +69,7 @@ export interface BaseOptions {
   strokeWidth?: number;
   stroke_width?: number;
   dashed?: boolean;
+  strokeStyle?: "solid" | "dashed" | "dotted";
   backgroundColor?: string;
   background_color?: string;
   fillStyle?: "solid" | "hachure" | "cross-hatch";
@@ -98,6 +104,7 @@ export interface EmbedImageOptions {
 export interface AssetPlacementOptions {
   registry?: AssetRegistry | null;
   tint?: string;
+  tintRole?: ColorRole;
 }
 
 export interface ExcalidrawSceneObject {
@@ -111,6 +118,10 @@ export interface ExcalidrawSceneObject {
 
 export class Scene {
   readonly #allocatedText = new WeakSet<ElementLike>();
+  readonly #bindings: SceneBinding[] = [];
+  readonly target: SceneTarget;
+  readonly widthBudget: number | undefined;
+  readonly textMetrics: TextMetrics;
   readonly random: SeededRandom;
   readonly style: "default" | "handwritten";
   readonly now: number;
@@ -121,6 +132,10 @@ export class Scene {
 
   constructor(options: SceneOptions = {}) {
     this.style = options.style ?? "default";
+    this.target = options.target ?? "excalidraw";
+    this.widthBudget = this.target === "t3-html" ? 712 : undefined;
+    this.textMetrics = this.style === "handwritten" ? "handwritten"
+      : this.target === "excalidraw" ? "approximate" : "helvetica";
     this.random = new SeededRandom(options.seed ?? 7);
     this.now = options.now ?? Date.now();
     this.elements = [];
@@ -138,7 +153,7 @@ export class Scene {
       fillStyle: card && this.style === "handwritten" ? "hachure" : "solid",
       strokeWidth,
       strokeStyle: dashed ? "dashed" : "solid",
-      roughness: 1,
+      roughness: this.textMetrics === "helvetica" ? 0 : 1,
       opacity: 100,
       groupIds: [],
       frameId: null,
@@ -187,7 +202,7 @@ export class Scene {
     assertFiniteNumbers("text", { x, y });
     let size = options.size ?? 18;
     let color = options.color ?? BLUE;
-    let family = options.family ?? EXCALIFONT;
+    let family = options.family ?? (this.textMetrics === "helvetica" ? 2 : EXCALIFONT);
     let lineHeight = options.lineHeight ?? options.line_height ?? 1.22;
     let align = options.align ?? "left";
     let valign = options.valign ?? "top";
@@ -202,7 +217,13 @@ export class Scene {
     }
 
     if (this.style === "handwritten") family = EXCALIFONT;
-    const measured = measureText(content, { size, width: options.width ?? options.w ?? null, family, lineHeight });
+    const measured = measureText(content, {
+      size,
+      width: options.width ?? options.w ?? null,
+      family,
+      lineHeight,
+      metrics: this.target === "excalidraw" ? undefined : this.textMetrics,
+    });
     const element = this.base(color, 1);
     Object.assign(element, {
       type: "text",
@@ -373,17 +394,23 @@ export class Scene {
   }
 
   placeAsset(iconId: string, x: number, y: number, size = 64, options: AssetPlacementOptions = {}): ElementLike {
-    const registry = this.resolveRegistry(options.registry ?? null);
-    const asset = registry.resolve(iconId);
-    const data = tintSvgBytes(asset.data, asset.mimeType, options.tint);
-    return this.embedImageData(data, x, y, size, size, { mimeType: asset.mimeType });
+    return this.placeAssetRect(iconId, x, y, size, size, options);
   }
 
   placeAssetRect(iconId: string, x: number, y: number, w: number, h: number, options: AssetPlacementOptions = {}): ElementLike {
     const registry = this.resolveRegistry(options.registry ?? null);
     const asset = registry.resolve(iconId);
-    const data = tintSvgBytes(asset.data, asset.mimeType, options.tint);
-    return this.embedImageData(data, x, y, w, h, { mimeType: asset.mimeType });
+    const tint = options.tint ?? (options.tintRole ? resolveColor(options.tintRole) : undefined);
+    const data = tintSvgBytes(asset.data, asset.mimeType, tint);
+    const element = this.embedImageData(data, x, y, w, h, { mimeType: asset.mimeType });
+    setAssetProvenance(element, {
+      assetId: iconId,
+      rawSvg: asset.mimeType === "image/svg+xml" ? asset.data.toString("utf8") : undefined,
+      mimeType: asset.mimeType,
+      tint: options.tint,
+      tintRole: options.tintRole,
+    });
+    return element;
   }
 
   place_asset(iconId: string, x: number, y: number, size = 64, options: AssetPlacementOptions = {}): ElementLike {
@@ -424,6 +451,43 @@ export class Scene {
     };
   }
 
+  toSnapshot(): ExcalidrawSceneObject {
+    const snapshot = structuredClone(this.toObject());
+    for (const [index, original] of this.elements.entries()) {
+      const element = snapshot.elements[index];
+      if (this.#allocatedText.has(original)) element.autoResize = false;
+      const meta = getElementMeta(original);
+      if (meta) setElementMeta(element, meta);
+      const provenance = getAssetProvenance(original);
+      if (provenance) setAssetProvenance(element, provenance);
+    }
+    return snapshot;
+  }
+
+  registerBinding(binding: SceneBinding): void {
+    this.#bindings.push(binding);
+  }
+
+  getBindings(): readonly SceneBinding[] {
+    return this.#bindings;
+  }
+
+  renderHtml(options?: RenderHtmlOptions): HtmlRenderResult {
+    return renderSceneHtml(this, options);
+  }
+
+  toHtml(options?: SceneToHtmlOptions): string {
+    return toHtmlDocument(this.renderHtml(options).artifact, options);
+  }
+
+  writeHtml(path: string, options?: SceneToHtmlOptions): HtmlRenderResult {
+    const result = this.renderHtml(options);
+    const html = toHtmlDocument(result.artifact, options);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, html, "utf8");
+    return result;
+  }
+
   toDict(): ExcalidrawSceneObject {
     return this.toObject();
   }
@@ -453,9 +517,7 @@ export class Scene {
     const destination = resolve(outDir);
     const chromiumPath = options.chromiumPath ?? process.env.CHROMIUM_PATH;
     const browser = { ...options, chromiumPath: chromiumPath && resolve(chromiumPath) };
-    const scene = this.toObject();
-    scene.elements = scene.elements.map(el => this.#allocatedText.has(el) ? { ...el, autoResize: false } : el);
-    const snapshot = structuredClone(scene);
+    const snapshot = this.toSnapshot();
     const { exportDrawing } = await import("../standalone/node/exportDrawing.js");
     await exportDrawing(snapshot, destination, browser);
   }
@@ -521,6 +583,7 @@ function applyBaseOptions(
   if (backgroundColor !== undefined) element.backgroundColor = backgroundColor;
   const fillStyle = options.fillStyle ?? options.fill_style;
   if (fillStyle !== undefined) element.fillStyle = fillStyle;
+  if (options.strokeStyle !== undefined) element.strokeStyle = options.strokeStyle;
   if (options.roughness !== undefined) element.roughness = options.roughness;
   if (options.opacity !== undefined) element.opacity = options.opacity;
   if (!preserveRoundness) {

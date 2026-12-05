@@ -108,6 +108,11 @@
       "types": "./dist/assets/browser.d.ts",
       "import": "./dist/assets/browser.js",
       "default": "./dist/assets/browser.js"
+    },
+    "./html": {
+      "types": "./dist/html/index.d.ts",
+      "import": "./dist/html/index.js",
+      "default": "./dist/html/index.js"
     }
   },
   "bin": {
@@ -119,6 +124,8 @@
     "assets",
     "skills",
     "docs",
+    "!docs/adr",
+    "!docs/adr/**",
     "locus-draw.png",
     "README.md",
     "SECURITY.md",

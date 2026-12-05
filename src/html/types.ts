@@ -1,0 +1,108 @@
+import type { ColorRole } from "../authoring/colors.js";
+import type { SourceDiagnostic } from "../source/types.js";
+
+export type HtmlThemeMode = "t3-adaptive" | "editorial" | "sketch";
+
+export type HtmlSketchPalette = "adaptive" | "paper";
+
+export type HtmlPackagingTarget = "t3" | "standalone" | "embed";
+
+export interface SemanticTarget {
+  kind: "node" | "edge" | "area";
+  id: string;
+}
+
+export interface SceneBinding {
+  target: SemanticTarget;
+  title: string;
+  elementIds: readonly string[];
+  anchorId?: string;
+  role?: ColorRole;
+  parentId?: string;
+  endpoints?: {
+    from: string;
+    to: string;
+  };
+}
+
+export interface HtmlObjectDetailsInput {
+  target: SemanticTarget;
+  summary?: string;
+  details?: string;
+  detailsFormat?: "commonmark-v1";
+  sources?: readonly string[];
+}
+
+export interface HtmlObjectDetails {
+  id: string;
+  kind: "node" | "edge" | "area";
+  title: string;
+  role?: ColorRole;
+  summary?: string;
+  details?: string;
+  detailsHtml?: string;
+  detailsFormat?: "commonmark-v1";
+  sources?: string[];
+}
+
+export interface HtmlArtifactPage {
+  id: string;
+  svg: string;
+  width: number;
+  height: number;
+  viewBox: [number, number, number, number];
+  minFontSize: number;
+  objects: Record<string, HtmlObjectDetails>;
+  adjacency: Record<string, string[]>;
+  branches: Record<string, string[]>;
+  roles: ColorRole[];
+}
+
+export interface HtmlDiagramArtifact {
+  format: "locus-draw-html";
+  version: 1;
+  id: string;
+  title: string;
+  theme: HtmlThemeMode;
+  sketchPalette?: HtmlSketchPalette;
+  resources: Record<string, { mediaType: string; dataUrl: string }>;
+  pages: HtmlArtifactPage[];
+}
+
+export interface RenderHtmlOptions {
+  id?: string;
+  title?: string;
+  theme?: HtmlThemeMode;
+  sketchPalette?: HtmlSketchPalette;
+  padding?: number;
+  bindings?: readonly SceneBinding[];
+  details?: readonly HtmlObjectDetailsInput[];
+  autoBindings?: boolean;
+}
+
+export interface HtmlRenderResult {
+  artifact: HtmlDiagramArtifact;
+  diagnostics: SourceDiagnostic[];
+}
+
+export interface HtmlFragmentOptions {
+  instanceId: string;
+  target?: HtmlPackagingTarget;
+  nonce?: string;
+  interactive?: boolean;
+  zoom?: boolean;
+  legend?: boolean;
+}
+
+export interface HtmlDocumentOptions {
+  instanceId?: string;
+  target?: "t3" | "standalone";
+  title?: string;
+  lang?: string;
+  nonce?: string;
+  interactive?: boolean;
+  zoom?: boolean;
+  legend?: boolean;
+}
+
+export type SceneToHtmlOptions = RenderHtmlOptions & HtmlDocumentOptions;
