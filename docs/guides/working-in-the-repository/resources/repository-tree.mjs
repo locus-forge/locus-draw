@@ -203,4 +203,4 @@ for (const item of railItems) {
 scene.text(railX, rail.cardList[0].bounds.top - 36, "Key paths", { size: 19, color: noteHeading });
 
 assertNativeBindings(scene.elements);
-await scene.export(process.argv[2] ?? "out/repository-tree-arrow-notes", { overwrite: true });
+await scene.export(process.argv[2] ?? "out/repository-tree-arrow-notes");

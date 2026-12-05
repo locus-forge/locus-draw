@@ -331,4 +331,4 @@ scene.text(
 );
 
 assertNativeBindings(scene.elements);
-await scene.export(process.argv[2] ?? "out/author-workflow", { overwrite: true });
+await scene.export(process.argv[2] ?? "out/author-workflow");
