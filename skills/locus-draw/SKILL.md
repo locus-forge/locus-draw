@@ -73,6 +73,7 @@ npx --no-install locus-draw assets search "load balancer" --pack tech --group ba
 | Editable scene or image from PlantUML | **Draw text.** Open the catalog's PlantUML page, then [transfer](references/transfer.md) for the scene, PNG, and optional SVG. |
 | Image rendered by PlantUML itself | **Native PlantUML.** Use the same PlantUML page and source. Choose [PNG](references/transfer.md#native-png) or [SVG](references/transfer.md#native-svg). |
 | Code, templates, or custom composition | **Draw code.** Open the catalog's JavaScript page, then [JS/TS authoring](references/javascript-authoring.md) for the API, style, and export. |
+| Self-contained interactive HTML/SVG (no Chromium) | **Draw HTML.** Use `new Scene({ target: "t3-html" })` with `scene.toHtml()` or `scene.writeHtml()`; see [JS/TS HTML export](references/javascript-authoring.md#export-self-contained-html). |
 
 To place a finished fragment in another scene, follow [Reuse an SVG diagram](references/javascript-authoring.md#reuse-an-svg-diagram).
 
