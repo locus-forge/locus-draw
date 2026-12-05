@@ -1,10 +1,57 @@
-import { lstatSync, readFileSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { lstat, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { DrawSourceError } from "../source/index.js";
 import { includeNameProblem } from "../plantuml-transfer/includes.js";
 import { hasErrorCode } from "./errors.js";
+import {
+  LIBRARY_MANIFEST_FILENAME,
+  PROJECT_CONVENTION_LIBRARY_DIR,
+  USER_CONVENTION_LIBRARY_DIR,
+  hasConventionalLibrarySync,
+  isLegacyLooseLibraryPath,
+  loadLibraryManifest,
+  loadLibraryManifestSync,
+  peekLibraryManifestIdentitySync,
+  resolveLibraryManifestLocation,
+} from "./library.js";
+import type {
+  LibraryComponentKind,
+  LibraryComponentProp,
+  LibraryComponentStyle,
+  LibraryDetail,
+  LibraryDiscovery,
+  LibraryFormat,
+  LibraryListItem,
+  LibraryManifestComponent,
+  LibraryManifestExample,
+  LibraryManifestPack,
+  LibraryManifestTheme,
+  ParsedLibraryManifest,
+} from "./library.js";
+
+export {
+  LIBRARY_MANIFEST_FILENAME,
+  PROJECT_CONVENTION_LIBRARY_DIR,
+  USER_CONVENTION_LIBRARY_DIR,
+  loadLibraryManifest,
+  loadLibraryManifestSync,
+} from "./library.js";
+export type {
+  LibraryComponentKind,
+  LibraryComponentProp,
+  LibraryComponentStyle,
+  LibraryDetail,
+  LibraryDiscovery,
+  LibraryFormat,
+  LibraryListItem,
+  LibraryManifestComponent,
+  LibraryManifestExample,
+  LibraryManifestPack,
+  LibraryManifestTheme,
+  ParsedLibraryManifest,
+} from "./library.js";
 
 /**
  * Draw preferences: how an agent draws (`text`: a PlantUML source, `js`: a
@@ -88,15 +135,23 @@ export interface ResolvedAssetPack {
   dir: string;
   source: "project" | "user";
   profilePath: string;
+  /** Present when the pack was surfaced automatically from a Locus Draw Library manifest. */
+  library?: string;
 }
 
 export interface ResolvedLibrary {
   name: string;
+  manifestName?: string;
   path: string;
   file: string;
+  format: LibraryFormat;
+  discovery: LibraryDiscovery;
+  rootDir?: string;
+  manifestPath?: string;
+  guidancePath?: string;
   description?: string;
   source: "project" | "user";
-  profilePath: string;
+  profilePath?: string;
 }
 
 function parseAssetPacks(raw: unknown, sourcePath: string): AssetPackProfileEntry[] {
@@ -324,7 +379,246 @@ function resolveProfilePath(rawPath: string, profilePath: string, home: string):
   return resolve(dirname(profilePath), rawPath);
 }
 
-function mergeResolvedLevels(projectLevel: ProfileLevel | null, userLevel: ProfileLevel, home: string) {
+interface ResolvedLibraryInternal {
+  summary: ResolvedLibrary;
+  detail: LibraryDetail;
+  manifest?: ParsedLibraryManifest;
+}
+
+function canonicalDir(dir: string): string {
+  const abs = resolve(dir);
+  try {
+    return realpathSync(abs);
+  } catch {
+    return abs;
+  }
+}
+
+function resolveAllLibrariesSync(
+  projectLevel: ProfileLevel | null,
+  userLevel: ProfileLevel,
+  home: string,
+  projectRoot: string | undefined,
+  strict: boolean,
+): ResolvedLibraryInternal[] {
+  const results: ResolvedLibraryInternal[] = [];
+  const seenNames = new Set<string>();
+  const seenRoots = new Set<string>();
+
+  const registerExplicit = (level: ProfileLevel) => {
+    for (const entry of level.profile?.libraries ?? []) {
+      if (seenNames.has(entry.name)) continue;
+
+      const resolvedTarget = resolveProfilePath(entry.path, level.path, home);
+      if (isLegacyLooseLibraryPath(resolvedTarget)) {
+        seenNames.add(entry.name);
+        if (strict && !existsSync(resolvedTarget)) {
+          throw fail("LIBRARY_NOT_FOUND", "/", `Library file does not exist: ${resolvedTarget}`, resolvedTarget);
+        }
+        const summary: ResolvedLibrary = {
+          name: entry.name,
+          path: entry.path,
+          file: resolvedTarget,
+          format: "legacy-file",
+          discovery: "explicit",
+          ...(entry.description !== undefined ? { description: entry.description } : {}),
+          source: level.source,
+          profilePath: level.path,
+        };
+        const detail: LibraryDetail = {
+          name: entry.name,
+          format: "legacy-file",
+          source: level.source,
+          discovery: "explicit",
+          profilePath: level.path,
+          file: resolvedTarget,
+          ...(entry.description !== undefined ? { description: entry.description } : {}),
+          packs: [],
+          themes: [],
+          components: [],
+          examples: [],
+        };
+        results.push({ summary, detail });
+        continue;
+      }
+
+      const { rootDir, manifestPath } = resolveLibraryManifestLocation(resolvedTarget);
+      const canonRoot = canonicalDir(rootDir);
+      if (seenRoots.has(canonRoot)) {
+        continue;
+      }
+      seenNames.add(entry.name);
+      seenRoots.add(canonRoot);
+      const manifestExists = existsSync(manifestPath);
+      if (strict || manifestExists) {
+        const manifest = loadLibraryManifestSync(resolvedTarget);
+        seenRoots.add(canonicalDir(manifest.rootDir));
+        const description = entry.description ?? manifest.description;
+        const summary: ResolvedLibrary = {
+          name: entry.name,
+          ...(manifest.name !== entry.name ? { manifestName: manifest.name } : {}),
+          path: entry.path,
+          file: manifest.manifestPath,
+          format: "manifest-v1",
+          discovery: "explicit",
+          rootDir: manifest.rootDir,
+          manifestPath: manifest.manifestPath,
+          ...(manifest.guidancePath ? { guidancePath: manifest.guidancePath } : {}),
+          ...(description !== undefined ? { description } : {}),
+          source: level.source,
+          profilePath: level.path,
+        };
+        const detail: LibraryDetail = {
+          name: entry.name,
+          ...(manifest.name !== entry.name ? { manifestName: manifest.name } : {}),
+          format: "manifest-v1",
+          source: level.source,
+          discovery: "explicit",
+          profilePath: level.path,
+          rootDir: manifest.rootDir,
+          manifestPath: manifest.manifestPath,
+          ...(manifest.guidancePath ? { guidancePath: manifest.guidancePath } : {}),
+          ...(manifest.version ? { version: manifest.version } : {}),
+          ...(description !== undefined ? { description } : {}),
+          packs: manifest.packs.map((pack) => ({ name: pack.name, dir: pack.dir })),
+          themes: manifest.themes.map((theme) => ({
+            name: theme.name,
+            modulePath: theme.modulePath,
+            export: theme.export,
+            ...(theme.summary ? { summary: theme.summary } : {}),
+          })),
+          components: manifest.components.map((comp) => ({
+            name: comp.name,
+            kind: comp.kind,
+            modulePath: comp.modulePath,
+            export: comp.export,
+            style: comp.style,
+            summary: comp.summary,
+            ...(comp.props ? { props: comp.props } : {}),
+            ...(comp.returns ? { returns: comp.returns } : {}),
+          })),
+          examples: manifest.examples.map((ex) => ({
+            name: ex.name,
+            path: ex.path,
+            ...(ex.summary ? { summary: ex.summary } : {}),
+          })),
+        };
+        results.push({ summary, detail, manifest });
+        continue;
+      }
+
+      // Non-strict settings lookup for a structured library whose manifest is not on disk yet.
+      const summary: ResolvedLibrary = {
+        name: entry.name,
+        path: entry.path,
+        file: manifestPath,
+        format: "manifest-v1",
+        discovery: "explicit",
+        rootDir,
+        manifestPath,
+        ...(entry.description !== undefined ? { description: entry.description } : {}),
+        source: level.source,
+        profilePath: level.path,
+      };
+      const detail: LibraryDetail = {
+        name: entry.name,
+        format: "manifest-v1",
+        source: level.source,
+        discovery: "explicit",
+        profilePath: level.path,
+        rootDir,
+        manifestPath,
+        ...(entry.description !== undefined ? { description: entry.description } : {}),
+        packs: [],
+        themes: [],
+        components: [],
+        examples: [],
+      };
+      results.push({ summary, detail });
+    }
+  };
+
+  const registerConvention = (source: "project" | "user", dir: string, displayPath: string) => {
+    const absDir = resolve(dir);
+    if (seenRoots.has(canonicalDir(absDir)) || !hasConventionalLibrarySync(absDir)) {
+      return;
+    }
+    // Peek identity first so a lower-priority convention shadowed by name or
+    // canonical root does not fail discovery before precedence is applied.
+    const identity = peekLibraryManifestIdentitySync(absDir);
+    if ((identity.name && seenNames.has(identity.name)) || seenRoots.has(identity.realRoot)) {
+      return;
+    }
+    const manifest = loadLibraryManifestSync(absDir);
+    seenNames.add(manifest.name);
+    seenRoots.add(canonicalDir(manifest.rootDir));
+
+    const summary: ResolvedLibrary = {
+      name: manifest.name,
+      path: displayPath,
+      file: manifest.manifestPath,
+      format: "manifest-v1",
+      discovery: "convention",
+      rootDir: manifest.rootDir,
+      manifestPath: manifest.manifestPath,
+      ...(manifest.guidancePath ? { guidancePath: manifest.guidancePath } : {}),
+      ...(manifest.description !== undefined ? { description: manifest.description } : {}),
+      source,
+    };
+    const detail: LibraryDetail = {
+      name: manifest.name,
+      format: "manifest-v1",
+      source,
+      discovery: "convention",
+      rootDir: manifest.rootDir,
+      manifestPath: manifest.manifestPath,
+      ...(manifest.guidancePath ? { guidancePath: manifest.guidancePath } : {}),
+      ...(manifest.version ? { version: manifest.version } : {}),
+      ...(manifest.description !== undefined ? { description: manifest.description } : {}),
+      packs: manifest.packs.map((pack) => ({ name: pack.name, dir: pack.dir })),
+      themes: manifest.themes.map((theme) => ({
+        name: theme.name,
+        modulePath: theme.modulePath,
+        export: theme.export,
+        ...(theme.summary ? { summary: theme.summary } : {}),
+      })),
+      components: manifest.components.map((comp) => ({
+        name: comp.name,
+        kind: comp.kind,
+        modulePath: comp.modulePath,
+        export: comp.export,
+        style: comp.style,
+        summary: comp.summary,
+        ...(comp.props ? { props: comp.props } : {}),
+        ...(comp.returns ? { returns: comp.returns } : {}),
+      })),
+      examples: manifest.examples.map((ex) => ({
+        name: ex.name,
+        path: ex.path,
+        ...(ex.summary ? { summary: ex.summary } : {}),
+      })),
+    };
+    results.push({ summary, detail, manifest });
+  };
+
+  if (projectLevel) {
+    registerExplicit(projectLevel);
+  }
+  if (projectRoot) {
+    registerConvention("project", join(projectRoot, PROJECT_CONVENTION_LIBRARY_DIR), PROJECT_CONVENTION_LIBRARY_DIR);
+  }
+  registerExplicit(userLevel);
+  registerConvention("user", join(resolve(home), USER_CONVENTION_LIBRARY_DIR), `~/.locus-draw/library`);
+
+  return results;
+}
+
+function mergeResolvedLevels(
+  projectLevel: ProfileLevel | null,
+  userLevel: ProfileLevel,
+  home: string,
+  projectRoot?: string,
+) {
   const levels = projectLevel ? [projectLevel, userLevel] : [userLevel];
   const setting = <Key extends "method" | "style">(key: Key) => {
     for (const level of levels) {
@@ -337,10 +631,18 @@ function mergeResolvedLevels(projectLevel: ProfileLevel | null, userLevel: Profi
     return { value: DEFAULT_SETTINGS[key], source: "defaults" as const };
   };
 
-  // Project entries override user entries with the same name.
+  const resolvedLibraries = resolveAllLibrariesSync(projectLevel, userLevel, home, projectRoot, false);
+  const libraries = resolvedLibraries.map((entry) => entry.summary);
+
+  // Precedence for asset packs:
+  //   1. Explicit project assetPacks
+  //   2. Manifest-declared packs from project libraries
+  //   3. Explicit user assetPacks
+  //   4. Manifest-declared packs from user libraries
   const assetPacks: ResolvedAssetPack[] = [];
   const seenPackNames = new Set<string>();
-  for (const level of levels) {
+  const addExplicitPacks = (level: ProfileLevel | null) => {
+    if (!level) return;
     for (const entry of level.profile?.assetPacks ?? []) {
       if (seenPackNames.has(entry.name)) continue;
       seenPackNames.add(entry.name);
@@ -352,24 +654,29 @@ function mergeResolvedLevels(projectLevel: ProfileLevel | null, userLevel: Profi
         profilePath: level.path,
       });
     }
-  }
-
-  const libraries: ResolvedLibrary[] = [];
-  const seenLibraryNames = new Set<string>();
-  for (const level of levels) {
-    for (const entry of level.profile?.libraries ?? []) {
-      if (seenLibraryNames.has(entry.name)) continue;
-      seenLibraryNames.add(entry.name);
-      libraries.push({
-        name: entry.name,
-        path: entry.path,
-        file: resolveProfilePath(entry.path, level.path, home),
-        ...(entry.description !== undefined ? { description: entry.description } : {}),
-        source: level.source,
-        profilePath: level.path,
-      });
+  };
+  const addLibraryPacks = (source: "project" | "user") => {
+    for (const entry of resolvedLibraries) {
+      if (entry.summary.source !== source || !entry.manifest) continue;
+      for (const pack of entry.manifest.packs) {
+        if (seenPackNames.has(pack.name)) continue;
+        seenPackNames.add(pack.name);
+        assetPacks.push({
+          name: pack.name,
+          path: pack.path,
+          dir: pack.dir,
+          source,
+          profilePath: entry.summary.profilePath ?? entry.manifest.manifestPath,
+          library: entry.summary.name,
+        });
+      }
     }
-  }
+  };
+
+  addExplicitPacks(projectLevel);
+  addLibraryPacks("project");
+  addExplicitPacks(userLevel);
+  addLibraryPacks("user");
 
   const describe = ({ path, profile, ignoredLegacyPath }: ProfileLevel) => ({
     path,
@@ -391,7 +698,8 @@ function mergeResolvedLevels(projectLevel: ProfileLevel | null, userLevel: Profi
  * project profile, else the user profile, else {@link DEFAULT_SETTINGS}, and
  * reports its `source` and the `path` of the profile that set it; a style
  * path also gives the absolute `file` it names. `assetPacks` and `libraries`
- * merge project entries over user entries by name and are omitted when empty.
+ * merge project entries over user entries by name (including conventional
+ * libraries and manifest-declared library packs) and are omitted when empty.
  * `profiles` reports the active project and user paths, plus an ignored legacy
  * path when both project files exist. `project` is null outside a project.
  * Reads only.
@@ -408,7 +716,7 @@ export async function resolveSettings({
   const projectLevel: ProfileLevel | null = root ? { source: "project", ...await readProjectProfile(root) } : null;
   const userPath = join(resolve(home), USER_PROFILE);
   const userLevel: ProfileLevel = { source: "user", path: userPath, profile: await readProfile(userPath) };
-  return mergeResolvedLevels(projectLevel, userLevel, home);
+  return mergeResolvedLevels(projectLevel, userLevel, home, root);
 }
 
 /** Synchronous counterpart of {@link resolveSettings}. */
@@ -433,7 +741,51 @@ export function resolveSettingsSync({
   const projectLevel: ProfileLevel | null = root ? { source: "project", ...readProjectProfileSync(root) } : null;
   const userPath = join(resolve(home), USER_PROFILE);
   const userLevel: ProfileLevel = { source: "user", path: userPath, profile: readProfileSync(userPath) };
-  return mergeResolvedLevels(projectLevel, userLevel, home);
+  return mergeResolvedLevels(projectLevel, userLevel, home, root);
+}
+
+/**
+ * Strictly resolve and validate all active libraries (explicit profile entries
+ * plus conventional `.locus/draw-library/` and `~/.locus-draw/library/`).
+ */
+export async function resolveLibraries({
+  start = process.cwd(), project, home = homedir(),
+}: { start?: string; project?: string; home?: string } = {}): Promise<LibraryDetail[]> {
+  let root: string | undefined;
+  if (project) {
+    root = resolve(project);
+    if (!(await stat(root).then((info) => info.isDirectory(), () => false)))
+      throw fail("CLI_ARGUMENT", "/project", "--project must name an existing directory.");
+  } else root = await findProjectRoot(start);
+  const projectLevel: ProfileLevel | null = root ? { source: "project", ...await readProjectProfile(root) } : null;
+  const userPath = join(resolve(home), USER_PROFILE);
+  const userLevel: ProfileLevel = { source: "user", path: userPath, profile: await readProfile(userPath) };
+  return resolveAllLibrariesSync(projectLevel, userLevel, home, root, true).map((entry) => entry.detail);
+}
+
+/** Synchronous counterpart of {@link resolveLibraries}. */
+export function resolveLibrariesSync({
+  start = process.cwd(), project, home = homedir(),
+}: { start?: string; project?: string; home?: string } = {}): LibraryDetail[] {
+  let root: string | undefined;
+  if (project) {
+    root = resolve(project);
+    let isDir = false;
+    try {
+      isDir = statSync(root).isDirectory();
+    } catch {
+      isDir = false;
+    }
+    if (!isDir) {
+      throw fail("CLI_ARGUMENT", "/project", "--project must name an existing directory.");
+    }
+  } else {
+    root = findProjectRootSync(start);
+  }
+  const projectLevel: ProfileLevel | null = root ? { source: "project", ...readProjectProfileSync(root) } : null;
+  const userPath = join(resolve(home), USER_PROFILE);
+  const userLevel: ProfileLevel = { source: "user", path: userPath, profile: readProfileSync(userPath) };
+  return resolveAllLibrariesSync(projectLevel, userLevel, home, root, true).map((entry) => entry.detail);
 }
 
 export type ResolvedSettings = ReturnType<typeof resolveSettingsSync>;

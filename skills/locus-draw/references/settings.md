@@ -66,14 +66,10 @@ Use strict JSON with the optional keys `method`, `style`, `assetPacks`, and
 {
   "method": "js",
   "style": "handwritten",
-  "assetPacks": [
-    { "name": "football", "path": "../examples/custom-libraries/football-tactics/pack" }
-  ],
   "libraries": [
     {
       "name": "football-tactics",
-      "path": "../examples/custom-libraries/football-tactics/cards.mjs",
-      "description": "Pitch, player card, tactic note, and pass/press connector helpers."
+      "path": "../examples/custom-libraries/football-tactics"
     }
   ]
 }
@@ -83,8 +79,8 @@ Use strict JSON with the optional keys `method`, `style`, `assetPacks`, and
 | --- | --- |
 | `method` | `text` selects a PlantUML source and transfer, `js` selects programmatic composition |
 | `style` | `plantuml` keeps the source's appearance, `draw` selects the bundled style, `handwritten` selects Excalifont with solid card fills, and a relative `.iuml` path selects a custom PlantUML style |
-| `assetPacks` | Optional array of `{ name, path }` entries pointing to local SVG/PNG icon pack directories (with or without a `manifest.json`), such as `science`, `humanities`, or `football`. Paths resolve relative to the profile directory (with `~/` expanded against home). Project packs override user packs with the same `name` and appear alongside `core`, `trading`, `general`, and `tech` in `locus-draw assets` and `AssetRegistry.fromConfig()`. Reserved names: `core`, `trading`, `general`, `tech`, `all`. |
-| `libraries` | Optional array of `{ name, path, description? }` entries pointing to project-local JS card helper modules or markdown authoring guides. Paths resolve relative to the profile directory (with `~/` supported) and project entries override user entries with the same `name`. |
+| `assetPacks` | Optional array of `{ name, path }` entries pointing to local SVG/PNG icon pack directories (with or without a `manifest.json`), such as `science`, `humanities`, or `football`. Paths resolve relative to the profile directory (with `~/` expanded against home). Precedence is explicit project `assetPacks` > project library `packs` > explicit user `assetPacks` > user library `packs`; all active packs appear alongside `core`, `trading`, `general`, and `tech` in `locus-draw assets` and `AssetRegistry.fromConfig()`. Reserved names: `core`, `trading`, `general`, `tech`, `all`. |
+| `libraries` | Optional array of `{ name, path, description? }` entries pointing to a **Locus Draw Library** directory (with `library.json`, `schemaVersion: 1`), an explicit `library.json` path, or a legacy loose `.mjs`/`.md` file. Paths resolve relative to the profile directory (with `~/` supported) and project entries override user entries with the same `name`. Conventional libraries at `<project-root>/.locus/draw/library/library.json` and `~/.locus-draw/library/library.json` are auto-discovered when present (`discovery: "convention"`). Registering a structured library surfaces its `SKILL.md` guidance, component/theme exports, and bundled `packs` automatically via `locus-draw library list`, `locus-draw library show <name> --json`, `locus-draw assets`, and `AssetRegistry.fromConfig()`. |
 
 Resolve a custom style path relative to the profile that sets it. When
 moving a root profile into `.locus/`, update relative paths. For example,

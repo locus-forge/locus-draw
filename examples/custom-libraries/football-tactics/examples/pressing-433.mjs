@@ -1,10 +1,12 @@
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AssetRegistry, Scene, assertNativeBindings } from "@locus-forge/locus-draw";
-import { PITCH_THEME, drawPitch, passLink, playerCard, tacticNoteCard } from "./cards.mjs";
+import { PITCH_THEME } from "../themes/pitch.mjs";
+import { drawPitch, playerCard, tacticNoteCard } from "../components/cards.mjs";
+import { passLink } from "../components/connectors.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const packDir = join(here, "pack");
+const packDir = join(here, "..", "packs", "football");
 
 export function build433PressingScene() {
   // Merge the custom football pack (SVG icons + PNG club crest) on top of core.
@@ -157,8 +159,9 @@ export function build433PressingScene() {
     label: "High cover",
   });
 
-  // 5. Coaching sidebar cards with custom football icons.
-  tacticNoteCard(scene, 1016, 104, {
+  // 5. Measured coaching sidebar cards stacked with explicit vertical gaps.
+  const note1 = tacticNoteCard(scene, 1016, 104, {
+    id: "note_triggers",
     title: "Pressing Triggers",
     icon: "referee_whistle",
     accentColor: PITCH_THEME.pressZoneStroke,
@@ -171,7 +174,8 @@ export function build433PressingScene() {
     ],
   });
 
-  tacticNoteCard(scene, 1016, 294, {
+  const note2 = tacticNoteCard(scene, 1016, note1.bounds.bottom + 18, {
+    id: "note_rest_defense",
     title: "Rest Defense & Cover",
     icon: "training_cone",
     accentColor: PITCH_THEME.grassLine,
@@ -184,7 +188,8 @@ export function build433PressingScene() {
     ],
   });
 
-  tacticNoteCard(scene, 1016, 484, {
+  tacticNoteCard(scene, 1016, note2.bounds.bottom + 18, {
+    id: "note_recovery",
     title: "5-Second Recovery",
     icon: "stopwatch",
     accentColor: PITCH_THEME.homeStroke,
@@ -202,7 +207,7 @@ export function build433PressingScene() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const outArg = process.argv[2] ?? join(here, "out", "433-pressing.excalidraw");
+  const outArg = process.argv[2] ?? join(here, "..", "out", "433-pressing.excalidraw");
   const scene = build433PressingScene();
 
   if (outArg.endsWith(".excalidraw")) {

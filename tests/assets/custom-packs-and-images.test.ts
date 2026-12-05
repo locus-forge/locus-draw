@@ -19,7 +19,7 @@ import { readProfile, resolveSettings, resolveSettingsSync } from "../../src/cli
 const FOOTBALL_EXAMPLE_DIR = fileURLToPath(
   new URL("../../examples/custom-libraries/football-tactics", import.meta.url),
 );
-const FOOTBALL_PACK_DIR = join(FOOTBALL_EXAMPLE_DIR, "pack");
+const FOOTBALL_PACK_DIR = join(FOOTBALL_EXAMPLE_DIR, "packs", "football");
 const SCIENCE_PACK_DIR = fileURLToPath(
   new URL("../../examples/custom-libraries/science-pack", import.meta.url),
 );
@@ -292,6 +292,8 @@ describe("settings schema for assetPacks and libraries", () => {
         name: "tactics",
         path: "../packs/cards.mjs",
         file: join(project, "packs", "cards.mjs"),
+        format: "legacy-file",
+        discovery: "explicit",
         description: "Project helpers",
         source: "project",
         profilePath: join(project, ".locus", "locus.draw.json"),
@@ -300,6 +302,8 @@ describe("settings schema for assetPacks and libraries", () => {
         name: "notes",
         path: "./notes-guide.md",
         file: join(home, ".locus-draw", "notes-guide.md"),
+        format: "legacy-file",
+        discovery: "explicit",
         source: "user",
         profilePath: join(home, ".locus-draw", "settings.json"),
       },
@@ -443,7 +447,7 @@ describe("football tactics runnable user-library example", () => {
   it("produces a valid Excalidraw scene with embedded custom SVG and PNG files and valid bindings", async () => {
     const outDir = makeTempDir("locus-draw-football-out-");
     const outFile = join(outDir, "433-pressing.excalidraw");
-    const script = join(FOOTBALL_EXAMPLE_DIR, "build-433-pressing.mjs");
+    const script = join(FOOTBALL_EXAMPLE_DIR, "examples", "pressing-433.mjs");
 
     const run = spawnSync(process.execPath, [script, outFile], {
       cwd: process.cwd(),
@@ -477,12 +481,11 @@ describe("football tactics runnable user-library example", () => {
     // Check native Excalidraw arrow bindings are valid.
     expect(validateNativeBindings(scene.elements)).toEqual({ valid: true, issues: [] });
 
-    // Check locus.draw.example.json is a valid profile.
+    // Check locus.draw.example.json is a valid single-entry profile.
     const exampleProfile = await readProfile(resolve(FOOTBALL_EXAMPLE_DIR, "locus.draw.example.json"));
     expect(exampleProfile).toMatchObject({
       method: "js",
       style: "handwritten",
-      assetPacks: [{ name: "football" }],
       libraries: [{ name: "football-tactics" }],
     });
   }, 60_000);

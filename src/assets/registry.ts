@@ -277,16 +277,23 @@ export class AssetRegistry {
           ? entry.registry.withPrefix(entry.prefix, { includeUnprefixed: entry.includeUnprefixed })
           : entry.registry;
 
+      for (const [key, asset] of normalized.assets.entries()) {
+        assets.set(key, asset);
+        // A later real asset key (unprefixed or qualified `<prefix>:<id>`) clears
+        // any stale alias from earlier registries so it cannot shadow this asset.
+        aliases.delete(key);
+      }
       for (const id of normalized.order) {
-        const asset = normalized.assets.get(id);
-        if (!asset) continue;
-        assets.set(id, asset);
+        if (!normalized.assets.has(id)) continue;
         if (!seenOrder.has(id)) {
           seenOrder.add(id);
           order.push(id);
         }
       }
       for (const [alias, targetId] of normalized.aliases.entries()) {
+        if (normalized.assets.has(alias) && targetId !== alias) {
+          continue;
+        }
         aliases.set(alias, targetId);
       }
     }
@@ -348,10 +355,12 @@ export class AssetRegistry {
     const nextAliases = new Map<string, string>();
     const nextOrder: string[] = [];
 
+    const orderSet = new Set(this.order);
     for (const id of this.order) {
       const asset = this.assets.get(id);
       if (!asset) continue;
-      const targetId = includeUnprefixed ? id : `${cleanPrefix}:${id}`;
+      const prefixedKey = `${cleanPrefix}:${id}`;
+      const targetId = includeUnprefixed ? id : prefixedKey;
       const storedAsset = includeUnprefixed
         ? asset
         : new Asset(targetId, asset.filename, asset.data, {
@@ -364,18 +373,37 @@ export class AssetRegistry {
           mimeType: asset.mimeType,
         });
       nextAssets.set(targetId, storedAsset);
-      nextOrder.push(targetId);
       if (includeUnprefixed) {
-        nextAliases.set(`${cleanPrefix}:${id}`, targetId);
+        // Keep a dedicated prefixed slot so later packs with the same unprefixed id
+        // cannot clobber explicit `<prefix>:<id>` lookups after AssetRegistry.merge().
+        nextAssets.set(prefixedKey, storedAsset);
       }
+      nextOrder.push(targetId);
+    }
+
+    // Preserve dedicated non-order lookup slots (e.g. `<pack>:<id>` from earlier merges)
+    // alongside their newly prefixed counterparts (`<cleanPrefix>:<pack>:<id>`).
+    for (const [key, asset] of this.assets.entries()) {
+      if (orderSet.has(key)) continue;
+      const prefixedKey = `${cleanPrefix}:${key}`;
+      if (includeUnprefixed) {
+        nextAssets.set(key, asset);
+      }
+      nextAssets.set(prefixedKey, asset);
     }
 
     for (const [alias, targetId] of this.aliases.entries()) {
-      const mappedTarget = includeUnprefixed ? targetId : `${cleanPrefix}:${targetId}`;
+      const prefixedTarget = `${cleanPrefix}:${targetId}`;
       if (includeUnprefixed) {
-        nextAliases.set(alias, mappedTarget);
+        const mapped = alias.startsWith(`${cleanPrefix}:`) ? prefixedTarget : targetId;
+        if (!nextAssets.has(alias) || mapped === alias) {
+          nextAliases.set(alias, mapped);
+        }
       }
-      nextAliases.set(`${cleanPrefix}:${alias}`, mappedTarget);
+      const prefixedAlias = `${cleanPrefix}:${alias}`;
+      if (!nextAssets.has(prefixedAlias) || prefixedTarget === prefixedAlias) {
+        nextAliases.set(prefixedAlias, prefixedTarget);
+      }
     }
 
     return new AssetRegistry(nextAssets, {
@@ -397,7 +425,7 @@ export class AssetRegistry {
     const asset = this.assets.get(resolvedId);
     if (!asset) {
       const suggestions = this.closestMatches(assetId, 3);
-      const total = this.assets.size;
+      const total = this.order.length;
       const hint = suggestions.length > 0 ? ` Closest matches: ${suggestions.join(", ")}.` : "";
       throw new Error(`Unknown asset id '${assetId}' (${total} assets in registry).${hint}`);
     }
@@ -599,10 +627,13 @@ function assembleConfiguredRegistry(
     entries.push({ registry: AssetRegistry.bundled(pack), prefix: pack });
   }
 
-  // Merge user-level custom packs first, then project-level custom packs so project packs win collisions.
-  const userPacks = configuredPacks.filter((pack) => pack.source === "user");
-  const projectPacks = configuredPacks.filter((pack) => pack.source === "project");
-  for (const pack of [...userPacks, ...projectPacks]) {
+  // Merge lower-precedence custom packs first so higher-precedence packs win unprefixed ID collisions:
+  // user library -> user explicit -> project library -> project explicit.
+  const userLibraryPacks = configuredPacks.filter((pack) => pack.source === "user" && Boolean(pack.library));
+  const userExplicitPacks = configuredPacks.filter((pack) => pack.source === "user" && !pack.library);
+  const projectLibraryPacks = configuredPacks.filter((pack) => pack.source === "project" && Boolean(pack.library));
+  const projectExplicitPacks = configuredPacks.filter((pack) => pack.source === "project" && !pack.library);
+  for (const pack of [...userLibraryPacks, ...userExplicitPacks, ...projectLibraryPacks, ...projectExplicitPacks]) {
     entries.push({
       registry: AssetRegistry.loadPack(pack.dir, { pack: pack.name }),
       prefix: pack.name,
