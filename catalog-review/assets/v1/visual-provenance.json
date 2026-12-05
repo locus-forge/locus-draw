@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_sha256": "f9c844f83c2063452d5372a90ae3a23e566426c2311f9caf329f3fe349c634d0",
+  "catalog_sha256": "34f6afd494e055f26e1bafee725dd698061f3a63ab807bbf9bce80b5ca2220b5",
   "reviewed_at": "2026-11-09",
   "renderer": {
     "name": "Playwright Chromium headless",
@@ -22,7 +22,7 @@
   "captures": {
     "core": {
       "html": "core/index.html",
-      "html_sha256": "6265d1ec21935ade02ddd7528757d7f66419fafa1612800bdd2b56faac1d1756",
+      "html_sha256": "3970527363c245a3d38858a1545252cbd57a3ecd5c61fdb2166db30d24193db0",
       "png": "core/contact-sheet.png",
       "png_sha256": "ed0dfdcfb8ce690e5a5d5c7bc86b7ed082b07157af8f4479529f4e50b29ebc9e",
       "pixel_width": 1600,
@@ -34,7 +34,7 @@
     },
     "trading": {
       "html": "trading/index.html",
-      "html_sha256": "4fa29b533f69a7dde5150a2e7d095461e68a60443cd895ba1a05554e46350b7e",
+      "html_sha256": "a6e1509e342bfcc958d4bfa20b61ccb269013ed79dcd349a25709a062c1a32de",
       "png": "trading/contact-sheet.png",
       "png_sha256": "5f1bca0adcc52ba49cc8cd91a84b5d166659cd2e72c2f378eb7b9340a98d07fc",
       "pixel_width": 1600,

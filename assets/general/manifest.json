@@ -1,0 +1,3804 @@
+{
+  "schema_version": 2,
+  "taxonomy_version": 1,
+  "pack": "general",
+  "assets": [
+    {
+      "id": "person",
+      "name": "person",
+      "filename": "person.svg",
+      "code": "01-01",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 1,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Person",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Standing silhouette of a single person facing forward.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "person",
+          "human",
+          "individual",
+          "actor"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "user",
+          "someone"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "2dfccff5cbcde8277025f361828e2a9608e111ac7c4e26cf6fe1bf503cc65560",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "student",
+      "name": "student",
+      "filename": "student.svg",
+      "code": "01-02",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 2,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Student",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Learner silhouette wearing a graduation cap with a book.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "student",
+          "learner",
+          "pupil",
+          "education"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "scholar",
+          "trainee"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "ed016fa67449f77ce2d668310bcb5d398a9307d472672c619a65d00e963af9b6",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "teacher",
+      "name": "teacher",
+      "filename": "teacher.svg",
+      "code": "01-03",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 3,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Teacher",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Instructor standing beside a presentation board with a pointer.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "teacher",
+          "instructor",
+          "educator",
+          "lecturer"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "professor",
+          "trainer"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "82429875aa8308e57fa79d66b56da261b4ded04f38c29d22627b924001a18c9a",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "team",
+      "name": "team",
+      "filename": "team.svg",
+      "code": "01-04",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 4,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Team",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Group of three person silhouettes standing shoulder to shoulder.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "team",
+          "group",
+          "crew",
+          "squad"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "members",
+          "staff"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "766cb4d78963ee275ef246a4cac8434b89349f007ffe27a5939bde5183203e95",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "speaker",
+      "name": "speaker",
+      "filename": "speaker.svg",
+      "code": "01-05",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 5,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Speaker",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Presenter bust speaking with outward sound waves.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "speaker",
+          "presenter",
+          "orator",
+          "voice"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "talk",
+          "announcer"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "cacd4087bac64bb7f57ded80ff9403924fc94d402975decc35aa6959681b33db",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "mentor",
+      "name": "mentor",
+      "filename": "mentor.svg",
+      "code": "01-06",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 6,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Mentor",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Guiding figure standing beside and coaching a learner.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "mentor",
+          "coach",
+          "advisor",
+          "guide"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "tutor",
+          "counselor"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "133a7775a0cb02da9530dc066ed06e3e8cefeb806a924a43968a8ed3d66f4c2f",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "audience",
+      "name": "audience",
+      "filename": "audience.svg",
+      "code": "01-07",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 7,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Audience",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Row of seated spectators facing a stage or presenter.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "audience",
+          "crowd",
+          "viewers",
+          "attendees"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "listeners",
+          "spectators"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "67ea077de69263aa926676e91d042effcde307be0a1a5c7925ed1a44b2a8d57e",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "handshake",
+      "name": "handshake",
+      "filename": "handshake.svg",
+      "code": "01-08",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 8,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Handshake",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Two clasped hands symbolizing agreement and partnership.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "handshake",
+          "agreement",
+          "partnership",
+          "deal"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "trust",
+          "cooperation"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "3139bfaec6e477b4a6e6835e99431e1c9969ff46f491265aaba2ad321f41cfe6",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "user-profile",
+      "name": "user_profile",
+      "filename": "user-profile.svg",
+      "code": "01-09",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 9,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "user_profile"
+      ],
+      "labels": {
+        "en": "User profile",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Circular badge framing a head-and-shoulders user avatar.",
+        "ru": ""
+      },
+      "categories": [
+        "actor",
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "user",
+          "profile",
+          "account",
+          "avatar"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "identity",
+          "member"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "ad026d4cd33131bd5e0fdd1c705f8022a44247bf9f166f83b89020d5dfb0b25c",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "leader-crown",
+      "name": "leader_crown",
+      "filename": "leader-crown.svg",
+      "code": "01-10",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 10,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "leader_crown"
+      ],
+      "labels": {
+        "en": "Leader crown",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Person silhouette topped with a three-point leadership crown.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "leader",
+          "crown",
+          "owner",
+          "lead"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "captain",
+          "chief"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "32f124ea4f7328d6c50a5c206007709ece58fb86c79d6baaef60023ae8bac42f",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "collaborator-pair",
+      "name": "collaborator_pair",
+      "filename": "collaborator-pair.svg",
+      "code": "01-11",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 11,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "collaborator_pair"
+      ],
+      "labels": {
+        "en": "Collaborator pair",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Two person busts connected side by side for pair work.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "collaborator",
+          "pair",
+          "partner",
+          "duo"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "coworkers",
+          "teamwork"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "edcc5c1bdd7d4fa9bb42c429e79e83e05373517995ca8cfd9712b47f06dbf7de",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "thinking-person",
+      "name": "thinking_person",
+      "filename": "thinking-person.svg",
+      "code": "01-12",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 12,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "thinking_person"
+      ],
+      "labels": {
+        "en": "Thinking person",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Person silhouette with a thought bubble floating above.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "thinking",
+          "pondering",
+          "reflection",
+          "ideation"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "thinker",
+          "curious"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "450461742e8098066f45e14f62802828bbd6d15ab3b8000795019f9d1ed49a15",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "runner-action",
+      "name": "runner_action",
+      "filename": "runner-action.svg",
+      "code": "01-13",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 13,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "runner_action"
+      ],
+      "labels": {
+        "en": "Runner action",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Dynamic sprinting figure depicting motion and execution.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "runner",
+          "action",
+          "sprint",
+          "fast"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "execute",
+          "active"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "72b9c5fa12384c56a4db6d73c3769da2b9bdbafa36b05e4e2c013dd342519ad1",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "family-group",
+      "name": "family_group",
+      "filename": "family-group.svg",
+      "code": "01-14",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 14,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "family_group"
+      ],
+      "labels": {
+        "en": "Family group",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Two taller figures beside a smaller figure representing a family.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "family",
+          "household",
+          "parents",
+          "group"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "relatives",
+          "dependents"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "44d289fc59514eaccbe46ad0df334d5c051cf7c3574ea27b3945cbcd471928ca",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "expert-badge",
+      "name": "expert_badge",
+      "filename": "expert-badge.svg",
+      "code": "01-15",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 15,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "expert_badge"
+      ],
+      "labels": {
+        "en": "Expert badge",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Person bust paired with a star-stamped authority ribbon.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "expert",
+          "specialist",
+          "certified",
+          "authority"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "pro",
+          "verified"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "600b5641ef342e64aa9178b0e00487f579eb866d840c147a800a6c67a15253ec",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "community-circle",
+      "name": "community_circle",
+      "filename": "community-circle.svg",
+      "code": "01-16",
+      "group": "people-roles",
+      "group_index": 1,
+      "icon_index": 16,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "community_circle"
+      ],
+      "labels": {
+        "en": "Community circle",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Ring of figures arranged around a shared center.",
+        "ru": ""
+      },
+      "categories": [
+        "actor"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "community",
+          "network",
+          "circle",
+          "society"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "ecosystem",
+          "collective"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "actor",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "3b9f130fdf5be1f2161d14a3040b35c918cb716d6133e2e6058b5604b6f735bd",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "open-book",
+      "name": "open_book",
+      "filename": "open-book.svg",
+      "code": "02-01",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 1,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "open_book"
+      ],
+      "labels": {
+        "en": "Open book",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Open hardcover book with facing pages spread flat.",
+        "ru": ""
+      },
+      "categories": [
+        "data"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "book",
+          "reading",
+          "documentation",
+          "manual"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "guide",
+          "textbook"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "ef65641578f5edfcb69d40ecc3b01d3d3bfb0d8c427b5a8fc987cc4b6497e768",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "bookshelf",
+      "name": "bookshelf",
+      "filename": "bookshelf.svg",
+      "code": "02-02",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 2,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Bookshelf",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Shelf holding upright and leaning volumes in a row.",
+        "ru": ""
+      },
+      "categories": [
+        "data"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "bookshelf",
+          "library",
+          "volumes",
+          "archive"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "collection",
+          "books"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "760469cf21d1870e778c809ba80a13d0c4ff40c281aa53784a90002a7bdca057",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "notebook",
+      "name": "notebook",
+      "filename": "notebook.svg",
+      "code": "02-03",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 3,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Notebook",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Spiral-bound notebook with ruled lines on the cover.",
+        "ru": ""
+      },
+      "categories": [
+        "data"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "notebook",
+          "notes",
+          "journal",
+          "pad"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "diary",
+          "ledger"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "f8ca7bb773cb07a08acafe5f1fbc16dea7f021223e11e50b48a55e06b77ed42f",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "checklist",
+      "name": "checklist",
+      "filename": "checklist.svg",
+      "code": "02-04",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 4,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Checklist",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Clipboard page with checked boxes and task lines.",
+        "ru": ""
+      },
+      "categories": [
+        "evaluation"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "checklist",
+          "tasks",
+          "todo",
+          "audit"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "verification",
+          "list"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "9c2cb2b3868b2f9bcb719658aa44b0679ce0d7e886f3a47f725e9fab03602412",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "graduation-cap",
+      "name": "graduation_cap",
+      "filename": "graduation-cap.svg",
+      "code": "02-05",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 5,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "graduation_cap"
+      ],
+      "labels": {
+        "en": "Graduation cap",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Academic mortarboard cap with a hanging side tassel.",
+        "ru": ""
+      },
+      "categories": [
+        "other"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "graduation",
+          "academic",
+          "degree",
+          "learning"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "university",
+          "study"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "other",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "2bc70e4f5080f08e8c1390048663c78f9aad236bf6ced1ff75e18dde9b9f778e",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "certificate-diploma",
+      "name": "certificate_diploma",
+      "filename": "certificate-diploma.svg",
+      "code": "02-06",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 6,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "certificate_diploma"
+      ],
+      "labels": {
+        "en": "Certificate diploma",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Framed diploma document with a ribbon seal at the corner.",
+        "ru": ""
+      },
+      "categories": [
+        "evaluation"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "certificate",
+          "diploma",
+          "award",
+          "credential"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "license",
+          "qualification"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "7e4e56b8f3f5d9e383e698abb62cc0f8da3f05e84d9d34179219686ba7eae838",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "encyclopedia",
+      "name": "encyclopedia",
+      "filename": "encyclopedia.svg",
+      "code": "02-07",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 7,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Encyclopedia",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Thick stacked reference volumes representing comprehensive knowledge.",
+        "ru": ""
+      },
+      "categories": [
+        "data"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "encyclopedia",
+          "reference",
+          "knowledge",
+          "compendium"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "wiki",
+          "handbook"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "91aab19402c205875d690ac3591cd9d618b2251af3617d184907b9f451089252",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "bookmark",
+      "name": "bookmark",
+      "filename": "bookmark.svg",
+      "code": "02-08",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 8,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Bookmark",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Notched vertical ribbon marker for saving a reference.",
+        "ru": ""
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "bookmark",
+          "save",
+          "pin",
+          "favorite"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "tag",
+          "marker"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "8f7864a700ad5130c8a9b99ce8ba1d69631575bf38b1e2a62f48d72ed4719464",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "highlighter",
+      "name": "highlighter",
+      "filename": "highlighter.svg",
+      "code": "02-09",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 9,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Highlighter",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Chisel-tip highlighter pen angled over a marked stroke.",
+        "ru": ""
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "highlighter",
+          "emphasis",
+          "annotate",
+          "marker"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "highlight",
+          "note"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "573cac6e285efdb74fcbcf6e35ece6831b06f430594fac477242a3a04a0247c6",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "sticky-note",
+      "name": "sticky_note",
+      "filename": "sticky-note.svg",
+      "code": "02-10",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 10,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "sticky_note"
+      ],
+      "labels": {
+        "en": "Sticky note",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Square memo note with a folded bottom-right corner.",
+        "ru": ""
+      },
+      "categories": [
+        "data"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "sticky",
+          "note",
+          "memo",
+          "postit"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "reminder",
+          "card"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "d2df3623d6f528dd5adab7d2f45225deeb9cf0d813368b41212b78449bcc047a",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "flashcards",
+      "name": "flashcards",
+      "filename": "flashcards.svg",
+      "code": "02-11",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 11,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Flashcards",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Overlapping study cards fanned slightly for recall drills.",
+        "ru": ""
+      },
+      "categories": [
+        "data"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "flashcards",
+          "cards",
+          "study",
+          "recall"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "deck",
+          "memory"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "944927d0010c96aedd4ef38861e8efdb2df38e0b1e8010dde381b15601748496",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "lecture-board",
+      "name": "lecture_board",
+      "filename": "lecture-board.svg",
+      "code": "02-12",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 12,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "lecture_board"
+      ],
+      "labels": {
+        "en": "Lecture board",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Presentation easel stand holding a diagrammed whiteboard.",
+        "ru": ""
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "lecture",
+          "board",
+          "whiteboard",
+          "easel"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "presentation",
+          "chalkboard"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "other",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "0194739f021d89909903e2699ab75ed00cec83ca4e265ff0f3e7a3b1d7b45e52",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "library-building",
+      "name": "library_building",
+      "filename": "library-building.svg",
+      "code": "02-13",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 13,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "library_building"
+      ],
+      "labels": {
+        "en": "Library building",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Classical columned facade with a triangular pediment roof.",
+        "ru": ""
+      },
+      "categories": [
+        "service"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "library",
+          "building",
+          "institution",
+          "archive"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "museum",
+          "academy"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "service",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "df815ba2f17e7ca9c8fda401092d9ba5367b46133002005ef148564a186ae77f",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "quiz-paper",
+      "name": "quiz_paper",
+      "filename": "quiz-paper.svg",
+      "code": "02-14",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 14,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "quiz_paper"
+      ],
+      "labels": {
+        "en": "Quiz paper",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Exam sheet with question marks and choice lines.",
+        "ru": ""
+      },
+      "categories": [
+        "evaluation"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "quiz",
+          "exam",
+          "test",
+          "assessment"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "questionnaire",
+          "survey"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "data",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "5314829dac8dc27a5351e7b322f9ef276c02932395b16281e99291416e24039b",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "research-magnifier",
+      "name": "research_magnifier",
+      "filename": "research-magnifier.svg",
+      "code": "02-15",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 15,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "research_magnifier"
+      ],
+      "labels": {
+        "en": "Research magnifier",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Hand lens inspecting a detailed document page.",
+        "ru": ""
+      },
+      "categories": [
+        "evaluation"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "research",
+          "magnifier",
+          "search",
+          "inspect"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "investigate",
+          "discovery"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "8c822d4e434cfcdc82838ef2ccf04b59fca1aeeb6d3f49a02ac9d65ca082b0f5",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "lightbulb-idea",
+      "name": "lightbulb_idea",
+      "filename": "lightbulb-idea.svg",
+      "code": "02-16",
+      "group": "study-knowledge",
+      "group_index": 2,
+      "icon_index": 16,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "lightbulb_idea"
+      ],
+      "labels": {
+        "en": "Lightbulb idea",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Radiating incandescent bulb symbolizing an insight or idea.",
+        "ru": ""
+      },
+      "categories": [
+        "other"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "lightbulb",
+          "idea",
+          "insight",
+          "innovation"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "brainstorm",
+          "concept"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "7dd7383c0206cac963189841bfff57314a19349478b87e44e79badcb53119c55",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "start-play",
+      "name": "start_play",
+      "filename": "start-play.svg",
+      "code": "03-01",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 1,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "start_play"
+      ],
+      "labels": {
+        "en": "Start play",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Bold right-pointing triangle marking a workflow start or play action.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "start",
+          "play",
+          "begin",
+          "launch"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "run",
+          "trigger"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "53a539d8991755d10553626161f18e5483d76ff407b722f9363e7db892e9180a",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "finish-flag",
+      "name": "finish_flag",
+      "filename": "finish-flag.svg",
+      "code": "03-02",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 2,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "finish_flag"
+      ],
+      "labels": {
+        "en": "Finish flag",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Checkered flag mounted on an angled pole marking completion.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "finish",
+          "flag",
+          "complete",
+          "goal"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "done",
+          "end"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "60c710b1b9d4bf8ba285a6a17d6400e861872f13cf0db3ca2eb9d513fe7447d9",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "milestone",
+      "name": "milestone",
+      "filename": "milestone.svg",
+      "code": "03-03",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 3,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Milestone",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Flagged marker planted on a checkpoint mound along a path.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "milestone",
+          "checkpoint",
+          "phase",
+          "marker"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "deliverable",
+          "stage"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "1edbbabc3525ef65bd3ebf56ed4506bcc86ab47ba8f36c07a879251706c973a3",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "fork-branch",
+      "name": "fork_branch",
+      "filename": "fork-branch.svg",
+      "code": "03-04",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 4,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "fork_branch"
+      ],
+      "labels": {
+        "en": "Fork branch",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Single incoming stem splitting into two diverging arrow paths.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "fork",
+          "branch",
+          "split",
+          "diverge"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "routing",
+          "decision"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "a8317ea9d31f20ee61b536ad0edc28a93dfdf8d172740c87e5622cc34debb7f8",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "merge-arrows",
+      "name": "merge_arrows",
+      "filename": "merge-arrows.svg",
+      "code": "03-05",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 5,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "merge_arrows"
+      ],
+      "labels": {
+        "en": "Merge arrows",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Two incoming paths converging into a single forward arrow.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "merge",
+          "converge",
+          "join",
+          "combine"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "unify",
+          "integrate"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "9aba62f228cff45e61fd03c680ade54748ac752a06b6faa10ac25474f77b8130",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "cycle-loop",
+      "name": "cycle_loop",
+      "filename": "cycle-loop.svg",
+      "code": "03-06",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 6,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "cycle_loop"
+      ],
+      "labels": {
+        "en": "Cycle loop",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Two curved arrows forming a continuous circular feedback loop.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "cycle",
+          "loop",
+          "repeat",
+          "iteration"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "refresh",
+          "recurring"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "99e9afc7d7ba2773c2d8921f7870f5034c0d5ee93c332e9d5e75767ce11f9db7",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "feedback-return",
+      "name": "feedback_return",
+      "filename": "feedback-return.svg",
+      "code": "03-07",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 7,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "feedback_return"
+      ],
+      "labels": {
+        "en": "Feedback return",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Curved return arrow looping back to an earlier stage.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "feedback",
+          "return",
+          "retry",
+          "back"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "reply",
+          "rework"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "4a965c0205e358774af50bae46237e581fe1ef8e6533039b886f86f308032bd6",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "funnel-filter",
+      "name": "funnel_filter",
+      "filename": "funnel-filter.svg",
+      "code": "03-08",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 8,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "funnel_filter"
+      ],
+      "labels": {
+        "en": "Funnel filter",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Wide-mouth conical funnel narrowing to a filtered spout.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "funnel",
+          "filter",
+          "sieve",
+          "narrow"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "triage",
+          "refine"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "14c934493396182347fce18b482bbb125b1983a0fda30acaf8655bcd0640ac45",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "pipeline-steps",
+      "name": "pipeline_steps",
+      "filename": "pipeline-steps.svg",
+      "code": "03-09",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 9,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "pipeline_steps"
+      ],
+      "labels": {
+        "en": "Pipeline steps",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Three sequential stage boxes linked by rightward arrows.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "pipeline",
+          "steps",
+          "stages",
+          "workflow"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "sequence",
+          "chain"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "45726bc18e43805018070751afd46a65ca92519332b6f33ac18e4e8f9bb57a64",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "timeline-nodes",
+      "name": "timeline_nodes",
+      "filename": "timeline-nodes.svg",
+      "code": "03-10",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 10,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "timeline_nodes"
+      ],
+      "labels": {
+        "en": "Timeline nodes",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Horizontal track punctuated by ordered milestone circles.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "timeline",
+          "nodes",
+          "schedule",
+          "roadmap"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "history",
+          "chronology"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "chart",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "af23ab12abe1d58e0c5aa31cf3d6bcf309a97857f48fba156e97de645da46cc2",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "priority-stars",
+      "name": "priority_stars",
+      "filename": "priority-stars.svg",
+      "code": "03-11",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 11,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "priority_stars"
+      ],
+      "labels": {
+        "en": "Priority stars",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Three five-point stars highlighting top priority or rating.",
+        "ru": ""
+      },
+      "categories": [
+        "evaluation"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "priority",
+          "stars",
+          "rating",
+          "rank"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "important",
+          "featured"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "5fee891d533ea7b20f20e6ee2aca9f8a42803ef1ad1aa60bddb949298d53b8b5",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "scales-compare",
+      "name": "scales_compare",
+      "filename": "scales-compare.svg",
+      "code": "03-12",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 12,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "scales_compare"
+      ],
+      "labels": {
+        "en": "Scales compare",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Balanced two-pan beam scale for comparing trade-offs.",
+        "ru": ""
+      },
+      "categories": [
+        "evaluation"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "scales",
+          "compare",
+          "balance",
+          "tradeoff"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "weigh",
+          "fairness"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "77d4f913422129cc848e89d494add1cc7b41281fd02899400a5bae2c81968a5d",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "pros-cons-split",
+      "name": "pros_cons_split",
+      "filename": "pros-cons-split.svg",
+      "code": "03-13",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 13,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "pros_cons_split"
+      ],
+      "labels": {
+        "en": "Pros and cons split",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Split circle pairing a plus sign on one side and minus on the other.",
+        "ru": ""
+      },
+      "categories": [
+        "evaluation"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "pros",
+          "cons",
+          "split",
+          "tradeoff"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "plus-minus",
+          "comparison"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "9d0ba6aed49e3276618abcf2a76c9b4fff6263a01f0eab531da41c99ea3d3960",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "decision-diamond",
+      "name": "decision_diamond",
+      "filename": "decision-diamond.svg",
+      "code": "03-14",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 14,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "decision_diamond"
+      ],
+      "labels": {
+        "en": "Decision diamond",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Flowchart diamond enclosing a bold question mark.",
+        "ru": ""
+      },
+      "categories": [
+        "pipeline"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "decision",
+          "diamond",
+          "condition",
+          "branch"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "gateway",
+          "choice"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "068b965534a997a74eb29aeed246a0537fea3ca25c5dc3c992a2ce46fdf67da4",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "target-bullseye",
+      "name": "target_bullseye",
+      "filename": "target-bullseye.svg",
+      "code": "03-15",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 15,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "target_bullseye"
+      ],
+      "labels": {
+        "en": "Target bullseye",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Concentric target rings struck in the center by a feathered arrow.",
+        "ru": ""
+      },
+      "categories": [
+        "evaluation"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "target",
+          "bullseye",
+          "goal",
+          "objective"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "aim",
+          "okr"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "8e2a3e8f2f5663652959f4a416f941a1ab96d370e1c0379f2d3992383e077f1e",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "stairs-progress",
+      "name": "stairs_progress",
+      "filename": "stairs-progress.svg",
+      "code": "03-16",
+      "group": "process-decisions",
+      "group_index": 3,
+      "icon_index": 16,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "stairs_progress"
+      ],
+      "labels": {
+        "en": "Stairs progress",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Ascending staircase steps topped with a rising growth arrow.",
+        "ru": ""
+      },
+      "categories": [
+        "chart"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "stairs",
+          "progress",
+          "growth",
+          "climb"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "step-up",
+          "advancement"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "chart",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "e15723620919c5ab2de0f3db2cf8f9a5e67700af31e3069e1ab20f387798da8d",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "clock",
+      "name": "clock",
+      "filename": "clock.svg",
+      "code": "04-01",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 1,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Clock",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Round analog clock face with hour and minute hands.",
+        "ru": ""
+      },
+      "categories": [
+        "observability"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "clock",
+          "time",
+          "schedule",
+          "hours"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "watch",
+          "duration"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "e8a4a4bfc239a2b886cdc24a90c4c2c23d0add86a13491d1fa71b67fec0f99fa",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "stopwatch",
+      "name": "stopwatch",
+      "filename": "stopwatch.svg",
+      "code": "04-02",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 2,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Stopwatch",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Round chronometer with top crown button and elapsed hand.",
+        "ru": ""
+      },
+      "categories": [
+        "observability"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "stopwatch",
+          "timer",
+          "latency",
+          "speed"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "countdown",
+          "pace"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "4a18b235c037d2122795d36fd401a9e813c06011025b56c38440cb22a6a06e7e",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "calendar",
+      "name": "calendar",
+      "filename": "calendar.svg",
+      "code": "04-03",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 3,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Calendar",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Ring-bound monthly calendar grid marking scheduled dates.",
+        "ru": ""
+      },
+      "categories": [
+        "observability"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "calendar",
+          "date",
+          "schedule",
+          "event"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "planner",
+          "deadline"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "c7dca55785c7eebefdf90a0f665eaf9f815711d419f1527be0205a0116e3f9f7",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "hourglass",
+      "name": "hourglass",
+      "filename": "hourglass.svg",
+      "code": "04-04",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 4,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Hourglass",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Sandglass timer with upper and lower glass bulbs.",
+        "ru": ""
+      },
+      "categories": [
+        "observability"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "hourglass",
+          "waiting",
+          "timeout",
+          "elapsed"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "sandglass",
+          "pending"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "de4b26b6cee1819681901e7aa3fb08ddb5c3766b59ae4bf7f1c3e74de2924ac2",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "alarm-bell",
+      "name": "alarm_bell",
+      "filename": "alarm-bell.svg",
+      "code": "04-05",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 5,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "alarm_bell"
+      ],
+      "labels": {
+        "en": "Alarm bell",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Ringing notification bell with motion lines at the sides.",
+        "ru": ""
+      },
+      "categories": [
+        "observability"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "alarm",
+          "bell",
+          "alert",
+          "notification"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "reminder",
+          "ping"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "dd0a219adecc2f8096a065ff2bcbe6aa6c301073ec56ff0e357c4c5819598701",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "checkmark-circle",
+      "name": "checkmark_circle",
+      "filename": "checkmark-circle.svg",
+      "code": "04-06",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 6,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "checkmark_circle"
+      ],
+      "labels": {
+        "en": "Checkmark circle",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Circle enclosing a bold approval or success checkmark.",
+        "ru": ""
+      },
+      "categories": [
+        "evaluation"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "checkmark",
+          "success",
+          "ok",
+          "approved"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "pass",
+          "done"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "efdf6cc167b048bc2ed6ad2bb133aa59cd4846bb3597ec613aaf690b0112e1db",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "warning-triangle",
+      "name": "warning_triangle",
+      "filename": "warning-triangle.svg",
+      "code": "04-07",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 7,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "warning_triangle"
+      ],
+      "labels": {
+        "en": "Warning triangle",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Rounded triangle enclosing an exclamation mark caution sign.",
+        "ru": ""
+      },
+      "categories": [
+        "risk"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "warning",
+          "caution",
+          "alert",
+          "risk"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "attention",
+          "hazard"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "risk",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "2ad87d4014710794c033c1d90b7bbca951979fbf8105a101137feecf974e6e0e",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "error-cross",
+      "name": "error_cross",
+      "filename": "error-cross.svg",
+      "code": "04-08",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 8,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "error_cross"
+      ],
+      "labels": {
+        "en": "Error cross",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Heavy diagonal X mark denoting failure, block, or error.",
+        "ru": ""
+      },
+      "categories": [
+        "risk"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "error",
+          "cross",
+          "fail",
+          "cancel"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "reject",
+          "invalid"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "risk",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "16398ba4af2520b7c0e115b297c1db358f910a5e82bfa6c268f1300372fb9d26",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "info-circle",
+      "name": "info_circle",
+      "filename": "info-circle.svg",
+      "code": "04-09",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 9,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "info_circle"
+      ],
+      "labels": {
+        "en": "Info circle",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Circle enclosing a lowercase information letter i.",
+        "ru": ""
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "info",
+          "information",
+          "details",
+          "help"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "about",
+          "notice"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "229b25310b08127cf1fad595c1d6956e74fa02d05054b3d9a3b33ae93bcbbb6c",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "question-circle",
+      "name": "question_circle",
+      "filename": "question-circle.svg",
+      "code": "04-10",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 10,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "question_circle"
+      ],
+      "labels": {
+        "en": "Question circle",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Circle enclosing a question mark for unknown or help states.",
+        "ru": ""
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "question",
+          "help",
+          "unknown",
+          "faq"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "query",
+          "support"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "event",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "aee6befc953c5a8fa521c4c7b062fd2a3b7302ed0736f84679d2fac14add2704",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "lock",
+      "name": "lock",
+      "filename": "lock.svg",
+      "code": "04-11",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 11,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Lock",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Closed padlock body with a curved shackle for access control.",
+        "ru": ""
+      },
+      "categories": [
+        "security"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "lock",
+          "security",
+          "private",
+          "protected"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "padlock",
+          "locked"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "7535527cc0648509814f572c145038552c1cdfc71eb779e1b4726b0b3107fabf",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "key",
+      "name": "key",
+      "filename": "key.svg",
+      "code": "04-12",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 12,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [],
+      "labels": {
+        "en": "Key",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Diagonal skeleton key with circular bow and notched teeth.",
+        "ru": ""
+      },
+      "categories": [
+        "security"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "key",
+          "access",
+          "unlock",
+          "credential"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "secret",
+          "passkey"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "64fee2be499e5250312d471dbecb4703148c654eca86daa151e96b61ae215157",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "gear-settings",
+      "name": "gear_settings",
+      "filename": "gear-settings.svg",
+      "code": "04-13",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 13,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "gear_settings"
+      ],
+      "labels": {
+        "en": "Gear settings",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Eight-tooth mechanical cog representing configuration and settings.",
+        "ru": ""
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "gear",
+          "settings",
+          "config",
+          "preferences"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "cog",
+          "options"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "aa9303e8c8d609b0a430fb2d72f2e9d0e6b8488cd9b67afd39dab2ec35792fc0",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "wrench-tool",
+      "name": "wrench_tool",
+      "filename": "wrench-tool.svg",
+      "code": "04-14",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 14,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "wrench_tool"
+      ],
+      "labels": {
+        "en": "Wrench tool",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Diagonal open-end wrench representing maintenance or repair.",
+        "ru": ""
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "wrench",
+          "tool",
+          "repair",
+          "fix"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "maintenance",
+          "build"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "fb16113319e505e6b98c90fc59f9499f25e4eb14f9b121b00384aa7acbdddf28",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "map-compass",
+      "name": "map_compass",
+      "filename": "map-compass.svg",
+      "code": "04-15",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 15,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "map_compass"
+      ],
+      "labels": {
+        "en": "Map compass",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Directional compass rose dial with a pointed needle.",
+        "ru": ""
+      },
+      "categories": [
+        "interface"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "compass",
+          "navigation",
+          "direction",
+          "explore"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "guide",
+          "bearing"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "f57c4fd7a0c33f692ad099e5ce7dce9a8a6a8bb27b74da51dc8fc237984b321d",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    },
+    {
+      "id": "battery-energy",
+      "name": "battery_energy",
+      "filename": "battery-energy.svg",
+      "code": "04-16",
+      "group": "time-status-tools",
+      "group_index": 4,
+      "icon_index": 16,
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "battery_energy"
+      ],
+      "labels": {
+        "en": "Battery energy",
+        "ru": ""
+      },
+      "descriptions": {
+        "en": "Horizontal battery cell with charged capacity bars.",
+        "ru": ""
+      },
+      "categories": [
+        "observability"
+      ],
+      "domains": [
+        "general"
+      ],
+      "keywords": {
+        "en": [
+          "battery",
+          "energy",
+          "power",
+          "capacity"
+        ],
+        "ru": []
+      },
+      "synonyms": {
+        "en": [
+          "charge",
+          "level"
+        ],
+        "ru": []
+      },
+      "negative_keywords": {
+        "en": [],
+        "ru": []
+      },
+      "visual_kind": "control",
+      "provenance": {
+        "source_kind": "project-authored",
+        "source_ref": "assets/PROVENANCE.md#monochrome-icon-packs",
+        "license_spdx": "MIT",
+        "svg_sha256": "e81bbb543fbb8905e694dc380f0c93550274f05174f37fb902b806de7d6c1bbd",
+        "source_url": "https://github.com/locus-forge/locus-draw",
+        "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
+        "attribution": "Project-authored by Locus Forge contributors."
+      }
+    }
+  ]
+}

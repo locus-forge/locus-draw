@@ -1,9 +1,11 @@
-import { iconIds } from './iconIds.js';
+import { iconIds, tintableIconIds } from './iconIds.js';
 import { EDITORIAL_V2_PROFILE, isRoleCardProfile } from './profiles.js';
 import { isPlainText } from './safety.js';
 
 const ids = new Set(iconIds);
+const tintableIds = new Set(tintableIconIds);
 export const isIconId = (id: unknown): id is string => typeof id === 'string' && ids.has(id);
+export const isTintableIconId = (id: unknown): id is string => typeof id === 'string' && tintableIds.has(id);
 export type NodeShape = 'card' | 'cylinder' | 'hexagon' | 'document';
 export type NodeAppearance = { iconId?: string; shape?: NodeShape; badge?: string };
 export const appearanceFields = ['iconId', 'shape', 'badge'] as const;

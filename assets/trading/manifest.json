@@ -350,7 +350,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "5c381429ebc02ceeee51bf7de3f15d26e7ebfa3dc146c0b4dc6eeff7b214174d",
+        "svg_sha256": "d695c790ebe78b226726441aa5f6ecd88076992528befe0bd47f099052d0fa03",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -423,7 +423,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "8df729546515da176c600d38e941b7419bb3c53cbf49acd2b4dc25490db68188",
+        "svg_sha256": "a6aa48740dc9b1a565c186af9679eea36d8427881b89da6860c95449649dabd4",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -1140,7 +1140,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "3e62c7f4750ab156e63117ef6302470ba068a977b10d324ffa9809fa87a74219",
+        "svg_sha256": "a281e73ce35b6a6561e48a552442288ad23c9e7abbf9849c4cc3ad269dc76b7d",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -1425,7 +1425,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "97bfc59c54d05c66d14320a5af9e7abc294c0ce60a492fdac08d84567b6577e1",
+        "svg_sha256": "3b9dbed8e66f3f1ee6d28bcffe2652c41fc27b23cb11fb166a6ccc528f664fd1",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -1501,7 +1501,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "4246688cf0000bde428d9dbc14d9739f3e8080097b4601a45657f80d86fef75b",
+        "svg_sha256": "8874df21c0f4b5a1617f20d154e4fff1dd037b61a5f9e18d328e837295f8c7e0",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -1573,7 +1573,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "cfefe92625f3deddf67bc92ead3849be101e7c834cb26cc6c01edf4d6ea13826",
+        "svg_sha256": "01ffa41d57c9944fe3fcd720c3d62764a5dbdf36f6ae8c664c68f11d9fb22f94",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -1785,7 +1785,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "e58cff263c67b7a2a47964a2ebc7891d44dc72b18fda44c217f8b7c34c844b60",
+        "svg_sha256": "690a15092205048160a33a15a179e0cbf18ca9c6f73c88a190ece4782ae29a49",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -1854,7 +1854,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "8565881e1d1b0885f1763c8ec67d996cac2e6eda4e4b876a71148f66b07b7895",
+        "svg_sha256": "af6dc04f57c090fde65c21e0e8e6ea5ce7a2961ad4f8e3f4ad230b9e50ee3133",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -2138,7 +2138,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "ac700cfeb90a48da465567a3a4371a3485c61ec4943049a7cd786c8c777e9efc",
+        "svg_sha256": "c3b68c3f0b96880e6bf6c5eda6ebeca862d5cb6d2377f1af5c8da7493629f073",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -2211,7 +2211,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "3c385bb62d667fcda6f7ae2043a670db84ae5d4267b3a4e2af24c16f51ede4c9",
+        "svg_sha256": "6afc7b038dee1639187dd59809421816e215c17182583dc91f71e77cacd2771d",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -2287,7 +2287,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "aba2dc2f4045aafa4c7703664181411db414b5ebbada6a6672377b2225695e9c",
+        "svg_sha256": "2e22c5f8c77975c223674c3097e5eb69a1c6e66702fcf2d0c826baa0a5ef7e6b",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -2359,7 +2359,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "47986bd47a05d7ac7f950d9ac13a6c25d7e9f90f3300a25c40654239f2633419",
+        "svg_sha256": "2254e55116298a27417e4d42927051100741903f0fdf8f24667a4814ea46f8e7",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -2432,7 +2432,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "8792a3d624660c35d80f8277c13d6c8161a9fa837d47e72214feb72416feb651",
+        "svg_sha256": "dd180f73f42d896815a520a317ee708af921624b61eaf8ed811cedb580a4030a",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -2504,7 +2504,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "cc02926b862eba2a22345202f77cf922d9483f80ac533f2bf904fa0518ab2e90",
+        "svg_sha256": "bf92d3a4f423f20dae0f2cbd64cb9220f89ac4a909d02fb11f86eed8399501b7",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -2719,7 +2719,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "f8c189c5bd5d99292c9cab2f89695e1ef5106ebc73d772ac065bc53b58a544b0",
+        "svg_sha256": "e511225bdd4dd7e949edab77017a196613a2a58b157b220559e0e338e061de8b",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -2792,7 +2792,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "d174edaa47db70f35a990422d3041d6111f50ef41b6d45568df8c0b5ded840a2",
+        "svg_sha256": "531e63fccb506cefd20eb0184f670a1303478eed05c0c9fb077436b74f27d1c1",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -3372,7 +3372,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "f660a204dbd415ac3e83f3794b061cdbed4ce00a742b8668dae9b45562d3802d",
+        "svg_sha256": "838a3a82f158b03d7100c4c67b15df93844bdc1b130fbd7a13dae72143cc9942",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -3446,7 +3446,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "7c1e53b365ed25b60e29fff293f8f9ef737b96e930a0f70e5fb26ccbd49d9bd2",
+        "svg_sha256": "8a81875d5225a065c08c445b992bd340c908430277e685b3c3b6829bb962154b",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -3520,7 +3520,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "ce6cc21f96663378533d2820d23ba6b6d78e425f384d26d9dad6bf68a4990850",
+        "svg_sha256": "d16ad00dcc137f00941fff782e77bf68a2046f1245c7667fd98be5b63f63bdd2",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -3592,7 +3592,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "1c91a693dae808d354cb0c2455586b2dec684b21d3fb3bbcd262a0d9f359110b",
+        "svg_sha256": "26b35e3929dc60a676f297dcbac6b0458da179f9a236c93db9d2b74f56fa7377",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -3664,7 +3664,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "7eefea99cd9ac51e811eb6f3ad74ca636e099e579012b209b8d5117f8ca05ff5",
+        "svg_sha256": "fba6276e82790313c8064a882726aa467b95d65f01a8f5c4c021bcccec1ec092",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -3739,7 +3739,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "2f7020dfffae37147a45cd7eb32deaaed3990621b1def25bb0bfbad77359fd8b",
+        "svg_sha256": "81b35f418c29e81ad412e3f958667bdc6132ff754593b61887af87f2408de9df",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -3811,7 +3811,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "29965565dad61a9555cfb03f6788d587426304960d6e80cb14b007e3374f6bf5",
+        "svg_sha256": "0801eec95d92ec215da32360cf475cf75209570fb2142ab1efcae8313d62c7d0",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -3882,7 +3882,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "ebc7feedd6c96f301791c869d136c7ef26adaf735e024a3f08efc9fdc8333695",
+        "svg_sha256": "683daa0865835469bce0d5244e78bfbf34d81ea4d8814f2420c07347b45d5f65",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -3958,7 +3958,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "49923ed7fe11c8a067e3247e31af02a35b2e0c71d3e5e5882062dc41a308079d",
+        "svg_sha256": "68834b298fa0b1ecfff65bdffcd4017a90fee17f745ac8c8ad8f7fe3f4afc2b2",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -4030,7 +4030,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "d4ff210b81fc1701ffcb4bc7f4eb002c792222f2f16d2bbfe8fdde53fc57b643",
+        "svg_sha256": "1a04184e274d60e0a8c309489105126678acf21414854ed6c90576db8ffedf20",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -4102,7 +4102,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "152faeef964e51f15cf3ddf62466384f2d820f002d34b936d5cef7b22a8e2a54",
+        "svg_sha256": "0ba489f9f2b91ed1d36bba8a347e3b880b463ada5a652609e8e425f54db9f412",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -4174,7 +4174,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "e46279a9ce2fa96f14357f6bcced3c7bc98f267c3f7e97ac9690b1b20b466fd5",
+        "svg_sha256": "45cd7741d6818bd46a459e20ba2f22689ea66384f9a600c191709e03be5674b1",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -4394,7 +4394,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "119ea6c3b86e021bd364884ca43dda26b13ecfe46a5093ade8d518add3c223b9",
+        "svg_sha256": "bff6e0cb2091a23772792343c241f9a88e28153c69c4731859ed4a8d55bdcfd9",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -4469,7 +4469,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "640f761d6365250135a2ea8bad9d77c061f0bc0d27725fd47adbfac16c38bccf",
+        "svg_sha256": "51a401d387f0ad08ce825c9aeeacd560e12156bf5d4aa72960f0550ce803d77f",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -4544,7 +4544,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "934a722232237d4691825d56f54aaf710d18bf6428d3cab165d290021e097de2",
+        "svg_sha256": "6f23d32ca06efaa1556db26e670bf94f8ab9fe421ef4b2812c1c8a4c2a250260",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."
@@ -4617,7 +4617,7 @@
         "source_kind": "project-authored",
         "source_ref": "assets/PROVENANCE.md#project-authored-bundled-assets",
         "license_spdx": "MIT",
-        "svg_sha256": "0b6da6329cccedf608ec7ed04bdea6d675d21f7877ba2b2bd22870345ae94b5a",
+        "svg_sha256": "82c4fb988f96222204f31b87f6e3a1ab9d5a5ba0c045120a742bd4e34e692f0b",
         "source_url": "https://github.com/locus-forge/locus-draw",
         "license_url": "https://github.com/locus-forge/locus-draw/blob/main/LICENSE",
         "attribution": "Project-authored by Locus Forge contributors."

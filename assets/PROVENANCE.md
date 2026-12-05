@@ -30,3 +30,7 @@ enter a bundled manifest.
 ## Architecture outlines
 
 The twelve `arch_*` drawings were authored for Locus Draw on a 24-unit grid. They ship under the project’s MIT license in the core pack. Their descriptors reference this section and identify the packaged SVG before any per-card ink is applied.
+
+## Monochrome icon packs
+
+The project maintainers attested on 2026-12-05 that the bundled monochrome `general` (64 SVGs) and `tech` (64 SVGs) packs were authored for Locus Draw on a 512-unit `currentColor` grid. They ship under the repository's top-level [`MIT` license](../LICENSE). Their descriptors reference this section (`assets/PROVENANCE.md#monochrome-icon-packs`) and bind each packaged SVG through its exact `provenance.svg_sha256` digest.

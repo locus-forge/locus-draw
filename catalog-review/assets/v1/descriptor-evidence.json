@@ -156,7 +156,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_agent_planner_01-03.svg#desc:Агент/робот + чеклист шагов"
+          "ref": "assets/core/svg/agents_agent_planner_01-03.svg#desc:Agent robot beside a checklist of planned steps"
         }
       ]
     },
@@ -189,7 +189,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_agent_planner_01-03.svg#desc:Агент/робот + чеклист шагов"
+          "ref": "assets/core/svg/agents_agent_planner_01-03.svg#desc:Agent robot beside a checklist of planned steps"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -226,7 +226,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_tool_call_01-04.svg#desc:Роботизированная рука или гаечный ключ + стрелка"
+          "ref": "assets/core/svg/agents_tool_call_01-04.svg#desc:Wrench tool paired with an outgoing invocation arrow"
         }
       ]
     },
@@ -259,7 +259,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_tool_call_01-04.svg#desc:Роботизированная рука или гаечный ключ + стрелка"
+          "ref": "assets/core/svg/agents_tool_call_01-04.svg#desc:Wrench tool paired with an outgoing invocation arrow"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -296,7 +296,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_function_router_01-05.svg#desc:Узел-маршрутизатор, расходящийся на функции"
+          "ref": "assets/core/svg/agents_function_router_01-05.svg#desc:Router node branching out to multiple callable functions"
         }
       ]
     },
@@ -329,7 +329,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_function_router_01-05.svg#desc:Узел-маршрутизатор, расходящийся на функции"
+          "ref": "assets/core/svg/agents_function_router_01-05.svg#desc:Router node branching out to multiple callable functions"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -366,7 +366,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_rag_retriever_01-06.svg#desc:Книги/документы + стрелка в LLM"
+          "ref": "assets/core/svg/agents_rag_retriever_01-06.svg#desc:Documents and books feeding through an arrow into an LLM"
         }
       ]
     },
@@ -399,7 +399,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_rag_retriever_01-06.svg#desc:Книги/документы + стрелка в LLM"
+          "ref": "assets/core/svg/agents_rag_retriever_01-06.svg#desc:Documents and books feeding through an arrow into an LLM"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -436,7 +436,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_prompt_template_01-07.svg#desc:Карточка с {variables}"
+          "ref": "assets/core/svg/agents_prompt_template_01-07.svg#desc:Prompt card containing variable placeholders in braces"
         }
       ]
     },
@@ -469,7 +469,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_prompt_template_01-07.svg#desc:Карточка с {variables}"
+          "ref": "assets/core/svg/agents_prompt_template_01-07.svg#desc:Prompt card containing variable placeholders in braces"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -506,7 +506,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_context_window_01-08.svg#desc:Стопка сообщений/документов в рамке окна"
+          "ref": "assets/core/svg/agents_context_window_01-08.svg#desc:Stack of messages and documents inside a window frame"
         }
       ]
     },
@@ -539,7 +539,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_context_window_01-08.svg#desc:Стопка сообщений/документов в рамке окна"
+          "ref": "assets/core/svg/agents_context_window_01-08.svg#desc:Stack of messages and documents inside a window frame"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -576,7 +576,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_multi_agent_orchestrator_01-09.svg#desc:Несколько агентов, соединённых центральным узлом"
+          "ref": "assets/core/svg/agents_multi_agent_orchestrator_01-09.svg#desc:Multiple agents coordinated through a central orchestrator hub"
         }
       ]
     },
@@ -609,7 +609,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_multi_agent_orchestrator_01-09.svg#desc:Несколько агентов, соединённых центральным узлом"
+          "ref": "assets/core/svg/agents_multi_agent_orchestrator_01-09.svg#desc:Multiple agents coordinated through a central orchestrator hub"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -708,7 +708,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_monitoring_dashboard_01-11.svg#desc:Экран с несколькими метриками модели"
+          "ref": "assets/core/svg/agents_monitoring_dashboard_01-11.svg#desc:Monitoring screen displaying multiple model metrics"
         }
       ]
     },
@@ -741,7 +741,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_monitoring_dashboard_01-11.svg#desc:Экран с несколькими метриками модели"
+          "ref": "assets/core/svg/agents_monitoring_dashboard_01-11.svg#desc:Monitoring screen displaying multiple model metrics"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -778,7 +778,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_model_deployment_01-12.svg#desc:Ракета + маленькая модель/чип"
+          "ref": "assets/core/svg/agents_model_deployment_01-12.svg#desc:Launch rocket paired with a compact model chip"
         }
       ]
     },
@@ -811,7 +811,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_model_deployment_01-12.svg#desc:Ракета + маленькая модель/чип"
+          "ref": "assets/core/svg/agents_model_deployment_01-12.svg#desc:Launch rocket paired with a compact model chip"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -848,7 +848,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_rollback_version_01-13.svg#desc:Стрелка назад к предыдущей версии"
+          "ref": "assets/core/svg/agents_rollback_version_01-13.svg#desc:Counterclockwise arrow reverting to a previous version"
         }
       ]
     },
@@ -881,7 +881,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_rollback_version_01-13.svg#desc:Стрелка назад к предыдущей версии"
+          "ref": "assets/core/svg/agents_rollback_version_01-13.svg#desc:Counterclockwise arrow reverting to a previous version"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -918,7 +918,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_confusion_matrix_01-14.svg#desc:Матрица 2×2 для классификации"
+          "ref": "assets/core/svg/agents_confusion_matrix_01-14.svg#desc:Two-by-two classification confusion matrix grid"
         }
       ]
     },
@@ -951,7 +951,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_confusion_matrix_01-14.svg#desc:Матрица 2×2 для классификации"
+          "ref": "assets/core/svg/agents_confusion_matrix_01-14.svg#desc:Two-by-two classification confusion matrix grid"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -988,7 +988,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_roc_curve_01-15.svg#desc:ROC-кривая с диагональю"
+          "ref": "assets/core/svg/agents_roc_curve_01-15.svg#desc:ROC curve plotted above a diagonal baseline"
         }
       ]
     },
@@ -1021,7 +1021,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_roc_curve_01-15.svg#desc:ROC-кривая с диагональю"
+          "ref": "assets/core/svg/agents_roc_curve_01-15.svg#desc:ROC curve plotted above a diagonal baseline"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -1058,7 +1058,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_precision_recall_balance_01-16.svg#desc:Весы между precision и recall"
+          "ref": "assets/core/svg/agents_precision_recall_balance_01-16.svg#desc:Balance scale weighing precision against recall"
         }
       ]
     },
@@ -1091,7 +1091,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_precision_recall_balance_01-16.svg#desc:Весы между precision и recall"
+          "ref": "assets/core/svg/agents_precision_recall_balance_01-16.svg#desc:Balance scale weighing precision against recall"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -1562,7 +1562,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_guardrails_01-24.svg#desc:Рельсы/ограждение вокруг AI-ответа"
+          "ref": "assets/core/svg/agents_guardrails_01-24.svg#desc:Protective guardrails framing an AI response"
         }
       ]
     },
@@ -1595,7 +1595,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_guardrails_01-24.svg#desc:Рельсы/ограждение вокруг AI-ответа"
+          "ref": "assets/core/svg/agents_guardrails_01-24.svg#desc:Protective guardrails framing an AI response"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -1880,7 +1880,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_pii_masking_01-29.svg#desc:ID-карта или лицо с замазанными полями"
+          "ref": "assets/core/svg/agents_pii_masking_01-29.svg#desc:Identity card with redacted sensitive fields"
         }
       ]
     },
@@ -1913,7 +1913,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_pii_masking_01-29.svg#desc:ID-карта или лицо с замазанными полями"
+          "ref": "assets/core/svg/agents_pii_masking_01-29.svg#desc:Identity card with redacted sensitive fields"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -1950,7 +1950,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_sandbox_executor_01-30.svg#desc:Код/команда внутри защищённого куба"
+          "ref": "assets/core/svg/agents_sandbox_executor_01-30.svg#desc:Code execution isolated inside a protected cube"
         }
       ]
     },
@@ -1983,7 +1983,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/agents_sandbox_executor_01-30.svg#desc:Код/команда внутри защищённого куба"
+          "ref": "assets/core/svg/agents_sandbox_executor_01-30.svg#desc:Code execution isolated inside a protected cube"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -2454,7 +2454,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_data_lake_02-05.svg#desc:Озеро/контейнер данных с волнами и кубиками"
+          "ref": "assets/core/svg/data_data_lake_02-05.svg#desc:Data lake container with water waves and raw data blocks"
         }
       ]
     },
@@ -2487,7 +2487,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_data_lake_02-05.svg#desc:Озеро/контейнер данных с волнами и кубиками"
+          "ref": "assets/core/svg/data_data_lake_02-05.svg#desc:Data lake container with water waves and raw data blocks"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -2524,7 +2524,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_data_warehouse_02-06.svg#desc:Склад/колонны + блоки данных"
+          "ref": "assets/core/svg/data_data_warehouse_02-06.svg#desc:Columned warehouse structure holding structured data blocks"
         }
       ]
     },
@@ -2557,7 +2557,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_data_warehouse_02-06.svg#desc:Склад/колонны + блоки данных"
+          "ref": "assets/core/svg/data_data_warehouse_02-06.svg#desc:Columned warehouse structure holding structured data blocks"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -2594,7 +2594,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_etl_pipeline_dag_02-07.svg#desc:DAG из узлов: extract → transform → load"
+          "ref": "assets/core/svg/data_etl_pipeline_dag_02-07.svg#desc:Directed acyclic graph of extract, transform, and load nodes"
         }
       ]
     },
@@ -2627,7 +2627,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_etl_pipeline_dag_02-07.svg#desc:DAG из узлов: extract → transform → load"
+          "ref": "assets/core/svg/data_etl_pipeline_dag_02-07.svg#desc:Directed acyclic graph of extract, transform, and load nodes"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -2664,7 +2664,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_change_data_capture_02-08.svg#desc:Таблица before / after + стрелка изменения"
+          "ref": "assets/core/svg/data_change_data_capture_02-08.svg#desc:Before and after table rows linked by a change arrow"
         }
       ]
     },
@@ -2697,7 +2697,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_change_data_capture_02-08.svg#desc:Таблица before / after + стрелка изменения"
+          "ref": "assets/core/svg/data_change_data_capture_02-08.svg#desc:Before and after table rows linked by a change arrow"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -2734,7 +2734,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_schema_registry_02-09.svg#desc:Документ со скобками {} и галочкой"
+          "ref": "assets/core/svg/data_schema_registry_02-09.svg#desc:Schema document with curly braces and a checkmark"
         }
       ]
     },
@@ -2767,7 +2767,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_schema_registry_02-09.svg#desc:Документ со скобками {} и галочкой"
+          "ref": "assets/core/svg/data_schema_registry_02-09.svg#desc:Schema document with curly braces and a checkmark"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -2804,7 +2804,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_data_catalog_02-10.svg#desc:Каталог/книга с наборами данных"
+          "ref": "assets/core/svg/data_data_catalog_02-10.svg#desc:Catalog book organizing indexed datasets"
         }
       ]
     },
@@ -2837,7 +2837,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_data_catalog_02-10.svg#desc:Каталог/книга с наборами данных"
+          "ref": "assets/core/svg/data_data_catalog_02-10.svg#desc:Catalog book organizing indexed datasets"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -2874,7 +2874,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_data_quality_check_02-11.svg#desc:Таблица данных + checkmark"
+          "ref": "assets/core/svg/data_data_quality_check_02-11.svg#desc:Data table paired with a verification checkmark"
         }
       ]
     },
@@ -2907,7 +2907,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_data_quality_check_02-11.svg#desc:Таблица данных + checkmark"
+          "ref": "assets/core/svg/data_data_quality_check_02-11.svg#desc:Data table paired with a verification checkmark"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -2944,7 +2944,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_data_lineage_02-12.svg#desc:Цепочка происхождения данных: source → transform → output"
+          "ref": "assets/core/svg/data_data_lineage_02-12.svg#desc:Lineage chain linking source, transform, and output nodes"
         }
       ]
     },
@@ -2977,7 +2977,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_data_lineage_02-12.svg#desc:Цепочка происхождения данных: source → transform → output"
+          "ref": "assets/core/svg/data_data_lineage_02-12.svg#desc:Lineage chain linking source, transform, and output nodes"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -3014,7 +3014,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_feature_store_02-13.svg#desc:Витрина признаков: кубики/features в хранилище"
+          "ref": "assets/core/svg/data_feature_store_02-13.svg#desc:Curated feature blocks stored in a shared repository"
         }
       ]
     },
@@ -3047,7 +3047,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_feature_store_02-13.svg#desc:Витрина признаков: кубики/features в хранилище"
+          "ref": "assets/core/svg/data_feature_store_02-13.svg#desc:Curated feature blocks stored in a shared repository"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -3084,7 +3084,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_labeled_dataset_02-14.svg#desc:Датасет + тег/лейбл"
+          "ref": "assets/core/svg/data_labeled_dataset_02-14.svg#desc:Dataset table paired with an annotation label tag"
         }
       ]
     },
@@ -3117,7 +3117,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_labeled_dataset_02-14.svg#desc:Датасет + тег/лейбл"
+          "ref": "assets/core/svg/data_labeled_dataset_02-14.svg#desc:Dataset table paired with an annotation label tag"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -3154,7 +3154,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_feature_engineering_02-15.svg#desc:Шестерёнки + колонка признаков"
+          "ref": "assets/core/svg/data_feature_engineering_02-15.svg#desc:Interlocking gears transforming a feature column"
         }
       ]
     },
@@ -3187,7 +3187,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_feature_engineering_02-15.svg#desc:Шестерёнки + колонка признаков"
+          "ref": "assets/core/svg/data_feature_engineering_02-15.svg#desc:Interlocking gears transforming a feature column"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -3224,7 +3224,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_train_test_split_02-16.svg#desc:Датасет, разделённый на две части"
+          "ref": "assets/core/svg/data_train_test_split_02-16.svg#desc:Dataset split into separate training and test partitions"
         }
       ]
     },
@@ -3257,7 +3257,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_train_test_split_02-16.svg#desc:Датасет, разделённый на две части"
+          "ref": "assets/core/svg/data_train_test_split_02-16.svg#desc:Dataset split into separate training and test partitions"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -3294,7 +3294,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_hyperparameter_search_02-17.svg#desc:Сетка параметров + лупа"
+          "ref": "assets/core/svg/data_hyperparameter_search_02-17.svg#desc:Parameter grid inspected by a magnifying glass"
         }
       ]
     },
@@ -3327,7 +3327,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_hyperparameter_search_02-17.svg#desc:Сетка параметров + лупа"
+          "ref": "assets/core/svg/data_hyperparameter_search_02-17.svg#desc:Parameter grid inspected by a magnifying glass"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -3364,7 +3364,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_model_registry_02-18.svg#desc:Модель в каталоге с версией v1/v2"
+          "ref": "assets/core/svg/data_model_registry_02-18.svg#desc:Cataloged model artifact with version tags"
         }
       ]
     },
@@ -3397,7 +3397,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_model_registry_02-18.svg#desc:Модель в каталоге с версией v1/v2"
+          "ref": "assets/core/svg/data_model_registry_02-18.svg#desc:Cataloged model artifact with version tags"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -3434,7 +3434,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_feature_importance_02-19.svg#desc:Горизонтальные бары важности признаков"
+          "ref": "assets/core/svg/data_feature_importance_02-19.svg#desc:Horizontal bar chart ranking feature importance"
         }
       ]
     },
@@ -3467,7 +3467,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_feature_importance_02-19.svg#desc:Горизонтальные бары важности признаков"
+          "ref": "assets/core/svg/data_feature_importance_02-19.svg#desc:Horizontal bar chart ranking feature importance"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -3504,7 +3504,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_model_drift_alarm_02-20.svg#desc:Две расходящиеся кривые + сигнал тревоги"
+          "ref": "assets/core/svg/data_model_drift_alarm_02-20.svg#desc:Two diverging distribution curves with an alert beacon"
         }
       ]
     },
@@ -3537,7 +3537,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/core/svg/data_model_drift_alarm_02-20.svg#desc:Две расходящиеся кривые + сигнал тревоги"
+          "ref": "assets/core/svg/data_model_drift_alarm_02-20.svg#desc:Two diverging distribution curves with an alert beacon"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -5104,7 +5104,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_green_bull_trend_01-05.svg#desc:Голова быка + зелёная стрелка вверх"
+          "ref": "assets/trading/svg/trading_green_bull_trend_01-05.svg#desc:Bull head silhouette with a rising green arrow"
         }
       ]
     },
@@ -5137,7 +5137,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_green_bull_trend_01-05.svg#desc:Голова быка + зелёная стрелка вверх"
+          "ref": "assets/trading/svg/trading_green_bull_trend_01-05.svg#desc:Bull head silhouette with a rising green arrow"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -5174,7 +5174,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_red_bear_trend_01-06.svg#desc:Голова медведя + красная стрелка вниз"
+          "ref": "assets/trading/svg/trading_red_bear_trend_01-06.svg#desc:Bear head silhouette with a falling red arrow"
         }
       ]
     },
@@ -5207,7 +5207,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_red_bear_trend_01-06.svg#desc:Голова медведя + красная стрелка вниз"
+          "ref": "assets/trading/svg/trading_red_bear_trend_01-06.svg#desc:Bear head silhouette with a falling red arrow"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -5802,7 +5802,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_bid_ask_ladder_01-16.svg#desc:Две колонки BID / ASK, как стакан цен"
+          "ref": "assets/trading/svg/trading_bid_ask_ladder_01-16.svg#desc:Two-column bid and ask price ladder"
         }
       ]
     },
@@ -5835,7 +5835,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_bid_ask_ladder_01-16.svg#desc:Две колонки BID / ASK, как стакан цен"
+          "ref": "assets/trading/svg/trading_bid_ask_ladder_01-16.svg#desc:Two-column bid and ask price ladder"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -6058,7 +6058,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_volatility_smile_01-20.svg#desc:U-образная улыбка implied volatility"
+          "ref": "assets/trading/svg/trading_volatility_smile_01-20.svg#desc:U-shaped implied volatility smile curve"
         }
       ]
     },
@@ -6091,7 +6091,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_volatility_smile_01-20.svg#desc:U-образная улыбка implied volatility"
+          "ref": "assets/trading/svg/trading_volatility_smile_01-20.svg#desc:U-shaped implied volatility smile curve"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -6128,7 +6128,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_mean_reversion_band_01-21.svg#desc:Цена возвращается к средней линии между bands"
+          "ref": "assets/trading/svg/trading_mean_reversion_band_01-21.svg#desc:Price curve reverting toward a central mean band"
         }
       ]
     },
@@ -6161,7 +6161,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_mean_reversion_band_01-21.svg#desc:Цена возвращается к средней линии между bands"
+          "ref": "assets/trading/svg/trading_mean_reversion_band_01-21.svg#desc:Price curve reverting toward a central mean band"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -6198,7 +6198,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_arbitrage_triangle_01-22.svg#desc:Треугольник из трёх активов со стрелками"
+          "ref": "assets/trading/svg/trading_arbitrage_triangle_01-22.svg#desc:Triangle of three assets connected by directional arrows"
         }
       ]
     },
@@ -6231,7 +6231,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_arbitrage_triangle_01-22.svg#desc:Треугольник из трёх активов со стрелками"
+          "ref": "assets/trading/svg/trading_arbitrage_triangle_01-22.svg#desc:Triangle of three assets connected by directional arrows"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -6392,7 +6392,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_long_position_01-25.svg#desc:Буква L или свеча + стрелка вверх"
+          "ref": "assets/trading/svg/trading_long_position_01-25.svg#desc:Long position marker paired with an upward arrow"
         }
       ]
     },
@@ -6425,7 +6425,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_long_position_01-25.svg#desc:Буква L или свеча + стрелка вверх"
+          "ref": "assets/trading/svg/trading_long_position_01-25.svg#desc:Long position marker paired with an upward arrow"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -6462,7 +6462,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_short_position_01-26.svg#desc:Буква S или свеча + стрелка вниз"
+          "ref": "assets/trading/svg/trading_short_position_01-26.svg#desc:Short position marker paired with a downward arrow"
         }
       ]
     },
@@ -6495,7 +6495,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_short_position_01-26.svg#desc:Буква S или свеча + стрелка вниз"
+          "ref": "assets/trading/svg/trading_short_position_01-26.svg#desc:Short position marker paired with a downward arrow"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -6718,7 +6718,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_portfolio_rebalance_01-30.svg#desc:Круговая диаграмма + круговые стрелки"
+          "ref": "assets/trading/svg/trading_portfolio_rebalance_01-30.svg#desc:Allocation pie chart surrounded by circular rebalance arrows"
         }
       ]
     },
@@ -6751,7 +6751,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_portfolio_rebalance_01-30.svg#desc:Круговая диаграмма + круговые стрелки"
+          "ref": "assets/trading/svg/trading_portfolio_rebalance_01-30.svg#desc:Allocation pie chart surrounded by circular rebalance arrows"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -6788,7 +6788,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_leverage_multiplier_01-31.svg#desc:Рычаг или x2 / x5 рядом с графиком"
+          "ref": "assets/trading/svg/trading_leverage_multiplier_01-31.svg#desc:Leverage multiplier badge beside a market chart"
         }
       ]
     },
@@ -6821,7 +6821,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_leverage_multiplier_01-31.svg#desc:Рычаг или x2 / x5 рядом с графиком"
+          "ref": "assets/trading/svg/trading_leverage_multiplier_01-31.svg#desc:Leverage multiplier badge beside a market chart"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -6858,7 +6858,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_margin_call_warning_01-32.svg#desc:Счёт/кошелёк + восклицательный знак"
+          "ref": "assets/trading/svg/trading_margin_call_warning_01-32.svg#desc:Margin account wallet with an exclamation warning"
         }
       ]
     },
@@ -6891,7 +6891,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_margin_call_warning_01-32.svg#desc:Счёт/кошелёк + восклицательный знак"
+          "ref": "assets/trading/svg/trading_margin_call_warning_01-32.svg#desc:Margin account wallet with an exclamation warning"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -6928,7 +6928,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_correlation_matrix_01-33.svg#desc:Квадратная матрица/heatmap из ячеек"
+          "ref": "assets/trading/svg/trading_correlation_matrix_01-33.svg#desc:Square correlation heatmap matrix of shaded cells"
         }
       ]
     },
@@ -6961,7 +6961,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_correlation_matrix_01-33.svg#desc:Квадратная матрица/heatmap из ячеек"
+          "ref": "assets/trading/svg/trading_correlation_matrix_01-33.svg#desc:Square correlation heatmap matrix of shaded cells"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -6998,7 +6998,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_beta_exposure_01-34.svg#desc:Символ β рядом с рыночной линией"
+          "ref": "assets/trading/svg/trading_beta_exposure_01-34.svg#desc:Beta symbol alongside a market trend line"
         }
       ]
     },
@@ -7031,7 +7031,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_beta_exposure_01-34.svg#desc:Символ β рядом с рыночной линией"
+          "ref": "assets/trading/svg/trading_beta_exposure_01-34.svg#desc:Beta symbol alongside a market trend line"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -7068,7 +7068,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_hedging_umbrella_01-35.svg#desc:Зонтик над портфелем или графиком"
+          "ref": "assets/trading/svg/trading_hedging_umbrella_01-35.svg#desc:Protective umbrella shielding a portfolio chart"
         }
       ]
     },
@@ -7101,7 +7101,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_hedging_umbrella_01-35.svg#desc:Зонтик над портфелем или графиком"
+          "ref": "assets/trading/svg/trading_hedging_umbrella_01-35.svg#desc:Protective umbrella shielding a portfolio chart"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -7262,7 +7262,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_slippage_gap_01-38.svg#desc:Ордер или стрелка, перескакивающая через ценовой гэп"
+          "ref": "assets/trading/svg/trading_slippage_gap_01-38.svg#desc:Order arrow jumping across a price execution gap"
         }
       ]
     },
@@ -7295,7 +7295,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_slippage_gap_01-38.svg#desc:Ордер или стрелка, перескакивающая через ценовой гэп"
+          "ref": "assets/trading/svg/trading_slippage_gap_01-38.svg#desc:Order arrow jumping across a price execution gap"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -7332,7 +7332,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_fees_commission_01-39.svg#desc:Монета + знак % или чек комиссии"
+          "ref": "assets/trading/svg/trading_fees_commission_01-39.svg#desc:Coin and percentage symbol representing trading fees"
         }
       ]
     },
@@ -7365,7 +7365,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_fees_commission_01-39.svg#desc:Монета + знак % или чек комиссии"
+          "ref": "assets/trading/svg/trading_fees_commission_01-39.svg#desc:Coin and percentage symbol representing trading fees"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -7836,7 +7836,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_anomaly_detection_01-47.svg#desc:Ряд точек с одним выбросом"
+          "ref": "assets/trading/svg/trading_anomaly_detection_01-47.svg#desc:Series of data points highlighting a single outlier"
         }
       ]
     },
@@ -7869,7 +7869,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_anomaly_detection_01-47.svg#desc:Ряд точек с одним выбросом"
+          "ref": "assets/trading/svg/trading_anomaly_detection_01-47.svg#desc:Series of data points highlighting a single outlier"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -7906,7 +7906,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_outlier_magnifier_01-48.svg#desc:Лупа над отдельной аномальной точкой"
+          "ref": "assets/trading/svg/trading_outlier_magnifier_01-48.svg#desc:Magnifying glass focused on an isolated anomalous point"
         }
       ]
     },
@@ -7939,7 +7939,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_outlier_magnifier_01-48.svg#desc:Лупа над отдельной аномальной точкой"
+          "ref": "assets/trading/svg/trading_outlier_magnifier_01-48.svg#desc:Magnifying glass focused on an isolated anomalous point"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -7976,7 +7976,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_value_at_risk_01-49.svg#desc:VaR + кривая распределения с выделенным хвостом"
+          "ref": "assets/trading/svg/trading_value_at_risk_01-49.svg#desc:VaR distribution curve with a highlighted tail risk region"
         }
       ]
     },
@@ -8009,7 +8009,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_value_at_risk_01-49.svg#desc:VaR + кривая распределения с выделенным хвостом"
+          "ref": "assets/trading/svg/trading_value_at_risk_01-49.svg#desc:VaR distribution curve with a highlighted tail risk region"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8046,7 +8046,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_stress_test_01-50.svg#desc:Портфель или график под молнией/давлением"
+          "ref": "assets/trading/svg/trading_stress_test_01-50.svg#desc:Portfolio chart under lightning stress pressure"
         }
       ]
     },
@@ -8079,7 +8079,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_stress_test_01-50.svg#desc:Портфель или график под молнией/давлением"
+          "ref": "assets/trading/svg/trading_stress_test_01-50.svg#desc:Portfolio chart under lightning stress pressure"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8116,7 +8116,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_scenario_tree_01-51.svg#desc:Дерево сценариев с несколькими ветками"
+          "ref": "assets/trading/svg/trading_scenario_tree_01-51.svg#desc:Branching scenario tree for stress and outcome paths"
         }
       ]
     },
@@ -8149,7 +8149,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_scenario_tree_01-51.svg#desc:Дерево сценариев с несколькими ветками"
+          "ref": "assets/trading/svg/trading_scenario_tree_01-51.svg#desc:Branching scenario tree for stress and outcome paths"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8186,7 +8186,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_options_chain_01-52.svg#desc:Таблица опционов с колонками call/put"
+          "ref": "assets/trading/svg/trading_options_chain_01-52.svg#desc:Options chain table with call and put columns"
         }
       ]
     },
@@ -8219,7 +8219,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_options_chain_01-52.svg#desc:Таблица опционов с колонками call/put"
+          "ref": "assets/trading/svg/trading_options_chain_01-52.svg#desc:Options chain table with call and put columns"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8256,7 +8256,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_call_option_01-53.svg#desc:Буква C + стрелка вверх"
+          "ref": "assets/trading/svg/trading_call_option_01-53.svg#desc:Letter C paired with an upward bullish arrow"
         }
       ]
     },
@@ -8289,7 +8289,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_call_option_01-53.svg#desc:Буква C + стрелка вверх"
+          "ref": "assets/trading/svg/trading_call_option_01-53.svg#desc:Letter C paired with an upward bullish arrow"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8326,7 +8326,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_put_option_01-54.svg#desc:Буква P + стрелка вниз"
+          "ref": "assets/trading/svg/trading_put_option_01-54.svg#desc:Letter P paired with a downward bearish arrow"
         }
       ]
     },
@@ -8359,7 +8359,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_put_option_01-54.svg#desc:Буква P + стрелка вниз"
+          "ref": "assets/trading/svg/trading_put_option_01-54.svg#desc:Letter P paired with a downward bearish arrow"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8396,7 +8396,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_greeks_delta_gamma_01-55.svg#desc:Символы Δ Γ Θ Vega в компактном блоке"
+          "ref": "assets/trading/svg/trading_greeks_delta_gamma_01-55.svg#desc:Compact option Greeks grid showing delta, gamma, theta, and vega"
         }
       ]
     },
@@ -8429,7 +8429,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_greeks_delta_gamma_01-55.svg#desc:Символы Δ Γ Θ Vega в компактном блоке"
+          "ref": "assets/trading/svg/trading_greeks_delta_gamma_01-55.svg#desc:Compact option Greeks grid showing delta, gamma, theta, and vega"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8466,7 +8466,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_futures_contract_01-56.svg#desc:Документ-контракт + дата экспирации"
+          "ref": "assets/trading/svg/trading_futures_contract_01-56.svg#desc:Contract document stamped with an expiration date"
         }
       ]
     },
@@ -8499,7 +8499,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_futures_contract_01-56.svg#desc:Документ-контракт + дата экспирации"
+          "ref": "assets/trading/svg/trading_futures_contract_01-56.svg#desc:Contract document stamped with an expiration date"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8536,7 +8536,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_rollover_contract_01-57.svg#desc:Два контракта + стрелка перехода на следующий срок"
+          "ref": "assets/trading/svg/trading_rollover_contract_01-57.svg#desc:Two contracts linked by a forward rollover arrow"
         }
       ]
     },
@@ -8569,7 +8569,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_rollover_contract_01-57.svg#desc:Два контракта + стрелка перехода на следующий срок"
+          "ref": "assets/trading/svg/trading_rollover_contract_01-57.svg#desc:Two contracts linked by a forward rollover arrow"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8606,7 +8606,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_expiration_calendar_01-58.svg#desc:Календарь + отметка даты экспирации"
+          "ref": "assets/trading/svg/trading_expiration_calendar_01-58.svg#desc:Calendar page marking a contract expiration date"
         }
       ]
     },
@@ -8639,7 +8639,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_expiration_calendar_01-58.svg#desc:Календарь + отметка даты экспирации"
+          "ref": "assets/trading/svg/trading_expiration_calendar_01-58.svg#desc:Calendar page marking a contract expiration date"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8800,7 +8800,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_realtime_stream_bolt_01-61.svg#desc:Поток данных + молния"
+          "ref": "assets/trading/svg/trading_realtime_stream_bolt_01-61.svg#desc:Live market stream paired with a lightning bolt"
         }
       ]
     },
@@ -8833,7 +8833,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_realtime_stream_bolt_01-61.svg#desc:Поток данных + молния"
+          "ref": "assets/trading/svg/trading_realtime_stream_bolt_01-61.svg#desc:Live market stream paired with a lightning bolt"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8870,7 +8870,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_batch_job_clock_01-62.svg#desc:Пакет данных + часы"
+          "ref": "assets/trading/svg/trading_batch_job_clock_01-62.svg#desc:Scheduled data batch paired with a clock face"
         }
       ]
     },
@@ -8903,7 +8903,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_batch_job_clock_01-62.svg#desc:Пакет данных + часы"
+          "ref": "assets/trading/svg/trading_batch_job_clock_01-62.svg#desc:Scheduled data batch paired with a clock face"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -8940,7 +8940,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_backtest_timeline_01-63.svg#desc:Таймлайн с историческими сделками"
+          "ref": "assets/trading/svg/trading_backtest_timeline_01-63.svg#desc:Historical timeline annotated with simulated trades"
         }
       ]
     },
@@ -8973,7 +8973,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_backtest_timeline_01-63.svg#desc:Таймлайн с историческими сделками"
+          "ref": "assets/trading/svg/trading_backtest_timeline_01-63.svg#desc:Historical timeline annotated with simulated trades"
         },
         {
           "kind": "ordinary-product-vocabulary",
@@ -9010,7 +9010,7 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_walk_forward_validation_01-64.svg#desc:Скользящее окно train/test по времени"
+          "ref": "assets/trading/svg/trading_walk_forward_validation_01-64.svg#desc:Rolling train and test validation windows across time"
         }
       ]
     },
@@ -9043,11 +9043,4235 @@
         },
         {
           "kind": "svg-desc",
-          "ref": "assets/trading/svg/trading_walk_forward_validation_01-64.svg#desc:Скользящее окно train/test по времени"
+          "ref": "assets/trading/svg/trading_walk_forward_validation_01-64.svg#desc:Rolling train and test validation windows across time"
         },
         {
           "kind": "ordinary-product-vocabulary",
           "ref": "Curated Russian rendering of walk_forward_validation"
+        }
+      ]
+    },
+    {
+      "id": "person",
+      "language": "en",
+      "label": "Person",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "person"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/person.svg#title:Person"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/person.svg#desc:Standing silhouette of a single person facing forward."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "student",
+      "language": "en",
+      "label": "Student",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "student"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/student.svg#title:Student"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/student.svg#desc:Learner silhouette wearing a graduation cap with a book."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "teacher",
+      "language": "en",
+      "label": "Teacher",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "teacher"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/teacher.svg#title:Teacher"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/teacher.svg#desc:Instructor standing beside a presentation board with a pointer."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "language": "en",
+      "label": "Team",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "team"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/team.svg#title:Team"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/team.svg#desc:Group of three person silhouettes standing shoulder to shoulder."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "speaker",
+      "language": "en",
+      "label": "Speaker",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "speaker"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/speaker.svg#title:Speaker"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/speaker.svg#desc:Presenter bust speaking with outward sound waves."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "mentor",
+      "language": "en",
+      "label": "Mentor",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "mentor"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/mentor.svg#title:Mentor"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/mentor.svg#desc:Guiding figure standing beside and coaching a learner."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "audience",
+      "language": "en",
+      "label": "Audience",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "audience"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/audience.svg#title:Audience"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/audience.svg#desc:Row of seated spectators facing a stage or presenter."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "handshake",
+      "language": "en",
+      "label": "Handshake",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "handshake"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/handshake.svg#title:Handshake"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/handshake.svg#desc:Two clasped hands symbolizing agreement and partnership."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;event"
+        }
+      ]
+    },
+    {
+      "id": "user-profile",
+      "language": "en",
+      "label": "User profile",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "user_profile"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/user-profile.svg#title:User profile"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/user-profile.svg#desc:Circular badge framing a head-and-shoulders user avatar."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor,interface;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "leader-crown",
+      "language": "en",
+      "label": "Leader crown",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "leader_crown"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/leader-crown.svg#title:Leader crown"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/leader-crown.svg#desc:Person silhouette topped with a three-point leadership crown."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "collaborator-pair",
+      "language": "en",
+      "label": "Collaborator pair",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "collaborator_pair"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/collaborator-pair.svg#title:Collaborator pair"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/collaborator-pair.svg#desc:Two person busts connected side by side for pair work."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "thinking-person",
+      "language": "en",
+      "label": "Thinking person",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "thinking_person"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/thinking-person.svg#title:Thinking person"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/thinking-person.svg#desc:Person silhouette with a thought bubble floating above."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "runner-action",
+      "language": "en",
+      "label": "Runner action",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "runner_action"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/runner-action.svg#title:Runner action"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/runner-action.svg#desc:Dynamic sprinting figure depicting motion and execution."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "family-group",
+      "language": "en",
+      "label": "Family group",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "family_group"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/family-group.svg#title:Family group"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/family-group.svg#desc:Two taller figures beside a smaller figure representing a family."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "expert-badge",
+      "language": "en",
+      "label": "Expert badge",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "expert_badge"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/expert-badge.svg#title:Expert badge"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/expert-badge.svg#desc:Person bust paired with a star-stamped authority ribbon."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "community-circle",
+      "language": "en",
+      "label": "Community circle",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "community_circle"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/community-circle.svg#title:Community circle"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/community-circle.svg#desc:Ring of figures arranged around a shared center."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:actor;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "open-book",
+      "language": "en",
+      "label": "Open book",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "open_book"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/open-book.svg#title:Open book"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/open-book.svg#desc:Open hardcover book with facing pages spread flat."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "bookshelf",
+      "language": "en",
+      "label": "Bookshelf",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "bookshelf"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/bookshelf.svg#title:Bookshelf"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/bookshelf.svg#desc:Shelf holding upright and leaning volumes in a row."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "notebook",
+      "language": "en",
+      "label": "Notebook",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "notebook"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/notebook.svg#title:Notebook"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/notebook.svg#desc:Spiral-bound notebook with ruled lines on the cover."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "checklist",
+      "language": "en",
+      "label": "Checklist",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "checklist"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/checklist.svg#title:Checklist"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/checklist.svg#desc:Clipboard page with checked boxes and task lines."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:evaluation;general;control"
+        }
+      ]
+    },
+    {
+      "id": "graduation-cap",
+      "language": "en",
+      "label": "Graduation cap",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "graduation_cap"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/graduation-cap.svg#title:Graduation cap"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/graduation-cap.svg#desc:Academic mortarboard cap with a hanging side tassel."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:other;general;other"
+        }
+      ]
+    },
+    {
+      "id": "certificate-diploma",
+      "language": "en",
+      "label": "Certificate diploma",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "certificate_diploma"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/certificate-diploma.svg#title:Certificate diploma"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/certificate-diploma.svg#desc:Framed diploma document with a ribbon seal at the corner."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:evaluation;general;data"
+        }
+      ]
+    },
+    {
+      "id": "encyclopedia",
+      "language": "en",
+      "label": "Encyclopedia",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "encyclopedia"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/encyclopedia.svg#title:Encyclopedia"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/encyclopedia.svg#desc:Thick stacked reference volumes representing comprehensive knowledge."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "bookmark",
+      "language": "en",
+      "label": "Bookmark",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "bookmark"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/bookmark.svg#title:Bookmark"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/bookmark.svg#desc:Notched vertical ribbon marker for saving a reference."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "highlighter",
+      "language": "en",
+      "label": "Highlighter",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "highlighter"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/highlighter.svg#title:Highlighter"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/highlighter.svg#desc:Chisel-tip highlighter pen angled over a marked stroke."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "sticky-note",
+      "language": "en",
+      "label": "Sticky note",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "sticky_note"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/sticky-note.svg#title:Sticky note"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/sticky-note.svg#desc:Square memo note with a folded bottom-right corner."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "flashcards",
+      "language": "en",
+      "label": "Flashcards",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "flashcards"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/flashcards.svg#title:Flashcards"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/flashcards.svg#desc:Overlapping study cards fanned slightly for recall drills."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;general;data"
+        }
+      ]
+    },
+    {
+      "id": "lecture-board",
+      "language": "en",
+      "label": "Lecture board",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "lecture_board"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/lecture-board.svg#title:Lecture board"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/lecture-board.svg#desc:Presentation easel stand holding a diagrammed whiteboard."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;other"
+        }
+      ]
+    },
+    {
+      "id": "library-building",
+      "language": "en",
+      "label": "Library building",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "library_building"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/library-building.svg#title:Library building"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/library-building.svg#desc:Classical columned facade with a triangular pediment roof."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;general;service"
+        }
+      ]
+    },
+    {
+      "id": "quiz-paper",
+      "language": "en",
+      "label": "Quiz paper",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "quiz_paper"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/quiz-paper.svg#title:Quiz paper"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/quiz-paper.svg#desc:Exam sheet with question marks and choice lines."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:evaluation;general;data"
+        }
+      ]
+    },
+    {
+      "id": "research-magnifier",
+      "language": "en",
+      "label": "Research magnifier",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "research_magnifier"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/research-magnifier.svg#title:Research magnifier"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/research-magnifier.svg#desc:Hand lens inspecting a detailed document page."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:evaluation;general;control"
+        }
+      ]
+    },
+    {
+      "id": "lightbulb-idea",
+      "language": "en",
+      "label": "Lightbulb idea",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "lightbulb_idea"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/lightbulb-idea.svg#title:Lightbulb idea"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/lightbulb-idea.svg#desc:Radiating incandescent bulb symbolizing an insight or idea."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:other;general;event"
+        }
+      ]
+    },
+    {
+      "id": "start-play",
+      "language": "en",
+      "label": "Start play",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "start_play"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/start-play.svg#title:Start play"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/start-play.svg#desc:Bold right-pointing triangle marking a workflow start or play action."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;control"
+        }
+      ]
+    },
+    {
+      "id": "finish-flag",
+      "language": "en",
+      "label": "Finish flag",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "finish_flag"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/finish-flag.svg#title:Finish flag"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/finish-flag.svg#desc:Checkered flag mounted on an angled pole marking completion."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;event"
+        }
+      ]
+    },
+    {
+      "id": "milestone",
+      "language": "en",
+      "label": "Milestone",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "milestone"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/milestone.svg#title:Milestone"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/milestone.svg#desc:Flagged marker planted on a checkpoint mound along a path."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;event"
+        }
+      ]
+    },
+    {
+      "id": "fork-branch",
+      "language": "en",
+      "label": "Fork branch",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "fork_branch"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/fork-branch.svg#title:Fork branch"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/fork-branch.svg#desc:Single incoming stem splitting into two diverging arrow paths."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;control"
+        }
+      ]
+    },
+    {
+      "id": "merge-arrows",
+      "language": "en",
+      "label": "Merge arrows",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "merge_arrows"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/merge-arrows.svg#title:Merge arrows"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/merge-arrows.svg#desc:Two incoming paths converging into a single forward arrow."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;control"
+        }
+      ]
+    },
+    {
+      "id": "cycle-loop",
+      "language": "en",
+      "label": "Cycle loop",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "cycle_loop"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/cycle-loop.svg#title:Cycle loop"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/cycle-loop.svg#desc:Two curved arrows forming a continuous circular feedback loop."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;control"
+        }
+      ]
+    },
+    {
+      "id": "feedback-return",
+      "language": "en",
+      "label": "Feedback return",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "feedback_return"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/feedback-return.svg#title:Feedback return"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/feedback-return.svg#desc:Curved return arrow looping back to an earlier stage."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;control"
+        }
+      ]
+    },
+    {
+      "id": "funnel-filter",
+      "language": "en",
+      "label": "Funnel filter",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "funnel_filter"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/funnel-filter.svg#title:Funnel filter"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/funnel-filter.svg#desc:Wide-mouth conical funnel narrowing to a filtered spout."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;control"
+        }
+      ]
+    },
+    {
+      "id": "pipeline-steps",
+      "language": "en",
+      "label": "Pipeline steps",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "pipeline_steps"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/pipeline-steps.svg#title:Pipeline steps"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/pipeline-steps.svg#desc:Three sequential stage boxes linked by rightward arrows."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;control"
+        }
+      ]
+    },
+    {
+      "id": "timeline-nodes",
+      "language": "en",
+      "label": "Timeline nodes",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "timeline_nodes"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/timeline-nodes.svg#title:Timeline nodes"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/timeline-nodes.svg#desc:Horizontal track punctuated by ordered milestone circles."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;chart"
+        }
+      ]
+    },
+    {
+      "id": "priority-stars",
+      "language": "en",
+      "label": "Priority stars",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "priority_stars"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/priority-stars.svg#title:Priority stars"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/priority-stars.svg#desc:Three five-point stars highlighting top priority or rating."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:evaluation;general;control"
+        }
+      ]
+    },
+    {
+      "id": "scales-compare",
+      "language": "en",
+      "label": "Scales compare",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "scales_compare"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/scales-compare.svg#title:Scales compare"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/scales-compare.svg#desc:Balanced two-pan beam scale for comparing trade-offs."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:evaluation;general;control"
+        }
+      ]
+    },
+    {
+      "id": "pros-cons-split",
+      "language": "en",
+      "label": "Pros and cons split",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "pros_cons_split"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/pros-cons-split.svg#title:Pros and cons split"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/pros-cons-split.svg#desc:Split circle pairing a plus sign on one side and minus on the other."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:evaluation;general;control"
+        }
+      ]
+    },
+    {
+      "id": "decision-diamond",
+      "language": "en",
+      "label": "Decision diamond",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "decision_diamond"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/decision-diamond.svg#title:Decision diamond"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/decision-diamond.svg#desc:Flowchart diamond enclosing a bold question mark."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;control"
+        }
+      ]
+    },
+    {
+      "id": "target-bullseye",
+      "language": "en",
+      "label": "Target bullseye",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "target_bullseye"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/target-bullseye.svg#title:Target bullseye"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/target-bullseye.svg#desc:Concentric target rings struck in the center by a feathered arrow."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:evaluation;general;event"
+        }
+      ]
+    },
+    {
+      "id": "stairs-progress",
+      "language": "en",
+      "label": "Stairs progress",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "stairs_progress"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/stairs-progress.svg#title:Stairs progress"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/stairs-progress.svg#desc:Ascending staircase steps topped with a rising growth arrow."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:chart;general;chart"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "language": "en",
+      "label": "Clock",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "clock"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/clock.svg#title:Clock"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/clock.svg#desc:Round analog clock face with hour and minute hands."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;general;event"
+        }
+      ]
+    },
+    {
+      "id": "stopwatch",
+      "language": "en",
+      "label": "Stopwatch",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "stopwatch"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/stopwatch.svg#title:Stopwatch"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/stopwatch.svg#desc:Round chronometer with top crown button and elapsed hand."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;general;event"
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "language": "en",
+      "label": "Calendar",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "calendar"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/calendar.svg#title:Calendar"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/calendar.svg#desc:Ring-bound monthly calendar grid marking scheduled dates."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;general;event"
+        }
+      ]
+    },
+    {
+      "id": "hourglass",
+      "language": "en",
+      "label": "Hourglass",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "hourglass"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/hourglass.svg#title:Hourglass"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/hourglass.svg#desc:Sandglass timer with upper and lower glass bulbs."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;general;event"
+        }
+      ]
+    },
+    {
+      "id": "alarm-bell",
+      "language": "en",
+      "label": "Alarm bell",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "alarm_bell"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/alarm-bell.svg#title:Alarm bell"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/alarm-bell.svg#desc:Ringing notification bell with motion lines at the sides."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;general;event"
+        }
+      ]
+    },
+    {
+      "id": "checkmark-circle",
+      "language": "en",
+      "label": "Checkmark circle",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "checkmark_circle"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/checkmark-circle.svg#title:Checkmark circle"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/checkmark-circle.svg#desc:Circle enclosing a bold approval or success checkmark."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:evaluation;general;event"
+        }
+      ]
+    },
+    {
+      "id": "warning-triangle",
+      "language": "en",
+      "label": "Warning triangle",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "warning_triangle"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/warning-triangle.svg#title:Warning triangle"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/warning-triangle.svg#desc:Rounded triangle enclosing an exclamation mark caution sign."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:risk;general;risk"
+        }
+      ]
+    },
+    {
+      "id": "error-cross",
+      "language": "en",
+      "label": "Error cross",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "error_cross"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/error-cross.svg#title:Error cross"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/error-cross.svg#desc:Heavy diagonal X mark denoting failure, block, or error."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:risk;general;risk"
+        }
+      ]
+    },
+    {
+      "id": "info-circle",
+      "language": "en",
+      "label": "Info circle",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "info_circle"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/info-circle.svg#title:Info circle"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/info-circle.svg#desc:Circle enclosing a lowercase information letter i."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;event"
+        }
+      ]
+    },
+    {
+      "id": "question-circle",
+      "language": "en",
+      "label": "Question circle",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "question_circle"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/question-circle.svg#title:Question circle"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/question-circle.svg#desc:Circle enclosing a question mark for unknown or help states."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;event"
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "language": "en",
+      "label": "Lock",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "lock"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/lock.svg#title:Lock"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/lock.svg#desc:Closed padlock body with a curved shackle for access control."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:security;general;control"
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "language": "en",
+      "label": "Key",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "key"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/key.svg#title:Key"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/key.svg#desc:Diagonal skeleton key with circular bow and notched teeth."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:security;general;control"
+        }
+      ]
+    },
+    {
+      "id": "gear-settings",
+      "language": "en",
+      "label": "Gear settings",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "gear_settings"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/gear-settings.svg#title:Gear settings"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/gear-settings.svg#desc:Eight-tooth mechanical cog representing configuration and settings."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "wrench-tool",
+      "language": "en",
+      "label": "Wrench tool",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "wrench_tool"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/wrench-tool.svg#title:Wrench tool"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/wrench-tool.svg#desc:Diagonal open-end wrench representing maintenance or repair."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "map-compass",
+      "language": "en",
+      "label": "Map compass",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "map_compass"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/map-compass.svg#title:Map compass"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/map-compass.svg#desc:Directional compass rose dial with a pointed needle."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;control"
+        }
+      ]
+    },
+    {
+      "id": "battery-energy",
+      "language": "en",
+      "label": "Battery energy",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "battery_energy"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/general/svg/battery-energy.svg#title:Battery energy"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/general/svg/battery-energy.svg#desc:Horizontal battery cell with charged capacity bars."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;general;control"
+        }
+      ]
+    },
+    {
+      "id": "cpu-chip",
+      "language": "en",
+      "label": "CPU chip",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "cpu_chip"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/cpu-chip.svg#title:CPU chip"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/cpu-chip.svg#desc:Square processor die surrounded by evenly spaced connector pins."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations,general;service"
+        }
+      ]
+    },
+    {
+      "id": "gpu-card",
+      "language": "en",
+      "label": "GPU card",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "gpu_card"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/gpu-card.svg#title:GPU card"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/gpu-card.svg#desc:Dual-fan graphics accelerator card with PCIe edge connector."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;machine-learning,operations;service"
+        }
+      ]
+    },
+    {
+      "id": "ram-stick",
+      "language": "en",
+      "label": "RAM stick",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "ram_stick"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/ram-stick.svg#title:RAM stick"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/ram-stick.svg#desc:Horizontal memory module showing rectangular DRAM chips and gold contacts."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;operations,general;data"
+        }
+      ]
+    },
+    {
+      "id": "ssd-drive",
+      "language": "en",
+      "label": "SSD drive",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "ssd_drive"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/ssd-drive.svg#title:SSD drive"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/ssd-drive.svg#desc:Solid-state storage drive enclosure with mounting holes and status slot."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data,operations;data"
+        }
+      ]
+    },
+    {
+      "id": "server-rack",
+      "language": "en",
+      "label": "Server rack",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "server_rack"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/server-rack.svg#title:Server rack"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/server-rack.svg#desc:Vertical cabinet housing three stacked rackmount server blades."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "motherboard",
+      "language": "en",
+      "label": "Motherboard",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "motherboard"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/motherboard.svg#title:Motherboard"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/motherboard.svg#desc:Printed circuit board showing CPU socket, expansion slots, and traces."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "usb-port",
+      "language": "en",
+      "label": "USB port",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "usb_port"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/usb-port.svg#title:USB port"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/usb-port.svg#desc:Branching trident USB connector symbol for peripheral links."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;operations,general;control"
+        }
+      ]
+    },
+    {
+      "id": "terminal-cli",
+      "language": "en",
+      "label": "Terminal CLI",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "terminal_cli"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/terminal-cli.svg#title:Terminal CLI"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/terminal-cli.svg#desc:Command-line window displaying a prompt chevron and cursor underscore."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;operations,general;control"
+        }
+      ]
+    },
+    {
+      "id": "kernel-layers",
+      "language": "en",
+      "label": "Kernel layers",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "kernel_layers"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/kernel-layers.svg#title:Kernel layers"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/kernel-layers.svg#desc:Stacked concentric operating-system layers separating hardware and user space."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "process-thread",
+      "language": "en",
+      "label": "Process thread",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "process_thread"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/process-thread.svg#title:Process thread"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/process-thread.svg#desc:Parallel wavy execution threads advancing through a task frame."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;operations;control"
+        }
+      ]
+    },
+    {
+      "id": "memory-heap",
+      "language": "en",
+      "label": "Memory heap",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "memory_heap"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/memory-heap.svg#title:Memory heap"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/memory-heap.svg#desc:Stacked allocated memory blocks representing heap storage."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;operations;data"
+        }
+      ]
+    },
+    {
+      "id": "cache-bolt",
+      "language": "en",
+      "label": "Cache bolt",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "cache_bolt"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/cache-bolt.svg#title:Cache bolt"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/cache-bolt.svg#desc:Lightning bolt inside a speed ring representing low-latency cache."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data,operations;service"
+        }
+      ]
+    },
+    {
+      "id": "clock-cycle",
+      "language": "en",
+      "label": "Clock cycle",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "clock_cycle"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/clock-cycle.svg#title:Clock cycle"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/clock-cycle.svg#desc:Circular refresh ring enclosing a square digital clock pulse."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;operations;event"
+        }
+      ]
+    },
+    {
+      "id": "power-switch",
+      "language": "en",
+      "label": "Power switch",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "power_switch"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/power-switch.svg#title:Power switch"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/power-switch.svg#desc:IEC power standby emblem with an open circle and vertical stem."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;operations;control"
+        }
+      ]
+    },
+    {
+      "id": "laptop",
+      "language": "en",
+      "label": "Laptop",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "laptop"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/laptop.svg#title:Laptop"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/laptop.svg#desc:Open notebook computer with screen bezel and base deck."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "smartphone",
+      "language": "en",
+      "label": "Smartphone",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "smartphone"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/smartphone.svg#title:Smartphone"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/smartphone.svg#desc:Handheld mobile phone outline with top speaker notch and screen."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;actor"
+        }
+      ]
+    },
+    {
+      "id": "array-cells",
+      "language": "en",
+      "label": "Array cells",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "array_cells"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/array-cells.svg#title:Array cells"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/array-cells.svg#desc:Row of contiguous indexed rectangular array elements."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data,general;data"
+        }
+      ]
+    },
+    {
+      "id": "linked-list",
+      "language": "en",
+      "label": "Linked list",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "linked_list"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/linked-list.svg#title:Linked list"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/linked-list.svg#desc:Three node boxes chained together by rightward pointer arrows."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data,general;data"
+        }
+      ]
+    },
+    {
+      "id": "stack-layers",
+      "language": "en",
+      "label": "Stack layers",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "stack_layers"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/stack-layers.svg#title:Stack layers"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/stack-layers.svg#desc:Vertically stacked horizontal plates representing LIFO structure."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data,general;data"
+        }
+      ]
+    },
+    {
+      "id": "queue-fifo",
+      "language": "en",
+      "label": "Queue FIFO",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "queue_fifo"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/queue-fifo.svg#title:Queue FIFO"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/queue-fifo.svg#desc:Open horizontal queue channel with queued items flowing left to right."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;data,operations;data"
+        }
+      ]
+    },
+    {
+      "id": "hash-table",
+      "language": "en",
+      "label": "Hash table",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "hash_table"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/hash-table.svg#title:Hash table"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/hash-table.svg#desc:Key-value lookup grid paired with a bold hash symbol."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data;data"
+        }
+      ]
+    },
+    {
+      "id": "binary-tree",
+      "language": "en",
+      "label": "Binary tree",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "binary_tree"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/binary-tree.svg#title:Binary tree"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/binary-tree.svg#desc:Root node branching down into two levels of child circles."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data,general;data"
+        }
+      ]
+    },
+    {
+      "id": "graph-network",
+      "language": "en",
+      "label": "Graph network",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "graph_network"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/graph-network.svg#title:Graph network"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/graph-network.svg#desc:Connected mesh of circular vertices linked by undirected edges."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data,general;data"
+        }
+      ]
+    },
+    {
+      "id": "priority-heap",
+      "language": "en",
+      "label": "Priority heap",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "priority_heap"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/priority-heap.svg#title:Priority heap"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/priority-heap.svg#desc:Hierarchical tree with a filled top root representing a max or min heap."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data;data"
+        }
+      ]
+    },
+    {
+      "id": "sorting-bars",
+      "language": "en",
+      "label": "Sorting bars",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "sorting_bars"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/sorting-bars.svg#title:Sorting bars"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/sorting-bars.svg#desc:Ascending vertical bars topped with a curved ordering arrow."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:chart;data,general;chart"
+        }
+      ]
+    },
+    {
+      "id": "recursion-spiral",
+      "language": "en",
+      "label": "Recursion spiral",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "recursion_spiral"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/recursion-spiral.svg#title:Recursion spiral"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/recursion-spiral.svg#desc:Inward-coiling spiral arrow representing self-referential recursion."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;control"
+        }
+      ]
+    },
+    {
+      "id": "big-o-curve",
+      "language": "en",
+      "label": "Big-O curve",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "big_o_curve"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/big-o-curve.svg#title:Big-O curve"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/big-o-curve.svg#desc:Coordinate axes plotting a steep asymptotic complexity growth curve."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:chart;data,general;chart"
+        }
+      ]
+    },
+    {
+      "id": "bit-binary",
+      "language": "en",
+      "label": "Bit binary",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "bit_binary"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/bit-binary.svg#title:Bit binary"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/bit-binary.svg#desc:Framed digital block displaying crisp 0101 binary bits."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data;data"
+        }
+      ]
+    },
+    {
+      "id": "regex-pattern",
+      "language": "en",
+      "label": "Regex pattern",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "regex_pattern"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/regex-pattern.svg#title:Regex pattern"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/regex-pattern.svg#desc:Pattern badge displaying slash-delimited wildcard regex notation."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data,general;control"
+        }
+      ]
+    },
+    {
+      "id": "state-machine",
+      "language": "en",
+      "label": "State machine",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "state_machine"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/state-machine.svg#title:State machine"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/state-machine.svg#desc:Circular states connected by directed transition arrows."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;operations,general;control"
+        }
+      ]
+    },
+    {
+      "id": "parser-ast",
+      "language": "en",
+      "label": "Parser AST",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "parser_ast"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/parser-ast.svg#title:Parser AST"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/parser-ast.svg#desc:Abstract syntax tree branching from code angle brackets."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;general;data"
+        }
+      ]
+    },
+    {
+      "id": "compiler-gears",
+      "language": "en",
+      "label": "Compiler gears",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "compiler_gears"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/compiler-gears.svg#title:Compiler gears"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/compiler-gears.svg#desc:Mechanical gear enclosing code brackets for build and compilation."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "api-plug",
+      "language": "en",
+      "label": "API plug",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "api_plug"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/api-plug.svg#title:API plug"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/api-plug.svg#desc:Mating plug and socket connectors with energy sparks at the join."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface,service;operations,general;service"
+        }
+      ]
+    },
+    {
+      "id": "webhook-hook",
+      "language": "en",
+      "label": "Webhook hook",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "webhook_hook"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/webhook-hook.svg#title:Webhook hook"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/webhook-hook.svg#desc:Curved grappling hook linked to three connected event circles."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface,service;operations;event"
+        }
+      ]
+    },
+    {
+      "id": "microservice-hex",
+      "language": "en",
+      "label": "Microservice hex",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "microservice_hex"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/microservice-hex.svg#title:Microservice hex"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/microservice-hex.svg#desc:Cluster of interlocking hexagons representing modular microservices."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "load-balancer",
+      "language": "en",
+      "label": "Load balancer",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "load_balancer"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/load-balancer.svg#title:Load balancer"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/load-balancer.svg#desc:Incoming traffic arrow distributing evenly across three target nodes."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "message-broker",
+      "language": "en",
+      "label": "Message broker",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "message_broker"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/message-broker.svg#title:Message broker"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/message-broker.svg#desc:Central envelope hub forwarding queued messages to subscribers."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service,pipeline;operations,data;service"
+        }
+      ]
+    },
+    {
+      "id": "database-sql",
+      "language": "en",
+      "label": "Database SQL",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "database_sql"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/database-sql.svg#title:Database SQL"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/database-sql.svg#desc:Stacked cylindrical database storage drums for relational data."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data,operations;data"
+        }
+      ]
+    },
+    {
+      "id": "key-value-store",
+      "language": "en",
+      "label": "Key-value store",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "key_value_store"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/key-value-store.svg#title:Key-value store"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/key-value-store.svg#desc:Key icon paired beside structured value rows in a fast store."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;data,operations;data"
+        }
+      ]
+    },
+    {
+      "id": "cloud-cluster",
+      "language": "en",
+      "label": "Cloud cluster",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "cloud_cluster"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/cloud-cluster.svg#title:Cloud cluster"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/cloud-cluster.svg#desc:Cloud outline connected to three distributed compute nodes beneath."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "container-box",
+      "language": "en",
+      "label": "Container box",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "container_box"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/container-box.svg#title:Container box"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/container-box.svg#desc:Isometric shipping container cube representing packaged runtime units."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "kubernetes-helm",
+      "language": "en",
+      "label": "Kubernetes helm",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "kubernetes_helm"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/kubernetes-helm.svg#title:Kubernetes helm"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/kubernetes-helm.svg#desc:Seven-spoke nautical helm wheel symbolizing cluster orchestration."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "cdn-globe",
+      "language": "en",
+      "label": "CDN globe",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "cdn_globe"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/cdn-globe.svg#title:CDN globe"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/cdn-globe.svg#desc:Meridian globe ringed by edge delivery nodes worldwide."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "network-router",
+      "language": "en",
+      "label": "Network router",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "network_router"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/network-router.svg#title:Network router"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/network-router.svg#desc:Box chassis with twin wireless antennas and bidirectional routing arrows."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "packet-envelope",
+      "language": "en",
+      "label": "Packet envelope",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "packet_envelope"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/packet-envelope.svg#title:Packet envelope"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/packet-envelope.svg#desc:Sealed message envelope with horizontal motion lines in transit."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;operations;data"
+        }
+      ]
+    },
+    {
+      "id": "dns-signpost",
+      "language": "en",
+      "label": "DNS signpost",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "dns_signpost"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/dns-signpost.svg#title:DNS signpost"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/dns-signpost.svg#desc:Directional street signpost resolving hostnames to routes."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "firewall-wall",
+      "language": "en",
+      "label": "Firewall wall",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "firewall_wall"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/firewall-wall.svg#title:Firewall wall"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/firewall-wall.svg#desc:Staggered brick barrier wall blocking unauthorized network traffic."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:security;security,operations;control"
+        }
+      ]
+    },
+    {
+      "id": "proxy-gate",
+      "language": "en",
+      "label": "Proxy gate",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "proxy_gate"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/proxy-gate.svg#title:Proxy gate"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/proxy-gate.svg#desc:Arched gateway framed by directional relay arrows."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:service,security;operations,security;service"
+        }
+      ]
+    },
+    {
+      "id": "git-branch",
+      "language": "en",
+      "label": "Git branch",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "git_branch"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/git-branch.svg#title:Git branch"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/git-branch.svg#desc:Commit stem forking cleanly into a parallel feature branch node."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;operations,general;control"
+        }
+      ]
+    },
+    {
+      "id": "git-merge",
+      "language": "en",
+      "label": "Git merge",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "git_merge"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/git-merge.svg#title:Git merge"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/git-merge.svg#desc:Side branch node merging back into the main commit trunk."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;operations,general;control"
+        }
+      ]
+    },
+    {
+      "id": "pull-request",
+      "language": "en",
+      "label": "Pull request",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "pull_request"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/pull-request.svg#title:Pull request"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/pull-request.svg#desc:Branch commit node with a curved review arrow pointing to main."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;operations,general;event"
+        }
+      ]
+    },
+    {
+      "id": "code-brackets",
+      "language": "en",
+      "label": "Code brackets",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "code_brackets"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/code-brackets.svg#title:Code brackets"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/code-brackets.svg#desc:Bold angle brackets with a forward slash representing source code."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:interface;general;data"
+        }
+      ]
+    },
+    {
+      "id": "bug-beetle",
+      "language": "en",
+      "label": "Bug beetle",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "bug_beetle"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/bug-beetle.svg#title:Bug beetle"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/bug-beetle.svg#desc:Segmented beetle silhouette representing a software defect or bug."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:risk;operations,general;risk"
+        }
+      ]
+    },
+    {
+      "id": "debugger-magnifier",
+      "language": "en",
+      "label": "Debugger magnifier",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "debugger_magnifier"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/debugger-magnifier.svg#title:Debugger magnifier"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/debugger-magnifier.svg#desc:Magnifying glass hovering over a small bug silhouette."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;operations;control"
+        }
+      ]
+    },
+    {
+      "id": "unit-test-flask",
+      "language": "en",
+      "label": "Unit test flask",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "unit_test_flask"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/unit-test-flask.svg#title:Unit test flask"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/unit-test-flask.svg#desc:Erlenmeyer test flask with liquid level for automated test suites."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:evaluation;operations;control"
+        }
+      ]
+    },
+    {
+      "id": "ci-pipeline",
+      "language": "en",
+      "label": "CI pipeline",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "ci_pipeline"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/ci-pipeline.svg#title:CI pipeline"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/ci-pipeline.svg#desc:Connected build, test, and deploy stages in a continuous pipeline."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:pipeline;operations;service"
+        }
+      ]
+    },
+    {
+      "id": "package-cube",
+      "language": "en",
+      "label": "Package cube",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "package_cube"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/package-cube.svg#title:Package cube"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/package-cube.svg#desc:Isometric sealed parcel cube representing a software package."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;operations;data"
+        }
+      ]
+    },
+    {
+      "id": "dependency-tree",
+      "language": "en",
+      "label": "Dependency tree",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "dependency_tree"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/dependency-tree.svg#title:Dependency tree"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/dependency-tree.svg#desc:Root package node branching into dependent child modules."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:data;operations;data"
+        }
+      ]
+    },
+    {
+      "id": "log-scroll",
+      "language": "en",
+      "label": "Log scroll",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "log_scroll"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/log-scroll.svg#title:Log scroll"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/log-scroll.svg#desc:Unrolled parchment scroll displaying structured log lines."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;operations;data"
+        }
+      ]
+    },
+    {
+      "id": "metrics-gauge",
+      "language": "en",
+      "label": "Metrics gauge",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "metrics_gauge"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/metrics-gauge.svg#title:Metrics gauge"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/metrics-gauge.svg#desc:Semicircular speedometer dial with an angled telemetry needle."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:observability;operations;chart"
+        }
+      ]
+    },
+    {
+      "id": "encryption-lock",
+      "language": "en",
+      "label": "Encryption lock",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "encryption_lock"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/encryption-lock.svg#title:Encryption lock"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/encryption-lock.svg#desc:Padlock icon securing encrypted data and protected secrets."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:security;security;control"
+        }
+      ]
+    },
+    {
+      "id": "key-pair",
+      "language": "en",
+      "label": "Key pair",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "key_pair"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/key-pair.svg#title:Key pair"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/key-pair.svg#desc:Two crossed keys representing public and private asymmetric keys."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:security;security;control"
+        }
+      ]
+    },
+    {
+      "id": "shield-auth",
+      "language": "en",
+      "label": "Shield auth",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "shield_auth"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/shield-auth.svg#title:Shield auth"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/shield-auth.svg#desc:Protective shield stamped with a checkmark for verified authentication."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:security;security;control"
+        }
+      ]
+    },
+    {
+      "id": "certificate-seal",
+      "language": "en",
+      "label": "Certificate seal",
+      "grounded_fields": [
+        "labels",
+        "descriptions",
+        "categories",
+        "domains",
+        "keywords",
+        "synonyms",
+        "negative_keywords",
+        "visual_kind"
+      ],
+      "sources": [
+        {
+          "kind": "id-name",
+          "ref": "certificate_seal"
+        },
+        {
+          "kind": "svg-title",
+          "ref": "assets/tech/svg/certificate-seal.svg#title:Certificate seal"
+        },
+        {
+          "kind": "svg-desc",
+          "ref": "assets/tech/svg/certificate-seal.svg#desc:Scalloped rosette seal with twin ribbons representing TLS certificates."
+        },
+        {
+          "kind": "taxonomy",
+          "ref": "taxonomy-v1:security;security;data"
         }
       ]
     }

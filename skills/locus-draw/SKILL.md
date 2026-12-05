@@ -32,7 +32,26 @@ Apply the selected appearance explicitly. For handwritten, use
 `new Scene({ style: "handwritten" })` or `buildDiagramSpec(spec, { style: "handwritten" })`
 in JS/TS; for PlantUML transfer, use `build --style handwritten`. This preset uses
 Excalifont throughout and keeps solid card fills.
-Open [settings](references/settings.md) for precedence examples or to save a preference.
+Open [settings](references/settings.md) for precedence examples, custom
+`assetPacks` and `libraries`, or to save a preference.
+
+When `locus-draw settings` reports project or user `assetPacks` or `libraries`,
+or when an active companion domain skill defines custom icons, JS card helpers,
+or visual conventions, prefer those custom assets and helpers over Draw's
+default card styles and bundled icons. Keep Draw responsible for layout,
+routing, export, and visual verification.
+
+Draw bundles four icon packs (`core`, `trading`, `general`, `tech`) and supports
+optional external packs (such as `science`, `humanities`, and `football`) via
+`assetPacks`. Discover icons progressively in small batches rather than dumping
+full catalogs:
+
+```sh
+npx --no-install locus-draw assets packs
+npx --no-install locus-draw assets --pack tech groups
+npx --no-install locus-draw assets --pack tech list --group backend-cloud-net --limit 16 --offset 0
+npx --no-install locus-draw assets search "load balancer" --pack tech --group backend-cloud-net --limit 5
+```
 
 | Need | Route |
 | --- | --- |
@@ -69,7 +88,11 @@ Use [view conventions](references/views.md) to refine the reader’s question.
    Keep the source appearance for `style: plantuml`.
    For `draw` or a custom style, follow [PlantUML styling](references/style.md)
    to copy and include a style file.
-   JS/TS styling lives in the script. Use [semantic templates](references/semantic-templates.md)
+   JS/TS styling lives in the script. When project `assetPacks` or `libraries`
+   (or a companion domain skill) are active, load configured packs with
+   `AssetRegistry.fromConfig()` (or `AssetRegistry.loadPack()`) and build cards
+   with the library's `PlacedBlock` helpers before routing with Draw. Otherwise
+   use [semantic templates](references/semantic-templates.md)
    for bounded C4 containers, sequences, swimlanes, and banded processes.
    Use [JS composition and layout](references/javascript-layout.md) with
    `nodeCard` for content-sized cards, nested sections, vertical owner columns,

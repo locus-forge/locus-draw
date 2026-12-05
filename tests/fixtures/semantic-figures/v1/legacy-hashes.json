@@ -3,13 +3,13 @@
   "cases": [
     {
       "name": "iconic-core-camel-subtitle",
-      "sha256": "64764e0a653e7035c0e455f456dea8ecc71b46952340c714a84b0fbe526a32f7",
+      "sha256": "5e0514f787c4b6c12335a71613557a6ad6784b4828abb68c347952e4c2f0908b",
       "elements": 30,
       "files": 4
     },
     {
       "name": "compact-core-snake",
-      "sha256": "fa531327d8793f5640ee3a88af43ec4e20eb974990f8a426c974e876355d243c",
+      "sha256": "27b1036a2e4556f29c5cf349afb0b84f85fe1c66a3e145a892f3fdc8a1b335e8",
       "elements": 29,
       "files": 4
     },

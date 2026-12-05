@@ -1,0 +1,17 @@
+{
+  "method": "js",
+  "style": "handwritten",
+  "assetPacks": [
+    {
+      "name": "football",
+      "path": "../examples/custom-libraries/football-tactics/pack"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "football-tactics",
+      "path": "../examples/custom-libraries/football-tactics/cards.mjs",
+      "description": "Editable pitch, player card, tactic note, and pass/press arrow helpers for football tactics diagrams."
+    }
+  ]
+}
