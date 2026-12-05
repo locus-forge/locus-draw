@@ -4,6 +4,8 @@ node_modules/
 dist/
 build/
 coverage/
+# Generated diagram scenes stay local. Force-add an individual scene when required.
+*.excalidraw
 # Local Pi/model evaluation artifacts.
 examples/out/pi-prompt-eval-*/
 examples/out/pi-prompt-eval-*/**

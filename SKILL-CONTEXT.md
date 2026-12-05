@@ -14,6 +14,9 @@ names its base explicitly and is retargeted after the prerequisite merges.
 <!-- locus:locus-ship:begin -->
 Write GitHub titles, descriptions, comments and reviews in English.
 
+- Commit diagram sources and their PNGs. Keep generated `.excalidraw` scenes
+  local by default. Use `git add -f -- <path>` for an individual scene required
+  by a shipped example, test fixture, or explicit editable deliverable.
 - Integrate feature and fix branches into `dev` by squash-merging their pull
   requests after independent review, QA and successful CI on the final head.
   Confirm the task authorizes the merge.
