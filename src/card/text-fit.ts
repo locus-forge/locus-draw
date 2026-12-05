@@ -47,6 +47,8 @@ export interface FitTextOptions {
   family?: number;
   /** Explicit opt-in; the historical approximation remains the default. */
   metrics?: TextMetrics;
+  /** Rebalance multi-line paragraphs to avoid short trailing orphan words without adding lines. */
+  balanceLines?: boolean;
 }
 
 export interface FittedText {
@@ -107,6 +109,10 @@ export function fitText(content: string, options: FitTextOptions): FittedText {
         `text${idSuffix(options.id)} overflows maxLines ${maxLines} (needs ${lines.length}) at minSize ${minSize}px`,
       );
     }
+  }
+
+  if (options.balanceLines && !overflowed && lines.length >= 2) {
+    lines = balanceWrappedLines(content, lines, width, size, wrap, measure);
   }
 
   const measuredWidth = lines.reduce((max, line) => Math.max(max, measure(line, size)), 0);
@@ -250,6 +256,52 @@ function ellipsize(lines: string[], maxLines: number, width: number, size: numbe
 
 function idSuffix(id?: string): string {
   return id ? ` [${id}]` : "";
+}
+
+function balanceWrappedLines(
+  content: string,
+  initialLines: string[],
+  maxWidth: number,
+  size: number,
+  wrap: (text: string, width: number, size: number) => string[],
+  measure: (text: string, size: number) => number,
+): string[] {
+  const paragraphs = content.split("\n");
+  if (paragraphs.length > 1) {
+    return paragraphs.flatMap((paragraph) => {
+      if (paragraph.trim().length === 0) return [""];
+      const paraLines = wrap(paragraph, maxWidth, size);
+      if (paraLines.length < 2) return paraLines;
+      return balanceSingleParagraph(paragraph, paraLines, maxWidth, size, wrap, measure);
+    });
+  }
+  return balanceSingleParagraph(content, initialLines, maxWidth, size, wrap, measure);
+}
+
+function balanceSingleParagraph(
+  paragraph: string,
+  initialLines: string[],
+  maxWidth: number,
+  size: number,
+  wrap: (text: string, width: number, size: number) => string[],
+  measure: (text: string, size: number) => number,
+): string[] {
+  const targetCount = initialLines.length;
+  let lo = Math.max(1, Math.floor(maxWidth * 0.48));
+  let hi = Math.ceil(maxWidth);
+  let best = initialLines;
+  for (let step = 0; step < 12 && lo <= hi; step += 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    const candidate = wrap(paragraph, mid, size);
+    const fitsWidth = candidate.every((line) => measure(line, size) <= maxWidth);
+    if (candidate.length <= targetCount && fitsWidth) {
+      best = candidate;
+      hi = mid - 1;
+    } else {
+      lo = mid + 1;
+    }
+  }
+  return best;
 }
 
 /** Width without wrapping; shared by card sizing and fitting. */

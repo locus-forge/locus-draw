@@ -33,12 +33,15 @@ export function wrapText(content: string, width: number, fontSize: number, measu
   const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
   return content.replace(/\r\n?/gu, '\n').split('\n').map(paragraph => {
     const lines: string[] = [], tokens = paragraph.match(/\s+|\S+/gu) || [];
-    let line = '';
-    const nextLine = () => { lines.push(line.endsWith(' ') ? line.slice(0, -1) : line); line = ''; };
+    let line = '', pendingSpace = '';
+    const nextLine = () => { lines.push(line); line = ''; pendingSpace = ''; };
     for (const token of tokens) {
-      if (/^\s+$/u.test(token)) { line += token; continue; }
-      if (line && measure(line + token, fontSize) > width) nextLine();
-      if (measure(token, fontSize) <= width) { line += token; continue; }
+      if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
+      if (line && measure(line + pendingSpace + token, fontSize) > width) nextLine();
+      const prefix = pendingSpace && measure(line + pendingSpace + token, fontSize) <= width ? pendingSpace : '';
+      pendingSpace = '';
+      if (measure(line + prefix + token, fontSize) <= width) { line += prefix + token; continue; }
+      if (line) nextLine();
       // Prefer authored hyphens as word boundaries. Only a still-overwide
       // segment may fall back to grapheme wrapping.
       const pieces = token.match(/.*?-(?=.)|.+/gu) || [token];
@@ -51,7 +54,7 @@ export function wrapText(content: string, width: number, fontSize: number, measu
         }
       }
     }
-    lines.push(line);
+    lines.push(pendingSpace && measure(line + pendingSpace, fontSize) <= width ? line + pendingSpace : line);
     return lines.join('\n');
   }).join('\n');
 }

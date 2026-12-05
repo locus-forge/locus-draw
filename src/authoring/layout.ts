@@ -1,7 +1,7 @@
 import type { NativeFixedPointBinding } from "./bindings.js";
 import { BLUE, GRAY } from "./colors.js";
 import type { Scene } from "./scene.js";
-import { measureText } from "./text.js";
+import { fitText, measureText } from "./text.js";
 import {
   Bounds,
   ElementLike,
@@ -24,6 +24,29 @@ import {
   polylineLength,
   translate,
 } from "./bounds.js";
+
+export {
+  badge,
+  calloutRail,
+  fileGlyph,
+  folderGlyph,
+  indentedTree,
+  pill,
+  windowFrame,
+} from "./primitives.js";
+export type {
+  BadgeOptions,
+  CalloutRailItem,
+  CalloutRailOptions,
+  CalloutRailResult,
+  GlyphOptions,
+  IndentedTreeNode,
+  IndentedTreeOptions,
+  IndentedTreeResult,
+  IndentedTreeRow,
+  PillOptions,
+  WindowFrameOptions,
+} from "./primitives.js";
 
 export {
   Bounds,
@@ -172,14 +195,35 @@ export interface PanelOptions {
   title?: string | null;
   titleSize?: number;
   title_size?: number;
+  titleColor?: string;
   color?: string;
+  backgroundColor?: string;
+  fillStyle?: "solid" | "hachure" | "cross-hatch";
+  strokeWidth?: number;
+  dashed?: boolean;
+  roughness?: number;
+  cornerRadius?: number;
+  roundness?: { type: number; value?: number } | null;
 }
 
 export function panel(scene: Scene, x: number, y: number, w: number, h: number, options: PanelOptions = {}): PlacedBlock {
   const color = options.color ?? BLUE;
-  const elements = [scene.rect(x, y, w, h, { strokeWidth: 1, color })];
+  const elements = [scene.rect(x, y, w, h, {
+    strokeWidth: options.strokeWidth ?? 1,
+    color,
+    backgroundColor: options.backgroundColor,
+    fillStyle: options.fillStyle,
+    dashed: options.dashed,
+    roughness: options.roughness,
+    cornerRadius: options.cornerRadius,
+    roundness: options.roundness,
+  })];
   if (options.title) {
-    elements.push(scene.text(x + 18, y + 14, options.title, { size: options.titleSize ?? options.title_size ?? 17, w: w - 36, color }));
+    elements.push(scene.text(x + 18, y + 14, options.title, {
+      size: options.titleSize ?? options.title_size ?? 17,
+      w: w - 36,
+      color: options.titleColor ?? color,
+    }));
   }
   return new PlacedBlock(elements, boundsFor(elements));
 }
@@ -241,7 +285,8 @@ export function fitPanel(scene: Scene, content: FitPanelContent, options: FitPan
   if (options.group !== false && elements.length > 0) {
     scene.group(elements);
   }
-  return new PlacedBlock(elements, boundsFor(elements)).withBindingTarget(frame.elements[0]);
+  const childBlocks = collectChildBlocks(content);
+  return new ContainerBlock(elements, boundsFor(elements), childBlocks).withBindingTarget(frame.elements[0]);
 }
 
 export const fit_panel = fitPanel;
@@ -255,8 +300,29 @@ export function section(scene: Scene, options: SectionOptions): PlacedBlock {
 
 export const container = section;
 
+class ContainerBlock extends PlacedBlock {
+  constructor(
+    elements: ElementLike[],
+    bounds: Bounds,
+    private readonly childBlocks: PlacedBlock[],
+  ) {
+    super(elements, bounds);
+  }
+
+  translated(dx: number, dy: number): this {
+    super.translated(dx, dy);
+    refreshBlockTree(this.childBlocks);
+    return this;
+  }
+
+  refreshBounds(): void {
+    this.bounds = boundsFor(this.elements);
+    refreshBlockTree(this.childBlocks);
+  }
+}
+
 class SectionChildBlock extends PlacedBlock {
-  constructor(private readonly contents: SectionChild[]) {
+  constructor(public readonly contents: SectionChild[]) {
     const elements = contents.flatMap(elementsForContent);
     super(elements, boundsFor(elements));
   }
@@ -268,6 +334,31 @@ class SectionChildBlock extends PlacedBlock {
     this.elements = this.contents.flatMap(elementsForContent);
     this.bounds = boundsFor(this.elements);
     return this;
+  }
+}
+
+function collectChildBlocks(content: FitPanelContent): PlacedBlock[] {
+  if (content instanceof SectionChildBlock) {
+    return content.contents.filter((child): child is PlacedBlock => child instanceof PlacedBlock);
+  }
+  if (content instanceof PlacedBlock) {
+    return [content];
+  }
+  return [];
+}
+
+function refreshBlockTree(blocks: PlacedBlock[]): void {
+  for (const block of blocks) {
+    if (block instanceof ContainerBlock) {
+      block.refreshBounds();
+    } else if (block instanceof GroupBlock) {
+      for (const key of block.order) {
+        refreshBlockTree([block.blocks[key]]);
+      }
+      block.bounds = boundsFor(block.elements);
+    } else {
+      block.bounds = boundsFor(block.elements);
+    }
   }
 }
 
@@ -323,11 +414,8 @@ function translateContent(content: FitPanelContent, dx: number, dy: number): voi
 }
 
 function refreshPlacedContentBounds(contents: SectionChild[]): void {
-  for (const content of contents) {
-    if (content instanceof PlacedBlock) {
-      content.bounds = boundsFor(content.elements);
-    }
-  }
+  const blocks = contents.filter((content): content is PlacedBlock => content instanceof PlacedBlock);
+  refreshBlockTree(blocks);
 }
 
 function moveElementsBefore(scene: Scene, moving: ElementLike[], before: ElementLike[]): void {
@@ -697,7 +785,7 @@ function edgeStrokeColor(points: PointTuple[]): string {
 export function connect(scene: Scene, source: PlacedBlock, target: PlacedBlock, options: ConnectOptions = {}): ElementLike {
   const resolvedOptions = defaultConnectOptions(source, target, options);
   const ports = connectionPorts(resolvedOptions);
-  const points = routedConnectionPoints(source.bounds, target.bounds, ports.from, ports.to, resolvedOptions, 0);
+  const points = routedConnectionPoints(source.bounds, target.bounds, ports.from, ports.to, resolvedOptions, DEFAULT_ROUTED_CORNER_RADIUS);
   const bindingPlan = resolvedOptions.bindings
     ? prepareBindingPlan(scene, source, target, points)
     : undefined;
@@ -953,6 +1041,9 @@ export interface TreeLayoutOptions {
   wrap_columns?: number;
   reservedTopBand?: number;
   reserved_top_band?: number;
+  /** Soft bend radius on tree fork elbows (default 14; set 0 for sharp 90° corners). */
+  cornerRadius?: number;
+  corner_radius?: number;
 }
 
 export type TreeLayoutFamily = "tree" | "wide-tree" | "process-flow" | "horizontal-tree";
@@ -1010,6 +1101,8 @@ export interface RouteEdgesOptions {
   stroke_width?: number;
   reservedTopBand?: number;
   reserved_top_band?: number;
+  cornerRadius?: number;
+  corner_radius?: number;
 }
 
 export type SidecarSide = "left" | "right" | "top" | "bottom" | "auto";
@@ -1090,7 +1183,8 @@ export function tree(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOpti
 
   const primaryEdges: TreePrimaryEdge[] = [];
   const primaryConnectors: ElementLike[] = [];
-  connectTreePrimaryEdges(scene, measured, primaryEdges, primaryConnectors);
+  const cornerRadius = options.cornerRadius ?? options.corner_radius ?? 14;
+  connectTreePrimaryEdges(scene, measured, primaryEdges, primaryConnectors, cornerRadius);
   const primaryElements = [
     ...Object.values(nodes).flatMap((block) => block.elements),
     ...primaryConnectors,
@@ -1150,7 +1244,8 @@ export function horizontalTree(scene: Scene, spec: TreeLayoutSpec, options: Tree
 
   const primaryEdges: TreePrimaryEdge[] = [];
   const primaryConnectors: ElementLike[] = [];
-  connectHorizontalTreePrimaryEdges(scene, measured, primaryEdges, primaryConnectors);
+  const cornerRadius = options.cornerRadius ?? options.corner_radius ?? 14;
+  connectHorizontalTreePrimaryEdges(scene, measured, primaryEdges, primaryConnectors, cornerRadius);
   const primaryElements = [
     ...Object.values(nodes).flatMap((block) => block.elements),
     ...primaryConnectors,
@@ -1439,7 +1534,9 @@ export function routeEdges(
     const route = sameRow
       ? sameRowSecondaryRoute(source.bounds, target.bounds, treeBounds, gutterX, gutter, reservedTopBand)
       : crossLevelSecondaryRoute(source.bounds, target.bounds, gutterX, lane, gutter, reservedTopBand);
-    const arrow = scene.arrow(route.points, {
+    const radius = options.cornerRadius ?? options.corner_radius ?? DEFAULT_ROUTED_CORNER_RADIUS;
+    const points = radius > 0 ? roundedPolyline(route.points, radius) : route.points;
+    const arrow = scene.arrow(points, {
       color: options.color ?? GRAY,
       strokeWidth: options.strokeWidth ?? options.stroke_width ?? 1.5,
       dashed: kind !== "primary",
@@ -1466,8 +1563,13 @@ function placeTreeSidecars(
   const sidecars: Record<string, PlacedBlock> = {};
   const connectors: ElementLike[] = [];
   const sideCounts: Record<Exclude<SidecarSide, "auto">, number> = { left: 0, right: 0, top: 0, bottom: 0 };
+  const sideBottoms: Record<"left" | "right", number> = {
+    left: Number.NEGATIVE_INFINITY,
+    right: Number.NEGATIVE_INFINITY,
+  };
+  const sidecarGapY = 14;
   const reservedTopBand = options.reservedTopBand ?? options.reserved_top_band;
-  for (const spec of specs) {
+  const resolved = specs.map((spec) => {
     if (sidecars[spec.id]) {
       throw new Error(`Duplicate sidecar id: ${spec.id}`);
     }
@@ -1479,7 +1581,6 @@ function placeTreeSidecars(
     if (!attached) {
       throw new Error(`Sidecar '${spec.id}' attachTo '${attachTo}' was not found in tree nodes`);
     }
-
     let side = resolveSidecarSide(spec, attached, treeBounds);
     const width = spec.width ?? 210;
     const height = spec.height ?? 92;
@@ -1490,11 +1591,35 @@ function placeTreeSidecars(
         side = "bottom";
       }
     }
+    return { spec, attached, side, width, height, gap };
+  });
+
+  // Sort vertical-rail sidecars monotonically by target Y so collision avoidance preserves order
+  const ordered = [
+    ...resolved.filter((entry) => entry.side === "left" || entry.side === "right")
+      .sort((a, b) => a.attached.bounds.centerY - b.attached.bounds.centerY),
+    ...resolved.filter((entry) => entry.side === "top" || entry.side === "bottom"),
+  ];
+
+  for (const { spec, attached, side, width, height, gap } of ordered) {
+    if (sidecars[spec.id]) {
+      throw new Error(`Duplicate sidecar id: ${spec.id}`);
+    }
     const x = sidecarX(side, treeBounds, attached.bounds, width, gap, sideCounts[side]);
-    const y = sidecarY(side, treeBounds, attached.bounds, height, gap, sideCounts[side], reservedTopBand);
+    let y = sidecarY(side, treeBounds, attached.bounds, height, gap, sideCounts[side], reservedTopBand);
+    if (side === "left" || side === "right") {
+      const minY = Math.max(
+        reservedTopBand ?? Number.NEGATIVE_INFINITY,
+        sideBottoms[side] === Number.NEGATIVE_INFINITY ? Number.NEGATIVE_INFINITY : sideBottoms[side] + sidecarGapY,
+      );
+      if (y < minY) y = minY;
+    }
     sideCounts[side] += 1;
 
     const block = sidecarPanel(scene, x, y, width, height, spec);
+    if (side === "left" || side === "right") {
+      sideBottoms[side] = block.bounds.bottom;
+    }
     sidecars[spec.id] = block;
     connectors.push(scene.line([
       anchor(block.bounds, { side: oppositeSide(side) }),
@@ -1612,15 +1737,25 @@ function horizontalSiblingGap(left: MeasuredTreeNode, right: MeasuredTreeNode, s
   return left.children.length === 0 && right.children.length === 0 ? leafGap : siblingGap;
 }
 
-function connectTreePrimaryEdges(scene: Scene, node: MeasuredTreeNode, edges: TreePrimaryEdge[], connectors: ElementLike[]): void {
+function connectTreePrimaryEdges(
+  scene: Scene,
+  node: MeasuredTreeNode,
+  edges: TreePrimaryEdge[],
+  connectors: ElementLike[],
+  cornerRadius = 14,
+): void {
   if (node.children.length === 1) {
     const child = node.children[0];
     edges.push({
       from: node.spec.id,
       to: child.spec.id,
-      arrow: connect(scene, node.block, child.block, { kind: "primary", direction: "top-down", path: "orthogonal" }),
+      arrow: connect(scene, node.block, child.block, {
+        kind: "primary",
+        direction: "top-down",
+        ...(cornerRadius === 0 ? { path: "orthogonal", cornerRadius: 0 } : {}),
+      }),
     });
-    connectTreePrimaryEdges(scene, child, edges, connectors);
+    connectTreePrimaryEdges(scene, child, edges, connectors, cornerRadius);
     return;
   }
 
@@ -1630,41 +1765,56 @@ function connectTreePrimaryEdges(scene: Scene, node: MeasuredTreeNode, edges: Tr
     const trunkY = parentPort[1] + (Math.min(...childPorts.map((point) => point[1])) - parentPort[1]) / 2;
     const minChildX = Math.min(...childPorts.map((point) => point[0]));
     const maxChildX = Math.max(...childPorts.map((point) => point[0]));
+    const minDrop = Math.min(...childPorts.map((point) => Math.max(0, point[1] - trunkY)));
+    const radius = cornerRadius > 0
+      ? Math.min(cornerRadius, minDrop * 0.48, (maxChildX - minChildX) * 0.45)
+      : 0;
+    const r = radius >= 2 ? radius : 0;
 
     connectors.push(scene.line([parentPort, [parentPort[0], trunkY]], { strokeWidth: 2 }));
-    connectors.push(scene.line([[minChildX, trunkY], [maxChildX, trunkY]], { strokeWidth: 2 }));
+    connectors.push(scene.line([[minChildX + r, trunkY], [maxChildX - r, trunkY]], { strokeWidth: 2 }));
 
     for (const [index, child] of node.children.entries()) {
       const childPort = childPorts[index];
+      let arrowPoints: PointTuple[] = [[childPort[0], trunkY], childPort];
+      if (r >= 2 && Math.abs(childPort[0] - minChildX) < 0.5) {
+        arrowPoints = roundedPolyline([[minChildX + r, trunkY], [minChildX, trunkY], childPort], r);
+      } else if (r >= 2 && Math.abs(childPort[0] - maxChildX) < 0.5) {
+        arrowPoints = roundedPolyline([[maxChildX - r, trunkY], [maxChildX, trunkY], childPort], r);
+      } else if (r >= 2 && Math.abs(childPort[0] - parentPort[0]) > r) {
+        const towardParent = childPort[0] < parentPort[0] ? 1 : -1;
+        arrowPoints = roundedPolyline([[childPort[0] + towardParent * r, trunkY], [childPort[0], trunkY], childPort], r);
+      }
       edges.push({
         from: node.spec.id,
         to: child.spec.id,
-        arrow: scene.arrow([[childPort[0], trunkY], childPort], { strokeWidth: 2 }),
+        arrow: scene.arrow(arrowPoints, { strokeWidth: 2 }),
       });
-      connectTreePrimaryEdges(scene, child, edges, connectors);
+      connectTreePrimaryEdges(scene, child, edges, connectors, cornerRadius);
     }
     return;
   }
-
-  for (const child of node.children) {
-    edges.push({
-      from: node.spec.id,
-      to: child.spec.id,
-      arrow: connect(scene, node.block, child.block, { kind: "primary", direction: "top-down", path: "orthogonal" }),
-    });
-    connectTreePrimaryEdges(scene, child, edges, connectors);
-  }
 }
 
-function connectHorizontalTreePrimaryEdges(scene: Scene, node: MeasuredTreeNode, edges: TreePrimaryEdge[], connectors: ElementLike[]): void {
+function connectHorizontalTreePrimaryEdges(
+  scene: Scene,
+  node: MeasuredTreeNode,
+  edges: TreePrimaryEdge[],
+  connectors: ElementLike[],
+  cornerRadius = 14,
+): void {
   if (node.children.length === 1) {
     const child = node.children[0];
     edges.push({
       from: node.spec.id,
       to: child.spec.id,
-      arrow: connect(scene, node.block, child.block, { kind: "primary", direction: "left-to-right", path: "orthogonal" }),
+      arrow: connect(scene, node.block, child.block, {
+        kind: "primary",
+        direction: "left-to-right",
+        ...(cornerRadius === 0 ? { path: "orthogonal", cornerRadius: 0 } : {}),
+      }),
     });
-    connectHorizontalTreePrimaryEdges(scene, child, edges, connectors);
+    connectHorizontalTreePrimaryEdges(scene, child, edges, connectors, cornerRadius);
     return;
   }
 
@@ -1674,18 +1824,32 @@ function connectHorizontalTreePrimaryEdges(scene: Scene, node: MeasuredTreeNode,
     const trunkX = parentPort[0] + (Math.min(...childPorts.map((point) => point[0])) - parentPort[0]) / 2;
     const minChildY = Math.min(...childPorts.map((point) => point[1]));
     const maxChildY = Math.max(...childPorts.map((point) => point[1]));
+    const minRun = Math.min(...childPorts.map((point) => Math.max(0, point[0] - trunkX)));
+    const radius = cornerRadius > 0
+      ? Math.min(cornerRadius, minRun * 0.48, (maxChildY - minChildY) * 0.45)
+      : 0;
+    const r = radius >= 2 ? radius : 0;
 
     connectors.push(scene.line([parentPort, [trunkX, parentPort[1]]], { strokeWidth: 2 }));
-    connectors.push(scene.line([[trunkX, minChildY], [trunkX, maxChildY]], { strokeWidth: 2 }));
+    connectors.push(scene.line([[trunkX, minChildY + r], [trunkX, maxChildY - r]], { strokeWidth: 2 }));
 
     for (const [index, child] of node.children.entries()) {
       const childPort = childPorts[index];
+      let arrowPoints: PointTuple[] = [[trunkX, childPort[1]], childPort];
+      if (r >= 2 && Math.abs(childPort[1] - minChildY) < 0.5) {
+        arrowPoints = roundedPolyline([[trunkX, minChildY + r], [trunkX, minChildY], childPort], r);
+      } else if (r >= 2 && Math.abs(childPort[1] - maxChildY) < 0.5) {
+        arrowPoints = roundedPolyline([[trunkX, maxChildY - r], [trunkX, maxChildY], childPort], r);
+      } else if (r >= 2 && Math.abs(childPort[1] - parentPort[1]) > r) {
+        const towardParent = childPort[1] < parentPort[1] ? 1 : -1;
+        arrowPoints = roundedPolyline([[trunkX, childPort[1] + towardParent * r], [trunkX, childPort[1]], childPort], r);
+      }
       edges.push({
         from: node.spec.id,
         to: child.spec.id,
-        arrow: scene.arrow([[trunkX, childPort[1]], childPort], { strokeWidth: 2 }),
+        arrow: scene.arrow(arrowPoints, { strokeWidth: 2 }),
       });
-      connectHorizontalTreePrimaryEdges(scene, child, edges, connectors);
+      connectHorizontalTreePrimaryEdges(scene, child, edges, connectors, cornerRadius);
     }
   }
 }
@@ -1837,10 +2001,10 @@ function sidecarX(
   sideIndex: number,
 ): number {
   if (side === "left") {
-    return diagramBounds.left - gap - width - sideIndex * 18;
+    return diagramBounds.left - gap - width;
   }
   if (side === "right") {
-    return diagramBounds.right + gap + sideIndex * 18;
+    return diagramBounds.right + gap;
   }
   return attached.centerX - width / 2 + sideIndex * 18;
 }
@@ -1860,7 +2024,7 @@ function sidecarY(
   if (side === "bottom") {
     return diagramBounds.bottom + gap + sideIndex * 18;
   }
-  const y = attached.top + sideIndex * 18;
+  const y = attached.centerY - height / 2;
   return reservedTopBand === undefined ? y : Math.max(y, reservedTopBand);
 }
 
@@ -1876,23 +2040,42 @@ function sidecarPanel(scene: Scene, x: number, y: number, w: number, h: number, 
   const bulletSize = 12;
   const bulletGap = 18;
   const padding = 14;
-  const titleHeight = measureText(spec.title, { size: titleSize, width: w - padding * 2 }).height;
-  const bulletTop = padding + titleHeight + 10;
-  const bulletHeight = estimateBulletListHeight(spec.bullets ?? [], w - padding * 2, bulletSize, bulletGap);
-  const finalHeight = Math.max(h, bulletTop + bulletHeight + padding);
+  const innerWidth = Math.max(40, w - padding * 2);
+  const metrics = scene.style === "handwritten" ? "handwritten" : "approximate";
+  const fittedTitle = fitText(spec.title, { width: innerWidth, size: titleSize, metrics });
+  const fittedBullets = (spec.bullets ?? []).map((item) =>
+    fitText(`- ${item}`, { width: innerWidth, size: bulletSize, metrics }),
+  );
+  const bulletTop = padding + fittedTitle.height + 10;
+  let bulletCursor = 0;
+  let bulletBottom = 0;
+  for (const fitted of fittedBullets) {
+    bulletBottom = bulletCursor + fitted.height;
+    bulletCursor += Math.max(bulletGap, fitted.height + 4);
+  }
+  const finalHeight = Math.max(h, Math.ceil(bulletTop + bulletBottom + padding));
   const rect = scene.rect(x, y, w, finalHeight, { color: GRAY, strokeWidth: 1 });
-  const title = scene.text(x + padding, y + padding, spec.title, {
-    size: titleSize,
+  const title = scene.text(x + padding, y + padding, fittedTitle.text, {
+    size: fittedTitle.size,
     color: GRAY,
-    width: w - padding * 2,
+    width: innerWidth,
+    lineHeight: fittedTitle.lineHeight,
   });
-  const bullets = bulletList(scene, x + padding, y + bulletTop, spec.bullets ?? [], {
-    textSize: bulletSize,
-    lineGap: bulletGap,
-    width: w - padding * 2,
-    color: GRAY,
-  });
-  return new PlacedBlock([rect, title, ...bullets.elements], boundsFor([rect, title, ...bullets.elements]));
+  const bulletElements: ElementLike[] = [];
+  let currentY = y + bulletTop;
+  for (const fitted of fittedBullets) {
+    const el = scene.text(x + padding, currentY, fitted.text, {
+      size: fitted.size,
+      color: GRAY,
+      width: innerWidth,
+      lineHeight: fitted.lineHeight,
+    });
+    bulletElements.push(el);
+    currentY += Math.max(bulletGap, fitted.height + 4);
+  }
+  const elements = [rect, title, ...bulletElements];
+  scene.group(elements);
+  return new PlacedBlock(elements, boundsFor([rect])).withBindingTarget(rect);
 }
 
 export interface MermaidLayoutOptions {
@@ -2086,7 +2269,7 @@ function shallowConnectionPoints(start: PointTuple, end: PointTuple, from: Conne
   const advance = forward * (end[axis] - start[axis]);
   if (advance <= 0) return undefined;
   const offset = end[cross] - start[cross];
-  if (offset === 0) return [start, end];
+  if (Math.abs(offset) <= 1.5) return [start, end];
 
   // Keep straight leads at the ports and ease the offset over the diagonal run.
   const lead = Math.min(26, advance / 6);

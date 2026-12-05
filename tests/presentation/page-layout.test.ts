@@ -777,4 +777,56 @@ describe("legend sample treatments", () => {
       expect(report.diagnostics.some((d) => ["LEGEND_SAMPLE_CHANGED", "MISSING_PAGE_PART"].includes(d.code))).toBe(true);
     }
   });
+
+  it("validates wrapped page notes with overflowing trailing or repeated spaces without PAGE_TEXT_CHANGED", () => {
+    const trailingSpaces = `${Array(5).fill("Check").join(" ")}            `;
+    const multiParagraph = `${trailingSpaces}\n      Check      status`;
+    for (const [id, text, expectedPrefix] of [
+      ["trailing", trailingSpaces, Array(5).fill("Check").join(" ")],
+      ["multi", multiParagraph, `${Array(5).fill("Check").join(" ")}\n`],
+    ] as const) {
+      const input = toDrawing(
+        lowerSource(
+          {
+            notes: [{ id, text, below: "target" }],
+          },
+          "explicit",
+        ),
+      );
+      const built = snapshot(buildScene(input));
+      const report = inspectPresentation(input, built);
+      expect(report.diagnostics.filter((d) => d.code === "PAGE_TEXT_CHANGED")).toEqual([]);
+      expect(report.valid).toBe(true);
+
+      const noteEl = built.elements.find((e) => e.id === pageNoteElementId(input, id))!;
+      expect(noteEl.originalText).toBe(text);
+      expect(String(noteEl.text).startsWith(expectedPrefix)).toBe(true);
+      expect(String(noteEl.text)).not.toBe(text);
+
+      const tampered = structuredClone(built);
+      const edited = tampered.elements.find((e) => e.id === pageNoteElementId(input, id))!;
+      edited.text = String(edited.text).replace("Check", "Chack");
+      expect(inspectPresentation(input, tampered).diagnostics.some((d) => d.code === "PAGE_TEXT_CHANGED")).toBe(true);
+    }
+
+    // Moving a soft wrap from paragraph 2 onto the paragraph boundary (or into its
+    // leading indentation) inserts a blank line at the exact same height and must
+    // still be rejected as PAGE_TEXT_CHANGED.
+    for (const [id, twoParagraphs, indent] of [
+      ["blank-line", `First paragraph\n${Array(6).fill("Check").join(" ")}`, ""],
+      ["indented-blank-line", `First paragraph\n  ${Array(6).fill("Check").join(" ")}`, " "],
+    ] as const) {
+      const blankLineInput = toDrawing(
+        lowerSource({ notes: [{ id, text: twoParagraphs, below: "target" }] }, "explicit"),
+      );
+      const blankLineBuilt = snapshot(buildScene(blankLineInput));
+      expect(inspectPresentation(blankLineInput, blankLineBuilt).valid).toBe(true);
+      const movedWrap = structuredClone(blankLineBuilt);
+      const movedEl = movedWrap.elements.find((e) => e.id === pageNoteElementId(blankLineInput, id))!;
+      const [para1, ...para2Lines] = String(movedEl.text).split("\n");
+      expect(para2Lines.length).toBe(2);
+      movedEl.text = `${para1}\n${indent}\n${para2Lines.join(" ").trimStart()}`;
+      expect(inspectPresentation(blankLineInput, movedWrap).diagnostics.some((d) => d.code === "PAGE_TEXT_CHANGED")).toBe(true);
+    }
+  });
 });

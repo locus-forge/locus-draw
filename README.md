@@ -29,11 +29,11 @@ when the system changes.
 
 ## Install
 
-Use Node.js `^20.19.0 || >=22.12.0`. To install version 0.3.0 once it is
+Use Node.js `^20.19.0 || >=22.12.0`. To install version 0.4.0 once it is
 published to npm, run this in the project where you want to draw:
 
 ```sh
-npm install @locus-forge/locus-draw@0.3.0
+npm install @locus-forge/locus-draw@0.4.0
 ```
 
 Before the first release, you can install the verified candidate tarball in
@@ -69,12 +69,29 @@ and build into a new directory. [View the example PNG][package-reservation-image
 | Generate a new diagram without a route preference, or work from data in JavaScript or TypeScript | The [JS/TS guide][package-js] covers the skill's default authoring route, templates, layout and exporting a scene with its PNG. |
 | Have an agent choose a diagram type, build it and check the result | The [Draw skill][package-skill] includes runnable examples and a diagram type catalog. It ships with the package as `@locus-forge/locus-draw/skill`. |
 
+![Authoring a diagram with Locus Draw, from a PlantUML or JS/TS source through export, inspection, and revision][package-author-workflow]
+
+[See how it was drawn][package-author-workflow-source] · [Rebuild an editable copy][package-repository-figure-rebuild]
+
 Existing Draw sources that use `LM_*` calls remain supported through
 [`--mode legacy`][package-legacy].
 
 The [documentation index][package-docs] links to the API, CLI and design
 guides. After installation you can also read it offline at
 `node_modules/@locus-forge/locus-draw/docs/index.md`.
+
+## Repository map
+
+![Selected paths in the Locus Draw repository, with notes on the drawing code, the agent skill, its JavaScript references, and runnable examples][package-repository-map]
+
+[Work in the Locus Draw repository][package-repository-guide] shows how to build a
+diagram from a checkout, change Draw, or update its authoring guidance.
+
+## Acknowledgments
+
+Locus Draw targets the scene format of [Excalidraw](https://github.com/excalidraw/excalidraw)
+and uses [`@excalidraw/excalidraw`](https://www.npmjs.com/package/@excalidraw/excalidraw)
+to export PNGs. Locus Draw is an independent project and is not affiliated with Excalidraw.
 
 ## License
 
@@ -96,5 +113,10 @@ renderer and its native libraries carry their own notices in the package.
 [package-js]: docs/guides/javascript-authoring.md
 [package-skill]: skills/locus-draw/SKILL.md
 [package-docs]: docs/index.md
+[package-author-workflow]: docs/guides/working-in-the-repository/resources/author-workflow.png
+[package-author-workflow-source]: docs/guides/working-in-the-repository/resources/author-workflow.mjs
+[package-repository-map]: docs/guides/working-in-the-repository/resources/repository-tree.png
+[package-repository-guide]: docs/guides/working-in-the-repository/working-in-the-repository.md
+[package-repository-figure-rebuild]: docs/guides/working-in-the-repository/working-in-the-repository.md#rebuild-these-figures
 [package-license]: LICENSE
 [package-provenance]: assets/PROVENANCE.md

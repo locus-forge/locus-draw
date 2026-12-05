@@ -15,6 +15,8 @@ The CLI applies these recipes with `build --mode legacy`. A new output directory
 
 Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for a literal match that distinguishes sibling nodes of the same role. Use at most three to five explicit catalog icons per view. Avoid busy multicolor icons inside decision hexagons and storage cylinders.
 
+On `editorial-v2` through `editorial-v4`, prefer `size: "extra-wide"` (420 units instead of 320, about 30% wider; PlantUML `$tags="extra-wide"`) when reasonable titles wrap onto multiple lines—especially in horizontal (`LR`) trees or longer-word languages such as Russian. Keeping titles on one line makes each card shorter so more sibling nodes fit on one screen, without turning cards into wide banners. For an orthogonal hub with many exclusive outgoing edges on one side (for example 8 or more), keep the hub at standard width or split its ports so the shorter widened edge does not hit `PORT_CAPACITY_EXCEEDED`.
+
 ## Compare title-first cards
 
 Open the two previews to compare the same checkout, build step and browser. The build step shows bracketed C4 metadata on the architecture card and just the authored technology on the editorial card.

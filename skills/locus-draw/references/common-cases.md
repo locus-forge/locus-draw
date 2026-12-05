@@ -16,6 +16,14 @@ For a bound arrow that follows the cards when moved, see the
 [Review to Build source](../assets/common-cases/review-build.mjs) and its
 [editable scene](../assets/common-cases/review-build.excalidraw).
 
+## Windowed walkthrough with numbered badges
+
+When an annotated list, repository explorer, configuration file, or UI pane is too dense for direct leader arrows—or when adjacent rows carry multi-line explanations—drop the arrows altogether. Compose `layout.indentedTree(..., { framed: false, highlightStyle: "band" })` inside `layout.windowFrame(...)` on the left, then pair it with a height-equalized `layout.calloutRail(..., { connect: false, targetHeight, showPathPill: true })` on the right. Numbered badges (`1`–`6`) and full relative path pills keep lookup fast without arrow crossings, and every card moves cleanly in Excalidraw.
+
+![Windowed repository walkthrough with numbered badges on the left and structured notes on the right](../assets/common-cases/windowed-badges.png)
+
+[Windowed badges source](../assets/common-cases/windowed-badges.mjs) · [Editable scene](../assets/common-cases/windowed-badges.excalidraw) · [Full PNG](../assets/common-cases/windowed-badges.png)
+
 ## PlantUML legacy examples
 
 Use these examples for Locus Map and Draw sources that use `LM_*` and build with `--mode legacy`. Start with the direction a reader should follow through a card. Use the same row or column for a straight handoff. Give branches separate attachment points in the same order as their destinations. Reserve an outside path for work that goes back.
