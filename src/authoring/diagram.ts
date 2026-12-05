@@ -1,9 +1,10 @@
 import * as assets from "../assets/registry.js";
 import { Scene } from "./scene.js";
-import { ColorRole, Colors, resolveColor } from "./colors.js";
+import { ColorRole, Colors, isColorRole, resolveColor } from "./colors.js";
 import { Bounds, ElementLike, LONG_EDGE_COLOR, LONG_EDGE_LENGTH, PlacedBlock, PointTuple, boundsFor, polylineLength, translate } from "./bounds.js";
 import { NodeCardSpec, NodeSide, PlacedNodeCard, nodeCard } from "./node.js";
 import { TextBoxOptions, fitText, textBox } from "./text.js";
+import { mergeElementMeta } from "./htmlMeta.js";
 import { ContentCardRow, FitCardOptions, fitCard } from "../card/fit.js";
 import {
   DiagramEdge,
@@ -49,6 +50,7 @@ export interface GraphEdgeSpec {
   to: string;
   label?: string;
   kind?: GraphEdgeKind;
+  role?: ColorRole;
   fromPort?: string;
   from_port?: string;
   toPort?: string;
@@ -339,13 +341,13 @@ export class FlowDiagram {
     const title = this.spec.title;
     const subtitle = this.spec.subtitle;
     if (title) {
-      elements.push(this.scene.text(x, y, title, { size: 22, width: 760 }));
+      elements.push(this.scene.text(x, y, title, { size: 22, width: this.scene.widthBudget ? this.scene.widthBudget - 40 : 760 }));
     }
     if (subtitle) {
       elements.push(this.scene.text(x, y + (title ? 34 : 0), subtitle, {
         size: 14,
         color: Colors.external,
-        width: 840,
+        width: this.scene.widthBudget ? this.scene.widthBudget - 40 : 840,
       }));
     }
     return elements;
@@ -354,8 +356,8 @@ export class FlowDiagram {
   private placeNodes(titleElements: ElementLike[]): Record<string, PlacedNodeCard> {
     const options = this.layoutOptions();
     const defaults = this.spec.defaults?.node ?? {};
-    const nodeWidth = options.nodeWidth ?? options.node_width ?? defaults.width ?? 320;
-    const columnGap = options.columnGap ?? options.column_gap ?? 72;
+    const explicitWidth = options.nodeWidth ?? options.node_width ?? defaults.width;
+    const columnGap = options.columnGap ?? options.column_gap ?? (this.scene.widthBudget ? 24 : 72);
     const rowGap = options.rowGap ?? options.row_gap ?? 108;
     const x = options.x ?? 0;
     const reservedTopBand = options.reservedTopBand ?? options.reserved_top_band ?? defaultReservedTopBand(titleElements);
@@ -363,6 +365,11 @@ export class FlowDiagram {
     const rows = this.resolvedRows();
     const placed: Record<string, PlacedNodeCard> = {};
     let currentY = startY;
+    const columns = Math.max(1, ...rows.map((row) => row.nodes.length));
+    const budget = this.scene.widthBudget;
+    const nodeWidth = explicitWidth ?? (budget
+      ? Math.max(120, Math.min(320, Math.floor((budget - 44 - (columns - 1) * columnGap) / columns)))
+      : 320);
 
     for (const row of rows) {
       const rowCards = row.nodes.map((id) => {
@@ -523,6 +530,7 @@ export class FlowDiagram {
       });
       edgeArrows.push(arrow);
 
+      const bindingElements = [arrow];
       let label: { id: string; bounds: Bounds } | undefined;
       if (edge.label) {
         // Label placement is computed from the edge/card geometry only (see
@@ -530,8 +538,19 @@ export class FlowDiagram {
         // ignored so a model cannot fling the label across the canvas.
         const labelElement = this.placeEdgeLabel(id, edge.label, points, source.bounds, target.bounds);
         edgeLabels.push(labelElement);
+        bindingElements.push(labelElement);
         label = { id: `${id}:label`, bounds: boundsFor([labelElement]) };
       }
+      const role = edge.role ?? (edge.kind === "risk" ? "risk" : edge.kind === "provenance" ? "external" : undefined);
+      if (role) for (const element of bindingElements) mergeElementMeta(element, { role });
+      this.scene.registerBinding({
+        target: { kind: "edge", id },
+        title: edge.label || `${edge.from} → ${edge.to}`,
+        elementIds: bindingElements.map((element) => String(element.id)),
+        anchorId: String(arrow.id),
+        endpoints: { from: edge.from, to: edge.to },
+        role,
+      });
       edges.push({ id, points, from: edge.from, to: edge.to, label });
     }
 
@@ -589,7 +608,20 @@ export class FlowDiagram {
   }
 
   private resolvedRows(): Array<{ id: string; nodes: string[] }> {
-    const rows = this.rowOrder.length > 0 ? this.rowOrder : autoRows(this.internalNodes(), this.layoutOptions().preset ?? "lr-flow");
+    const options = this.layoutOptions();
+    const nodes = this.internalNodes();
+    const compact = this.scene.widthBudget && !options.preset
+      && options.nodeWidth === undefined && options.node_width === undefined
+      && options.columnGap === undefined && options.column_gap === undefined
+      && this.spec.defaults?.node?.width === undefined;
+    const preset = options.preset ?? (compact && nodes.length <= 4 ? "two-row-flow" : "lr-flow");
+    let rows = this.rowOrder.length > 0 ? this.rowOrder : autoRows(nodes, preset);
+    if (compact && this.rowOrder.length === 0 && nodes.length > 4) {
+      rows = [];
+      for (let index = 0; index < nodes.length; index += 3) {
+        rows.push({ id: `row-${rows.length + 1}`, nodes: nodes.slice(index, index + 3).map(({ id }) => id) });
+      }
+    }
     const seen = new Set(rows.flatMap((row) => row.nodes));
     const missing = this.internalNodes().filter((node) => !seen.has(node.id)).map((node) => node.id);
     return missing.length === 0 ? rows : [...rows, { id: "unplaced", nodes: missing }];
@@ -749,11 +781,14 @@ function annotationCard(
     spec?: GraphNoteSpec;
   },
 ): PlacedNodeCard {
-  const color = resolveColor(spec.color, Colors.note);
+  const requestedColor = spec.color || "note";
+  const role = isColorRole(requestedColor) ? requestedColor : undefined;
+  const color = resolveColor(requestedColor, Colors.note);
   const style = noteStyle(spec.spec ?? {}, spec.defaults);
   const cardFit = fitCard({
     id: spec.id,
     title: spec.title,
+    metrics: scene.target === "excalidraw" ? undefined : scene.textMetrics,
     rows: annotationRows(spec.items, style),
     width: spec.width,
     minWidth: style.minWidth,
@@ -798,6 +833,8 @@ function annotationCard(
       width: row.availableWidth,
       lineHeight: row.fitted.lineHeight,
     });
+    const rowColor = row.source.color ?? row.source.role ?? "default";
+    if (isColorRole(rowColor)) mergeElementMeta(line, { role: rowColor });
     elements.push(line);
     texts.push(line);
   }
@@ -806,6 +843,14 @@ function annotationCard(
   const bounds = boundsFor(elements);
   block.bounds = bounds;
   const groupIds = Array.isArray(frame.groupIds) ? (frame.groupIds as string[]) : [];
+  if (role) mergeElementMeta(frame, { role });
+  scene.registerBinding({
+    target: { kind: "node", id: spec.id },
+    title: spec.title,
+    elementIds: elements.map((element) => String(element.id)),
+    anchorId: String(frame.id),
+    role,
+  });
   return {
     id: spec.id,
     block: new PlacedBlock(block.elements, bounds),
@@ -1008,8 +1053,8 @@ function inferDirection(source: Bounds, target: Bounds): GraphEdgeDirection {
 const LABEL_CARD_CLEAR = 18;
 
 function edgeColor(edge: GraphEdgeSpec, themeSpec: ThemeSpec | undefined, isLong = false): string {
-  const role = edge.kind === "risk" ? "risk" : edge.kind === "provenance" ? "external" : "default";
-  const base = themeSpec?.accents?.[edge.kind ?? "primary"] ?? themeSpec?.accents?.[role] ?? Colors[role as ColorRole];
+  const role = edge.role ?? (edge.kind === "risk" ? "risk" : edge.kind === "provenance" ? "external" : "default");
+  const base = themeSpec?.accents?.[edge.kind ?? "primary"] ?? themeSpec?.accents?.[role] ?? Colors[role];
   // Only the neutral default connectors recede when long; semantic accents
   // (risk, provenance, theme overrides) keep their meaning at any length.
   if (isLong && base === Colors.default) {

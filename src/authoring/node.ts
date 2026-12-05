@@ -1,7 +1,8 @@
 import * as assets from "../assets/registry.js";
 import { Scene } from "./scene.js";
-import { ColorRole, resolveColor } from "./colors.js";
+import { ColorRole, isColorRole, resolveColor } from "./colors.js";
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
+import { getAssetProvenance, mergeElementMeta, setAssetProvenance } from "./htmlMeta.js";
 import { ContentCardRow, fitCard } from "../card/fit.js";
 
 /**
@@ -71,12 +72,14 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   const width = spec.width ?? 320;
   const padding = spec.padding ?? 16;
   const color = resolveColor(spec.color, undefined);
+  const requestedColor = spec.color ?? "default";
+  const role = isColorRole(requestedColor) ? requestedColor : undefined;
   const iconId = spec.iconId ?? spec.icon_id;
   const iconSize = spec.iconSize ?? 36;
   const headerGap = 12;
   const bulletGap = spec.bulletGap ?? 8;
   const cardFit = fitCard({
-    ...(scene.style === "handwritten" ? {metrics: "handwritten"} : {}),
+    metrics: scene.textMetrics === "approximate" ? undefined : scene.textMetrics,
     id: spec.id,
     title: spec.title,
     badge: spec.badge,
@@ -113,9 +116,13 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
 
   let icon: ElementLike | null = null;
   if (iconId) {
-    icon = assets.place(scene, iconId, x + padding, y + padding, iconSize, {
+    icon = scene.placeAsset(iconId, x + padding, y + padding, iconSize, {
       registry: spec.iconRegistry,
+      tintRole: scene.target === "excalidraw" ? undefined : role,
     });
+    // Legacy card icons retain their original file bytes but carry a role for HTML.
+    const provenance = getAssetProvenance(icon);
+    if (provenance && role) setAssetProvenance(icon, { ...provenance, tintRole: role });
     elements.push(icon);
   }
   if (cardFit.title) {
@@ -171,6 +178,15 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   const groupId = groupIds[groupIds.length - 1] ?? "";
 
   const anchors = buildAnchors(bounds, spec.ports);
+  if (role) for (const element of elements) mergeElementMeta(element, { role });
+  mergeElementMeta(frame, { title: spec.title });
+  scene.registerBinding({
+    target: { kind: "node", id: spec.id },
+    title: spec.title,
+    elementIds: elements.map((element) => String(element.id)),
+    anchorId: String(frame.id),
+    role,
+  });
 
   return {
     id: spec.id,

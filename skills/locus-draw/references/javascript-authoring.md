@@ -104,6 +104,23 @@ widths. Prefer `nodeCard`, `textBox`, or `fitText` so lines wrap to measured
 widths instead of widening boxes or inserting manual `\n` breaks. Text without a
 width grows to fit.
 
+## Export self-contained HTML
+
+Use the pure-Node HTML renderer when delivering an interactive HTML/SVG diagram
+or rendering inline inside T3 chat without launching Chromium:
+
+- Construct `new Scene({ target: "t3-html", seed: 42 })` to enable the 712 px
+  T3 width budget, crisp sans-serif metrics, and `roughness: 0` defaults (or
+  keep `style: "handwritten"` with `theme: "sketch"` for roughjs output).
+- Attach semantic metadata with `block.withSemanticId({ kind, id, title, role })`,
+  `bindingsFromFlow(...)`, `bindingsFromC4(...)`, or `bindingsFromTree(...)`.
+- Call `scene.renderHtml({ theme, bindings, details })` for `{ artifact, diagnostics }`,
+  `scene.toHtml({ target: "t3" })` for an HTML string, or `await scene.writeHtml(path, { target: "t3" })`.
+- Themes: `"t3-adaptive"` (default Light/Dark CSS variables), `"editorial"`, and
+  `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
+- Objects without `details`, extra `summary`, `sources`, or collapsible tree
+  branches remain non-clickable and omit redundant hover tooltips or empty drawers.
+
 ## Reuse an SVG diagram
 
 Copy [fragment.puml](../assets/examples/svg-reuse/fragment.puml) and

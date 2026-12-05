@@ -37,3 +37,6 @@ npm-debug.log*
 
 # Local operator rules can refer to reports kept outside Git.
 /AGENTS.local.md
+
+# Local Architecture Decision Records (kept outside Git for now).
+docs/adr/

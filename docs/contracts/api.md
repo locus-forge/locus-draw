@@ -63,7 +63,8 @@ the `diagram` / `layout` namespaces.
 
 ## Scene
 
-`new Scene({ seed: 7, assetRegistry: null, background: "#ffffff" })`
+`new Scene({ seed: 7, target: "excalidraw", assetRegistry: null, background: "#ffffff" })`
+(pass `target: "t3-html"` for a 712 px T3 width budget, clean sans-serif metrics, and crisp `roughness: 0` defaults).
 
 Core primitives:
 
@@ -85,11 +86,31 @@ Serialization:
 - `scene.toJson({ indent: 2 })`
 - `scene.write(path)` writes an editable scene directly.
 - `await scene.export(outDir, options?)` uses Chromium to write the scene, PNG and diagnostics into a new directory. See the [JS/TS guide](../guides/javascript-authoring.md).
+- `scene.renderHtml(options?)` compiles the current `Scene` in pure Node into `{ artifact, diagnostics }` (`HtmlDiagramArtifact`) without launching Chromium.
+- `scene.toHtml(options?)` renders and packages self-contained HTML via `toHtmlDocument(...)`.
+- `await scene.writeHtml(path, options?)` writes self-contained HTML to disk.
 
-Grouping and bounds:
+Grouping, bounds, and semantic bindings:
 
 - `scene.bounds(elements?)` — bounds of the passed elements, or of the whole scene when omitted
-- `scene.group(elements)`
+- `scene.group(elements)` — returns a `PlacedBlock`; call `.withSemanticId(meta)` and `.withBindingTarget(element)` to attach HTML metadata without altering `.excalidraw` JSON.
+
+### HTML Rendering (`@locus-forge/locus-draw/html`)
+
+```ts
+import {
+  renderSceneHtml,
+  toHtmlFragment,
+  toHtmlDocument,
+  bindingsFromFlow,
+  bindingsFromC4,
+  bindingsFromTree,
+} from "@locus-forge/locus-draw/html";
+```
+
+- Themes: `"t3-adaptive"` (default), `"editorial"`, and `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
+- Packaging targets: `"t3"` (compact responsive container for inline chat), `"standalone"` (complete document with theme toggle), and `"embed"` (inert embed fragment).
+- Semantic details (`details` with `summary`, `detailsFormat: "commonmark-v1"`, `sources`) and tree folder branches (`parentId`) enable shape-matched hit targets, keyboard navigation, hover neighbor highlights, inspector drawers, and branch folding only where applicable.
 
 ## GraphSpec / diagram.flow
 

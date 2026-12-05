@@ -22,6 +22,8 @@ installed-package probes use that identity.
   graphs, and the lower-level `Scene`, `AssetRegistry` and `layout` composition.
   Save an editable Excalidraw scene or use `Scene.export()` to produce the scene, PNG and diagnostics.
   Pass `{ svg: true }` to also write `scene.svg`.
+- Pure-Node HTML/SVG output via `Scene.renderHtml()`, `Scene.toHtml()`, `Scene.writeHtml()`,
+  and `@locus-forge/locus-draw/html` (`renderSceneHtml`, `toHtmlFragment`, `toHtmlDocument`) without launching Chromium.
 - The `locus-draw` CLI for the PlantUML source route, the Draw style file and
   preferences, examples, data-only specifications and asset discovery (see
   [commands](#commands)).
@@ -41,7 +43,7 @@ The root export and these subpaths keep their runtime and type contracts:
 - `layout`, `card`, `graph-layout`, `graph-layout/engines`,
   `graph-layout/prepare-assets`;
 - `assets`, `diagram`, `examples`, `package.json`;
-- `source`, `markdown`, `scene`, `scene/browser`, `geometry`, `settings`;
+- `source`, `markdown`, `html`, `scene`, `scene/browser`, `geometry`, `settings`;
 - `skill`, which resolves to `skills/locus-draw/SKILL.md`.
 
 ```js
@@ -51,6 +53,7 @@ import { Bounds, PlacedBlock, row, column } from '@locus-forge/locus-draw/layout
 import { layoutGraph, layoutComponent, layoutSequence } from '@locus-forge/locus-draw/graph-layout';
 import { createLayoutRuntime } from '@locus-forge/locus-draw/graph-layout/engines';
 import { prepareLayoutAssets } from '@locus-forge/locus-draw/graph-layout/prepare-assets';
+import { renderSceneHtml, toHtmlFragment, toHtmlDocument } from '@locus-forge/locus-draw/html';
 ```
 
 The `graph-layout/engines` entry keeps its Node and browser conditions. Automatic

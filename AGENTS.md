@@ -68,6 +68,7 @@ Use the action you want to change to find its owner in the source checkout.
 | Fit card text, search bundled icons or parse CommonMark | `src/card/`, `src/assets/`, `src/markdown/` | `tests/card/`, `tests/assets/`, `tests/markdown/` |
 | Build, present or inspect an application scene | `src/scene/`, `src/presentation/`, `src/geometry/` | `tests/scene/`, `tests/presentation/`, `tests/geometry/` |
 | Change automatic placement or routing | `src/graph-layout/` | `tests/graph-layout/` |
+| Render a Scene to self-contained HTML/SVG or update the viewer | `src/html/` | `tests/html/` |
 | Verify package entry points and installed resources | `package.json`, `src/index.ts` | `tests/installed/` |
 
 `src/bin/locus-draw.ts` is the executable entry. The npm archive runs its
