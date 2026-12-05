@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
   codeUnitCompare,
   normalizeAssetSearchText,
@@ -140,6 +140,7 @@ export function loadCustomPack(packPath: string, packNameOverride?: string): Loa
   }
   const info = statSync(resolvedPath);
   const packDir = info.isFile() ? dirname(resolvedPath) : resolvedPath;
+  const realPackRoot = realpathSync(packDir);
   const manifestPath = info.isFile()
     ? resolvedPath
     : existsSync(join(packDir, "manifest.json"))
@@ -148,20 +149,27 @@ export function loadCustomPack(packPath: string, packNameOverride?: string): Loa
 
   const fallbackPackName = packNameOverride ?? basename(packDir);
   if (manifestPath) {
-    return loadCustomPackFromManifest(packDir, manifestPath, fallbackPackName, packNameOverride);
+    return loadCustomPackFromManifest(packDir, realPackRoot, manifestPath, fallbackPackName, packNameOverride);
   }
-  return loadCustomPackFromDirectory(packDir, fallbackPackName);
+  return loadCustomPackFromDirectory(packDir, realPackRoot, fallbackPackName);
 }
 
 function loadCustomPackFromManifest(
   packDir: string,
+  realPackRoot: string,
   manifestPath: string,
   fallbackPackName: string,
   packNameOverride?: string,
 ): LoadedCustomPack {
+  const realManifestPath = assertContainedPackPath(
+    realPackRoot,
+    manifestPath,
+    "file",
+    `Custom asset pack manifest '${manifestPath}'`,
+  );
   let raw: unknown;
   try {
-    raw = JSON.parse(readFileSync(manifestPath, "utf8"));
+    raw = JSON.parse(readFileSync(realManifestPath, "utf8"));
   } catch (error) {
     throw new Error(`Invalid custom asset pack manifest '${manifestPath}': ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -176,7 +184,7 @@ function loadCustomPackFromManifest(
     const parsed = parseAssetManifest(raw);
     const packName = packNameOverride ?? parsed.pack ?? fallbackPackName;
     const assets: LoadedCustomPackAsset[] = (parsed.assets as AssetDescriptor[]).map((item) => {
-      const filePath = resolvePackAssetFile(packDir, item.filename, manifestPath);
+      const filePath = resolvePackAssetFile(packDir, realPackRoot, item.filename, manifestPath);
       const data = readFileSync(filePath);
       const mimeType = detectImageMimeType(data, item.filename);
       const descriptor: CustomAssetDescriptor = {
@@ -254,7 +262,7 @@ function loadCustomPackFromManifest(
   validateAssetManifestItems(manifestItemsForValidation, packName);
 
   const assets: LoadedCustomPackAsset[] = parsedItems.map((item) => {
-    const filePath = resolvePackAssetFile(packDir, item.filename, manifestPath);
+    const filePath = resolvePackAssetFile(packDir, realPackRoot, item.filename, manifestPath);
     const data = readFileSync(filePath);
     const mimeType = detectImageMimeType(data, item.filename);
     const name = item.name ?? item.id;
@@ -311,25 +319,63 @@ function loadCustomPackFromManifest(
   };
 }
 
-function loadCustomPackFromDirectory(packDir: string, packName: string): LoadedCustomPack {
+function loadCustomPackFromDirectory(
+  packDir: string,
+  realPackRoot: string,
+  packName: string,
+): LoadedCustomPack {
   const candidates: Array<{ relPath: string; absPath: string; group: string }> = [];
   const collectDir = (dir: string, relPrefix: string, group: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => codeUnitCompare(a.name, b.name))) {
-      if (!entry.isFile()) continue;
+      if (!entry.isFile() && !entry.isSymbolicLink()) continue;
       if (!isSupportedImageFilename(entry.name)) continue;
+      const candidatePath = join(dir, entry.name);
+      let info;
+      try {
+        info = statSync(candidatePath);
+      } catch {
+        throw new Error(`Custom asset pack entry '${candidatePath}' in pack '${packName}' cannot be read.`);
+      }
+      if (!info.isFile()) {
+        if (entry.isSymbolicLink()) {
+          // Still check containment if a symlinked image-named path points to a directory outside root.
+          assertContainedPackPath(
+            realPackRoot,
+            candidatePath,
+            "file",
+            `Custom asset file '${candidatePath}' in pack '${packName}'`,
+          );
+        }
+        continue;
+      }
+      const realCandidate = assertContainedPackPath(
+        realPackRoot,
+        candidatePath,
+        "file",
+        `Custom asset file '${candidatePath}' in pack '${packName}'`,
+      );
       candidates.push({
         relPath: relPrefix ? `${relPrefix}/${entry.name}` : entry.name,
-        absPath: join(dir, entry.name),
+        absPath: realCandidate,
         group,
       });
     }
   };
 
   const svgSubdir = join(packDir, "svg");
-  if (existsSync(svgSubdir) && statSync(svgSubdir).isDirectory()) {
-    collectDir(svgSubdir, "svg", packName);
+  if (existsSync(svgSubdir)) {
+    const svgInfo = statSync(svgSubdir);
+    if (svgInfo.isDirectory()) {
+      const realSvgSubdir = assertContainedPackPath(
+        realPackRoot,
+        svgSubdir,
+        "dir",
+        `Custom asset pack svg directory '${svgSubdir}'`,
+      );
+      collectDir(realSvgSubdir, "svg", packName);
+    }
   }
-  collectDir(packDir, "", packName);
+  collectDir(realPackRoot, "", packName);
 
   const byId = new Map<string, LoadedCustomPackAsset>();
   for (const candidate of candidates) {
@@ -674,22 +720,75 @@ function parseCustomManifestItem(raw: unknown, context: string): CustomAssetMani
   return parsed;
 }
 
-function resolvePackAssetFile(packDir: string, filename: string, manifestPath: string): string {
-  const direct = join(packDir, filename);
-  if (existsSync(direct) && statSync(direct).isFile()) {
-    return direct;
+const PACK_WINDOWS_DRIVE_PREFIX = /^[A-Za-z]:/;
+
+function isInsideCanonicalPackRoot(realPackRoot: string, realTarget: string): boolean {
+  const rel = relative(realPackRoot, realTarget);
+  return rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+}
+
+function assertContainedPackPath(
+  realPackRoot: string,
+  candidatePath: string,
+  expectedKind: "file" | "dir",
+  label: string,
+): string {
+  const info = statSync(candidatePath);
+  const realTarget = realpathSync(candidatePath);
+  if (!isInsideCanonicalPackRoot(realPackRoot, realTarget)) {
+    throw new Error(`${label} resolves outside the pack root directory '${realPackRoot}'.`);
   }
-  if (!filename.includes("/") && !filename.includes("\\")) {
-    const inSvg = join(packDir, "svg", filename);
-    if (existsSync(inSvg) && statSync(inSvg).isFile()) {
-      return inSvg;
+  if (expectedKind === "file" && !info.isFile()) {
+    throw new Error(`${label} must be a regular file.`);
+  }
+  if (expectedKind === "dir" && !info.isDirectory()) {
+    throw new Error(`${label} must be a directory.`);
+  }
+  return realTarget;
+}
+
+function resolvePackAssetFile(
+  packDir: string,
+  realPackRoot: string,
+  filename: string,
+  manifestPath: string,
+): string {
+  if (!isSafeRelativeImageFilename(filename)) {
+    throw new Error(`Asset file '${filename}' listed in '${manifestPath}' escapes or is invalid for pack '${packDir}'.`);
+  }
+  const segments = filename.replaceAll("\\", "/").split("/");
+  const direct = join(packDir, ...segments);
+  if (existsSync(direct)) {
+    return assertContainedPackPath(
+      realPackRoot,
+      direct,
+      "file",
+      `Asset file '${filename}' listed in '${manifestPath}'`,
+    );
+  }
+  if (segments.length === 1) {
+    const inSvg = join(packDir, "svg", segments[0]);
+    if (existsSync(inSvg)) {
+      return assertContainedPackPath(
+        realPackRoot,
+        inSvg,
+        "file",
+        `Asset file '${filename}' listed in '${manifestPath}'`,
+      );
     }
   }
   throw new Error(`Asset file '${filename}' listed in '${manifestPath}' was not found under '${packDir}'.`);
 }
 
 function isSafeRelativeImageFilename(value: string): boolean {
-  if (!value || value.includes("\0") || isAbsolute(value)) {
+  if (
+    !value
+    || value.includes("\0")
+    || isAbsolute(value)
+    || value.startsWith("/")
+    || value.startsWith("\\")
+    || PACK_WINDOWS_DRIVE_PREFIX.test(value)
+  ) {
     return false;
   }
   const normalized = value.replaceAll("\\", "/");

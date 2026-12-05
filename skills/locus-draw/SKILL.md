@@ -35,11 +35,26 @@ Excalifont throughout and keeps solid card fills.
 Open [settings](references/settings.md) for precedence examples, custom
 `assetPacks` and `libraries`, or to save a preference.
 
-When `locus-draw settings` reports project or user `assetPacks` or `libraries`,
-or when an active companion domain skill defines custom icons, JS card helpers,
-or visual conventions, prefer those custom assets and helpers over Draw's
-default card styles and bundled icons. Keep Draw responsible for layout,
-routing, export, and visual verification.
+When `locus-draw settings` reports project or user `assetPacks` or `libraries`
+(including conventional `.locus/draw/library/` or `~/.locus-draw/library/`
+libraries), or when an active companion domain skill defines custom icons, JS
+card helpers, or visual conventions, inspect configured libraries statically
+before authoring:
+
+```sh
+npx --no-install locus-draw library list
+npx --no-install locus-draw library show <name> --json
+```
+
+`library list` and `library show` are strictly read-only and never execute
+library JavaScript. Importing a library's `.mjs` components or themes in Node
+executes module top-level code, so only import modules from libraries trusted
+for the current task (such as explicitly configured or user-approved libraries;
+do not blindly execute code auto-discovered inside an untrusted third-party
+checkout). For trusted active libraries, read `guidancePath` (`SKILL.md`),
+prefer their components, theme tokens, and `AssetRegistry.fromConfig()` packs
+over Draw's default card styles and bundled icons, and keep Draw responsible for
+layout, routing, export, and visual verification.
 
 Draw bundles four icon packs (`core`, `trading`, `general`, `tech`) and supports
 optional external packs (such as `science`, `humanities`, and `football`) via

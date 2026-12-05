@@ -2,10 +2,10 @@
 title: Locus Draw documentation
 type: index
 status: active
-updated: "2026-12-04T23:05:08Z"
-source_commit: "817ace7320b0"
-update_event: "sync"
-context: "changes=M files=9"
+updated: "2026-12-05T21:36:01Z"
+source_commit: "9650c7e7ec46"
+update_event: "user_request"
+context: "changes=XL files=44"
 description: "Directs readers to authoring guides, interface contracts and system design."
 ---
 
@@ -26,6 +26,7 @@ can also export an authored scene and a PNG with `Scene.export()`.
 ## Look up a contract
 
 - [Package and commands](contracts/package.md) — installation surface, CLI and exports.
+- [Locus Draw Library](contracts/library/library.md) — portable library directory layout, `library.json` v1 manifest, conventional discovery, and read-only CLI.
 - [PlantUML syntax](../skills/locus-draw/references/plantuml.md), [JSON source schema](../skills/locus-draw/references/source-schema.md) and [CLI outputs](../skills/locus-draw/references/runtime.md) — the Draw text route.
 - [JS/TS API](contracts/api.md) and [semantic templates](contracts/semantic-templates.md) — functions, input fields and editable scene limits.
 - [Semantic redraw](contracts/semantic-redraw.md) — reproduce an existing architecture as an editable view.

@@ -2,10 +2,10 @@
 title: Package surface and distribution
 type: overview
 status: active
-updated: "2026-12-05T01:07:00Z"
-source_commit: "de955b9"
-update_event: "sync"
-context: "changes=M files=7"
+updated: "2026-12-05T21:36:01Z"
+source_commit: "9650c7e7ec46"
+update_event: "user_request"
+context: "changes=XL files=44"
 description: "Release 0.4.0 package identity and distribution."
 ---
 
@@ -344,7 +344,9 @@ A record is refused with its file and line, and nothing is written:
 | Command | Writes or prints |
 | --- | --- |
 | `locus-draw style add --dir source-directory [--project directory]` | The style file beside the source; prints `file`, `include`, `style`, `from` and `copied` |
-| `locus-draw settings [--project directory]` | The effective preferences as JSON; writes nothing |
+| `locus-draw settings [--project directory]` | The effective preferences, configured/conventional libraries, and unified asset packs as JSON; writes nothing |
+| `locus-draw library list [--project directory] [--json]` | Active configured and conventional libraries parsed statically from `library.json`; writes nothing |
+| `locus-draw library show <name> [--project directory] [--json]` | Full resolved guidance, packs, themes, components, and examples for one library; writes nothing |
 
 The Draw style file is `skills/locus-draw/assets/draw-style.iuml`, plain
 PlantUML: a `<style>` block for every diagram type and, when the C4 library is

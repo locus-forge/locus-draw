@@ -129,9 +129,10 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
     texts.push(titleElement);
   }
   for (const row of cardFit.rows) {
+    const rowColor = resolveColor(row.source.color ?? row.source.role, color);
     const bulletElement = scene.text(x + row.x, y + row.y, row.fitted.text, {
       size: row.fitted.size,
-      color: color ?? undefined,
+      color: rowColor ?? undefined,
       width: row.availableWidth,
       lineHeight: row.fitted.lineHeight,
     });

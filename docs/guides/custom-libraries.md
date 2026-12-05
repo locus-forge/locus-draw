@@ -2,28 +2,33 @@
 title: Custom asset packs and domain libraries
 type: guide
 status: active
-updated: "2026-12-05T00:00:00Z"
-source_commit: "f6e3186"
-update_event: "sync"
-context: "changes=M files=5"
+updated: "2026-12-05T21:36:01Z"
+source_commit: "9650c7e7ec46"
+update_event: "user_request"
+context: "changes=XL files=44"
 description: "Shows how to combine custom SVG/PNG asset packs, plain JS card helpers, and thin companion skills with Locus Draw."
 ---
 
 # Custom asset packs and domain libraries
 
 Locus Draw stays lightweight by design: there is no runtime plugin loader or
-inheritance hierarchy to maintain. Domain teams extend Draw through three
-composable layers:
+inheritance hierarchy to maintain. Domain teams bundle their extensions in a
+portable **Locus Draw Library** (`library.json`, `schemaVersion: 1`) combining
+four composable layers (see the full
+[Locus Draw Library contract](../contracts/library/library.md)):
 
-1. **Custom SVG/PNG asset packs** — local directories (with or without a
-   `manifest.json`) registered in settings or loaded directly via
-   `AssetRegistry`.
-2. **Plain JS card helpers** — ordinary ES modules that compose elements on a
-   `Scene` and return `PlacedBlock` values with `.withBindingTarget(...)` so
-   Draw's native routing and binding work out of the box.
-3. **Thin companion skills** — short (~30–50 line) domain `SKILL.md` files that
-   declare vocabulary, pack icons, and card helpers while delegating layout,
-   routing, export, and visual verification to `locus-draw`.
+1. **Custom SVG/PNG asset packs (`packs/<name>/`)** — local directories (with or
+   without a `manifest.json`) surfaced automatically when the library is
+   registered or loaded directly via `AssetRegistry`.
+2. **Plain JS card and connector helpers (`components/*.mjs`)** — ordinary ES
+   modules built on `fitCard` / `nodeCard` that return `PlacedBlock` values with
+   `.withBindingTarget(...)` so Draw's native routing and binding work out of
+   the box.
+3. **Frozen theme tokens (`themes/*.mjs`)** — plain `Object.freeze(...)` palette
+   and spacing tokens accepted via an optional `theme` prop.
+4. **Thin companion skills (`SKILL.md`)** — short (~30–80 line) domain rule
+   files that declare vocabulary, pack icons, and card helpers while delegating
+   layout, routing, export, and visual verification to `locus-draw`.
 
 For runnable references covering external packs and full custom libraries, see:
 
@@ -51,23 +56,22 @@ For monochrome SVG icons that adapt to card colors, author them with
 `stroke="currentColor"` (or `fill="currentColor"`) and pass `{ tint: "#1d4ed8" }`
 to `scene.placeAsset(...)`.
 
-### Wire packs into settings
+### Wire libraries and packs into settings
 
-Declare `assetPacks` and `libraries` in `.locus/locus.draw.json` (project scope)
-or `~/.locus-draw/settings.json` (user scope):
+Register a structured **Locus Draw Library** directory once in
+`.locus/locus.draw.json` (project scope) or `~/.locus-draw/settings.json`
+(user scope), or place it in a conventional location
+(`.locus/draw/library/library.json` or `~/.locus-draw/library/library.json`)
+for automatic discovery:
 
 ```json
 {
   "method": "js",
   "style": "handwritten",
-  "assetPacks": [
-    { "name": "football", "path": "../examples/custom-libraries/football-tactics/pack" }
-  ],
   "libraries": [
     {
       "name": "football-tactics",
-      "path": "../examples/custom-libraries/football-tactics/cards.mjs",
-      "description": "Pitch, player card, tactic note, and pass/press connector helpers."
+      "path": "../examples/custom-libraries/football-tactics"
     }
   ]
 }
@@ -76,15 +80,30 @@ or `~/.locus-draw/settings.json` (user scope):
 - Paths resolve relative to the profile file's directory; `~/` expands against
   the home directory.
 - Project entries override user entries with the same `name`.
+- Packs declared inside a library's `library.json` automatically appear in
+  `locus-draw assets` and `AssetRegistry.fromConfig()`. Full pack precedence
+  (highest to lowest, deduplicated by pack `name`) is: explicit project
+  `assetPacks` > project library `packs` > explicit user `assetPacks` > user
+  library `packs`. Within the same scope, explicit `assetPacks` override
+  library-declared `packs`; across scopes, project library `packs` outrank
+  explicit user `assetPacks`. Legacy loose `.mjs`/`.md` entries in `libraries`
+  continue to work unchanged.
+- **Upgrading from an older `football-tactics` profile:** replace **both** the
+  old `assetPacks` (`.../pack`) and `libraries` (`.../cards.mjs`) entries with
+  the single `football-tactics` library entry above. Keeping the old explicit
+  project `assetPacks` entry would outrank the library's `packs/football` path.
 - Custom pack names must be lowercase slugs (`^[a-z0-9][a-z0-9_-]*$`) and
   cannot reuse reserved names (`core`, `trading`, `general`, `tech`, `all`).
 
-### Discover packs from the CLI
+### Discover libraries and packs from the CLI
 
-Once configured, custom packs appear alongside `core`, `trading`, `general`, and `tech`. Use the progressive-disclosure workflow to browse in small batches:
+Use the read-only discovery commands to inspect libraries statically (without
+executing library JavaScript) and browse icons in small batches:
 
 ```bash
 locus-draw settings
+locus-draw library list
+locus-draw library show football-tactics --json
 locus-draw assets packs
 locus-draw assets --pack football groups
 locus-draw assets --pack football list --group players --limit 16 --offset 0

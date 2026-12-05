@@ -309,4 +309,29 @@ describe("Colors glossary", () => {
     expect(legendNeeded(["added", "changed"])).toBe(true);
     expect(accentRoles(["default", "added", "note", "added"])).toEqual(["added"]);
   });
+
+  it("nodeCard honors per-row color and role overrides while falling back to spec.color", () => {
+    const scene = new Scene({ seed: 33 });
+    const card = nodeCard(scene, {
+      id: "colored_rows",
+      title: "Service Status",
+      color: "#1e293b",
+      rows: [
+        { text: "Owner: Payments", role: "note" },
+        { text: "SLO: 99.95% met", role: "added" },
+        { text: "Alert: p99 elevated", color: "risk" },
+        { text: "Custom hex accent", color: "#0ea5e9" },
+        { text: "Inherited card ink" },
+      ],
+    });
+
+    // card.texts[0] is the title, followed by the 5 row text elements.
+    expect(card.texts).toHaveLength(6);
+    expect(card.texts[0].strokeColor).toBe("#1e293b");
+    expect(card.texts[1].strokeColor).toBe(Colors.note);
+    expect(card.texts[2].strokeColor).toBe(Colors.added);
+    expect(card.texts[3].strokeColor).toBe(Colors.risk);
+    expect(card.texts[4].strokeColor).toBe("#0ea5e9");
+    expect(card.texts[5].strokeColor).toBe("#1e293b");
+  });
 });
