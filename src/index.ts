@@ -246,3 +246,12 @@ export type {
   ValidationIssue,
   ValidationResult,
 } from "./authoring/validate.js";
+export { inspectSceneQuality } from "./authoring/quality.js";
+export type {
+  QualityCheckOptions,
+  QualityFinding,
+  QualityFindingCode,
+  QualitySeverity,
+  SceneQualityMetrics,
+  SceneQualityReport,
+} from "./authoring/quality.js";

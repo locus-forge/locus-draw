@@ -74,6 +74,10 @@ export function writeTreeSpecDiagram(spec: TreeSpecDocument, excalidrawPath: str
     layout.processFlow(scene, treeSpec, diagramOptions);
   } else if (plan.family === "horizontal-tree") {
     layout.horizontalTree(scene, treeSpec, diagramOptions);
+  } else if (plan.family === "wbs-tree") {
+    layout.wbsTree(scene, treeSpec, diagramOptions);
+  } else if (plan.family === "indented-task-tree") {
+    layout.indentedTaskTree(scene, treeSpec, diagramOptions);
   } else {
     layout.tree(scene, treeSpec, diagramOptions);
   }
@@ -104,9 +108,8 @@ function validateTreeSpec(spec: TreeSpecDocument): void {
 }
 
 function validateTreeNode(node: layout.TreeNodeSpec): void {
-  const iconId = node.iconId ?? node.icon_id;
-  if (!iconId) {
-    throw new Error(`Tree node '${node.id}' requires iconId`);
+  if (!node.id || !node.title) {
+    throw new Error("Every tree node requires id and title");
   }
   for (const child of node.children ?? []) {
     validateTreeNode(child);
