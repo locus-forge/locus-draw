@@ -3,7 +3,6 @@
 !include ../../locus-map.puml
 LM_Profile("c4-modern-v2")
 title Build a local preview
-skinparam linetype ortho
 Component(checkout, "Git checkout", $descr="Holds the versioned sources.")
 Component(build, "Build the preview", "Node.js", "Compiles the selected revision.")
 Component(viewer, "Browser viewer", $descr="Opens the generated page.")

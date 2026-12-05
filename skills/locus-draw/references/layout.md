@@ -95,37 +95,41 @@ This escape hatch belongs to the `.puml` source route. The reviewed `.mjs` resea
 route keeps its own placement restrictions. Waypoints cannot repair missing meaning
 or a comprehension failure.
 
-Select `LM_LineShape(orthogonal|rounded|straight|curved)` for the global shape,
-and `LM_Shape(rel, shape)` for a relation override. Without either setting or
-`linetype`, both source formats default to curved (`layout.routing` is optional in JSON). `ortho` selects orthogonal and `polyline`
-selects straight. Straight refuses `LM_Route`; curved preserves its ordered
+Select `LM_LineShape(curved|rounded|straight|orthogonal)` for the global shape,
+and `LM_Shape(rel, shape)` for a relation override. Preferred style:
+- **Primary default:** `curved` (native smooth curves; used whenever global routing and `linetype` are absent).
+- **Soft fallback / dense grids:** `rounded` (soft rounded bends when `curved` cannot clear a dense layout).
+- **Explicit angular opt-in:** `orthogonal` (`skinparam linetype ortho` or `layout.routing: "orthogonal"`) only when sharp 90° corners are explicitly requested.
+
+`polyline` selects `straight`. Straight refuses `LM_Route`; curved preserves its ordered
 waypoints and measures its native cubic path. A declared port is exact but
 does not require a perpendicular approach.
 
 To keep soft bends after a crossing repair, move the affected grid cells or separate
-their ports, then rebuild with `LM_LineShape(rounded)` or `LM_LineShape(curved)`.
+their ports, then rebuild with `LM_LineShape(curved)` or `LM_LineShape(rounded)`.
 Check per-relation `LM_Shape` overrides too. For one difficult curve, try
 `LM_Shape("review-publish", rounded)` to keep the other curves. Check the final
 arrows and labels at the new card widths.
 
 With an explicit curved setting, a dense grid fresh build may refuse a curve with `CURVE_UNREADABLE`, either
 because the curve is unreadable or because its label has no slot on the final
-routes. Global orthogonal routing is the first exit for an unreadable curve; for
+routes. Global `rounded` routing is the first soft exit for an unreadable curve; for
 a blocked label it may help but is not guaranteed, so try the label and route
 exits first. [Diagnostic repairs](checks.md) gives the exits for both.
 
 A relation with no clear route is refused with `DECLARED_ROUTE_OBSTRUCTED`. If
-its cards overlap, or the relation is already orthogonal, move the cards or
+its cards overlap, or the relation is already rounded or orthogonal, move the cards or
 declare clear waypoints; shape changes will not help. Otherwise first try
-`skinparam linetype ortho` for all relations, replacing any other `linetype`,
+`LM_LineShape(rounded)` for all relations, replacing any other `linetype`,
 `LM_LineShape` and `LM_Shape`; in `.map.json`, set `layout.routing` to
-`"orthogonal"` and remove relation shape overrides. For one relation, add
-`LM_Shape("rel", orthogonal)`, or put it in place of that relation's existing
-`LM_Shape`; in `.map.json`, merge `{"id":"rel","shape":"orthogonal"}` into the
+`"rounded"` and remove relation shape overrides. For one relation, add
+`LM_Shape("rel", rounded)`, or put it in place of that relation's existing
+`LM_Shape`; in `.map.json`, merge `{"id":"rel","shape":"rounded"}` into the
 existing relation object with that id, keeping its `from` and `to`. Other
-relations can still fail. A larger gap may be enough, but it is not a general
+relations can still fail. Use `orthogonal` only when sharp 90° corners are explicitly
+wanted. A larger gap may be enough, but it is not a general
 repair and can expose a different refusal. The neutral twelve-card grid refuses
-curves at gap 96/80 and builds them at 200/140; global orthogonal routing builds
+curves at gap 96/80 and builds them at 200/140; global `rounded` routing builds
 all 14 arrows at both gaps. Rebuild after each change; do not raise the work
 limit. See [diagnostic repairs](checks.md).
 
@@ -169,22 +173,27 @@ when the pair is still clear; conflicting geometry is repaired as on a normal mo
 ## Default routing and fallback
 
 Without an explicit global shape (`skinparam linetype`, `LM_LineShape` or JSON
-`layout.routing`), both source formats build curves: a clear two-point path stays
-straight, and a detour uses a native editable curve. Draw and Map retry the whole
-diagram with an orthogonal default if a routing-dependent failure prevents the
-curve. Explicit `LM_Shape` / `relations[].shape` values stay unchanged. An explicit
-global `curved` choice still refuses instead of falling back.
+`layout.routing`), both source formats build native curves (`curved`): a clear
+two-point path stays straight, and a detour uses a native editable curve. Draw
+source builds retry the whole diagram with soft `rounded` routing if a
+routing-dependent failure prevents the curve. Explicit `LM_Shape` /
+`relations[].shape` values stay unchanged. An explicit global `curved` choice
+still refuses instead of falling back. Locus Map does not auto-fallback to
+`orthogonal`; it reports refused curves directly so the author can repair
+spacing/ports or opt into `rounded`.
 
-A successful retry emits `DEFAULT_ROUTING_FALLBACK` with `severity: warning`, the
-relation or reader-check cause, and a repair. It appears in command output and
-`diagnostics.json` (Draw) or `check.json` (Map); it does not fail the build. To remove
-the warning, either fix the named route, ports, labels or spacing so curves pass,
-or accept orthogonal routing explicitly with `skinparam linetype ortho` or
-`layout.routing: "orthogonal"`.
+A successful Draw retry emits `DEFAULT_ROUTING_FALLBACK` with
+`severity: warning`, the relation or reader-check cause, and a repair. It
+appears in command output and `diagnostics.json`; it does not fail the build.
+To remove the warning, either fix the named route, ports, labels or spacing so
+curves pass, or accept soft rounded routing explicitly with
+`LM_LineShape(rounded)` or `layout.routing: "rounded"`. Choose `orthogonal`
+(`skinparam linetype ortho` or `layout.routing: "orthogonal"`) only when sharp
+90° corners are explicitly requested.
 
 Only a refusal that route shape can change starts the retry: `CURVE_UNREADABLE`,
 `DECLARED_ROUTE_OBSTRUCTED` on a curved relation, `LAYOUT_RESOURCE_LIMIT` from the
-curve and label search, `RASTER_LIMIT` at `/export/png`, `LABEL_NO_SLOT`, and Map's
+curve and label search, `RASTER_LIMIT` at `/export/png`, `LABEL_NO_SLOT`, and
 reader checks that follow the routes after scene construction: route/label
 collisions, crossing limits, `MEASUREMENT_COMPLETE`, and the extent-dependent
 `FIT_ZOOM_MIN` and `RENDERED_TEXT_MIN`, because a curved detour can widen the scene
@@ -195,12 +204,12 @@ that the refusal names still retries, because a neighbour inheriting the default
 can be what blocks it; the relation itself stays curved.
 
 Each attempt gets the full timeout and its own work budget, so a build with fallback
-can take up to twice the timeout. If the orthogonal attempt refuses with the same
-code, path and message as the curved one, the default shape was not the cause and
-the original error is reported once. Different reasons are both reported, prefixed
-`Default curved attempt:` and `Orthogonal fallback attempt:`.
+can take up to twice the timeout. If the rounded fallback attempt refuses with the
+same code, path and message as the curved one, the default shape was not the cause
+and the original error is reported once. Different reasons are both reported,
+prefixed `Default curved attempt:` and `Rounded fallback attempt:`.
 
 Import, compile and print preserve an absent global setting. A rebuild of an old
-`.map.json` without `routing` now requests curves. Saved documents keep their
-geometry when opened or saved; a fallback document records the actual orthogonal
-default, while `source.map.json` retains the author's absent setting.
+`.map.json` without `routing` requests curves. Saved documents keep their stored
+geometry when opened or saved; a fallback document records the actual `rounded`
+routing, while `source.map.json` retains the author's absent setting.

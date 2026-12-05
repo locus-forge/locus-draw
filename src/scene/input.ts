@@ -349,9 +349,10 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       fail('/layout/presentation/routing', 'New shapes require a semantic C4 or editorial drawing.');
     for (const edge of value.edges) {
       const relation = layout.presentation?.relations?.[edge.id];
-      const shape = effectiveRelationShape(relation, layout.presentation?.routing);
-      if (['straight', 'curved'].includes(shape) && (!isDiagramPresentationProfile(value.profile) || layout.family !== 'semantic'))
+      const declaredShape = relation?.shape ?? layout.presentation?.routing;
+      if (declaredShape && ['straight', 'curved'].includes(declaredShape) && (!isDiagramPresentationProfile(value.profile) || layout.family !== 'semantic'))
         fail('/layout/presentation', 'Straight and curved shapes require a semantic C4 or editorial drawing.');
+      const shape = effectiveRelationShape(relation, layout.presentation?.routing);
       if (shape === 'straight' && layout.routes?.[edge.id]?.waypoints !== undefined)
         fail(`/layout/routes/${edge.id}/waypoints`, 'Straight relations cannot declare waypoints.');
     }

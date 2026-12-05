@@ -37,7 +37,7 @@ function budgetRefusal(source: any, id: string) {
   try {return refusal(source);} finally {skeleton.fail = undefined;}
 }
 /** The per-relation repair exactly as an author would copy it from the message. */
-const shapeRepair = (message: string) => /LM_Shape\("[^"]+", orthogonal\)/u.exec(message)?.[0] ?? '';
+const shapeRepair = (message: string) => /LM_Shape\("[^"]+", rounded\)/u.exec(message)?.[0] ?? '';
 const puml = (body: string) => `@startuml route
 !include <C4/C4_Component>
 !include locus-map.puml
@@ -128,13 +128,13 @@ it.each([
   const diagnostic = code === 'DECLARED_ROUTE_OBSTRUCTED' ? routeRefusal(source,id) : budgetRefusal(source,id);
   expect(diagnostic?.code).toBe(code);
   expect(diagnostic.message).toContain(id);
-  expect(diagnostic.message).toContain('skinparam linetype ortho');
-  expect(shapeRepair(diagnostic.message)).toBe(`LM_Shape("${id}", orthogonal)`);
-  expect(diagnostic.message).toContain('"routing":"orthogonal"');
-  expect(diagnostic.message).toContain(`"id":"${id}","shape":"orthogonal"`);
+  expect(diagnostic.message).toContain('LM_LineShape(rounded)');
+  expect(shapeRepair(diagnostic.message)).toBe(`LM_Shape("${id}", rounded)`);
+  expect(diagnostic.message).toContain('"routing":"rounded"');
+  expect(diagnostic.message).toContain(`"id":"${id}","shape":"rounded"`);
   // Apply the first suggestion exactly, without relaxing checks or changing the gap.
-  const repairedPuml = parsePlantumlSource(input.replace('@enduml', 'skinparam linetype ortho\n@enduml')).source;
-  const json = parseDiagramSourceText(JSON.stringify({ ...source, layout: { ...source.layout, routing: 'orthogonal' } }));
+  const repairedPuml = parsePlantumlSource(input.replace('@enduml', 'LM_LineShape(rounded)\n@enduml')).source;
+  const json = parseDiagramSourceText(JSON.stringify({ ...source, layout: { ...source.layout, routing: 'rounded' } }));
   for (const repaired of [repairedPuml, json]) {
     const scene = build(repaired);
     expect(arrows(scene)).toHaveLength(14);
@@ -152,15 +152,15 @@ it('does not offer label wrapping when the wrapped dense grid still has an unrea
 });
 
 it('applies the boundary repair to an isolated curve with the named per-relation override in both formats', async () => {
-  const isolated = text.replace('@enduml', 'skinparam linetype ortho\nLM_Shape(flow10, curved)\n@enduml');
+  const isolated = text.replace('@enduml', 'LM_LineShape(rounded)\nLM_Shape(flow10, curved)\n@enduml');
   const source = parsePlantumlSource(isolated).source;
   const diagnostic = routeRefusal(source,'flow10');
   expect(diagnostic.code).toBe('DECLARED_ROUTE_OBSTRUCTED');
-  expect(diagnostic.message).toContain(`add LM_Shape("flow10", orthogonal), or put it in place of that relation's existing LM_Shape`);
-  expect(diagnostic.message).toContain('merge {"id":"flow10","shape":"orthogonal"} into the existing relation object with that id, keeping its from and to');
+  expect(diagnostic.message).toContain(`add LM_Shape("flow10", rounded), or put it in place of that relation's existing LM_Shape`);
+  expect(diagnostic.message).toContain('merge {"id":"flow10","shape":"rounded"} into the existing relation object with that id, keeping its from and to');
   const repairedPuml = parsePlantumlSource(isolated.replace('LM_Shape(flow10, curved)', shapeRepair(diagnostic.message))).source;
   const json = parseDiagramSourceText(JSON.stringify({ ...source,
-    relations: source.relations!.map(relation => relation.id === 'flow10' ? { ...relation, shape: 'orthogonal' } : relation),
+    relations: source.relations!.map(relation => relation.id === 'flow10' ? { ...relation, shape: 'rounded' } : relation),
   }));
   for (const repaired of [repairedPuml, json]) expect(arrows(build(repaired))).toHaveLength(14);
 });
@@ -175,16 +175,16 @@ it('asks to replace every competing shape statement, because adding to them is r
   const competing = text.replace('@enduml', 'skinparam linetype polyline\nLM_LineShape(curved)\nLM_Shape(flow10, curved)\n@enduml');
   const diagnostic = routeRefusal(parsePlantumlSource(competing).source,'flow10');
   expect(diagnostic.code).toBe('DECLARED_ROUTE_OBSTRUCTED');
-  expect(diagnostic.message).toContain('skinparam linetype ortho, replacing any other linetype, LM_LineShape and LM_Shape');
-  const replaced = competing.replace('skinparam linetype polyline', 'skinparam linetype ortho')
-    .replace('LM_LineShape(curved)\n', '').replace('LM_Shape(flow10, curved)\n', '');
+  expect(diagnostic.message).toContain('LM_LineShape(rounded), replacing any other linetype, LM_LineShape and LM_Shape');
+  const replaced = competing.replace('skinparam linetype polyline\n', '')
+    .replace('LM_LineShape(curved)', 'LM_LineShape(rounded)').replace('LM_Shape(flow10, curved)\n', '');
   expect(arrows(build(parsePlantumlSource(replaced).source))).toHaveLength(14);
 });
 
 it('leads with moving the cards, the only repair for an overlap, and never sends an orthogonal relation to orthogonal first', async () => {
   const diagnostic = refusal(overlapping(50, 'orthogonal'));
   expect(diagnostic.code).toBe('DECLARED_ROUTE_OBSTRUCTED');
-  expect(diagnostic.message).toMatch(/^Relation "sender-receiver" has no clear route\. If its cards overlap, or it is already orthogonal, move the cards/u);
+  expect(diagnostic.message).toMatch(/^Relation "sender-receiver" has no clear route\. If its cards overlap, or it is already rounded or orthogonal, move the cards/u);
   expect(arrows(build(overlapping(500, 'orthogonal')))).toHaveLength(1);
 });
 
@@ -192,7 +192,7 @@ it('sends a straight relation blocked by another card to the shape repair, appli
   const diagnostic = refusal(straightRow);
   expect(diagnostic).toMatchObject({ code: 'DECLARED_ROUTE_OBSTRUCTED', path: '/relations/a-c' });
   expect(diagnostic.message).not.toContain('or straight');
-  const repair = JSON.parse(/\{"id":"a-c","shape":"orthogonal"\}/u.exec(diagnostic.message)?.[0] ?? '{}');
+  const repair = JSON.parse(/\{"id":"a-c","shape":"rounded"\}/u.exec(diagnostic.message)?.[0] ?? '{}');
   const json = { ...straightRow, relations: straightRow.relations!.map(relation => relation.id === repair.id ? { ...relation, ...repair } : relation) };
   const repairedPuml = parsePlantumlSource(printPlantumlSource(straightRow).replace('@enduml', `${shapeRepair(diagnostic.message)}\n@enduml`)).source;
   for (const repaired of [json, repairedPuml]) expect(arrows(build(repaired))).toHaveLength(3);
@@ -211,20 +211,21 @@ it('offers keeping curves on an exhausted search only as a conditional repair, e
 
 it.each([
   'skinparam linetype ortho',
+  'LM_LineShape(rounded)',
   ['first-second', 'first-third', 'second-third'].map(id => `LM_Shape("${id}", orthogonal)`).join('\n'),
-])('offers label and budget guidance when all effective routes are orthogonal', routing => {
+])('offers label and budget guidance when all effective routes are non-curved (%s)', routing => {
   const source = parsePlantumlSource(row('parcel route', routing)).source;
   const diagnostic = budgetRefusal(source, 'second-third');
   expect(diagnostic).toMatchObject({ code: 'LAYOUT_RESOURCE_LIMIT', path: '/layout/labels/second-third' });
   expect(diagnostic.message).toContain('Try shortening long labels');
   expect(diagnostic.message).toContain('split it into smaller views');
-  expect(diagnostic.message).not.toMatch(/curv|orthogonal|LM_Shape/u);
+  expect(diagnostic.message).not.toMatch(/curv|rounded|orthogonal|LM_Shape/u);
 });
 
 it('offers a diagram-wide route change when another route is curved, without retargeting an orthogonal relation', () => {
   const source = parsePlantumlSource(row('parcel route', 'LM_Shape("second-third", orthogonal)')).source;
   const diagnostic = budgetRefusal(source, 'second-third');
-  expect(diagnostic.message).toContain('skinparam linetype ortho');
+  expect(diagnostic.message).toContain('LM_LineShape(rounded)');
   expect(shapeRepair(diagnostic.message)).toBe('');
   expect(diagnostic.message).toContain('Try shortening long labels');
 });
@@ -235,7 +236,7 @@ it.each([false, true])('only offers edits to visible labels (all hidden: %s)', a
     if (allHidden || relation.id === 'second-third') relation.displayLabel = false;
   }
   const { message } = budgetRefusal(source, 'second-third');
-  expect(shapeRepair(message)).toBe('LM_Shape("second-third", orthogonal)');
+  expect(shapeRepair(message)).toBe('LM_Shape("second-third", rounded)');
   expect(message).not.toContain('\\n');
   expect(message.includes('Try shortening long labels')).toBe(!allHidden);
 });
@@ -255,7 +256,7 @@ it('refuses a final curved label with no slot on declared waypoints, and both le
   expect(diagnostic.message).toMatch(/^Relation "parcel": No collision-free label slot remains on the final route set\./u);
   expect(diagnostic.message).toContain('Shorten that label, or remove its waypoints');
   expect(diagnostic.message).toContain('.puml: delete its LM_Route; .map.json: delete its "route"');
-  expect(diagnostic.message).toContain('Orthogonal routing may also help, but it keeps the waypoints and can leave the label blocked (LABEL_NO_SLOT).');
+  expect(diagnostic.message).toContain('Rounded routing may also help, but it keeps the waypoints and can leave the label blocked (LABEL_NO_SLOT).');
   const shortened = build(corridor(value => { value.relations[0].label = 'sends'; }));
   const unpinned = build(corridor(value => { delete value.relations[0].route; }));
   for (const scene of [shortened, unpinned]) {
@@ -282,7 +283,7 @@ it('refuses when a later route change takes a slot from a relation that already 
   expect(diagnostic.message).toMatch(/^Relation "n00-n01": No collision-free label slot remains on the final route set\./u);
   expect(diagnostic.message).toContain('Shorten that label or move the cards further apart');
   expect(diagnostic.message).not.toContain('LM_Route');
-  expect(diagnostic.message).toContain('Orthogonal routing may also help, but it can leave a label without a slot (LABEL_NO_SLOT).');
+  expect(diagnostic.message).toContain('Rounded routing may also help, but it can leave a label without a slot (LABEL_NO_SLOT).');
   const shortened = build(contested(value => { value.relations[4].label = 'label gate'; }));
   const spaced = build(contested(value => { for (const position of Object.values<any>(value.layout.positions)) position.x *= 1.2; }));
   for (const scene of [shortened, spaced]) {

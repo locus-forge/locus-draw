@@ -128,9 +128,7 @@ Each relation requires `id`, `from`, and `to`. Optional fields are:
 
 ### Layout
 
-All modes default to `curved` when `routing` is absent, with a conditional orthogonal retry and `DEFAULT_ROUTING_FALLBACK` warning in source builds. Explicit shapes never change during retry. Saved documents keep their stored geometry and legacy orthogonal interpretation. All modes accept optional `routing`: `orthogonal`, `rounded`,
-`straight`, or `curved`. A relation's optional `shape` overrides the global
-setting, including an explicit value equal to that setting.
+All modes default to `curved` when `routing` is absent, with a conditional soft `rounded` retry and `DEFAULT_ROUTING_FALLBACK` warning in Draw CLI source builds. Explicit shapes never change during retry. Saved documents retain their stored geometry on open and save. All modes accept optional `routing`: `curved` (primary default), `rounded` (soft bends for dense grids), `straight`, or `orthogonal` (explicit opt-in for sharp 90° corners). A relation's optional `shape` overrides the global setting, including an explicit value equal to that setting.
 
 `straight` is exactly one segment between the endpoint card boundaries or the
 exact declared ports. Combining it with `route.waypoints` is refused with

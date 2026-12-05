@@ -112,11 +112,11 @@ it('standalone retries the real curve refusal and publishes a warning in files a
     await expect(sourceMain(['build', '--source', sourcePath, '--out-dir', out, '--chromium', process.execPath, '--mode', 'legacy'])).resolves.toBe(0);
     expect(attempts).toHaveLength(2);
     expect(attempts[0].layout.routing).toBeUndefined();
-    expect(attempts[1].layout.routing).toBe('orthogonal');
+    expect(attempts[1].layout.routing).toBe('rounded');
     const report = JSON.parse(await readFile(join(out, 'diagnostics.json'), 'utf8'));
     expect(report.diagnostics).toEqual([expect.objectContaining({ code: 'DEFAULT_ROUTING_FALLBACK', severity: 'warning', path: '/relations/parcel-transfer' })]);
     expect(report.diagnostics[0].message).toMatch(/CURVE_UNREADABLE.*parcel-transfer/);
-    expect(report.diagnostics[0].message).toContain('skinparam linetype ortho');
+    expect(report.diagnostics[0].message).toContain('LM_LineShape(rounded)');
     expect(JSON.parse(String(stdout.mock.calls.at(-1)![0])).diagnostics).toEqual(report.diagnostics);
     expect(JSON.parse(await readFile(join(out, 'source.map.json'), 'utf8')).layout.routing).toBeUndefined();
     expect(source).toEqual(original);
@@ -160,7 +160,7 @@ it('keeps both prefixed reasons when the real attempts refuse differently', asyn
   expect(attempts).toHaveLength(2);
   expect(error.diagnostics.filter((item: any) => item.severity !== 'warning')).toEqual([
     expect.objectContaining({ code: 'CURVE_UNREADABLE', path: '/relations/r2', message: expect.stringMatching(/^Default curved attempt: /) }),
-    expect.objectContaining({ code: 'LABEL_NO_SLOT', path: '/relations/r2', message: expect.stringMatching(/^Orthogonal fallback attempt: /) }),
+    expect.objectContaining({ code: 'LABEL_NO_SLOT', path: '/relations/r2', message: expect.stringMatching(/^Rounded fallback attempt: /) }),
   ]);
 });
 
@@ -215,11 +215,11 @@ it('gives the orthogonal attempt its own full deadline after a late curve refusa
   expect(diagnostics).toEqual([expect.objectContaining({ code: 'DEFAULT_ROUTING_FALLBACK' })]);
 });
 
-it('still ends an orthogonal attempt at its deadline and reports both reasons', async () => {
+it('still ends a rounded fallback attempt at its deadline and reports both reasons', async () => {
   useScriptedWorker(async () => { throw refusal([curveRefusal]); }, () => new Promise(() => {}));
   await expect(buildDrawing(loopSource(), { chromiumPath: process.execPath, timeoutMs: 50 })).rejects.toMatchObject({ diagnostics: [
     { code: 'CURVE_UNREADABLE', message: expect.stringMatching(/^Default curved attempt: /) },
-    { code: 'BROWSER_TIMEOUT', message: expect.stringMatching(/^Orthogonal fallback attempt: /) },
+    { code: 'BROWSER_TIMEOUT', message: expect.stringMatching(/^Rounded fallback attempt: /) },
   ] });
 });
 

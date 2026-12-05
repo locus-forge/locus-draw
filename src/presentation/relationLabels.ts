@@ -232,6 +232,7 @@ function authoredOrthogonal(start: number[], end: number[], sourceSide: SourceSi
 
 function rounded(points: Points, budget: WorkBudget, path: string) {
   budget.list(points.length, path);
+  points = compactPoints(points);
   let expanded = Math.min(2, points.length);
   for (let index = 1; index < points.length - 1; index++) {
     budget.charge('comparisons', 1, path);
@@ -655,6 +656,16 @@ export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: Rout
       }
       const candidates = [...simpleOrthogonalCandidates(start, end, sourceSide, targetSide, budget, path, true),
         ...obstacleDetourCandidates(start, end, sourceSide, targetSide, boxes, textObstacles, budget, path)];
+      if (!ports?.from || !ports?.to) {
+        const boundaryStart = ports?.from ? start : portPoint(source, { side: sourceSide });
+        const boundaryEnd = ports?.to ? end : portPoint(target, { side: targetSide });
+        if (!same(boundaryStart, start) || !same(boundaryEnd, end)) {
+          candidates.push(
+            ...simpleOrthogonalCandidates(boundaryStart, boundaryEnd, sourceSide, targetSide, budget, path, true),
+            ...obstacleDetourCandidates(boundaryStart, boundaryEnd, sourceSide, targetSide, boxes, textObstacles, budget, path),
+          );
+        }
+      }
       candidates.push(...candidates.map(candidate => boundedCurveSupports(candidate, budget, path)).filter(candidate => candidate !== null));
       points = candidates.find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
       if (!points) throw declaredRouteObstructed(edge.id);
@@ -1363,20 +1374,80 @@ export function relationLabelGeometry(
     if (!locations.has(at)) locations.set(at, ownRoute.pointAt(at));
     return locations.get(at)!;
   }};
+  const tryAnchor = (fitted: RelationLabelMetrics, anchor: LabelAnchor) => {
+    budget.charge('candidates', 1, path);
+    const box = labelBox(cachedRoute, fitted, anchor, budget, path);
+    if (obstacles.some(node => drawnPairTouchesBox({label:box}, node, budget, path))
+      || occupied.some(other => {budget.charge('comparisons',1,path); return intersects(box,other);})
+      || !authored && areaBoundaries.some(segment => {budget.charge('comparisons',1,path); return segmentTouchesBox(segment, bounds(box),8);})) return null;
+    if (headTouchesBox(ownRoute, bounds(box), 4)) return null;
+    if (foreignRoutes.some(route => route.touchesBox(box, 4 + strokeRadius(route)) || route.paint && headTouchesBox(route, bounds(box), 4))) return null;
+    if (ownRoute.paint && ownRoute.touchesBox(box, 4 + strokeRadius(ownRoute))) return null;
+    const ownDistance = ownRoute.distanceToBox(box) - strokeRadius(ownRoute);
+    if (ownDistance > Math.max(24, 2 * fontSize)) return null;
+    if (foreignRoutes.some(route => route.distanceToBox(box) - strokeRadius(route) <= ownDistance + 4)) return null;
+    return { text: fitted.text, fontSize, fontFamily, anchor, box };
+  };
   for (const fitted of metrics === originalMetrics ? [metrics] : [metrics, originalMetrics]) {
     for (const anchor of candidates) {
-      budget.charge('candidates', 1, path);
-      const box = labelBox(cachedRoute, fitted, anchor, budget, path);
-      if (obstacles.some(node => drawnPairTouchesBox({label:box}, node, budget, path))
-        || occupied.some(other => {budget.charge('comparisons',1,path); return intersects(box,other);})
-        || !authored && areaBoundaries.some(segment => {budget.charge('comparisons',1,path); return segmentTouchesBox(segment, bounds(box),8);})) continue;
-      if (headTouchesBox(ownRoute, bounds(box), 4)) continue;
-      if (foreignRoutes.some(route => route.touchesBox(box, 4 + strokeRadius(route)) || route.paint && headTouchesBox(route, bounds(box), 4))) continue;
-      if (ownRoute.paint && ownRoute.touchesBox(box, 4 + strokeRadius(ownRoute))) continue;
-      const ownDistance = ownRoute.distanceToBox(box) - strokeRadius(ownRoute);
-      if (ownDistance > Math.max(24, 2 * fontSize)) continue;
-      if (foreignRoutes.some(route => route.distanceToBox(box) - strokeRadius(route) <= ownDistance + 4)) continue;
-      return { text: fitted.text, fontSize, fontFamily, anchor, box };
+      const placed = tryAnchor(fitted, anchor);
+      if (placed) return placed;
+    }
+  }
+  // When foreign transit routes split a straight horizontal corridor during fresh build,
+  // try wrapping to the widest free sub-corridor(s) before giving up and triggering a detour.
+  if (budget.purpose === 'build' && foreignRoutes.length && !originalMetrics.text.includes('\n')
+    && originalMetrics.text.includes(' ') && points.length >= 2
+    && points.every(point => Math.abs(point[1] - points[0][1]) < 1e-6)) {
+    const startX = points[0][0], endX = points.at(-1)![0], y = points[0][1];
+    const minX = Math.min(startX, endX), maxX = Math.max(startX, endX), span = maxX - minX;
+    if (span > 16) {
+      const bandTop = y - 56, bandBottom = y + 56;
+      const crossings: number[] = [];
+      for (const route of foreignRoutes) {
+        for (const [a, b] of routeSegments(route)) {
+          budget.charge('comparisons', 1, path);
+          const segTop = Math.min(a[1], b[1]), segBottom = Math.max(a[1], b[1]);
+          if (segBottom < bandTop || segTop > bandBottom) continue;
+          const dy = b[1] - a[1];
+          const crossX = Math.abs(dy) > 1e-6
+            ? a[0] + (b[0] - a[0]) * Math.max(0, Math.min(1, (y - a[1]) / dy))
+            : (a[0] + b[0]) / 2;
+          if (crossX > minX + 4 && crossX < maxX - 4) crossings.push(crossX);
+        }
+      }
+      if (crossings.length) {
+        crossings.sort((left, right) => left - right);
+        const unique: number[] = [];
+        for (const x of crossings) if (!unique.length || x - unique.at(-1)! > 1) unique.push(x);
+        const cuts = [minX, ...unique, maxX];
+        const subSpans: { usable: number; midAt: number }[] = [];
+        for (let index = 0; index < cuts.length - 1; index += 1) {
+          const left = cuts[index], right = cuts[index + 1];
+          const leftPad = index > 0 ? 12 : 4, rightPad = index < cuts.length - 2 ? 12 : 4;
+          const usable = right - left - leftPad - rightPad - 2;
+          const rawAt = ((left + right) / 2 - startX) / (endX - startX);
+          const midAt = Number(Math.max(0.1, Math.min(0.9, rawAt)).toFixed(4));
+          if (usable > 8) subSpans.push({ usable, midAt });
+        }
+        subSpans.sort((left, right) => right.usable - left.usable);
+        const seenTexts = new Set([originalMetrics.text, metrics.text]);
+        for (const sub of subSpans.slice(0, 2)) {
+          const wrapped = wrapRelationLabel(originalMetrics, sub.usable, budget, path);
+          if (!wrapped || seenTexts.has(wrapped)) continue;
+          seenTexts.add(wrapped);
+          const fitted = relationLabelMetrics(model, edge, budget, wrapped);
+          if (!fitted) continue;
+          const localAnchors: LabelAnchor[] = authored ? candidates : [
+            ...([8, 16].flatMap(gap => (['above', 'below', 'right', 'left'] as const).map(side => ({ at: sub.midAt, side, gap })))),
+            ...candidates,
+          ];
+          for (const anchor of localAnchors) {
+            const placed = tryAnchor(fitted, anchor);
+            if (placed) return placed;
+          }
+        }
+      }
     }
   }
   return { text: originalMetrics.text, fontSize, fontFamily,
@@ -1601,8 +1672,49 @@ export function assertReadableCurves(model: RouteModel, routes: Routes, budget: 
   }
 }
 
+function adjacentFacingInfo(edge: EdgeEndpoints, boxes: Boxes): {
+  facingFrom: SourceSide;
+  facingTo: SourceSide;
+  cardGap: number;
+} | null {
+  if (edge.from === edge.to) return null;
+  const source = boxes.get(edge.from), target = boxes.get(edge.to);
+  if (!source || !target) return null;
+  const overlapY = Math.min(source.y + source.height, target.y + target.height) - Math.max(source.y, target.y);
+  const overlapX = Math.min(source.x + source.width, target.x + target.width) - Math.max(source.x, target.x);
+  const dx = Math.max(0, target.x - (source.x + source.width), source.x - (target.x + target.width));
+  const dy = Math.max(0, target.y - (source.y + source.height), source.y - (target.y + target.height));
+  if (overlapY > 0 && dx > 0 && dy === 0) {
+    const left = Math.min(source.x + source.width, target.x + target.width);
+    const right = Math.max(source.x, target.x);
+    const top = Math.max(source.y, target.y);
+    const bottom = Math.min(source.y + source.height, target.y + target.height);
+    for (const [id, box] of boxes) {
+      if (id === edge.from || id === edge.to) continue;
+      if (box.x < right - 1 && box.x + box.width > left + 1 && box.y < bottom - 1 && box.y + box.height > top + 1) return null;
+    }
+    return source.x + source.width <= target.x
+      ? { facingFrom: 'right', facingTo: 'left', cardGap: dx }
+      : { facingFrom: 'left', facingTo: 'right', cardGap: dx };
+  }
+  if (overlapX > 0 && dy > 0 && dx === 0) {
+    const top = Math.min(source.y + source.height, target.y + target.height);
+    const bottom = Math.max(source.y, target.y);
+    const left = Math.max(source.x, target.x);
+    const right = Math.min(source.x + source.width, target.x + target.width);
+    for (const [id, box] of boxes) {
+      if (id === edge.from || id === edge.to) continue;
+      if (box.x < right - 1 && box.x + box.width > left + 1 && box.y < bottom - 1 && box.y + box.height > top + 1) return null;
+    }
+    return source.y + source.height <= target.y
+      ? { facingFrom: 'bottom', facingTo: 'top', cardGap: dy }
+      : { facingFrom: 'top', facingTo: 'bottom', cardGap: dy };
+  }
+  return null;
+}
+
 // Scores use scene units. Shared runs are costlier than isolated crossings.
-function pairScore(points: Points, own: MeasuredRoute, foreign: MeasuredRoute[], previous: Points | undefined, budget: WorkBudget, path: string) {
+function pairScore(points: Points, own: MeasuredRoute, foreign: MeasuredRoute[], previous: Points | undefined, budget: WorkBudget, path: string, extraPenalty = 0) {
   let crossings = 0, contacts = 0, shared = 0;
   for (const route of foreign) {
     if (own.intersectsPath(route)) crossings++;
@@ -1620,7 +1732,7 @@ function pairScore(points: Points, own: MeasuredRoute, foreign: MeasuredRoute[],
   }
   const stability = previous && previous.length === points.length
     ? points.reduce((sum, point, index) => sum + pointDistance(point, previous[index]), 0) : 0;
-  return pairBaseCost(points, own.length, own.paint) + (own.kind === 'native-curve' && budget.purpose === 'build' ? 2 * points.length : 0)
+  return pairBaseCost(points, own.length, own.paint) + extraPenalty + (own.kind === 'native-curve' && budget.purpose === 'build' ? 2 * points.length : 0)
     + 120 * crossings + 40 * contacts + 4 * shared + Math.min(1, 0.005 * stability);
 }
 
@@ -1733,6 +1845,16 @@ export function selectRelationPair(
     for (const y of [points[0][1], points.at(-1)![1]]) if (y >= top && y <= bottom)
       initial.push([[direct[0][0], y], [direct[1][0], y]]);
   }
+  const adjacentFacing = !previous && !choice.ports?.from && !choice.ports?.to ? adjacentFacingInfo(edge, boxes) : null;
+  const adjacentSidePenalty = (candidate: Points) => {
+    if (!adjacentFacing) return 0;
+    const fromSide = sideForPoint(source, candidate[0]), toSide = sideForPoint(target, candidate.at(-1)!);
+    // Flat penalty for abandoning the facing-side corridor: strongly favors compact
+    // facing routes over bottom/bottom loops without distorting non-facing fallbacks
+    // (such as top->top vs right->top) when a huge label genuinely cannot fit in the gap.
+    return fromSide !== adjacentFacing.facingFrom || toSide !== adjacentFacing.facingTo ? 240 : 0;
+  };
+  const adjacentPenalty = (candidate: Points) => adjacentSidePenalty(candidate);
   const selection: {best: RelationPair | null; pending: RelationPair | null} = {best: null, pending: null};
   let score = Infinity, qualityFailure: string | null = null;
   const foreignFor = (work: WorkBudget) => [...routes].filter(([id]) => id !== edge.id)
@@ -1754,7 +1876,8 @@ export function selectRelationPair(
     const key = JSON.stringify(candidate);
     if (seen.has(key)) return true;
     seen.add(key);
-    if (selection.best && pairBaseCost(candidate, routeLength(candidate), paint) >= score - 1e-6) return true;
+    const approxLength = routeLength(candidate);
+    if (selection.best && pairBaseCost(candidate, approxLength, paint) + adjacentPenalty(candidate) >= score - 1e-6) return true;
     if (!clear(candidate, work)) return false;
     if (checkQuality) {
       const reason = curveDefect(measuredPoints(candidate, shape, work, path, paint), [...routes]
@@ -1770,7 +1893,7 @@ export function selectRelationPair(
     if (!selection.best) {selection.best = {points: candidate, label}; stage = 'required';}
     if (!foreign) foreign = foreignFor(work);
     const measured = measuredPoints(candidate, shape, work, path, paint);
-    const value = pairScore(candidate, measured, foreign, previous, work, path);
+    const value = pairScore(candidate, measured, foreign, previous, work, path, adjacentPenalty(candidate));
     if (value < score - 1e-6) { selection.best = {points: candidate, label}; score = value; }
     return true;
   };
@@ -1779,7 +1902,8 @@ export function selectRelationPair(
     if (checkQuality && candidate.length > 3) {
       evaluate(sparseCurveSupports(candidate, work, path));
     }
-    if (!previous && shape === 'curved' && selection.best && pairBaseCost(candidate, routeLength(candidate), paint) >= score - 1e-6) return;
+    if (!previous && shape === 'curved' && selection.best
+      && pairBaseCost(candidate, routeLength(candidate), paint) + adjacentPenalty(candidate) >= score - 1e-6) return;
     if (!previous && shape === 'curved' && candidate.length > 2
       && candidate.some((point, index) => index && pointDistance(candidate[index - 1], point) > 30)) {
       const support = boundedCurveSupports(candidate, work, path);

@@ -725,7 +725,9 @@
       ],
       "frameId": null,
       "index": "aH",
-      "roundness": null,
+      "roundness": {
+        "type": 2
+      },
       "seed": 2033892836,
       "version": 1,
       "versionNonce": 831643558,
@@ -848,7 +850,9 @@
       ],
       "frameId": null,
       "index": "aK",
-      "roundness": null,
+      "roundness": {
+        "type": 2
+      },
       "seed": 470358718,
       "version": 1,
       "versionNonce": 947846016,

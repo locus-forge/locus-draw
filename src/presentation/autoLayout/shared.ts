@@ -103,7 +103,7 @@ export function toLayoutRequest(model: DrawingModel, sizes: ReadonlyMap<string, 
     routes[edge.id] = {sourceSide:ports?.from?.side ?? 'right',targetSide:ports?.to?.side ?? 'left'};
   }
   return {
-    nodes: model.nodes.map(node => ({ id: node.id, ...sizes.get(node.id)!, ...(screen ? {placementInsets:{left:0,right:0,top:0,bottom:(model.page?.notes??[]).filter(note=>note.below===node.id).reduce((height,note)=>Math.max(height,12+wrapPresentationText(model, note.text,sizes.get(node.id)!.width,14).split('\n').length*17.5),0)}} : {}), shape: model.presentationProfile !== SCENARIO_PROFILE && node.kind === 'decision' ? 'diamond' : 'rectangle' })),
+    nodes: model.nodes.map(node => ({ id: node.id, ...sizes.get(node.id)!, ...(screen ? {placementInsets:{left:0,right:0,top:0,bottom:(model.page?.notes??[]).filter(note=>note.below===node.id).reduce((height,note)=>Math.max(height,12+wrapPresentationText(model, note.text,sizes.get(node.id)!.width,14).split('\n').length*17.5),0)}} : {}), shape: !isDiagramPresentationProfile(model.presentationProfile) && model.presentationProfile !== SCENARIO_PROFILE && node.kind === 'decision' ? 'diamond' : 'rectangle' })),
     edges: model.edges.map(edge => ({ id: edge.id, from: edge.from, to: edge.to, label: resolveEdgeDisplay(model, edge), ...(screen ? {labelSize:initialLabelSize(model,edge,budget,neighbours)} : {}) })),
     direction: model.layout?.direction || 'TB',
     constraints: constraints.forms,

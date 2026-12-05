@@ -173,9 +173,10 @@ Draw's PNG and layout checks still come only from `build`.
 - If a composition needs a grid, give every node one `LM_Cell`; cells cannot be
   mixed with `LM_Position`.
 - Leave ports and waypoints out until the rendered result shows a problem.
-- Four line shapes exist: `orthogonal`, `rounded`, `straight` and `curved`. Without
-  a global setting a fresh build tries curves and may retry orthogonally with the
-  `DEFAULT_ROUTING_FALLBACK` warning.
+- Four line shapes exist: `curved` (primary default), `rounded` (soft bends for
+  dense grids), `straight`, and `orthogonal` (explicit opt-in for sharp 90° corners).
+  Without a global setting, a fresh Draw CLI build tries `curved` and may retry with
+  `rounded` alongside the `DEFAULT_ROUTING_FALLBACK` warning.
 
 Use [layout controls](../../skills/locus-draw/references/layout.md) for manual
 choices and [diagnostics](../../skills/locus-draw/references/checks.md) for a
