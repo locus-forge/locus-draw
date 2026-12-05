@@ -39,12 +39,15 @@ export const renderedTextWidth = (text: string, size: number, fontFamily = 2) =>
 export function wrapNativeText(content: string, width: number, fontSize: number, measure = nativeTextWidth) {
   return content.replace(/\r\n?/gu, '\n').split('\n').map(paragraph => {
     const lines: string[] = [], tokens = paragraph.match(/\s+|\S+/gu) || [];
-    let line = '';
-    const nextLine = () => { lines.push(line.endsWith(' ') ? line.slice(0, -1) : line); line = ''; };
+    let line = '', pendingSpace = '';
+    const nextLine = () => { lines.push(line); line = ''; pendingSpace = ''; };
     for (const token of tokens) {
-      if (/^\s+$/u.test(token)) { line += token; continue; }
-      if (line && measure(line + token, fontSize) > width) nextLine();
-      if (measure(token, fontSize) <= width) { line += token; continue; }
+      if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
+      if (line && measure(line + pendingSpace + token, fontSize) > width) nextLine();
+      const prefix = pendingSpace && measure(line + pendingSpace + token, fontSize) <= width ? pendingSpace : '';
+      pendingSpace = '';
+      if (measure(line + prefix + token, fontSize) <= width) { line += prefix + token; continue; }
+      if (line) nextLine();
       // Prefer authored hyphens as word boundaries. Only a still-overwide
       // segment may fall back to grapheme wrapping.
       const pieces = token.match(/.*?-(?=.)|.+/gu) || [token];
@@ -57,7 +60,7 @@ export function wrapNativeText(content: string, width: number, fontSize: number,
         }
       }
     }
-    lines.push(line);
+    lines.push(pendingSpace && measure(line + pendingSpace, fontSize) <= width ? line + pendingSpace : line);
     return lines.join('\n');
   }).join('\n');
 }
@@ -65,6 +68,8 @@ export function wrapNativeText(content: string, width: number, fontSize: number,
 export function matchesNativeText(visible: unknown, source: unknown) {
   if (typeof visible !== 'string' || typeof source !== 'string') return false;
   const expected = [...source.replace(/\r\n?/gu, '\n')], actual = [...visible.replace(/\r\n?/gu, '\n')];
+  const isHorizSpace = (ch: string | undefined) => ch !== undefined && ch !== '\n' && /\s/u.test(ch);
+  const isVisible = (ch: string | undefined) => ch !== undefined && ch !== '\n' && !isHorizSpace(ch);
   const boundaries = new Set([0]); let count = 0;
   for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(expected.join(''))) {
     count += [...segment].length; boundaries.add(count);
@@ -72,10 +77,34 @@ export function matchesNativeText(visible: unknown, source: unknown) {
   let i = 0, j = 0;
   while (i < expected.length && j < actual.length) {
     if (expected[i] === actual[j]) { i++; j++; continue; }
-    if (actual[j] === '\n' && expected[i] === ' ') { i++; j++; continue; }
-    if (actual[j] === '\n' && i > 0 && boundaries.has(i) && expected[i] !== '\n'
-      && expected[i] !== ' ' && expected[i - 1] !== ' ' && expected[i - 1] !== '\n') { j++; continue; }
+    if (actual[j] === '\n' && isHorizSpace(expected[i]) && !isHorizSpace(expected[i - 1])) {
+      let k = i;
+      while (isHorizSpace(expected[k])) k++;
+      if (expected[k] === '\n') {
+        i = k + 1;
+        j++;
+        continue;
+      }
+      if (isVisible(expected[i - 1]) && isVisible(expected[k]) && isVisible(actual[j - 1])) {
+        i = k;
+        j++;
+        continue;
+      }
+    }
+    if (isHorizSpace(expected[i]) && (i === 0 || expected[i - 1] === '\n')) {
+      let k = i;
+      while (isHorizSpace(expected[k])) k++;
+      if (isVisible(expected[k]) && expected[k] === actual[j]) {
+        i = k;
+        continue;
+      }
+    }
+    if (actual[j] === '\n' && boundaries.has(i)
+      && isVisible(expected[i - 1]) && isVisible(expected[i]) && isVisible(actual[j - 1])) { j++; continue; }
     return false;
+  }
+  if (j === actual.length && (j === 0 || !isHorizSpace(actual[j - 1]))) {
+    while (isHorizSpace(expected[i])) i++;
   }
   return i === expected.length && j === actual.length;
 }
