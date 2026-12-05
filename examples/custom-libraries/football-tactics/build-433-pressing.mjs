@@ -58,6 +58,7 @@ export function build433PressingScene() {
     number: 41,
     name: "Pivot",
     role: "Screen #10",
+    isCaptain: true,
     registry,
   });
   const lcm = playerCard(scene, 534, 200, {
@@ -114,7 +115,7 @@ export function build433PressingScene() {
     from: "right",
     to: "left",
     label: "Cut switch",
-    labelOffset: { dx: -72, dy: -24 },
+    labelOffset: { dx: -96, dy: -12 },
   });
   passLink(scene, oppCb, oppFb, {
     kind: "pass",
@@ -184,8 +185,8 @@ export function build433PressingScene() {
   });
 
   tacticNoteCard(scene, 1016, 484, {
-    title: "Recovery Objective",
-    icon: "trophy_cup",
+    title: "5-Second Recovery",
+    icon: "stopwatch",
     accentColor: PITCH_THEME.homeStroke,
     fillColor: PITCH_THEME.homeFill,
     registry,

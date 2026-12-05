@@ -35,6 +35,7 @@ const EVIDENCE_SOURCE_KINDS = new Set([
   "ordinary-product-vocabulary",
 ]);
 const PROVENANCE_SOURCE_REF = "assets/PROVENANCE.md#project-authored-bundled-assets";
+const MONOCHROME_SOURCE_REF = "assets/PROVENANCE.md#monochrome-icon-packs";
 const PROJECT_SOURCE_URL = "https://github.com/locus-forge/locus-draw";
 const PROJECT_ATTRIBUTION = "Project-authored by Locus Forge contributors.";
 const PROJECT_LICENSE_URL = `${PROJECT_SOURCE_URL}/blob/main/LICENSE`;
@@ -82,6 +83,12 @@ export const GENERATED_CATALOG_PATHS = [
   "assets/trading/manifest.json",
   "assets/trading/manifest.csv",
   "catalog-review/assets/v1/trading/index.html",
+  "assets/general/manifest.json",
+  "assets/general/manifest.csv",
+  "catalog-review/assets/v1/general/index.html",
+  "assets/tech/manifest.json",
+  "assets/tech/manifest.csv",
+  "catalog-review/assets/v1/tech/index.html",
   "catalog-review/assets/v1/architecture/index.html",
   "src/source/iconIds.ts",
 ] as const;
@@ -307,9 +314,10 @@ export function validateDescriptorEvidence(
     throw new Error(`${path}: unsupported evidence envelope`);
   }
 
-  const expectedRecords = descriptors.flatMap((descriptor) => (["en", "ru"] as const).map(
-    (language) => ({ descriptor, language }),
-  ));
+  const expectedRecords = descriptors.flatMap((descriptor) => {
+    const languages = descriptor.labels.ru ? (["en", "ru"] as const) : (["en"] as const);
+    return languages.map((language) => ({ descriptor, language }));
+  });
   if (evidence.records.length !== expectedRecords.length) {
     throw new Error(`${path}: expected ${expectedRecords.length} records`);
   }
@@ -361,12 +369,24 @@ function validateCatalogReleasePolicy(
   descriptors: readonly AssetDescriptor[],
 ): void {
   const descriptorById = new Map(descriptors.map((descriptor) => [descriptor.id, descriptor]));
+  const packById = new Map<string, BundledAssetPack>();
+  for (const pack of PACKS) {
+    for (const item of manifests[pack].assets) {
+      packById.set(item.id, pack);
+    }
+  }
   for (const descriptor of descriptors) {
     const provenance = descriptor.provenance;
+    const pack = packById.get(descriptor.id);
+    const expectedSourceRef = descriptor.group === "arch"
+      ? "assets/PROVENANCE.md#architecture-outlines"
+      : pack === "general" || pack === "tech"
+        ? MONOCHROME_SOURCE_REF
+        : PROVENANCE_SOURCE_REF;
     if (
       provenance.source_kind !== "project-authored"
       || provenance.source_url !== PROJECT_SOURCE_URL
-      || provenance.source_ref !== (descriptor.group === "arch" ? "assets/PROVENANCE.md#architecture-outlines" : PROVENANCE_SOURCE_REF)
+      || provenance.source_ref !== expectedSourceRef
       || provenance.license_spdx !== "MIT"
       || provenance.license_url !== PROJECT_LICENSE_URL
       || provenance.attribution !== PROJECT_ATTRIBUTION
@@ -399,6 +419,7 @@ function validateCatalogReleasePolicy(
   const provenanceRecord = readFileSync(provenancePath, "utf8");
   for (const requiredText of [
     "## Project-authored bundled assets",
+    "## Monochrome icon packs",
     "project maintainers",
     "2026-07-18",
     "`MIT` license",
@@ -454,36 +475,68 @@ export function generateAssetCatalog(
     return [pack, parseAssetManifest(raw, pack)];
   })) as Record<BundledAssetPack, ParsedAssetManifest>;
 
+  const svgByPackAndFile = new Map<string, string>();
   const descriptors = validateBundledCatalog(
     manifests,
-    (pack, filename) => readFileSync(join(sourceRoot, "assets", pack, "svg", filename)),
+    (pack, filename) => {
+      const bytes = readFileSync(join(sourceRoot, "assets", pack, "svg", filename));
+      svgByPackAndFile.set(`${pack}/${filename}`, bytes.toString("utf8"));
+      return bytes;
+    },
   );
   validateCatalogReleasePolicy(sourceRoot, manifests, descriptors);
   validateDescriptorEvidence(sourceRoot, descriptors);
   const digest = catalogSha256(descriptors);
 
-  const legacy = descriptors.filter(asset => !asset.id.startsWith("arch_"));
-  const legacyDigest = catalogSha256(legacy);
-  const outputs = new Map<string, string>();
+  const packDescriptors = new Map<BundledAssetPack, AssetDescriptor[]>();
   let offset = 0;
   for (const pack of PACKS) {
     const packAssetCount = manifests[pack].assets.length;
-    const envelope = manifestEnvelope(pack, descriptors.slice(offset, offset + packAssetCount));
+    packDescriptors.set(pack, descriptors.slice(offset, offset + packAssetCount));
     offset += packAssetCount;
-    validateFrozenLegacyBaseline(sourceRoot, pack, envelope.assets);
+  }
+
+  const legacy = [
+    ...(packDescriptors.get("core") ?? []).filter(asset => !asset.id.startsWith("arch_")),
+    ...(packDescriptors.get("trading") ?? []),
+  ];
+  const legacyDigest = catalogSha256(legacy);
+  const outputs = new Map<string, string>();
+  const tintableIds: string[] = [];
+  for (const pack of PACKS) {
+    const assets = packDescriptors.get(pack) ?? [];
+    const envelope = manifestEnvelope(pack, assets);
+    if (pack === "core" || pack === "trading") {
+      validateFrozenLegacyBaseline(sourceRoot, pack, envelope.assets);
+    }
+    for (const asset of envelope.assets) {
+      const svg = svgByPackAndFile.get(`${pack}/${asset.filename}`) ?? "";
+      if (svg.includes("currentColor")) {
+        tintableIds.push(asset.id);
+      }
+    }
     outputs.set(`assets/${pack}/manifest.json`, canonicalJson(envelope));
     outputs.set(`assets/${pack}/manifest.csv`, renderCsv(pack, envelope.assets));
+    const sheetAssets = pack === "core"
+      ? envelope.assets.filter(asset => !asset.id.startsWith("arch_"))
+      : envelope.assets;
+    const sheetDigest = pack === "core" || pack === "trading"
+      ? legacyDigest
+      : catalogSha256(envelope.assets);
     outputs.set(
       `catalog-review/assets/v1/${pack}/index.html`,
-      renderContactSheet(pack, envelope.assets.filter(asset => !asset.id.startsWith("arch_")), legacyDigest),
+      renderContactSheet(pack, sheetAssets, sheetDigest),
     );
   }
   outputs.set("catalog-review/assets/v1/architecture/index.html",
     renderContactSheet("core", descriptors.filter(asset => asset.id.startsWith("arch_"))));
   outputs.set("src/source/iconIds.ts", [
-    "// Generated from the core and trading manifests by assets:generate.",
+    "// Generated from the bundled asset manifests by assets:generate.",
     "export const iconIds: readonly string[] = Object.freeze([",
     ...descriptors.map(asset => "  " + JSON.stringify(asset.id) + ","),
+    "]);",
+    "export const tintableIconIds: readonly string[] = Object.freeze([",
+    ...tintableIds.map(id => "  " + JSON.stringify(id) + ","),
     "]);", "",
   ].join("\n"));
   writeOrCheck(outputs, outputRoot, options.check ?? false);

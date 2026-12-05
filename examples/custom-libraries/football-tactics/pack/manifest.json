@@ -1,97 +1,431 @@
 {
   "schema_version": 1,
   "pack": "football",
-  "description": "Monochrome football tactics SVG icons and a PNG club crest emblem.",
+  "description": "16 monochrome football tactics SVG icons and a PNG club crest emblem.",
   "assets": [
+    {
+      "id": "football_pitch",
+      "name": "football_pitch",
+      "filename": "svg/football_pitch.svg",
+      "group": "match",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "pitch",
+        "field",
+        "top_down_pitch"
+      ],
+      "label": "Football Pitch",
+      "description": "Top-down football pitch outline with halfway line, center circle, and penalty boxes.",
+      "keywords": [
+        "football",
+        "pitch",
+        "field",
+        "zones",
+        "tactics"
+      ]
+    },
     {
       "id": "football_ball",
       "name": "football_ball",
       "filename": "svg/football_ball.svg",
       "group": "match",
-      "aliases": ["ball", "soccer_ball"],
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "ball",
+        "soccer_ball",
+        "soccer-ball"
+      ],
       "label": "Football Ball",
-      "description": "Match ball marker showing current possession or passing origin.",
-      "keywords": ["football", "soccer", "ball", "possession", "pass"]
+      "description": "Classic paneled match football showing possession or passing origin.",
+      "keywords": [
+        "football",
+        "soccer",
+        "ball",
+        "possession",
+        "pass"
+      ]
     },
     {
       "id": "player_jersey",
       "name": "player_jersey",
       "filename": "svg/player_jersey.svg",
       "group": "players",
-      "aliases": ["jersey", "outfield_player", "kit"],
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "jersey",
+        "outfield_player",
+        "kit",
+        "shirt"
+      ],
       "label": "Player Jersey",
-      "description": "Outfield player shirt icon supporting monochrome team tinting.",
-      "keywords": ["player", "jersey", "shirt", "kit", "formation", "striker", "midfielder", "defender"]
+      "description": "Short-sleeve football kit shirt supporting monochrome team tinting.",
+      "keywords": [
+        "player",
+        "jersey",
+        "shirt",
+        "kit",
+        "formation",
+        "striker",
+        "midfielder",
+        "defender"
+      ]
     },
     {
       "id": "goalkeeper_gloves",
       "name": "goalkeeper_gloves",
       "filename": "svg/goalkeeper_gloves.svg",
       "group": "players",
-      "aliases": ["gk", "goalkeeper", "keeper"],
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "gk",
+        "goalkeeper",
+        "keeper",
+        "gloves"
+      ],
       "label": "Goalkeeper Gloves",
-      "description": "Goalkeeper marker for build-up and shot-stopping roles.",
-      "keywords": ["goalkeeper", "keeper", "gk", "gloves", "sweeper"]
+      "description": "Pair of padded goalkeeper gloves marking the sweeper-keeper role.",
+      "keywords": [
+        "goalkeeper",
+        "keeper",
+        "gk",
+        "gloves",
+        "sweeper"
+      ]
     },
     {
       "id": "referee_whistle",
       "name": "referee_whistle",
       "filename": "svg/referee_whistle.svg",
       "group": "coaching",
-      "aliases": ["whistle", "trigger", "signal"],
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "whistle",
+        "trigger",
+        "signal",
+        "referee"
+      ],
       "label": "Referee Whistle",
-      "description": "Pressing trigger or phase restart cue.",
-      "keywords": ["whistle", "referee", "trigger", "cue", "restart", "press"]
+      "description": "Pea whistle signaling a pressing trigger, foul, or phase restart.",
+      "keywords": [
+        "whistle",
+        "referee",
+        "trigger",
+        "cue",
+        "restart",
+        "press"
+      ]
+    },
+    {
+      "id": "referee_cards",
+      "name": "referee_cards",
+      "filename": "svg/referee_cards.svg",
+      "group": "match",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "cards",
+        "yellow_red_cards",
+        "foul",
+        "booking"
+      ],
+      "label": "Yellow & Red Cards",
+      "description": "Overlapping disciplinary cards denoting tactical fouls and cautions.",
+      "keywords": [
+        "cards",
+        "yellow",
+        "red",
+        "foul",
+        "discipline",
+        "referee"
+      ]
     },
     {
       "id": "goal_net",
       "name": "goal_net",
       "filename": "svg/goal_net.svg",
       "group": "match",
-      "aliases": ["goal", "net"],
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "goal",
+        "net",
+        "frame"
+      ],
       "label": "Goal Net",
-      "description": "Goal frame and net orientation marker for pitch ends.",
-      "keywords": ["goal", "net", "box", "finish", "target"]
-    },
-    {
-      "id": "training_cone",
-      "name": "training_cone",
-      "filename": "svg/training_cone.svg",
-      "group": "coaching",
-      "aliases": ["cone", "zone", "drill"],
-      "label": "Training Cone",
-      "description": "Zone boundary or rest-defense reference cone.",
-      "keywords": ["cone", "training", "drill", "zone", "rest", "defense", "cover"]
+      "description": "Goal frame with crosshatched net marking attacking and defending ends.",
+      "keywords": [
+        "goal",
+        "net",
+        "box",
+        "finish",
+        "target"
+      ]
     },
     {
       "id": "tactics_board",
       "name": "tactics_board",
       "filename": "svg/tactics_board.svg",
       "group": "coaching",
-      "aliases": ["board", "clipboard", "plan"],
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "board",
+        "clipboard",
+        "plan",
+        "formation_board"
+      ],
       "label": "Tactics Board",
-      "description": "Coaching clipboard for match plan and tactical principles.",
-      "keywords": ["tactics", "board", "clipboard", "plan", "strategy", "coach"]
+      "description": "Clipboard displaying X-and-O tactical movement arrows and shape.",
+      "keywords": [
+        "tactics",
+        "board",
+        "clipboard",
+        "plan",
+        "strategy",
+        "coach",
+        "formation"
+      ]
+    },
+    {
+      "id": "training_cone",
+      "name": "training_cone",
+      "filename": "svg/training_cone.svg",
+      "group": "coaching",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "cone",
+        "zone",
+        "drill"
+      ],
+      "label": "Training Cone",
+      "description": "Striped training marker cone denoting pressing zones and drill boundaries.",
+      "keywords": [
+        "cone",
+        "training",
+        "drill",
+        "zone",
+        "rest",
+        "defense",
+        "cover"
+      ]
+    },
+    {
+      "id": "corner_flag",
+      "name": "corner_flag",
+      "filename": "svg/corner_flag.svg",
+      "group": "match",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "flag",
+        "corner",
+        "set_piece"
+      ],
+      "label": "Corner Flag",
+      "description": "Pitch corner flag planted on a touchline arc for set-piece routines.",
+      "keywords": [
+        "corner",
+        "flag",
+        "set-piece",
+        "touchline",
+        "wing"
+      ]
+    },
+    {
+      "id": "stopwatch",
+      "name": "stopwatch",
+      "filename": "svg/stopwatch.svg",
+      "group": "coaching",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "timer",
+        "clock",
+        "tempo",
+        "press_window"
+      ],
+      "label": "Match Stopwatch",
+      "description": "Chronometer timing counter-pressing windows and transition tempo.",
+      "keywords": [
+        "stopwatch",
+        "timer",
+        "seconds",
+        "tempo",
+        "transition",
+        "press"
+      ]
+    },
+    {
+      "id": "scoreboard",
+      "name": "scoreboard",
+      "filename": "svg/scoreboard.svg",
+      "group": "match",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "score",
+        "result",
+        "game_state"
+      ],
+      "label": "Match Scoreboard",
+      "description": "Stadium score display board tracking match state and game management.",
+      "keywords": [
+        "scoreboard",
+        "score",
+        "match",
+        "state",
+        "clock"
+      ]
+    },
+    {
+      "id": "stadium",
+      "name": "stadium",
+      "filename": "svg/stadium.svg",
+      "group": "club",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "arena",
+        "venue",
+        "ground"
+      ],
+      "label": "Football Stadium",
+      "description": "Bowl stadium exterior with floodlights representing home or away venue.",
+      "keywords": [
+        "stadium",
+        "venue",
+        "home",
+        "away",
+        "crowd"
+      ]
+    },
+    {
+      "id": "football_cleat",
+      "name": "football_cleat",
+      "filename": "svg/football_cleat.svg",
+      "group": "players",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "cleat",
+        "boot",
+        "soccer_cleat",
+        "run"
+      ],
+      "label": "Football Cleat",
+      "description": "Studded football boot marking ball-striking, sprints, or runs in behind.",
+      "keywords": [
+        "cleat",
+        "boot",
+        "sprint",
+        "strike",
+        "run",
+        "movement"
+      ]
+    },
+    {
+      "id": "captain_armband",
+      "name": "captain_armband",
+      "filename": "svg/captain_armband.svg",
+      "group": "players",
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "armband",
+        "captain",
+        "leader"
+      ],
+      "label": "Captain Armband",
+      "description": "Striped captain's armband identifying the on-pitch defensive or pressing leader.",
+      "keywords": [
+        "captain",
+        "armband",
+        "leader",
+        "organizer",
+        "press"
+      ]
     },
     {
       "id": "trophy_cup",
       "name": "trophy_cup",
       "filename": "svg/trophy_cup.svg",
       "group": "match",
-      "aliases": ["trophy", "cup", "objective"],
-      "label": "Trophy Cup",
-      "description": "Outcome or match objective badge.",
-      "keywords": ["trophy", "cup", "win", "objective", "title"]
+      "viewBox": "0 0 512 512",
+      "colors": [
+        "currentColor"
+      ],
+      "aliases": [
+        "trophy",
+        "cup",
+        "objective",
+        "championship"
+      ],
+      "label": "Championship Trophy",
+      "description": "Two-handled championship cup marking match objective or winning outcome.",
+      "keywords": [
+        "trophy",
+        "cup",
+        "win",
+        "objective",
+        "title"
+      ]
     },
     {
       "id": "team_crest",
       "name": "team_crest",
       "filename": "team_crest.png",
       "group": "club",
-      "aliases": ["crest", "club_badge", "badge"],
+      "aliases": [
+        "crest",
+        "club_badge",
+        "badge"
+      ],
       "label": "Team Crest",
       "description": "Raster PNG club shield emblem for pitch headers and match sheets.",
-      "keywords": ["crest", "club", "badge", "emblem", "png", "shield"]
+      "keywords": [
+        "crest",
+        "club",
+        "badge",
+        "emblem",
+        "png",
+        "shield"
+      ]
     }
   ]
 }

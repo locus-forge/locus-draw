@@ -14,11 +14,11 @@ responsible for layout, arrow routing, export, and visual verification.
 Check `npx --no-install locus-draw settings` to confirm the `football` pack and
 `football-tactics` library paths, or load them directly:
 
-- Inspect icons: `npx --no-install locus-draw assets --pack football list`
+- Inspect icons: `npx --no-install locus-draw assets --pack football list --limit 16 --offset 0`
 - Search icons: `npx --no-install locus-draw assets search "whistle" --pack football`
 - Import helpers from `cards.mjs`:
-  - `drawPitch(scene, x, y, w, h, options)` — pitch markings, optional pressing zone, `goal_net` SVGs, and `team_crest` PNG badge.
-  - `playerCard(scene, x, y, { number, name, role, team, icon, hasBall, registry })` — tinted `player_jersey` / `goalkeeper_gloves` card returning `PlacedBlock` with `.withBindingTarget(frame)`.
+  - `drawPitch(scene, x, y, w, h, options)` — pitch markings, optional pressing zone, `goal_net` and `corner_flag` SVGs, and `team_crest` PNG badge.
+  - `playerCard(scene, x, y, { number, name, role, team, icon, hasBall, isCaptain, registry })` — tinted `player_jersey` / `goalkeeper_gloves` card with optional `football_ball` or `captain_armband` badge returning `PlacedBlock` with `.withBindingTarget(frame)`.
   - `tacticNoteCard(scene, x, y, { title, bullets, icon, accentColor, registry })` — sidebar coaching note card.
   - `passLink(scene, source, target, { kind, from, to, label })` — bound connector (`pass`, `press`, `run`, `switch`).
 

@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { AssetRegistry } from "../assets/registry.js";
+import type { BundledPack } from "../assets/registry.js";
 import { Scene } from "./scene.js";
 import * as layout from "./layout.js";
 
@@ -8,8 +9,8 @@ export interface TreeSpecDocument {
   title?: string;
   subtitle?: string;
   seed?: number;
-  assetPack?: "core" | "trading";
-  asset_pack?: "core" | "trading";
+  assetPack?: BundledPack;
+  asset_pack?: BundledPack;
   layout?: layout.TreeLayoutRequest;
   layout_family?: layout.TreeLayoutRequest;
   root: layout.TreeNodeSpec;
@@ -38,7 +39,7 @@ export function writeTreeSpecDiagram(spec: TreeSpecDocument, excalidrawPath: str
   const pack = spec.assetPack ?? spec.asset_pack ?? "core";
   const scene = new Scene({
     seed: spec.seed ?? 20260602,
-    assetRegistry: AssetRegistry.bundled(pack === "trading" ? "trading" : undefined),
+    assetRegistry: AssetRegistry.bundled(pack),
   });
 
   const options = spec.options ?? {};

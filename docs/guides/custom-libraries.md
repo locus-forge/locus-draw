@@ -25,8 +25,11 @@ composable layers:
    declare vocabulary, pack icons, and card helpers while delegating layout,
    routing, export, and visual verification to `locus-draw`.
 
-For a complete runnable reference covering all three layers, see
-[examples/custom-libraries/football-tactics/](../../examples/custom-libraries/football-tactics/README.md).
+For runnable references covering external packs and full custom libraries, see:
+
+- [examples/custom-libraries/football-tactics/](../../examples/custom-libraries/football-tactics/README.md) — 16 monochrome football SVGs + PNG club crest, JS card helpers, and companion skill.
+- [examples/custom-libraries/science-pack/](../../examples/custom-libraries/science-pack/README.md) — 64 monochrome math, statistics, physics, and biology icons (`science`).
+- [examples/custom-libraries/humanities-pack/](../../examples/custom-libraries/humanities-pack/README.md) — 64 monochrome philosophy and psychology icons (`humanities`).
 
 ## Layer 1: Custom SVG and PNG asset packs
 
@@ -71,20 +74,20 @@ or `~/.locus-draw/settings.json` (user scope):
   the home directory.
 - Project entries override user entries with the same `name`.
 - Custom pack names must be lowercase slugs (`^[a-z0-9][a-z0-9_-]*$`) and
-  cannot reuse reserved names (`core`, `trading`, `all`).
+  cannot reuse reserved names (`core`, `trading`, `general`, `tech`, `all`).
 
 ### Discover packs from the CLI
 
-Once configured, custom packs appear alongside `core` and `trading`:
+Once configured, custom packs appear alongside `core`, `trading`, `general`, and `tech`. Use the progressive-disclosure workflow to browse in small batches:
 
 ```bash
 locus-draw settings
 locus-draw assets packs
 locus-draw assets --pack football groups
-locus-draw assets --pack football list --json
+locus-draw assets --pack football list --group players --limit 16 --offset 0
 locus-draw assets --pack football show player_jersey
-locus-draw assets search "whistle" --pack football
-locus-draw assets search "jersey"
+locus-draw assets search "whistle" --pack football --limit 5
+locus-draw assets search "inductor" --pack science --group physics-mechanics-em --limit 5
 ```
 
 ### Load packs and embed images in JS/TS

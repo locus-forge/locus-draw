@@ -24,7 +24,7 @@ export const USER_PROFILE = join(".locus-draw", "settings.json");
 const PROFILE_KEYS = new Set(["method", "style", "assetPacks", "libraries"]);
 const ASSET_PACK_KEYS = new Set(["name", "path"]);
 const LIBRARY_KEYS = new Set(["name", "path", "description"]);
-const RESERVED_PACK_NAMES = new Set(["core", "trading", "all"]);
+const RESERVED_PACK_NAMES = new Set(["core", "trading", "general", "tech", "all"]);
 const PACK_NAME_PATTERN = /^[a-z0-9][a-z0-9_-]*$/;
 
 export const SETTINGS_HELP = [
@@ -121,7 +121,7 @@ function parseAssetPacks(raw: unknown, sourcePath: string): AssetPackProfileEntr
       throw fail("SETTINGS_INVALID", pointer("assetPacks", index, "name"), "assetPack name must be a non-empty lowercase slug matching /^[a-z0-9][a-z0-9_-]*$/.", sourcePath);
     }
     if (RESERVED_PACK_NAMES.has(name)) {
-      throw fail("SETTINGS_INVALID", pointer("assetPacks", index, "name"), `Pack name ${JSON.stringify(name)} is reserved; choose a name other than core, trading, or all.`, sourcePath);
+      throw fail("SETTINGS_INVALID", pointer("assetPacks", index, "name"), `Pack name ${JSON.stringify(name)} is reserved; choose a name other than core, trading, general, tech, or all.`, sourcePath);
     }
     if (seenNames.has(name)) {
       throw fail("SETTINGS_INVALID", pointer("assetPacks", index, "name"), `Duplicate assetPack name ${JSON.stringify(name)} in profile.`, sourcePath);

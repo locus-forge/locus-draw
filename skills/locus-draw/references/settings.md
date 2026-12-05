@@ -83,7 +83,7 @@ Use strict JSON with the optional keys `method`, `style`, `assetPacks`, and
 | --- | --- |
 | `method` | `text` selects a PlantUML source and transfer, `js` selects programmatic composition |
 | `style` | `plantuml` keeps the source's appearance, `draw` selects the bundled style, `handwritten` selects Excalifont with solid card fills, and a relative `.iuml` path selects a custom PlantUML style |
-| `assetPacks` | Optional array of `{ name, path }` entries pointing to local SVG/PNG icon pack directories (with or without a `manifest.json`). Paths resolve relative to the profile directory (with `~/` expanded against home). Project packs override user packs with the same `name` and appear alongside `core` and `trading` in `locus-draw assets` and `AssetRegistry.fromConfig()`. Reserved names: `core`, `trading`, `all`. |
+| `assetPacks` | Optional array of `{ name, path }` entries pointing to local SVG/PNG icon pack directories (with or without a `manifest.json`), such as `science`, `humanities`, or `football`. Paths resolve relative to the profile directory (with `~/` expanded against home). Project packs override user packs with the same `name` and appear alongside `core`, `trading`, `general`, and `tech` in `locus-draw assets` and `AssetRegistry.fromConfig()`. Reserved names: `core`, `trading`, `general`, `tech`, `all`. |
 | `libraries` | Optional array of `{ name, path, description? }` entries pointing to project-local JS card helper modules or markdown authoring guides. Paths resolve relative to the profile directory (with `~/` supported) and project entries override user entries with the same `name`. |
 
 Resolve a custom style path relative to the profile that sets it. When

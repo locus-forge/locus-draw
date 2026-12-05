@@ -30,6 +30,7 @@ export function drawPitch(scene, x, y, w, h, options = {}) {
     registry = null,
     showCrest = true,
     showGoals = true,
+    showCorners = true,
     pressZone = null,
   } = options;
 
@@ -95,6 +96,14 @@ export function drawPitch(scene, x, y, w, h, options = {}) {
     elements.push(scene.placeAsset("goal_net", x + w - 14, midY - 14, 28, { registry, tint: PITCH_THEME.grassLine }));
   }
 
+  // Optional corner_flag SVG markers at pitch corners.
+  if (showCorners && registry) {
+    elements.push(scene.placeAsset("corner_flag", x + 6, y + 6, 18, { registry, tint: PITCH_THEME.grassLine }));
+    elements.push(scene.placeAsset("corner_flag", x + w - 24, y + 6, 18, { registry, tint: PITCH_THEME.grassLine }));
+    elements.push(scene.placeAsset("corner_flag", x + 6, y + h - 24, 18, { registry, tint: PITCH_THEME.grassLine }));
+    elements.push(scene.placeAsset("corner_flag", x + w - 24, y + h - 24, 18, { registry, tint: PITCH_THEME.grassLine }));
+  }
+
   // Optional header with embedded PNG club crest.
   if (title) {
     let textX = x;
@@ -136,7 +145,8 @@ export function playerCard(scene, x, y, options) {
     team = "home",
     icon = "player_jersey",
     hasBall = false,
-    width = hasBall ? 148 : 134,
+    isCaptain = false,
+    width = hasBall || isCaptain ? 148 : 134,
     height = 54,
     registry = null,
     tint,
@@ -150,7 +160,8 @@ export function playerCard(scene, x, y, options) {
   frame.backgroundColor = fill;
   frame.roundness = { type: 3, value: 10 };
 
-  const textWidth = width - 44 - (hasBall ? 18 : 0);
+  const badgeSlot = hasBall || isCaptain ? 20 : 0;
+  const textWidth = width - 44 - badgeSlot;
   const iconEl = scene.placeAsset(icon, x + 8, y + 13, 26, { registry, tint: stroke });
   const titleEl = scene.text(x + 38, y + 8, `#${number} ${name}`, {
     size: 14,
@@ -169,6 +180,13 @@ export function playerCard(scene, x, y, options) {
       scene.placeAsset("football_ball", x + width - 24, y + 18, 18, {
         registry,
         tint: PITCH_THEME.ink,
+      }),
+    );
+  } else if (isCaptain) {
+    elements.push(
+      scene.placeAsset("captain_armband", x + width - 24, y + 18, 18, {
+        registry,
+        tint: stroke,
       }),
     );
   }

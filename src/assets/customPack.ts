@@ -4,6 +4,7 @@ import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import {
   codeUnitCompare,
   normalizeAssetSearchText,
+  normalizeGroupSlug,
   parseAssetManifest,
   validateAssetManifestItems,
 } from "./catalog.js";
@@ -81,6 +82,7 @@ export interface LoadedCustomPackAsset {
 export interface LoadedCustomPack {
   pack: string;
   dir: string;
+  description?: string;
   assets: LoadedCustomPackAsset[];
   digest: string;
 }
@@ -210,6 +212,7 @@ function loadCustomPackFromManifest(
 
   // Lightweight custom pack manifest (object with `assets` array, or plain array).
   let packName = fallbackPackName;
+  let packDescription: string | undefined;
   let rawItems: unknown[];
   if (Array.isArray(raw)) {
     rawItems = raw;
@@ -224,6 +227,9 @@ function loadCustomPackFromManifest(
       } else if (typeof obj.name === "string" && obj.name.trim()) {
         packName = obj.name.trim();
       }
+    }
+    if (typeof obj.description === "string" && obj.description.trim()) {
+      packDescription = obj.description.trim();
     }
     rawItems = obj.assets;
   } else {
@@ -296,7 +302,13 @@ function loadCustomPackFromManifest(
     };
   });
 
-  return { pack: packName, dir: packDir, assets, digest: customCatalogDigest(assets) };
+  return {
+    pack: packName,
+    dir: packDir,
+    ...(packDescription ? { description: packDescription } : {}),
+    assets,
+    digest: customCatalogDigest(assets),
+  };
 }
 
 function loadCustomPackFromDirectory(packDir: string, packName: string): LoadedCustomPack {
@@ -356,22 +368,36 @@ function loadCustomPackFromDirectory(packDir: string, packName: string): LoadedC
   }
 
   const assets = Array.from(byId.values()).sort((left, right) => codeUnitCompare(left.id, right.id));
-  return { pack: packName, dir: packDir, assets, digest: customCatalogDigest(assets) };
+  return {
+    pack: packName,
+    dir: packDir,
+    assets,
+    digest: customCatalogDigest(assets),
+  };
+}
+
+export interface CustomPackSearchOptions {
+  group?: string;
 }
 
 export function searchCustomPack(
   query: string,
   pack: LoadedCustomPack,
+  options: CustomPackSearchOptions = {},
 ): RankedCustomSearchHit[] {
   const normalizedQuery = normalizeAssetSearchText(query);
   if (!normalizedQuery) {
     return [];
   }
+  const selectedGroup = options.group !== undefined ? normalizeGroupSlug(options.group) : null;
   const querySequence = normalizedQuery.split(" ");
   const queryTokens = [...new Set(querySequence)];
   const hits: RankedCustomSearchHit[] = [];
 
   for (const asset of pack.assets) {
+    if (selectedGroup && normalizeGroupSlug(asset.descriptor.group) !== selectedGroup) {
+      continue;
+    }
     const scored = scoreCustomDescriptor(
       asset.descriptor,
       normalizedQuery,

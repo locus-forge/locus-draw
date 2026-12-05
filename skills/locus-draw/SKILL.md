@@ -41,6 +41,18 @@ or visual conventions, prefer those custom assets and helpers over Draw's
 default card styles and bundled icons. Keep Draw responsible for layout,
 routing, export, and visual verification.
 
+Draw bundles four icon packs (`core`, `trading`, `general`, `tech`) and supports
+optional external packs (such as `science`, `humanities`, and `football`) via
+`assetPacks`. Discover icons progressively in small batches rather than dumping
+full catalogs:
+
+```sh
+npx --no-install locus-draw assets packs
+npx --no-install locus-draw assets --pack tech groups
+npx --no-install locus-draw assets --pack tech list --group backend-cloud-net --limit 16 --offset 0
+npx --no-install locus-draw assets search "load balancer" --pack tech --group backend-cloud-net --limit 5
+```
+
 | Need | Route |
 | --- | --- |
 | Editable scene or image from PlantUML | **Draw text.** Open the catalog's PlantUML page, then [transfer](references/transfer.md) for the scene, PNG, and optional SVG. |

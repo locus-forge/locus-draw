@@ -3,7 +3,7 @@
 This self-contained example demonstrates all three layers of Locus Draw's
 lightweight extensibility model without any runtime plugin framework:
 
-1. **Custom asset pack (`pack/`)** — 8 monochrome `currentColor` SVG icons in
+1. **Custom asset pack (`pack/`)** — 16 monochrome `currentColor` SVG icons in
    `pack/svg/`, 1 raster PNG club emblem (`pack/team_crest.png`), and a
    lightweight `pack/manifest.json`.
 2. **Plain JS card helpers (`cards.mjs`)** — `drawPitch`, `playerCard`,

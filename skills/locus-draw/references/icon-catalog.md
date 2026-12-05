@@ -4,9 +4,9 @@ Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for
 
 For a **local server**, choose `data_server_stack_02-02` when its hosting role distinguishes it from another component. For a **Git checkout**, use `arch_git_repository_03-08`. An ordinary process step such as **Run the task build** starts with its title in `editorial-v4`. A database icon on a checkout suggests persistent application data.
 
-## Architecture icons
+## Bundled icon packs
 
-The twelve core architecture drawings use a 24-unit grid and a single outline tinted with the card’s ink. Draw also ships the original 64 core and 64 trading drawings.
+Draw bundles four packs (268 icons total): `core` (76 icons: `agents`, `data`, and twelve 24-unit `arch_*` outlines), `trading` (64 icons), `general` (64 monochrome `currentColor` icons across `people-roles`, `study-knowledge`, `process-decisions`, `time-status-tools`), and `tech` (64 monochrome `currentColor` icons across `hardware-os`, `data-structures-algo`, `backend-cloud-net`, `devtools-security`). Optional external packs (`science`, `humanities`, `football`) load through `assetPacks`.
 
 | Recognizable object | Canonical ID |
 | --- | --- |
@@ -23,12 +23,16 @@ The twelve core architecture drawings use a 24-unit grid and a single outline ti
 | Inspector lens | `arch_inspector_03-11` |
 | Validation shield | `arch_validation_shield_03-12` |
 
-Search both packs from an installed project and inspect the returned descriptor before copying the canonical ID.
+Discover icons progressively from an installed project using batched CLI commands, and inspect the returned candidate before copying the canonical ID:
 
 ```sh
-npx --no-install locus-draw assets search "git repository" --limit 5 --json
+npx --no-install locus-draw assets packs
+npx --no-install locus-draw assets --pack general groups
+npx --no-install locus-draw assets --pack general list --group people-roles --limit 16 --offset 0
+npx --no-install locus-draw assets search "git repository" --pack core --limit 5
+npx --no-install locus-draw assets search "database" --pack tech --group backend-cloud-net --limit 5
 ```
 
-Browser consumers can list `iconIds`, check `isIconId`, and read packaged artwork with `loadIconSvg(id)` from `@locus-forge/locus-draw/assets/browser`. Use `loadIconFile(id, ink)` to materialize a six-digit hex ink. To reopen a scene, decode its file key with `catalogIconForFile(fileId)` and pass the returned `id` and optional `ink` to `loadIconFile`. Distinct ink variants can coexist in the same scene. Legacy artwork keeps its original file key and colors.
+Browser consumers can list `iconIds`, check `isIconId`, and read packaged artwork with `loadIconSvg(id)` from `@locus-forge/locus-draw/assets/browser`. Use `loadIconFile(id, ink)` to materialize a six-digit hex ink on any bundled SVG containing `currentColor` (`arch_*`, `general`, and `tech`). To reopen a scene, decode its file key with `catalogIconForFile(fileId)` and pass the returned `id` and optional `ink` to `loadIconFile`. Distinct ink variants can coexist in the same scene. Legacy multicolor artwork keeps its original file key and colors.
 
 See the [per-node appearance guide](node-appearance.md) for the source fields and PlantUML annotations.

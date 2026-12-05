@@ -20,6 +20,12 @@ const FOOTBALL_EXAMPLE_DIR = fileURLToPath(
   new URL("../../examples/custom-libraries/football-tactics", import.meta.url),
 );
 const FOOTBALL_PACK_DIR = join(FOOTBALL_EXAMPLE_DIR, "pack");
+const SCIENCE_PACK_DIR = fileURLToPath(
+  new URL("../../examples/custom-libraries/science-pack", import.meta.url),
+);
+const HUMANITIES_PACK_DIR = fileURLToPath(
+  new URL("../../examples/custom-libraries/humanities-pack", import.meta.url),
+);
 const FOOTBALL_CREST_PNG = readFileSync(join(FOOTBALL_PACK_DIR, "team_crest.png"));
 const CLI_ENTRY = fileURLToPath(new URL("../../src/bin/locus-draw.ts", import.meta.url));
 const TSX_LOADER = createRequire(import.meta.url).resolve("tsx");
@@ -316,6 +322,8 @@ describe("settings schema for assetPacks and libraries", () => {
       [{ assetPacks: [{ name: "bad name", path: "./p" }] }, "/assetPacks/0/name"],
       [{ assetPacks: [{ name: "core", path: "./p" }] }, "/assetPacks/0/name"],
       [{ assetPacks: [{ name: "trading", path: "./p" }] }, "/assetPacks/0/name"],
+      [{ assetPacks: [{ name: "general", path: "./p" }] }, "/assetPacks/0/name"],
+      [{ assetPacks: [{ name: "tech", path: "./p" }] }, "/assetPacks/0/name"],
       [{ assetPacks: [{ name: "all", path: "./p" }] }, "/assetPacks/0/name"],
       [{ assetPacks: [{ name: "dup", path: "./a" }, { name: "dup", path: "./b" }] }, "/assetPacks/1/name"],
       [{ assetPacks: [{ name: "ok", path: "" }] }, "/assetPacks/0/path"],
@@ -368,7 +376,7 @@ describe("CLI locus-draw assets with configured user packs", () => {
 
     const packsRun = runCli(project, home, "assets", "packs", "--json");
     expect(packsRun.status, packsRun.stderr).toBe(0);
-    expect(JSON.parse(packsRun.stdout)).toEqual(["core", "trading", "football", "pitch_raw"]);
+    expect(JSON.parse(packsRun.stdout)).toEqual(["core", "trading", "general", "tech", "football", "pitch_raw"]);
 
     const listRun = runCli(project, home, "assets", "--pack", "football", "list", "--json");
     expect(listRun.status, listRun.stderr).toBe(0);
@@ -386,8 +394,8 @@ describe("CLI locus-draw assets with configured user packs", () => {
     const groupsRun = runCli(project, home, "assets", "--pack", "football", "groups", "--json");
     expect(groupsRun.status, groupsRun.stderr).toBe(0);
     expect(JSON.parse(groupsRun.stdout)).toMatchObject({
-      players: ["player_jersey", "goalkeeper_gloves"],
-      club: ["team_crest"],
+      players: ["player_jersey", "goalkeeper_gloves", "football_cleat", "captain_armband"],
+      club: ["stadium", "team_crest"],
     });
 
     // Search a manifest-backed custom pack.
@@ -446,8 +454,16 @@ describe("football tactics runnable user-library example", () => {
     const decodedSvgs = files
       .filter((file) => file.mimeType === "image/svg+xml")
       .map((file) => Buffer.from(file.dataURL.split(",")[1], "base64").toString("utf8"));
-    expect(decodedSvgs.some((svg) => svg.includes('stroke="#1d4ed8"'))).toBe(true);
-    expect(decodedSvgs.some((svg) => svg.includes('stroke="#dc2626"'))).toBe(true);
+    expect(decodedSvgs.some((svg) => /(?:fill|stroke)="#1d4ed8"/.test(svg))).toBe(true);
+    expect(decodedSvgs.some((svg) => /(?:fill|stroke)="#dc2626"/.test(svg))).toBe(true);
+
+    // Verify upgraded football pack exposes all 16 monochrome SVGs + 1 PNG crest.
+    const footballPack = AssetRegistry.loadPack(FOOTBALL_PACK_DIR, { pack: "football" });
+    expect(footballPack.ids()).toHaveLength(17);
+    expect(footballPack.resolve("corner_flag").mimeType).toBe("image/svg+xml");
+    expect(footballPack.resolve("captain_armband").mimeType).toBe("image/svg+xml");
+    expect(footballPack.resolve("stopwatch").mimeType).toBe("image/svg+xml");
+    expect(footballPack.resolve("team_crest").mimeType).toBe("image/png");
 
     // Check native Excalidraw arrow bindings are valid.
     expect(validateNativeBindings(scene.elements)).toEqual({ valid: true, issues: [] });
@@ -460,5 +476,52 @@ describe("football tactics runnable user-library example", () => {
       assetPacks: [{ name: "football" }],
       libraries: [{ name: "football-tactics" }],
     });
+  }, 60_000);
+});
+
+describe("external science and humanities packs", () => {
+  it("loads, searches, filters kebab-case groups, and tints SVGs from science-pack and humanities-pack", () => {
+    const science = AssetRegistry.loadPack(SCIENCE_PACK_DIR, { pack: "science" });
+    const humanities = AssetRegistry.loadPack(HUMANITIES_PACK_DIR, { pack: "humanities" });
+
+    expect(science.ids()).toHaveLength(64);
+    expect(humanities.ids()).toHaveLength(64);
+    expect(science.resolve("inductor-coil").data.toString("utf8")).toContain("<title>Inductor coil</title>");
+    expect(science.resolve("prism-optics").data.toString("utf8")).toContain("<title>Prism optics</title>");
+    expect(humanities.resolve("emotion-spectrum").data.toString("utf8")).toContain("<title>Emotion spectrum</title>");
+    expect(humanities.resolve("ship-of-theseus").data.toString("utf8")).toContain("<title>Ship of Theseus</title>");
+
+    // Verify scene tinting on external monochrome SVGs.
+    const scene = new Scene({ seed: 99, assetRegistry: science });
+    const el = scene.placeAsset("dna-helix", 20, 20, 32, { tint: "#0f766e" });
+    const decoded = Buffer.from(String(scene.files[String(el.fileId)].dataURL).split(",")[1], "base64").toString("utf8");
+    expect(decoded).toContain('fill="#0f766e"');
+    expect(decoded).not.toContain("currentColor");
+
+    // Wire both external packs into settings and exercise CLI list/search with kebab-case --group.
+    const root = makeTempDir("locus-draw-ext-packs-");
+    const home = join(root, "home");
+    const project = join(root, "project");
+    mkdirSync(home, { recursive: true });
+    mkdirSync(join(project, ".git"), { recursive: true });
+    mkdirSync(join(project, ".locus"), { recursive: true });
+    writeFileSync(
+      join(project, ".locus", "locus.draw.json"),
+      JSON.stringify({
+        assetPacks: [
+          { name: "science", path: SCIENCE_PACK_DIR },
+          { name: "humanities", path: HUMANITIES_PACK_DIR },
+        ],
+      }),
+    );
+
+    const sciList = runCli(project, home, "assets", "--pack", "science", "list", "--group", "physics-mechanics-em", "--limit", "16", "--offset", "0");
+    expect(sciList.status, sciList.stderr).toBe(0);
+    expect(sciList.stdout).toContain("science:inductor-coil  Inductor coil");
+    expect(sciList.stdout).toContain("Showing 1-16 of 16");
+
+    const humSearch = runCli(project, home, "assets", "search", "emotion", "--pack", "humanities", "--group", "psychology-emotion-social", "--limit", "3");
+    expect(humSearch.status, humSearch.stderr).toBe(0);
+    expect(humSearch.stdout).toContain("humanities:emotion-spectrum [psychology-emotion-social] — Emotion spectrum:");
   }, 60_000);
 });
