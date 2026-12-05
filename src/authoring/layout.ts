@@ -25,6 +25,40 @@ import {
   translate,
 } from "./bounds.js";
 
+import {
+  DEFAULT_BRANCH_PALETTE,
+  indentedTaskTree,
+  renderCompactHorizontalTree,
+  resolveTreeNodeStyle,
+  wbsTree,
+} from "./compact-trees.js";
+import type {
+  BranchPaletteEntry,
+  IndentedTaskTreeOptions,
+  TreeIconMode,
+  TreeLeafStyle,
+  TreeNodeStyle,
+  TreeTaskStatus,
+  WbsTreeOptions,
+} from "./compact-trees.js";
+
+export {
+  DEFAULT_BRANCH_PALETTE,
+  indentedTaskTree,
+  wbsTree,
+};
+export const wbs_tree = wbsTree;
+export const indented_task_tree = indentedTaskTree;
+export type {
+  BranchPaletteEntry,
+  IndentedTaskTreeOptions,
+  TreeIconMode,
+  TreeLeafStyle,
+  TreeNodeStyle,
+  TreeTaskStatus,
+  WbsTreeOptions,
+};
+
 export {
   badge,
   calloutRail,
@@ -1010,7 +1044,13 @@ export interface TreeNodeSpec {
   title: string;
   iconId?: string;
   icon_id?: string;
+  /** Concise single-line non-redundant explanation used by nodeStyle: "slim-card". */
+  note?: string;
   bullets?: string[];
+  /** Optional native task status indicator (done | active | queued | blocked). */
+  status?: TreeTaskStatus;
+  /** Optional accent color override for open-leaf / branch pills. */
+  color?: string;
   children?: TreeNodeSpec[];
 }
 
@@ -1044,9 +1084,25 @@ export interface TreeLayoutOptions {
   /** Soft bend radius on tree fork elbows (default 14; set 0 for sharp 90° corners). */
   cornerRadius?: number;
   corner_radius?: number;
+  /** Node rendering style: compact open-leaf (default for iconless horizontal trees), pill, slim-card, or legacy card. */
+  nodeStyle?: TreeNodeStyle;
+  node_style?: TreeNodeStyle;
+  /** Leaf rendering inside open-leaf trees: borderless "open" text (default) or framed "pill". */
+  leafStyle?: TreeLeafStyle;
+  leaf_style?: TreeLeafStyle;
+  /** Optional inline SVG icon visibility in compact modes ("none" | "branches" | "all"). */
+  icons?: TreeIconMode;
+  /** Custom branch accent palette for open-leaf trees. */
+  branchPalette?: BranchPaletteEntry[];
 }
 
-export type TreeLayoutFamily = "tree" | "wide-tree" | "process-flow" | "horizontal-tree";
+export type TreeLayoutFamily =
+  | "tree"
+  | "wide-tree"
+  | "process-flow"
+  | "horizontal-tree"
+  | "wbs-tree"
+  | "indented-task-tree";
 export type TreeLayoutRequest = TreeLayoutFamily | "left-right-tree" | "auto";
 
 export interface TreeLayoutPlan {
@@ -1219,6 +1275,16 @@ export function tree(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOpti
 export const layout_tree = tree;
 
 export function horizontalTree(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOptions = {}): TreeDiagram {
+  const style = resolveTreeNodeStyle(spec, options, "horizontal");
+  if (style !== "card") {
+    return renderCompactHorizontalTree(scene, spec, options, style, {
+      placeSidecars: (s, n, sidecars, b, opts) =>
+        placeTreeSidecars(s, n, sidecars, b, routeOptionsFromTreeLayout(opts)),
+      routeSecondaryEdges: (s, diag, edges, opts) =>
+        routeEdges(s, diag, edges, routeOptionsFromTreeLayout(opts)),
+    });
+  }
+
   const nodeWidth = options.nodeWidth ?? options.node_width ?? 240;
   const nodeHeight = options.nodeHeight ?? options.node_height ?? 92;
   const levelGap = options.levelGap ?? options.level_gap ?? 84;
@@ -1456,6 +1522,10 @@ function optionsForTreeLayoutFamily(family: TreeLayoutFamily, options: TreeLayou
     };
   }
   if (family === "horizontal-tree") {
+    const requestedStyle = options.nodeStyle ?? options.node_style;
+    if (requestedStyle && requestedStyle !== "card") {
+      return options;
+    }
     return {
       ...options,
       nodeWidth: options.nodeWidth ?? options.node_width ?? 240,
@@ -1642,14 +1712,49 @@ function measureTreeNode(
     throw new Error(`Duplicate tree node id: ${spec.id}`);
   }
   const iconId = spec.iconId ?? spec.icon_id;
+  let block: PlacedBlock;
   if (!iconId) {
-    throw new Error(`Tree node '${spec.id}' requires iconId`);
+    // Compact single-line pill (or slim two-line card when note/bullets exist)
+    const metrics = scene.style === "handwritten" ? "handwritten" : "approximate";
+    const titleSize = depth === 0 ? 17.5 : depth === 1 ? 16 : 15;
+    const titleMeas = measureText(spec.title, { size: titleSize, metrics });
+    const noteText = spec.note ?? spec.bullets?.[0] ?? "";
+    const noteMeas = noteText ? measureText(noteText, { size: 12.5, metrics }) : null;
+    const w = Math.max(Math.ceil(Math.max(titleMeas.width, noteMeas?.width ?? 0) + 38), 120);
+    const h = noteMeas
+      ? Math.max(54, Math.ceil(titleMeas.height + noteMeas.height + 22))
+      : depth === 0 ? 42 : 38;
+    const frame = scene.rect(0, 0, w, h, {
+      color: depth === 0 ? "#2563eb" : depth === 1 ? "#475569" : "#94a3b8",
+      backgroundColor: depth === 0 ? "#eff6ff" : depth === 1 ? "#f8fafc" : "#ffffff",
+      fillStyle: "solid",
+      strokeWidth: depth === 0 ? 2 : 1.5,
+      roughness: scene.style === "handwritten" ? 0.75 : 0,
+      cornerRadius: depth === 0 ? 10 : 8,
+    });
+    const els: ElementLike[] = [frame];
+    if (noteMeas) {
+      const stackH = titleMeas.height + 3 + noteMeas.height;
+      const topY = (h - stackH) / 2;
+      els.push(scene.text(12, topY, spec.title, { size: titleSize, width: w - 24, align: "center", color: "#0f172a" }));
+      els.push(scene.text(12, topY + titleMeas.height + 3, noteText, { size: 12.5, width: w - 24, align: "center", color: "#475569" }));
+    } else {
+      els.push(scene.text(12, (h - titleMeas.height) / 2, spec.title, {
+        size: titleSize,
+        width: w - 24,
+        align: "center",
+        color: depth === 0 ? "#1e3a8a" : "#0f172a",
+      }));
+    }
+    scene.group(els);
+    block = new PlacedBlock(els, boundsFor(els)).withBindingTarget(frame);
+  } else {
+    block = iconPanel(scene, 0, 0, nodeWidth, nodeHeight, {
+      title: spec.title,
+      iconId,
+      bullets: spec.bullets ?? [],
+    });
   }
-  const block = iconPanel(scene, 0, 0, nodeWidth, nodeHeight, {
-    title: spec.title,
-    iconId,
-    bullets: spec.bullets ?? [],
-  });
   nodes[spec.id] = block;
   rowHeights[depth] = Math.max(rowHeights[depth] ?? 0, block.bounds.height);
   return {

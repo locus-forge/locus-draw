@@ -77,6 +77,8 @@ a complete source with line explanations, a scene and an exported PNG.
 
 For an existing PlantUML source, start with [transfer](references/transfer.md).
 Use [view conventions](references/views.md) to refine the reader’s question.
+For task, capability, or breakdown trees, start with [compact trees and single-line labels](references/tree-authoring.md) (defaults to borderless `open-leaf` nodes with optional pills, inline icons, WBS hybrid columns, indented checklists, and slim annotated cards).
+When the user wants to brainstorm or compare several visual styles before choosing one, follow [explore diagram variants](references/explore-variants.md).
 
 ## Write and build
 
