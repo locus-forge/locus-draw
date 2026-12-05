@@ -1,0 +1,9 @@
+# Standard C4 cards (`c4-reference-v1`)
+
+Use `c4-reference-v1` as the default profile for standard C4 context, container, and component architecture overviews. Omitting `"profile"` in schema-v1 JSON or `LM_Profile(...)` in C4 PlantUML selects it automatically, or you can specify `"profile": "c4-reference-v1"` / `LM_Profile("c4-reference-v1")` explicitly.
+
+- **Palette and silhouettes**: white `#ffffff` page background with low-chroma C4 role palettes (blue/indigo `system`, `container`, and `component` rectangles, a warm cream `cylinder` cap for `store`, and neutral slate `external` cards) plus dashed area boundaries and `1.4`-unit connectors.
+- **Typography and sizes**: `264`-unit standard cards (`size: "wide"` widens to `320`, `minHeight: 112`, `maxHeight: 248`) with a `20`-unit label, `12`-unit `«…»` stereotype tag, `14`-unit technology subline, and `15`-unit description.
+- **Localized C4 stereotypes**: when a node omits an authored `tag`, source compilation derives localized `«…»` C4 role tags (`person`, `system`, `container`, `component`, `database`, plus external variants) matching diagram `language` (`"en"` by default or `"ru"`), while keeping canonical scene model types unchanged.
+- **Legend silhouettes and Card Anatomy**: `page.legend` draws real matching silhouettes in legend keys (including store cylinders and dashed external frames) and supports an opt-in `cardAnatomy` key (`$cardAnatomy="true"` in `LM_Legend`).
+- **Scope limits**: standard `c4-reference-v1` does not admit `decision` nodes, per-node appearance (`icon`, `shape`, `badge`), editorial `tone`, `size: "extra-wide"`, explicit `node.width`, or `layout.cardWidthPolicy`. Switch to [`editorial-v5`](editorial-v5.md) for decision/workflow authoring, or opt into [`c4-modern-v2`](c4-modern-v2.md) only when you specifically want the warm pastel editorial C4 variant with `[Role: Tech]` rows and appearance overrides.

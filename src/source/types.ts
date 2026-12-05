@@ -21,7 +21,7 @@ export type SourceStatus = 'current' | 'proposed' | 'unknown';
 export type DetailsFormat = 'commonmark-v1';
 export type SourceSide = 'top' | 'right' | 'bottom' | 'left';
 export interface SourcePoint { x: number; y: number }
-export type NodeSize = 'normal' | 'wide' | 'extra-wide';
+export type NodeSize = 'compact' | 'normal' | 'wide' | 'extra-wide';
 export interface SourceNode extends NodeAppearance {
   id: string;
   label: string;
@@ -84,9 +84,15 @@ export interface SourceNote {
   below?: string;
   tone?: 'normal' | 'aside';
 }
+export interface SourceCardAnatomy {
+  title?: string;
+  slots?: string[];
+  note?: string;
+}
 export type SourceLegend = {
   title?: string;
   position?: 'bottom' | 'bottom-right';
+  cardAnatomy?: boolean | SourceCardAnatomy;
 } & ({ mode: 'auto'; items?: never } | { mode: 'declared'; items: SourceLegendItem[] });
 export interface SourceLegendItem {
   id: string;

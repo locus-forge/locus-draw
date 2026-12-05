@@ -104,11 +104,12 @@ Draw template. The legacy graph model has no lifelines.
 ## Task cards: canonical work items and expected results
 
 Use `editorial-v2` for a compact hierarchy of short labels. Select
-`LM_Profile("task-card-v1")` for task cards. Keep the full canonical title in the node
+`LM_Profile("task-card-v1")` (or JSON `"profile": "task-card-v1"`) for task cards. Keep the full canonical title in the node
 label, source identifier in `LM_Tag`, source status in technology, a concise
 source-grounded summary in the description and the optional expected result in
 `LM_Outcome`. The header, title, description and outcome are separate measured
 tiers. This profile permits wrapped full titles rather than short aliases.
+Use `size: "compact"` (`420` units; `$tags="compact"`) or explicit `node.width` / `layout.cardWidthPolicy` (`240..640`) for multi-column stream boards alongside `800`-unit single-column strips, and optional semantic `tone` (`negative`, `caution`, `positive`) for blocker, ready, or attention accents.
 
 Use `Component` as a card primitive; it does not establish software ownership.
 Show parent/subtask hierarchy separately from explicit prerequisites. Display
@@ -120,5 +121,5 @@ an expected-result row is not evidence that the work has been completed.
 Prefer a declared legend when line styles carry domain meaning or the diagram is
 not in English: the existing automatic legend uses generic English names.
 `LM_LegendItem` samples a real element, so the example must match the intended
-style. Cover each meaningful line style and omit styles not used. Do not use
+style and silhouette (`cylinder`, `hexagon`, `document`, dashed frames). Enable optional `page.legend.cardAnatomy` (or `LM_Legend(..., $cardAnatomy="true")`) when viewers need a key to card slots. Cover each meaningful line style and omit styles not used. Do not use
 colour alone to distinguish concepts; names, tags and shapes must help too.

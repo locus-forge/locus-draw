@@ -10,6 +10,7 @@ import {
 import {
   inspectPageScene,
   inspectEditorialHatchPair,
+  matchesLegendSilhouette,
   matchesRelationSample,
   protectedSceneParts,
   protectedGroupGeometryCatalog,
@@ -390,6 +391,8 @@ export function reconcilePresentation(
     inspectEditorialHatchPair(model, part, currentById.get(id), currentById, report);
     if (part.sample?.type === 'arrow' && !matchesRelationSample(currentById.get(id), part.sample))
       report('LEGEND_SAMPLE_CHANGED', currentById.get(id), 'A repair cannot change the canonical relation sample.');
+    if ((part.sample?.type === 'line' || part.sample?.type === 'ellipse') && !matchesLegendSilhouette(currentById.get(id), part.sample))
+      report('LEGEND_SAMPLE_CHANGED', currentById.get(id), 'A repair cannot change the canonical legend silhouette.');
   }
   for (const part of current.geometry.parts)
     if (["node", "edge"].includes(part.kind)) {

@@ -1,18 +1,52 @@
 import { handwrittenTextWidth } from './handwrittenMetrics.js';
+import type { CardWidthPolicy, NodeSize } from '../../source/types.js';
 import type { DrawNode } from '../../scene/types.js';
 import type { NativePresentation } from '../nativePresentation.js';
+import { DEFAULT_FIT_TITLE_MAX_WIDTH, FIT_TITLE_WIDTH_STEPS } from '../profiles.js';
 import type { CardLayout, CardTextError } from './geometry.js';
 import type { TASK_CARD } from './templates/task-card.js';
 import { nativeTextWidth, wrapNativeText } from './text.js';
 import { presentationLabels } from './labels.js';
 
+type TaskTemplate = typeof TASK_CARD & {
+  handwritten?: boolean;
+  nodeSizes?: Record<string, NodeSize>;
+  nodeWidths?: Record<string, number>;
+  cardWidthPolicy?: CardWidthPolicy;
+};
+
+export function requiredTaskCardWidth(node: DrawNode, template: TaskTemplate) {
+  const { card } = template;
+  const measure = template.handwritten ? handwrittenTextWidth : nativeTextWidth;
+  const widestLine = Math.max(...node.label.replace(/\r\n?/gu, '\n').split('\n').map(line => measure(line, card.nameSize)));
+  return Math.ceil(widestLine + 2 * card.padding);
+}
+
+export function resolveTaskCardWidth(node: DrawNode, requestedWidth: number | undefined, template: TaskTemplate) {
+  if (requestedWidth !== undefined) return requestedWidth;
+  if (template.nodeWidths && Object.hasOwn(template.nodeWidths, node.id)) return template.nodeWidths[node.id];
+
+  const policy = template.cardWidthPolicy;
+  if (policy?.mode === 'fit-title') {
+    const cap = policy.maxWidth ?? DEFAULT_FIT_TITLE_MAX_WIDTH;
+    const required = requiredTaskCardWidth(node, template);
+    return FIT_TITLE_WIDTH_STEPS.find(step => step <= cap && step >= required) ?? cap;
+  }
+
+  const size = template.nodeSizes?.[node.id];
+  if (size === 'compact') return template.card.compactWidth;
+  return size === 'wide' ? template.card.wideWidth : template.card.width;
+}
+
 /** Full task titles, descriptions and outcomes remain independent protected text tiers. */
-export function taskCardLayout(node: DrawNode, resolved: NativePresentation, width: number,
-  template: typeof TASK_CARD & {handwritten?: boolean}): CardLayout {
+export function taskCardLayout(node: DrawNode, resolved: NativePresentation, requestedWidth: number | undefined,
+  template: TaskTemplate): CardLayout {
+  const width = resolveTaskCardWidth(node, requestedWidth, template);
   const card = template.card, padding = card.padding, usable = width - padding * 2;
+  const measure = template.handwritten ? handwrittenTextWidth : nativeTextWidth;
   const tiers: CardLayout['tiers'] = [];
   const tier = (role: string, originalText: string, fontSize: number, inset: number, available: number, y: number, textAlign: 'left' | 'right' = 'left') => {
-    const text = wrapNativeText(originalText, available, fontSize, template.handwritten ? handwrittenTextWidth : nativeTextWidth);
+    const text = wrapNativeText(originalText, available, fontSize, measure);
     const part = { role, originalText, text, fontSize, inset, y, width: available,
       height: text.split('\n').length * fontSize * 1.25, textAlign, gap: 0, fontFamily: 2,
       color: ['name', 'outcome'].includes(role) ? resolved.palette.text : resolved.palette.secondary };
@@ -20,11 +54,22 @@ export function taskCardLayout(node: DrawNode, resolved: NativePresentation, wid
     return part;
   };
   const tag = node.technical?.tag, technology = node.technical?.technology;
-  const headerWidth = tag && technology ? (usable - 16) / 2 : usable;
+  let tagWidth = usable, techWidth = usable;
+  if (tag && technology) {
+    const measuredTag = Math.ceil(measure(tag, card.tagSize));
+    const measuredTech = Math.ceil(measure(technology, card.technologySize));
+    if (measuredTag + 16 + measuredTech <= usable) {
+      tagWidth = measuredTag;
+      techWidth = usable - measuredTag - 16;
+    } else {
+      tagWidth = (usable - 16) / 2;
+      techWidth = (usable - 16) / 2;
+    }
+  }
   const header = [];
-  if (tag) header.push(tier('tag', tag, card.tagSize, padding, headerWidth, padding));
+  if (tag) header.push(tier('tag', tag, card.tagSize, padding, tagWidth, padding));
   if (technology) header.push(tier('technology', technology, card.technologySize,
-    width - padding - headerWidth, headerWidth, padding, 'right'));
+    width - padding - techWidth, techWidth, padding, 'right'));
   let y = padding + (header.length ? Math.max(...header.map(part => part.height)) + 8 : 0);
   y += tier('name', node.label, card.nameSize, padding, usable, y).height;
   if (node.technical?.responsibility) {

@@ -8,6 +8,8 @@ Use `editorial-v5` for modern multi-card editorial and Cyrillic diagrams. It pre
 - **Non-ASCII Helvetica metrics**: Accurate typography advances apply for `₽`, `—`, `–`, `«`, `»`, `№`, `…`, `→`, `\u00A0`, `−`, `×`, and `≠` without altering saved `editorial-v2` through `editorial-v4` geometry.
 - **Fixed size tiers**: `normal` = `320`, `wide` = `420` (resolving the `wide === 320` alias from earlier profiles), `extra-wide` = `520`, and `maxHeight: 1200` on every tier (`minHeight: 96`).
 - **Automatic multi-line title balancing**: Titles without explicit author newlines that still wrap onto two or more lines are balanced symmetrically via `balanceSingleParagraph` so trailing orphan words do not strand onto an extra line.
+- **Predictable badge alignment and unfolded artifact default**: When `badge` is set, it sits on a dedicated row directly beneath the title so equal-width sibling cards align cleanly. Default `kind: "artifact"` nodes draw clean unfolded rectangles; opt into a dog-ear corner with `shape: "document"`, matching the document silhouette in legends.
+- **Legend silhouettes and Card Anatomy**: `page.legend` renders real matching node silhouettes (`cylinder`, `hexagon`, `document`, dashed frames) and supports an opt-in `cardAnatomy` reading block (`$cardAnatomy="true"` in `LM_Legend`).
 
 ## Quantized width policy (`fit-title`) and per-node widths
 

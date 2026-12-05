@@ -23,10 +23,8 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
   const measure = titleFirstMeasure(template);
   const iconSpace = titleFirstIconSpace(resolved, template);
   const title = editorialV5 ? node.label.replace(/\r\n?/gu, '\n') : node.label;
-  const titleWidth = Math.max(...title.split('\n').map(line => measure(line, card.nameSize)));
   const badgeWidth = resolved.badge ? Math.ceil(measure(resolved.badge, card.tagSize)) + 16 : 0;
   const badgeHeight = card.tagSize * 1.25 + 8;
-  const inlineBadge = !!badgeWidth && !centered && iconSpace + titleWidth + 8 + badgeWidth <= headRoom;
   const limit = extra?.maxHeight ?? (isEditorialTitleFirstTemplate(template) && width > card.width
     ? template.extraWide.maxHeight : card.maxHeight);
   function overflow(field: string, message: string): never {
@@ -34,7 +32,7 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
       diagnostics: [{ code: 'CARD_TEXT_OVERFLOW', path: '/nodes/' + node.id + field, message }] });
   }
   if (badgeWidth > available) overflow('/badge', 'Badge exceeds available card width.');
-  const titleRoom = headRoom - iconSpace - (inlineBadge ? badgeWidth + 8 : 0);
+  const titleRoom = headRoom - iconSpace;
   const wrapTitle = (text: string, width: number, size: number) => wrapNativeText(text, width, size, measure).split('\n');
   let titleLines = wrapTitle(title, titleRoom, card.nameSize);
   if (editorialV5 && !title.includes('\n') && titleLines.length >= 2) {
@@ -53,12 +51,26 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
   let y = top + titleHeight;
   let badgeBox: Box | undefined;
   if (resolved.badge) {
-    badgeBox = { x: inlineBadge ? inset + headRoom - badgeWidth : centered ? (width - badgeWidth) / 2 : inset,
-      y: inlineBadge ? top + (titleHeight - badgeHeight) / 2 : y + 6, width: badgeWidth, height: badgeHeight };
-    tiers.push({ role: 'badge', originalText: resolved.badge, text: resolved.badge, fontSize: card.tagSize,
-      inset: badgeBox.x + 6, y: badgeBox.y + 4, width: badgeWidth - 12, height: badgeHeight - 8,
-      gap: 0, textAlign: 'center', color: resolved.palette.ink });
-    y = Math.max(y, badgeBox.y + badgeHeight);
+    badgeBox = {
+      x: centered ? (width - badgeWidth) / 2 : inset,
+      y: y + 6,
+      width: badgeWidth,
+      height: badgeHeight,
+    };
+    tiers.push({
+      role: 'badge',
+      originalText: resolved.badge,
+      text: resolved.badge,
+      fontSize: card.tagSize,
+      inset: badgeBox.x + 6,
+      y: badgeBox.y + 4,
+      width: badgeWidth - 12,
+      height: badgeHeight - 8,
+      gap: 0,
+      textAlign: 'center',
+      color: resolved.palette.ink,
+    });
+    y = badgeBox.y + badgeHeight;
   }
 
   function row(role: string, value: string | undefined, fontSize: number, color: string, display = value) {

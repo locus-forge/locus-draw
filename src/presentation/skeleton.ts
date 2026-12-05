@@ -16,7 +16,7 @@ import { compareIds, semanticElementId, stableSeed } from './identity.js';
 import { EDGE_FONT_SIZE, layoutModel, type ResolvedLayout } from './layout.js';
 import { resolveEdgeDisplay } from './edgeText.js';
 import { createGuideSkeleton, nodeGroupId, nodeShape, nodeTextTiers, normalizedText, presentationStyle } from './presentation.js';
-import { createPageLayer, legendStyleDiagnostics, pageLegendElementId, pageNoteElementId, pageRoleElementId, resolvedLegend } from './page.js';
+import { createPageLayer, legendElementIds, legendStyleDiagnostics, pageLegendElementId, pageNoteElementId, pageRoleElementId, resolvedLegend } from './page.js';
 import { isDiagramPresentationProfile, pageBackground } from '../presentation/profiles.js';
 import { paintedTextObstacle } from './layoutDiagnostics.js';
 import { diagramRoute, edgeGroupId, relationLabelGeometry, relationLabelText, selectRelationPair, assertPlacedCurveLabels, assertReadableCurves } from './relationLabels.js';
@@ -30,13 +30,12 @@ function autoLowerPageElementIds(model: DrawingModel, budget: WorkBudget) {
   if (model.layout?.mode !== 'auto') return new Set();
   const notes = model.page?.notes ?? [];
   budget.list(notes.length, lowerPath); budget.charge('comparisons', notes.length, lowerPath);
-  const freeNotes = notes.filter(note => !note.area && !note.below), legend = resolvedLegend(model);
-  const count = freeNotes.length + (legend ? 1 + legend.items.length * 2 : 0) + (model.page?.footer ? 1 : 0);
+  const freeNotes = notes.filter(note => !note.area && !note.below), legendIds = legendElementIds(model);
+  const count = freeNotes.length + legendIds.length + (model.page?.footer ? 1 : 0);
   budget.list(count, lowerPath); budget.charge('values', count, lowerPath);
   return new Set([
     ...freeNotes.map(note => pageNoteElementId(model, note.id)),
-    ...(legend ? [pageLegendElementId(model, 'title', 'title'),
-      ...legend.items.flatMap(item => [pageLegendElementId(model, item.id, 'sample'), pageLegendElementId(model, item.id, 'label')])] : []),
+    ...legendIds,
     ...(model.page?.footer ? [pageRoleElementId(model, 'footer')] : []),
   ]);
 }
