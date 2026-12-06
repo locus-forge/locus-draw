@@ -60,7 +60,7 @@ export function wrapText(
     const nextLine = () => { lines.push(line); line = ''; pendingSpace = ''; };
     for (const token of tokens) {
       if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
-      const leadingBullet = !legacyBullets && lines.length === 0 && /^\s*•$/u.test(line);
+      const leadingBullet = !legacyBullets && lines.length === 0 && /^\s*[•-]$/u.test(line);
       if (line && measure(line + pendingSpace + token, fontSize) > width) {
         const firstGrapheme = graphemes.segment(token)[Symbol.iterator]().next().value?.segment ?? token;
         if (leadingBullet && pendingSpace && measure(line + pendingSpace + firstGrapheme, fontSize) <= width) {
