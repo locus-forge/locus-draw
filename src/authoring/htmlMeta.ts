@@ -27,6 +27,9 @@ export interface PlacedBlockSemanticMeta {
   title?: string;
   role?: ColorRole;
   parentId?: string;
+  breadcrumb?: readonly string[];
+  kindLabel?: string;
+  statusLabel?: string;
 }
 
 const elementMetaMap = new WeakMap<ElementLike, ElementSemanticMeta>();

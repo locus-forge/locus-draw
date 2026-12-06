@@ -61,6 +61,7 @@ export type {
 };
 
 export {
+  addHatchOverlay,
   badge,
   calloutRail,
   fileGlyph,
@@ -75,6 +76,8 @@ export type {
   CalloutRailOptions,
   CalloutRailResult,
   GlyphOptions,
+  HatchOverlayOptions,
+  HatchOverlayRect,
   IndentedTreeNode,
   IndentedTreeOptions,
   IndentedTreeResult,
