@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 # Browser icon modules are generated from the packaged SVGs at build time.
 /src/assets/generated/
 dist/
@@ -16,6 +16,7 @@ examples/out/
 .tmp/
 .local/
 .locus/
+.locus-map/
 # Checkout-local operator skills.
 .agents/
 # Session To Do and short plans are local executor state.
