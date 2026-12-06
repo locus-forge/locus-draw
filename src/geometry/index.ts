@@ -70,7 +70,30 @@ type InspectionOptions = {
   persistedGroups?: Readonly<Record<string, RelativeBox>>;
   savedNarrowEditorial?: boolean;
   savedFlatLegendSamples?: boolean;
+  savedFlatPersonLegend?: boolean;
 };
+
+function isSavedFlatPersonLegendSnapshot(model: ReturnType<typeof drawingModel>, candidate: PresentationSnapshot | undefined) {
+  if (!candidate || !Array.isArray(candidate.elements) || !Array.isArray(candidate.geometry?.parts)) return false;
+  if (model.presentationProfile !== 'c4-reference-v1' || !model.page?.legend) return false;
+  const expected = pageSceneParts(model);
+  const personRoles = new Set(['legend-sample-head', 'legend-sample-torso']);
+  const personSampleIds = new Set(
+    [...expected]
+      .filter(([, part]) => personRoles.has(part.role))
+      .map(([id]) => id.replace(/:sample-(?:head|torso)$/u, ':sample')),
+  );
+  if (!personSampleIds.size) return false;
+  if (candidate.geometry.parts.some(part => personRoles.has(part?.role))) return false;
+  if (candidate.elements.some(element => !element?.isDeleted
+    && (personRoles.has(element?.part?.role ?? '')
+      || element?.id?.endsWith(':sample-head') || element?.id?.endsWith(':sample-torso')))) return false;
+  const byId = new Map(candidate.elements.map(element => [element.id, element]));
+  return [...personSampleIds].every(id => {
+    const element = byId.get(id);
+    return element && !element.isDeleted && element.type === 'rectangle';
+  });
+}
 
 function isSavedFlatLegendSnapshot(model: ReturnType<typeof drawingModel>, candidate: PresentationSnapshot | undefined) {
   if (!candidate || !Array.isArray(candidate.elements) || !Array.isArray(candidate.geometry?.parts)) return false;
@@ -79,14 +102,16 @@ function isSavedFlatLegendSnapshot(model: ReturnType<typeof drawingModel>, candi
   const expectedLineSamples = new Set(
     [...expected].filter(([, part]) => part.role === 'legend-sample' && part.sampleNodeId && part.type === 'line').map(([id]) => id),
   );
+  const silhouetteDetailRoles = new Set(['legend-sample-cap', 'legend-sample-fold', 'legend-sample-head', 'legend-sample-torso']);
   const hasSilhouetteSample = expectedLineSamples.size > 0
-    || [...expected.values()].some(part => part.role === 'legend-sample-cap' || part.role === 'legend-sample-fold');
+    || [...expected.values()].some(part => silhouetteDetailRoles.has(part.role));
   if (!hasSilhouetteSample) return false;
-  if (candidate.geometry.parts.some(part => part?.role === 'legend-sample-cap' || part?.role === 'legend-sample-fold')) return false;
+  if (candidate.geometry.parts.some(part => silhouetteDetailRoles.has(part?.role))) return false;
   const byId = new Map(candidate.elements.map(element => [element.id, element]));
   if (candidate.elements.some(element => !element?.isDeleted
-    && (element?.part?.role === 'legend-sample-cap' || element?.part?.role === 'legend-sample-fold'
+    && (silhouetteDetailRoles.has(element?.part?.role ?? '')
       || element?.id?.endsWith(':sample-cap') || element?.id?.endsWith(':sample-fold')
+      || element?.id?.endsWith(':sample-head') || element?.id?.endsWith(':sample-torso')
       || (element.type === 'line' && expectedLineSamples.has(element.id))))) return false;
   const flatExpected = pageSceneParts({ ...model, savedFlatLegendSamples: true });
   const flatNodeSamples = [...flatExpected].filter(([, part]) => part.role === 'legend-sample' && part.sampleNodeId);
@@ -118,6 +143,19 @@ export function inspectPresentation(
       return flatResult;
     }
   }
+  const flatPerson = !flat && options.savedFlatPersonLegend === undefined && (() => {
+    try {
+      const budget = createWorkBudget('inspection');
+      inspectSnapshotResources(current, budget, '/current');
+      if (options.baseline) inspectSnapshotResources(options.baseline, budget, '/baseline');
+      return isSavedFlatPersonLegendSnapshot(drawingModel(input, { budget }), options.baseline ?? current);
+    } catch {
+      return false;
+    }
+  })();
+  if (flatPerson) {
+    return inspectPresentationVariant(input, current, { ...options, savedFlatPersonLegend: true });
+  }
   if ((input.template ?? input.profile) !== EDITORIAL_V2_PROFILE || options.savedNarrowEditorial !== undefined
     || !currentGeometry.diagnostics.some(item => /^(PAGE_PART_POSITION_CHANGED|AREA_(MEMBER_OUTSIDE|NOTE_BOUNDARY|ROUTE_OUTSIDE))$/.test(item.code))) {
     return currentGeometry;
@@ -139,7 +177,7 @@ export function inspectPresentation(
 
 function inspectPresentationVariant(
   input: DrawSceneInput, current: PresentationSnapshot,
-  { baseline, persistedGroups, savedNarrowEditorial, savedFlatLegendSamples }: InspectionOptions,
+  { baseline, persistedGroups, savedNarrowEditorial, savedFlatLegendSamples, savedFlatPersonLegend }: InspectionOptions,
 ): PresentationInspection {
   const budget = createWorkBudget('inspection');
   try {
@@ -150,6 +188,7 @@ function inspectPresentationVariant(
     persistedGroups: baseline ? undefined : persistedGroups,
     savedNarrowEditorial,
     savedFlatLegendSamples,
+    savedFlatPersonLegend,
   };
   const diagnostics: SourceDiagnostic[] = [];
   const report = reportTo(diagnostics);
@@ -401,7 +440,11 @@ export function reconcilePresentation(
   try {
   inspectSnapshotResources(previous, budget, '/previous'); inspectSnapshotResources(current, budget, '/current');
   const baseModel = drawingModel(input, {budget});
-  const model = isSavedFlatLegendSnapshot(baseModel, previous) ? { ...baseModel, savedFlatLegendSamples: true } : baseModel;
+  const model = isSavedFlatLegendSnapshot(baseModel, previous)
+    ? { ...baseModel, savedFlatLegendSamples: true }
+    : isSavedFlatPersonLegendSnapshot(baseModel, previous)
+      ? { ...baseModel, savedFlatPersonLegend: true }
+      : baseModel;
   const diagnostics: SourceDiagnostic[] = [];
   const report = reportTo(diagnostics);
   inspectCatalog(model, current, report);

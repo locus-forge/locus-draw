@@ -55,6 +55,41 @@ describe("SVG primitives and painted extents", () => {
     expect(svg).toContain('stroke-dasharray="8 6"');
   });
 
+  it("fills closed line polygons in both clean and sketch themes while keeping open, degenerate, and arrow lines unfilled", () => {
+    const scene = new Scene();
+    const polygon = scene.line([[0, 0], [30, 0], [30, 20], [0, 20], [0, 0]], { color: "#17375B", strokeWidth: 1.4 });
+    polygon.backgroundColor = "#FFF7E6";
+    polygon.roughness = 0;
+    const open = scene.line([[40, 0], [60, 10], [80, 0]], { color: "#17375B" });
+    open.backgroundColor = "#FFF7E6";
+    const degenerate = scene.line([[90, 0], [90, 0], [110, 0], [90, 0]], { color: "#17375B" });
+    degenerate.backgroundColor = "#FFF7E6";
+    const arrow = scene.arrow([[0, 30], [30, 30], [30, 50], [0, 30]], { color: "#17375B" });
+    arrow.backgroundColor = "#FFF7E6";
+
+    const cleanSvg = page(scene, { theme: "editorial", autoBindings: false }).svg;
+    expect(cleanSvg).toMatch(/d="M0 0L30 0L30 20L0 20Z"[^>]*fill="(?!none)[^"]+"/);
+    expect(cleanSvg).toMatch(/d="M40 0L60 10L80 0"[^>]*fill="none"/);
+    expect(cleanSvg).toMatch(/d="M90 0L110 0L90 0"[^>]*fill="none"/);
+    expect(cleanSvg).toMatch(/d="M0 30L30 30L30 50L0 30"[^>]*fill="none"/);
+
+    polygon.roughness = 1;
+    polygon.fillStyle = "hachure";
+    const sketchSvg = page(scene, { theme: "sketch", autoBindings: false }).svg;
+    expect(sketchSvg).toMatch(/<path[^>]*stroke="(?!none)[^"]+"[^>]*fill="none"/);
+    expect(sketchSvg).not.toContain("C0 0 0 0 0 0");
+
+    // Transparent stroke with visible fill still renders the closed polygon and skips invisible arrowheads.
+    const fillOnly = new Scene();
+    const shape = fillOnly.line([[0, 0], [30, 0], [30, 20], [0, 20], [0, 0]], { color: "transparent", strokeWidth: 1 });
+    shape.backgroundColor = "#17375B";
+    shape.roughness = 0;
+    shape.endArrowhead = "arrow";
+    const fillOnlyPage = page(fillOnly, { theme: "editorial", autoBindings: false });
+    expect(fillOnlyPage.svg).toMatch(/d="M0 0L30 0L30 20L0 20Z"[^>]*stroke="none"[^>]*fill="(?!none)[^"]+"/);
+    expect(fillOnlyPage.viewBox).toEqual([0, 0, 30, 20]);
+  });
+
   it("includes a rounded connector extremum between equal-height waypoints", () => {
     const scene = new Scene();
     scene.arrow([[-60, 0], [-40, -40], [-20, -40], [0, 0]], {

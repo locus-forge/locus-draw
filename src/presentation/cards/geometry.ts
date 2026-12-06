@@ -91,6 +91,7 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
   const inset = card.padding + sideCut;
   const rightInset = inset + (resolved.body === 'document' ? cornerCut(width) : 0);
   const editorialPerson = !header && isEditorialPresentationProfile(template.id) && resolved.glyph === 'person';
+  const referencePerson = centered && !header && resolved.glyph === 'person';
   const hasTag = sources.some(source => source.role === 'tag');
   const measureBadge = template.handwritten ? handwrittenTextWidth : nativeTextWidth;
   let badgeBox: Box | undefined, inlineBadge = false;
@@ -108,7 +109,9 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
     badgeBox = { x: header.width ? right-badgeWidth : inset, y: header.y + (inlineBadge ? Math.max(0,(header.height-height)/2) : header.height + 6),
       width: badgeWidth, height };
   }
-  let y = header?.y ?? (card.padding + (resolved.body === 'cylinder' ? (template.id === 'editorial-v2' ? 24 : 20) : 0));
+  let y = header?.y ?? (card.padding
+    + (resolved.body === 'cylinder' ? (template.id === 'editorial-v2' ? 24 : 20) : 0)
+    + (referencePerson ? card.glyphSize + card.glyphGap : 0));
   const tiers = sources.map((source, index): CardTier => {
     let gap = index === 0 ? 0 : 6;
     if (header && source.role !== 'type' && (badgeBox || resolved.iconId)) {

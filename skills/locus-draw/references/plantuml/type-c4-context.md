@@ -48,8 +48,9 @@ Read [`plantuml.puml`](../../assets/types/c4-context/plantuml.puml) with these l
 
 The C4 library owns the person glyph and card sizing. Check the
 [grid](../placement.md) for transferred aliases before moving a card.
-The [JavaScript pair](../js/type-c4-context.md) uses an oval for Visitor and
-half-step branches with elbow routes. The scope and relation directions agree.
+The [JavaScript pair](../js/type-c4-context.md) composes the centered C4 person
+silhouette manually on a rounded card with half-step elbow branches. The scope
+and relation directions agree.
 
 ## Run the example
 

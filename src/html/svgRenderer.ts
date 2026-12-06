@@ -102,9 +102,20 @@ function pathExtents(paths: Path[], transform: Transform): Extents {
 const corners = (x: number, y: number, w: number, h: number): Point[] =>
   [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 
-function connectorPath(element: NormalizedLine): Path {
-  const points = element.points.filter(([x, y], index, list) => !index || x !== list[index - 1][0] || y !== list[index - 1][1]);
-  if (points.length < 3 || element.roundness?.type !== 2) return linearPath(points);
+function dedupePoints(points: Point[]): Point[] {
+  return points.filter(([x, y], index, list) => !index || x !== list[index - 1][0] || y !== list[index - 1][1]);
+}
+
+function isClosedLinePoints(points: Point[]): boolean {
+  return points.length >= 4
+    && Math.hypot(points[0][0] - points.at(-1)![0], points[0][1] - points.at(-1)![1]) <= 1e-3;
+}
+
+function connectorPath(element: NormalizedLine, closedLine = false): Path {
+  const points = dedupePoints(element.points);
+  if (points.length < 3 || element.roundness?.type !== 2) {
+    return linearPath(closedLine ? points.slice(0, -1) : points, closedLine);
+  }
   // Convert the interpolating Catmull–Rom spline to SVG cubic segments.
   const segments = points.slice(1).map((end, index): Segment => {
     const start = points[index];
@@ -118,7 +129,7 @@ function connectorPath(element: NormalizedLine): Path {
       ],
     };
   });
-  return { start: points[0], segments };
+  return { start: points[0], segments, close: closedLine };
 }
 
 function arrowhead(path: Path, kind: "arrow" | "triangle", start: boolean): Path | undefined {
@@ -226,21 +237,23 @@ function paintElement(
       break;
     case "line":
     case "arrow": {
-      const path = connectorPath(element);
+      const closedLine = element.type === "line" && isClosedLinePoints(dedupePoints(element.points));
+      const path = connectorPath(element, closedLine);
       hitPath = pathData(path);
-      if (!strokeRadius) {
+      const lineFill = closedLine ? fill : "none";
+      if (!strokeRadius && !visible(lineFill)) {
         content = "";
         break;
       }
       if (sketch) {
-        const drawable = generator.path(hitPath, { ...roughOptions, fill: "none" });
+        const drawable = generator.path(hitPath, { ...roughOptions, fill: lineFill });
         content = roughMarkup(drawable, transform, bounds, dash);
       } else {
         bounds.include(pathExtents([path], transform), strokeRadius);
-        content = svgPath(hitPath, stroke, "none", strokeWidth, dash);
+        content = svgPath(hitPath, strokeRadius ? stroke : "none", lineFill, strokeRadius ? strokeWidth : 0, dash);
       }
       for (const [kind, start] of [[element.startArrowhead, true], [element.endArrowhead, false]] as const) {
-        if (!kind) continue;
+        if (!kind || !strokeRadius) continue;
         const head = arrowhead(path, kind, start);
         if (!head) continue;
         const d = pathData(head);
