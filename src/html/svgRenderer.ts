@@ -271,7 +271,9 @@ function rectangleRadius(element: Pick<NormalizedShape, "width" | "height" | "ro
 
 const normalizeLabel = (value?: string) => (value ?? "").replace(/\s+/g, " ").trim();
 
-function hitTooltip(object: Pick<HtmlObjectDetails, "title" | "summary" | "details" | "detailsFormat" | "sources">): string {
+function hitTooltip(
+  object: Pick<HtmlObjectDetails, "title" | "summary" | "details" | "detailsFormat" | "sources" | "statusLabel">,
+): string {
   const titleKey = normalizeLabel(object.title);
   const rawPreview = object.details && object.detailsFormat === "commonmark-v1"
     ? commonMarkVisibleText(parseCommonMarkBody(object.details).nodes)
@@ -283,7 +285,8 @@ function hitTooltip(object: Pick<HtmlObjectDetails, "title" | "summary" | "detai
     ? rawPreview!.trim()
     : "";
   const extra = extraSummary || (extraPreview ? extraPreview.slice(0, 160) : "")
-    || (object.sources?.length ? `Sources: ${object.sources.join(", ")}` : "");
+    || (object.sources?.length ? `Sources: ${object.sources.join(", ")}` : "")
+    || (normalizeLabel(object.statusLabel) ? object.statusLabel!.trim() : "");
   const hasDetail = Boolean(extra || normalizeLabel(object.details));
   if (!hasDetail) return "";
   return extra ? `<title>${escapeXml(`${object.title}\n${extra}`)}</title>` : `<title>${escapeXml(object.title)}</title>`;

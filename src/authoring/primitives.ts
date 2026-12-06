@@ -1007,3 +1007,140 @@ export function windowFrame(
   const allElements = [...chromeEls, ...content.elements];
   return new PlacedBlock(allElements, boundsFor([outerRect])).withBindingTarget(outerRect);
 }
+
+// ---------------------------------------------------------------------------
+// 6. Clipped Diagonal Hatch Overlay
+// ---------------------------------------------------------------------------
+
+export type HatchOverlayRect =
+  | Bounds
+  | PlacedBlock
+  | { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+  | { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+  | ElementLike;
+
+export interface HatchOverlayOptions {
+  /** Axis spacing in px between adjacent diagonal hatch lines (default: 10). */
+  step?: number;
+  /** Uniform inset padding inside the rectangle in px (default: 4). */
+  pad?: number;
+  /** Stroke color for hatch lines (default: "#94a3b8"). */
+  color?: string;
+  /** Stroke width in px (default: 1). */
+  strokeWidth?: number;
+  /** Excalidraw opacity from 0 to 100 (default: 40). */
+  opacity?: number;
+  /** Excalidraw roughness (default: 0). */
+  roughness?: number;
+  /** Diagonal direction: "/" (bottom-left to top-right, default) or "\\" (top-left to bottom-right). */
+  direction?: "/" | "\\";
+  /** Group created hatch line elements together (default: false). */
+  group?: boolean;
+}
+
+function resolveHatchRect(rect: HatchOverlayRect): { x: number; y: number; width: number; height: number } {
+  if (rect instanceof PlacedBlock) {
+    return resolveHatchRect(rect.bounds);
+  }
+  if (rect instanceof Bounds) {
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+  }
+  if (!rect || typeof rect !== "object") {
+    throw new Error("addHatchOverlay requires a rectangle with finite x, y, width, and height.");
+  }
+  const raw = rect as Record<string, unknown>;
+  const x = raw.x;
+  const y = raw.y;
+  const width = raw.width !== undefined ? raw.width : raw.w;
+  const height = raw.height !== undefined ? raw.height : raw.h;
+  if (
+    typeof x !== "number" || !Number.isFinite(x)
+    || typeof y !== "number" || !Number.isFinite(y)
+    || typeof width !== "number" || !Number.isFinite(width)
+    || typeof height !== "number" || !Number.isFinite(height)
+  ) {
+    throw new Error("addHatchOverlay requires finite numeric x, y, width, and height.");
+  }
+  return { x, y, width, height };
+}
+
+/**
+ * Draw deterministic diagonal hatching lines clipped strictly inside `rect`.
+ * Useful for marking settled, archived, or draft cards without ad-hoc line math.
+ */
+export function addHatchOverlay(
+  scene: Scene,
+  rect: HatchOverlayRect,
+  options: HatchOverlayOptions = {},
+): PlacedBlock {
+  const { x, y, width, height } = resolveHatchRect(rect);
+  const step = options.step ?? 10;
+  const pad = options.pad ?? 4;
+  const color = options.color ?? "#94a3b8";
+  const strokeWidth = options.strokeWidth ?? 1;
+  const opacity = options.opacity ?? 40;
+  const roughness = options.roughness ?? 0;
+  const direction = options.direction ?? "/";
+
+  if (!Number.isFinite(step) || step <= 0) {
+    throw new Error(`addHatchOverlay requires a finite positive 'step' (got ${String(step)}).`);
+  }
+  if (!Number.isFinite(pad) || pad < 0) {
+    throw new Error(`addHatchOverlay requires a finite non-negative 'pad' (got ${String(pad)}).`);
+  }
+  if (!Number.isFinite(strokeWidth) || strokeWidth <= 0) {
+    throw new Error(`addHatchOverlay requires a finite positive 'strokeWidth' (got ${String(strokeWidth)}).`);
+  }
+  if (!Number.isFinite(opacity) || opacity < 0 || opacity > 100) {
+    throw new Error(`addHatchOverlay requires 'opacity' between 0 and 100 (got ${String(opacity)}).`);
+  }
+  if (!Number.isFinite(roughness) || roughness < 0) {
+    throw new Error(`addHatchOverlay requires a finite non-negative 'roughness' (got ${String(roughness)}).`);
+  }
+  if (direction !== "/" && direction !== "\\") {
+    throw new Error(`addHatchOverlay requires 'direction' to be "/" or "\\\\" (got ${String(direction)}).`);
+  }
+
+  const left = x + pad;
+  const top = y + pad;
+  const innerW = width - pad * 2;
+  const innerH = height - pad * 2;
+  if (innerW <= 0 || innerH <= 0) {
+    return new PlacedBlock([], new Bounds(left, top, 0, 0));
+  }
+
+  const span = innerW + innerH;
+  const elements: ElementLike[] = [];
+  for (let k = 1; ; k += 1) {
+    const d = k * step;
+    if (d >= span - 1e-9) break;
+    const uMin = Math.max(0, d - innerH);
+    const uMax = Math.min(innerW, d);
+    if (uMax - uMin <= 1e-9) continue;
+
+    const p1: [number, number] = direction === "\\"
+      ? [left + uMin, top + innerH - (d - uMin)]
+      : [left + uMin, top + (d - uMin)];
+    const p2: [number, number] = direction === "\\"
+      ? [left + uMax, top + innerH - (d - uMax)]
+      : [left + uMax, top + (d - uMax)];
+
+    elements.push(
+      scene.line([p1, p2], {
+        color,
+        strokeWidth,
+        opacity,
+        roughness,
+        roundness: null,
+      }),
+    );
+  }
+
+  if (options.group && elements.length > 0) {
+    scene.group(elements);
+  }
+  return new PlacedBlock(
+    elements,
+    elements.length > 0 ? boundsFor(elements) : new Bounds(left, top, innerW, innerH),
+  );
+}

@@ -115,17 +115,25 @@ or rendering inline inside T3 chat without launching Chromium:
 - Construct `new Scene({ target: "t3-html", seed: 42 })` to enable the 712 px
   T3 width budget, crisp sans-serif metrics, and `roughness: 0` defaults (or
   keep `style: "handwritten"` with `theme: "sketch"` for roughjs output).
-- Attach semantic metadata with `block.withSemanticId({ kind, id, title, role })`,
+- Attach semantic metadata with `block.withSemanticId({ kind, id, title, role, breadcrumb, kindLabel, statusLabel })`,
   `bindingsFromFlow(...)`, `bindingsFromC4(...)`, or `bindingsFromTree(...)`.
 - Call `scene.renderHtml({ theme, bindings, details })` for `{ artifact, diagnostics }`,
-  `scene.toHtml({ target: "t3" })` for an HTML string, or `await scene.writeHtml(path, { target: "t3" })`.
+  `scene.toHtml({ target: "t3", layout: "split-right", initialSelection, headerMeta, locale })`
+  for an HTML string, or `scene.writeHtml(path, { target: "t3" })`.
+- Use `layout: "split-right"` for master–detail dashboards with a sticky right-hand inspector
+  and object search on desktop (automatically stacking below `640px`), `initialSelection` to
+  open a default node/edge on load, `headerMeta` for compact monospace source/revision context,
+  and `locale: "en" | "ru"` to localize viewer controls.
+- Use `addHatchOverlay(scene, rect, { step, pad, color, strokeWidth, opacity, roughness })`
+  to add deterministic clipped diagonal hatching across settled, archived, or draft cards.
 - Themes: `"t3-adaptive"` (default Light/Dark CSS variables), `"editorial"`, and
   `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
 - Card and section titles (`nodeCard`, `layout.section`, `layout.calloutRail`,
   templates, or `scene.text(..., { textRole: "title" })`) render at
   `font-weight: 600` (`.ld-text-title`) while body, note, and monospace code
   rows stay regular weight.
-- Objects without `details`, extra `summary`, `sources`, or collapsible tree
+- Objects without `details`, extra `summary`, `sources`, structured inspector
+  metadata (`breadcrumb`, `kindLabel`, `statusLabel`), or collapsible tree
   branches remain non-clickable and omit redundant hover tooltips or empty drawers.
 
 ## Reuse an SVG diagram
