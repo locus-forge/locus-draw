@@ -335,7 +335,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: draw-release-candidate
           path: ${{ runner.temp }}/draw-archive
@@ -375,7 +375,7 @@ jobs:
     if: needs.verify.outputs.dry_run == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: npm-release
+    environment: ${{ needs.verify.outputs.channel == 'release-tag' && 'npm-release' || 'npm-preview' }}
     permissions:
       contents: read
       id-token: write
@@ -398,7 +398,7 @@ jobs:
             process.exit(1);
           }
           NODE
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: draw-release-candidate
           path: ${{ runner.temp }}/draw-archive
@@ -411,7 +411,7 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/draw-archive"
           printf '%s  %s\n' "$TARBALL_SHA256" "$TARBALL_NAME" | sha256sum -c -
-          npm publish "./${TARBALL_NAME}" --access public --ignore-scripts --tag "$DIST_TAG"
+          npm publish "./${TARBALL_NAME}" --access public --ignore-scripts --tag "$DIST_TAG" --loglevel verbose
       - name: Post-publish registry smoke check
         env:
           VERSION: ${{ needs.verify.outputs.version }}
