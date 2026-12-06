@@ -5,6 +5,7 @@ title SMS notification delivery
 LAYOUT_LEFT_RIGHT()
 skinparam shadowing false
 UpdateElementStyle("external_system", $bgColor="#576B7D")
+UpdateRelStyle("#000000", "#52647A")
 
 System_Boundary(notifications, "Notification Service") {
   Container_Boundary(worker, "Notification Worker") {

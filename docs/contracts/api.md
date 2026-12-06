@@ -530,11 +530,17 @@ layout.connect(scene, flow.api, flow.worker, { label: "dispatches" });
 layout.connect(scene, flow.worker, flow.store, { label: "writes" });
 ```
 
-`layout.node(...)` computes a reasonable card size from the title and bullets.
-Use `width`, `minWidth`, `maxWidth`, `height`, or `minHeight` only when a human
-or a visual review asks for a local adjustment. `layout.row(...)` and
-`layout.column(...)` return a `PlacedBlock` with named child properties, so you
-can keep composing upward and write `flow.worker`, not `flow[1]`.
+`layout.node(...)` and `layout.iconPanel(...)` measure and wrap titles and
+bullets with the scene's font metrics (including Excalifont handwritten and
+Cyrillic) via `fitCard` and grow card height automatically so wrapped lines
+never collide or overflow the frame. When bullets are present, `iconLayout`
+defaults to `"header"` (icon beside the title, bullets starting at the left
+margin across the full inner width) and also accepts `"left-column"`.
+`layout.node(...)` computes a reasonable card size from the measured title and
+bullets; use `width`, `minWidth`, `maxWidth`, `height`, or `minHeight` only
+when a human or a visual review asks for a local adjustment. `layout.row(...)`
+and `layout.column(...)` return a `PlacedBlock` with named child properties, so
+you can keep composing upward and write `flow.worker`, not `flow[1]`.
 
 `layout.connect(scene, source, target)` infers direction from the placed blocks
 and uses orthogonal routing by default. Pass `direction` only when connector

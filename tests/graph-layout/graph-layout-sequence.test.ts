@@ -247,4 +247,24 @@ describe('pure measured sequence geometry', () => {
       diagnostics: [expect.objectContaining({ nodeId: 'b' })],
     }));
   });
+
+  it('keeps bracketed tags intact on a single line when wrapping sequence labels', () => {
+    const result = layoutSequence({
+      participants: [
+        { id: 'lead', width: 220, height: 84 },
+        { id: 'worker', width: 220, height: 84 },
+      ],
+      messages: [
+        { id: 'm1', from: 'lead', to: 'worker', label: '3: step.parallel(25): extract facts [withRetry x1]' },
+        { id: 'm2', from: 'worker', to: 'lead', label: '7: Cross-read wiki batches [9 resolved / 1 unres]' },
+      ],
+      wrapLabels: true,
+      labelFontSize: 12,
+    });
+    const m1Lines = result.messageLabels.get('m1')!.text.split('\n');
+    const m2Lines = result.messageLabels.get('m2')!.text.split('\n');
+    expect(m1Lines.length).toBeLessThanOrEqual(2);
+    expect(m1Lines.some(line => line.includes('[withRetry x1]'))).toBe(true);
+    expect(m2Lines.some(line => line.includes('[9 resolved / 1 unres]'))).toBe(true);
+  });
 });

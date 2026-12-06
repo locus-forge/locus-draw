@@ -4,6 +4,9 @@
 
 Show which participant sends each call or return, and what the next
 message is. Give each participant a lifeline and each message its own row.
+This is the catalog's **Sequence** type—use it for both plain PlantUML
+sequences and C4 runtime sequences (`!include <C4/C4_Sequence>`, the sequence
+form of a C4 Dynamic view).
 
 ## Related types
 
@@ -52,6 +55,15 @@ In the exported scene, each participant's heading and lifeline share a
 group. The six message arrows bind to the lifelines, and their captions
 are separate text elements. Reposition those captions if you move the rows
 in Excalidraw.
+When using `!include <C4/C4_Sequence>`, C4-PlantUML defaults to `#666666` gray
+labels, narrow `150`px message wrapping, `1:` colons, and unnumbered `Rel_Back`
+arrows. Include [`draw-style.iuml`](../style.md) after
+`!include <C4/C4_Sequence>` (or set `UpdateRelStyle("#000000", "#52647A")`,
+`skinparam wrapWidth 185`, `skinparam maxMessageSize 185`, and horizontal
+participant margin `Margin 0 36`) so message text renders in crisp black,
+arrows and dashed lifelines stay balanced gray, `[techn]` stays on its own
+unbroken line without touching lifelines, and every `SHOW_INDEX()` step
+(including `Rel_Back`) uses circled step numbers (`①`, `②`, …).
 The [JavaScript pair](../js/type-sequence.md) uses fixed template columns and
 unbound message arrows for the same six messages.
 

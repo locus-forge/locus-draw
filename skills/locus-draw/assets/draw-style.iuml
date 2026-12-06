@@ -33,7 +33,7 @@ document {
   BackGroundColor #FFFFFF
   title {
     FontSize 24
-    FontColor #2D3142
+    FontColor #000000
     FontStyle plain
     LineThickness 0
     BackGroundColor none
@@ -41,23 +41,23 @@ document {
 }
 arrow {
   LineColor #52647A
-  FontColor #4F5D75
+  FontColor #000000
   FontSize 13
 }
 legend {
   BackGroundColor #F7F8FA
   LineColor #97A4B2
-  FontColor #4F5D75
+  FontColor #000000
 }
 note {
   BackGroundColor #F7F8FA
   LineColor #97A4B2
-  FontColor #4F5D75
+  FontColor #000000
 }
 swimlane {
   LineColor #7A8797
   LineThickness 1
-  FontColor #4F5D75
+  FontColor #000000
 }
 diamond {
   BackGroundColor #E9F1FC
@@ -82,6 +82,199 @@ $draw_c4_element("external_person", "#EFF1F4", "#35455B", "#97A4B2")
 $draw_c4_element("external_system", "#EFF1F4", "#35455B", "#97A4B2")
 $draw_c4_element("external_container", "#EFF1F4", "#35455B", "#97A4B2")
 $draw_c4_element("external_component", "#EFF1F4", "#35455B", "#97A4B2")
-UpdateBoundaryStyle($bgColor="transparent", $fontColor="#4F5D75", $borderColor="#7A8797", $shadowing="false")
-UpdateRelStyle($textColor="#4F5D75", $lineColor="#52647A")
+UpdateBoundaryStyle($bgColor="transparent", $fontColor="#000000", $borderColor="#7A8797", $shadowing="false")
+UpdateRelStyle($textColor="#000000", $lineColor="#52647A")
+!if %function_exists("Boundary_End")
+' C4_Sequence defaults to #666666 gray labels, cramped 150px wrapping, and
+' unnumbered Rel_Back arrows. Use crisp black text with balanced gray arrows and
+' dashed lifelines, add horizontal participant margin so handwritten Excalifont
+' text stays clear of lifelines, keep `[techn]` on its own unbroken line, and
+' format sequence step indices as circled numbers (`①`..`㊿`) across both Rel and Rel_Back.
+skinparam wrapWidth 185
+skinparam maxMessageSize 185
+<style>
+sequenceDiagram {
+  participant {
+    Margin 0 36
+  }
+  separator {
+    BackGroundColor #FFFFFF
+    LineColor #52647A
+    FontColor #000000
+    RoundCorner 0
+  }
+}
+</style>
+skinparam arrow {
+  Color #52647A
+  FontColor #000000
+  FontSize 13
+}
+skinparam SequenceLifelineBorderColor #64748B
+skinparam SequenceDividerBackgroundColor #FFFFFF
+skinparam SequenceDividerFontColor #000000
+skinparam SequenceDividerBorderColor #52647A
+skinparam SequenceGroupFontColor #000000
+skinparam SequenceGroupBorderColor #64748B
+skinparam SequenceReferenceFontColor #000000
+skinparam SequenceReferenceBorderColor #64748B
+!endif
+
+!function $draw_nbsp($s)
+  !$out = ""
+  !$i = 0
+  !$n = %strlen($s)
+  !while $i != $n
+    !$ch = %substr($s, $i, 1)
+    !if $ch == " "
+      !$out = $out + "&#160;"
+    !else
+      !$out = $out + $ch
+    !endif
+    !$i = $i + 1
+  !endwhile
+  !return $out
+!endfunction
+
+!function $draw_protect_brackets($s)
+  !$out = ""
+  !$i = 0
+  !$n = %strlen($s)
+  !$in_bracket = %false()
+  !while $i != $n
+    !$ch = %substr($s, $i, 1)
+    !if $ch == "[" && %strpos(%substr($s, $i + 1), "]") != -1
+      !$in_bracket = %true()
+      !$out = $out + $ch
+    !elseif $ch == "]"
+      !$in_bracket = %false()
+      !$out = $out + $ch
+    !elseif $in_bracket && $ch == " "
+      !$out = $out + "&#160;"
+    !else
+      !$out = $out + $ch
+    !endif
+    !$i = $i + 1
+  !endwhile
+  !return $out
+!endfunction
+
+!function $draw_circled_index($num)
+  !$digits = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵㊶㊷㊸㊹㊺㊻㊼㊽㊾㊿"
+  !$s = "" + $num
+  !$i = 0
+  !$len = %strlen($s)
+  !$is_num = ($len != 0)
+  !while $i != $len
+    !if %strpos("0123456789", %substr($s, $i, 1)) == -1
+      !$is_num = %false()
+    !endif
+    !$i = $i + 1
+  !endwhile
+  !if $is_num
+    !$n = %intval($s)
+    !if $n != 0
+      !$c = %substr($digits, $n - 1, 1)
+      !if $c != ""
+        !return $c + " "
+      !endif
+    !endif
+  !endif
+  !return $s + ". "
+!endfunction
+
+!unquoted function $getPrefix($index)
+  !if ($index == "")
+    !$num = Index()
+  !else
+    !$num = $index
+  !endif
+  !if %function_exists("Boundary_End")
+    !return $draw_circled_index($num)
+  !endif
+  !return $num + ": "
+!endfunction
+
+!unquoted procedure Rel_Back($from, $to, $label, $techn="", $descr="", $sprite="", $tags="", $link="", $index="")
+  !if %function_exists("Boundary_End")
+    !if ($show_index == %true())
+      !$pre = $getPrefix($index)
+    !else
+      !$pre = ""
+    !endif
+$getRel("<--", $from, $to, $pre + $label, $techn, $descr, $sprite, $tags, $link)
+  !else
+$getRel("<<--", $from, $to, $label, $techn, $descr, $sprite, $tags, $link)
+  !endif
+!endprocedure
+
+!function $getRel($direction, $alias1, $alias2, $label, $techn, $descr, $sprite, $tags, $link)
+  !$sprite = $toRelArg($sprite, $tags, "RelTagSprite")
+  !$techn = $toRelArg($techn, $tags, "RelTagTechn")
+  !$is_seq = %function_exists("Boundary_End")
+  !$rel = $alias1 + " " + $direction + " " + $alias2
+  !if ($tags != "")
+    !$rel = $rel + " " + $toStereos($tags)
+  !endif
+  !$rel = $rel + " : "
+  !if ($is_seq)
+    !if ($link != "")
+      !$rel = $rel + "[[" + $link + " "
+    !endif
+    !if ($sprite != "")
+      !$rel = $rel + $getSprite($sprite)
+      !if ($label != "")
+        !$rel = $rel + " "
+      !endif
+    !endif
+    !if ($link != "")
+      !$usedNewLine = "]]\n[[" + $link + " "
+      !$rel = $rel + $breakText($draw_protect_brackets($label), $usedNewLine) + "]]"
+    !else
+      !if ($label != "")
+        !$rel = $rel + $breakText($draw_protect_brackets($label), "\n")
+      !elseif ($techn == "")
+        !$rel = $rel + "<size:0>.</size>"
+      !endif
+    !endif
+    !if ($techn != "")
+      !if ($label != "" || $sprite != "")
+        !$rel = $rel + "\n"
+      !endif
+      !$rel = $rel + "[" + $draw_nbsp($techn) + "]"
+    !endif
+  !else
+    !if ($link != "")
+      !$rel = $rel + "**[[" + $link + " "
+    !endif
+    !if ($sprite != "")
+      !$rel = $rel + $getSprite($sprite)
+      !if ($label != "")
+        !$rel = $rel + " "
+      !endif
+    !endif
+    !if ($link != "")
+      !$usedNewLine = "]]**\n**[[" + $link + " "
+      !$rel = $rel + $breakText($draw_protect_brackets($label), $usedNewLine) + "]]**"
+    !else
+      !if ($label != "")
+        !$usedNewLine = "**\n**"
+        !$rel = $rel + "**" + $breakText($draw_protect_brackets($label), $usedNewLine) + "**"
+      !else
+        !$rel = $rel + "<size:0>.</size>"
+      !endif
+    !endif
+    !if ($techn != "")
+      !$rel = $rel + "\n//<size:" + $TECHN_FONT_SIZE + ">[" + $draw_nbsp($techn) + "]</size>//"
+    !endif
+  !endif
+  !if ($descr != "")
+    !$rel = $rel + "\n\n" + $breakDescr($descr, $REL_DESCR_MAX_CHAR_WIDTH)
+  !endif
+  !$prop = $getProps()
+  !if ($prop != "")
+    !$rel = $rel + $prop
+  !endif
+  !return $rel
+!endfunction
 !endif

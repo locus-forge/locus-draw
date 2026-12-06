@@ -176,6 +176,90 @@ describe("layout and geometry", () => {
     expect(imageElement?.x).toBeCloseTo(10 + (220 - 58) / 2);
   });
 
+  it("wraps handwritten Cyrillic bullets inside layout.node without overlap and starts bullets at the left margin by default", () => {
+    const scene = new Scene({ seed: 42, style: "handwritten", assetRegistry: AssetRegistry.bundled() });
+    const card = layout.node(scene, {
+      iconId: "etl_pipeline_dag",
+      title: "2. Батчинг и Files API",
+      width: 260,
+      bullets: [
+        "batch_documents: <= 120 КБ / батч",
+        "core: 10 док. -> 29 файлов -> 25 батчей",
+        "Загрузка в /mnt/session/uploads/corpus",
+      ],
+    });
+
+    const frame = card.elements[0];
+    const icon = card.elements.find((element) => element.type === "image");
+    const texts = card.elements.filter((element) => element.type === "text");
+    const [title, ...bullets] = texts;
+
+    expect(card.bindingTarget).toBe(frame);
+    expect(Array.isArray(frame.groupIds) && frame.groupIds.length).toBeGreaterThan(0);
+    expect(texts.every((t) => Array.isArray(t.groupIds) && t.groupIds[0] === (frame.groupIds as string[])[0])).toBe(true);
+    expect(icon).toBeDefined();
+    expect(title).toBeDefined();
+    expect(bullets).toHaveLength(3);
+
+    // Header layout: icon sits beside title, bullets start at the left card padding (full inner width).
+    expect(Number(icon!.x)).toBeCloseTo(Number(frame.x) + 16, 4);
+    expect(Number(title!.x)).toBeCloseTo(Number(icon!.x) + Number(icon!.width) + 12, 4);
+    for (const bullet of bullets) {
+      expect(Number(bullet.x)).toBeCloseTo(Number(frame.x) + 16, 4);
+      expect(Number(bullet.width)).toBeCloseTo(260 - 32, 4);
+      expect(String(bullet.text)).toContain("\n");
+      expect(Number(bullet.y) + Number(bullet.height)).toBeLessThanOrEqual(Number(frame.y) + Number(frame.height) - 16 + 0.5);
+    }
+    // Wrapped bullets never overlap each other or the header.
+    const headerBottom = Math.max(Number(icon!.y) + Number(icon!.height), Number(title!.y) + Number(title!.height));
+    expect(Number(bullets[0]!.y)).toBeGreaterThanOrEqual(headerBottom + 8);
+    for (let i = 1; i < bullets.length; i += 1) {
+      expect(Number(bullets[i]!.y)).toBeGreaterThanOrEqual(Number(bullets[i - 1]!.y) + Number(bullets[i - 1]!.height) + 4 - 0.5);
+    }
+  });
+
+  it("supports iconLayout: 'left-column' and measured auto-width on layout.node", () => {
+    const scene = new Scene({ seed: 43, style: "handwritten", assetRegistry: AssetRegistry.bundled() });
+    const leftCol = layout.node(scene, {
+      iconId: "news_document",
+      iconLayout: "left-column",
+      title: "1. Корпус и нормализация",
+      width: 300,
+      bullets: [
+        "normalize_any: PDF -> Claude, DOCX -> text",
+        "Штамп [SOURCE: ...] в начале файла",
+      ],
+    });
+    const frame = leftCol.elements[0];
+    const icon = leftCol.elements.find((element) => element.type === "image");
+    const texts = leftCol.elements.filter((element) => element.type === "text");
+    const [title, ...bullets] = texts;
+
+    expect(Number(icon!.x)).toBeCloseTo(Number(frame.x) + 16, 4);
+    expect(Number(title!.x)).toBeCloseTo(Number(icon!.x) + Number(icon!.width) + 12, 4);
+    for (const bullet of bullets) {
+      expect(Number(bullet.x)).toBeCloseTo(Number(title!.x), 4);
+      expect(Number(bullet.y) + Number(bullet.height)).toBeLessThanOrEqual(Number(frame.y) + Number(frame.height) - 16 + 0.5);
+    }
+    expect(Number(bullets[1]!.y)).toBeGreaterThanOrEqual(Number(bullets[0]!.y) + Number(bullets[0]!.height) + 4 - 0.5);
+
+    // Auto-width wraps bullets exceeding maxWidth cleanly instead of overflowing.
+    const auto = layout.node(scene, {
+      iconId: "memory_database",
+      title: "Versioned Memory Store (Wiki)",
+      bullets: [
+        "entities/ (shared) + relations/, metrics/, open_questions/ (per-doc)",
+        "30-дневная история версий и откат · лимит 100 КБ на файл",
+      ],
+    });
+    const autoFrame = auto.elements[0];
+    const autoBullets = auto.elements.filter((element) => element.type === "text").slice(1);
+    expect(Number(autoFrame.width)).toBeLessThanOrEqual(380);
+    expect(autoBullets.some((b) => String(b.text).includes("\n"))).toBe(true);
+    expect(Number(autoBullets[1]!.y)).toBeGreaterThanOrEqual(Number(autoBullets[0]!.y) + Number(autoBullets[0]!.height) + 4 - 0.5);
+    expect(Number(autoBullets[1]!.y) + Number(autoBullets[1]!.height)).toBeLessThanOrEqual(Number(autoFrame.y) + Number(autoFrame.height) - 16 + 0.5);
+  });
+
   it("builds named graph objects with auto-sized nodes and no index lookups", () => {
     const scene = new Scene({ seed: 49, assetRegistry: AssetRegistry.bundled() });
     const authoring = layout.row({
