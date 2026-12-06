@@ -2,7 +2,8 @@ import type { NativeFixedPointBinding } from "./bindings.js";
 import { BLUE, GRAY } from "./colors.js";
 import { nodeCard } from "./node.js";
 import type { Scene } from "./scene.js";
-import { fitText, measureText } from "./text.js";
+import { CardIconLayout, fitCard } from "../card/fit.js";
+import { fitText, measureText, textWidth } from "./text.js";
 import {
   Bounds,
   ElementLike,
@@ -523,6 +524,11 @@ export interface IconPanelOptions {
   bullets: string[];
   iconSize?: number;
   icon_size?: number;
+  iconGap?: number;
+  icon_gap?: number;
+  /** Icon placement when bullets are present: beside the title ("header", default) or in a dedicated left column ("left-column"). */
+  iconLayout?: CardIconLayout;
+  icon_layout?: CardIconLayout;
   titleSize?: number;
   title_size?: number;
   bulletSize?: number;
@@ -546,13 +552,15 @@ export interface NodeOptions extends Omit<IconPanelOptions, "bullets"> {
 }
 
 export function node(scene: Scene, options: NodeOptions): PlacedBlock {
-  const width = options.width ?? autoNodeWidth(options);
+  const width = options.width ?? autoNodeWidth(scene, options);
   const height = options.height ?? options.minHeight ?? options.min_height ?? autoNodeMinHeight(options);
   return iconPanel(scene, options.x ?? 0, options.y ?? 0, width, height, {
     title: options.title,
     iconId: options.iconId ?? options.icon_id,
     bullets: options.bullets ?? [],
     iconSize: options.iconSize ?? options.icon_size,
+    iconGap: options.iconGap ?? options.icon_gap,
+    iconLayout: options.iconLayout ?? options.icon_layout,
     titleSize: options.titleSize ?? options.title_size,
     bulletSize: options.bulletSize ?? options.bullet_size,
     bulletGap: options.bulletGap ?? options.bullet_gap,
@@ -568,69 +576,129 @@ export function iconPanel(scene: Scene, x: number, y: number, w: number, h: numb
   }
   const titleSize = options.titleSize ?? options.title_size ?? 17;
   const bulletSize = options.bulletSize ?? options.bullet_size ?? 13;
-  const bulletGap = options.bulletGap ?? options.bullet_gap ?? 22;
-  const iconSize = options.iconSize ?? options.icon_size ?? 58;
-  const titleTop = 14;
+  const metrics = scene.textMetrics === "approximate" ? undefined : scene.textMetrics;
   if (options.bullets.length === 0) {
-    const titleHeight = measureText(options.title, { size: titleSize, width: w - 36 }).height;
-    const iconTop = titleTop + titleHeight + 14;
+    const iconSize = options.iconSize ?? options.icon_size ?? 58;
+    const titleTop = 14;
+    const titleWidth = Math.max(1, w - 36);
+    const fittedTitle = fitText(options.title, {
+      id: "iconPanel.title",
+      width: titleWidth,
+      metrics,
+      size: titleSize,
+      minSize: Math.min(titleSize, 13),
+    });
+    const iconTop = titleTop + fittedTitle.height + 14;
     const bottomPadding = 18;
     const finalHeight = Math.max(h, iconTop + iconSize + bottomPadding);
     const elements: ElementLike[] = [
       scene.rect(x, y, w, finalHeight, { strokeWidth: 1 }),
-      scene.text(x + 18, y + titleTop, options.title, { size: titleSize, w: w - 36, align: "center", textRole: "title" }),
+      scene.text(x + 18, y + titleTop, fittedTitle.text, {
+        size: fittedTitle.size,
+        w: titleWidth,
+        align: "center",
+        lineHeight: fittedTitle.lineHeight,
+        textRole: "title",
+      }),
       scene.placeAsset(iconId, x + (w - iconSize) / 2, y + iconTop, iconSize),
     ];
-    return new PlacedBlock(elements, boundsFor(elements)).withBindingTarget(elements[0]);
+    return scene.group(elements).withBindingTarget(elements[0]);
   }
 
-  const iconTop = 50;
-  const bulletTop = Math.max(54, titleTop + measureText(options.title, { size: titleSize, width: w - 36 }).height + 18);
-  const bottomPadding = 20;
-  const bulletWidth = w - 125;
-  const minHeight = Math.max(
-    iconTop + iconSize + bottomPadding,
-    bulletTop + estimateBulletListHeight(options.bullets, bulletWidth, bulletSize, bulletGap) + bottomPadding,
-  );
-  const finalHeight = Math.max(h, minHeight);
-  const elements = panel(scene, x, y, w, finalHeight, { title: options.title, titleSize }).elements;
-  elements.push(scene.placeAsset(iconId, x + 28, y + iconTop, iconSize));
-  elements.push(...bulletList(scene, x + 105, y + bulletTop, options.bullets, {
-    textSize: bulletSize,
-    lineGap: bulletGap,
-    width: bulletWidth,
-  }).elements);
-  return new PlacedBlock(elements, boundsFor(elements)).withBindingTarget(elements[0]);
+  const iconLayout: CardIconLayout = options.iconLayout ?? options.icon_layout ?? "header";
+  const iconSize = options.iconSize ?? options.icon_size ?? (iconLayout === "header" ? 36 : 44);
+  const iconGap = options.iconGap ?? options.icon_gap ?? 12;
+  const padding = 16;
+  const rawBulletGap = options.bulletGap ?? options.bullet_gap;
+  const singleLineHeight = bulletSize * 1.22;
+  const rowGap = rawBulletGap === undefined
+    ? 6
+    : rawBulletGap > singleLineHeight
+      ? Math.max(4, rawBulletGap - singleLineHeight)
+      : Math.max(4, rawBulletGap);
+  const cardFit = fitCard({
+    metrics,
+    id: "iconPanel",
+    title: options.title,
+    rows: options.bullets.map((bullet, index) => ({
+      id: `iconPanel.bullet[${index}]`,
+      text: `- ${bullet}`,
+      size: bulletSize,
+      minSize: Math.min(bulletSize, 11),
+    })),
+    width: w,
+    minHeight: h,
+    padding,
+    titleSize,
+    titleMinSize: Math.min(titleSize, 13),
+    titleMaxLines: Number.POSITIVE_INFINITY,
+    rowSize: bulletSize,
+    rowMinSize: Math.min(bulletSize, 11),
+    rowMaxLines: Number.POSITIVE_INFINITY,
+    titleGap: 10,
+    rowGap,
+    iconId,
+    iconSize,
+    iconGap,
+    iconLayout,
+  });
+
+  const frame = scene.rect(x, y, cardFit.width, cardFit.height, { strokeWidth: 1 });
+  const elements: ElementLike[] = [frame];
+  if (cardFit.title) {
+    const titleY = iconLayout === "header" && cardFit.icon && cardFit.title.fitted.height < cardFit.icon.size
+      ? y + cardFit.icon.y + (cardFit.icon.size - cardFit.title.fitted.height) / 2
+      : y + cardFit.title.y;
+    elements.push(scene.text(x + cardFit.title.x, titleY, cardFit.title.fitted.text, {
+      size: cardFit.title.fitted.size,
+      w: cardFit.title.availableWidth,
+      lineHeight: cardFit.title.fitted.lineHeight,
+      textRole: "title",
+    }));
+  }
+  if (cardFit.icon) {
+    elements.push(scene.placeAsset(iconId, x + cardFit.icon.x, y + cardFit.icon.y, cardFit.icon.size));
+  }
+  for (const row of cardFit.rows) {
+    elements.push(scene.text(x + row.x, y + row.y, row.fitted.text, {
+      size: row.fitted.size,
+      w: row.availableWidth,
+      lineHeight: row.fitted.lineHeight,
+    }));
+  }
+  return scene.group(elements).withBindingTarget(frame);
 }
 
 export const icon_panel = iconPanel;
 
-function autoNodeWidth(options: NodeOptions): number {
+function autoNodeWidth(scene: Scene, options: NodeOptions): number {
   const minWidth = options.minWidth ?? options.min_width ?? 250;
   const maxWidth = options.maxWidth ?? options.max_width ?? 380;
   const titleSize = options.titleSize ?? options.title_size ?? 17;
   const bulletSize = options.bulletSize ?? options.bullet_size ?? 13;
-  const titleWidth = measureText(options.title, { size: titleSize }).width + 52;
+  const bullets = options.bullets ?? [];
+  const metrics = scene.textMetrics === "approximate" ? "approximate" : scene.textMetrics;
+  if (bullets.length === 0) {
+    const iconSize = options.iconSize ?? options.icon_size ?? 58;
+    const titleWidth = textWidth(options.title, titleSize, metrics) + 40;
+    return Math.ceil(Math.min(maxWidth, Math.max(minWidth, titleWidth, iconSize + 40)));
+  }
+  const iconLayout: CardIconLayout = options.iconLayout ?? options.icon_layout ?? "header";
+  const iconSize = options.iconSize ?? options.icon_size ?? (iconLayout === "header" ? 36 : 44);
+  const iconGap = options.iconGap ?? options.icon_gap ?? 12;
+  const padding = 16;
+  const iconSpace = iconSize + iconGap;
+  const titleWidth = textWidth(options.title, titleSize, metrics) + padding * 2 + iconSpace;
+  const bulletChrome = padding * 2 + (iconLayout === "left-column" ? iconSpace : 0);
   const bulletWidth = Math.max(
     0,
-    ...(options.bullets ?? []).map((bullet) => measureText(`- ${bullet}`, { size: bulletSize }).width + 138),
+    ...bullets.map((bullet) => textWidth(`- ${bullet}`, bulletSize, metrics) + bulletChrome),
   );
-  return Math.min(maxWidth, Math.max(minWidth, titleWidth, bulletWidth));
+  return Math.ceil(Math.min(maxWidth, Math.max(minWidth, titleWidth, bulletWidth)));
 }
 
 function autoNodeMinHeight(options: NodeOptions): number {
   return (options.bullets ?? []).length > 0 ? 112 : 92;
-}
-
-function estimateBulletListHeight(items: string[], width: number, textSize: number, lineGap: number, bullet = "-"): number {
-  let currentY = 0;
-  let bottom = 0;
-  for (const item of items) {
-    const height = measureText(`${bullet} ${item}`, { size: textSize, width }).height;
-    bottom = currentY + height;
-    currentY += Math.max(lineGap, height + 4);
-  }
-  return bottom;
 }
 
 export type BlockMap = Record<string, PlacedBlock>;

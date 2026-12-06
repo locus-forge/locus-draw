@@ -340,4 +340,20 @@ describe('shared browser card calculation', () => {
       expect(tinyCleared.width).toBe(0);
     }
   });
+
+  it('never strands a leading dash bullet alone on line 1 when the first token exceeds width', () => {
+    for (const metrics of ['approximate', 'handwritten', 'helvetica', 'monospace'] as const) {
+      const fitted = fitText('- /mnt/session/uploads/corpus/very_long_file.md', {
+        width: 180,
+        size: 13,
+        minSize: 13,
+        metrics,
+      });
+      expect(fitted.lines.length).toBeGreaterThan(1);
+      expect(fitted.lines[0]).not.toBe('-');
+      expect(fitted.lines[0].startsWith('- /')).toBe(true);
+      expect(fitted.width).toBeLessThanOrEqual(180);
+      expect(fitted.overflowed).toBe(false);
+    }
+  });
 });

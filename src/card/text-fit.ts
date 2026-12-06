@@ -197,9 +197,14 @@ function wrapParagraph(paragraph: string, width: number, size: number): string[]
 
   for (const word of words) {
     const firstGrapheme = graphemes.segment(word)[Symbol.iterator]().next().value?.segment ?? word;
-    if (lines.length === 0 && current === "•" && current.length + 1 + firstGrapheme.length <= maxChars && current.length + 1 + word.length > maxChars) {
+    if (
+      lines.length === 0
+      && (current === "•" || current === "-")
+      && current.length + 1 + firstGrapheme.length <= maxChars
+      && current.length + 1 + word.length > maxChars
+    ) {
       const pieces = splitToken(word);
-      current = "• ";
+      current = `${current} `;
       let hasWordContent = false;
       for (const piece of pieces) {
         if (hasWordContent && current.length + piece.length > maxChars) {
@@ -344,7 +349,7 @@ export function wrapMonospaceText(content: string, width: number, fontSize: numb
         pendingSpace += token;
         continue;
       }
-      const leadingBullet = lines.length === 0 && /^\s*•$/u.test(line);
+      const leadingBullet = lines.length === 0 && /^\s*[•-]$/u.test(line);
       if (line && monospaceTextWidth(line + pendingSpace + token, fontSize) > width) {
         const firstGrapheme = graphemes.segment(token)[Symbol.iterator]().next().value?.segment ?? token;
         if (leadingBullet && pendingSpace && monospaceTextWidth(line + pendingSpace + firstGrapheme, fontSize) <= width) {

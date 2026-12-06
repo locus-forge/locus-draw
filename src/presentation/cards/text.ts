@@ -82,7 +82,7 @@ export function wrapNativeText(
     const nextLine = () => { lines.push(line); line = ''; pendingSpace = ''; };
     for (const token of tokens) {
       if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
-      const leadingBullet = !legacyBullets && lines.length === 0 && /^\s*•$/u.test(line);
+      const leadingBullet = !legacyBullets && lines.length === 0 && /^\s*[•-]$/u.test(line);
       if (line && measure(line + pendingSpace + token, fontSize) > width) {
         const firstGrapheme = graphemes.segment(token)[Symbol.iterator]().next().value?.segment ?? token;
         if (leadingBullet && pendingSpace && measure(line + pendingSpace + firstGrapheme, fontSize) <= width) {
@@ -203,13 +203,13 @@ export function balanceSingleParagraph(
     }
     lo = Math.min(lo, hi);
   }
-  const hadAttachedBullet = /^\s*•\s+\S/u.test(initialLines[0] ?? '');
+  const hadAttachedBullet = /^\s*[•-]\s+\S/u.test(initialLines[0] ?? '');
   let best = initialLines;
   for (let step = 0; step < 12 && lo <= hi; step += 1) {
     const mid = Math.floor((lo + hi) / 2);
     const candidate = wrap(paragraph, mid, size);
     const fitsWidth = candidate.every((line) => measure(line, size) <= maxWidth);
-    const strandsBullet = hadAttachedBullet && /^\s*•\s*$/u.test(candidate[0] ?? '');
+    const strandsBullet = hadAttachedBullet && /^\s*[•-]\s*$/u.test(candidate[0] ?? '');
     if (candidate.length <= targetCount && fitsWidth && !strandsBullet) {
       best = candidate;
       hi = mid - 1;

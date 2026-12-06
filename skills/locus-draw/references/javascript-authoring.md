@@ -31,12 +31,20 @@ when running `.mjs` scripts against a global installation.
 
 ## Measured cards and text
 
-For cards with titles and body copy, prefer `nodeCard(...)` over hand-built
-`scene.rect()` + `scene.text()` + manual `\n` breaks. On
-`new Scene({ style: "handwritten" })`, `nodeCard` wraps text with Excalifont
-metrics automatically, computes card height, groups elements, and exposes
-`.block` (with `bindingTarget`) for `layout.row`, `layout.column`,
-`layout.fitPanel`, and `layout.connectRouted`.
+For cards with titles, optional icons (`iconId`), and bullet or body copy, prefer
+`nodeCard(...)` or `layout.node(...)` over hand-built `scene.rect()` + `scene.text()`
++ manual `\n` breaks. On `new Scene({ style: "handwritten" })`, both primitives
+measure and wrap titles and bullets with Excalifont metrics (including Cyrillic),
+grow card height automatically so wrapped lines never overlap, and group their
+elements with a native `bindingTarget` for `layout.row`, `layout.column`,
+`layout.section`, `layout.fitPanel`, and `layout.connectRouted`.
+
+By default (`iconLayout: "header"`), an icon sits beside the title in the card
+header and bullets start cleanly at the left margin across the full inner width
+of the card. Pass `iconLayout: "left-column"` when you want a vertically
+centered icon column on the left with the title and wrapped bullets stacked on
+the right. Let the card primitive wrap and grow vertically instead of widening
+cards, shrinking gaps, or trimming copy by hand to prevent collisions.
 
 ```js
 import { Scene, layout, nodeCard } from "@locus-forge/locus-draw";
