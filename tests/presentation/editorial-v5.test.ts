@@ -8,7 +8,7 @@ import {
 } from '../../src/presentation/relationLabels.js';
 import { buildScene, presentation, type DrawLayoutInput, type SceneElement } from '../../src/scene/api.js';
 import { drawingModel } from '../../src/scene/input.js';
-import { parsePlantumlSource, printPlantumlPreview, printPlantumlSource, toDrawing, validateDiagramSource, type CardWidthPolicy, type DiagramSource } from '../../src/source/index.js';
+import { DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH, parsePlantumlSource, printPlantumlPreview, printPlantumlSource, toDrawing, validateDiagramSource, type CardWidthPolicy, type DiagramSource } from '../../src/source/index.js';
 import { snapshot } from '../geometry/helpers.js';
 
 const {
@@ -142,10 +142,10 @@ it('accounts for icons, shape cuts and authored lines while allowing a badge bel
   ];
   const cardWidths = (policy: CardWidthPolicy) => measureCards(source(nodes, policy));
   const cards = cardWidths({ mode: 'fit-title' });
-  expect([...cards.values()].map(card => card.width)).toEqual([320, 320, 420, 320, 420, 320, 420, 320]);
+  expect([...cards.values()].map(card => card.width)).toEqual([320, 320, 420, 320, 480, 320, 420, 320]);
   expect(nameText(cards.get('authored')!)).toBe(label + '\n' + label);
   expect(cards.get('badge')!.badgeBox!.y).toBeGreaterThan(cards.get('badge')!.tiers[0].y! + cards.get('badge')!.tiers[0].height);
-  expect(cardWidths({ mode: 'fit-title', hexagonMaxWidth: 500 }).get('decision')!.width).toBe(480);
+  expect(cardWidths({ mode: 'fit-title', hexagonMaxWidth: 420 }).get('decision')!.width).toBe(420);
   expect(cardWidths({ mode: 'fit-title', maxWidth: 380, hexagonMaxWidth: 500 }).get('decision')!.width).toBe(380);
 
   const model = drawingModel(toDrawing(source(nodes)));
@@ -282,10 +282,10 @@ it.skipIf(!storyRoot)('preserves the saved editorial-v4 story labels and fits th
   }
   const runtime = await createLayoutRuntime();
   for (const [maxWidth, hexagonMaxWidth, expected] of [
-    [512, undefined, ['ch_sma', 'ch_news_lbl', 'verdict_today']],
-    [560, undefined, ['verdict_today']],
-    [512, 480, ['ch_sma', 'ch_news_lbl']],
-    [560, 480, []],
+    [512, undefined, ['ch_sma', 'ch_news_lbl']],
+    [560, undefined, []],
+    [512, 420, ['ch_sma', 'ch_news_lbl', 'verdict_today']],
+    [560, 420, ['verdict_today']],
   ] as const) {
     const v5: DiagramSource = { ...story, profile: 'editorial-v5',
       layout: { ...story.layout, cardWidthPolicy: { mode: 'fit-title', maxWidth, ...(hexagonMaxWidth && { hexagonMaxWidth }) } } };
@@ -366,4 +366,86 @@ it('places badges predictably on a dedicated row in editorial-v5 while preservin
     expect(shortBadge.y).toBeLessThan(shortTitle.y + shortTitle.height!);
     expect(shortBadge.x).toBeGreaterThan(shortTitle.x);
   }
+});
+
+it('defaults fit-title decision hexagons to 512 for Cyrillic and long titles while honoring explicit overrides', () => {
+  expect(DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH).toBe(512);
+  expect(presentation.DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH).toBe(512);
+
+  // Realistic Russian decision titles:
+  // - cyrillicFit needs ~501 units (> 480 and <= 512, so it fits cleanly at the 512 default)
+  // - cyrillicOver needs ~542 units (> 512 and <= 560, so it caps at 512 by default and fits at 560 when raised)
+  const cyrillicFit = 'Достаточно ли ликвидности по сделке?';
+  const cyrillicOver = 'Пройдена ли проверка параметров сделки?';
+  const nodes: DiagramSource['nodes'] = [
+    { id: 'fit512', kind: 'decision', label: cyrillicFit },
+    { id: 'over512', kind: 'decision', label: cyrillicOver },
+    { id: 'pinned', kind: 'decision', label: cyrillicFit, width: 390 },
+    { id: 'tierWide', kind: 'decision', label: cyrillicFit, size: 'extra-wide' },
+  ];
+
+  const defaultFit = measureCards(source(nodes, { mode: 'fit-title' }));
+  expect(defaultFit.get('fit512')!.width).toBe(512);
+  expect(nameText(defaultFit.get('fit512')!)).toBe(cyrillicFit);
+  expect(defaultFit.get('over512')!.width).toBe(512);
+  expect(nameText(defaultFit.get('over512')!)).toContain('\n');
+  expect(defaultFit.get('pinned')!.width).toBe(390);
+  expect(defaultFit.get('tierWide')!.width).toBe(512);
+
+  // Default fit-title emits no wrap warning for fit512, and reports hexagon cap at 512 for over512.
+  const defaultBuilt = buildScene(toDrawing(source([nodes[0], nodes[1]], { mode: 'fit-title' })));
+  const defaultWrap = defaultBuilt.diagnostics.find(item => item.code === 'CARD_TITLE_WRAP')!;
+  expect(defaultWrap.ids).toEqual(['over512']);
+  expect(defaultWrap.message).toContain('uses 512');
+  expect(defaultWrap.message).toContain('hexagon cap reached');
+  expect(defaultWrap.message).toContain('Suggested width 560.');
+
+  // Explicit hexagonMaxWidth: 420 restores the narrower 420 cap and warns on fit512.
+  const narrowCapBuilt = buildScene(toDrawing(source([nodes[0]], { mode: 'fit-title', hexagonMaxWidth: 420 })));
+  expect(narrowCapBuilt.elements.find(e => e.id === 'lm:node:fit512:shape')!.width).toBe(420);
+  expect(narrowCapBuilt.elements.find(e => e.id === 'lm:node:fit512:name')!.text).toContain('\n');
+  const narrowWrap = narrowCapBuilt.diagnostics.find(item => item.code === 'CARD_TITLE_WRAP')!;
+  expect(narrowWrap.ids).toEqual(['fit512']);
+  expect(narrowWrap.message).toContain('uses 420');
+  expect(narrowWrap.message).toContain('hexagon cap reached');
+  expect(narrowWrap.message).toContain('Suggested width 512.');
+
+  // Raising hexagonMaxWidth to 560 lets over512 fit on one line without warnings.
+  const raisedBuilt = buildScene(toDrawing(source([nodes[0], nodes[1]], { mode: 'fit-title', hexagonMaxWidth: 560 })));
+  expect(raisedBuilt.elements.find(e => e.id === 'lm:node:over512:shape')!.width).toBe(560);
+  expect(raisedBuilt.elements.find(e => e.id === 'lm:node:over512:name')!.text).toBe(cyrillicOver);
+  expect(raisedBuilt.diagnostics.filter(item => item.code === 'CARD_TITLE_WRAP')).toEqual([]);
+
+  // Lowering maxWidth below 512 with hexagonMaxWidth omitted clamps to maxWidth (hexagon cap inactive).
+  const maxWidthClamped = buildScene(toDrawing(source([nodes[0]], { mode: 'fit-title', maxWidth: 460 })));
+  expect(maxWidthClamped.elements.find(e => e.id === 'lm:node:fit512:shape')!.width).toBe(460);
+  const clampedWrap = maxWidthClamped.diagnostics.find(item => item.code === 'CARD_TITLE_WRAP')!;
+  expect(clampedWrap.ids).toEqual(['fit512']);
+  expect(clampedWrap.message).toContain('uses 460');
+  expect(clampedWrap.message).toContain('hexagon cap inactive');
+
+  // Explicit node.width and tier mode (extra-wide: 520 on v5, 420 on v4, 280/360 on c4-modern-v2) remain preserved.
+  const tierCards = measureCards(source([nodes[2], nodes[3]], { mode: 'tier' }));
+  expect(tierCards.get('pinned')!.width).toBe(390);
+  expect(tierCards.get('tierWide')!.width).toBe(520);
+
+  const v4Tier = measureCards({ ...source([{ id: 'd', kind: 'decision', label: cyrillicFit, size: 'extra-wide' }]), profile: 'editorial-v4' });
+  expect(v4Tier.get('d')!.width).toBe(420);
+  const modernTier = measureCards({ ...source([
+    { id: 'd', kind: 'decision', label: cyrillicFit },
+    { id: 'w', kind: 'decision', label: cyrillicFit, size: 'wide' },
+  ]), profile: 'c4-modern-v2' });
+  expect(modernTier.get('d')!.width).toBe(280);
+  expect(modernTier.get('w')!.width).toBe(360);
+
+  // Versioned title-first profiles opting into fit-title share the 512 default hexagon cap.
+  const v4Fitted = measureCards({ ...source([{ id: 'd', kind: 'decision', label: cyrillicFit }], { mode: 'fit-title' }), profile: 'editorial-v4' });
+  expect(v4Fitted.get('d')!.width).toBe(512);
+  expect(nameText(v4Fitted.get('d')!)).toBe(cyrillicFit);
+
+  // c4-modern-v2 uses 24-unit titles, so a 28-char Cyrillic decision title (needs 490 units) quantizes to 512 on one line.
+  const modernCyrillicFit = 'Подтверждён ли лимит сделки?';
+  const modernFitted = measureCards({ ...source([{ id: 'd', kind: 'decision', label: modernCyrillicFit }], { mode: 'fit-title' }), profile: 'c4-modern-v2' });
+  expect(modernFitted.get('d')!.width).toBe(512);
+  expect(nameText(modernFitted.get('d')!)).toBe(modernCyrillicFit);
 });

@@ -21,7 +21,7 @@ export const FIT_TITLE_MIN_CAP = 320;
 export const FIT_TITLE_MAX_CAP = NODE_WIDTH_MAX;
 export const FIT_TITLE_WIDTH_STEPS = Object.freeze([320, 420, 480, 512, 560] as const);
 export const DEFAULT_FIT_TITLE_MAX_WIDTH = 560;
-export const DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH = 420;
+export const DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH = 512;
 export const isModernProfile = (profile: unknown): profile is typeof C4_MODERN_PROFILE | typeof C4_MODERN_V2_PROFILE =>
   profile === C4_MODERN_PROFILE || profile === C4_MODERN_V2_PROFILE;
 export const TASK_CARD_PROFILE = 'task-card-v1';
