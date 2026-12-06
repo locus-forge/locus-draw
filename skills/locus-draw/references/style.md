@@ -1,10 +1,26 @@
 # Style a PlantUML source
 
 Choose the appearance using [settings precedence](settings.md#apply-the-skill-recommendations).
-For handwritten, use `build --style handwritten`; no style include is needed.
-For `plantuml`, keep the source styling. Use a local style include when the
-selected appearance is `draw` or a custom `.iuml`. JavaScript appearance is set in the script
-using the [JS/TS authoring API](javascript-authoring.md).
+For handwritten, use `build --style handwritten` to switch transferred text to
+Excalifont. Note that `--style handwritten` only changes the font—it does **not**
+override PlantUML's default colors or wrapping. For `plantuml`, keep the source
+styling. Use a local style include (`draw-style.iuml` or a custom `.iuml`) when
+the selected appearance is `draw`, when using a custom `.iuml`, or whenever a
+C4 / `<C4/C4_Sequence>` source needs Draw's high-contrast black arrows, text,
+and compact label wrapping alongside `--style handwritten`. JavaScript
+appearance is set in the script using the
+[JS/TS authoring API](javascript-authoring.md).
+
+## Ink and contrast
+
+Keep primary text crisp black (`#000000`, or `#0f172a` in JS/TS). Use balanced
+gray (`#52647A`) for standard arrows and lighter muted gray (`#64748B` /
+`#7A8797`) for dashed lines, lifelines, boundary frames, and external systems so
+the text stands out cleanly over the connectors. Standard C4-PlantUML libraries
+(`<C4/C4_Context>`, `<C4/C4_Container>`, `<C4/C4_Component>`,
+`<C4/C4_Sequence>`, `<C4/C4_Dynamic>`) default relation text to low-contrast
+`#666666` gray; either include `draw-style.iuml` after the C4 include or set
+`UpdateRelStyle("#000000", "#52647A")` explicitly.
 
 ## Copy a style beside the source
 
@@ -40,11 +56,17 @@ Rel(visitor, portal, "Submits details")
 @enduml
 ```
 
-The bundled style sets fills, borders, text colors, and corner radius. It
-adds C4 styles when a C4 library was included first. Later PlantUML settings
-win. In C4 a later `UpdateElementStyle` also resets that element type's rounded
-corners. An `@startdot` source uses Graphviz attributes and cannot include
-the Draw style file.
+The bundled style sets fills, borders, crisp black text (`#000000`), balanced
+gray arrows (`#52647A`), and corner radius. It adds C4 styles when a C4 library
+was included first, and for `<C4/C4_Sequence>` it also widens message wrapping
+(`wrapWidth 185`, `maxMessageSize 185`), adds horizontal participant margin
+(`Margin 0 36`) so Excalifont labels stay clear of lifelines, keeps dashed
+lifelines muted gray (`#64748B`), places `[techn]` on its own unbroken line,
+formats `SHOW_INDEX()` steps as circled numbers (`①`–`㊿`, falling back to `51.`
+beyond 50 or for custom strings), and numbers `Rel_Back` return arrows too. Later PlantUML settings win. In C4 a later
+`UpdateElementStyle` also resets that element type's rounded corners. An
+`@startdot` source uses Graphviz attributes and cannot include the Draw style
+file.
 
 PlantUML styles must be referenced by the source; the handwritten preset is
 applied to the transferred scene. If a copy is already

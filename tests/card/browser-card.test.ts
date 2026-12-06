@@ -356,4 +356,46 @@ describe('shared browser card calculation', () => {
       expect(fitted.overflowed).toBe(false);
     }
   });
+
+  it('keeps bracketed [tag] phrases intact as single words when wrapping across all metrics', () => {
+    for (const metrics of ['approximate', 'handwritten', 'helvetica', 'monospace'] as const) {
+      const fitted = fitText('7: Cross-read wiki and raw batches [9 resolved / 1 unres / 303 open]', {
+        width: 280,
+        size: 12,
+        minSize: 12,
+        metrics,
+        balanceLines: true,
+      });
+      expect(fitted.lines.some((line) => line.includes('[9 resolved / 1 unres / 303 open]'))).toBe(true);
+      expect(fitted.lines.length).toBeLessThanOrEqual(2);
+    }
+
+    const shortWithTag = fitText('3: step.parallel(25): extract facts [withRetry x1]', {
+      width: 210,
+      size: 12,
+      minSize: 12,
+      metrics: 'helvetica',
+    });
+    expect(shortWithTag.lines.length).toBe(2);
+    expect(shortWithTag.lines[1]).toContain('[withRetry x1]');
+
+    const narrowFallback = fitText('Read [9 resolved / 1 unres / 303 open]', {
+      width: 110,
+      size: 12,
+      minSize: 12,
+      metrics: 'helvetica',
+    });
+    expect(narrowFallback.lines[0]).toBe('Read');
+    expect(narrowFallback.lines.slice(1).join(' ')).toBe('[9 resolved / 1 unres / 303 open]');
+    expect(narrowFallback.width).toBeLessThanOrEqual(110);
+
+    const unclosed = fitText('Draft [unclosed bracket label here', {
+      width: 120,
+      size: 12,
+      minSize: 12,
+      metrics: 'helvetica',
+    });
+    expect(unclosed.lines.length).toBeGreaterThan(1);
+    expect(unclosed.width).toBeLessThanOrEqual(120);
+  });
 });

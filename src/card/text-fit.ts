@@ -1,6 +1,6 @@
 import { handwrittenTextWidth } from "../presentation/cards/handwrittenMetrics.js";
 import { balanceSingleParagraph, cascadiaTextWidth, wrapNativeText } from "../presentation/cards/text.js";
-import { measureText as nativeWidth, wrapText as nativeWrap } from "../graph-layout/text.js";
+import { measureText as nativeWidth, tokenizeParagraph, wrapText as nativeWrap } from "../graph-layout/text.js";
 
 /**
  * Measured-text primitive. Unlike `Scene.text` / `measureText` (which only
@@ -188,18 +188,18 @@ function wrapText(content: string, width: number, size: number): string[] {
 
 function wrapParagraph(paragraph: string, width: number, size: number): string[] {
   const maxChars = maxCharsForWidth(width, size);
-  const words = paragraph.split(/\s+/).filter((word) => word.length > 0);
+  const words = tokenizeParagraph(paragraph).filter((word) => word.length > 0 && !/^\s+$/u.test(word));
   if (words.length === 0) {
     return [""];
   }
   const lines: string[] = [];
   let current = "";
-
-  for (const word of words) {
+  const pushWord = (word: string, allowInnerSpaceBreak: boolean): void => {
     const firstGrapheme = graphemes.segment(word)[Symbol.iterator]().next().value?.segment ?? word;
     if (
       lines.length === 0
       && (current === "•" || current === "-")
+      && !/\s/u.test(word)
       && current.length + 1 + firstGrapheme.length <= maxChars
       && current.length + 1 + word.length > maxChars
     ) {
@@ -227,17 +227,23 @@ function wrapParagraph(paragraph: string, width: number, size: number): string[]
           hasWordContent = true;
         }
       }
-      continue;
+      return;
     }
     if (word.length > maxChars) {
       if (current.length > 0) {
         lines.push(current);
         current = "";
       }
+      if (allowInnerSpaceBreak && /\s/u.test(word)) {
+        for (const inner of word.split(/\s+/).filter((part) => part.length > 0)) {
+          pushWord(inner, false);
+        }
+        return;
+      }
       const tokenLines = wrapLongToken(word, maxChars);
       lines.push(...tokenLines.slice(0, -1));
       current = tokenLines[tokenLines.length - 1] ?? "";
-      continue;
+      return;
     }
     if (current.length === 0) {
       current = word;
@@ -247,6 +253,10 @@ function wrapParagraph(paragraph: string, width: number, size: number): string[]
       lines.push(current);
       current = word;
     }
+  };
+
+  for (const word of words) {
+    pushWord(word, true);
   }
   if (current.length > 0) {
     lines.push(current);
@@ -336,7 +346,7 @@ function ellipsize(lines: string[], maxLines: number, width: number, size: numbe
 export function wrapMonospaceText(content: string, width: number, fontSize: number): string[] {
   return content.replace(/\r\n?/gu, "\n").split("\n").flatMap((paragraph) => {
     const lines: string[] = [];
-    const tokens = paragraph.match(/\s+|\S+/gu) ?? [];
+    const tokens = tokenizeParagraph(paragraph);
     let line = "";
     let pendingSpace = "";
     const nextLine = () => {
@@ -344,15 +354,11 @@ export function wrapMonospaceText(content: string, width: number, fontSize: numb
       line = "";
       pendingSpace = "";
     };
-    for (const token of tokens) {
-      if (/^\s+$/u.test(token)) {
-        pendingSpace += token;
-        continue;
-      }
+    const pushToken = (token: string, allowInnerSpaceBreak: boolean) => {
       const leadingBullet = lines.length === 0 && /^\s*[•-]$/u.test(line);
       if (line && monospaceTextWidth(line + pendingSpace + token, fontSize) > width) {
         const firstGrapheme = graphemes.segment(token)[Symbol.iterator]().next().value?.segment ?? token;
-        if (leadingBullet && pendingSpace && monospaceTextWidth(line + pendingSpace + firstGrapheme, fontSize) <= width) {
+        if (leadingBullet && pendingSpace && !/\s/u.test(token) && monospaceTextWidth(line + pendingSpace + firstGrapheme, fontSize) <= width) {
           line += pendingSpace;
           pendingSpace = "";
           const pieces = splitToken(token);
@@ -376,7 +382,7 @@ export function wrapMonospaceText(content: string, width: number, fontSize: numb
               hasWordContent = true;
             }
           }
-          continue;
+          return;
         }
         nextLine();
       }
@@ -385,9 +391,19 @@ export function wrapMonospaceText(content: string, width: number, fontSize: numb
       pendingSpace = "";
       if (monospaceTextWidth(line + prefix + token, fontSize) <= width) {
         line += prefix + token;
-        continue;
+        return;
       }
       if (line) nextLine();
+      if (allowInnerSpaceBreak && /\s/u.test(token)) {
+        for (const inner of token.match(/\s+|\S+/gu) ?? [token]) {
+          if (/^\s+$/u.test(inner)) {
+            pendingSpace += inner;
+            continue;
+          }
+          pushToken(inner, false);
+        }
+        return;
+      }
       const pieces = splitToken(token);
       if (!line && leadingSpace && pieces.length > 0 && monospaceTextWidth(leadingSpace + pieces[0], fontSize) <= width) {
         line = leadingSpace;
@@ -403,6 +419,13 @@ export function wrapMonospaceText(content: string, width: number, fontSize: numb
           line += segment;
         }
       }
+    };
+    for (const token of tokens) {
+      if (/^\s+$/u.test(token)) {
+        pendingSpace += token;
+        continue;
+      }
+      pushToken(token, true);
     }
     lines.push(pendingSpace && monospaceTextWidth(line + pendingSpace, fontSize) <= width ? line + pendingSpace : line);
     return lines;

@@ -33,14 +33,15 @@ Read [`plantuml.puml`](../../assets/types/c4-container/plantuml.puml) with these
 | 1–2 | Opens a UML diagram and loads the standard C4 container macros, including the system boundary and database container. |
 | 4–6 | Titles the view, prefers left-to-right layout, and uses flat fills without shadows. |
 | 7 | Overrides the container fill after loading the C4 library. |
-| 9 | Opens the Library Loans system boundary. |
-| 10 | Adds Reader Web with its React technology and interface responsibility. |
-| 11 | Adds Loan API with its Node.js technology and request-handling responsibility. |
-| 12 | Uses `ContainerDb` for the PostgreSQL Loan Store so its durable storage role has a cylinder shape. |
-| 13 | Closes the system boundary. The three declarations above are its members. |
-| 15 | Sends loan requests from the web unit to the API over HTTPS. |
-| 16 | Sends database writes from the API to the store over SQL. |
-| 17 | Closes the UML diagram. |
+| 8 | Overrides C4's default `#666666` gray relation labels with crisp black text and slate-gray arrows. |
+| 10 | Opens the Library Loans system boundary. |
+| 11 | Adds Reader Web with its React technology and interface responsibility. |
+| 12 | Adds Loan API with its Node.js technology and request-handling responsibility. |
+| 13 | Uses `ContainerDb` for the PostgreSQL Loan Store so its durable storage role has a cylinder shape. |
+| 14 | Closes the system boundary. The three declarations above are its members. |
+| 16 | Sends loan requests from the web unit to the API over HTTPS. |
+| 17 | Sends database writes from the API to the store over SQL. |
+| 18 | Closes the UML diagram. |
 
 ## Limits
 

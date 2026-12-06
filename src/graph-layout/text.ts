@@ -43,6 +43,11 @@ function splitHyphenPieces(token: string, graphemes: Intl.Segmenter): string[] {
   return pieces.length ? pieces : [token];
 }
 
+/** Tokenize a paragraph into whitespace and word tokens while keeping balanced `[...]` spans intact. */
+export function tokenizeParagraph(paragraph: string): string[] {
+  return paragraph.match(/\s+|(?:[^\s\[\]]|\[[^\[\]\r\n]*\]|[\[\]])+/gu) ?? [];
+}
+
 /** Native display wrapping changes only line breaks, never the source or word
  * spelling. Browser allocation supplies actual Helvetica measurements. */
 export function wrapText(
@@ -55,15 +60,27 @@ export function wrapText(
   const legacyBullets = Boolean(options?.legacyBullets);
   const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
   return content.replace(/\r\n?/gu, '\n').split('\n').map(paragraph => {
-    const lines: string[] = [], tokens = paragraph.match(/\s+|\S+/gu) || [];
+    const lines: string[] = [], tokens = tokenizeParagraph(paragraph);
     let line = '', pendingSpace = '';
     const nextLine = () => { lines.push(line); line = ''; pendingSpace = ''; };
-    for (const token of tokens) {
-      if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
+    const pushOverwideWord = (word: string) => {
+      // Prefer authored hyphens as word boundaries. Only a still-overwide
+      // segment may fall back to grapheme wrapping.
+      const pieces = word.match(/.*?-(?=.)|.+/gu) || [word];
+      for (const piece of pieces) {
+        if (line && measure(line + piece, fontSize) > width) nextLine();
+        if (measure(piece, fontSize) <= width) { line += piece; continue; }
+        for (const { segment } of graphemes.segment(piece)) {
+          if (line && measure(line + segment, fontSize) > width) nextLine();
+          line += segment;
+        }
+      }
+    };
+    const pushToken = (token: string, allowInnerSpaceBreak: boolean) => {
       const leadingBullet = !legacyBullets && lines.length === 0 && /^\s*[•-]$/u.test(line);
       if (line && measure(line + pendingSpace + token, fontSize) > width) {
         const firstGrapheme = graphemes.segment(token)[Symbol.iterator]().next().value?.segment ?? token;
-        if (leadingBullet && pendingSpace && measure(line + pendingSpace + firstGrapheme, fontSize) <= width) {
+        if (leadingBullet && pendingSpace && !/\s/u.test(token) && measure(line + pendingSpace + firstGrapheme, fontSize) <= width) {
           line += pendingSpace;
           pendingSpace = '';
           const pieces = splitHyphenPieces(token, graphemes);
@@ -77,25 +94,26 @@ export function wrapText(
               hasWordContent = true;
             }
           }
-          continue;
+          return;
         }
         nextLine();
       }
       const prefix = pendingSpace && measure(line + pendingSpace + token, fontSize) <= width ? pendingSpace : '';
       pendingSpace = '';
-      if (measure(line + prefix + token, fontSize) <= width) { line += prefix + token; continue; }
+      if (measure(line + prefix + token, fontSize) <= width) { line += prefix + token; return; }
       if (line) nextLine();
-      // Prefer authored hyphens as word boundaries. Only a still-overwide
-      // segment may fall back to grapheme wrapping.
-      const pieces = token.match(/.*?-(?=.)|.+/gu) || [token];
-      for (const piece of pieces) {
-        if (line && measure(line + piece, fontSize) > width) nextLine();
-        if (measure(piece, fontSize) <= width) { line += piece; continue; }
-        for (const { segment } of graphemes.segment(piece)) {
-          if (line && measure(line + segment, fontSize) > width) nextLine();
-          line += segment;
+      if (allowInnerSpaceBreak && /\s/u.test(token)) {
+        for (const inner of token.match(/\s+|\S+/gu) || [token]) {
+          if (/^\s+$/u.test(inner)) { pendingSpace += inner; continue; }
+          pushToken(inner, false);
         }
+        return;
       }
+      pushOverwideWord(token);
+    };
+    for (const token of tokens) {
+      if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
+      pushToken(token, true);
     }
     lines.push(pendingSpace && measure(line + pendingSpace, fontSize) <= width ? line + pendingSpace : line);
     return lines.join('\n');

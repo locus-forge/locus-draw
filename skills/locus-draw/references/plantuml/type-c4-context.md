@@ -35,14 +35,15 @@ Read [`plantuml.puml`](../../assets/types/c4-context/plantuml.puml) with these l
 | 5 | Sets the preferred left-to-right reading direction for the C4 layout. |
 | 6 | Removes shadows so the transfer needs no shadow approximation. |
 | 7 | Gives external systems a muted fill to distinguish them from the portal. |
-| 9 | Declares the initiating human as the alias `visitor`. |
-| 10 | Makes `portal` the focus and states its purpose in a short description. |
-| 11 | Places Identity Registry outside the system in scope. |
-| 12 | Places Mail Relay outside the same scope. |
-| 14 | Draws the Visitor-to-Portal submission. |
-| 15 | Draws the verification request from the Portal to Identity Registry. |
-| 16 | Draws permit delivery from the Portal through Mail Relay. |
-| 17 | Closes the diagram. |
+| 8 | Overrides C4's default `#666666` gray relation labels with crisp black text and slate-gray arrows. |
+| 10 | Declares the initiating human as the alias `visitor`. |
+| 11 | Makes `portal` the focus and states its purpose in a short description. |
+| 12 | Places Identity Registry outside the system in scope. |
+| 13 | Places Mail Relay outside the same scope. |
+| 15 | Draws the Visitor-to-Portal submission. |
+| 16 | Draws the verification request from the Portal to Identity Registry. |
+| 17 | Draws permit delivery from the Portal through Mail Relay. |
+| 18 | Closes the diagram. |
 
 ## Limits
 

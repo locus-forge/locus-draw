@@ -1,4 +1,5 @@
 import { EDITORIAL_V5_PROFILE } from '../../source/profiles.js';
+import { tokenizeParagraph } from '../../graph-layout/text.js';
 import { handwrittenTextWidth } from './handwrittenMetrics.js';
 const nativeAdvances: Record<string, number | undefined> = {
   ' ': 278, '!': 278, '"': 355, '#': 556, '$': 556, '%': 889, '&': 667,
@@ -77,15 +78,27 @@ export function wrapNativeText(
 ) {
   const legacyBullets = Boolean(options?.legacyBullets);
   return content.replace(/\r\n?/gu, '\n').split('\n').map(paragraph => {
-    const lines: string[] = [], tokens = paragraph.match(/\s+|\S+/gu) || [];
+    const lines: string[] = [], tokens = tokenizeParagraph(paragraph);
     let line = '', pendingSpace = '';
     const nextLine = () => { lines.push(line); line = ''; pendingSpace = ''; };
-    for (const token of tokens) {
-      if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
+    const pushOverwideWord = (word: string) => {
+      // Prefer authored hyphens as word boundaries. Only a still-overwide
+      // segment may fall back to grapheme wrapping.
+      const pieces = word.match(/.*?-(?=.)|.+/gu) || [word];
+      for (const piece of pieces) {
+        if (line && measure(line + piece, fontSize) > width) nextLine();
+        if (measure(piece, fontSize) <= width) { line += piece; continue; }
+        for (const { segment } of graphemes.segment(piece)) {
+          if (line && measure(line + segment, fontSize) > width) nextLine();
+          line += segment;
+        }
+      }
+    };
+    const pushToken = (token: string, allowInnerSpaceBreak: boolean) => {
       const leadingBullet = !legacyBullets && lines.length === 0 && /^\s*[•-]$/u.test(line);
       if (line && measure(line + pendingSpace + token, fontSize) > width) {
         const firstGrapheme = graphemes.segment(token)[Symbol.iterator]().next().value?.segment ?? token;
-        if (leadingBullet && pendingSpace && measure(line + pendingSpace + firstGrapheme, fontSize) <= width) {
+        if (leadingBullet && pendingSpace && !/\s/u.test(token) && measure(line + pendingSpace + firstGrapheme, fontSize) <= width) {
           line += pendingSpace;
           pendingSpace = '';
           const pieces = splitHyphenPieces(token);
@@ -99,25 +112,26 @@ export function wrapNativeText(
               hasWordContent = true;
             }
           }
-          continue;
+          return;
         }
         nextLine();
       }
       const prefix = pendingSpace && measure(line + pendingSpace + token, fontSize) <= width ? pendingSpace : '';
       pendingSpace = '';
-      if (measure(line + prefix + token, fontSize) <= width) { line += prefix + token; continue; }
+      if (measure(line + prefix + token, fontSize) <= width) { line += prefix + token; return; }
       if (line) nextLine();
-      // Prefer authored hyphens as word boundaries. Only a still-overwide
-      // segment may fall back to grapheme wrapping.
-      const pieces = token.match(/.*?-(?=.)|.+/gu) || [token];
-      for (const piece of pieces) {
-        if (line && measure(line + piece, fontSize) > width) nextLine();
-        if (measure(piece, fontSize) <= width) { line += piece; continue; }
-        for (const { segment } of graphemes.segment(piece)) {
-          if (line && measure(line + segment, fontSize) > width) nextLine();
-          line += segment;
+      if (allowInnerSpaceBreak && /\s/u.test(token)) {
+        for (const inner of token.match(/\s+|\S+/gu) || [token]) {
+          if (/^\s+$/u.test(inner)) { pendingSpace += inner; continue; }
+          pushToken(inner, false);
         }
+        return;
       }
+      pushOverwideWord(token);
+    };
+    for (const token of tokens) {
+      if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
+      pushToken(token, true);
     }
     lines.push(pendingSpace && measure(line + pendingSpace, fontSize) <= width ? line + pendingSpace : line);
     return lines.join('\n');
@@ -189,20 +203,21 @@ export function balanceSingleParagraph(
   const targetCount = initialLines.length;
   let lo = Math.max(1, Math.floor(maxWidth * 0.48));
   let hi = Math.ceil(maxWidth);
-  if (preserveWholeWords) {
-    for (const word of paragraph.match(/\S+/gu) ?? []) {
+  const words = tokenizeParagraph(paragraph).filter((token) => !/^\s+$/u.test(token));
+  for (const word of words) {
+    if (preserveWholeWords || /\[[^\[\]\r\n]+\]/u.test(word)) {
       const width = measure(word, size);
       if (width <= maxWidth) {
         lo = Math.max(lo, Math.ceil(width));
-      } else if (word.includes('-')) {
+      } else if (preserveWholeWords && !/\s/u.test(word) && word.includes('-')) {
         for (const piece of word.match(/.*?-(?=.)|.+/gu) ?? []) {
           const pieceWidth = measure(piece, size);
           if (pieceWidth <= maxWidth) lo = Math.max(lo, Math.ceil(pieceWidth));
         }
       }
     }
-    lo = Math.min(lo, hi);
   }
+  lo = Math.min(lo, hi);
   const hadAttachedBullet = /^\s*[•-]\s+\S/u.test(initialLines[0] ?? '');
   let best = initialLines;
   for (let step = 0; step < 12 && lo <= hi; step += 1) {

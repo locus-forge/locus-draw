@@ -36,15 +36,16 @@ Read [`plantuml.puml`](../../assets/types/c4-component/plantuml.puml) with these
 | 1–2 | Opens a UML diagram and loads C4's component library and boundary helpers. |
 | 4–6 | Titles the delivery story, favors left-to-right reading, and disables shadows. |
 | 7 | Gives outside systems a muted fill. |
-| 9–10 | Opens the system boundary and nests the running worker inside it. |
-| 11 | Names Job Input and gives it the ingress responsibility. An empty technology slot keeps the description in the fourth argument. |
-| 12 | Gives Message Formatter the content preparation responsibility. |
-| 13 | Gives Delivery Adapter the outbound responsibility. |
-| 14–16 | Closes both boundaries before declaring the external SMS Gateway. |
-| 18 | Routes the input message to the formatter. |
-| 19 | Passes prepared content from the formatter to the adapter. |
-| 20 | Crosses both boundaries from Delivery Adapter to SMS Gateway over HTTPS. |
-| 21 | Closes the diagram. |
+| 8 | Overrides C4's default `#666666` gray relation labels with crisp black text and slate-gray arrows. |
+| 10–11 | Opens the system boundary and nests the running worker inside it. |
+| 12 | Names Job Input and gives it the ingress responsibility. An empty technology slot keeps the description in the fourth argument. |
+| 13 | Gives Message Formatter the content preparation responsibility. |
+| 14 | Gives Delivery Adapter the outbound responsibility. |
+| 15–17 | Closes both boundaries before declaring the external SMS Gateway. |
+| 19 | Routes the input message to the formatter. |
+| 20 | Passes prepared content from the formatter to the adapter. |
+| 21 | Crosses both boundaries from Delivery Adapter to SMS Gateway over HTTPS. |
+| 22 | Closes the diagram. |
 
 ## Limits
 
