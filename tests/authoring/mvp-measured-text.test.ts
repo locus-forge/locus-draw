@@ -157,6 +157,78 @@ describe("nodeCard primitive", () => {
       }),
     ).toThrowError(/tight/);
   });
+
+  it("supports iconLayout: 'left-column' and minHeight/min_height with zero icon/text overlap", () => {
+    const scene = new Scene({ seed: 15 });
+    const shortCard = nodeCard(scene, {
+      id: "lc_empty",
+      title: "CPT",
+      iconId: "model_refresh",
+      iconSize: 44,
+      iconLayout: "left-column",
+      width: 240,
+      minHeight: 96,
+      bullets: [],
+    });
+    expect(shortCard.bounds.height).toBe(96);
+    expect(shortCard.icon).not.toBeNull();
+    expect(shortCard.texts).toHaveLength(1);
+    const shortIcon = elementBounds(shortCard.icon!);
+    const shortTitle = elementBounds(shortCard.texts[0]);
+    expect(shortIcon.right).toBeLessThan(shortTitle.left);
+    expect(shortIcon.centerY).toBeCloseTo(shortCard.bounds.centerY, 4);
+    expect(shortTitle.centerY).toBeCloseTo(shortCard.bounds.centerY, 4);
+
+    const aliasCard = nodeCard(scene, {
+      id: "lc_alias",
+      title: "Alias check",
+      icon_id: "api_connector",
+      icon_layout: "left-column",
+      icon_gap: 20,
+      min_height: 110,
+      width: 260,
+      y: 120,
+    });
+    expect(aliasCard.bounds.height).toBe(110);
+    expect(aliasCard.icon).not.toBeNull();
+    expect(elementBounds(aliasCard.texts[0]).left - elementBounds(aliasCard.icon!).right).toBeCloseTo(20, 4);
+
+    const wrappedCard = nodeCard(scene, {
+      id: "lc_wrapped",
+      title: "sharedState (in-memory singleton orchestrator)",
+      iconId: "memory_database",
+      iconSize: 44,
+      iconLayout: "left-column",
+      width: 260,
+      minHeight: 112,
+      y: 260,
+      bullets: [
+        "Tracks active execution plans and retry state",
+        "Persists checkpoint snapshots across turns",
+      ],
+    });
+    expect(wrappedCard.bounds.height).toBeGreaterThanOrEqual(112);
+    expect(wrappedCard.icon).not.toBeNull();
+    const wIcon = elementBounds(wrappedCard.icon!);
+    const wFrame = elementBounds(wrappedCard.frame);
+    expect(String(wrappedCard.texts[0].text)).toContain("\n");
+    for (const text of wrappedCard.texts) {
+      const tb = elementBounds(text);
+      expect(tb.left).toBeGreaterThanOrEqual(wIcon.right + 11);
+      expect(tb.right).toBeLessThanOrEqual(wFrame.right - 15);
+      expect(tb.top).toBeGreaterThanOrEqual(wFrame.top + 15);
+      expect(tb.bottom).toBeLessThanOrEqual(wFrame.bottom - 15);
+    }
+    for (let i = 1; i < wrappedCard.texts.length; i += 1) {
+      const prev = elementBounds(wrappedCard.texts[i - 1]);
+      const curr = elementBounds(wrappedCard.texts[i]);
+      expect(curr.top).toBeGreaterThanOrEqual(prev.bottom - 0.5);
+    }
+    expect(wrappedCard.groupId).not.toBe("");
+    for (const el of wrappedCard.block.elements) {
+      expect(el.groupIds).toContain(wrappedCard.groupId);
+    }
+  });
 });
 
 describe("avoidOverlap resolver", () => {

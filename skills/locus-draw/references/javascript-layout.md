@@ -175,8 +175,9 @@ redundant title+description cards.
 - `tree` — measured top-down hierarchy (`iconId` is optional; omitting it renders
   compact single-line pills).
 - `wide-tree` — deep vertical hierarchy with wider cards for context.
-- Legacy card style (`nodeStyle: "card"`) — preserves the stacked `iconPanel`
-  layout when wide icon cards and right-hand `sidecars` are explicitly needed:
+- Card style (`nodeStyle: "card"`) — renders measured grouped `nodeCard` cards
+  (`iconLayout: "left-column"`) when wide icon cards and right-hand `sidecars`
+  are explicitly needed:
 
 ![Conceptual horizontal hierarchy built with layout.horizontalTree and aligned right-hand sidecars](../assets/common-cases/horizontal-tree.png)
 

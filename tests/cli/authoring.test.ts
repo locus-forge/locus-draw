@@ -55,8 +55,12 @@ describe("locus-draw spec and example commands", () => {
     expect(data.type).toBe("excalidraw");
     expect(data.elements.length).toBeGreaterThan(0);
     expect(Object.keys(data.files).length).toBeGreaterThan(0);
-    expect(JSON.stringify(data.elements)).toContain("Session sharedState");
-    expect(JSON.stringify(data.elements)).toContain("session_start hook");
+    const allText = (data.elements as Array<{ type?: string; text?: string }>)
+      .filter((el) => el.type === "text" && typeof el.text === "string")
+      .map((el) => el.text!.replace(/\s+/g, " "))
+      .join("\n");
+    expect(allText).toContain("Session sharedState");
+    expect(allText).toContain("session_start hook");
   });
 
   it("rejects unknown options, missing values, and extra arguments with a usage error", () => {
