@@ -328,9 +328,12 @@ const card = nodeCard(scene, {
   id: "publish_batch",
   title: "publish_batch_with_optional_reindex",
   iconId: "robot_agent",            // optional
+  iconLayout: "header",             // "header" (default) or "left-column" (alias: icon_layout)
+  iconGap: 12,                      // optional gap beside icon (alias: icon_gap)
   bullets: ["batches pending documents", "optional reindex pass"],
   x: 0, y: 0,
   width: 320,                        // preferred 280–360, hard max ~420
+  minHeight: 112,                    // optional minimum height (alias: min_height)
   color: "default",                  // ColorRole or hex
   strict: false,                     // true → throw if text overflows
 });
@@ -367,11 +370,14 @@ the line-height multiplier explicitly; the earlier default is `1.22`. Naming a
 proportional font family does not switch proportional metrics by itself; to match the
 calculation, the consumer must render with the same font and spacing.
 
-`title`, `rows` and `badge` hold the text calculation, coordinates, available
-width, and source lines. `height` grows with the content. The `maxLines`,
-`minSize`, `overflow`, `maxHeight` and `strict` limits keep their earlier meaning.
-`strict` rejects the card when even the smallest character does not fit the
-available width. Negative or zero widths are rejected.
+`title`, `rows`, `badge`, and `icon` hold the layout calculation, coordinates,
+available width, and source lines. `iconLayout: "left-column"` places the icon
+in a dedicated vertically centered left column beside the wrapped title, rows,
+and badge so the icon never collides with multi-line text. `height` grows with
+the content and honors `minHeight`. The `maxLines`, `minSize`, `overflow`,
+`maxHeight` and `strict` limits keep their earlier meaning. `strict` rejects
+the card when even the smallest character does not fit the available width.
+Negative or zero widths are rejected.
 
 The library does not know Map roles, diagram types, statuses, localization, or
 text-shortening rules. The consumer sets them. The root Node APIs `fitCard`,
@@ -686,9 +692,10 @@ computes the final parent bounds.
 ## Tree Layout
 
 Use `layout.tree(...)` when an agent should describe a top-down hierarchy as
-data instead of hand-placing every node. The helper creates measured
-`iconPanel` nodes, computes row heights and subtree widths, then connects
-parent/child relations as primary top-down edges.
+data instead of hand-placing every node. The helper creates measured grouped
+`nodeCard` cards (`iconLayout: "left-column"`) for icon-bearing nodes, computes
+row heights and subtree widths, then connects parent/child relations as primary
+top-down edges.
 
 ```ts
 const diagram = layout.tree(scene, {
@@ -858,7 +865,8 @@ const diagram = layout.fromMermaid(scene, `
 
 In tree scenario, solid unlabeled arrows become primary hierarchy. Dotted or
 labeled arrows become routed `secondaryEdges` that stay outside the main flow.
-Use `icons` or `defaultIconId` because tree nodes render as `iconPanel` blocks.
+Use `icons` or `defaultIconId` to render tree nodes as left-column `nodeCard`
+blocks; omit icons for compact pills.
 `nodeWidth` and `nodeHeight` size those blocks; pass `reservedTopBand` when the
 canvas has a title so routed edges keep clear of it. Without `scenario: "tree"`
 the default scenario lays nodes out by Mermaid level from `{ x, y }`. Refine

@@ -3,7 +3,7 @@ import { Scene } from "./scene.js";
 import { ColorRole, isColorRole, resolveColor } from "./colors.js";
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
 import { getAssetProvenance, mergeElementMeta, setAssetProvenance } from "./htmlMeta.js";
-import { ContentCardRow, fitCard } from "../card/fit.js";
+import { CardIconLayout, ContentCardRow, fitCard } from "../card/fit.js";
 
 /**
  * `nodeCard` — a real, grouped node primitive: `rect + title + icon + bullets`
@@ -37,6 +37,9 @@ export interface NodeCardSpec {
   y?: number;
   /** Preferred width (contract: 280–360, hard max ~420). Default 320. */
   width?: number;
+  /** Minimum card height in px; content taller than minHeight still expands the card. */
+  minHeight?: number;
+  min_height?: number;
   color?: ColorRole | string;
   /** Throw when any text overflows even after shrink to minSize. */
   strict?: boolean;
@@ -48,6 +51,11 @@ export interface NodeCardSpec {
   bulletMaxLines?: number;
   bulletGap?: number;
   iconSize?: number;
+  iconGap?: number;
+  icon_gap?: number;
+  /** Icon placement mode: beside the title ("header", default) or in a dedicated left column ("left-column"). */
+  iconLayout?: CardIconLayout;
+  icon_layout?: CardIconLayout;
   /** Named anchor ports in addition to the implicit side/center anchors. */
   ports?: Record<string, NodePortSpec>;
 }
@@ -70,13 +78,15 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   const x = spec.x ?? 0;
   const y = spec.y ?? 0;
   const width = spec.width ?? 320;
+  const minHeight = spec.minHeight ?? spec.min_height;
   const padding = spec.padding ?? 16;
   const color = resolveColor(spec.color, undefined);
   const requestedColor = spec.color ?? "default";
   const role = isColorRole(requestedColor) ? requestedColor : undefined;
   const iconId = spec.iconId ?? spec.icon_id;
+  const iconLayout = spec.iconLayout ?? spec.icon_layout ?? "header";
   const iconSize = spec.iconSize ?? 36;
-  const headerGap = 12;
+  const headerGap = spec.iconGap ?? spec.icon_gap ?? 12;
   const bulletGap = spec.bulletGap ?? 8;
   const cardFit = fitCard({
     metrics: scene.textMetrics === "approximate" ? undefined : scene.textMetrics,
@@ -91,6 +101,7 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
       maxLines: spec.bulletMaxLines ?? 2,
     })),
     width,
+    minHeight,
     padding,
     titleSize: spec.titleSize ?? 17,
     titleMinSize: spec.titleMinSize ?? 13,
@@ -103,6 +114,7 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
     iconId,
     iconSize,
     iconGap: headerGap,
+    iconLayout,
   });
 
   const elements: ElementLike[] = [];
@@ -115,8 +127,8 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   elements.push(frame);
 
   let icon: ElementLike | null = null;
-  if (iconId) {
-    icon = scene.placeAsset(iconId, x + padding, y + padding, iconSize, {
+  if (iconId && cardFit.icon) {
+    icon = scene.placeAsset(iconId, x + cardFit.icon.x, y + cardFit.icon.y, cardFit.icon.size, {
       registry: spec.iconRegistry,
       tintRole: scene.target === "excalidraw" ? undefined : role,
     });

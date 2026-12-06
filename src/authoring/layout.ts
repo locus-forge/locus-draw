@@ -1,5 +1,6 @@
 import type { NativeFixedPointBinding } from "./bindings.js";
 import { BLUE, GRAY } from "./colors.js";
+import { nodeCard } from "./node.js";
 import type { Scene } from "./scene.js";
 import { fitText, measureText } from "./text.js";
 import {
@@ -1374,11 +1375,7 @@ export function processFlow(scene: Scene, spec: TreeLayoutSpec, options: TreeLay
     if (!iconId) {
       throw new Error(`Tree node '${node.id}' requires iconId`);
     }
-    const block = iconPanel(scene, 0, 0, nodeWidth, nodeHeight, {
-      title: node.title,
-      iconId,
-      bullets: node.bullets ?? [],
-    });
+    const block = treeIconCard(scene, node, iconId, nodeWidth, nodeHeight);
     nodes[node.id] = block;
 
     const row = Math.floor(index / columns);
@@ -1751,11 +1748,7 @@ function measureTreeNode(
     scene.group(els);
     block = new PlacedBlock(els, boundsFor(els)).withBindingTarget(frame);
   } else {
-    block = iconPanel(scene, 0, 0, nodeWidth, nodeHeight, {
-      title: spec.title,
-      iconId,
-      bullets: spec.bullets ?? [],
-    });
+    block = treeIconCard(scene, spec, iconId, nodeWidth, nodeHeight);
   }
   nodes[spec.id] = block;
   rowHeights[depth] = Math.max(rowHeights[depth] ?? 0, block.bounds.height);
@@ -1767,6 +1760,26 @@ function measureTreeNode(
     subtreeWidth: block.bounds.width,
     subtreeHeight: block.bounds.height,
   };
+}
+
+function treeIconCard(
+  scene: Scene,
+  spec: TreeNodeSpec,
+  iconId: string,
+  nodeWidth: number,
+  nodeHeight: number,
+): PlacedBlock {
+  return nodeCard(scene, {
+    id: spec.id,
+    title: spec.title,
+    iconId,
+    bullets: spec.bullets ?? [],
+    width: nodeWidth,
+    minHeight: nodeHeight,
+    iconSize: 44,
+    iconLayout: "left-column",
+    ...(spec.color ? { color: spec.color } : {}),
+  }).block;
 }
 
 function computeTreeWidth(node: MeasuredTreeNode, siblingGap: number): number {

@@ -85,4 +85,185 @@ describe('shared browser card calculation', () => {
     expect(autoCard.rows[1].fitted.lines).toHaveLength(1);
     expect(autoCard.overflowed).toBe(false);
   });
+
+  it('supports iconLayout: "left-column" without icon/title/row/badge collisions and honors minHeight', () => {
+    const overlaps = (
+      a: { x: number; y: number; width: number; height: number },
+      b: { x: number; y: number; width: number; height: number },
+    ) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+
+    // 1. Default "header" layout keeps rows starting at padding (full innerWidth).
+    const headerCard = fitCard({
+      id: 'hdr',
+      title: 'Header Card',
+      iconId: 'api_connector',
+      iconSize: 36,
+      width: 260,
+      rows: [{ text: '- Full width row' }],
+    });
+    expect(headerCard.icon).toEqual({ x: 16, y: 16, size: 36 });
+    expect(headerCard.title?.x).toBe(16 + 36 + 12);
+    expect(headerCard.rows[0].x).toBe(16);
+    expect(headerCard.rows[0].availableWidth).toBe(260 - 32);
+
+    // 2. Left-column with empty rows + minHeight: icon and title vertically centered, strictly disjoint.
+    const emptyRows = fitCard({
+      id: 'empty-rows',
+      title: 'CPT',
+      iconId: 'model_refresh',
+      iconSize: 44,
+      iconLayout: 'left-column',
+      width: 240,
+      minHeight: 96,
+      rows: [],
+    });
+    expect(emptyRows.height).toBe(96);
+    expect(emptyRows.icon).toEqual({ x: 16, y: (96 - 44) / 2, size: 44 });
+    expect(emptyRows.title).not.toBeNull();
+    expect(emptyRows.title!.x).toBe(16 + 44 + 12);
+    expect(emptyRows.title!.y).toBeCloseTo((96 - emptyRows.title!.fitted.height) / 2, 5);
+    expect(overlaps(
+      { x: emptyRows.icon!.x, y: emptyRows.icon!.y, width: emptyRows.icon!.size, height: emptyRows.icon!.size },
+      { x: emptyRows.title!.x, y: emptyRows.title!.y, width: emptyRows.title!.availableWidth, height: emptyRows.title!.fitted.height },
+    )).toBe(false);
+
+    // 3. Left-column with wrapped 2-line title, multi-line rows, and badge: height grows past minHeight with zero overlaps.
+    const dense = fitCard({
+      id: 'dense-left',
+      title: 'Distributed Payment Reconciliation Coordinator',
+      iconId: 'compliance_scale',
+      iconSize: 44,
+      iconLayout: 'left-column',
+      width: 260,
+      minHeight: 100,
+      badge: 'Node.js / Worker',
+      rows: [
+        { text: '- Replays failed webhook batches with idempotent ledger checks' },
+        { text: '- Emits structured reconciliation audit events' },
+      ],
+    });
+    expect(dense.title!.fitted.lines.length).toBeGreaterThanOrEqual(2);
+    expect(dense.height).toBeGreaterThan(100);
+    expect(dense.icon!.x).toBe(16);
+    expect(dense.icon!.y).toBeCloseTo((dense.height - 44) / 2, 5);
+    const iconBox = { x: dense.icon!.x, y: dense.icon!.y, width: dense.icon!.size, height: dense.icon!.size };
+    const rightBoxes = [
+      { x: dense.title!.x, y: dense.title!.y, width: dense.title!.availableWidth, height: dense.title!.fitted.height },
+      ...dense.rows.map((r) => ({ x: r.x, y: r.y, width: r.availableWidth, height: r.fitted.height })),
+      ...(dense.badge ? [{ x: dense.badge.x, y: dense.badge.y, width: dense.badge.width, height: dense.badge.height }] : []),
+    ];
+    for (const box of rightBoxes) {
+      expect(box.x).toBe(16 + 44 + 12);
+      expect(box.x + box.width).toBeLessThanOrEqual(dense.width - 16 + 0.5);
+      expect(box.y).toBeGreaterThanOrEqual(16 - 0.5);
+      expect(box.y + box.height).toBeLessThanOrEqual(dense.height - 16 + 0.5);
+      expect(overlaps(iconBox, box)).toBe(false);
+    }
+    for (let i = 1; i < rightBoxes.length; i += 1) {
+      expect(rightBoxes[i].y).toBeGreaterThanOrEqual(rightBoxes[i - 1].y + rightBoxes[i - 1].height - 0.5);
+    }
+
+    // 4. Auto-sized left-column accounts for icon column width on rows too.
+    const rowSample = '- Single-line bullet for auto width';
+    const autoHeader = fitCard({
+      id: 'auto-header',
+      title: 'Hi',
+      iconId: 'api_connector',
+      iconSize: 44,
+      rows: [{ text: rowSample }],
+    });
+    const autoLeft = fitCard({
+      id: 'auto-left',
+      title: 'Hi',
+      iconId: 'api_connector',
+      iconSize: 44,
+      iconLayout: 'left-column',
+      rows: [{ text: rowSample }],
+    });
+    expect(autoLeft.width).toBeGreaterThanOrEqual(autoHeader.width + 44 + 12 - 1);
+    expect(autoLeft.rows[0].fitted.lines).toHaveLength(1);
+    expect(autoLeft.rows[0].x).toBe(16 + 44 + 12);
+    expect(autoLeft.overflowed).toBe(false);
+
+    // 5. Left-column without title (rows + badge only) and icon-only card.
+    const noTitle = fitCard({
+      id: 'no-title',
+      iconId: 'api_connector',
+      iconSize: 40,
+      iconLayout: 'left-column',
+      minHeight: 110,
+      rows: [{ text: 'Body row only' }],
+      badge: 'v2',
+    });
+    expect(noTitle.title).toBeNull();
+    expect(noTitle.rows[0].x).toBe(16 + 40 + 12);
+    expect(noTitle.badge!.x).toBe(16 + 40 + 12);
+    expect(noTitle.height).toBe(110);
+    expect(noTitle.icon).toEqual({ x: 16, y: (110 - 40) / 2, size: 40 });
+
+    const iconOnly = fitCard({
+      id: 'icon-only',
+      iconId: 'api_connector',
+      iconSize: 48,
+      iconLayout: 'left-column',
+      minWidth: 64,
+    });
+    expect(iconOnly.width).toBe(16 * 2 + 48);
+    expect(iconOnly.height).toBe(16 * 2 + 48);
+    expect(iconOnly.icon).toEqual({ x: 16, y: 16, size: 48 });
+
+    // 6. Icon taller than text stack with no minHeight vertically centers title relative to icon.
+    const tallIcon = fitCard({
+      id: 'tall-icon',
+      title: 'Hi',
+      iconId: 'api_connector',
+      iconSize: 64,
+      iconLayout: 'left-column',
+      width: 220,
+    });
+    expect(tallIcon.height).toBe(16 * 2 + 64);
+    expect(tallIcon.icon).toEqual({ x: 16, y: 16, size: 64 });
+    expect(tallIcon.title!.y).toBeCloseTo((tallIcon.height - tallIcon.title!.fitted.height) / 2, 5);
+
+    // 7. Non-positive and non-finite minHeight never shrink content or produce NaN/Infinity, and keep height >= 1.
+    for (const badMin of [0, -20, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const card = fitCard({ id: 'min-guard', padding: 0, minHeight: badMin });
+      expect(Number.isFinite(card.height)).toBe(true);
+      expect(card.height).toBeGreaterThanOrEqual(1);
+    }
+
+    // 8. Header layout with minHeight stays top-aligned at padding (not vertically centered).
+    const headerMin = fitCard({
+      id: 'hdr-min',
+      title: 'Top',
+      iconId: 'api_connector',
+      iconSize: 36,
+      width: 240,
+      minHeight: 140,
+    });
+    expect(headerMin.height).toBe(140);
+    expect(headerMin.icon).toEqual({ x: 16, y: 16, size: 36 });
+    expect(headerMin.title!.y).toBe(16);
+
+    // 9. strict + maxHeight and oversized icon detection in left-column mode.
+    expect(() => fitCard({
+      id: 'too-tall',
+      title: 'Tall',
+      iconId: 'api_connector',
+      iconSize: 40,
+      iconLayout: 'left-column',
+      width: 240,
+      minHeight: 150,
+      maxHeight: 100,
+      strict: true,
+    })).toThrow(/strict/);
+    expect(() => fitCard({
+      id: 'huge-icon',
+      iconId: 'api_connector',
+      iconSize: 120,
+      iconLayout: 'left-column',
+      width: 100,
+      strict: true,
+    })).toThrow(/strict/);
+  });
 });

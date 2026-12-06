@@ -93,7 +93,6 @@ for (const [id, block] of Object.entries(diagram.nodes)) {
   frame.roundness = { type: 3, value: 12 };
   frame.backgroundColor = id === "draw" ? "#eff6ff" : id === "plantuml" || id === "js-api" || id === "export" ? "#f8fafc" : "#ffffff";
   frame.strokeColor = id === "draw" ? "#2563eb" : "#475569";
-  scene.group(block.elements);
 }
 
 for (const block of Object.values(diagram.sidecars)) {

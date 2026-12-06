@@ -189,7 +189,15 @@ export * as layout from "./authoring/layout.js";
 export { CHAR_WIDTH_RATIO, fitText, fit_text, isMonospaceFamily, monospaceTextWidth, textBox, text_box } from "./authoring/text.js";
 export type { FitTextOptions, FittedText, PlacedTextBox, TextBoxOptions, TextMetrics, TextOverflow } from "./authoring/text.js";
 export { fitCard, fit_card } from "./card/fit.js";
-export type { ContentCardRow, FitCardOptions, FittedCard, FittedCardBadge, FittedCardLine } from "./card/fit.js";
+export type {
+  CardIconLayout,
+  ContentCardRow,
+  FitCardOptions,
+  FittedCard,
+  FittedCardBadge,
+  FittedCardIcon,
+  FittedCardLine,
+} from "./card/fit.js";
 export {
   AMBER,
   Colors,
