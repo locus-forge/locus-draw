@@ -29,6 +29,7 @@ worktree, also check the primary checkout listed by `git worktree list`.
 | `catalog-review/` | [Inputs and visual evidence](catalog-review/README.md) for the asset catalog checks. | tracked |
 | `scripts/` | Asset and example regeneration, package assembly and distribution checks. | tracked |
 | `.github/` | CI and repository automation. | tracked |
+| `.githooks/` | Tracked pre-push Git hook (`git config core.hooksPath .githooks`). | tracked |
 | `package.json` | Package identity, exports, file allowlist and commands. | tracked |
 | `package-lock.json` | Locked dependencies. | tracked |
 | `tsconfig.json` | TypeScript compilation settings. | tracked |
@@ -43,6 +44,7 @@ worktree, also check the primary checkout listed by `git worktree list`.
 | `locus-draw.png` | Project overview linked from the README and shipped in the package. | tracked |
 | `.agents/` | Local operator skills for packing, regenerating documentation figures and the blind skill test. | local |
 | `.locus/` | Local Locus configuration, registry and working notes. | local |
+| `.locus-map/` | Local Locus Map diagram workspace. | local |
 | `.tasks/` | Local tasks and their evidence. | local |
 | `.local/` | Local working output. | local |
 | `.reports/` | Local reports and comparison catalogs. | local |
@@ -91,9 +93,9 @@ registry and any proposed changes to Git exclusions. Keep operator settings loca
 With Locus installed, start repository work with `locus context preamble`, or
 use `locus context skills` to load the same preamble and the active skill guidance.
 
-Run `npm test` and `npm run typecheck`. Run `npm run assets:check` after asset
-changes, `npm run catalog:check` after diagram type or catalog changes, and
-`npm run pack:check` after changing package paths or exports.
+Enable the tracked pre-push hook once per clone with `git config core.hooksPath .githooks`.
+It validates a clean `HEAD` with `npm run validate` (`build`, `assets:check`, `catalog:check`, and `npm test`) before pushing.
+Run `npm run pack:check` after changing package paths or exports.
 Use a clean consumer for installed-package checks. Follow
 [CONTRIBUTING.md](CONTRIBUTING.md) for integration and release gates.
 

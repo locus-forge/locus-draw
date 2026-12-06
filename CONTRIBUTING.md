@@ -9,8 +9,21 @@ For source and test locations, see `AGENTS.md` in the checkout.
 The shared branch workflow is in `SKILL-CONTEXT.md`. Start feature and fix
 branches from `dev` and open a pull request back to `dev`. Release promotion
 to `main` uses a separate reviewed pull request.
+Enable the tracked pre-push hook once per clone:
+
+```sh
+git config core.hooksPath .githooks
+npm run validate
+```
+
+Pull requests into `dev` run fast CI checks (source syntax, secrets, build,
+assets check, and catalog check) and rely on the local `.githooks/pre-push`
+hook (`npm run validate`) for the full test suite. Pull requests into `main`,
+pushes to `main`, and manual `Checks` runs execute the full Linux + Windows
+archive and consumer checks.
+
 Run `npm ci --no-audit --no-fund`, `npm run release:check` and
-`npm run public:check` on the final source. Test the actual archive in a clean
+`npm run public:check` on the final source before release. Test the actual archive in a clean
 production consumer when changing its dependencies, exports or resources.
 Keep the official renderer and the source/scene contracts. New rendering engines,
 server accounts and automatic architecture inference are outside this product.

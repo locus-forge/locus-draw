@@ -138,6 +138,7 @@
     "build": "node scripts/build-browser-icons.mjs && tsc -p tsconfig.json && node scripts/build-standalone-client.mjs",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "validate": "npm run build && npm run assets:check && npm run catalog:check && npm test",
     "assets:generate": "tsx scripts/generate-asset-catalog.ts",
     "assets:check": "tsx scripts/generate-asset-catalog.ts --check",
     "catalog:generate": "node scripts/build-skill-catalog.mjs --docs",
