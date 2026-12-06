@@ -473,7 +473,7 @@ function sampleParts(model: DrawingModel, item: LegendRow, owners: ReturnType<ty
         }],
       };
     }
-    if (model.presentationProfile === C4_REFERENCE_PROFILE && resolved.glyph === 'person') {
+    if (model.presentationProfile === C4_REFERENCE_PROFILE && resolved.glyph === 'person' && !model.savedFlatPersonLegend) {
       const inkPaint = {
         strokeColor: resolved.palette.ink,
         backgroundColor: resolved.palette.ink,

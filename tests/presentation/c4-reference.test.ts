@@ -192,10 +192,13 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
     expect(shoulders).toMatchObject({ type: 'line', backgroundColor: '#17375B', strokeColor: '#17375B' });
     expect(byId.get('lm:node:user:icon-tab')).toBeUndefined();
 
-    // Horizontally centered on the 264px card.
+    // Horizontally centered on the 264px card (check both anchor and painted point extents).
     const cardCenterX = frame.x + frame.width! / 2;
     expect(Math.abs(head.x + head.width! / 2 - cardCenterX)).toBeLessThan(0.5);
-    expect(Math.abs(shoulders.x - cardCenterX)).toBeLessThan(0.5);
+    const shoulderXs = shoulders.points!.map(([px]) => shoulders.x + px);
+    const shouldersCenterX = (Math.min(...shoulderXs) + Math.max(...shoulderXs)) / 2;
+    expect(Math.abs(shouldersCenterX - cardCenterX)).toBeLessThan(0.5);
+    expect(Math.max(...shoulderXs) - Math.min(...shoulderXs)).toBeCloseTo(30, 5);
 
     // Strictly above every text tier (tag and Cyrillic name) with clear vertical gap.
     const silhouetteBottom = Math.max(head.y + head.height!, shoulders.y + shoulders.height!);
@@ -318,26 +321,33 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
     expect(inspectPresentation(input, apply(moved, repair))).toMatchObject({ valid: true, diagnostics: [] });
   });
 
-  it('keeps legacy flat-rectangle Person legend snapshots backward compatible', async () => {
+  it('keeps handwritten + hachure Person cards and legend silhouettes valid across inspect and reconcile', async () => {
     const runtime = await createLayoutRuntime();
-    const input = toDrawing(validateDiagramSource({
-      schemaVersion: 1,
-      id: 'legacy-flat-person-legend',
-      title: 'Saved flat person legend',
-      profile: 'c4-reference-v1',
-      layout: { mode: 'explicit', positions: { u: { x: 0, y: 0 }, s: { x: 420, y: 0 } } },
-      page: {
-        legend: {
-          mode: 'declared',
-          items: [{ id: 'person', label: 'Person', sample: { node: 'u' } }],
-        },
-      },
-      nodes: [
-        { id: 'u', kind: 'person', label: 'Customer', body: 'Uses system.' },
-        { id: 's', kind: 'container', label: 'Web App', body: 'Handles requests.' },
-      ],
-      relations: [{ id: 'r1', from: 'u', to: 's', label: 'uses' }],
-    }));
+    const input = toDrawing(cyrillicQuizeSource());
+    const model = drawingModel(input);
+    const built = buildScene(input, { runtime, style: 'handwritten', handwrittenCardFill: 'hachure' });
+    const prev = cloneSnapshot(built);
+
+    expect(inspectPresentation(input, prev)).toMatchObject({ valid: true, diagnostics: [] });
+    expect(inspectSceneLayout(prev).counts.glyphTextOverlaps).toBe(0);
+    expect(built.elements.find((el) => el.id === pageLegendElementId(model, 'person', 'sample'))).toMatchObject({
+      fillStyle: 'hachure',
+    });
+    expect(built.elements.find((el) => el.id === pageLegendElementId(model, 'person', 'sample-head'))).toMatchObject({
+      fillStyle: 'solid',
+      backgroundColor: '#17375B',
+    });
+
+    const moved = cloneSnapshot(built);
+    moveNode(moved, 'user', 20, 0);
+    const repaired = reconcilePresentation(input, prev, moved);
+    expect(repaired.status).toBe('repaired');
+    expect(inspectPresentation(input, apply(moved, repaired))).toMatchObject({ valid: true, diagnostics: [] });
+  });
+
+  it('keeps legacy flat-rectangle Person legend snapshots backward compatible (including post-D2 store + cardAnatomy)', async () => {
+    const runtime = await createLayoutRuntime();
+    const input = toDrawing(fullC4ReferenceSource());
     const built = buildScene(input, { runtime });
     const flat = cloneSnapshot(built);
     const detailIds = new Set(
@@ -346,35 +356,40 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
         .map((part) => part.elementId),
     );
     expect(detailIds.size).toBe(2);
+    // Keep store cylinder sample-cap and cardAnatomy intact to verify post-D2 mixed-silhouette compatibility.
+    expect(flat.geometry.parts.some((part) => part.role === 'legend-sample-cap')).toBe(true);
+    expect(flat.geometry.parts.some((part) => part.role === 'legend-anatomy-frame')).toBe(true);
     flat.elements = flat.elements.filter((el) => !detailIds.has(el.id));
     flat.geometry.parts = flat.geometry.parts.filter((part) => !detailIds.has(part.elementId));
     for (const id of detailIds) delete flat.geometry.groupGeometry[id];
 
     expect(inspectPresentation(input, flat)).toMatchObject({ valid: true, diagnostics: [] });
     const movedFlat = structuredClone(flat);
-    moveNode(movedFlat, 'u', 20, 0);
+    moveNode(movedFlat, 'customer', 20, 0);
     const repaired = reconcilePresentation(input, flat, movedFlat);
     expect(repaired.status).toBe('repaired');
     expect(inspectPresentation(input, apply(movedFlat, repaired))).toMatchObject({ valid: true, diagnostics: [] });
-    // Post-upgrade snapshot cannot silently downgrade to flat legend.
+    // Post-upgrade snapshot cannot silently downgrade to flat Person legend.
     expect(reconcilePresentation(input, cloneSnapshot(built), flat).status).toBe('refused');
   });
 
-  it('keeps non-c4-reference-v1 person templates untouched and matches shipped c4-reference-v1 PlantUML example', async () => {
-    const pumlText = await readFile(
-      new URL('../../skills/locus-draw/assets/examples/presentation-profiles/c4-reference-v1.puml', import.meta.url),
-      'utf8',
-    );
-    const parsed = parsePlantumlSource(pumlText, { sourcePath: 'c4-reference-v1.puml' });
-    expect(parsed.diagnostics).toEqual([]);
-    expect(validateDiagramSource(parsed.source)).toEqual(parsed.source);
-    expect(parsePlantumlSource(printPlantumlSource(parsed.source)).source).toEqual(parsed.source);
-
+  it('keeps non-c4-reference-v1 person templates untouched and matches shipped c4-reference-v1 and c4 PlantUML examples', async () => {
     const runtime = await createLayoutRuntime();
-    const input = toDrawing(parsed.source);
-    const built = buildScene(input, { runtime });
-    expect(inspectPresentation(input, snapshot(built))).toMatchObject({ valid: true, diagnostics: [] });
-    expect(inspectSceneLayout(snapshot(built)).counts.glyphTextOverlaps).toBe(0);
+    for (const pumlPath of [
+      '../../skills/locus-draw/assets/examples/presentation-profiles/c4-reference-v1.puml',
+      '../../skills/locus-draw/assets/examples/c4.puml',
+    ]) {
+      const pumlText = await readFile(new URL(pumlPath, import.meta.url), 'utf8');
+      const parsed = parsePlantumlSource(pumlText, { sourcePath: pumlPath });
+      expect(parsed.diagnostics).toEqual([]);
+      expect(validateDiagramSource(parsed.source)).toEqual(parsed.source);
+      expect(parsePlantumlSource(printPlantumlSource(parsed.source)).source).toEqual(parsed.source);
+
+      const input = toDrawing(parsed.source);
+      const built = buildScene(input, { runtime });
+      expect(inspectPresentation(input, snapshot(built))).toMatchObject({ valid: true, diagnostics: [] });
+      expect(inspectSceneLayout(snapshot(built)).counts.glyphTextOverlaps).toBe(0);
+    }
 
     // Shipped Excalidraw scenes (declarative c4-reference-v1 & JS Scene c4-context) render cleanly to HTML/SVG with filled closed polygons.
     for (const scenePath of [
@@ -384,7 +399,7 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
       const shippedScene = JSON.parse(await readFile(new URL(scenePath, import.meta.url), 'utf8'));
       const html = renderSceneHtml(
         { toSnapshot: () => shippedScene } as Parameters<typeof renderSceneHtml>[0],
-        { title: parsed.source.title, theme: 'editorial', autoBindings: false },
+        { title: 'C4 Reference', theme: 'editorial', autoBindings: false },
       );
       expect(html.diagnostics).toEqual([]);
       const doc = toHtmlDocument(html.artifact);
