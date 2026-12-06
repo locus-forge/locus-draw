@@ -351,7 +351,7 @@ function resolveCardAnatomy(model: DrawingModel, legend: ResolvedLegend) {
         ? (ru ? ['ID · Статус', 'Название задачи', 'Суть · На выходе'] : ['ID · Status', 'Task title', 'Essence · Outcome'])
         : (ru ? ['Название', '[Роль / Технология]', 'Суть / ответственность'] : ['Title', '[Role / Tech]', 'Essence / responsibility']);
   const titleSlotIndex = custom?.slots ? 0 : profile === C4_REFERENCE_PROFILE || profile === 'task-card-v1' ? 1 : 0;
-  const hasExternal = model.nodes.some(node => node.technical?.external === true);
+  const hasExternal = isRoleCardProfile(profile) && model.nodes.some(node => node.technical?.external === true);
   const hasProposed = model.nodes.some(node => node.status === 'proposed');
   const hasUnknown = model.nodes.some(node => node.status === 'unknown');
   const defaultNote = ru

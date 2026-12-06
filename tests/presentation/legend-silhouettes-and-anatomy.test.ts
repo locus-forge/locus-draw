@@ -305,6 +305,15 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     expect(c4Repair.status).toBe('repaired');
     const c4After = apply(c4HatchMoved, c4Repair);
     expect(inspectPresentation(c4HatchInput, c4After)).toMatchObject({ valid: true, diagnostics: [] });
+
+    // Stripping hachure fillStyle from a c4-reference-v1 cylinder sample-cap is refused in reconcilePresentation.
+    const c4HatchModel = drawingModel(c4HatchInput);
+    const c4CapUnhatch = cloneSnapshot(c4HatchBuilt);
+    c4CapUnhatch.elements.find((el) => el.id === pageLegendElementId(c4HatchModel, 'node-2', 'sample-cap'))!.fillStyle = 'solid';
+    expect(reconcilePresentation(c4HatchInput, c4HatchPrev, c4CapUnhatch)).toMatchObject({
+      status: 'refused',
+      diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'LEGEND_SAMPLE_CHANGED' })]),
+    });
   });
 
   it('renders optional page.legend.cardAnatomy across languages, layouts, styles, and PlantUML round-trip', async () => {
@@ -534,6 +543,9 @@ Container(app, "Приложение", "Kotlin", "Основной UI")
     expect([0, 1, 2, 3].map((i) =>
       ruBuilt.elements.find((el) => el.id === pageLegendElementId(c4RuModel, 'anatomy', `slot-${i}`))?.originalText))
       .toEqual(['«роль»', 'Название', '[Технология]', 'Ответственность / суть']);
+    // External current nodes in c4-reference-v1 use solid borders, so cardAnatomy must not claim dashed external borders.
+    expect(ruBuilt.elements.find((el) => el.id === pageLegendElementId(c4RuModel, 'anatomy', 'note'))?.originalText)
+      .toBe('Штриховая рамка — статус proposed (предложение)');
   });
 
   it('wraps and sizes cardAnatomy text using Cascadia metrics on monospace legend profiles', async () => {

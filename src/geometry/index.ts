@@ -445,13 +445,15 @@ export function reconcilePresentation(
     budget.charge('comparisons', 1, '/inspection/repair/page');
     const curEl = currentById.get(id), prevEl = previousById.get(id);
     const hatched = inspectEditorialHatchPair(model, part, curEl, currentById, report);
+    if (part.sample && !hatched && part.sample.fillStyle === 'hachure' && curEl?.fillStyle !== 'hachure') {
+      report('LEGEND_SAMPLE_CHANGED', curEl, 'The sample must retain the diagonal card fill.');
+    }
     if (part.sample?.type === 'arrow' && !matchesRelationSample(curEl, part.sample))
       report('LEGEND_SAMPLE_CHANGED', curEl, 'A repair cannot change the canonical relation sample.');
     if ((part.sample?.type === 'line' || part.sample?.type === 'ellipse') && !matchesLegendSilhouette(curEl, part.sample))
       report('LEGEND_SAMPLE_CHANGED', curEl, 'A repair cannot change the canonical legend silhouette.');
     if (part.sample?.type === 'rectangle' && !hatched) {
       if (!curEl || curEl.isDeleted
-        || (part.sample.fillStyle === 'hachure' && curEl.fillStyle !== 'hachure')
         || (['strokeColor', 'backgroundColor', 'strokeStyle', 'strokeWidth', 'opacity', 'startArrowhead', 'endArrowhead'] as const)
           .some(key => (curEl[key] ?? null) !== (part.sample![key] ?? null))) {
         report('LEGEND_SAMPLE_CHANGED', curEl, 'A repair cannot change the canonical legend sample.');
