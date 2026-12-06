@@ -70,8 +70,8 @@ export type {
 } from "./authoring/bindings.js";
 export { BLUE, GRAY, GREEN, LIGHT_GRAY, RED } from "./authoring/colors.js";
 export { measureText } from "./authoring/text.js";
-export { EXCALIFONT, SCENE_EPOCH, Scene, TextStyle } from "./authoring/scene.js";
-export type { AssetPlacementOptions, EmbedImageOptions, SceneOptions } from "./authoring/scene.js";
+export { EXCALIFONT, MONOSPACE, SCENE_EPOCH, Scene, TextStyle } from "./authoring/scene.js";
+export type { AssetPlacementOptions, EmbedImageOptions, SceneOptions, TextOptions } from "./authoring/scene.js";
 export { writeArchitectureSemanticRedraw, writeLocusDrawArchitecture } from "./authoring/examples.js";
 export { readSemanticRedrawSpec, validateSemanticRedrawSpec, writeSemanticRedrawDiagram } from "./authoring/redraw/spec.js";
 export { SEMANTIC_FIGURE_NAMES } from "./authoring/redraw/figure.js";
@@ -186,8 +186,8 @@ export type { ElementLike, PointTuple } from "./authoring/bounds.js";
 export * as layout from "./authoring/layout.js";
 
 // MVP measured-text + NodeCard + validation surface.
-export { CHAR_WIDTH_RATIO, fitText, fit_text, textBox, text_box } from "./authoring/text.js";
-export type { FitTextOptions, FittedText, PlacedTextBox, TextBoxOptions, TextOverflow } from "./authoring/text.js";
+export { CHAR_WIDTH_RATIO, fitText, fit_text, isMonospaceFamily, monospaceTextWidth, textBox, text_box } from "./authoring/text.js";
+export type { FitTextOptions, FittedText, PlacedTextBox, TextBoxOptions, TextMetrics, TextOverflow } from "./authoring/text.js";
 export { fitCard, fit_card } from "./card/fit.js";
 export type { ContentCardRow, FitCardOptions, FittedCard, FittedCardBadge, FittedCardLine } from "./card/fit.js";
 export {

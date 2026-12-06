@@ -72,7 +72,7 @@ Core primitives:
 - `scene.ellipse(x, y, w, h, { color: BLUE, strokeWidth: 2 })`
 - `scene.line(points, { color: BLUE, strokeWidth: 2, dashed: false })`
 - `scene.arrow(points, { color: BLUE, strokeWidth: 2, dashed: false })`
-- `scene.text(x, y, content, { size: 18, color: BLUE, width, align: "left", valign: "top", style })`
+- `scene.text(x, y, content, { size: 18, color: BLUE, width, family, align: "left", valign: "top", style, textRole })` — when `style: "handwritten"` is active on `Scene`, non-monospace text defaults to `EXCALIFONT` (`5`), while explicit monospace families (`family: 3` / `MONOSPACE`, or `8`) are preserved. `textRole` (`"title" | "body" | "note" | "code"`) is stored only in WeakMap HTML metadata and never alters `.excalidraw` JSON.
 
 SVG and bundled assets:
 
@@ -111,6 +111,7 @@ import {
 - Themes: `"t3-adaptive"` (default), `"editorial"`, and `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
 - Packaging targets: `"t3"` (compact responsive container for inline chat), `"standalone"` (complete document with theme toggle), and `"embed"` (inert embed fragment).
 - Semantic details (`details` with `summary`, `detailsFormat: "commonmark-v1"`, `sources`) and tree folder branches (`parentId`) enable shape-matched hit targets, keyboard navigation, hover neighbor highlights, inspector drawers, and branch folding only where applicable.
+- Card and section titles (`nodeCard`, `layout.section`, `layout.panel`, `layout.calloutRail`, templates, and `scene.text(..., { textRole: "title" })`) render with `font-weight="600"` and `.ld-text-title`, while ordinary body, note, badge, and monospace code text stay regular weight without altering `.excalidraw` JSON.
 
 ## GraphSpec / diagram.flow
 
@@ -228,7 +229,7 @@ checking the receiving API: they use different routing implementations.
 `note(...).attachTo(id, { side })` creates a gray folded-corner note card and a
 dashed connector back to the attached node. Use `annotation(id, spec)` for compact,
 unattached explanatory cards. An annotation is a small list of rows: each row may
-be a string or `{ text, role/color, size }`. Width is auto-sized from the title
+be a string or `{ text, role/color, family, size }`. Width is auto-sized from the title
 and rows by default, while `width`, `preferredWidth`, `minWidth`, `maxWidth`,
 `minHeight`, `maxHeight`, `padding`, `titleSize`, `itemSize`/`rowSize`,
 `titleGap`, `itemGap`/`rowGap`, and `strict` remain source-level knobs.
@@ -294,7 +295,7 @@ discovering missing text after the scene already exists.
 
 ### Measured text
 
-`fitText(content, { width, maxLines, size, minSize, lineHeight, overflow, id })`
+`fitText(content, { width, maxLines, size, minSize, lineHeight, overflow, id, family, metrics })`
 wraps by spaces and code delimiters (`_ . / :: → -`); hard-breaks only after
 delimiters fail. Policy: grow height to `maxLines`, then shrink the font to
 `minSize`, then apply `overflow`:
@@ -303,9 +304,14 @@ delimiters fail. Policy: grow height to `maxLines`, then shrink the font to
 - `"ellipsis"` — truncate to `maxLines` with `…`.
 - `"error"` — throw, message includes `id`.
 
-Returns `FittedText`: `{ text, lines, size, width, height, overflowed, warnings }`.
+Passing `family: 3` (`MONOSPACE`, or `8`) or `metrics: "monospace"` selects fixed-width
+monospace measurement (`monospaceTextWidth`) and delimiter-aware monospace wrapping,
+preserving indentation and internal spacing so metrics, formulas, paths, and code snippets
+do not clip or wrap unexpectedly.
 
-`textBox(scene, x, y, content, { width, ...FitTextOptions, color, align })` runs
+Returns `FittedText`: `{ text, lines, size, width, height, lineHeight, overflowed, warnings }`.
+
+`textBox(scene, x, y, content, { width, ...FitTextOptions, color, align, textRole })` runs
 `fitText` and places a real text element. Returns `{ element, block, bounds, fitted, overflowed, warnings }`.
 
 ### NodeCard
@@ -313,7 +319,9 @@ Returns `FittedText`: `{ text, lines, size, width, height, overflowed, warnings 
 `nodeCard(scene, spec)` — a grouped node primitive emitting ordinary
 `rectangle` / `text` / `image` elements (never a flattened SVG), all sharing one
 `groupId` so the card moves and edits as a unit. Text is measured and kept
-inside the frame padding by construction.
+inside the frame padding by construction. Use `spec.rows` (`ContentCardRow[]`)
+for mixed prose and monospace rows (`{ text, family: 3, role, color, size }`);
+per-row `family: 3` is preserved even on `style: "handwritten"` scenes.
 
 ```ts
 const card = nodeCard(scene, {
@@ -351,10 +359,13 @@ const card = fitCard({
 ```
 
 `metrics: 'helvetica'` uses the shared `graph-layout/text` measurer, which supports
-Cyrillic. The default `approximate` keeps the earlier width estimate. `lineHeight`
-sets the line-height multiplier explicitly; the earlier default is `1.22`. Naming a
-font family does not switch metrics by itself. To match the calculation, the
-consumer must render with the same font and spacing.
+Cyrillic. `metrics: 'handwritten'` uses Excalifont advances, and `metrics: 'monospace'`
+(or per-row `family: 3` / `8`) uses fixed-width monospace advances (`monospaceTextWidth`)
+and delimiter-aware wrapping so monospace rows do not clip or wrap unexpectedly. The
+default `approximate` keeps the earlier proportional width estimate. `lineHeight` sets
+the line-height multiplier explicitly; the earlier default is `1.22`. Naming a
+proportional font family does not switch proportional metrics by itself; to match the
+calculation, the consumer must render with the same font and spacing.
 
 `title`, `rows` and `badge` hold the text calculation, coordinates, available
 width, and source lines. `height` grows with the content. The `maxLines`,

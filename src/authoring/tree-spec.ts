@@ -54,7 +54,7 @@ export function writeTreeSpecDiagram(spec: TreeSpecDocument, excalidrawPath: str
   const y = Math.max(plan.options.y ?? titleOffset, titleOffset);
   const titleWidth = plan.family === "process-flow" || plan.family === "horizontal-tree" ? 1560 : 1120;
   if (spec.title) {
-    scene.text(40, 24, spec.title, { size: 30, width: titleWidth, align: "center" });
+    scene.text(40, 24, spec.title, { size: 30, width: titleWidth, align: "center", textRole: "title" });
   }
   if (spec.subtitle) {
     scene.text(40, 64, spec.subtitle, {

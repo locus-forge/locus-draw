@@ -58,9 +58,12 @@ review.frame.backgroundColor = "#e7f1fc";
 `nodeCard` fits **height** to the chosen `width` (default `320` px); its default
 `titleSize` (`17`) and `bulletSize` (`13`, shrinking to `11` under the default
 2-line cap) are compact, so pass explicit `titleSize` and `rows` when targeting
-document-readable scale. To avoid empty horizontal slack on short copy, choose a
-narrower `width` or call `fitCard({ id, title, rows, metrics: "handwritten" })`
-without a fixed `width`.
+document-readable scale. Individual rows in `nodeCard` / `fitCard` accept
+`family: 3` (`MONOSPACE`) for metrics, IDs, formulas, paths, and code snippets;
+monospace rows are measured with fixed-width monospace metrics and are preserved
+even when `new Scene({ style: "handwritten" })` is active. To avoid empty
+horizontal slack on short copy, choose a narrower `width` or call
+`fitCard({ id, title, rows, metrics: "handwritten" })` without a fixed `width`.
 
 For standalone wrapped text blocks, use `textBox(scene, x, y, text, { width, size })`
 (which also defaults to handwritten metrics on a handwritten scene) or `fitText`.
@@ -118,6 +121,10 @@ or rendering inline inside T3 chat without launching Chromium:
   `scene.toHtml({ target: "t3" })` for an HTML string, or `await scene.writeHtml(path, { target: "t3" })`.
 - Themes: `"t3-adaptive"` (default Light/Dark CSS variables), `"editorial"`, and
   `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
+- Card and section titles (`nodeCard`, `layout.section`, `layout.calloutRail`,
+  templates, or `scene.text(..., { textRole: "title" })`) render at
+  `font-weight: 600` (`.ld-text-title`) while body, note, and monospace code
+  rows stay regular weight.
 - Objects without `details`, extra `summary`, `sources`, or collapsible tree
   branches remain non-clickable and omit redundant hover tooltips or empty drawers.
 
@@ -172,7 +179,7 @@ elements where their role calls for it. Keep the node IDs and edge directions.
 
 | What to style | How |
 | --- | --- |
-| Text | Pass `family: EXCALIFONT` to `scene.text()` for Excalidraw's hand-drawn typeface. Pass `family: 2` for sans serif. |
+| Text | Pass `family: EXCALIFONT` to `scene.text()` for Excalidraw's hand-drawn typeface, `family: 2` for sans serif, or `family: 3` (`MONOSPACE`) for code, paths, IDs, and formulas (preserved even on `style: "handwritten"` scenes). Pass `textRole: "title"` for custom HTML/SVG headings (`font-weight: 600`). |
 | Card | Prefer `nodeCard()` for text cards and adjust `card.frame` (`backgroundColor`, `strokeColor`, `roughness`). For custom frames, pass `color`, `strokeWidth`, `dashed`, `backgroundColor`, `roughness`, and `cornerRadius` to `scene.rect()`. |
 | Connector | Pass `color`, `strokeWidth`, `dashed`, and the desired `path` to `layout.connectRouted()`. Set `roughness` on the returned `arrow`. Use dashes consistently where they indicate a different kind of relation. |
 

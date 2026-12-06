@@ -3,11 +3,14 @@ import type { ColorRole } from "./colors.js";
 
 export type SceneTarget = "excalidraw" | "html" | "t3-html";
 
+export type ElementTextRole = "title" | "body" | "note" | "code";
+
 export interface ElementSemanticMeta {
   role?: ColorRole;
   semanticId?: string;
   kind?: "node" | "edge" | "area";
   title?: string;
+  textRole?: ElementTextRole;
 }
 
 export interface AssetProvenanceMeta {

@@ -317,6 +317,7 @@ function renderSystem(
     size: 26,
     color: palette.c4.title,
     width: gridWidth(spec.system.containers.length),
+    textRole: "title",
   });
   const cards = spec.system.containers.map((container) =>
     nodeCard(scene, {

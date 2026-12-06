@@ -174,6 +174,7 @@ export function renderBandLayout(
       size: 28,
       color: palette.swimlane.primary,
       width: spec.layout.maxBandWidth - BOARD_X,
+      textRole: "title",
     }),
   ];
   if (spec.subtitle) {
@@ -242,6 +243,7 @@ export function renderBandLayout(
         size: 14,
         color: palette.swimlane.neutral,
         width: LANE_HEADER_WIDTH,
+        textRole: "title",
       });
       chromeBounds.push(elementBounds(laneCaption));
       const laneElements: ElementLike[] = [laneCaption];
@@ -428,7 +430,7 @@ function groupByCell(measured: MeasuredNode[]): Map<string, MeasuredNode[]> {
 }
 
 function cellKey(lane: string, stage: string): string {
-  return `${lane} ${stage}`;
+  return `${lane}\u0000${stage}`;
 }
 
 function stackHeight(cell: MeasuredNode[]): number {

@@ -499,6 +499,7 @@ export function writeSemanticRedrawDiagram(
         size: 30,
         width: titleWidth,
         align: "center",
+        textRole: "title",
         ...(redrawPalette ? { color: redrawPalette.structural } : {}),
       }),
       spec.title,

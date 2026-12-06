@@ -131,20 +131,24 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
       color: color ?? undefined,
       width: cardFit.title.availableWidth,
       lineHeight: cardFit.title.fitted.lineHeight,
+      textRole: "title",
     });
     elements.push(titleElement);
     texts.push(titleElement);
   }
+  const rowElements: ElementLike[] = [];
   for (const row of cardFit.rows) {
     const rowColor = resolveColor(row.source.color ?? row.source.role, color);
     const bulletElement = scene.text(x + row.x, y + row.y, row.fitted.text, {
       size: row.fitted.size,
       color: rowColor ?? undefined,
       width: row.availableWidth,
+      family: row.source.family,
       lineHeight: row.fitted.lineHeight,
     });
     elements.push(bulletElement);
     texts.push(bulletElement);
+    rowElements.push(bulletElement);
   }
   let badge: { frame: ElementLike; text: ElementLike } | null = null;
   if (cardFit.badge) {
@@ -179,6 +183,10 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
 
   const anchors = buildAnchors(bounds, spec.ports);
   if (role) for (const element of elements) mergeElementMeta(element, { role });
+  for (const [index, row] of cardFit.rows.entries()) {
+    const rowRole = row.source.color && isColorRole(row.source.color) ? row.source.color : row.source.role;
+    if (rowRole) mergeElementMeta(rowElements[index], { role: rowRole });
+  }
   mergeElementMeta(frame, { title: spec.title });
   scene.registerBinding({
     target: { kind: "node", id: spec.id },

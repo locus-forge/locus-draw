@@ -1,5 +1,5 @@
 import { handwrittenTextWidth } from "../presentation/cards/handwrittenMetrics.js";
-import { balanceSingleParagraph, wrapNativeText } from "../presentation/cards/text.js";
+import { balanceSingleParagraph, cascadiaTextWidth, wrapNativeText } from "../presentation/cards/text.js";
 import { measureText as nativeWidth, wrapText as nativeWrap } from "../graph-layout/text.js";
 
 /**
@@ -15,7 +15,7 @@ import { measureText as nativeWidth, wrapText as nativeWrap } from "../graph-lay
  * unchanged.
  */
 
-export type TextMetrics = "approximate" | "helvetica" | "handwritten";
+export type TextMetrics = "approximate" | "helvetica" | "handwritten" | "monospace";
 
 export type TextOverflow = "ellipsis" | "shrink" | "error";
 
@@ -24,6 +24,21 @@ export const CHAR_WIDTH_RATIO = 0.62;
 const DEFAULT_LINE_HEIGHT = 1.22;
 const DEFAULT_SIZE = 18;
 const ELLIPSIS = "…";
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** Excalidraw font family IDs rendered in a fixed-width monospace typeface (Cascadia = 3, Comic Shanns = 8). */
+export function isMonospaceFamily(family?: number): boolean {
+  return family === 3 || family === 8;
+}
+
+/**
+ * Conservative monospace width estimate covering both Excalidraw's Cascadia Code
+ * (600/1024 em) and system UI monospace stacks (Menlo / SFMono ~0.602 em) with a
+ * small safety pad so monospace rows never clip or wrap unexpectedly.
+ */
+export function monospaceTextWidth(text: string, size: number): number {
+  return text.length === 0 ? 0 : cascadiaTextWidth(text, size) * 1.04 + 2;
+}
 
 /** Delimiters used to break long code identifiers before falling back to a
  * hard character break. The delimiter stays attached to the preceding chunk so
@@ -77,12 +92,7 @@ export function fitText(content: string, options: FitTextOptions): FittedText {
   const minSize = Math.max(1, Math.min(options.minSize ?? preferredSize, preferredSize));
   const overflow = options.overflow ?? "shrink";
 
-  const wrap: (text: string, width: number, size: number) => string[] = options.metrics === "handwritten"
-    ? (text: string, w: number, s: number) => wrapNativeText(text, w, s, handwrittenTextWidth).split("\n")
-    : options.metrics === "helvetica"
-    ? (text: string, w: number, s: number) => nativeWrap(text, w, s).split("\n")
-    : wrapText;
-  const measure = options.metrics === "handwritten" ? handwrittenTextWidth : options.metrics === "helvetica" ? nativeWidth : approxWidth;
+  const { wrap, measure } = resolveTextMeasurer(options.metrics, options.family);
   let size = preferredSize;
   let lines = wrap(content, width, size);
   while (lines.length > maxLines && size > minSize) {
@@ -248,10 +258,84 @@ function ellipsize(lines: string[], maxLines: number, width: number, size: numbe
     const maxChars = maxCharsForWidth(width, size);
     if (last.length + ELLIPSIS.length > maxChars) last = last.slice(0, Math.max(0, maxChars - ELLIPSIS.length));
   } else {
-    while (last.length && measure(last + ELLIPSIS, size) > width) last = [...last].slice(0, -1).join("");
+    let clusters = [...graphemes.segment(last)].map((item) => item.segment);
+    while (clusters.length > 0 && measure(clusters.join("") + ELLIPSIS, size) > width) {
+      clusters = clusters.slice(0, -1);
+    }
+    last = clusters.join("");
   }
   kept[kept.length - 1] = `${last.replace(/\s+$/, "")}${ELLIPSIS}`;
   return kept;
+}
+
+export function wrapMonospaceText(content: string, width: number, fontSize: number): string[] {
+  return content.replace(/\r\n?/gu, "\n").split("\n").flatMap((paragraph) => {
+    const lines: string[] = [];
+    const tokens = paragraph.match(/\s+|\S+/gu) ?? [];
+    let line = "";
+    let pendingSpace = "";
+    const nextLine = () => {
+      lines.push(line);
+      line = "";
+      pendingSpace = "";
+    };
+    for (const token of tokens) {
+      if (/^\s+$/u.test(token)) {
+        pendingSpace += token;
+        continue;
+      }
+      if (line && monospaceTextWidth(line + pendingSpace + token, fontSize) > width) {
+        nextLine();
+      }
+      const leadingSpace = pendingSpace;
+      const prefix = leadingSpace && monospaceTextWidth(line + leadingSpace + token, fontSize) <= width ? leadingSpace : "";
+      pendingSpace = "";
+      if (monospaceTextWidth(line + prefix + token, fontSize) <= width) {
+        line += prefix + token;
+        continue;
+      }
+      if (line) nextLine();
+      const pieces = splitToken(token);
+      if (!line && leadingSpace && pieces.length > 0 && monospaceTextWidth(leadingSpace + pieces[0], fontSize) <= width) {
+        line = leadingSpace;
+      }
+      for (const piece of pieces) {
+        if (line && monospaceTextWidth(line + piece, fontSize) > width) nextLine();
+        if (monospaceTextWidth(piece, fontSize) <= width) {
+          line += piece;
+          continue;
+        }
+        for (const { segment } of graphemes.segment(piece)) {
+          if (line && monospaceTextWidth(line + segment, fontSize) > width) nextLine();
+          line += segment;
+        }
+      }
+    }
+    lines.push(pendingSpace && monospaceTextWidth(line + pendingSpace, fontSize) <= width ? line + pendingSpace : line);
+    return lines;
+  });
+}
+
+function resolveTextMeasurer(metrics?: TextMetrics, family?: number): {
+  wrap: (text: string, width: number, size: number) => string[];
+  measure: (text: string, size: number) => number;
+} {
+  if (metrics === "monospace" || isMonospaceFamily(family)) {
+    return { wrap: wrapMonospaceText, measure: monospaceTextWidth };
+  }
+  if (metrics === "handwritten") {
+    return {
+      wrap: (text: string, w: number, s: number) => wrapNativeText(text, w, s, handwrittenTextWidth).split("\n"),
+      measure: handwrittenTextWidth,
+    };
+  }
+  if (metrics === "helvetica") {
+    return {
+      wrap: (text: string, w: number, s: number) => nativeWrap(text, w, s).split("\n"),
+      measure: nativeWidth,
+    };
+  }
+  return { wrap: wrapText, measure: approxWidth };
 }
 
 function idSuffix(id?: string): string {
@@ -279,7 +363,7 @@ function balanceWrappedLines(
 }
 
 /** Width without wrapping; shared by card sizing and fitting. */
-export function textWidth(text: string, size: number, metrics: TextMetrics = "approximate"): number {
-  const measure = metrics === "handwritten" ? handwrittenTextWidth : metrics === "helvetica" ? nativeWidth : approxWidth;
-  return Math.max(...text.split("\n").map(line => measure(line, size)));
+export function textWidth(text: string, size: number, metrics: TextMetrics = "approximate", family?: number): number {
+  const { measure } = resolveTextMeasurer(metrics, family);
+  return Math.max(...text.split("\n").map((line) => measure(line, size)));
 }

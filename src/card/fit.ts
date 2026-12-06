@@ -7,6 +7,8 @@ export interface ContentCardRow {
   id?: string;
   role?: ColorRole;
   color?: ColorRole | string;
+  /** Excalidraw font family ID for this row (e.g., `3` for monospace). */
+  family?: number;
   size?: number;
   minSize?: number;
   maxLines?: number;
@@ -100,7 +102,7 @@ export function fitCard(options: FitCardOptions): FittedCard {
   const naturalContentWidth = Math.max(
     titleText ? textWidth(titleText, titleSize, options.metrics) + iconSpace : 0,
     badgeText ? textWidth(badgeText, BADGE_FONT_SIZE, options.metrics) + BADGE_PADDING_X * 2 : 0,
-    ...rows.map((row) => textWidth(row.text, row.size ?? rowSize, options.metrics)),
+    ...rows.map((row) => textWidth(row.text, row.size ?? rowSize, options.metrics, row.family)),
     1,
   );
   const width = chooseCardWidth(naturalContentWidth + padding * 2, options);
@@ -143,7 +145,9 @@ export function fitCard(options: FitCardOptions): FittedCard {
     const fitted = fitText(row.text, {
       id: row.id ?? `${options.id}.row[${index}]`,
       width: innerWidth,
-      metrics: options.metrics, lineHeight: options.lineHeight,
+      metrics: options.metrics,
+      family: row.family,
+      lineHeight: options.lineHeight,
       size,
       minSize: row.minSize ?? options.rowMinSize ?? Math.min(size, 11),
       maxLines: row.maxLines ?? options.rowMaxLines,
@@ -253,5 +257,5 @@ function positiveWidth(value: number, id: string): number {
   return value;
 }
 
-export { fitText, fit_text } from "./text-fit.js";
+export { fitText, fit_text, isMonospaceFamily, monospaceTextWidth } from "./text-fit.js";
 export type { FitTextOptions, FittedText, TextMetrics, TextOverflow } from "./text-fit.js";

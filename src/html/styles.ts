@@ -135,6 +135,9 @@ body {
 .ld-text {
   white-space: pre;
 }
+.ld-text-title {
+  font-weight: 600;
+}
 .ld-font-sans {
   font-family: var(--ld-font-sans);
 }

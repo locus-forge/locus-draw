@@ -108,6 +108,7 @@ export interface GraphAnnotationLineSpec {
   text: string;
   role?: ColorRole;
   color?: ColorRole | string;
+  family?: number;
   size?: number;
   fontSize?: number;
   font_size?: number;
@@ -341,7 +342,11 @@ export class FlowDiagram {
     const title = this.spec.title;
     const subtitle = this.spec.subtitle;
     if (title) {
-      elements.push(this.scene.text(x, y, title, { size: 22, width: this.scene.widthBudget ? this.scene.widthBudget - 40 : 760 }));
+      elements.push(this.scene.text(x, y, title, {
+        size: 22,
+        width: this.scene.widthBudget ? this.scene.widthBudget - 40 : 760,
+        textRole: "title",
+      }));
     }
     if (subtitle) {
       elements.push(this.scene.text(x, y + (title ? 34 : 0), subtitle, {
@@ -821,6 +826,7 @@ function annotationCard(
       color,
       width: cardFit.title.availableWidth,
       lineHeight: cardFit.title.fitted.lineHeight,
+      textRole: "title",
     });
     elements.push(title);
     texts.push(title);
@@ -831,6 +837,7 @@ function annotationCard(
       size: row.fitted.size,
       color: resolveColor(row.source.color ?? row.source.role, Colors.default),
       width: row.availableWidth,
+      family: row.source.family,
       lineHeight: row.fitted.lineHeight,
     });
     const rowColor = row.source.color ?? row.source.role ?? "default";
@@ -966,6 +973,7 @@ function annotationRows(items: GraphAnnotationItem[] | undefined, style: ReturnT
       text: item.text,
       role: item.role,
       color: item.color,
+      family: item.family,
       size,
       minSize: Math.min(size, 9),
     };

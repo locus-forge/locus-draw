@@ -822,6 +822,7 @@ export function calloutRail(
       color: titleColor,
       width: titleMaxW,
       lineHeight: 1.2,
+      textRole: "title",
     });
     cardEls.push(titleEl);
 
@@ -985,6 +986,7 @@ export function windowFrame(
         color: titleColor,
         width: Math.max(80, width - (titleLeft - x) - 110),
         lineHeight: 1.2,
+        textRole: "title",
       }),
     );
   }

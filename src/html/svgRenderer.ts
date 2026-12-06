@@ -5,6 +5,7 @@ import type { PointTuple as Point } from "../authoring/bounds.js";
 import { resolveColor, type ColorRole } from "../authoring/colors.js";
 import type { Scene } from "../authoring/scene.js";
 import { commonMarkVisibleText, parseCommonMarkBody } from "../markdown/index.js";
+import { monospaceTextWidth, wrapMonospaceText } from "../card/text-fit.js";
 import { renderedTextWidth, wrapNativeText } from "../presentation/cards/text.js";
 import { resolveBindings } from "./bindings.js";
 import { resolveHtmlColor } from "./color.js";
@@ -378,7 +379,9 @@ function paintText(element: NormalizedText, color: string, transform: Transform,
   const font = fontFamily === 3 || fontFamily === 8 ? "mono" : fontFamily === 1 || fontFamily === 5 ? "sketch" : "sans";
   const family = font === "mono" ? 3 : font === "sketch" ? 5 : 2;
   const wrapped = !autoResize && width > 0
-    ? wrapNativeText(text, width, fontSize, (chunk, size) => renderedTextWidth(chunk, size, family))
+    ? (font === "mono"
+      ? wrapMonospaceText(text, width, fontSize).join("\n")
+      : wrapNativeText(text, width, fontSize, (chunk, size) => renderedTextWidth(chunk, size, family)))
     : text;
   const lines = wrapped.replace(/\r\n?/g, "\n").split("\n");
   const lineHeight = element.lineHeight * fontSize;
@@ -387,9 +390,11 @@ function paintText(element: NormalizedText, color: string, transform: Transform,
   const anchor = textAlign === "center" ? "middle" : textAlign === "right" ? "end" : "start";
   const textX = textAlign === "center" ? x + width / 2 : textAlign === "right" ? x + width : x;
 
+  const isTitle = element.meta?.textRole === "title";
   const spans = lines.map((line, index) => {
     if (line.trim()) {
-      const advance = renderedTextWidth(line, fontSize, family);
+      const baseAdvance = font === "mono" ? monospaceTextWidth(line, fontSize) : renderedTextWidth(line, fontSize, family);
+      const advance = isTitle ? baseAdvance * 1.04 : baseAdvance;
       const left = anchor === "middle" ? textX - advance / 2 : anchor === "end" ? textX - advance : textX;
       for (const point of corners(left, top + index * lineHeight, advance, Math.max(lineHeight, fontSize))) {
         bounds.add(transform(point));
@@ -399,8 +404,16 @@ function paintText(element: NormalizedText, color: string, transform: Transform,
     return `<tspan x="${textX}" dy="${index ? lineHeight : 0}">${escapeXml(line || "\u200B")}</tspan>`;
   });
   return `<text${attrs({
-    class: `ld-text ld-font-${font}`, "data-locus-font": font, "xml:space": "preserve",
-    x: textX, y: top + fontSize * 0.9, "font-size": fontSize, "text-anchor": anchor, fill: color,
+    class: `ld-text ld-font-${font}${isTitle ? " ld-text-title" : ""}`,
+    "data-locus-font": font,
+    "data-locus-text-role": element.meta?.textRole,
+    "xml:space": "preserve",
+    x: textX,
+    y: top + fontSize * 0.9,
+    "font-size": fontSize,
+    "font-weight": isTitle ? 600 : undefined,
+    "text-anchor": anchor,
+    fill: color,
   })}>${spans.join("")}</text>`;
 }
 

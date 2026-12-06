@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { AssetRegistry } from "../../src/assets/registry.js";
 import { Scene } from "../../src/authoring/scene.js";
+import { buildDiagramSpec, layout, nodeCard } from "../../src/index.js";
 import { resolveHtmlColor } from "../../src/html/color.js";
-import type { RenderHtmlOptions } from "../../src/html/index.js";
+import { toHtmlDocument, type RenderHtmlOptions } from "../../src/html/index.js";
 
 function page(scene: Scene, options: RenderHtmlOptions = {}) {
   const result = scene.renderHtml({ padding: 0, ...options });
@@ -198,5 +199,105 @@ describe("themes and scene compatibility", () => {
     expect(hits).toMatch(/<polygon[^>]*class="ld-hit"[^>]*data-locus-hit="node:decide"[^>]*>/);
     expect(hits).not.toContain("<title>Decide</title>");
     expect(hits).toMatch(/<rect[^>]*class="ld-hit"[^>]*data-locus-hit="node:card"[^>]*rx="14"[^>]*><title>Card\nExtra card context<\/title>/);
+  });
+
+  it("renders card and section titles with font-weight 600 while keeping body, note, and monospace code regular", () => {
+    const scene = new Scene({ target: "t3-html", seed: 55 });
+    const card = nodeCard(scene, {
+      id: "payments",
+      title: "Payments API",
+      badge: "Node.js",
+      width: 260,
+      rows: [
+        { text: "Validates card tokens", size: 13 },
+        { text: "p99 = 14.2ms | err = 0.01%", size: 12, family: 3, role: "note" },
+      ],
+    });
+    layout.section(scene, {
+      title: "Core Services",
+      x: 0,
+      y: 0,
+      children: [card.block],
+    });
+    scene.text(0, 260, "Standalone note copy", { size: 12 });
+    scene.text(0, 290, "Custom Banner", { size: 16, textRole: "title" });
+    scene.text(0, 320, "Explicit body text", { size: 12, textRole: "body" });
+    scene.text(0, 345, "Explicit note text", { size: 12, textRole: "note" });
+    scene.text(0, 370, "src/card/text-fit.ts", { size: 12, width: 96, family: 3, textRole: "code" });
+
+    // Excalidraw JSON stays clean: textRole lives only in WeakMap metadata.
+    const serialized = JSON.stringify(scene.toObject());
+    expect(serialized).not.toContain("textRole");
+
+    const { svg } = page(scene);
+    const textTagFor = (content: string) => {
+      const escaped = content.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const match = new RegExp(`<text\\b[^>]*>(?:<tspan[^>]*>[^<]*</tspan>)*<tspan[^>]*>${escaped}</tspan>`).exec(svg);
+      expect(match, `expected <text> containing '${content}'`).toBeTruthy();
+      return match![0];
+    };
+
+    // Card title, section title, and explicit textRole:"title" are semibold (600).
+    for (const heading of ["Core Services", "Payments API", "Custom Banner"]) {
+      const tag = textTagFor(heading);
+      expect(tag).toContain("ld-text-title");
+      expect(tag).toContain('data-locus-text-role="title"');
+      expect(tag).toContain('font-weight="600"');
+    }
+
+    // Body prose, monospace metric row, badge, and standalone note stay regular weight.
+    const bodyTag = textTagFor("Validates card tokens");
+    expect(bodyTag).not.toContain("ld-text-title");
+    expect(bodyTag).not.toContain("font-weight=");
+
+    const monoTag = textTagFor("p99 = 14.2ms | err = 0.01%");
+    expect(monoTag).toContain("ld-font-mono");
+    expect(monoTag).toContain('data-locus-font="mono"');
+    expect(monoTag).not.toContain("ld-text-title");
+    expect(monoTag).not.toContain("font-weight=");
+
+    const badgeTag = textTagFor("Node.js");
+    expect(badgeTag).not.toContain("ld-text-title");
+    expect(badgeTag).not.toContain("font-weight=");
+
+    const noteTag = textTagFor("Standalone note copy");
+    expect(noteTag).not.toContain("ld-text-title");
+    expect(noteTag).not.toContain("font-weight=");
+
+    // Explicit non-title textRole values emit data-locus-text-role without bolding,
+    // and raw allocated monospace text wraps cleanly at code delimiters in HTML/SVG.
+    for (const [label, role] of [["Explicit body text", "body"], ["Explicit note text", "note"]] as const) {
+      const tag = textTagFor(label);
+      expect(tag).toContain(`data-locus-text-role="${role}"`);
+      expect(tag).not.toContain("ld-text-title");
+      expect(tag).not.toContain("font-weight=");
+    }
+    const rawCodeTag = /<text\b[^>]*data-locus-text-role="code"[^>]*>([\s\S]*?)<\/text>/.exec(svg);
+    expect(rawCodeTag).toBeTruthy();
+    expect(rawCodeTag![0]).toContain("ld-font-mono");
+    expect(rawCodeTag![0]).not.toContain("ld-text-title");
+    expect(rawCodeTag![0]).not.toContain("font-weight=");
+    expect(rawCodeTag![1]).toContain(">src/card/</tspan>");
+
+    // Packaged HTML stylesheet defines .ld-text-title { font-weight: 600; }.
+    const html = toHtmlDocument(scene.renderHtml().artifact, { target: "t3" });
+    expect(html).toMatch(/\.ld-text-title\s*\{\s*font-weight:\s*600;/);
+
+    // Sequence diagram notes stay unbolded while diagram and participant titles are bold.
+    const seq = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "Checkout",
+      participants: [{ id: "web", name: "Web" }, { id: "api", name: "API" }],
+      messages: [{ id: "m1", from: "web", to: "api", label: "Submit", kind: "call" }],
+      notes: [{ id: "n1", message: "m1", text: "Retries with backoff" }],
+    });
+    expect(seq.ok).toBe(true);
+    if (!seq.ok) return;
+    const seqSvg = page(seq.scene).svg;
+    expect(seqSvg).toMatch(/<text[^>]*font-weight="600"[^>]*><tspan[^>]*>Checkout<\/tspan>/);
+    expect(seqSvg).toMatch(/<text[^>]*font-weight="600"[^>]*><tspan[^>]*>Web<\/tspan>/);
+    const seqNoteMatch = /<text\b[^>]*>(?:<tspan[^>]*>[^<]*<\/tspan>)*<tspan[^>]*>1\. Note<\/tspan>/.exec(seqSvg);
+    expect(seqNoteMatch).toBeTruthy();
+    expect(seqNoteMatch![0]).not.toContain("font-weight=");
   });
 });

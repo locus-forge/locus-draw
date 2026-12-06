@@ -6,14 +6,23 @@ import { detectImageMimeType, fileIdPrefixForMimeType, tintSvgBytes } from "../a
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
 
 import { BLUE, resolveColor, type ColorRole } from "./colors.js";
-import { getAssetProvenance, getElementMeta, setAssetProvenance, setElementMeta, type SceneTarget } from "./htmlMeta.js";
+import {
+  getAssetProvenance,
+  getElementMeta,
+  mergeElementMeta,
+  setAssetProvenance,
+  setElementMeta,
+  type ElementTextRole,
+  type SceneTarget,
+} from "./htmlMeta.js";
 import { toHtmlDocument } from "../html/package.js";
 import { renderSceneHtml } from "../html/svgRenderer.js";
 import type { HtmlRenderResult, RenderHtmlOptions, SceneBinding, SceneToHtmlOptions } from "../html/types.js";
-import { measureText, type TextMetrics } from "./text.js";
+import { isMonospaceFamily, measureText, type TextMetrics } from "./text.js";
 
 export const WHITE = "transparent";
 export const EXCALIFONT = 5;
+export const MONOSPACE = 3;
 
 export interface TextStyleOptions {
   size?: number;
@@ -94,6 +103,7 @@ export interface TextOptions {
   lineHeight?: number;
   line_height?: number;
   style?: TextStyle | null;
+  textRole?: ElementTextRole;
 }
 
 export interface EmbedImageOptions {
@@ -216,7 +226,7 @@ export class Scene {
       valign = options.style.valign;
     }
 
-    if (this.style === "handwritten") family = EXCALIFONT;
+    if (this.style === "handwritten" && !isMonospaceFamily(family)) family = EXCALIFONT;
     const measured = measureText(content, {
       size,
       width: options.width ?? options.w ?? null,
@@ -244,6 +254,7 @@ export class Scene {
       roundness: null,
     });
     if (options.width !== undefined || options.w !== undefined) this.#allocatedText.add(element);
+    if (options.textRole) mergeElementMeta(element, { textRole: options.textRole });
     return this.add(element);
   }
 
