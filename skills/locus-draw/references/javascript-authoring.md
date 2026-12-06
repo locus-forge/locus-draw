@@ -70,6 +70,21 @@ For standalone wrapped text blocks, use `textBox(scene, x, y, text, { width, siz
 When measuring manually with `measureText(content, options)`, always pass an
 options object such as `{ size: 16, metrics: "handwritten" }`.
 
+For structured analytical cards (status headers, setup tables, inset formula
+blocks, or discrete gate/progress bars), compose the domain-neutral core
+primitives (`divider`, `insetPanel`, `keyValueRow`, `segmentBar`, also available
+on `layout.*`):
+
+- `divider(scene, x, y, width, { role, color, dashed, opacity })` — crisp horizontal rule.
+- `insetPanel(scene, x, y, width, height, { title, role, color, backgroundColor })` — subtle tinted/bordered inner box for formulas, metric comparisons, or callouts.
+- `keyValueRow(scene, x, y, width, label, value, { labelWidth, monospace, valueAlign, role })` — aligned key/value row with measured wrapping and optional monospace values (`family: 3`).
+- `segmentBar(scene, x, y, width, filled, total, { role, label, labelPosition })` — discrete progress/gate bar (for example `4/4` segments) fitted strictly inside `width`.
+
+All four return `PlacedBlock` values and attach WeakMap semantic roles for
+`t3-adaptive` HTML/SVG + Excalidraw parity without changing `.excalidraw` JSON.
+For a complete Locus Draw Library built from these primitives, see
+`examples/custom-libraries/experiment-card/`.
+
 ## Export a scene and PNG
 
 Copy [review-build.mjs](../assets/common-cases/review-build.mjs) into a project

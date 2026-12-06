@@ -23,7 +23,7 @@ worktree, also check the primary checkout listed by `git worktree list`.
 | `skills/locus-draw/` | Installed skill, language and layout references, and source starters. | tracked |
 | `docs/` | Guides, contracts and layout design. Follow [the documentation rules](docs/AGENTS.md). | tracked |
 | `examples/skill-checks/` | [Example rebuild instructions](examples/skill-checks/README.md) and [ten blind authoring scenarios](examples/skill-checks/blind/README.md). | tracked |
-| `examples/custom-libraries/` | [Football tactics custom asset pack and helper library example](examples/custom-libraries/football-tactics/README.md). | tracked |
+| `examples/custom-libraries/` | [Football tactics](examples/custom-libraries/football-tactics/README.md) and [ADR-015 experiment card](examples/custom-libraries/experiment-card/README.md) custom library examples. | tracked |
 | `tests/` | Regression tests, fixtures and isolated installed-package probes. | tracked |
 | `assets/` | [Individual SVGs and pack manifests](assets/README.md) shipped to users. | tracked |
 | `catalog-review/` | [Inputs and visual evidence](catalog-review/README.md) for the asset catalog checks. | tracked |

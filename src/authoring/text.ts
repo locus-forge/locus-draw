@@ -1,5 +1,6 @@
 import type { Scene } from "./scene.js";
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
+import type { ColorRole } from "./colors.js";
 import type { ElementTextRole } from "./htmlMeta.js";
 import { fitText, FitTextOptions, FittedText, isMonospaceFamily, TextMetrics, textWidth } from "../card/text-fit.js";
 export * from "../card/text-fit.js";
@@ -31,6 +32,7 @@ export interface TextBoxOptions extends FitTextOptions {
   align?: string;
   valign?: string;
   textRole?: ElementTextRole;
+  role?: ColorRole;
 }
 
 export interface PlacedTextBox {
@@ -66,6 +68,7 @@ export function textBox(scene: Scene, x: number, y: number, content: string, opt
     family,
     lineHeight: fitted.lineHeight,
     textRole: options.textRole,
+    role: options.role,
   });
   const block = new PlacedBlock([element], boundsFor([element]));
   return { element, block, bounds: block.bounds, fitted, overflowed: fitted.overflowed, warnings: fitted.warnings };
