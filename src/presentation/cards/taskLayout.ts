@@ -56,14 +56,20 @@ export function taskCardLayout(node: DrawNode, resolved: NativePresentation, req
   const tag = node.technical?.tag, technology = node.technical?.technology;
   let tagWidth = usable, techWidth = usable;
   if (tag && technology) {
-    const measuredTag = Math.ceil(measure(tag, card.tagSize));
-    const measuredTech = Math.ceil(measure(technology, card.technologySize));
-    if (measuredTag + 16 + measuredTech <= usable) {
-      tagWidth = measuredTag;
-      techWidth = usable - measuredTag - 16;
+    const half = (usable - 16) / 2;
+    if (width < card.width) {
+      const measuredTag = Math.ceil(measure(tag, card.tagSize));
+      const measuredTech = Math.ceil(measure(technology, card.technologySize));
+      if (measuredTag + 16 + measuredTech <= usable) {
+        tagWidth = measuredTag;
+        techWidth = usable - measuredTag - 16;
+      } else {
+        tagWidth = half;
+        techWidth = half;
+      }
     } else {
-      tagWidth = (usable - 16) / 2;
-      techWidth = (usable - 16) / 2;
+      tagWidth = half;
+      techWidth = half;
     }
   }
   const header = [];

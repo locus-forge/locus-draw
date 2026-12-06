@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-12-05T23:20:52Z"
-source_commit: "be9bf738d3cb"
+updated: "2026-12-06T00:21:42Z"
+source_commit: "56a640242adf"
 update_event: "user_request"
-context: "changes=XL files=35"
+context: "changes=L files=17"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -48,7 +48,7 @@ choices, and optional prepared reading-key content. Relations carry separate
 evidence, assets, cue approval or UI state. `profile` is explicit; `template`
 selects an existing saved template when a document consumer needs it. Supported
 markers include `legacy`, `e2`, `c4-2b`, compact structure, scenario candidate,
-ArchiMate application, C4 reference, `c4-modern-v1`, `c4-modern-v2`, and `editorial-v1` through `editorial-v5`. Family is semantic, component,
+ArchiMate application, C4 reference, `c4-modern-v1`, `c4-modern-v2`, `editorial-v1` through `editorial-v5`, and `task-card-v1`. Family is semantic, component,
 sequence or decision. Existing IDs, seeds, paint order and profile measurements
 are retained. Unknown profiles fail before placement.
 The modern C4 profile uses warm paper, role-colored faces and badges, tinted
@@ -73,7 +73,7 @@ Pass the file key to `catalogIconForFile` from `assets/browser` to recover its I
 
 The editorial markers select distinct native templates: v1 retains its outlined
 tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifiers,
-14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. V4 puts the title first and suppresses the generic component label and glyph on action cards. V5 raises body text to 16, metadata to 14, edge labels to 15, and badges/tags to 13, adds an 8-unit body gap, uses `320`/`420`/`520` tiers with `maxHeight: 1200`, enables non-ASCII Helvetica typography advances, balances wrapped titles automatically, keeps default `kind: "artifact"` rectangles unfolded unless given explicit `shape: "document"`, and joins `editorial-v4`, `c4-modern-v2`, and `task-card-v1` in supporting `layout.presentation.cardWidthPolicy` (`tier` or `fit-title` with caps in `320..640`) and bounded `layout.presentation.nodeWidths` (`240..640`) with width priority `requestedWidth -> nodeWidths -> cardWidthPolicy -> nodeSizes`. On title-first profiles (`editorial-v4`, `editorial-v5`, `c4-modern-v2`), badges sit on a dedicated secondary row directly beneath the title for uniform sibling alignment. All five editorial profiles retain the paper background,
+14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. V4 puts the title first and suppresses the generic component label and glyph on action cards. V5 raises body text to 16, metadata to 14, edge labels to 15, and badges/tags to 13, adds an 8-unit body gap, uses `320`/`420`/`520` tiers with `maxHeight: 1200`, enables non-ASCII Helvetica typography advances, balances wrapped titles automatically, keeps default `kind: "artifact"` rectangles unfolded unless given explicit `shape: "document"`, places `badge` consistently on its own secondary row directly beneath the title (`editorial-v4` and `c4-modern-v2` preserve inline-when-fits placement for saved-bundle compatibility), and joins `editorial-v4`, `c4-modern-v2`, and `task-card-v1` in supporting `layout.presentation.cardWidthPolicy` (`tier` or `fit-title` with caps in `320..640`) and bounded `layout.presentation.nodeWidths` (`240..640`) with width priority `requestedWidth -> nodeWidths -> cardWidthPolicy -> nodeSizes`. Scene inspection (`inspectPresentation`) and live repair (`reconcilePresentation`) also retain cold-open compatibility for previously saved flat-rectangle legend swatches (`savedFlatLegendSamples`). All five editorial profiles retain the paper background,
 accent identity and native editable text. Saved geometry keeps its exact marker;
 scene admission rejects parts from different editorial templates.
 

@@ -51,7 +51,7 @@ import { createWorkBudget, requireWorkBudget, LayoutResourceError, DRAW_RESOURCE
 const update = <T extends SceneElementView>(element: T, changes: Partial<SceneElementView>): T => ({...element,...changes});
 import { stableSeed, semanticElementId } from './identity.js';
 import { handwrittenTextWidth } from './cards/handwrittenMetrics.js';
-import { wrapPresentationText, matchesNativeText, nativeTextWidth } from './cards/text.js';
+import { wrapPresentationText, matchesNativeText, nativeTextWidth, renderedTextWidth, wrapNativeText } from './cards/text.js';
 import { diagramLanguage, presentationLabels } from './cards/labels.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nativeEdgeStyle, nativeNodeStyle, resolveNativePresentation, roleLegendLabel } from './nativePresentation.js';
@@ -242,6 +242,12 @@ function legendFont(model: DrawingModel) {
   return model.presentationProfile === C4_REFERENCE_PROFILE || isRoleCardProfile(model.presentationProfile) ? 2 : 3;
 }
 
+function legendTextMeasure(model: DrawingModel) {
+  const fontFamily = model.handwritten ? 5 : legendFont(model);
+  const typography = model.presentationProfile === EDITORIAL_V5_PROFILE;
+  return (text: string, size: number) => renderedTextWidth(text, size, fontFamily, { typography });
+}
+
 function legendHeading(model: DrawingModel, title: string) {
   return [title, ...claimLines(model)].join('\n');
 }
@@ -335,14 +341,16 @@ function resolveCardAnatomy(model: DrawingModel, legend: ResolvedLegend) {
   if (!legend.cardAnatomy) return null;
   const ru = diagramLanguage(model) === 'ru';
   const profile = model.presentationProfile;
+  const custom = typeof legend.cardAnatomy === 'object' ? legend.cardAnatomy : undefined;
   const defaultTitle = ru ? 'Структура карточки' : 'Card anatomy';
   const defaultSlots = profile === C4_REFERENCE_PROFILE
-    ? (ru ? ['Название', '«роль» · [Технология]', 'Ответственность / суть'] : ['Title', '«role» · [Technology]', 'Essence / responsibility'])
+    ? (ru ? ['«роль»', 'Название', '[Технология]', 'Ответственность / суть'] : ['«role»', 'Title', '[Technology]', 'Essence / responsibility'])
     : profile === 'c4-modern-v1' || profile === 'c4-modern-v2'
       ? (ru ? ['Название', '[Роль: Технология]', 'Ответственность / суть'] : ['Title', '[Role: Technology]', 'Essence / responsibility'])
       : profile === 'task-card-v1'
         ? (ru ? ['ID · Статус', 'Название задачи', 'Суть · На выходе'] : ['ID · Status', 'Task title', 'Essence · Outcome'])
         : (ru ? ['Название', '[Роль / Технология]', 'Суть / ответственность'] : ['Title', '[Role / Tech]', 'Essence / responsibility']);
+  const titleSlotIndex = custom?.slots ? 0 : profile === C4_REFERENCE_PROFILE || profile === 'task-card-v1' ? 1 : 0;
   const hasExternal = model.nodes.some(node => node.technical?.external === true);
   const hasProposed = model.nodes.some(node => node.status === 'proposed');
   const hasUnknown = model.nodes.some(node => node.status === 'unknown');
@@ -365,10 +373,10 @@ function resolveCardAnatomy(model: DrawingModel, legend: ResolvedLegend) {
           : hasUnknown
             ? 'Dotted border = unknown claim'
             : 'Dashed border = proposed status');
-  const custom = typeof legend.cardAnatomy === 'object' ? legend.cardAnatomy : undefined;
   return {
     title: custom?.title ?? defaultTitle,
     slots: custom?.slots ?? defaultSlots,
+    titleSlotIndex,
     note: custom?.note ?? defaultNote,
   };
 }
@@ -392,6 +400,16 @@ function sampleParts(model: DrawingModel, item: LegendRow, owners: ReturnType<ty
       styled && model.presentationProfile !== 'archimate-application-v1' && hatch
         ? handwrittenElement(spec, hatch) : spec;
     const w = 34, h = 22;
+    if (model.savedFlatLegendSamples) {
+      return {
+        swatchHeight: h,
+        primary: {
+          partName: 'sample', role: 'legend-sample', offsetX: 0, offsetY: 0,
+          spec: applyHatch({ type: 'rectangle', width: w, height: h, ...basePaint }),
+        },
+        details: [],
+      };
+    }
     if (resolved.body === 'hexagon') {
       const cut = 6;
       return {
@@ -433,7 +451,7 @@ function sampleParts(model: DrawingModel, item: LegendRow, owners: ReturnType<ty
       };
     }
     if (resolved.body === 'document') {
-      const fold = 6;
+      const fold = 8, inset = 5;
       return {
         swatchHeight: h,
         primary: {
@@ -445,10 +463,10 @@ function sampleParts(model: DrawingModel, item: LegendRow, owners: ReturnType<ty
           }),
         },
         details: [{
-          partName: 'sample-fold', role: 'legend-sample-fold', offsetX: w - fold, offsetY: 0,
+          partName: 'sample-fold', role: 'legend-sample-fold', offsetX: w - fold, offsetY: 3,
           spec: {
-            ...basePaint, type: 'line', width: fold, height: fold,
-            points: [[0, 0], [0, fold], [fold, fold]],
+            ...basePaint, type: 'line', width: inset, height: inset,
+            points: [[0, 0], [0, inset], [inset, inset]],
             backgroundColor: 'transparent', fillStyle: 'solid', roughness: 0,
             roundness: null, startArrowhead: null, endArrowhead: null,
           },
@@ -518,28 +536,29 @@ function legendLayout(model: DrawingModel) {
     return { item, label, parts, height: Math.max(parts.swatchHeight || 2, textHeight(label, 13)) };
   });
   const measure = model.handwritten ? handwrittenTextWidth : nativeTextWidth;
+  const anatomyMeasure = legendTextMeasure(model);
   const claimWidths = claimLines(model).map(line => measure(line, 14) + 16);
   const anatomySpec = resolveCardAnatomy(model, legend);
   const anatomyMinWidth = anatomySpec ? Math.min(360, Math.max(240,
-    Math.ceil(measure(anatomySpec.title, 13)) + 24,
-    ...anatomySpec.slots.map((slot, index) => Math.ceil(measure(slot, index === 0 ? 14 : 12)) + 48),
-    ...(anatomySpec.note ? [Math.ceil(measure(anatomySpec.note, 12)) + 24] : []),
+    Math.ceil(anatomyMeasure(anatomySpec.title, 13)) + 24,
+    ...anatomySpec.slots.map((slot, index) => Math.ceil(anatomyMeasure(slot, index === anatomySpec.titleSlotIndex ? 14 : 12)) + 48),
+    ...(anatomySpec.note ? [Math.ceil(anatomyMeasure(anatomySpec.note, 12)) + 24] : []),
   )) : 0;
   const width = Math.max(220, anatomyMinWidth, ...claimWidths, ...rows.map(row => 58 + Math.min(280,
     Math.max(...row.label.split('\n').map(line => model.handwritten ? handwrittenTextWidth(line, 13) : line.length * 8)))));
   const anatomy = anatomySpec ? (() => {
     const frameWidth = Math.min(width, 320), slotWidth = frameWidth - 24;
-    const heading = wrapPresentationText(model, anatomySpec.title, Math.max(120, width - 20), 13);
+    const heading = wrapNativeText(anatomySpec.title, Math.max(120, width - 20), 13, anatomyMeasure);
     const slots = anatomySpec.slots.map((slot, index) => {
-      const fontSize = index === 0 ? 14 : 12;
-      const text = wrapPresentationText(model, slot, Math.max(120, slotWidth - 16), fontSize);
+      const fontSize = index === anatomySpec.titleSlotIndex ? 14 : 12;
+      const text = wrapNativeText(slot, Math.max(120, slotWidth - 16), fontSize, anatomyMeasure);
       return { source: slot, text, fontSize, height: textHeight(text, fontSize) };
     });
     const frameHeight = 20 + slots.reduce((sum, slot, index) => sum + slot.height + (index ? 4 : 0), 0);
-    const note = anatomySpec.note ? wrapPresentationText(model, anatomySpec.note, Math.max(120, width - 20), 12) : undefined;
+    const note = anatomySpec.note ? wrapNativeText(anatomySpec.note, Math.max(120, width - 20), 12, anatomyMeasure) : undefined;
     return {
       headingSource: anatomySpec.title, heading, headingHeight: textHeight(heading, 13),
-      frameWidth, frameHeight, slotWidth, slots,
+      frameWidth, frameHeight, slotWidth, slots, titleSlotIndex: anatomySpec.titleSlotIndex,
       noteSource: anatomySpec.note, note, noteHeight: note ? textHeight(note, 12) : 0,
     };
   })() : null;
@@ -637,7 +656,11 @@ function legendElements(model: DrawingModel, bounds: Pick<PageBounds, 'minX' | '
     });
     let slotY = y + 10;
     anatomy.slots.forEach((slot, index) => {
-      const color = index === 0 ? '#222B38' : index === 1 ? '#385573' : '#4F5D75';
+      const color = index === anatomy.titleSlotIndex
+        ? '#222B38'
+        : index === anatomy.slots.length - 1
+          ? '#4F5D75'
+          : '#385573';
       elements.push(textElement(model, {
         id: pageLegendElementId(model, 'anatomy', `slot-${index}`), subjectId: `legend:anatomy:slot-${index}`,
         role: 'legend-anatomy-slot', source: slot.source, x: x + 12, y: slotY, width: anatomy.slotWidth,

@@ -296,36 +296,37 @@ it.skipIf(!storyRoot)('preserves the saved editorial-v4 story labels and fits th
   }
 });
 
-it('places badges predictably on a dedicated row across equal-width siblings and centered shapes', async () => {
+it('places badges predictably on a dedicated row in editorial-v5 while preserving legacy inline placement in editorial-v4 and c4-modern-v2', async () => {
   const runtime = await createLayoutRuntime();
-  for (const profile of ['editorial-v5', 'editorial-v4', 'c4-modern-v2'] as const) {
-    const source: DiagramSource = {
-      schemaVersion: 1,
-      id: `badge-align-${profile}`,
-      title: 'Uniform badge alignment',
-      profile,
-      layout: {
-        mode: 'grid',
-        cells: {
-          short: [0, 0],
-          longer: [0, 1],
-          gate: [1, 0],
-          ledger: [1, 1],
-        },
+  const makeBadgeSource = (profile: 'editorial-v5' | 'editorial-v4' | 'c4-modern-v2'): DiagramSource => ({
+    schemaVersion: 1,
+    id: `badge-align-${profile}`,
+    title: 'Badge alignment check',
+    profile,
+    layout: {
+      mode: 'grid',
+      cells: {
+        short: [0, 0],
+        longer: [0, 1],
+        gate: [1, 0],
+        ledger: [1, 1],
       },
-      nodes: [
-        { id: 'short', kind: 'component', size: 'wide', label: 'API', badge: 'Ready', body: 'Short title card.' },
-        { id: 'longer', kind: 'component', size: 'wide', label: 'Verification Pipeline Gate', badge: 'Blocked', body: 'Long single-line sibling.' },
-        { id: 'gate', kind: 'decision', label: 'Schema ok?', badge: 'Gate', body: 'Centered hexagon check.' },
-        { id: 'ledger', kind: 'store', label: 'Audit Log', badge: 'Append', body: 'Centered cylinder store.' },
-      ],
-      relations: [
-        { id: 'r1', from: 'short', to: 'gate', kind: 'flow' },
-        { id: 'r2', from: 'longer', to: 'ledger', kind: 'data' },
-      ],
-    };
+    },
+    nodes: [
+      { id: 'short', kind: 'component', size: 'wide', label: 'API', badge: 'Ready', body: 'Short title card.' },
+      { id: 'longer', kind: 'component', size: 'wide', label: 'Verification Pipeline Gate', badge: 'Blocked', body: 'Long single-line sibling.' },
+      { id: 'gate', kind: 'decision', label: 'Schema ok?', badge: 'Gate', body: 'Centered hexagon check.' },
+      { id: 'ledger', kind: 'store', label: 'Audit Log', badge: 'Append', body: 'Centered cylinder store.' },
+    ],
+    relations: [
+      { id: 'r1', from: 'short', to: 'gate', kind: 'flow' },
+      { id: 'r2', from: 'longer', to: 'ledger', kind: 'data' },
+    ],
+  });
 
-    const input = toDrawing(source);
+  // editorial-v5 always uses a dedicated secondary row directly beneath the title.
+  {
+    const input = toDrawing(makeBadgeSource('editorial-v5'));
     const build = buildScene(input, { runtime });
     expect(inspectPresentation(input, snapshot(build))).toMatchObject({ valid: true, diagnostics: [] });
 
@@ -339,7 +340,6 @@ it('places badges predictably on a dedicated row across equal-width siblings and
     const shortBadge = badgeBox('short');
     const longerBadge = badgeBox('longer');
 
-    // Sibling single-line cards align their badge row at the exact same y coordinate and left inset.
     expect(shortTitle.text).not.toContain('\n');
     expect(longerTitle.text).not.toContain('\n');
     expect(shortBadge.y).toBe(longerBadge.y);
@@ -347,7 +347,6 @@ it('places badges predictably on a dedicated row across equal-width siblings and
     expect(shortBadge.x - shape('short').x).toBe(longerBadge.x - shape('longer').x);
     expect(badgeText('short').y).toBeCloseTo(shortBadge.y + 4, 3);
 
-    // Centered shapes (hexagon decision & cylinder store) center their badge beneath the title.
     for (const centeredId of ['gate', 'ledger'] as const) {
       const card = shape(centeredId);
       const t = title(centeredId);
@@ -355,5 +354,16 @@ it('places badges predictably on a dedicated row across equal-width siblings and
       expect(b.y).toBeCloseTo(t.y + t.height! + 6, 3);
       expect(b.x + b.width! / 2).toBeCloseTo(card.x + card.width! / 2, 1);
     }
+  }
+
+  // editorial-v4 and c4-modern-v2 keep legacy inline top-right badge placement on short-title cards.
+  for (const profile of ['editorial-v4', 'c4-modern-v2'] as const) {
+    const input = toDrawing(makeBadgeSource(profile));
+    const build = buildScene(input, { runtime });
+    expect(inspectPresentation(input, snapshot(build))).toMatchObject({ valid: true, diagnostics: [] });
+    const shortTitle = build.elements.find((el) => el.id === 'lm:node:short:name')!;
+    const shortBadge = build.elements.find((el) => el.id === 'lm:node:short:badge-shape')!;
+    expect(shortBadge.y).toBeLessThan(shortTitle.y + shortTitle.height!);
+    expect(shortBadge.x).toBeGreaterThan(shortTitle.x);
   }
 });

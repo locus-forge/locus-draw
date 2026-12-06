@@ -240,9 +240,10 @@ Arguments:
   warning `LINK_IGNORED`.
 - `$sprite` and `$baseShape` are dropped with `PLANTUML_STYLE_IGNORED`.
 
-Node fields without a C4 argument come from `LM_Tag`, `LM_Technology`,
-`LM_Details`, `LM_Sources`, and the tags `external`, `library`, `artifact`,
-`wide`, `accent`, `proposed`, and `unknown`.
+Node fields without a C4 argument come from `LM_Tag`, `LM_Technology`, `LM_Tone`,
+`LM_Outcome`, `LM_Icon`, `LM_NodeShape`, `LM_Badge`, `LM_Decision`, `LM_Details`,
+`LM_Sources`, and the tags `external`, `library`, `artifact`, `compact`, `wide`,
+`extra-wide`, `accent`, `proposed`, and `unknown`.
 
 ## Boundaries become areas
 

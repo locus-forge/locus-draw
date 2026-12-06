@@ -125,6 +125,11 @@ describe('task-card-v1 compact grids, custom widths, and semantic tones', () => 
     expect(el('caution', 'shape').y).toBe(el('ready', 'shape').y);
     expect(el('blocker', 'shape').x).toBeLessThan(el('caution', 'shape').x);
     expect(el('caution', 'shape').x).toBeLessThan(el('ready', 'shape').x);
+
+    // 800px cards preserve the legacy 50/50 header split while compact 420px cards fit tag tightly.
+    expect(el('wideItem', 'tag').width).toBe((800 - 32 - 16) / 2);
+    expect(el('wideItem', 'technology').width).toBe((800 - 32 - 16) / 2);
+    expect(el('blocker', 'technology').width!).toBeGreaterThan(el('blocker', 'tag').width!);
   });
 
   it('supports explicit node.width and fit-title policy with CARD_TITLE_WRAP diagnostics', async () => {

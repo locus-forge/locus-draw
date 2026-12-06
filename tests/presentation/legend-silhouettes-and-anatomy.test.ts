@@ -3,6 +3,8 @@ import { chromium } from 'playwright-core';
 import { describe, expect, it } from 'vitest';
 import { inspectPresentation, reconcilePresentation } from '../../src/geometry/index.js';
 import { createLayoutRuntime } from '../../src/graph-layout/engines-node.js';
+import { renderSceneHtml } from '../../src/html/index.js';
+import { cascadiaTextWidth } from '../../src/presentation/cards/text.js';
 import {
   legendElementIds,
   legendStyleDiagnostics,
@@ -11,6 +13,7 @@ import {
 } from '../../src/presentation/page.js';
 import { buildScene } from '../../src/scene/index.js';
 import { drawingModel } from '../../src/scene/input.js';
+import type { DrawSceneBuild, PresentationSnapshot } from '../../src/scene/types.js';
 import { buildDrawing } from '../../src/standalone/node/build.js';
 import {
   parsePlantumlSource,
@@ -19,7 +22,17 @@ import {
   validateDiagramSource,
   type DiagramSource,
 } from '../../src/source/index.js';
-import { snapshot } from '../geometry/helpers.js';
+import { apply, moveNode, snapshot } from '../geometry/helpers.js';
+
+const cloneSnapshot = (built: DrawSceneBuild): PresentationSnapshot => structuredClone(snapshot(built));
+
+function minPointToSegmentDistance(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
+  const abx = bx - ax, aby = by - ay;
+  const lenSq = abx * abx + aby * aby;
+  const t = lenSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+  const cx = ax + t * abx, cy = ay + t * aby;
+  return Math.hypot(px - cx, py - cy);
+}
 
 describe('legend silhouettes, optional card anatomy, and C4 localization', () => {
   it('draws real matching silhouettes for store, decision, artifact/document, and dashed nodes', async () => {
@@ -98,8 +111,20 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     expect(v5Built.elements.find((el) => el.id === 'lm:node:rawArtifact:card-fold')).toBeUndefined();
     expect(v5Built.elements.find((el) => el.id === pageLegendElementId(v5Model, 'artifact', 'sample'))).toMatchObject({ type: 'rectangle' });
     expect(v5Built.elements.find((el) => el.id === pageLegendElementId(v5Model, 'artifact', 'sample-fold'))).toBeUndefined();
-    expect(v5Built.elements.find((el) => el.id === pageLegendElementId(v5Model, 'doc', 'sample'))).toMatchObject({ type: 'line' });
-    expect(v5Built.elements.find((el) => el.id === pageLegendElementId(v5Model, 'doc', 'sample-fold'))).toMatchObject({ type: 'line', width: 6, height: 6 });
+    const docPrimary = v5Built.elements.find((el) => el.id === pageLegendElementId(v5Model, 'doc', 'sample'))!;
+    const docFold = v5Built.elements.find((el) => el.id === pageLegendElementId(v5Model, 'doc', 'sample-fold'))!;
+    expect(docPrimary).toMatchObject({ type: 'line' });
+    expect(docFold).toMatchObject({ type: 'line', width: 5, height: 5 });
+
+    // Inset fold keeps >= 2px clearance from every document outer boundary segment (prevents PAGE_PART_HIDDEN).
+    const docPts = docPrimary.points!.map(([px, py]) => [docPrimary.x + px, docPrimary.y + py] as const);
+    const foldPts = docFold.points!.map(([px, py]) => [docFold.x + px, docFold.y + py] as const);
+    for (const [fx, fy] of foldPts) {
+      for (let i = 0; i < docPts.length - 1; i += 1) {
+        const [ax, ay] = docPts[i], [bx, by] = docPts[i + 1];
+        expect(minPointToSegmentDistance(fx, fy, ax, ay, bx, by)).toBeGreaterThanOrEqual(2);
+      }
+    }
 
     // editorial-v4 retains legacy folded corner compatibility for kind:"artifact".
     const v4Input = toDrawing(validateDiagramSource({
@@ -113,7 +138,7 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     const v4Built = buildScene(v4Input, { runtime });
     const v4Model = drawingModel(v4Input);
     expect(v4Built.elements.find((el) => el.id === 'lm:node:doc:card-fold')).toBeDefined();
-    expect(v4Built.elements.find((el) => el.id === pageLegendElementId(v4Model, 'node-1', 'sample-fold'))).toMatchObject({ type: 'line', width: 6, height: 6 });
+    expect(v4Built.elements.find((el) => el.id === pageLegendElementId(v4Model, 'node-1', 'sample-fold'))).toMatchObject({ type: 'line', width: 5, height: 5 });
   });
 
   it('distinguishes silhouettes in sampleTreatment without emitting false LEGEND_STYLE_COLLISION', async () => {
@@ -187,10 +212,10 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     const input = toDrawing(gridSource);
     const model = drawingModel(input);
     const built = buildScene(input, { runtime });
-    const previous = snapshot(built);
+    const previous = cloneSnapshot(built);
 
     // 1. Mutate hexagon points -> LEGEND_SAMPLE_CHANGED
-    const hexTampered = snapshot(built);
+    const hexTampered = cloneSnapshot(built);
     const hexEl = hexTampered.elements.find((el) => el.id === pageLegendElementId(model, 'gateItem', 'sample'))!;
     hexEl.points![2] = [30, 11];
     expect(matchesLegendSilhouette(hexEl, { type: 'line', width: 34, height: 22, points: [[0, 0]] })).toBe(false);
@@ -202,17 +227,20 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
       diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'LEGEND_SAMPLE_CHANGED' })]),
     });
 
-    // 2. Move sample-cap independently -> PAGE_PART_POSITION_CHANGED
-    const movedCap = snapshot(built);
+    // 2. Move sample-cap independently -> PAGE_PART_POSITION_CHANGED in both inspect & reconcile
+    const movedCap = cloneSnapshot(built);
     const capEl = movedCap.elements.find((el) => el.id === pageLegendElementId(model, 'storeItem', 'sample-cap'))!;
     capEl.y += 8;
     expect(inspectPresentation(input, movedCap).diagnostics).toContainEqual(
       expect.objectContaining({ code: 'PAGE_PART_POSITION_CHANGED' }),
     );
-    expect(reconcilePresentation(input, previous, movedCap)).toMatchObject({ status: 'refused' });
+    expect(reconcilePresentation(input, previous, movedCap)).toMatchObject({
+      status: 'refused',
+      diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'PAGE_PART_POSITION_CHANGED' })]),
+    });
 
     // 3. Tamper sample-fold points -> LEGEND_SAMPLE_CHANGED
-    const foldTampered = snapshot(built);
+    const foldTampered = cloneSnapshot(built);
     const foldEl = foldTampered.elements.find((el) => el.id === pageLegendElementId(model, 'docItem', 'sample-fold'))!;
     foldEl.points![0] = [2, 0];
     expect(inspectPresentation(input, foldTampered).diagnostics).toContainEqual(
@@ -220,7 +248,7 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     );
 
     // 4. Tamper cardAnatomy frame paint -> LEGEND_SAMPLE_CHANGED in both inspect & reconcile
-    const frameTampered = snapshot(built);
+    const frameTampered = cloneSnapshot(built);
     const frameEl = frameTampered.elements.find((el) => el.id === pageLegendElementId(model, 'anatomy', 'frame'))!;
     frameEl.backgroundColor = '#FF0000';
     expect(inspectPresentation(input, frameTampered).diagnostics).toContainEqual(
@@ -242,8 +270,8 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     }));
     const hatchModel = drawingModel(hatchInput);
     const hatchBuilt = buildScene(hatchInput, { runtime, style: 'handwritten', handwrittenCardFill: 'hachure' });
-    const hatchPrev = snapshot(hatchBuilt);
-    const hatchCapTamper = snapshot(hatchBuilt);
+    const hatchPrev = cloneSnapshot(hatchBuilt);
+    const hatchCapTamper = cloneSnapshot(hatchBuilt);
     const ownerCap = hatchCapTamper.elements.find((el) => el.id === 'lm:node:db:card-cap')!;
     ownerCap.backgroundColor = '#000000';
     expect(inspectPresentation(hatchInput, hatchCapTamper).diagnostics).toContainEqual(
@@ -254,6 +282,29 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
       diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'LEGEND_OWNER_STYLE_CHANGED' })]),
     });
     expect(hatchBuilt.elements.find((el) => el.id === pageLegendElementId(hatchModel, 'node-1', 'sample-cap'))?.fillStyle).toBe('hachure');
+
+    // 6. Hatched c4-reference-v1 store legend retains cardHatches during reconcilePresentation on valid node move.
+    const c4HatchInput = toDrawing(validateDiagramSource({
+      schemaVersion: 1,
+      id: 'c4-ref-hatch-move',
+      title: 'Hatched C4 reference store move',
+      profile: 'c4-reference-v1',
+      layout: { mode: 'auto' },
+      page: { legend: { mode: 'auto' } },
+      nodes: [
+        { id: 'app', kind: 'container', label: 'App', technology: 'Kotlin', body: 'UI layer.' },
+        { id: 'db', kind: 'store', label: 'Primary DB', technology: 'SQLite', body: 'Local store.' },
+      ],
+      relations: [{ id: 'r1', from: 'app', to: 'db', kind: 'data', label: 'reads' }],
+    }));
+    const c4HatchBuilt = buildScene(c4HatchInput, { runtime, style: 'handwritten', handwrittenCardFill: 'hachure' });
+    const c4HatchPrev = cloneSnapshot(c4HatchBuilt);
+    const c4HatchMoved = cloneSnapshot(c4HatchBuilt);
+    moveNode(c4HatchMoved, 'app', 24, 0);
+    const c4Repair = reconcilePresentation(c4HatchInput, c4HatchPrev, c4HatchMoved);
+    expect(c4Repair.status).toBe('repaired');
+    const c4After = apply(c4HatchMoved, c4Repair);
+    expect(inspectPresentation(c4HatchInput, c4After)).toMatchObject({ valid: true, diagnostics: [] });
   });
 
   it('renders optional page.legend.cardAnatomy across languages, layouts, styles, and PlantUML round-trip', async () => {
@@ -440,10 +491,364 @@ Container(app, "Приложение", "Kotlin", "Основной UI")
     expect(modernBuilt.elements.find((el) => el.id === 'lm:node:eu:type')?.originalText).toBe('Внешний участник · Человек');
     expect(modernBuilt.elements.find((el) => el.id === 'lm:node:db:type')?.originalText).toBe('Хранилище данных: SQLite');
     expect(modernBuilt.elements.find((el) => el.id === 'lm:node:d:type')?.originalText).toBe('Решение');
+
+    // Preserves explicitly authored tags (including null suppression) when language is ru.
+    const authoredTagsInput = toDrawing(validateDiagramSource({
+      schemaVersion: 1,
+      id: 'ru-c4-authored-tags',
+      title: 'Авторские теги C4',
+      profile: 'c4-reference-v1',
+      language: 'ru',
+      layout: { mode: 'auto' },
+      nodes: [
+        { id: 'c1', kind: 'component', tag: '«custom»', label: 'Свой тег' },
+        { id: 'c2', kind: 'component', tag: null, label: 'Без тега' },
+        { id: 'c3', kind: 'store', label: 'По умолчанию' },
+      ],
+    }));
+    expect(authoredTagsInput.nodes.map((n) => n.technical?.tag)).toEqual(['«custom»', undefined, '«хранилище данных»']);
+
+    // c4-reference-v1 cardAnatomy reflects its top-down «role» -> Title -> [Technology] -> Essence order.
+    const c4EnAnatomy = buildScene(toDrawing(validateDiagramSource({
+      schemaVersion: 1,
+      id: 'c4-anatomy-en',
+      title: 'C4 anatomy order',
+      profile: 'c4-reference-v1',
+      layout: { mode: 'auto' },
+      page: { legend: { mode: 'auto', cardAnatomy: true } },
+      nodes: [{ id: 'a', kind: 'container', label: 'API', technology: 'Go', body: 'Handles calls.' }],
+    })), { runtime });
+    const c4RuModel = drawingModel(ruInput);
+    const c4EnModel = drawingModel(toDrawing(validateDiagramSource({
+      schemaVersion: 1,
+      id: 'c4-anatomy-en',
+      title: 'C4 anatomy order',
+      profile: 'c4-reference-v1',
+      layout: { mode: 'auto' },
+      page: { legend: { mode: 'auto', cardAnatomy: true } },
+      nodes: [{ id: 'a', kind: 'container', label: 'API' }],
+    })));
+    expect([0, 1, 2, 3].map((i) =>
+      c4EnAnatomy.elements.find((el) => el.id === pageLegendElementId(c4EnModel, 'anatomy', `slot-${i}`))?.originalText))
+      .toEqual(['«role»', 'Title', '[Technology]', 'Essence / responsibility']);
+    expect([0, 1, 2, 3].map((i) =>
+      ruBuilt.elements.find((el) => el.id === pageLegendElementId(c4RuModel, 'anatomy', `slot-${i}`))?.originalText))
+      .toEqual(['«роль»', 'Название', '[Технология]', 'Ответственность / суть']);
+  });
+
+  it('wraps and sizes cardAnatomy text using Cascadia metrics on monospace legend profiles', async () => {
+    const runtime = await createLayoutRuntime();
+
+    // 1. Built-in Russian task-card-v1 note with both proposed & unknown claims uses Cascadia metrics.
+    const taskInput = toDrawing(validateDiagramSource({
+      schemaVersion: 1,
+      id: 'cascadia-task-note',
+      title: 'Cascadia note metrics',
+      profile: 'task-card-v1',
+      language: 'ru',
+      layout: { mode: 'auto' },
+      page: { legend: { mode: 'auto', cardAnatomy: true } },
+      nodes: [
+        { id: 'a', kind: 'component', size: 'compact', status: 'proposed', tag: 'T-1', technology: 'draft', label: 'Черновая задача' },
+        { id: 'b', kind: 'component', size: 'compact', status: 'unknown', tag: 'T-2', technology: 'tbd', label: 'Неясная задача' },
+      ],
+    }));
+    const taskModel = drawingModel(taskInput);
+    const taskBuilt = buildScene(taskInput, { runtime });
+    expect(inspectPresentation(taskInput, cloneSnapshot(taskBuilt))).toMatchObject({ valid: true, diagnostics: [] });
+    const noteEl = taskBuilt.elements.find((el) => el.id === pageLegendElementId(taskModel, 'anatomy', 'note'))!;
+    expect(noteEl.fontFamily).toBe(3);
+    for (const line of String(noteEl.text).split('\n')) {
+      expect(cascadiaTextWidth(line, noteEl.fontSize!)).toBeLessThanOrEqual(noteEl.width!);
+    }
+
+    // 2. Narrow Helvetica glyphs on editorial-v2 Cascadia legend wrap properly inside frameHeight.
+    const narrowInput = toDrawing(validateDiagramSource({
+      schemaVersion: 1,
+      id: 'cascadia-narrow-glyphs',
+      title: 'Narrow glyph check',
+      profile: 'editorial-v2',
+      layout: { mode: 'auto' },
+      page: {
+        legend: {
+          mode: 'auto',
+          cardAnatomy: {
+            slots: ['Identifier | Status | Pipeline | Link | Item'],
+            note: 'Filter items: ii ll tt ff || ;; :: .. ,, !! 11',
+          },
+        },
+      },
+      nodes: [{ id: 'n1', kind: 'component', label: 'Worker', body: 'Runs task.' }],
+    }));
+    const narrowModel = drawingModel(narrowInput);
+    const narrowBuilt = buildScene(narrowInput, { runtime });
+    expect(inspectPresentation(narrowInput, cloneSnapshot(narrowBuilt))).toMatchObject({ valid: true, diagnostics: [] });
+    const slot0 = narrowBuilt.elements.find((el) => el.id === pageLegendElementId(narrowModel, 'anatomy', 'slot-0'))!;
+    const frame = narrowBuilt.elements.find((el) => el.id === pageLegendElementId(narrowModel, 'anatomy', 'frame'))!;
+    const narrowNote = narrowBuilt.elements.find((el) => el.id === pageLegendElementId(narrowModel, 'anatomy', 'note'))!;
+    expect(slot0.fontFamily).toBe(3);
+    expect(String(slot0.text)).toContain('\n');
+    expect(frame.height!).toBeGreaterThanOrEqual(20 + slot0.height!);
+    for (const line of String(slot0.text).split('\n')) {
+      expect(cascadiaTextWidth(line, slot0.fontSize!)).toBeLessThanOrEqual(slot0.width!);
+    }
+    for (const line of String(narrowNote.text).split('\n')) {
+      expect(cascadiaTextWidth(line, narrowNote.fontSize!)).toBeLessThanOrEqual(narrowNote.width!);
+    }
+  });
+
+  it('opens and reconciles pre-D2 flat-rectangle saved legend bundles while blocking silhouette downgrades', async () => {
+    const runtime = await createLayoutRuntime();
+
+    const flattenLegendSnapshot = (built: DrawSceneBuild): PresentationSnapshot => {
+      const snap = cloneSnapshot(built);
+      const capByPrefix = new Map<string, number>();
+      const detailIds = new Set<string>();
+      const sampleIds = new Set<string>();
+      let titleId: string | undefined;
+      for (const part of snap.geometry.parts) {
+        if (part.kind !== 'page') continue;
+        if (part.role === 'title') titleId = part.elementId;
+        if (part.role === 'legend-sample') sampleIds.add(part.elementId);
+        if (part.role === 'legend-sample-cap' || part.role === 'legend-sample-fold') detailIds.add(part.elementId);
+        if (part.role === 'legend-sample-cap') {
+          const el = snap.elements.find((candidate) => candidate.id === part.elementId);
+          if (el) capByPrefix.set(part.elementId.replace(/:sample-cap$/u, ''), el.y);
+        }
+      }
+      snap.elements = snap.elements.filter((el) => !detailIds.has(el.id)).map((el) => {
+        if (sampleIds.has(el.id) && el.type === 'line') {
+          const { points, ...rest } = el;
+          const capY = capByPrefix.get(el.id.replace(/:sample$/u, ''));
+          const hexOffsetX = points?.length === 7 ? 6 : 0;
+          return {
+            ...rest,
+            x: el.x - hexOffsetX,
+            y: capY ?? el.y,
+            type: 'rectangle',
+            width: 34,
+            height: 22,
+            roundness: el.roundness ?? null,
+          };
+        }
+        return el;
+      });
+      snap.geometry.parts = snap.geometry.parts.filter((part) => !detailIds.has(part.elementId));
+      for (const id of detailIds) delete snap.geometry.groupGeometry[id];
+      const byId = new Map(snap.elements.map((el) => [el.id, el]));
+      const titleEl = titleId ? byId.get(titleId) : undefined;
+      if (titleEl) {
+        for (const sampleId of sampleIds) {
+          const el = byId.get(sampleId);
+          if (el) {
+            snap.geometry.groupGeometry[sampleId] = {
+              dx: el.x - titleEl.x,
+              dy: el.y - titleEl.y,
+              width: el.width!,
+              height: el.height!,
+            };
+          }
+        }
+      }
+      return snap;
+    };
+
+    const legacySources: { source: DiagramSource; options?: { style?: 'handwritten'; handwrittenCardFill?: 'hachure' }; moveTarget: string }[] = [
+      {
+        moveTarget: 'app',
+        source: validateDiagramSource({
+          schemaVersion: 1,
+          id: 'legacy-c4-flat',
+          title: 'Saved C4 bundle',
+          profile: 'c4-reference-v1',
+          layout: { mode: 'explicit', positions: { app: { x: 0, y: 0 }, db: { x: 420, y: 0 } } },
+          nodes: [
+            { id: 'app', kind: 'container', label: 'Web App', technology: 'React', body: 'UI container.' },
+            { id: 'db', kind: 'store', label: 'Orders DB', technology: 'Postgres', body: 'Persistent store.' },
+          ],
+          relations: [{ id: 'r1', from: 'app', to: 'db', kind: 'data', label: 'queries' }],
+        }),
+      },
+      {
+        moveTarget: 'act',
+        source: validateDiagramSource({
+          schemaVersion: 1,
+          id: 'legacy-v4-flat',
+          title: 'Saved v4 bundle',
+          profile: 'editorial-v4',
+          layout: { mode: 'explicit', positions: { act: { x: 0, y: 0 }, dec: { x: 420, y: 0 }, doc: { x: 840, y: 0 } } },
+          nodes: [
+            { id: 'act', kind: 'component', label: 'API', badge: 'Inline', body: 'Action card.' },
+            { id: 'dec', kind: 'decision', label: 'Valid?', body: 'Decision branch.' },
+            { id: 'doc', kind: 'artifact', label: 'Spec', body: 'Document artifact.' },
+          ],
+          relations: [
+            { id: 'r1', from: 'act', to: 'dec', kind: 'flow' },
+            { id: 'r2', from: 'dec', to: 'doc', kind: 'data' },
+          ],
+        }),
+      },
+      {
+        moveTarget: 'db',
+        options: { style: 'handwritten', handwrittenCardFill: 'hachure' },
+        source: validateDiagramSource({
+          schemaVersion: 1,
+          id: 'legacy-c4-modern-hatch',
+          title: 'Saved hatched C4 bundle',
+          profile: 'c4-modern-v1',
+          layout: { mode: 'auto' },
+          nodes: [
+            { id: 'app', kind: 'container', label: 'API', technology: 'Go', body: 'Service.' },
+            { id: 'db', kind: 'store', label: 'Ledger DB', technology: 'SQLite', body: 'Hatched store.' },
+          ],
+          relations: [{ id: 'r1', from: 'app', to: 'db', kind: 'data', label: 'writes' }],
+        }),
+      },
+      {
+        moveTarget: 't1',
+        source: validateDiagramSource({
+          schemaVersion: 1,
+          id: 'legacy-task-800',
+          title: 'Saved 800px task board',
+          profile: 'task-card-v1',
+          layout: { mode: 'explicit', positions: { t1: { x: 0, y: 0 }, t2: { x: 0, y: 260 } } },
+          nodes: [
+            { id: 't1', kind: 'component', tag: 'T-1', technology: 'ready', label: 'Legacy 800px task', body: 'Keeps 50/50 header.' },
+            { id: 't2', kind: 'component', status: 'proposed', tag: 'T-2', technology: 'draft', label: 'Second task' },
+          ],
+          relations: [{ id: 'e1', from: 't1', to: 't2', kind: 'flow', label: 'blocks' }],
+        }),
+      },
+    ];
+
+    for (const item of legacySources) {
+      const input = toDrawing(item.source);
+      const model = drawingModel(input);
+      const built = buildScene(input, { runtime, ...item.options });
+      const flatSnap = flattenLegendSnapshot(built);
+
+      // Flat legacy bundle passes cold-open inspection.
+      expect(inspectPresentation(input, flatSnap)).toMatchObject({ valid: true, diagnostics: [] });
+
+      // Moving a node reconciles cleanly while keeping flat legend mode.
+      const movedFlat = structuredClone(flatSnap);
+      moveNode(movedFlat, item.moveTarget, 30, 15);
+      const repaired = reconcilePresentation(input, flatSnap, movedFlat);
+      expect(repaired.status).toBe('repaired');
+      const after = apply(movedFlat, repaired);
+      expect(inspectPresentation(input, after)).toMatchObject({ valid: true, diagnostics: [] });
+
+      // Tampering paint on a flat rectangle swatch still fails LEGEND_SAMPLE_CHANGED.
+      const paintTampered = structuredClone(flatSnap);
+      const sampleIds = new Set(paintTampered.geometry.parts.filter((p) => p.kind === 'page' && p.role === 'legend-sample').map((p) => p.elementId));
+      const flatSample = paintTampered.elements.find((el) => sampleIds.has(el.id) && !el.isDeleted)!;
+      flatSample.backgroundColor = '#123456';
+      expect(inspectPresentation(input, paintTampered).diagnostics).toContainEqual(
+        expect.objectContaining({ code: 'LEGEND_SAMPLE_CHANGED' }),
+      );
+      expect(reconcilePresentation(input, flatSnap, paintTampered)).toMatchObject({
+        status: 'refused',
+        diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'LEGEND_SAMPLE_CHANGED' })]),
+      });
+
+      // Downgrading a post-D2 silhouette scene back to flat rectangles against its silhouette baseline is refused.
+      if (flatSnap.geometry.parts.length !== built.geometry.parts.length) {
+        const silhouettePrev = cloneSnapshot(built);
+        expect(inspectPresentation(input, flatSnap, { baseline: silhouettePrev }).valid).toBe(false);
+        expect(reconcilePresentation(input, silhouettePrev, flatSnap).status).toBe('refused');
+      }
+      expect(pageLegendElementId(model, 'node-1', 'sample')).toBeTruthy();
+    }
+
+    // Distinct shapes sharing fill/stroke collapsed into fewer auto-legend rows pre-D2.
+    const dedupSource = validateDiagramSource({
+      schemaVersion: 1,
+      id: 'legacy-auto-dedup',
+      title: 'Saved auto-dedup bundle',
+      profile: 'editorial-v4',
+      layout: {
+        mode: 'explicit',
+        positions: { comp: { x: 0, y: 0 }, dec: { x: 420, y: 0 }, doc: { x: 840, y: 0 } },
+      },
+      page: { legend: { mode: 'auto' } },
+      nodes: [
+        { id: 'comp', kind: 'component', tone: 'positive', label: 'Service', body: 'Rectangle card.' },
+        { id: 'dec', kind: 'decision', tone: 'positive', label: 'Valid?', body: 'Decision hexagon.' },
+        { id: 'doc', kind: 'artifact', tone: 'positive', label: 'Spec', body: 'Document artifact.' },
+      ],
+      relations: [{ id: 'r1', from: 'comp', to: 'dec', kind: 'flow', label: 'checks' }],
+    });
+    const dedupInput = toDrawing(dedupSource);
+    const dedupModel = drawingModel(dedupInput);
+    const dedupBuilt = buildScene(dedupInput, { runtime });
+    const dedupSnap = cloneSnapshot(dedupBuilt);
+    const node2Prefix = `${pageLegendElementId(dedupModel, 'node-2', 'sample').replace(/:sample$/u, '')}:`;
+    const node3Prefix = `${pageLegendElementId(dedupModel, 'node-3', 'sample').replace(/:sample$/u, '')}:`;
+    const rel4SampleId = pageLegendElementId(dedupModel, 'relation-4', 'sample');
+    const rel4LabelId = pageLegendElementId(dedupModel, 'relation-4', 'label');
+    const rel2SampleId = pageLegendElementId(dedupModel, 'relation-2', 'sample');
+    const rel2LabelId = pageLegendElementId(dedupModel, 'relation-2', 'label');
+    const row2SampleY = dedupSnap.elements.find((el) => el.id === pageLegendElementId(dedupModel, 'node-2', 'sample'))!.y;
+    const row4LabelY = dedupSnap.elements.find((el) => el.id === rel4LabelId)!.y;
+    const row2LabelY = dedupSnap.elements.find((el) => el.id === pageLegendElementId(dedupModel, 'node-2', 'label'))!.y;
+    const relShiftY = row2LabelY - row4LabelY;
+    expect(Number.isFinite(row2SampleY)).toBe(true);
+    const dedupTitleId = dedupSnap.geometry.parts.find((part) => part.kind === 'page' && part.role === 'title')!.elementId;
+    const dedupTitleEl = dedupSnap.elements.find((el) => el.id === dedupTitleId)!;
+    dedupSnap.elements = dedupSnap.elements
+      .filter((el) => !el.id.startsWith(node2Prefix) && !el.id.startsWith(node3Prefix))
+      .map((el) => {
+        if (el.id === rel4SampleId || el.id === rel4LabelId) {
+          const nextId = el.id === rel4SampleId ? rel2SampleId : rel2LabelId;
+          const nextY = el.y + relShiftY;
+          return {
+            ...el,
+            id: nextId,
+            y: nextY,
+            ...(el.part ? { part: { ...el.part, subjectId: 'legend:relation-2' } } : {}),
+            ...(el.groupGeometry ? { groupGeometry: { ...el.groupGeometry, dy: nextY - dedupTitleEl.y } } : {}),
+          };
+        }
+        return el;
+      });
+    dedupSnap.geometry.parts = dedupSnap.geometry.parts
+      .filter((part) => !part.elementId.startsWith(node2Prefix) && !part.elementId.startsWith(node3Prefix))
+      .map((part) => {
+        if (part.elementId === rel4SampleId) return { ...part, elementId: rel2SampleId, subjectId: 'legend:relation-2' };
+        if (part.elementId === rel4LabelId) return { ...part, elementId: rel2LabelId, subjectId: 'legend:relation-2' };
+        return part;
+      });
+    delete dedupSnap.geometry.groupGeometry[rel4SampleId];
+    delete dedupSnap.geometry.groupGeometry[rel4LabelId];
+    for (const part of dedupSnap.geometry.parts) {
+      if (part.elementId === rel2SampleId || part.elementId === rel2LabelId) {
+        const el = dedupSnap.elements.find((candidate) => candidate.id === part.elementId)!;
+        dedupSnap.geometry.groupGeometry[part.elementId] = {
+          dx: el.x - dedupTitleEl.x,
+          dy: el.y - dedupTitleEl.y,
+          width: el.width!,
+          height: el.height!,
+        };
+      }
+    }
+    for (const key of Object.keys(dedupSnap.geometry.groupGeometry)) {
+      if (key.startsWith(node2Prefix) || key.startsWith(node3Prefix)) delete dedupSnap.geometry.groupGeometry[key];
+    }
+
+    expect(inspectPresentation(dedupInput, dedupSnap)).toMatchObject({ valid: true, diagnostics: [] });
+    const movedDedup = structuredClone(dedupSnap);
+    moveNode(movedDedup, 'comp', 30, 15);
+    const repairedDedup = reconcilePresentation(dedupInput, dedupSnap, movedDedup);
+    expect(repairedDedup.status).toBe('repaired');
+    expect(inspectPresentation(dedupInput, apply(movedDedup, repairedDedup))).toMatchObject({ valid: true, diagnostics: [] });
+
+    // Post-D2 auto-legend snapshot cannot silently revert to deduplicated flat legend.
+    expect(inspectPresentation(dedupInput, dedupSnap, { baseline: cloneSnapshot(dedupBuilt) }).valid).toBe(false);
+    expect(reconcilePresentation(dedupInput, cloneSnapshot(dedupBuilt), dedupSnap).status).toBe('refused');
   });
 
   const chromiumPath = process.env.CHROMIUM_PATH ?? chromium.executablePath();
-  it.skipIf(!existsSync(chromiumPath))('exports Russian task-card-v1 and c4-reference-v1 with cardAnatomy via Chromium restore cleanly', async () => {
+  it.skipIf(!existsSync(chromiumPath))('exports Russian task-card-v1 and c4-reference-v1 with cardAnatomy via Chromium restore and HTML/SVG cleanly', async () => {
     const taskBoard = validateDiagramSource({
       schemaVersion: 1,
       id: 'ru-task-chromium',
@@ -452,7 +857,7 @@ Container(app, "Приложение", "Kotlin", "Основной UI")
       language: 'ru',
       layout: {
         mode: 'grid',
-        cells: { t1: [0, 0], t2: [0, 1] },
+        cells: { t1: [0, 0], t2: [0, 1], t3: [1, 0] },
       },
       page: {
         legend: { mode: 'auto', cardAnatomy: true },
@@ -460,6 +865,7 @@ Container(app, "Приложение", "Kotlin", "Основной UI")
       nodes: [
         { id: 't1', kind: 'component', size: 'compact', tone: 'caution', tag: 'T-240', technology: 'doing', label: 'Зачёт раунда ровно один раз', body: 'Исключает повторный зачёт.' },
         { id: 't2', kind: 'component', size: 'compact', tone: 'positive', status: 'proposed', tag: 'T-264', technology: 'planned', label: 'Корпус оснований по Markdown', body: 'Набор контрпримеров.' },
+        { id: 't3', kind: 'component', size: 'compact', status: 'unknown', tag: 'T-265', technology: 'tbd', label: 'Контроль неясного статуса', body: 'Пунктирная рамка.' },
       ],
     });
     const taskResult = await buildDrawing(taskBoard, { chromiumPath, style: 'default' });
@@ -467,6 +873,8 @@ Container(app, "Приложение", "Kotlin", "Основной UI")
     expect(taskResult.checks.pngBytes).toBeGreaterThan(1000);
     expect(taskResult.diagnostics.filter((d: { code: string }) =>
       d.code === 'PAGE_PART_POSITION_CHANGED' || d.code === 'TEXT_WIDTH_OVERFLOW')).toEqual([]);
+    const taskHtml = renderSceneHtml({ toSnapshot: () => taskResult.scene } as Parameters<typeof renderSceneHtml>[0], { autoBindings: false });
+    expect(taskHtml.diagnostics).toEqual([]);
 
     const c4Ru = validateDiagramSource({
       schemaVersion: 1,

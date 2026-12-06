@@ -144,7 +144,7 @@ Only the semantic family with `c4-reference-v1`, `editorial-v1`, `editorial-v2`,
 
 All placement modes on title-first profiles (`c4-modern-v2`, `editorial-v4`, `editorial-v5`) and `task-card-v1` also accept optional `layout.cardWidthPolicy` (JSON-only; refused by `printPlantumlSource` with `TEXT_NOT_REPRESENTABLE`):
 - `{"mode":"tier"}`: use the profile's `node.size` tier (`normal`, `wide`, `extra-wide`, or `compact` for `task-card-v1`). No width caps are allowed in `tier` mode.
-- `{"mode":"fit-title","maxWidth"?:320..640,"hexagonMaxWidth"?:320..640}`: measure each single-line title (accounting for icons, shape cuts, and explicit newlines without stretching for wrappable badges) and quantize upward through `[320, 420, 480, 512, 560]` up to `maxWidth` (`560` by default; `420` by default for decision hexagons via `hexagonMaxWidth`). Explicit `node.width` takes precedence over `cardWidthPolicy`. At most one aggregated `CARD_TITLE_WRAP` warning reports titles that still wrap onto more lines than authored.
+- `{"mode":"fit-title","maxWidth"?:320..640,"hexagonMaxWidth"?:320..640}`: measure each single-line title (accounting for icons, shape cuts, and explicit newlines without stretching for single-line badges) and quantize upward through `[320, 420, 480, 512, 560]` up to `maxWidth` (`560` by default; `420` by default for decision hexagons via `hexagonMaxWidth`). Explicit `node.width` takes precedence over `cardWidthPolicy`. At most one aggregated `CARD_TITLE_WRAP` warning reports titles that still wrap onto more lines than authored.
 
 Placement modes are:
 
@@ -215,8 +215,8 @@ may contain:
   Title is 1–120 characters; up to 128 items have 1–256-character labels.
   Declared mode requires an items array (which may be empty); auto mode refuses it.
   Auto mode derives one English service label per used visual treatment.
-  Optional `cardAnatomy` (`boolean`, or `{title?, slots?, note?}` with 1–3 slots
-  describing `[title, label, note]`) adds a compact Card Anatomy key below the legend.
+  Optional `cardAnatomy` (`boolean`, or `{title?, slots?, note?}` with 1–4 slots
+  describing the card rows) adds a compact Card Anatomy key below the legend.
 
 ## Profiles
 
@@ -246,7 +246,8 @@ Saved `editorial-v1` scenes retain their original presentation.
 `editorial-v5` keeps the title-first structure and `editorial-v4` saved-scene compatibility while balancing typography (`20` title, `16` body with an `8`-unit separation gap, `14` metadata, `15` edge labels, `13` badges/tags), fixing `normal`/`wide`/`extra-wide` width tiers at `320`/`420`/`520` with `maxHeight: 1200`, applying accurate non-ASCII Helvetica typography advances (`₽`, `—`, `–`, `«`, `»`, `№`, `…`, `→`, `\u00A0`, `−`, `×`, `≠`), automatically balancing wrapped titles without explicit newlines, and emitting a single aggregated `CARD_TITLE_WRAP` warning instead of silent wraps.
 
 `task-card-v1` is an opt-in work-item card: a left identifier (`tag`) and right
-source-status text (`technology`) share the header, followed by the full canonical
+source-status text (`technology`) share the header (`50%/50%` on `800`-unit
+cards; fitted to the identifier on narrower `compact` / custom-width cards), followed by the full canonical
 `label`, concise `body`, and optional `outcome` separated by a rule. `normal` and
 `wide` use an 800-unit rectangle, `compact` uses a 420-unit column width, and
 `node.width` / `layout.cardWidthPolicy` support custom column widths (`240..640`).

@@ -2,10 +2,10 @@
 title: Source admission API
 type: overview
 status: active
-updated: "2026-12-05T23:20:52Z"
-source_commit: "be9bf738d3cb"
+updated: "2026-12-06T00:21:42Z"
+source_commit: "56a640242adf"
 update_event: "user_request"
-context: "changes=XL files=35"
+context: "changes=L files=17"
 description: "Defines source admission, validation and CommonMark consumers."
 ---
 
@@ -23,9 +23,9 @@ profiles. For `readingTree`, list the existing parent relation IDs in sibling re
 order; each non-root node must have one parent and every node must be reachable
 from the root. Omit it for a graph with additional relations.
 The editable drawing uses its declared layout. Canonical PlantUML source
-printing refuses a reading tree, `cardWidthPolicy`, or `node.width` with
-`TEXT_NOT_REPRESENTABLE` because the macro subset cannot express them
-(`printPlantumlPreview` omits them).
+printing refuses a reading tree, `cardWidthPolicy`, `node.width`, or object
+`page.legend.cardAnatomy` with `TEXT_NOT_REPRESENTABLE` because the macro
+subset cannot express them (`printPlantumlPreview` omits them).
 
 ```ts
 import {

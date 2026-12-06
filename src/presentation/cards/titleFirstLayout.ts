@@ -23,8 +23,10 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
   const measure = titleFirstMeasure(template);
   const iconSpace = titleFirstIconSpace(resolved, template);
   const title = editorialV5 ? node.label.replace(/\r\n?/gu, '\n') : node.label;
+  const titleWidth = Math.max(...title.split('\n').map(line => measure(line, card.nameSize)));
   const badgeWidth = resolved.badge ? Math.ceil(measure(resolved.badge, card.tagSize)) + 16 : 0;
   const badgeHeight = card.tagSize * 1.25 + 8;
+  const inlineBadge = !editorialV5 && !!badgeWidth && !centered && iconSpace + titleWidth + 8 + badgeWidth <= headRoom;
   const limit = extra?.maxHeight ?? (isEditorialTitleFirstTemplate(template) && width > card.width
     ? template.extraWide.maxHeight : card.maxHeight);
   function overflow(field: string, message: string): never {
@@ -32,7 +34,7 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
       diagnostics: [{ code: 'CARD_TEXT_OVERFLOW', path: '/nodes/' + node.id + field, message }] });
   }
   if (badgeWidth > available) overflow('/badge', 'Badge exceeds available card width.');
-  const titleRoom = headRoom - iconSpace;
+  const titleRoom = headRoom - iconSpace - (inlineBadge ? badgeWidth + 8 : 0);
   const wrapTitle = (text: string, width: number, size: number) => wrapNativeText(text, width, size, measure).split('\n');
   let titleLines = wrapTitle(title, titleRoom, card.nameSize);
   if (editorialV5 && !title.includes('\n') && titleLines.length >= 2) {
@@ -52,8 +54,8 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
   let badgeBox: Box | undefined;
   if (resolved.badge) {
     badgeBox = {
-      x: centered ? (width - badgeWidth) / 2 : inset,
-      y: y + 6,
+      x: inlineBadge ? inset + headRoom - badgeWidth : centered ? (width - badgeWidth) / 2 : inset,
+      y: inlineBadge ? top + (titleHeight - badgeHeight) / 2 : y + 6,
       width: badgeWidth,
       height: badgeHeight,
     };
@@ -70,7 +72,7 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
       textAlign: 'center',
       color: resolved.palette.ink,
     });
-    y = badgeBox.y + badgeHeight;
+    y = Math.max(y, badgeBox.y + badgeHeight);
   }
 
   function row(role: string, value: string | undefined, fontSize: number, color: string, display = value) {

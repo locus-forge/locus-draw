@@ -8,7 +8,7 @@ Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for
 | --- | --- | --- |
 | `iconId` | `LM_Icon(id, "canonical-id")` | An exact ID from the [bundled catalog](icon-catalog.md). The SVG occupies the card's grouped icon slot. |
 | `shape` | `LM_NodeShape(id, "shape")` | `card` on any node, `cylinder` on a store, `document` on an artifact (explicit document cue with dog-ear corner matching its legend silhouette), `hexagon` on a decision or component |
-| `badge` | `LM_Badge(id, "text")` | One trimmed line of plain text, 1–24 characters. On title-first profiles (`editorial-v4`, `editorial-v5`, `c4-modern-v2`), badges sit on a consistent dedicated row directly below the title for uniform alignment across siblings. Shorten the badge or widen the card if Draw reports `CARD_TEXT_OVERFLOW`. |
+| `badge` | `LM_Badge(id, "text")` | One trimmed line of plain text, 1–24 characters. On `editorial-v5`, badges always sit on a dedicated row directly below the title for uniform alignment across siblings (`editorial-v4` and `c4-modern-v2` keep inline placement when space permits). Shorten the badge or widen the card if Draw reports `CARD_TEXT_OVERFLOW`. |
 
 ```json
 {
