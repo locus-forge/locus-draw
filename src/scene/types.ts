@@ -233,6 +233,7 @@ export interface DrawingModel extends Omit<DrawSceneInput, "profile"> {
   hatchedNodes?: ReadonlySet<string>;
   cardHatches?: ReadonlyMap<string, import("./handwritten.js").CardHatch>;
   savedNarrowEditorial?: boolean;
+  savedFlatLegendSamples?: boolean;
   profile?: DrawProfile;
   presentationProfile?: Exclude<DrawProfile, "legacy">;
   persistedGroups?: Readonly<Record<string, RelativeBox>>;

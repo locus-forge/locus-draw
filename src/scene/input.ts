@@ -1,5 +1,5 @@
 import { appearanceFields, isIconId, supportsNodeAppearance, validNodeBadge, validNodeShape } from '../source/nodeAppearance.js';
-import { EDITORIAL_TONES, cardSizesForProfile, hasEditorialCardOptions, supportsCardWidthControl,
+import { EDITORIAL_TONES, cardSizesForProfile, hasEditorialCardOptions, supportsCardTone, supportsCardWidthControl,
   NODE_WIDTH_MIN, NODE_WIDTH_MAX, FIT_TITLE_MIN_CAP, FIT_TITLE_MAX_CAP } from '../source/profiles.js';
 import { RELATION_SHAPES, effectiveRelationShape } from '../source/relationShapes.js';
 import { DRAW_RESOURCE_LIMITS as LIMITS, resourceLimit, reserveCompositionWork } from "../limits.js";
@@ -190,7 +190,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       const widthControl = supportsCardWidthControl(profile) && supportsCardWidthControl(template);
       if (presentation.cardWidthPolicy !== undefined) {
         const policy = presentation.cardWidthPolicy, pp = at(p, "cardWidthPolicy");
-        if (!widthControl) fail(pp, "Card width policy requires a title-first profile and template.");
+        if (!widthControl) fail(pp, "Card width policy requires a title-first profile or task-card-v1.");
         if (closed(policy, pp, ["mode", "maxWidth", "hexagonMaxWidth"], ["mode"])) {
           choice(policy.mode, at(pp, "mode"), ["tier", "fit-title"]);
           for (const field of ["maxWidth", "hexagonMaxWidth"]) {
@@ -201,7 +201,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       }
       if (presentation.nodeWidths !== undefined) {
         const wp = at(p, "nodeWidths");
-        if (!widthControl) fail(wp, "Node widths require a title-first profile and template.");
+        if (!widthControl) fail(wp, "Node widths require a title-first profile or task-card-v1.");
         catalog(presentation.nodeWidths, wp, (width, ep) => range(width, ep, NODE_WIDTH_MIN, NODE_WIDTH_MAX));
       }
       if (presentation.nodeAppearance !== undefined) {
@@ -214,7 +214,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
         });
       }
       if (presentation.nodeTones !== undefined) {
-        if (!hasEditorialCardOptions(template)) fail(at(p, "nodeTones"), "Card tones require editorial-v2, editorial-v3, editorial-v4 or editorial-v5.");
+        if (!supportsCardTone(template)) fail(at(p, "nodeTones"), "Card tones require editorial-v2 through editorial-v5 or task-card-v1.");
         catalog(presentation.nodeTones, at(p, "nodeTones"), (tone, tp) => choice(tone, tp, EDITORIAL_TONES));
       }
       choice(presentation.routing, at(p, "routing"), RELATION_SHAPES);
@@ -253,10 +253,22 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
     });
     if (value.legend !== undefined && value.legend !== false) {
       const legend = value.legend, p = at(path, "legend");
-      if (!closed(legend, p, ["mode", "title", "position", "items"], ["mode"])) return;
+      if (!closed(legend, p, ["mode", "title", "position", "items", "cardAnatomy"], ["mode"])) return;
       strings(legend, p, ["title"]);
       choice(legend.mode, at(p, "mode"), ["auto", "declared"]);
       optionalChoice(legend, p, "position", ["bottom", "bottom-right"]);
+      if (legend.cardAnatomy !== undefined && typeof legend.cardAnatomy !== "boolean") {
+        const ap = at(p, "cardAnatomy");
+        if (closed(legend.cardAnatomy, ap, ["title", "slots", "note"])) {
+          strings(legend.cardAnatomy, ap, ["title", "note"]);
+          if (legend.cardAnatomy.slots !== undefined) {
+            textList(legend.cardAnatomy.slots, at(ap, "slots"));
+            if (Array.isArray(legend.cardAnatomy.slots) && (legend.cardAnatomy.slots.length < 1 || legend.cardAnatomy.slots.length > 4)) {
+              fail(at(ap, "slots"), "Expected 1–4 card anatomy slots.");
+            }
+          }
+        }
+      }
       if (legend.mode === "auto" && legend.items !== undefined)
         fail(at(p, "items"), "Automatic legend cannot declare items.");
       if (legend.mode === "declared" || legend.items !== undefined)

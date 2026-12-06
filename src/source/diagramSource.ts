@@ -17,6 +17,7 @@ import {
   C4_MODERN_PROFILE,
   supportsDecision,
   hasEditorialCardOptions,
+  supportsCardTone,
   TASK_CARD_PROFILE,
   EDITORIAL_TONES,
   cardSizesForProfile,
@@ -217,12 +218,12 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
       report('INVALID_BADGE', at(path, 'badge'), 'Badge text must be one trimmed line of 1–24 characters.');
     if (has(node, 'tone')) {
       oneOf(node.tone, `${path}/tone`, EDITORIAL_TONES);
-      if (!hasEditorialCardOptions(source.profile)) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2, editorial-v3, editorial-v4 or editorial-v5.');
+      if (!supportsCardTone(source.profile)) report('PROFILE_KIND', `${path}/tone`, 'Card tones require editorial-v2 through editorial-v5 or task-card-v1.');
       if (node.id === source.accent) report('TONE_CONFLICT', `${path}/tone`, 'Choose either a tone or the author accent for this card.');
     }
     if (has(node, 'size')) oneOf(node.size, `${path}/size`, cardSizesForProfile(source.profile));
     if (has(node, 'width')) {
-      if (!supportsCardWidthControl(source.profile)) report('PROFILE_KIND', `${path}/width`, 'Card width requires a title-first profile.');
+      if (!supportsCardWidthControl(source.profile)) report('PROFILE_KIND', `${path}/width`, 'Card width requires a title-first profile or task-card-v1.');
       finite(node.width, `${path}/width`, NODE_WIDTH_MIN, NODE_WIDTH_MAX);
     }
     if (has(node, 'status')) oneOf(node.status, `${path}/status`, STATUSES);
@@ -344,12 +345,28 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     });
     if (has(source.page, 'legend') && source.page.legend !== false) {
       const legend = source.page.legend, path = '/page/legend', legendIds = new Set();
-      if (exact(legend, path, ['mode'], ['title', 'position', 'items'])) {
+      if (exact(legend, path, ['mode'], ['title', 'position', 'items', 'cardAnatomy'])) {
         oneOf(legend.mode, `${path}/mode`, ['auto', 'declared']);
         if (legend.mode === 'auto' && has(legend, 'items')) report('LAYOUT_MODE_CONFLICT', `${path}/items`, 'Auto legend items are generated; use declared mode for authored items.');
         if (legend.mode === 'declared' && !has(legend, 'items')) report('REQUIRED_FIELD', `${path}/items`, 'Declared legend mode requires items.');
         if (has(legend, 'title')) text(legend.title, `${path}/title`, 120);
         if (has(legend, 'position')) oneOf(legend.position, `${path}/position`, ['bottom', 'bottom-right']);
+        if (has(legend, 'cardAnatomy')) {
+          const anatomy = legend.cardAnatomy, anatomyPath = `${path}/cardAnatomy`;
+          if (typeof anatomy === 'boolean') {
+            // Accepted boolean toggle.
+          } else if (record(anatomy)) {
+            if (exact(anatomy, anatomyPath, [], ['title', 'slots', 'note'])) {
+              if (has(anatomy, 'title')) text(anatomy.title, `${anatomyPath}/title`, 120);
+              if (has(anatomy, 'slots')) list(anatomy.slots, `${anatomyPath}/slots`, 4, (slot, slotPath) => {
+                text(slot, slotPath, 80);
+              }, 1);
+              if (has(anatomy, 'note')) text(anatomy.note, `${anatomyPath}/note`, 240);
+            }
+          } else {
+            report('INVALID_TYPE', anatomyPath, 'Expected a boolean or card anatomy object.');
+          }
+        }
         if (has(legend, 'items')) list(legend.items, `${path}/items`, 128, (item, itemPath) => {
           if (!exact(item, itemPath, ['id', 'label', 'sample'])) return;
           if (legendIds.has(item.id)) report('DUPLICATE_ID', itemPath + '/id', 'Legend item IDs must be unique within the legend.');
@@ -377,7 +394,7 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     }
     if (has(layout, 'cardWidthPolicy')) {
       const policy = layout.cardWidthPolicy, path = '/layout/cardWidthPolicy';
-      if (!supportsCardWidthControl(source.profile)) report('PROFILE_KIND', path, 'Card width policy requires a title-first profile.');
+      if (!supportsCardWidthControl(source.profile)) report('PROFILE_KIND', path, 'Card width policy requires a title-first profile or task-card-v1.');
       if (exact(policy, path, ['mode'], ['maxWidth', 'hexagonMaxWidth'])) {
         oneOf(policy.mode, `${path}/mode`, ['tier', 'fit-title']);
         for (const field of ['maxWidth', 'hexagonMaxWidth']) if (has(policy, field)) {

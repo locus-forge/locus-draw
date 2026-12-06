@@ -6,12 +6,14 @@ The CLI applies these recipes with `build --mode legacy`. A new output directory
 
 | Reader's question | Choose | Visible cues |
 | --- | --- | --- |
+| What is the system architecture (standard C4 overview)? | [Standard C4 cards (`c4-reference-v1`)](profiles/c4-reference-v1.md) (default) | Low-chroma C4 palette, localized `«…»` role tags, store cylinder, dashed boundaries, matching legend silhouettes |
 | Which action comes next with balanced type and title-fit widths? | [Balanced title-first editorial (`editorial-v5`)](profiles/editorial-v5.md) | `20/16/14/15/13` type scale, fixed `320/420/520` tiers, balanced multi-line title wrapping, optional `fit-title` width policy |
 | Which action comes next (legacy fixed 420 cap)? | [Title-first editorial (`editorial-v4`)](profiles/editorial-v4.md) | A verb-led title, optional metadata and explicit decision and object cues |
-| What is each element responsible for? | [Title-first C4](profiles/c4-modern-v2.md) | Name, bracketed C4 role and technology, then responsibility |
+| What is each element responsible for (opt-in editorial/pastel C4)? | [Title-first C4 (`c4-modern-v2`)](profiles/c4-modern-v2.md) | Opt-in warm pastel roles, role glyph, `[Role: Tech]` subline, per-node appearance overrides |
+| Which work items belong in a stream board or backlog? | `task-card-v1` | Identifier and status header, full wrapped title, summary, outcome rule, `compact` (`420`) or wide (`800`) column width, semantic `tone` accents |
 | What does each step do? | `editorial-v2` | Light cards, quiet borders, optional editorial emphasis |
 | Which steps are decisions, stores or external participants? | [Editorial role cards](profiles/editorial-v3.md) | Role glyphs, a hexagonal decision, a cylinder for storage, labeled external cards |
-| Which path is primary and which interactions support it? | [Modern C4](profiles/c4-modern-v1.md) | Role colors and badges, tinted boundaries, two authored connector weights and heads |
+| Which path is primary and which interactions support it (opt-in editorial C4)? | [Modern C4 (`c4-modern-v1`)](profiles/c4-modern-v1.md) | Opt-in warm pastel C4 palette, role badges, tinted boundaries, two authored connector weights and heads |
 | Which specific tool, file or check should readers recognize? | [Per-node appearance](node-appearance.md) on the profiles above | An optional catalog icon, role-compatible outline or short badge |
 
 Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for a literal match that distinguishes sibling nodes of the same role. Use at most three to five explicit catalog icons per view. Avoid busy multicolor icons inside decision hexagons and storage cylinders.

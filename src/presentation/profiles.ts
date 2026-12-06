@@ -4,8 +4,8 @@ type DiagramPresentationProfile = 'c4-reference-v1' | 'editorial-v1' | 'editoria
 type PresentationRoutingModel = { layout?: Pick<DrawLayoutInput, 'presentation'> };
 export type RelationPresentation = NonNullable<DrawLayoutInput['presentation']>['relations'][string];
 
-import { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile } from '../source/profiles.js';
-export { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile };
+import { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsCardTone, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile } from '../source/profiles.js';
+export { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsCardTone, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile };
 export {
   EDITORIAL_V5_PROFILE, isEditorialTitleFirstProfile, supportsCardWidthControl,
   NODE_WIDTH_MIN, NODE_WIDTH_MAX, FIT_TITLE_MIN_CAP, FIT_TITLE_MAX_CAP,

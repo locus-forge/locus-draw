@@ -6,7 +6,7 @@ import { handwrittenElement, matchesPresentationFont } from "../scene/handwritte
 import type { Box } from '../graph-layout/types.js';
 import type { WorkBudget } from '../limits.js';
 import type { DrawingModel, RelativeBox, SceneElementView } from '../scene/types.js';
-import type { SourceDiagnostic, SourceLegendItem } from '../source/types.js';
+import type { SourceDiagnostic, SourceLegend, SourceLegendItem } from '../source/types.js';
 import type { ResolvedLayout } from './layout.js';
 import type { GridLayout } from './gridLayout.js';
 import type { ElementReporter, LegendSample, ProtectedPart, SizedElement } from './types.js';
@@ -20,6 +20,19 @@ type ResolvedLegend = {
   title: string;
   position: 'bottom' | 'bottom-right';
   items: SourceLegendItem[];
+  cardAnatomy?: SourceLegend['cardAnatomy'];
+};
+type LegendSamplePart = {
+  partName: 'sample' | 'sample-cap' | 'sample-fold';
+  role: 'legend-sample' | 'legend-sample-cap' | 'legend-sample-fold';
+  offsetX: number;
+  offsetY: number;
+  spec: LegendSample;
+};
+type LegendSampleGroup = {
+  swatchHeight: number;
+  primary: LegendSamplePart;
+  details: LegendSamplePart[];
 };
 type PageLayer = { areaElements: SizedElement[]; pageElements: SizedElement[] };
 type PageBounds = { minX: number; minY: number; maxX: number; maxY: number };
@@ -38,7 +51,7 @@ import { createWorkBudget, requireWorkBudget, LayoutResourceError, DRAW_RESOURCE
 const update = <T extends SceneElementView>(element: T, changes: Partial<SceneElementView>): T => ({...element,...changes});
 import { stableSeed, semanticElementId } from './identity.js';
 import { handwrittenTextWidth } from './cards/handwrittenMetrics.js';
-import { wrapPresentationText, matchesNativeText, nativeTextWidth } from './cards/text.js';
+import { wrapPresentationText, matchesNativeText, nativeTextWidth, renderedTextWidth, wrapNativeText } from './cards/text.js';
 import { diagramLanguage, presentationLabels } from './cards/labels.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nativeEdgeStyle, nativeNodeStyle, resolveNativePresentation, roleLegendLabel } from './nativePresentation.js';
@@ -156,8 +169,7 @@ function sampleOwnerIndex(model: DrawingModel, budget?: WorkBudget) {
 }
 
 // Compare the canonical sample that is painted, never its semantic role or placement.
-function sampleTreatment(model: DrawingModel, item: LegendRow, owners: ReturnType<typeof sampleOwnerIndex>) {
-  const sample = sampleSpec(model, item, owners, false);
+function partTreatment(sample: LegendSample) {
   const color = (value: string | undefined) => {
     const normalized = (value ?? 'transparent').toLowerCase();
     return /^#[0-9a-f]{3}$/.test(normalized)
@@ -178,6 +190,15 @@ function sampleTreatment(model: DrawingModel, item: LegendRow, owners: ReturnTyp
     filled ? [fill, sample.fillStyle ?? 'solid'] : null,
     sample.roughness ?? 0, sample.opacity ?? 100,
     linear && stroked ? [sample.startArrowhead ?? null, sample.endArrowhead ?? null] : null,
+  ]);
+}
+
+function sampleTreatment(model: DrawingModel, item: LegendRow, owners: ReturnType<typeof sampleOwnerIndex>) {
+  const { primary, details } = sampleParts(model, item, owners, false);
+  if (!details.length) return partTreatment(primary.spec);
+  return JSON.stringify([
+    partTreatment(primary.spec),
+    ...details.map(detail => [detail.partName, detail.offsetX, detail.offsetY, partTreatment(detail.spec)]),
   ]);
 }
 
@@ -221,6 +242,12 @@ function legendFont(model: DrawingModel) {
   return model.presentationProfile === C4_REFERENCE_PROFILE || isRoleCardProfile(model.presentationProfile) ? 2 : 3;
 }
 
+function legendTextMeasure(model: DrawingModel) {
+  const fontFamily = model.handwritten ? 5 : legendFont(model);
+  const typography = model.presentationProfile === EDITORIAL_V5_PROFILE;
+  return (text: string, size: number) => renderedTextWidth(text, size, fontFamily, { typography });
+}
+
 function legendHeading(model: DrawingModel, title: string) {
   return [title, ...claimLines(model)].join('\n');
 }
@@ -238,7 +265,13 @@ function resolveLegend(model: DrawingModel, owners?: ReturnType<typeof sampleOwn
     treatments.add(key);
     items.push({ id: `${Object.keys(item.sample)[0]}-${items.length + 1}`, ...item });
   }
-  return { mode: 'auto', title, position: legend.position ?? 'bottom', items };
+  return {
+    mode: 'auto',
+    title,
+    position: legend.position ?? 'bottom',
+    items,
+    ...(legend.cardAnatomy !== undefined ? { cardAnatomy: legend.cardAnatomy } : {}),
+  };
 }
 
 // Count collision groups before materializing diagnostics; preserve first-row order.
@@ -293,28 +326,177 @@ export function legendStyleDiagnostics(model: DrawingModel, _internalOptions?: {
   return diagnostics;
 }
 
-function sampleSpec(model: DrawingModel, item: LegendRow, owners: ReturnType<typeof sampleOwnerIndex>, styled = true): LegendSample {
+const ANATOMY_FRAME_STYLE = {
+  strokeColor: '#8B97A8',
+  backgroundColor: '#FFFFFF',
+  fillStyle: 'solid',
+  strokeWidth: 1.2,
+  strokeStyle: 'solid' as const,
+  roughness: 0,
+  opacity: 100,
+  roundness: { type: 3 as const, value: 6 },
+};
+
+function resolveCardAnatomy(model: DrawingModel, legend: ResolvedLegend) {
+  if (!legend.cardAnatomy) return null;
+  const ru = diagramLanguage(model) === 'ru';
+  const profile = model.presentationProfile;
+  const custom = typeof legend.cardAnatomy === 'object' ? legend.cardAnatomy : undefined;
+  const defaultTitle = ru ? 'Структура карточки' : 'Card anatomy';
+  const defaultSlots = profile === C4_REFERENCE_PROFILE
+    ? (ru ? ['«роль»', 'Название', '[Технология]', 'Ответственность / суть'] : ['«role»', 'Title', '[Technology]', 'Essence / responsibility'])
+    : profile === 'c4-modern-v1' || profile === 'c4-modern-v2'
+      ? (ru ? ['Название', '[Роль: Технология]', 'Ответственность / суть'] : ['Title', '[Role: Technology]', 'Essence / responsibility'])
+      : profile === 'task-card-v1'
+        ? (ru ? ['ID · Статус', 'Название задачи', 'Суть · На выходе'] : ['ID · Status', 'Task title', 'Essence · Outcome'])
+        : (ru ? ['Название', '[Роль / Технология]', 'Суть / ответственность'] : ['Title', '[Role / Tech]', 'Essence / responsibility']);
+  const titleSlotIndex = custom?.slots ? 0 : profile === C4_REFERENCE_PROFILE || profile === 'task-card-v1' ? 1 : 0;
+  const hasExternal = isRoleCardProfile(profile) && model.nodes.some(node => node.technical?.external === true);
+  const hasProposed = model.nodes.some(node => node.status === 'proposed');
+  const hasUnknown = model.nodes.some(node => node.status === 'unknown');
+  const defaultNote = ru
+    ? (hasExternal && hasProposed
+      ? 'Штриховая рамка — внешний участник или предложение (proposed)'
+      : hasExternal
+        ? 'Штриховая рамка — внешний участник'
+        : hasUnknown && hasProposed
+          ? 'Штриховая рамка — предложение (proposed) · пунктир — неизвестно'
+          : hasUnknown
+            ? 'Пунктирная рамка — статус неизвестен (unknown)'
+            : 'Штриховая рамка — статус proposed (предложение)')
+    : (hasExternal && hasProposed
+      ? 'Dashed border = external role or proposed claim'
+      : hasExternal
+        ? 'Dashed border = external role'
+        : hasUnknown && hasProposed
+          ? 'Dashed border = proposed · dotted = unknown'
+          : hasUnknown
+            ? 'Dotted border = unknown claim'
+            : 'Dashed border = proposed status');
+  return {
+    title: custom?.title ?? defaultTitle,
+    slots: custom?.slots ?? defaultSlots,
+    titleSlotIndex,
+    note: custom?.note ?? defaultNote,
+  };
+}
+
+function sampleParts(model: DrawingModel, item: LegendRow, owners: ReturnType<typeof sampleOwnerIndex>, styled = true): LegendSampleGroup {
   if (item.sample.node) {
     const node = owners.node.get(item.sample.node)!;
     const template = modelCardTemplate(model), resolved = resolveNativePresentation(node, { template });
     const style = nativeNodeStyle(node, { template });
-    const sample = { type: 'rectangle', width: 34, height: 22, ...presentationStyle(node.status),
-      strokeWidth: model.presentationProfile === C4_REFERENCE_PROFILE ? 1.4 : 1.2, roughness: 0, opacity: 100,
+    const basePaint = {
+      ...presentationStyle(node.status),
+      strokeWidth: model.presentationProfile === C4_REFERENCE_PROFILE ? 1.4 : 1.2,
+      roughness: 0,
+      opacity: 100,
       ...style,
       ...(style.strokeColor === 'transparent' && style.backgroundColor === 'transparent'
-        ? { strokeColor: resolved.palette.stroke, backgroundColor: resolved.palette.fill } : {}) };
+        ? { strokeColor: resolved.palette.stroke, backgroundColor: resolved.palette.fill } : {}),
+    };
     const hatch = model.cardHatches?.get(node.id) ?? model.hatchedNodes?.has(node.id);
-    return styled && model.presentationProfile !== 'archimate-application-v1' && hatch
-      ? handwrittenElement(sample, hatch) : sample;
+    const applyHatch = (spec: LegendSample): LegendSample =>
+      styled && model.presentationProfile !== 'archimate-application-v1' && hatch
+        ? handwrittenElement(spec, hatch) : spec;
+    const w = 34, h = 22;
+    if (model.savedFlatLegendSamples) {
+      return {
+        swatchHeight: h,
+        primary: {
+          partName: 'sample', role: 'legend-sample', offsetX: 0, offsetY: 0,
+          spec: applyHatch({ type: 'rectangle', width: w, height: h, ...basePaint }),
+        },
+        details: [],
+      };
+    }
+    if (resolved.body === 'hexagon') {
+      const cut = 6;
+      return {
+        swatchHeight: h,
+        primary: {
+          partName: 'sample', role: 'legend-sample', offsetX: cut, offsetY: 0,
+          spec: applyHatch({
+            ...basePaint, type: 'line', width: w, height: h,
+            points: [[0, 0], [w - 2 * cut, 0], [w - cut, h / 2], [w - 2 * cut, h], [0, h], [-cut, h / 2], [0, 0]],
+            roundness: null, startArrowhead: null, endArrowhead: null,
+          }),
+        },
+        details: [],
+      };
+    }
+    if (resolved.body === 'cylinder') {
+      const cap = 6, r = cap / 2;
+      const arc = Array.from({ length: 17 }, (_, i) => {
+        const a = Math.PI - i * Math.PI / 16;
+        return [w / 2 + w / 2 * Math.cos(a), h - r + r * Math.sin(a)];
+      });
+      return {
+        swatchHeight: h,
+        primary: {
+          partName: 'sample', role: 'legend-sample', offsetX: 0, offsetY: r,
+          spec: applyHatch({
+            ...basePaint, type: 'line', width: w, height: h - r,
+            points: [[0, 0], ...arc.map(([px, py]) => [px, py - r]), [w, 0], [0, 0]],
+            roundness: null, startArrowhead: null, endArrowhead: null,
+          }),
+        },
+        details: [{
+          partName: 'sample-cap', role: 'legend-sample-cap', offsetX: 0, offsetY: 0,
+          spec: applyHatch({
+            ...basePaint, type: 'ellipse', width: w, height: cap, roundness: null,
+            ...(isRoleCardProfile(template.id) ? { backgroundColor: resolved.palette.panel } : {}),
+          }),
+        }],
+      };
+    }
+    if (resolved.body === 'document') {
+      const fold = 8, inset = 5;
+      return {
+        swatchHeight: h,
+        primary: {
+          partName: 'sample', role: 'legend-sample', offsetX: 0, offsetY: 0,
+          spec: applyHatch({
+            ...basePaint, type: 'line', width: w, height: h,
+            points: [[0, 0], [w - fold, 0], [w, fold], [w, h], [0, h], [0, 0]],
+            roundness: null, startArrowhead: null, endArrowhead: null,
+          }),
+        },
+        details: [{
+          partName: 'sample-fold', role: 'legend-sample-fold', offsetX: w - fold, offsetY: 3,
+          spec: {
+            ...basePaint, type: 'line', width: inset, height: inset,
+            points: [[0, 0], [0, inset], [inset, inset]],
+            backgroundColor: 'transparent', fillStyle: 'solid', roughness: 0,
+            roundness: null, startArrowhead: null, endArrowhead: null,
+          },
+        }],
+      };
+    }
+    return {
+      swatchHeight: h,
+      primary: {
+        partName: 'sample', role: 'legend-sample', offsetX: 0, offsetY: 0,
+        spec: applyHatch({ type: 'rectangle', width: w, height: h, ...basePaint }),
+      },
+      details: [],
+    };
   }
   if (item.sample.relation) {
     const edge = owners.relation.get(item.sample.relation)!;
     const curved = effectiveRelationShape(relationPresentation(model, edge.id), diagramRouting(model)) === 'curved';
-    return { type: 'arrow', width: 42, height: curved ? 10 : 0, points: curved ? [[0, 0], [21, 10], [42, 0]] : [[0, 0], [42, 0]], roundness: curved ? {type:2} : null,
-      backgroundColor: 'transparent', fillStyle: 'solid', roughness: 0, opacity: 100, ...nativeEdgeStyle(edge, model) };
+    const spec: LegendSample = {
+      type: 'arrow', width: 42, height: curved ? 10 : 0,
+      points: curved ? [[0, 0], [21, 10], [42, 0]] : [[0, 0], [42, 0]],
+      roundness: curved ? { type: 2 } : null,
+      backgroundColor: 'transparent', fillStyle: 'solid', roughness: 0, opacity: 100,
+      ...nativeEdgeStyle(edge, model),
+    };
+    return { swatchHeight: spec.height || 2, primary: { partName: 'sample', role: 'legend-sample', offsetX: 0, offsetY: 0, spec }, details: [] };
   }
   const area = owners.area.get(item.sample.area!)!;
-  return { type: 'rectangle', width: 34, height: 22, ...areaStyle(model, area) };
+  const spec: LegendSample = { type: 'rectangle', width: 34, height: 22, ...areaStyle(model, area) };
+  return { swatchHeight: 22, primary: { partName: 'sample', role: 'legend-sample', offsetX: 0, offsetY: 0, spec }, details: [] };
 }
 
 /** Canonical relation samples are signatures, not editable main routes. */
@@ -331,18 +513,77 @@ export function matchesRelationSample(element: SceneElementView | undefined | nu
     });
 }
 
+export function matchesLegendSilhouette(element: SceneElementView | undefined | null, sample: LegendSample) {
+  if (!element || element.type !== sample.type || element.angle !== 0 || element.elbowed) return false;
+  if (!(['width', 'height'] as const).every(key => Number.isFinite(element[key]) && Math.abs(element[key]! - sample[key]) <= 0.01)) return false;
+  if (!(['strokeColor', 'backgroundColor', 'strokeStyle', 'strokeWidth', 'opacity', 'startArrowhead', 'endArrowhead', 'roughness'] as const)
+    .every(key => (element[key] ?? null) === (sample[key] ?? null))) return false;
+  if (sample.type === 'ellipse') return true;
+  return (element.roundness?.type ?? null) === (sample.roundness?.type ?? null)
+    && Array.isArray(element.points) && Array.isArray(sample.points) && element.points.length === sample.points.length
+    && sample.points.every((expected, index) => {
+      const point = element.points![index];
+      return Object.hasOwn(element.points!, index) && Array.isArray(point) && point.length === 2
+        && [0, 1].every(axis => Number.isFinite(point[axis]) && Math.abs(point[axis] - expected[axis]) <= 0.01);
+    });
+}
+
 function legendLayout(model: DrawingModel) {
   const owners = sampleOwnerIndex(model), legend = resolveLegend(model, owners);
   if (!legend) return null;
   const rows = legend.items.map(item => {
-    const label = wrapPresentationText(model, item.label, 280, 13), sample = sampleSpec(model, item, owners);
-    return { item, label, sample, height: Math.max(sample.height! || 2, textHeight(label, 13)) };
+    const label = wrapPresentationText(model, item.label, 280, 13), parts = sampleParts(model, item, owners);
+    return { item, label, parts, height: Math.max(parts.swatchHeight || 2, textHeight(label, 13)) };
   });
   const measure = model.handwritten ? handwrittenTextWidth : nativeTextWidth;
+  const anatomyMeasure = legendTextMeasure(model);
   const claimWidths = claimLines(model).map(line => measure(line, 14) + 16);
-  const width = Math.max(220, ...claimWidths, ...rows.map(row => 58 + Math.min(280,
+  const anatomySpec = resolveCardAnatomy(model, legend);
+  const anatomyMinWidth = anatomySpec ? Math.min(360, Math.max(240,
+    Math.ceil(anatomyMeasure(anatomySpec.title, 13)) + 24,
+    ...anatomySpec.slots.map((slot, index) => Math.ceil(anatomyMeasure(slot, index === anatomySpec.titleSlotIndex ? 14 : 12)) + 48),
+    ...(anatomySpec.note ? [Math.ceil(anatomyMeasure(anatomySpec.note, 12)) + 24] : []),
+  )) : 0;
+  const width = Math.max(220, anatomyMinWidth, ...claimWidths, ...rows.map(row => 58 + Math.min(280,
     Math.max(...row.label.split('\n').map(line => model.handwritten ? handwrittenTextWidth(line, 13) : line.length * 8)))));
-  return { legend, rows, width };
+  const anatomy = anatomySpec ? (() => {
+    const frameWidth = Math.min(width, 320), slotWidth = frameWidth - 24;
+    const heading = wrapNativeText(anatomySpec.title, Math.max(120, width - 20), 13, anatomyMeasure);
+    const slots = anatomySpec.slots.map((slot, index) => {
+      const fontSize = index === anatomySpec.titleSlotIndex ? 14 : 12;
+      const text = wrapNativeText(slot, Math.max(120, slotWidth - 16), fontSize, anatomyMeasure);
+      return { source: slot, text, fontSize, height: textHeight(text, fontSize) };
+    });
+    const frameHeight = 20 + slots.reduce((sum, slot, index) => sum + slot.height + (index ? 4 : 0), 0);
+    const note = anatomySpec.note ? wrapNativeText(anatomySpec.note, Math.max(120, width - 20), 12, anatomyMeasure) : undefined;
+    return {
+      headingSource: anatomySpec.title, heading, headingHeight: textHeight(heading, 13),
+      frameWidth, frameHeight, slotWidth, slots, titleSlotIndex: anatomySpec.titleSlotIndex,
+      noteSource: anatomySpec.note, note, noteHeight: note ? textHeight(note, 12) : 0,
+    };
+  })() : null;
+  return { legend, rows, width, anatomy };
+}
+
+export function legendElementIds(model: DrawingModel) {
+  const owners = sampleOwnerIndex(model), legend = resolveLegend(model, owners);
+  if (!legend) return [];
+  const ids = [pageLegendElementId(model, 'title', 'title')];
+  for (const item of legend.items) {
+    const parts = sampleParts(model, item, owners, false);
+    ids.push(pageLegendElementId(model, item.id, parts.primary.partName));
+    for (const detail of parts.details) ids.push(pageLegendElementId(model, item.id, detail.partName));
+    ids.push(pageLegendElementId(model, item.id, 'label'));
+  }
+  const anatomy = resolveCardAnatomy(model, legend);
+  if (anatomy) {
+    ids.push(pageLegendElementId(model, 'anatomy', 'heading'), pageLegendElementId(model, 'anatomy', 'frame'));
+    for (let index = 0; index < anatomy.slots.length; index += 1) {
+      ids.push(pageLegendElementId(model, 'anatomy', `slot-${index}`));
+    }
+    if (anatomy.note) ids.push(pageLegendElementId(model, 'anatomy', 'note'));
+  }
+  return ids;
 }
 
 function placePageNotes(model: DrawingModel, layout: PageLayout, bounds: PageBounds) {
@@ -382,21 +623,62 @@ function headerElements(model: DrawingModel, bounds: PageBounds, budget: WorkBud
 
 function legendElements(model: DrawingModel, bounds: Pick<PageBounds, 'minX' | 'maxX'>, startY: number) {
   const layout = legendLayout(model);
-  if (!layout) return { elements: [], bottom: startY };
-  const { legend, rows, width } = layout;
+  if (!layout) return { elements: [] as SizedElement[], bottom: startY };
+  const { legend, rows, width, anatomy } = layout;
   const groupId = pageGroupId(model), fontFamily = legendFont(model);
   const x = legend.position === 'bottom-right' ? bounds.maxX - width : bounds.minX;
   const title = textElement(model, { id: pageLegendElementId(model, 'title', 'title'), subjectId: 'legend:title', role: 'legend-title',
     source: legendHeading(model, legend.title), x, y: startY, width, fontSize: 14, groupId, fontFamily, color: '#2D3142' });
-  const elements = [title];
+  const elements: SizedElement[] = [title];
   let y = title.y + title.height! + 8;
   for (const row of rows) {
-    const sampleId = pageLegendElementId(model, row.item.id, 'sample');
-    elements.push({ id: sampleId, seed: stableSeed(sampleId), part: pageMapping(model, `legend:${row.item.id}`, 'legend-sample'),
-      groupIds: [groupId], x, y: y + (row.height - (row.sample.height! || 2)) / 2, ...row.sample });
+    const sampleY = y + (row.height - (row.parts.swatchHeight || 2)) / 2;
+    for (const part of [row.parts.primary, ...row.parts.details]) {
+      const partId = pageLegendElementId(model, row.item.id, part.partName);
+      elements.push({ id: partId, seed: stableSeed(partId), part: pageMapping(model, `legend:${row.item.id}`, part.role),
+        groupIds: [groupId], x: x + part.offsetX, y: sampleY + part.offsetY, ...part.spec });
+    }
     elements.push(textElement(model, { id: pageLegendElementId(model, row.item.id, 'label'), subjectId: `legend:${row.item.id}`, role: 'legend-label',
       source: row.item.label, x: x + 54, y, width: width - 54, fontSize: 13, groupId, fontFamily, color: '#4F5D75', visible: row.label }));
     y += row.height + 8;
+  }
+  if (anatomy) {
+    if (rows.length) y += 4;
+    const heading = textElement(model, { id: pageLegendElementId(model, 'anatomy', 'heading'), subjectId: 'legend:anatomy:heading',
+      role: 'legend-anatomy-title', source: anatomy.headingSource, x, y, width, fontSize: 13, groupId, fontFamily,
+      color: '#2D3142', visible: anatomy.heading });
+    elements.push(heading);
+    y = heading.y + heading.height! + 6;
+    const frameId = pageLegendElementId(model, 'anatomy', 'frame');
+    elements.push({
+      id: frameId, seed: stableSeed(frameId), part: pageMapping(model, 'legend:anatomy', 'legend-anatomy-frame'),
+      groupIds: [groupId], type: 'rectangle', x, y, width: anatomy.frameWidth, height: anatomy.frameHeight, ...ANATOMY_FRAME_STYLE,
+    });
+    let slotY = y + 10;
+    anatomy.slots.forEach((slot, index) => {
+      const color = index === anatomy.titleSlotIndex
+        ? '#222B38'
+        : index === anatomy.slots.length - 1
+          ? '#4F5D75'
+          : '#385573';
+      elements.push(textElement(model, {
+        id: pageLegendElementId(model, 'anatomy', `slot-${index}`), subjectId: `legend:anatomy:slot-${index}`,
+        role: 'legend-anatomy-slot', source: slot.source, x: x + 12, y: slotY, width: anatomy.slotWidth,
+        fontSize: slot.fontSize, groupId, fontFamily, color, visible: slot.text,
+      }));
+      slotY += slot.height + 4;
+    });
+    y += anatomy.frameHeight;
+    if (anatomy.note) {
+      y += 6;
+      const note = textElement(model, {
+        id: pageLegendElementId(model, 'anatomy', 'note'), subjectId: 'legend:anatomy:note',
+        role: 'legend-anatomy-note', source: anatomy.noteSource!, x, y, width, fontSize: 12, groupId, fontFamily,
+        color: '#5A6580', visible: anatomy.note,
+      });
+      elements.push(note);
+      y += note.height!;
+    }
   }
   return { elements, bottom: y };
 }
@@ -410,8 +692,8 @@ function freeAutoPageNotes(model: DrawingModel, budget: WorkBudget) {
 }
 function autoLowerBlockElements(model: DrawingModel, title: SceneElementView | undefined, startY: number, budget: WorkBudget) {
   if (!title || !Number.isFinite(startY)) return { elements: [], bottom: startY };
-  const notes = freeAutoPageNotes(model, budget), legendSpec = resolvedLegend(model);
-  const count = notes.length + (legendSpec ? 1 + legendSpec.items.length * 2 : 0) + (model.page!.footer ? 1 : 0);
+  const notes = freeAutoPageNotes(model, budget), legendIds = legendElementIds(model);
+  const count = notes.length + legendIds.length + (model.page!.footer ? 1 : 0);
   budget.list(count, lowerPath);
   budget.charge('values', count, lowerPath);
   const elements = [], groupId = pageGroupId(model);
@@ -442,14 +724,13 @@ function autoLowerFirstOffset(model: DrawingModel, budget: WorkBudget) {
 }
 
 function autoLowerElementIds(model: DrawingModel, budget: WorkBudget) {
-  const notes = freeAutoPageNotes(model, budget), legend = resolvedLegend(model);
-  const count = notes.length + (legend ? 1 + legend.items.length * 2 : 0) + (model.page?.footer ? 1 : 0);
+  const notes = freeAutoPageNotes(model, budget), legendIds = legendElementIds(model);
+  const count = notes.length + legendIds.length + (model.page?.footer ? 1 : 0);
   budget.list(count, lowerPath);
   budget.charge('values', count, lowerPath);
   return new Set([
     ...notes.map(note => pageNoteElementId(model, note.id)),
-    ...(legend ? [pageLegendElementId(model, 'title', 'title'),
-      ...legend.items.flatMap(item => [pageLegendElementId(model, item.id, 'sample'), pageLegendElementId(model, item.id, 'label')])] : []),
+    ...legendIds,
     ...(model.page?.footer ? [pageRoleElementId(model, 'footer')] : []),
   ]);
 }
@@ -624,10 +905,27 @@ export function pageSceneParts(model: DrawingModel) {
   if (legend) {
     addText(pageLegendElementId(model, 'title', 'title'), 'legend:title', 'legend-title', legendHeading(model, legend.title), 14, legendFont(model));
     for (const item of legend.items) {
-      const sample = sampleSpec(model, item, owners);
-      result.set(pageLegendElementId(model, item.id, 'sample'), { subjectId: `legend:${item.id}`, role: 'legend-sample',
-        type: sample.type, sample, ...(item.sample.node ? { sampleNodeId: item.sample.node } : {}), groupId: pageGroupId(model), mapped: true });
+      const parts = sampleParts(model, item, owners);
+      for (const part of [parts.primary, ...parts.details]) {
+        result.set(pageLegendElementId(model, item.id, part.partName), { subjectId: `legend:${item.id}`, role: part.role,
+          type: part.spec.type, sample: part.spec, ...(item.sample.node ? { sampleNodeId: item.sample.node } : {}), groupId: pageGroupId(model), mapped: true });
+      }
       addText(pageLegendElementId(model, item.id, 'label'), `legend:${item.id}`, 'legend-label', item.label, 13, legendFont(model));
+    }
+    const anatomy = legendLayout(model)?.anatomy;
+    if (anatomy) {
+      addText(pageLegendElementId(model, 'anatomy', 'heading'), 'legend:anatomy:heading', 'legend-anatomy-title', anatomy.headingSource, 13, legendFont(model));
+      result.set(pageLegendElementId(model, 'anatomy', 'frame'), {
+        subjectId: 'legend:anatomy', role: 'legend-anatomy-frame',
+        type: 'rectangle', sample: { type: 'rectangle', width: anatomy.frameWidth, height: anatomy.frameHeight, ...ANATOMY_FRAME_STYLE },
+        groupId: pageGroupId(model), mapped: true,
+      });
+      anatomy.slots.forEach((slot, index) => {
+        addText(pageLegendElementId(model, 'anatomy', `slot-${index}`), `legend:anatomy:slot-${index}`, 'legend-anatomy-slot', slot.source, slot.fontSize, legendFont(model));
+      });
+      if (anatomy.noteSource) {
+        addText(pageLegendElementId(model, 'anatomy', 'note'), 'legend:anatomy:note', 'legend-anatomy-note', anatomy.noteSource, 12, legendFont(model));
+      }
     }
   }
   return result;
@@ -846,30 +1144,16 @@ function inspectCanonicalPageCopy(model: DrawingModel, byId: ElementIndex, repor
   if (!legendSpec || !title || title.isDeleted) {
     return;
   }
-  const { legend, rows, width: legendWidth } = legendSpec;
-  const titleHeight = textHeight(wrapPresentationText(model, legendHeading(model, legend.title), legendWidth, 14), 14);
-  if (Math.abs(title.width! - legendWidth) > 0.25
-    || Math.abs(title.height! - titleHeight) > 0.25) {
-    report('PAGE_PART_POSITION_CHANGED', title, 'The protected legend title must retain its canonical size.');
-  }
-  let y = title.y + titleHeight + 8;
-  for (const row of rows) {
-    const sample = byId.get(pageLegendElementId(model, row.item.id, 'sample'));
-    const label = byId.get(pageLegendElementId(model, row.item.id, 'label'));
-    const sampleY = y + (row.height - (row.sample.height! || 2)) / 2;
-    if (sample && !sample.isDeleted && (Math.abs(sample.x - title.x) > 0.25 || Math.abs(sample.y - sampleY) > 0.25
-      || Math.abs(sample.width! - row.sample.width!) > 0.25 || Math.abs(sample.height! - (row.sample.height! || 0)) > 0.25)) {
-      report('PAGE_PART_POSITION_CHANGED', sample, 'Legend samples must retain their canonical row geometry.');
+  const expected = legendElements(model, { minX: title.x, maxX: title.x + legendSpec.width }, title.y);
+  for (const reference of expected.elements) {
+    const actual = byId.get(reference.id);
+    if (!actual || actual.isDeleted) continue;
+    if ((['x', 'y', 'width', 'height'] as const).some(key => Math.abs(actual[key]! - reference[key]) > 0.25)) {
+      report('PAGE_PART_POSITION_CHANGED', actual, 'Legend parts must retain their canonical row geometry.');
     }
-    const labelHeight = textHeight(row.label, 13);
-    if (label && !label.isDeleted && (Math.abs(label.x - title.x - 54) > 0.25 || Math.abs(label.y - y) > 0.25
-      || Math.abs(label.width! - (legendWidth - 54)) > 0.25 || Math.abs(label.height! - labelHeight) > 0.25)) {
-      report('PAGE_PART_POSITION_CHANGED', label, 'Legend labels must retain their canonical row geometry.');
-    }
-    y += row.height + 8;
   }
   const footer = byId.get(pageRoleElementId(model, 'footer'));
-  if (footer && !footer.isDeleted && Math.abs(footer.y - y - 24) > 0.25) report('PAGE_PART_POSITION_CHANGED', footer, 'The protected footer must remain below the complete legend.');
+  if (footer && !footer.isDeleted && Math.abs(footer.y - expected.bottom - 24) > 0.25) report('PAGE_PART_POSITION_CHANGED', footer, 'The protected footer must remain below the complete legend.');
 }
 
 function inspectAutoBelowNotes(model: DrawingModel, elements: ElementList, byId: ElementIndex, report: ElementReporter, baselineElements: ElementList | undefined, budget: WorkBudget) {
@@ -954,8 +1238,11 @@ export function inspectEditorialHatchPair(model: DrawingModel, part: ProtectedPa
   byId: ElementIndex, report: ElementReporter) {
   const profile = model.template ?? model.presentationProfile;
   if ((profile !== EDITORIAL_V2_PROFILE && !isRoleCardProfile(profile)) || !part.sampleNodeId || !part.sample) return;
-  const outline = byId.get(semanticElementId('node', part.sampleNodeId, 'card-outline'));
-  const owner = outline ?? byId.get(semanticElementId('node', part.sampleNodeId, 'shape'));
+  if (part.role === 'legend-sample-fold') return;
+  const owner = part.role === 'legend-sample-cap'
+    ? byId.get(semanticElementId('node', part.sampleNodeId, 'card-cap'))
+    : byId.get(semanticElementId('node', part.sampleNodeId, 'card-outline'))
+      ?? byId.get(semanticElementId('node', part.sampleNodeId, 'shape'));
   const sample = part.sample;
   if (![sample.fillStyle, swatch?.fillStyle, owner?.fillStyle].includes('hachure')) return;
 
@@ -995,14 +1282,19 @@ export function inspectPageScene(model: DrawingModel, elements: ElementList, rep
     if (part.type === 'text' && Math.abs(element.height! - textHeight(element.text!, part.fontSize!)) > 0.25) {
       report('PAGE_PART_POSITION_CHANGED', element, 'Protected page text height must follow its canonical visible lines and role metrics.');
     }
-    if (part.sample && !inspectEditorialHatchPair(model, part, element, byId, report)) {
-      if (part.sample.fillStyle === 'hachure' && element.fillStyle !== 'hachure')
-        report('LEGEND_SAMPLE_CHANGED', element, 'The sample must retain the diagonal card fill.');
-      for (const key of ['strokeColor', 'backgroundColor', 'strokeStyle', 'strokeWidth', 'opacity', 'startArrowhead', 'endArrowhead'] as const) {
-        if ((element[key] ?? null) !== (part.sample[key] ?? null)) report('LEGEND_SAMPLE_CHANGED', element, 'Legend samples must retain the referenced owner’s visual treatment.');
+    if (part.sample) {
+      if (!inspectEditorialHatchPair(model, part, element, byId, report)) {
+        if (part.sample.fillStyle === 'hachure' && element.fillStyle !== 'hachure')
+          report('LEGEND_SAMPLE_CHANGED', element, 'The sample must retain the diagonal card fill.');
+        for (const key of ['strokeColor', 'backgroundColor', 'strokeStyle', 'strokeWidth', 'opacity', 'startArrowhead', 'endArrowhead'] as const) {
+          if ((element[key] ?? null) !== (part.sample[key] ?? null)) report('LEGEND_SAMPLE_CHANGED', element, 'Legend samples must retain the referenced owner’s visual treatment.');
+        }
+        if (part.sample.type === 'arrow' && !matchesRelationSample(element, part.sample)) {
+          report('LEGEND_SAMPLE_CHANGED', element, 'Relation legend samples must retain their canonical native shape.');
+        }
       }
-      if (part.sample.type === 'arrow' && !matchesRelationSample(element, part.sample)) {
-        report('LEGEND_SAMPLE_CHANGED', element, 'Relation legend samples must retain their canonical native shape.');
+      if ((part.sample.type === 'line' || part.sample.type === 'ellipse') && !matchesLegendSilhouette(element, part.sample)) {
+        report('LEGEND_SAMPLE_CHANGED', element, 'Node legend samples must retain their canonical native silhouette.');
       }
     }
   }

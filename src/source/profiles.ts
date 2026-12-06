@@ -13,7 +13,8 @@ export const isEditorialTitleFirstProfile = (profile: unknown): profile is typeo
 export const isTitleFirstProfile = (profile: unknown): profile is typeof C4_MODERN_V2_PROFILE | typeof EDITORIAL_V4_PROFILE | typeof EDITORIAL_V5_PROFILE =>
   profile === C4_MODERN_V2_PROFILE || isEditorialTitleFirstProfile(profile);
 
-export const supportsCardWidthControl = isTitleFirstProfile;
+export const supportsCardWidthControl = (profile: unknown): boolean =>
+  isTitleFirstProfile(profile) || profile === TASK_CARD_PROFILE;
 export const NODE_WIDTH_MIN = 240;
 export const NODE_WIDTH_MAX = 640;
 export const FIT_TITLE_MIN_CAP = 320;
@@ -31,13 +32,16 @@ export function editorialToneFor(tones: Readonly<Record<string, EditorialTone>> 
 }
 export const hasEditorialCardOptions = (profile: unknown): profile is typeof EDITORIAL_V2_PROFILE | typeof EDITORIAL_V3_PROFILE | typeof EDITORIAL_V4_PROFILE | typeof EDITORIAL_V5_PROFILE =>
   profile === EDITORIAL_V2_PROFILE || profile === EDITORIAL_V3_PROFILE || isEditorialTitleFirstProfile(profile);
+export const supportsCardTone = (profile: unknown): boolean =>
+  hasEditorialCardOptions(profile) || profile === TASK_CARD_PROFILE;
 export const isRoleCardProfile = (profile: unknown): profile is typeof EDITORIAL_V3_PROFILE | typeof C4_MODERN_PROFILE | typeof C4_MODERN_V2_PROFILE | typeof EDITORIAL_V4_PROFILE | typeof EDITORIAL_V5_PROFILE =>
   profile === EDITORIAL_V3_PROFILE || profile === C4_MODERN_PROFILE || isTitleFirstProfile(profile);
 export const supportsDecision = isRoleCardProfile;
 const standardSizes = Object.freeze(['normal', 'wide'] as const);
 const editorialSizes = Object.freeze([...standardSizes, 'extra-wide'] as const);
+const taskCardSizes = Object.freeze(['compact', 'normal', 'wide'] as const);
 export const cardSizesForProfile = (profile: unknown): readonly NodeSize[] =>
-  hasEditorialCardOptions(profile) ? editorialSizes : standardSizes;
+  profile === TASK_CARD_PROFILE ? taskCardSizes : hasEditorialCardOptions(profile) ? editorialSizes : standardSizes;
 
 export const isEditorialPresentationProfile = (value: unknown): boolean =>
   value === EDITORIAL_PROFILE || hasEditorialCardOptions(value);

@@ -137,11 +137,12 @@ it('accounts for icons, shape cuts and authored lines while allowing a badge bel
     { id: 'authored', label: label + '\r\n' + label },
     { id: 'decision', label: 'W'.repeat(18), kind: 'decision' },
     { id: 'artifact', label: 'W'.repeat(13), kind: 'artifact' },
+    { id: 'doc-artifact', label: 'W'.repeat(13), kind: 'artifact', shape: 'document' },
     { id: 'flat-artifact', label: 'W'.repeat(13), kind: 'artifact', shape: 'card' },
   ];
   const cardWidths = (policy: CardWidthPolicy) => measureCards(source(nodes, policy));
   const cards = cardWidths({ mode: 'fit-title' });
-  expect([...cards.values()].map(card => card.width)).toEqual([320, 320, 420, 320, 420, 420, 320]);
+  expect([...cards.values()].map(card => card.width)).toEqual([320, 320, 420, 320, 420, 320, 420, 320]);
   expect(nameText(cards.get('authored')!)).toBe(label + '\n' + label);
   expect(cards.get('badge')!.badgeBox!.y).toBeGreaterThan(cards.get('badge')!.tiers[0].y! + cards.get('badge')!.tiers[0].height);
   expect(cardWidths({ mode: 'fit-title', hexagonMaxWidth: 500 }).get('decision')!.width).toBe(480);
@@ -157,7 +158,8 @@ it('accounts for icons, shape cuts and authored lines while allowing a badge bel
   expect(width('plain')).toBe(width('authored'));
   expect(width('plain')).toBe(width('badge'));
   expect(width('icon') - width('plain')).toBe(28);
-  expect(width('artifact') - width('flat-artifact')).toBe(24);
+  expect(width('artifact')).toBe(width('flat-artifact'));
+  expect(width('doc-artifact') - width('flat-artifact')).toBe(24);
   expect(width('decision')).toBe(Math.ceil(nativeTypographyTextWidth('W'.repeat(18), 20) + 36 + 28 + 48));
 });
 
@@ -291,5 +293,77 @@ it.skipIf(!storyRoot)('preserves the saved editorial-v4 story labels and fits th
     const wrapped = v5.nodes.filter(node => built.elements.find(e => e.id === `lm:node:${node.id}:name`)!.text!.includes('\n'));
     expect(wrapped.map(node => node.id)).toEqual(expected);
     expect(built.diagnostics.filter(item => item.code === 'CARD_TITLE_WRAP').flatMap(item => item.ids)).toEqual(expected);
+  }
+});
+
+it('places badges predictably on a dedicated row in editorial-v5 while preserving legacy inline placement in editorial-v4 and c4-modern-v2', async () => {
+  const runtime = await createLayoutRuntime();
+  const makeBadgeSource = (profile: 'editorial-v5' | 'editorial-v4' | 'c4-modern-v2'): DiagramSource => ({
+    schemaVersion: 1,
+    id: `badge-align-${profile}`,
+    title: 'Badge alignment check',
+    profile,
+    layout: {
+      mode: 'grid',
+      cells: {
+        short: [0, 0],
+        longer: [0, 1],
+        gate: [1, 0],
+        ledger: [1, 1],
+      },
+    },
+    nodes: [
+      { id: 'short', kind: 'component', size: 'wide', label: 'API', badge: 'Ready', body: 'Short title card.' },
+      { id: 'longer', kind: 'component', size: 'wide', label: 'Verification Pipeline Gate', badge: 'Blocked', body: 'Long single-line sibling.' },
+      { id: 'gate', kind: 'decision', label: 'Schema ok?', badge: 'Gate', body: 'Centered hexagon check.' },
+      { id: 'ledger', kind: 'store', label: 'Audit Log', badge: 'Append', body: 'Centered cylinder store.' },
+    ],
+    relations: [
+      { id: 'r1', from: 'short', to: 'gate', kind: 'flow' },
+      { id: 'r2', from: 'longer', to: 'ledger', kind: 'data' },
+    ],
+  });
+
+  // editorial-v5 always uses a dedicated secondary row directly beneath the title.
+  {
+    const input = toDrawing(makeBadgeSource('editorial-v5'));
+    const build = buildScene(input, { runtime });
+    expect(inspectPresentation(input, snapshot(build))).toMatchObject({ valid: true, diagnostics: [] });
+
+    const shape = (id: string) => build.elements.find((el) => el.id === `lm:node:${id}:shape`)!;
+    const title = (id: string) => build.elements.find((el) => el.id === `lm:node:${id}:name`)!;
+    const badgeBox = (id: string) => build.elements.find((el) => el.id === `lm:node:${id}:badge-shape`)!;
+    const badgeText = (id: string) => build.elements.find((el) => el.id === `lm:node:${id}:badge`)!;
+
+    const shortTitle = title('short');
+    const longerTitle = title('longer');
+    const shortBadge = badgeBox('short');
+    const longerBadge = badgeBox('longer');
+
+    expect(shortTitle.text).not.toContain('\n');
+    expect(longerTitle.text).not.toContain('\n');
+    expect(shortBadge.y).toBe(longerBadge.y);
+    expect(shortBadge.y).toBeCloseTo(shortTitle.y + shortTitle.height! + 6, 3);
+    expect(shortBadge.x - shape('short').x).toBe(longerBadge.x - shape('longer').x);
+    expect(badgeText('short').y).toBeCloseTo(shortBadge.y + 4, 3);
+
+    for (const centeredId of ['gate', 'ledger'] as const) {
+      const card = shape(centeredId);
+      const t = title(centeredId);
+      const b = badgeBox(centeredId);
+      expect(b.y).toBeCloseTo(t.y + t.height! + 6, 3);
+      expect(b.x + b.width! / 2).toBeCloseTo(card.x + card.width! / 2, 1);
+    }
+  }
+
+  // editorial-v4 and c4-modern-v2 keep legacy inline top-right badge placement on short-title cards.
+  for (const profile of ['editorial-v4', 'c4-modern-v2'] as const) {
+    const input = toDrawing(makeBadgeSource(profile));
+    const build = buildScene(input, { runtime });
+    expect(inspectPresentation(input, snapshot(build))).toMatchObject({ valid: true, diagnostics: [] });
+    const shortTitle = build.elements.find((el) => el.id === 'lm:node:short:name')!;
+    const shortBadge = build.elements.find((el) => el.id === 'lm:node:short:badge-shape')!;
+    expect(shortBadge.y).toBeLessThan(shortTitle.y + shortTitle.height!);
+    expect(shortBadge.x).toBeGreaterThan(shortTitle.x);
   }
 });

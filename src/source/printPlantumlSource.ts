@@ -158,7 +158,11 @@ function printSource(input: unknown, includeDetails: boolean): string {
   if (legend !== false) {
     const args: string[] = [];
     if (legend) {
+      if (includeDetails && typeof legend.cardAnatomy === 'object') {
+        syntaxError('TEXT_NOT_REPRESENTABLE', 'Keep a source with custom cardAnatomy object in JSON to preserve its copy.');
+      }
       named(args, 'title', legend.title); named(args, 'position', legend.position); named(args, 'mode', legend.mode);
+      if (typeof legend.cardAnatomy === 'boolean') named(args, 'cardAnatomy', String(legend.cardAnatomy));
       call('LM_Legend', args);
       for (const item of legend.items ?? []) {
         const [kind, id] = Object.entries(item.sample)[0];

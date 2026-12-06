@@ -2,10 +2,10 @@
 title: Source admission API
 type: overview
 status: active
-updated: "2026-12-04T15:38:10Z"
-source_commit: "25adc2a05daa"
-update_event: "sync"
-context: "changes=XL files=34"
+updated: "2026-12-06T00:21:42Z"
+source_commit: "56a640242adf"
+update_event: "user_request"
+context: "changes=L files=17"
 description: "Defines source admission, validation and CommonMark consumers."
 ---
 
@@ -23,9 +23,9 @@ profiles. For `readingTree`, list the existing parent relation IDs in sibling re
 order; each non-root node must have one parent and every node must be reachable
 from the root. Omit it for a graph with additional relations.
 The editable drawing uses its declared layout. Canonical PlantUML source
-printing refuses a reading tree, `cardWidthPolicy`, or `node.width` with
-`TEXT_NOT_REPRESENTABLE` because the macro subset cannot express them
-(`printPlantumlPreview` omits them).
+printing refuses a reading tree, `cardWidthPolicy`, `node.width`, or object
+`page.legend.cardAnatomy` with `TEXT_NOT_REPRESENTABLE` because the macro
+subset cannot express them (`printPlantumlPreview` omits them).
 
 ```ts
 import {
@@ -91,7 +91,8 @@ for their shared source policy. Fresh editorial diagrams should explicitly selec
 `editorial-v5` (or `editorial-v4` / `editorial-v2`); opening a saved v1 scene preserves its original template. Select `editorial-v3` for measured role headers, storage and decision silhouettes, and dashed external cards.
 `supportsNodeAppearance(profile)` identifies the profiles that accept
 [per-node icon, shape and badge fields](../../skills/locus-draw/references/node-appearance.md).
-`supportsCardWidthControl(profile)` identifies the title-first profiles (`c4-modern-v2`, `editorial-v4`, `editorial-v5`) that admit `cardWidthPolicy` and `node.width` (`240..640`).
+`supportsCardWidthControl(profile)` identifies the title-first profiles (`c4-modern-v2`, `editorial-v4`, `editorial-v5`) and `task-card-v1` that admit `cardWidthPolicy` and `node.width` (`240..640`).
+`supportsCardTone(profile)` identifies profiles (`editorial-v2` through `editorial-v5` and `task-card-v1`) that admit semantic card tones.
 `supportsDecision(profile)` identifies profiles that accept a schema-v1 decision.
 `hasEditorialCardOptions(profile)` identifies profiles that accept tones and extra-wide cards.
 

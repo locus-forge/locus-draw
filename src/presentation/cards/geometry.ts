@@ -235,7 +235,7 @@ function compactLayout(node: DrawNode, resolved: NativePresentation, copy: CardC
 export function cardLayout(node: DrawNode, resolved: NativePresentation, copy: CardCopy, requestedWidth: number | undefined, template: CardTemplate): CardLayout {
   if (isDiagramCardTemplate(template)) {
     if (isTitleFirstTemplate(template)) return titleFirstLayout(node, resolved, requestedWidth, template);
-    if (template.id === 'task-card-v1') return taskCardLayout(node, resolved, requestedWidth ?? template.card.width, template);
+    if (template.id === 'task-card-v1') return taskCardLayout(node, resolved, requestedWidth, template);
     return diagramLayout(node, resolved, requestedWidth, template);
   }
   const width = requestedWidth ?? (resolved.shape === 'diamond' ? 600 : template.card.width);

@@ -26,7 +26,7 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
   const titleWidth = Math.max(...title.split('\n').map(line => measure(line, card.nameSize)));
   const badgeWidth = resolved.badge ? Math.ceil(measure(resolved.badge, card.tagSize)) + 16 : 0;
   const badgeHeight = card.tagSize * 1.25 + 8;
-  const inlineBadge = !!badgeWidth && !centered && iconSpace + titleWidth + 8 + badgeWidth <= headRoom;
+  const inlineBadge = !editorialV5 && !!badgeWidth && !centered && iconSpace + titleWidth + 8 + badgeWidth <= headRoom;
   const limit = extra?.maxHeight ?? (isEditorialTitleFirstTemplate(template) && width > card.width
     ? template.extraWide.maxHeight : card.maxHeight);
   function overflow(field: string, message: string): never {
@@ -53,11 +53,25 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
   let y = top + titleHeight;
   let badgeBox: Box | undefined;
   if (resolved.badge) {
-    badgeBox = { x: inlineBadge ? inset + headRoom - badgeWidth : centered ? (width - badgeWidth) / 2 : inset,
-      y: inlineBadge ? top + (titleHeight - badgeHeight) / 2 : y + 6, width: badgeWidth, height: badgeHeight };
-    tiers.push({ role: 'badge', originalText: resolved.badge, text: resolved.badge, fontSize: card.tagSize,
-      inset: badgeBox.x + 6, y: badgeBox.y + 4, width: badgeWidth - 12, height: badgeHeight - 8,
-      gap: 0, textAlign: 'center', color: resolved.palette.ink });
+    badgeBox = {
+      x: inlineBadge ? inset + headRoom - badgeWidth : centered ? (width - badgeWidth) / 2 : inset,
+      y: inlineBadge ? top + (titleHeight - badgeHeight) / 2 : y + 6,
+      width: badgeWidth,
+      height: badgeHeight,
+    };
+    tiers.push({
+      role: 'badge',
+      originalText: resolved.badge,
+      text: resolved.badge,
+      fontSize: card.tagSize,
+      inset: badgeBox.x + 6,
+      y: badgeBox.y + 4,
+      width: badgeWidth - 12,
+      height: badgeHeight - 8,
+      gap: 0,
+      textAlign: 'center',
+      color: resolved.palette.ink,
+    });
     y = Math.max(y, badgeBox.y + badgeHeight);
   }
 

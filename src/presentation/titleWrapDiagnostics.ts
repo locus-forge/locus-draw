@@ -2,13 +2,14 @@ import type { Box } from '../graph-layout/types.js';
 import type { DrawingModel } from '../scene/types.js';
 import type { SourceDiagnostic } from '../source/types.js';
 import { isEditorialTitleFirstTemplate, isTitleFirstTemplate, type CardTemplate } from './cards/template.js';
+import { requiredTaskCardWidth } from './cards/taskLayout.js';
 import { requiredTitleCardWidth } from './cards/titleFirstWidth.js';
 import type { GridLayout } from './gridLayout.js';
 import { resolveNativePresentation } from './nativePresentation.js';
 import { nodeTextTiers } from './presentation.js';
 import {
   DEFAULT_FIT_TITLE_MAX_WIDTH, DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH, EDITORIAL_V5_PROFILE,
-  FIT_TITLE_WIDTH_STEPS, NODE_WIDTH_MAX,
+  FIT_TITLE_WIDTH_STEPS, NODE_WIDTH_MAX, TASK_CARD_PROFILE,
 } from './profiles.js';
 
 const suggestedWidths = [...FIT_TITLE_WIDTH_STEPS, NODE_WIDTH_MAX];
@@ -16,7 +17,8 @@ const suggestedWidths = [...FIT_TITLE_WIDTH_STEPS, NODE_WIDTH_MAX];
 export function titleWrapDiagnostics(model: DrawingModel, template: CardTemplate, boxes: ReadonlyMap<string, Box>,
   grid?: GridLayout): SourceDiagnostic[] {
   const policy = template.cardWidthPolicy;
-  if (!isTitleFirstTemplate(template) || (template.id !== EDITORIAL_V5_PROFILE && policy?.mode !== 'fit-title')) return [];
+  const taskFitTitle = template.id === TASK_CARD_PROFILE && policy?.mode === 'fit-title';
+  if (!taskFitTitle && (!isTitleFirstTemplate(template) || (template.id !== EDITORIAL_V5_PROFILE && policy?.mode !== 'fit-title'))) return [];
 
   const affected: { nodeId: string; detail: string }[] = [];
   const columnTargets = new Map<number, { currentWidth: number; targetWidth: number }>();
@@ -32,9 +34,11 @@ export function titleWrapDiagnostics(model: DrawingModel, template: CardTemplate
     }
 
     const resolved = resolveNativePresentation(node, { template });
-    const requiredWidth = requiredTitleCardWidth(node, resolved, template);
+    const requiredWidth = template.id === TASK_CARD_PROFILE
+      ? requiredTaskCardWidth(node, template)
+      : requiredTitleCardWidth(node, resolved, template);
     const hasOverride = Object.hasOwn(template.nodeWidths ?? {}, node.id);
-    const tierWidths = [template.card.wideWidth];
+    const tierWidths = template.id === TASK_CARD_PROFILE ? [] : [template.card.wideWidth];
     if (isEditorialTitleFirstTemplate(template)) tierWidths.push(template.extraWide.width);
     const widerTierFits = tierWidths.some(width => width > currentWidth && width >= requiredWidth);
     if (actualLines < 3 && (hasOverride || (policy?.mode !== 'fit-title' && !widerTierFits))) continue;

@@ -48,7 +48,8 @@ describe('versioned editorial card presentation', () => {
       layout: { mode: 'explicit' as const, positions: { api:{x:0,y:0}, analyst:{x:500,y:0}, toString:{x:1000,y:0} } } };
     expect(buildScene(toDrawing(sparse))).toBeTruthy();
     expect(() => validateDiagramSource({ ...toned, accent })).toThrow();
-    expect(() => validateDiagramSource({ ...toned, profile: 'task-card-v1' })).toThrow();
+    expect(() => validateDiagramSource({ ...toned, profile: 'c4-reference-v1' })).toThrow();
+    expect(() => validateDiagramSource({ ...toned, profile: 'editorial-v1' })).toThrow();
   });
 
   it('admits and round-trips the exact new source marker through JSON and PlantUML', () => {

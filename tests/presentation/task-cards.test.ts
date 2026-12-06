@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { inspectPresentation, reconcilePresentation } from '../../src/geometry/index.js';
+import { createLayoutRuntime } from '../../src/graph-layout/engines-node.js';
+import { buildScene } from '../../src/scene/index.js';
 import { parsePlantumlSource, printPlantumlSource, toDrawing, validateDiagramSource } from '../../src/source/index.js';
 import { nativeCardLayout, nativeCardDecorations } from '../../src/presentation/nativePresentation.js';
 import { modelCardTemplate } from '../../src/presentation/cards/template.js';
 import { drawingModel } from '../../src/scene/input.js';
+import { apply, moveNode, snapshot } from '../geometry/helpers.js';
 
 const title = 'Review the saved parcel records and explain when each destination first became available';
 const text = `@startuml parcel-review
@@ -76,5 +80,171 @@ describe('task cards through the public source route', () => {
     for (const outcome of ['', ' ', 'x'.repeat(241)]) {
       expect(() => drawingModel({ ...drawing, nodes: [{ ...drawing.nodes[0], technical: { ...drawing.nodes[0].technical, outcome } }] })).toThrow();
     }
+  });
+});
+
+describe('task-card-v1 compact grids, custom widths, and semantic tones', () => {
+  it('renders 420px compact multi-column grids with semantic tones while keeping 800px neutral defaults', async () => {
+    const runtime = await createLayoutRuntime();
+    const source = validateDiagramSource({
+      schemaVersion: 1,
+      id: 'task-board-compact',
+      title: 'Sprint board',
+      profile: 'task-card-v1',
+      layout: {
+        mode: 'grid',
+        cells: {
+          blocker: [0, 0],
+          caution: [0, 1],
+          ready: [0, 2],
+          wideItem: [1, 0],
+        },
+      },
+      nodes: [
+        { id: 'blocker', kind: 'component', size: 'compact', tone: 'negative', tag: 'T-10', technology: 'blocked', label: 'Fix Android migration check', body: 'Resolve schema check failure.', outcome: 'Checks green' },
+        { id: 'caution', kind: 'component', size: 'compact', tone: 'caution', tag: 'T-11', technology: 'review', label: 'Audit offline pack checksum', body: 'Compare embedded checksum.', outcome: 'Manifest matches' },
+        { id: 'ready', kind: 'component', size: 'compact', tone: 'positive', tag: 'T-12', technology: 'ready', label: 'Ship badge row alignment', body: 'Keep sibling cards aligned.' },
+        { id: 'wideItem', kind: 'component', tag: 'T-01', technology: 'backlog', label: 'Default full-width task strip', body: 'Keeps legacy 800px rectangle and neutral palette.' },
+      ],
+    });
+
+    const input = toDrawing(source);
+    const built = buildScene(input, { runtime });
+    expect(inspectPresentation(input, snapshot(built))).toMatchObject({ valid: true, diagnostics: [] });
+
+    const el = (id: string, role: string) => built.elements.find((item) => item.id === `lm:node:${id}:${role}`)!;
+    expect(el('blocker', 'shape')).toMatchObject({ width: 420, backgroundColor: '#F9DEDD', strokeColor: '#A64B49' });
+    expect(el('blocker', 'outcome-rule')).toMatchObject({ backgroundColor: '#A64B49', height: 1 });
+    expect(el('caution', 'shape')).toMatchObject({ width: 420, backgroundColor: '#FAEAC4', strokeColor: '#956D26' });
+    expect(el('caution', 'outcome-rule')).toMatchObject({ backgroundColor: '#956D26', height: 1 });
+    expect(el('ready', 'shape')).toMatchObject({ width: 420, backgroundColor: '#DFEFDF', strokeColor: '#47794E' });
+    expect(el('wideItem', 'shape')).toMatchObject({ width: 800, backgroundColor: '#F7F8FA', strokeColor: '#CBD1D9' });
+
+    // Compact siblings sit left-to-right on the same row.
+    expect(el('blocker', 'shape').y).toBe(el('caution', 'shape').y);
+    expect(el('caution', 'shape').y).toBe(el('ready', 'shape').y);
+    expect(el('blocker', 'shape').x).toBeLessThan(el('caution', 'shape').x);
+    expect(el('caution', 'shape').x).toBeLessThan(el('ready', 'shape').x);
+
+    // 800px cards preserve the legacy 50/50 header split while compact 420px cards fit tag tightly.
+    expect(el('wideItem', 'tag').width).toBe((800 - 32 - 16) / 2);
+    expect(el('wideItem', 'technology').width).toBe((800 - 32 - 16) / 2);
+    expect(el('blocker', 'technology').width!).toBeGreaterThan(el('blocker', 'tag').width!);
+  });
+
+  it('supports explicit node.width and fit-title policy with CARD_TITLE_WRAP diagnostics', async () => {
+    const runtime = await createLayoutRuntime();
+    const source = validateDiagramSource({
+      schemaVersion: 1,
+      id: 'task-fit-title',
+      title: 'Adaptive task cards',
+      profile: 'task-card-v1',
+      layout: {
+        mode: 'grid',
+        cardWidthPolicy: { mode: 'fit-title', maxWidth: 512 },
+        cells: {
+          pinned: [0, 0],
+          short: [0, 1],
+          wraps: [1, 0],
+        },
+      },
+      nodes: [
+        { id: 'pinned', kind: 'component', width: 360, label: 'Pinned column width card', body: 'Explicit width wins over fit-title.' },
+        { id: 'short', kind: 'component', label: 'Short title', body: 'Quantizes up to the 320 step.' },
+        { id: 'wraps', kind: 'component', label: 'Comprehensive Verification Of All Cross Module Persistence Invariants Under Constrained Policy', body: 'Exceeds 512px single-line width.' },
+      ],
+    });
+
+    const input = toDrawing(source);
+    const built = buildScene(input, { runtime });
+    expect(inspectPresentation(input, snapshot(built))).toMatchObject({ valid: true, diagnostics: [] });
+    expect(built.elements.find((item) => item.id === 'lm:node:pinned:shape')?.width).toBe(360);
+    expect(built.elements.find((item) => item.id === 'lm:node:short:shape')?.width).toBe(320);
+    expect(built.elements.find((item) => item.id === 'lm:node:wraps:shape')?.width).toBe(512);
+    expect(built.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'CARD_TITLE_WRAP',
+      ids: ['wraps'],
+    }));
+  });
+
+  it('round-trips compact tags and LM_Tone in PlantUML while refusing JSON-only widths', () => {
+    const { source } = parsePlantumlSource(`@startuml task-roundtrip
+!include <C4/C4_Component>
+!include artifacts/locus-map.puml
+LM_Profile("task-card-v1")
+title Task board roundtrip
+Component(t1, "Verify compact PlantUML task", "ready", "Runs quick validation", $tags="compact")
+LM_Tag(t1, "T-42")
+LM_Tone(t1, "positive")
+LM_Outcome(t1, "Shipped safely")
+@enduml`);
+
+    expect(source.nodes[0]).toMatchObject({
+      id: 't1',
+      size: 'compact',
+      tone: 'positive',
+      tag: 'T-42',
+      outcome: 'Shipped safely',
+    });
+
+    const printed = printPlantumlSource(source);
+    expect(printed).toContain('LM_Tone(t1, "positive")');
+    const reparsed = parsePlantumlSource(printed).source;
+    expect(reparsed.nodes[0]).toMatchObject({
+      size: 'compact',
+      tone: 'positive',
+      tag: 'T-42',
+      outcome: 'Shipped safely',
+    });
+
+    const withWidth = {
+      schemaVersion: 1,
+      id: 'width-refused',
+      title: 'Width refused',
+      profile: 'task-card-v1',
+      layout: { mode: 'auto' },
+      nodes: [{ id: 'a', kind: 'component', width: 440, label: 'Custom width task' }],
+    };
+    expect(() => printPlantumlSource(withWidth)).toThrow();
+    try {
+      printPlantumlSource(withWidth);
+    } catch (error) {
+      expect((error as { diagnostics?: { code: string }[] }).diagnostics).toContainEqual(
+        expect.objectContaining({ code: 'TEXT_NOT_REPRESENTABLE' }),
+      );
+    }
+  });
+
+  it('reconciles moved compact toned task cards without losing inspection validity', async () => {
+    const runtime = await createLayoutRuntime();
+    const source = validateDiagramSource({
+      schemaVersion: 1,
+      id: 'task-reconcile',
+      title: 'Task dependency step',
+      profile: 'task-card-v1',
+      layout: {
+        mode: 'explicit',
+        positions: {
+          a: { x: 0, y: 0 },
+          b: { x: 520, y: 0 },
+        },
+      },
+      nodes: [
+        { id: 'a', kind: 'component', size: 'compact', tone: 'caution', tag: 'T-1', technology: 'in progress', label: 'Prepare release notes', outcome: 'Draft reviewed' },
+        { id: 'b', kind: 'component', size: 'compact', tone: 'positive', tag: 'T-2', technology: 'ready', label: 'Publish npm package', outcome: 'Tag pushed' },
+      ],
+      relations: [{ id: 'e1', from: 'a', to: 'b', kind: 'flow', label: 'unblocks' }],
+    });
+
+    const input = toDrawing(source);
+    const built = buildScene(input, { runtime });
+    const previous = snapshot(built);
+    const moved = snapshot(built);
+    moveNode(moved, 'b', 40, 20);
+
+    const repair = reconcilePresentation(input, previous, moved);
+    expect(repair.status).toBe('repaired');
+    const after = apply(moved, repair);
+    expect(inspectPresentation(input, after)).toMatchObject({ valid: true, diagnostics: [] });
   });
 });
