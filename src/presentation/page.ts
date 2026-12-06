@@ -23,8 +23,8 @@ type ResolvedLegend = {
   cardAnatomy?: SourceLegend['cardAnatomy'];
 };
 type LegendSamplePart = {
-  partName: 'sample' | 'sample-cap' | 'sample-fold';
-  role: 'legend-sample' | 'legend-sample-cap' | 'legend-sample-fold';
+  partName: 'sample' | 'sample-cap' | 'sample-fold' | 'sample-head' | 'sample-torso';
+  role: 'legend-sample' | 'legend-sample-cap' | 'legend-sample-fold' | 'legend-sample-head' | 'legend-sample-torso';
   offsetX: number;
   offsetY: number;
   spec: LegendSample;
@@ -471,6 +471,41 @@ function sampleParts(model: DrawingModel, item: LegendRow, owners: ReturnType<ty
             roundness: null, startArrowhead: null, endArrowhead: null,
           },
         }],
+      };
+    }
+    if (model.presentationProfile === C4_REFERENCE_PROFILE && resolved.glyph === 'person') {
+      const inkPaint = {
+        strokeColor: resolved.palette.ink,
+        backgroundColor: resolved.palette.ink,
+        fillStyle: 'solid',
+        strokeWidth: 1,
+        strokeStyle: 'solid' as const,
+        roughness: 0,
+        opacity: 100,
+        roundness: null,
+        startArrowhead: null,
+        endArrowhead: null,
+      };
+      return {
+        swatchHeight: h,
+        primary: {
+          partName: 'sample', role: 'legend-sample', offsetX: 0, offsetY: 0,
+          spec: applyHatch({ type: 'rectangle', width: w, height: h, ...basePaint }),
+        },
+        details: [
+          {
+            partName: 'sample-head', role: 'legend-sample-head', offsetX: 14, offsetY: 3,
+            spec: { type: 'ellipse', width: 6, height: 6, ...inkPaint },
+          },
+          {
+            partName: 'sample-torso', role: 'legend-sample-torso', offsetX: 17, offsetY: 11,
+            spec: {
+              type: 'line', width: 14, height: 8,
+              points: [[0, 0], [3, 0.5], [5.5, 2], [7, 5], [7, 8], [-7, 8], [-7, 5], [-5.5, 2], [-3, 0.5], [0, 0]],
+              ...inkPaint,
+            },
+          },
+        ],
       };
     }
     return {
@@ -1238,7 +1273,7 @@ export function inspectEditorialHatchPair(model: DrawingModel, part: ProtectedPa
   byId: ElementIndex, report: ElementReporter) {
   const profile = model.template ?? model.presentationProfile;
   if ((profile !== EDITORIAL_V2_PROFILE && !isRoleCardProfile(profile)) || !part.sampleNodeId || !part.sample) return;
-  if (part.role === 'legend-sample-fold') return;
+  if (part.role === 'legend-sample-fold' || part.role === 'legend-sample-head' || part.role === 'legend-sample-torso') return;
   const owner = part.role === 'legend-sample-cap'
     ? byId.get(semanticElementId('node', part.sampleNodeId, 'card-cap'))
     : byId.get(semanticElementId('node', part.sampleNodeId, 'card-outline'))

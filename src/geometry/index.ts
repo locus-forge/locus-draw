@@ -79,14 +79,16 @@ function isSavedFlatLegendSnapshot(model: ReturnType<typeof drawingModel>, candi
   const expectedLineSamples = new Set(
     [...expected].filter(([, part]) => part.role === 'legend-sample' && part.sampleNodeId && part.type === 'line').map(([id]) => id),
   );
+  const silhouetteDetailRoles = new Set(['legend-sample-cap', 'legend-sample-fold', 'legend-sample-head', 'legend-sample-torso']);
   const hasSilhouetteSample = expectedLineSamples.size > 0
-    || [...expected.values()].some(part => part.role === 'legend-sample-cap' || part.role === 'legend-sample-fold');
+    || [...expected.values()].some(part => silhouetteDetailRoles.has(part.role));
   if (!hasSilhouetteSample) return false;
-  if (candidate.geometry.parts.some(part => part?.role === 'legend-sample-cap' || part?.role === 'legend-sample-fold')) return false;
+  if (candidate.geometry.parts.some(part => silhouetteDetailRoles.has(part?.role))) return false;
   const byId = new Map(candidate.elements.map(element => [element.id, element]));
   if (candidate.elements.some(element => !element?.isDeleted
-    && (element?.part?.role === 'legend-sample-cap' || element?.part?.role === 'legend-sample-fold'
+    && (silhouetteDetailRoles.has(element?.part?.role ?? '')
       || element?.id?.endsWith(':sample-cap') || element?.id?.endsWith(':sample-fold')
+      || element?.id?.endsWith(':sample-head') || element?.id?.endsWith(':sample-torso')
       || (element.type === 'line' && expectedLineSamples.has(element.id))))) return false;
   const flatExpected = pageSceneParts({ ...model, savedFlatLegendSamples: true });
   const flatNodeSamples = [...flatExpected].filter(([, part]) => part.role === 'legend-sample' && part.sampleNodeId);

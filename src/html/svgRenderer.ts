@@ -226,18 +226,25 @@ function paintElement(
       break;
     case "line":
     case "arrow": {
+      const closedLine = element.type === "line" && element.points.length >= 4
+        && Math.hypot(
+          element.points[0][0] - element.points.at(-1)![0],
+          element.points[0][1] - element.points.at(-1)![1],
+        ) <= 1e-3;
       const path = connectorPath(element);
+      if (closedLine) path.close = true;
       hitPath = pathData(path);
-      if (!strokeRadius) {
+      const lineFill = closedLine ? fill : "none";
+      if (!strokeRadius && !visible(lineFill)) {
         content = "";
         break;
       }
       if (sketch) {
-        const drawable = generator.path(hitPath, { ...roughOptions, fill: "none" });
+        const drawable = generator.path(hitPath, { ...roughOptions, fill: lineFill });
         content = roughMarkup(drawable, transform, bounds, dash);
       } else {
         bounds.include(pathExtents([path], transform), strokeRadius);
-        content = svgPath(hitPath, stroke, "none", strokeWidth, dash);
+        content = svgPath(hitPath, strokeRadius ? stroke : "none", lineFill, strokeRadius ? strokeWidth : 0, dash);
       }
       for (const [kind, start] of [[element.startArrowhead, true], [element.endArrowhead, false]] as const) {
         if (!kind) continue;

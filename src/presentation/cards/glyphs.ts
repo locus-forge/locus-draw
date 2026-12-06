@@ -1,4 +1,4 @@
-import { isTitleFirstProfile } from '../profiles.js';
+import { C4_REFERENCE_PROFILE, isTitleFirstProfile } from '../profiles.js';
 import type { Box } from '../../graph-layout/types.js';
 
 /** Filled reference silhouettes built only from the admitted icon part roles. */
@@ -15,6 +15,7 @@ export function glyphParts(glyph: string | null | undefined, size = 20,
   if (isTitleFirstProfile(id)) return titleFirstGlyph(glyph, size);
   if (id === 'c4-modern-v1') return modernGlyphParts(glyph, size);
   if (id === 'c4-2b' || id === 'editorial-v3') return c4GlyphParts(glyph, size);
+  if (id === C4_REFERENCE_PROFILE) return c4ReferenceGlyphParts(glyph, size);
   let parts: GlyphPart[];
   if (glyph === 'application-process') parts = [{ role: 'icon-body', type: 'line', x: 1, y: 5, width: 26, height: 18, points: [[0, 4], [16, 4], [16, 0], [26, 9], [16, 18], [16, 14], [0, 14], [0, 4]], paint: 'transparent' }];
   else if (glyph === 'application-component') parts = [{ role: 'icon-body', type: 'rectangle', x: 7, y: 2, width: 19, height: 24, paint: 'transparent' }, { role: 'icon-detail', type: 'rectangle', x: 2, y: 6, width: 10, height: 5, paint: 'panel' }, { role: 'icon-tab', type: 'rectangle', x: 2, y: 17, width: 10, height: 5, paint: 'panel' }];
@@ -137,4 +138,20 @@ function titleFirstGlyph(glyph: string | null | undefined, size: number): GlyphP
       width: (Math.max(...xs) - Math.min(...xs)) * scale, height: (Math.max(...ys) - Math.min(...ys)) * scale,
       points: path.map(([px, py]) => [(px - x) * scale, (py - y) * scale]) };
   });
+}
+
+/** Canonical centered C4 Person silhouette (head circle + rounded shoulders) on a 36-unit grid. */
+function c4ReferenceGlyphParts(glyph: string | null | undefined, size: number): GlyphPart[] {
+  if (glyph !== 'person') return [];
+  const scale = size / 36;
+  const shoulders: [number, number][] = [
+    [15, 0], [19.5, 0.3], [23.5, 1.5], [26.8, 3.8], [28.9, 7.0], [29.8, 10.6],
+    [30, 14.5], [29.4, 16.2], [27.8, 17], [2.2, 17], [0.6, 16.2], [0, 14.5],
+    [0.2, 10.6], [1.1, 7.0], [3.2, 3.8], [6.5, 1.5], [10.5, 0.3], [15, 0],
+  ];
+  return [
+    { role: 'icon-body', type: 'ellipse', x: 11 * scale, y: 1 * scale, width: 14 * scale, height: 14 * scale, paint: 'ink' },
+    { role: 'icon-detail', type: 'line', x: 3 * scale, y: 18 * scale, width: 30 * scale, height: 17 * scale,
+      points: shoulders.map(([px, py]) => [px * scale, py * scale]), paint: 'ink' },
+  ];
 }

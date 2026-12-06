@@ -174,6 +174,7 @@ export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, op
   const { glyph, palette } = resolved;
   if (template.id === STRUCTURE_PROFILE || template.id === SCENARIO_PROFILE) return [];
   const titleFirst = isTitleFirstProfile(template.id);
+  const referencePerson = template.id === C4_REFERENCE_PROFILE && glyph === 'person';
   const header = titleFirst ? cardLayout(node, resolved, {}, box.width, template).glyphBox
     : isDiagramCardTemplate(template) ? roleHeaderBox(template, resolved, box.width) : undefined;
   if (!header && isDiagramPresentationProfile(template.id) && glyph !== 'person') return [];
@@ -181,7 +182,7 @@ export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, op
   const current = template.id === 'c4-2b';
   const top = header ? header.y : current ? card.padding + (node.technical?.type === 'Data Store' ? 16 : 0)
     : template.id === undefined && glyph === 'person' && !container ? (box.height - card.glyphSize) / 2 : card.padding;
-  const left = header ? header.x : current ? (box.width - card.glyphSize) / 2 : card.padding;
+  const left = header ? header.x : current || referencePerson ? (box.width - card.glyphSize) / 2 : card.padding;
   const badge = titleFirst ? [] : header ? [{ role: 'icon-badge', type: template.id === 'c4-modern-v1' && glyph === 'person' ? 'ellipse' : 'rectangle', x: box.x + left, y: box.y + top,
     width: header.width, height: header.height, backgroundColor: palette.panel, strokeColor: 'transparent',
     roundness: template.id === 'c4-modern-v1' && glyph === 'person' ? null : { type: 3, value: 5 }, strokeWidth: 0 }] : current ? [{ role: 'icon-badge', type: glyph === 'person' ? 'ellipse' : 'rectangle', x: box.x + (box.width-template.card.badgeSize)/2,
@@ -201,7 +202,7 @@ export function nativeCardGlyphs(node: DrawNode, box: Box, container = false, op
       ...(points ? { points: points.map(([px, py]) => [px-dx, py-dy]) } : {}),
       strokeColor: palette.ink,
       backgroundColor: paint === 'ink' ? palette.ink : paint === 'panel' ? palette.panel : 'transparent',
-      strokeWidth: titleFirst ? 1.8 : 2.5, roundness: null, startArrowhead: null, endArrowhead: null };
+      strokeWidth: titleFirst ? 1.8 : referencePerson ? template.person.strokeWidth : 2.5, roundness: null, startArrowhead: null, endArrowhead: null };
   })];
 }
 export function nativeCardDecorations(node: DrawNode, box: Box, options?: CardOptions) {
@@ -233,7 +234,7 @@ export function nativeCardDecorations(node: DrawNode, box: Box, options?: CardOp
 export function nativeCardBody(node: DrawNode, box: Box, options?: CardOptions) {
   const template = cardTemplate(options), resolved = resolveNativePresentation(node, { template });
   const parts = cardBodyParts(resolved.body, box, resolved.palette, (template.card as { capHeight?: number }).capHeight ?? (template.id === 'editorial-v2' ? 24 : undefined));
-  if (template.id === 'editorial-v2') return parts.map(part => ({ ...part, strokeWidth: template.card.strokeWidth }));
+  if (template.id === 'editorial-v2' || template.id === C4_REFERENCE_PROFILE) return parts.map(part => ({ ...part, strokeWidth: template.card.strokeWidth }));
   if (!isRoleCardTemplate(template)) return parts;
   return parts.map(part => ({ ...part, strokeStyle: resolved.strokeStyle, strokeWidth: template.card.strokeWidth,
     backgroundColor: part.role === 'card-cap' ? resolved.palette.panel : part.backgroundColor }));
