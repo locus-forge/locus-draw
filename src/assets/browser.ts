@@ -17,8 +17,8 @@ export async function loadIconSvg(id: string): Promise<string> {
 export async function loadIconFile(iconId: string, ink?: string) {
   const id = iconFileId(iconId, ink);
   const source = await loadIconSvg(iconId);
-  const svg = ink && iconId.startsWith('arch_')
-    ? source.replace('stroke="currentColor"', 'stroke="' + ink.toLowerCase() + '"') : source;
+  const svg = ink && source.includes('currentColor')
+    ? source.replaceAll('currentColor', ink.toLowerCase()) : source;
   const binary = Array.from(new TextEncoder().encode(svg), byte => String.fromCharCode(byte)).join('');
   return { id, mimeType: 'image/svg+xml' as const, created: 1,
     dataURL: 'data:image/svg+xml;base64,' + btoa(binary) };

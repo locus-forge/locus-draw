@@ -231,7 +231,7 @@ forms) fail with `ELEMENT_UNSUPPORTED`: Locus Draw has no queue shape.
 
 Arguments:
 
-- `$alias` → `id`; `$label` → `label`; `$descr` → `body`.
+- `$alias` → `id`; `$label` → `label`; `$descr` → `body` (plain text; use `\n` and `• ` (`U+2022`) for concise multi-line card bullets instead of Markdown `- ` / `* ` / `+ ` / `1. ` list prefixes).
 - `$techn` (container and component families) → `technology`.
 - `$type` (person and system families) → `tag`, the visible type text.
 - `$tags` → [closed tags](#closed-tags).
@@ -240,9 +240,10 @@ Arguments:
   warning `LINK_IGNORED`.
 - `$sprite` and `$baseShape` are dropped with `PLANTUML_STYLE_IGNORED`.
 
-Node fields without a C4 argument come from `LM_Tag`, `LM_Technology`,
-`LM_Details`, `LM_Sources`, and the tags `external`, `library`, `artifact`,
-`wide`, `accent`, `proposed`, and `unknown`.
+Node fields without a C4 argument come from `LM_Tag`, `LM_Technology`, `LM_Tone`,
+`LM_Outcome`, `LM_Icon`, `LM_NodeShape`, `LM_Badge`, `LM_Decision`, `LM_Details`,
+`LM_Sources`, and the tags `external`, `library`, `artifact`, `compact`, `wide`,
+`extra-wide`, `accent`, `proposed`, and `unknown`.
 
 ## Boundaries become areas
 
@@ -303,8 +304,9 @@ carry meaning; `locus-map.puml` declares them so PlantUML draws them too.
 | `nolabel` | relation | `displayLabel: false` |
 | `external` | node | `external: true` |
 | `library`, `artifact` | container or component node | `kind` |
+| `compact` | node in `task-card-v1` | `size: "compact"` (420 units) |
 | `wide` | node | `size: "wide"` |
-| `extra-wide` | node in `editorial-v2` through `editorial-v4` | `size: "extra-wide"` (420 units) |
+| `extra-wide` | node in `editorial-v2` through `editorial-v5` | `size: "extra-wide"` (420 units in v2–v4; 520 in v5) |
 | `proposed`, `unknown` | node, relation | `status` |
 | `dashed` | area | `style` (C4) |
 | `tinted`, `outline` | area | `style` (editorial) |
@@ -329,7 +331,7 @@ sizes belong to the profile.
 | `footer <text>` or a `footer … end footer` block | `page.footer` |
 | `LM_Question(text)` | optional `question`; omission stays absent, a present empty/invalid value fails validation |
 | `LM_Language(code)` | `language`: `en` (default) or `ru` |
-| `LM_Profile(id)` | `profile`: `c4-reference-v1` (default), `editorial-v1`, `editorial-v2`, `editorial-v3`, `editorial-v4`, `c4-modern-v1`, `c4-modern-v2` or `task-card-v1`; exact IDs only |
+| `LM_Profile(id)` | `profile`: `c4-reference-v1` (default), `editorial-v1`, `editorial-v2`, `editorial-v3`, `editorial-v4`, `editorial-v5`, `c4-modern-v1`, `c4-modern-v2` or `task-card-v1`; exact IDs only |
 
 `title`, `header`, `footer`, one layout direction (`LAYOUT_TOP_DOWN()`,
 `LAYOUT_LEFT_RIGHT()`, `LAYOUT_LANDSCAPE()`), `skinparam linetype`, and one
@@ -361,8 +363,8 @@ other than `bottom` adds the warning `NOTE_PLACED_BELOW`. Floating notes
 | a legend directive or `LM_Legend(…)` | `mode: "auto"` |
 | none of these | `false` |
 
-`LM_Legend(title, position, $mode)` sets `title`, `position` (`bottom` or
-`bottom-right`), and `mode` (`auto` or `declared`). `$mode="auto"` with legend
+`LM_Legend(title, position, $mode, $cardAnatomy)` sets `title`, `position` (`bottom` or
+`bottom-right`), `mode` (`auto` or `declared`), and optional `$cardAnatomy` (`"true"` or `"false"`). `$mode="auto"` with legend
 items fails with `LEGEND_MODE_CONFLICT`. Keep `SHOW_LEGEND()` in a declared-legend
 source so that PlantUML draws a legend too. An omitted legend in JSON means
 `auto`, so the printer writes `SHOW_LEGEND()` for it.
@@ -419,7 +421,7 @@ dropped with `LAYOUT_HINT_IGNORED`.
 `LM_LineShape` overrides `linetype` regardless of line order. A relation's
 `LM_Shape` overrides that global choice, even when both values are equal.
 The JSON contract uses `layout.routing` and optional `relations[].shape`;
-JSON without routing uses the same curved default and conditional orthogonal retry.
+JSON without routing uses the same `curved` default and conditional soft `rounded` retry in Draw CLI builds. Use `skinparam linetype ortho` / `layout.routing: "orthogonal"` only when sharp 90° corners are explicitly requested.
 `straight` is one segment and refuses `LM_Route` with `SHAPE_ROUTE_CONFLICT`.
 `curved` keeps native editable points and measures the actual cubic for labels,
 collisions and bounds. Fixed ports are exact without requiring right angles.
@@ -442,8 +444,8 @@ quoted otherwise (relation IDs such as `"api-orders"`).
 | `LM_Icon(node, iconId)` | A [canonical catalog ID](icon-catalog.md) on a supported card profile | once per node |
 | `LM_NodeShape(node, shape)` | A [role-compatible card outline](node-appearance.md) | once per node |
 | `LM_Badge(node, text)` | A trimmed single-line badge of 1–24 characters | once per node |
-| `LM_Decision(node)` | Marks an internal `Component` as a decision in either modern C4 profile or `editorial-v3` / `editorial-v4`. | once per node |
-| `LM_Tone(node, tone)` | `tone` in `editorial-v2` through `editorial-v4`: `negative`, `caution` or `positive`. Draw renders the tone. The PlantUML preview accepts the declaration. | once per node |
+| `LM_Decision(node)` | Marks an internal `Component` as a decision in either modern C4 profile or `editorial-v3` through `editorial-v5`. | once per node |
+| `LM_Tone(node, tone)` | `tone` in `editorial-v2` through `editorial-v5` or `task-card-v1`: `negative`, `caution` or `positive`. Draw renders the tone. The PlantUML preview accepts the declaration. | once per node |
 | `LM_Profile(id)` | `profile` | once |
 | `LM_NodeOrder(ids)`, `LM_AreaOrder(ids)` | order of `nodes`, `areas`; `ids` is one space-separated string | once |
 | `LM_Rel(id, from, to, label, techn, tags, dir)` | relation with an explicit ID | – |
@@ -467,7 +469,7 @@ quoted otherwise (relation IDs such as `"api-orders"`).
 | `LM_Route(rel, points)` | `route.waypoints`; `points` is `"x,y x,y …"` | once per relation |
 | `LM_Note(id, text, $place, $area, $tone)` | `page.notes`; `$place` is `""`, `"below:<node>"`, or `"cell:<row>,<column>[,<span>]"` | – |
 | `LM_AreaNote(area, id, text)` | area `notes` | – |
-| `LM_Legend(title, position, $mode)` | `legend` title, position, and mode | once |
+| `LM_Legend(title, position, $mode, $cardAnatomy)` | `legend` title, position, mode, and optional boolean `$cardAnatomy` | once |
 | `LM_LegendItem(id, label, sample)` | declared legend item; `sample` is `"node:<id>"`, `"relation:<id>"`, or `"area:<id>"` | – |
 
 ### Details blocks
@@ -594,7 +596,9 @@ order. It writes:
 
 The printer refuses rather than alters when a node or area ID is not an alias
 (`ALIAS_INVALID`), when `title`, page `eyebrow`, or page `footer` starts or ends
-with whitespace (`TEXT_NOT_REPRESENTABLE`), or when the printed source would
+with whitespace (`TEXT_NOT_REPRESENTABLE`), when JSON-only `node.width`,
+`layout.cardWidthPolicy`, or object `page.legend.cardAnatomy` is set
+(`TEXT_NOT_REPRESENTABLE`), or when the printed source would
 exceed the 2,000,000-character input limit (`INPUT_LIMIT`; `%chr(34)` makes a
 quote eight characters long).
 
@@ -638,26 +642,29 @@ relations are `buyer-api`, `api-db`, and `api-pay`.
 ## Default routing and fallback
 
 Without an explicit global shape (`skinparam linetype`, `LM_LineShape` or JSON
-`layout.routing`), both source formats build curves: a clear two-point path stays
-straight, and a detour uses a native editable curve. Draw and Map retry the whole
-diagram with an orthogonal default if a routing-dependent failure prevents the
-curve. Explicit `LM_Shape` / `relations[].shape` values stay unchanged. An explicit
-global `curved` choice still refuses instead of falling back.
+`layout.routing`), both source formats build native curves (`curved`): a clear
+two-point path stays straight, and a detour uses a native editable curve. Draw
+source builds retry the whole diagram with soft `rounded` routing if a
+routing-dependent failure prevents the curve. Explicit `LM_Shape` /
+`relations[].shape` values stay unchanged. An explicit global `curved` choice
+still refuses instead of falling back.
 
-A successful retry emits `DEFAULT_ROUTING_FALLBACK` with `severity: warning`, the
-relation or reader-check cause, and a repair. It appears in command output and
-`diagnostics.json` (Draw) or `check.json` (Map); it does not fail the build. To remove
-the warning, either fix the named route, ports, labels or spacing so curves pass,
-or accept orthogonal routing explicitly with `skinparam linetype ortho` or
-`layout.routing: "orthogonal"`. Only route-dependent refusals retry, not source,
-environment, browser or card-content errors; each attempt gets the full timeout,
-and a refusal identical in both attempts is reported once. See
+A successful Draw retry emits `DEFAULT_ROUTING_FALLBACK` with
+`severity: warning`, the relation or reader-check cause, and a repair. It
+appears in command output and `diagnostics.json`; it does not fail the build.
+To remove the warning, either fix the named route, ports, labels or spacing so
+curves pass, or accept soft rounded routing explicitly with
+`LM_LineShape(rounded)` or `layout.routing: "rounded"`. Choose `orthogonal`
+(`skinparam linetype ortho` or `layout.routing: "orthogonal"`) only when sharp
+90° corners are explicitly requested. Only route-dependent refusals retry, not
+source, environment, browser or card-content errors; each attempt gets the full
+timeout, and a refusal identical in both attempts is reported once. See
 [checks](checks.md#default-routing-and-fallback) for the exact list.
 
 Import, compile and print preserve an absent global setting. A rebuild of an old
-`.map.json` without `routing` now requests curves. Saved documents keep their
-geometry when opened or saved; a fallback document records the actual orthogonal
-default, while `source.map.json` retains the author's absent setting.
+`.map.json` without `routing` requests curves. Saved documents keep their stored
+geometry when opened or saved; a fallback document records the actual `rounded`
+routing, while `source.map.json` retains the author's absent setting.
 
 ## Declared main reading path
 

@@ -1,14 +1,14 @@
 # Change one card
 
-Use any combination of these optional schema-v1 node fields with `editorial-v2` through `editorial-v4`, or either modern C4 profile. Each omitted field inherits its profile treatment.
+Use any combination of these optional schema-v1 node fields with `editorial-v2` through `editorial-v5`, or either modern C4 profile. Each omitted field inherits its profile treatment.
 
 Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for a literal match that distinguishes sibling nodes of the same role. Use at most three to five explicit catalog icons per view. Avoid busy multicolor icons inside decision hexagons and storage cylinders.
 
 | Field | PlantUML annotation | Accepted values |
 | --- | --- | --- |
 | `iconId` | `LM_Icon(id, "canonical-id")` | An exact ID from the [bundled catalog](icon-catalog.md). The SVG occupies the card's grouped icon slot. |
-| `shape` | `LM_NodeShape(id, "shape")` | `card` on any node, `cylinder` on a store, `document` on an artifact, `hexagon` on a decision or component |
-| `badge` | `LM_Badge(id, "text")` | One trimmed line of plain text, 1–24 characters. The header reserves space for it and moves it to its own row when needed. Shorten the badge or widen the card if Draw reports `CARD_TEXT_OVERFLOW`. |
+| `shape` | `LM_NodeShape(id, "shape")` | `card` on any node, `cylinder` on a store, `document` on an artifact (explicit document cue with dog-ear corner matching its legend silhouette), `hexagon` on a decision or component |
+| `badge` | `LM_Badge(id, "text")` | One trimmed line of plain text, 1–24 characters. On `editorial-v5`, badges always sit on a dedicated row directly below the title for uniform alignment across siblings (`editorial-v4` and `c4-modern-v2` keep inline placement when space permits). Shorten the badge or widen the card if Draw reports `CARD_TEXT_OVERFLOW`. |
 
 ```json
 {

@@ -28,9 +28,12 @@ Unknown fields fail. IDs match `[A-Za-z0-9][A-Za-z0-9._:-]*`, contain 1–128
 characters and cannot be `__proto__`, `prototype` or `constructor`. Nodes,
 relations, areas and notes share one namespace; legend IDs are unique within
 the legend. PlantUML node/area aliases have stricter rules in the language contract.
-Ordinary plain-text fields reject markup, controls, bidi controls, U+2063 and
-invisible-only filler. Details have the format-specific policy below. Legacy
-line-ending normalization does not authorize trimming CommonMark body text.
+Ordinary plain-text fields reject markup (including HTML tags, headings, code
+fences, links, and Markdown list prefixes `- `, `* `, `+ `, `1. `), controls,
+bidi controls, U+2063 and invisible-only filler. For concise bulleted card
+`body` lines, prefix each line with the Unicode bullet `• ` (`U+2022`). Details
+have the format-specific policy below. Legacy line-ending normalization does not
+authorize trimming CommonMark body text.
 
 ### Root
 
@@ -38,7 +41,7 @@ Required fields:
 
 - `schemaVersion`: `1`.
 - `id`, `title`: document identity and reader-facing title, 1–256 characters.
-- `profile`: `c4-reference-v1`, `editorial-v1`, `editorial-v2`, `editorial-v3`, `editorial-v4`, `c4-modern-v1`, `c4-modern-v2` or `task-card-v1`.
+- `profile`: `c4-reference-v1`, `editorial-v1`, `editorial-v2`, `editorial-v3`, `editorial-v4`, `editorial-v5`, `c4-modern-v1`, `c4-modern-v2` or `task-card-v1`.
 - `nodes`: one to 500 node records.
 - `layout`: placement and routing record.
 
@@ -48,7 +51,7 @@ Optional fields:
   not copied from `title`; explicit empty or invalid values fail.
 - `language`: `en` by default or `ru`.
 - `relations`: zero to 2,000 relation records.
-- `accent`: optional in `editorial-v2` through `editorial-v4`, required in `editorial-v1`; it names one internal node. C4
+- `accent`: optional in `editorial-v2` through `editorial-v5`, required in `editorial-v1`; it names one internal node. C4
   rejects it.
 - `areas`: zero to 64 declared reading areas. Coverage may be partial.
 - `page`: native on-canvas page copy, notes, footer, and legend. When omitted,
@@ -61,13 +64,23 @@ Each node requires `id` and a 1–256-character `label`. Optional fields are:
 
 - `kind`: `person`, `system`, `container`, `component` (default), `store`,
   `external`, `library`, or `artifact`.
-  With either modern C4 profile or `editorial-v3` / `editorial-v4`, use `kind: "decision"` for an internal decision. Draw gives it a hexagonal body and compiles it without a C4 type.
+  With either modern C4 profile or `editorial-v3` through `editorial-v5`, use `kind: "decision"` for an internal decision. Draw gives it a hexagonal body and compiles it without a C4 type.
 - `tag`: 1–48 visible characters, or `null` to suppress the C4 default tag.
-  An omitted C4 tag becomes the lowercase C4 type in `«…»`; editorial tags must
+  An omitted C4 tag becomes the lowercase C4 type in `«…»` (localized to Russian
+  in `c4-reference-v1` when `language` is `"ru"`); editorial tags must
   be authored in uppercase.
 - `technology`: zero to 120 visible characters. An empty value creates no tier.
-- `body`: zero to 240 visible characters for the card. An empty or omitted body
-  creates no element or gap.
+- `body`: zero to 240 visible plain-text characters for the card. An empty or omitted body
+  creates no element or gap. For concise multi-line card bullets, separate items
+  with `\n` and prefix each line with the canonical Unicode bullet `• ` (`U+2022`),
+  for example `"• Parses blocks\n• Preserves anchors"`. Markdown list prefixes
+  (`- `, `* `, `+ `, `1. `) are refused with `INVALID_TEXT` (with a hint to use
+  `• ` or move Markdown lists to `details`). Multi-line bullet lists read best on
+  left-aligned cards (`editorial-v5`, `editorial-v4`, `task-card-v1`, `editorial-v2`,
+  `editorial-v3`, `c4-modern-v1`, or rectangular/document `c4-modern-v2` cards);
+  `c4-reference-v1` centers all card text, title-first profiles (`editorial-v4`,
+  `editorial-v5`, `c4-modern-v2`) center text inside hexagons and cylinders, and
+  fixed-height profiles enforce their line and height budgets.
 - `outcome`: 1–240 plain-text characters, available only with `task-card-v1`; a separate expected-result row.
 - `details`: 1–4,000 characters in the same details grammar as relations
   (paragraphs, `## ` headings, `- ` lists, closed `text` or `sh` fences). It
@@ -81,11 +94,12 @@ Each node requires `id` and a 1–256-character `label`. Optional fields are:
   `path:start-end` form. These are citations, not verified claims.
 - `external`: boolean. `kind: "external"` implies true and refuses explicit false. An external data store
   is supported; store styling wins over external fill in the C4 profile.
-- `tone`: optional `negative`, `caution` or `positive` in `editorial-v2` through `editorial-v4`. Any number of cards may use the same tone. Omit it to retain the profile palette. A toned card cannot also be the accent. Give its result in words.
-- `size`: `normal` by default, `wide`, or `extra-wide` in `editorial-v2` through `editorial-v4`.
+- `tone`: optional `negative`, `caution` or `positive` in `editorial-v2` through `editorial-v5` and `task-card-v1`. Any number of cards may use the same tone. Omit it to retain the profile palette. A toned card cannot also be the accent. Give its result in words.
+- `size`: `normal` by default, `wide`, or `extra-wide` in `editorial-v2` through `editorial-v5` (`editorial-v5` uses `320`, `420`, and `520` units), or `compact` (`420` units), `normal` (`800` units), and `wide` (`800` units) in `task-card-v1`.
+- `width`: optional finite card width override from `240` to `640` scene units on title-first profiles (`c4-modern-v2`, `editorial-v4`, `editorial-v5`) and `task-card-v1`, projected to `layout.presentation.nodeWidths`. JSON-only: `printPlantumlSource` refuses it with `TEXT_NOT_REPRESENTABLE` (`printPlantumlPreview` omits it).
 - `status`: `current` by default, `proposed`, or `unknown`.
 
-Use [per-node appearance](node-appearance.md) for optional `iconId`, `shape`, and `badge` fields on the modern C4 profiles and editorial-v2 through editorial-v4.
+Use [per-node appearance](node-appearance.md) for optional `iconId`, `shape`, and `badge` fields on the modern C4 profiles and editorial-v2 through editorial-v5.
 
 ### Relations
 
@@ -128,9 +142,7 @@ Each relation requires `id`, `from`, and `to`. Optional fields are:
 
 ### Layout
 
-All modes default to `curved` when `routing` is absent, with a conditional orthogonal retry and `DEFAULT_ROUTING_FALLBACK` warning in source builds. Explicit shapes never change during retry. Saved documents keep their stored geometry and legacy orthogonal interpretation. All modes accept optional `routing`: `orthogonal`, `rounded`,
-`straight`, or `curved`. A relation's optional `shape` overrides the global
-setting, including an explicit value equal to that setting.
+All modes default to `curved` when `routing` is absent, with a conditional soft `rounded` retry and `DEFAULT_ROUTING_FALLBACK` warning in Draw CLI source builds. Explicit shapes never change during retry. Saved documents retain their stored geometry on open and save. All modes accept optional `routing`: `curved` (primary default), `rounded` (soft bends for dense grids), `straight`, or `orthogonal` (explicit opt-in for sharp 90° corners). A relation's optional `shape` overrides the global setting, including an explicit value equal to that setting.
 
 `straight` is exactly one segment between the endpoint card boundaries or the
 exact declared ports. Combining it with `route.waypoints` is refused with
@@ -140,7 +152,11 @@ not a perpendicular segment. Obstacles never cause a silent shape change.
 `roughness: 0`; waypoints are ordered points on the curve. Labels, distances,
 collisions and bounds use the painted cubic, not its control polyline.
 Legacy orthogonal/rounded scenes and legend samples retain their old admission.
-Only the semantic family with `c4-reference-v1`, `editorial-v1`, `editorial-v2`, `editorial-v3`, `editorial-v4`, `c4-modern-v1`, `c4-modern-v2` or `task-card-v1` supports the new shapes.
+Only the semantic family with `c4-reference-v1`, `editorial-v1`, `editorial-v2`, `editorial-v3`, `editorial-v4`, `editorial-v5`, `c4-modern-v1`, `c4-modern-v2` or `task-card-v1` supports the new shapes.
+
+All placement modes on title-first profiles (`c4-modern-v2`, `editorial-v4`, `editorial-v5`) and `task-card-v1` also accept optional `layout.cardWidthPolicy` (JSON-only; refused by `printPlantumlSource` with `TEXT_NOT_REPRESENTABLE`):
+- `{"mode":"tier"}`: use the profile's `node.size` tier (`normal`, `wide`, `extra-wide`, or `compact` for `task-card-v1`). No width caps are allowed in `tier` mode.
+- `{"mode":"fit-title","maxWidth"?:320..640,"hexagonMaxWidth"?:320..640}`: measure each single-line title (accounting for icons, shape cuts, and explicit newlines without stretching for single-line badges) and quantize upward through `[320, 420, 480, 512, 560]` up to `maxWidth` (`560` by default; `512` by default for decision hexagons via `hexagonMaxWidth`). Explicit `node.width` takes precedence over `cardWidthPolicy`. At most one aggregated `CARD_TITLE_WRAP` warning reports titles that still wrap onto more lines than authored.
 
 Placement modes are:
 
@@ -152,6 +168,9 @@ Placement modes are:
   widest card, rows use their tallest content, cards are horizontally centred,
   and row tops align. Gaps are 24–240; defaults are `[72,80]` for C4 and
   `[48,64]` for editorial. Empty intervening rows or columns keep their gap.
+  When `areas` are declared, grid layout reserves area header headroom and
+  frame clearance selectively on per-boundary `rowGaps` and inter-area
+  `columnGaps` without inflating sibling rows or columns inside the same area.
 - `{"mode":"auto","direction":"TB|LR","hints":[...]}`: direction defaults
   to `TB`, or `LR` when root `mainPath` is declared. Existing `{node,place}`, `{node,below}`, and `{node,rightOf}` hints
   remain available. `{row:[ids]}` fixes left-to-right order on one screen row;
@@ -201,13 +220,15 @@ may contain:
   must be a direct member. `tone` is `normal` or `aside`.
   Unattached notes and area-only notes use page/area slots; the document
   consumer owns movement and persistence of the rendered groups.
-- `legend`: `false`, or `{mode:"auto|declared",title?,position?,items?}`.
+- `legend`: `false`, or `{mode:"auto|declared",title?,position?,items?,cardAnatomy?}`.
   Position is `bottom` or `bottom-right`. Declared items require `id`, `label`,
   and a `sample` object containing exactly one of `node`, `relation`, or `area`,
   for example `{"id":"request","label":"Request","sample":{"relation":"a-b"}}`.
   Title is 1–120 characters; up to 128 items have 1–256-character labels.
   Declared mode requires an items array (which may be empty); auto mode refuses it.
   Auto mode derives one English service label per used visual treatment.
+  Optional `cardAnatomy` (`boolean`, or `{title?, slots?, note?}` with 1–4 slots
+  describing the card rows) adds a compact Card Anatomy key below the legend.
 
 ## Profiles
 
@@ -234,10 +255,16 @@ the copy up to 1,200 units, beyond which the build reports `CARD_TEXT_OVERFLOW`.
 Earlier saved `editorial-v2` scenes can retain their 232-unit default cards.
 Saved `editorial-v1` scenes retain their original presentation.
 
+`editorial-v5` keeps the title-first structure and `editorial-v4` saved-scene compatibility while balancing typography (`20` title, `16` body with an `8`-unit separation gap, `14` metadata, `15` edge labels, `13` badges/tags), fixing `normal`/`wide`/`extra-wide` width tiers at `320`/`420`/`520` with `maxHeight: 1200`, applying accurate non-ASCII Helvetica typography advances (`₽`, `—`, `–`, `«`, `»`, `№`, `…`, `→`, `\u00A0`, `−`, `×`, `≠`, `•`), automatically balancing wrapped titles without explicit newlines, and emitting a single aggregated `CARD_TITLE_WRAP` warning instead of silent wraps.
+
 `task-card-v1` is an opt-in work-item card: a left identifier (`tag`) and right
-source-status text (`technology`) share the header, followed by the full canonical
-`label`, concise `body`, and optional `outcome` separated by a rule. Both sizes
-use an 800-unit rectangle. Text wraps without a two-line title cap; the card
+source-status text (`technology`) share the header (`50%/50%` on `800`-unit
+cards; fitted to the identifier on narrower `compact` / custom-width cards), followed by the full canonical
+`label`, concise `body`, and optional `outcome` separated by a rule. `normal` and
+`wide` use an 800-unit rectangle, `compact` uses a 420-unit column width, and
+`node.width` / `layout.cardWidthPolicy` support custom column widths (`240..640`).
+Task cards also accept semantic `tone` accents (`negative`, `caution`, `positive`).
+Text wraps without a two-line title cap; the card
 grows up to its bounded 1,200-unit height. It uses 20-unit titles, 14-unit
 body/outcome, 13-unit identifiers and 14-unit source-status text. The `language` field selects the English or Russian prefix for the expected result. Existing profiles keep their measurements.
 

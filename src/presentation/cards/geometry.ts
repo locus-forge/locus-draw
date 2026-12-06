@@ -1,8 +1,9 @@
 import { titleFirstLayout } from './titleFirstLayout.js';
+import { cornerCut } from './titleFirstWidth.js';
 import type { Box } from '../../graph-layout/types.js';
 import type { DrawNode } from '../../scene/types.js';
 import type { NativePresentation } from '../nativePresentation.js';
-import { isDiagramCardTemplate, isRoleCardTemplate, type CardTemplate, type DiagramTemplate, type RoleCardTemplate } from './template.js';
+import { isDiagramCardTemplate, isRoleCardTemplate, isTitleFirstTemplate, type CardTemplate, type DiagramTemplate, type RoleCardTemplate } from './template.js';
 import { ARCHIMATE_PROFILE } from '../profiles.js';
 import type { SourceDiagnostic } from '../../source/types.js';
 import { taskCardLayout } from './taskLayout.js';
@@ -48,11 +49,6 @@ export interface CardLayout {
   glyphBox?: Box;
 }
 
-/** Width of a cut corner on both the card face and its content box. */
-function cornerCut(width: number) {
-  return Math.min(24, width * 0.12);
-}
-
 /** Relative badge bounds shared by text measurement and native glyph placement. */
 export function roleHeaderBox(template: RoleCardTemplate, resolved: NativePresentation, width: number): Box;
 export function roleHeaderBox(template: DiagramTemplate, resolved: NativePresentation, width: number): Box | undefined;
@@ -95,6 +91,7 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
   const inset = card.padding + sideCut;
   const rightInset = inset + (resolved.body === 'document' ? cornerCut(width) : 0);
   const editorialPerson = !header && isEditorialPresentationProfile(template.id) && resolved.glyph === 'person';
+  const referencePerson = centered && !header && resolved.glyph === 'person';
   const hasTag = sources.some(source => source.role === 'tag');
   const measureBadge = template.handwritten ? handwrittenTextWidth : nativeTextWidth;
   let badgeBox: Box | undefined, inlineBadge = false;
@@ -112,7 +109,9 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
     badgeBox = { x: header.width ? right-badgeWidth : inset, y: header.y + (inlineBadge ? Math.max(0,(header.height-height)/2) : header.height + 6),
       width: badgeWidth, height };
   }
-  let y = header?.y ?? (card.padding + (resolved.body === 'cylinder' ? (template.id === 'editorial-v2' ? 24 : 20) : 0));
+  let y = header?.y ?? (card.padding
+    + (resolved.body === 'cylinder' ? (template.id === 'editorial-v2' ? 24 : 20) : 0)
+    + (referencePerson ? card.glyphSize + card.glyphGap : 0));
   const tiers = sources.map((source, index): CardTier => {
     let gap = index === 0 ? 0 : 6;
     if (header && source.role !== 'type' && (badgeBox || resolved.iconId)) {
@@ -133,7 +132,7 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
     const tierWidth = source.role === 'type' && badgeBox && inlineBadge
       ? badgeBox.x - 8 - tierInset : width - tierInset - rightInset;
     const measure = template.handwritten ? handwrittenTextWidth : source.fontFamily === 3 ? (text: string, size: number) => nativeTextWidth(text, size) * 1.25 : nativeTextWidth;
-    const text = wrapNativeText(source.displayText, tierWidth, source.fontSize, measure);
+    const text = wrapNativeText(source.displayText, tierWidth, source.fontSize, measure, template.savedLegacyBullets ? { legacyBullets: true } : undefined);
     const lines = text.split('\n').length;
     if (lines > source.maxLines) {
       const error: CardTextError = new Error(`Card ${node.id} ${source.role} exceeds the ${source.maxLines}-line profile budget.`);
@@ -197,10 +196,11 @@ function savedLayout(node: DrawNode, resolved: NativePresentation, copy: CardCop
       // split. At the minimum size, genuinely over-wide words may still wrap.
       while (fontSize > minimumSize && words.some(word => measure(word, fontSize) > tierWidth)) fontSize--;
     }
+    const wrapOptions = template.savedLegacyBullets ? { legacyBullets: true } : undefined;
     if (tier.role === 'name') {
-      while (fontSize > card.minimumNameSize && wrapNativeText(tier.text, tierWidth, fontSize, measure).split('\n').length > 2) fontSize--;
+      while (fontSize > card.minimumNameSize && wrapNativeText(tier.text, tierWidth, fontSize, measure, wrapOptions).split('\n').length > 2) fontSize--;
     }
-    const text = wrapNativeText(tier.text, tierWidth, fontSize, measure);
+    const text = wrapNativeText(tier.text, tierWidth, fontSize, measure, wrapOptions);
     return { ...tier, text, fontSize, inset, width: tierWidth, height: Math.max(e2 && tier.role === 'name' ? card.glyphSize : 0, text.split('\n').length * fontSize * 1.25) };
   });
   const contentHeight = tiers.reduce((sum, tier) => sum + tier.gap + tier.height, 0);
@@ -238,8 +238,8 @@ function compactLayout(node: DrawNode, resolved: NativePresentation, copy: CardC
 
 export function cardLayout(node: DrawNode, resolved: NativePresentation, copy: CardCopy, requestedWidth: number | undefined, template: CardTemplate): CardLayout {
   if (isDiagramCardTemplate(template)) {
-    if (template.id === 'editorial-v4' || template.id === 'c4-modern-v2') return titleFirstLayout(node, resolved, requestedWidth, template);
-    if (template.id === 'task-card-v1') return taskCardLayout(node, resolved, requestedWidth ?? template.card.width, template);
+    if (isTitleFirstTemplate(template)) return titleFirstLayout(node, resolved, requestedWidth, template);
+    if (template.id === 'task-card-v1') return taskCardLayout(node, resolved, requestedWidth, template);
     return diagramLayout(node, resolved, requestedWidth, template);
   }
   const width = requestedWidth ?? (resolved.shape === 'diamond' ? 600 : template.card.width);
@@ -262,7 +262,7 @@ export function cardLayout(node: DrawNode, resolved: NativePresentation, copy: C
     const minimum = tier.role === 'name' ? card.minimumNameSize : tier.role === 'responsibility' ? card.minimumResponsibilitySize : fontSize;
     const value = (tier.displayText ?? tier.originalText)!;
     while (fontSize > minimum && (value.match(/\S+/gu) ?? []).some(word => measure(word, fontSize) > usable)) fontSize--;
-    const text = wrapNativeText(value, usable, fontSize, measure);
+    const text = wrapNativeText(value, usable, fontSize, measure, template.savedLegacyBullets ? { legacyBullets: true } : undefined);
     return { ...tier, text, fontSize, inset, width: usable, height: text.split('\n').length * fontSize * 1.25 };
   });
   const headerInset = card.badgeSize + card.glyphGap + (resolved.body === 'cylinder' ? 16 : 0);

@@ -35,7 +35,7 @@ it('accepts legacy model-derived TB dimensions without relocating any part',()=>
 it('retains translated area groups but rejects isolated resize, title inset, text, role and style changes',()=>{
  const input=toDrawing(source());const current=snapshot(buildScene(input,{runtime}));
  const moved=structuredClone(current),group=shape(moved).groupIds[0];
- for(const element of moved.elements)if(element.groupIds?.includes(group)){element.x+=20;element.y-=8;}
+ for(const element of moved.elements)if(element.groupIds?.includes(group)){element.x-=20;element.y-=8;}
  expect(inspectPresentation(input,moved,{baseline:current}).valid).toBe(true);
  const colliding=structuredClone(current);
  const title=colliding.elements.find((e:any)=>e.id.endsWith(':core:title'))!;

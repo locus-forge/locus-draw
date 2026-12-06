@@ -4,21 +4,22 @@ import type { LayoutRuntime } from '../graph-layout/runtime-types.js';
 import type { WorkBudget } from '../limits.js';
 import type { BuildOptions, DrawingModel, DrawSceneBuild, SceneElementView, ScenePart } from '../scene/types.js';
 import type { SourceDiagnostic } from '../source/types.js';
-import type { AreaBoundary, RelationLabelGeometry } from './relationLabels.js';
+import type { AreaBoundary, DetourContext, RelationLabelGeometry } from './relationLabels.js';
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { relationPresentation, diagramRouting } from './profiles.js';
 import { createWorkBudget, assertDerivedBox, assertDerivedPoints, assertSceneGeometry } from '../limits.js';
 import { cardHatchStyles, handwrittenElement, isCardFace } from '../scene/handwritten.js';
-import { ARCHIMATE_PROFILE, EDITORIAL_V2_PROFILE } from '../presentation/profiles.js';
+import { ARCHIMATE_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V5_PROFILE } from '../presentation/profiles.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nativeNodeStyle, nativeEdgeStyle, nativeCardGlyphs, nativeCardBody, nativeCardDecorations } from './nativePresentation.js';
 import { compareIds, semanticElementId, stableSeed } from './identity.js';
 import { EDGE_FONT_SIZE, layoutModel, type ResolvedLayout } from './layout.js';
 import { resolveEdgeDisplay } from './edgeText.js';
 import { createGuideSkeleton, nodeGroupId, nodeShape, nodeTextTiers, normalizedText, presentationStyle } from './presentation.js';
-import { createPageLayer, legendStyleDiagnostics, pageLegendElementId, pageNoteElementId, pageRoleElementId, resolvedLegend } from './page.js';
+import { createPageLayer, legendElementIds, legendStyleDiagnostics, pageLegendElementId, pageNoteElementId, pageRoleElementId, resolvedLegend } from './page.js';
 import { isDiagramPresentationProfile, pageBackground } from '../presentation/profiles.js';
-import { diagramRoute, edgeGroupId, relationLabelGeometry, relationLabelText, selectRelationPair, assertPlacedCurveLabels, assertReadableCurves } from './relationLabels.js';
+import { paintedTextObstacle } from './layoutDiagnostics.js';
+import { createDetourContext, diagramRoute, edgeGroupId, relationLabelGeometry, relationLabelText, selectRelationPair, updateDetourContext, assertPlacedCurveLabels, assertReadableCurves } from './relationLabels.js';
 
 import { DrawSceneError as SceneAdapterError } from './errors.js';
 
@@ -29,13 +30,12 @@ function autoLowerPageElementIds(model: DrawingModel, budget: WorkBudget) {
   if (model.layout?.mode !== 'auto') return new Set();
   const notes = model.page?.notes ?? [];
   budget.list(notes.length, lowerPath); budget.charge('comparisons', notes.length, lowerPath);
-  const freeNotes = notes.filter(note => !note.area && !note.below), legend = resolvedLegend(model);
-  const count = freeNotes.length + (legend ? 1 + legend.items.length * 2 : 0) + (model.page?.footer ? 1 : 0);
+  const freeNotes = notes.filter(note => !note.area && !note.below), legendIds = legendElementIds(model);
+  const count = freeNotes.length + legendIds.length + (model.page?.footer ? 1 : 0);
   budget.list(count, lowerPath); budget.charge('values', count, lowerPath);
   return new Set([
     ...freeNotes.map(note => pageNoteElementId(model, note.id)),
-    ...(legend ? [pageLegendElementId(model, 'title', 'title'),
-      ...legend.items.flatMap(item => [pageLegendElementId(model, item.id, 'sample'), pageLegendElementId(model, item.id, 'label')])] : []),
+    ...legendIds,
     ...(model.page?.footer ? [pageRoleElementId(model, 'footer')] : []),
   ]);
 }
@@ -163,18 +163,31 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   budget.charge('values', obstacleElements.length, '/layout/obstacles');
   budget.charge('comparisons', obstacleElements.length, '/layout/obstacles');
   const lowerPageIds = autoLowerPageElementIds(model, budget);
+  const textOptions = { typography: model.presentationProfile === EDITORIAL_V5_PROFILE, legacyBullets: Boolean(model.savedLegacyBullets) };
   const routeTextObstacles = obstacleElements
     .filter(element => element.type === 'text' && !lowerPageIds.has(element.id))
-    .map(element => ({ x: element.x, y: element.y, width: element.width, height: element.height }));
+    .flatMap(element => {
+      const box = paintedTextObstacle(model.handwritten ? { ...element, fontFamily: 5 } : element, budget, textOptions);
+      return box ? [box] : [];
+    });
   budget.list(routeTextObstacles.length, '/layout/obstacles');
   budget.charge('values', routeTextObstacles.length, '/layout/obstacles');
   budget.list(layout.orderedEdges.length, '/layout/routes');
   budget.charge('values', layout.orderedEdges.length, '/layout/routes');
-  const diagramRoutes = isDiagramPresentationProfile(model.presentationProfile)
-    ? new Map<string, number[][]>(layout.orderedEdges.flatMap(edge => {
+  const diagramRoutes = new Map<string, number[][]>();
+  let detourContext: DetourContext | undefined;
+  const ensureDetourContext = () => detourContext ??= createDetourContext(
+    model, layout.orderedEdges, layout.edgeRoutes, diagramRoutes, layout.boxes, budget,
+  );
+  if (isDiagramPresentationProfile(model.presentationProfile)) {
+    for (const edge of layout.orderedEdges) {
       const route = layout.edgeRoutes?.get(edge.id);
-      return route ? [[edge.id, diagramRoute(model, edge, route, layout.boxes, routeTextObstacles, budget)]] : [];
-    })) : new Map<string, number[][]>();
+      if (!route) continue;
+      const routed = diagramRoute(model, edge, route, layout.boxes, routeTextObstacles, budget, ensureDetourContext);
+      diagramRoutes.set(edge.id, routed);
+      if (detourContext) updateDetourContext(detourContext, model, edge, routed, layout.boxes, budget);
+    }
+  }
   for (const [id, points] of diagramRoutes) assertDerivedPoints(points, `/layout/routes/${pathPart(id)}`, budget);
   budget.list(layout.boxes.size + routeTextObstacles.length, '/layout/label-obstacles');
   budget.charge('values', layout.boxes.size + routeTextObstacles.length, '/layout/label-obstacles');
@@ -203,20 +216,28 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
         - (relationLabelText(model, left)?.length ?? 0) || compareIds(left, right);
     });
     const occupied: Box[] = [];
+    const placedLabelEdgeIds = new Set<string>();
     for (const [index, edge] of labelOrder.entries()) {
       const route = layout.edgeRoutes?.get(edge.id), points = diagramRoutes.get(edge.id);
       if (!points || !route) continue;
-      const selected = selectRelationPair(model, edge, route, points, labelObstacles, occupied, diagramRoutes, areaBoundaries, budget, {diagnostics: layoutDiagnostics, remainingRelations: labelOrder.length - index, deferLabel: true});
+      const detourState = detourContext?.textDetoured.has(edge.id)
+        ? { context: detourContext, placedLabelEdgeIds } : undefined;
+      const selected = selectRelationPair(model, edge, route, points, labelObstacles, occupied, diagramRoutes, areaBoundaries, budget, {diagnostics: layoutDiagnostics, remainingRelations: labelOrder.length - index, deferLabel: true}, detourState);
       diagramRoutes.set(edge.id, selected.points);
+      if (detourContext) updateDetourContext(detourContext, model, edge, selected.points, layout.boxes, budget);
       if (selected.label) {
         labelGeometries.set(edge.id, selected.label);
-        if (!selected.label.noSlot) occupied.push(selected.label.box);
+        if (!selected.label.noSlot) {
+          occupied.push(selected.label.box);
+          placedLabelEdgeIds.add(edge.id);
+        }
       }
     }
     // Later routes can free (or occupy) an earlier label bay. Recheck the final scene.
     const retried = new Set();
     for (let attempt = 0; attempt <= labelOrder.length; attempt++) {
       const occupied: Box[] = [], labels = new Map<string, RelationLabelGeometry>();
+      const retryPlacedIds = new Set<string>();
       let restart = false;
       for (const [index, edge] of labelOrder.entries()) {
         const route = layout.edgeRoutes?.get(edge.id), points = diagramRoutes.get(edge.id);
@@ -224,13 +245,20 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
         let label = relationLabelGeometry(model, edge, points, labelObstacles, occupied, diagramRoutes, areaBoundaries, budget);
         if (label?.noSlot && !retried.has(edge.id) && !model.layout.routes?.[edge.id]?.waypoints?.length) {
           retried.add(edge.id);
-          const selected = selectRelationPair(model, edge, route, points, labelObstacles, occupied, diagramRoutes, areaBoundaries, budget, {diagnostics: layoutDiagnostics, remainingRelations: labelOrder.length - index});
+          const detourState = detourContext?.textDetoured.has(edge.id)
+            ? { context: detourContext, placedLabelEdgeIds: retryPlacedIds } : undefined;
+          const selected = selectRelationPair(model, edge, route, points, labelObstacles, occupied, diagramRoutes, areaBoundaries, budget, {diagnostics: layoutDiagnostics, remainingRelations: labelOrder.length - index}, detourState);
           if (!selected.label?.noSlot) {
-            diagramRoutes.set(edge.id, selected.points); restart = true; break;
+            diagramRoutes.set(edge.id, selected.points);
+            if (detourContext) updateDetourContext(detourContext, model, edge, selected.points, layout.boxes, budget);
+            restart = true; break;
           }
         }
         if (label) labels.set(edge.id, label);
-        if (label && !label.noSlot) occupied.push(label.box);
+        if (label && !label.noSlot) {
+          occupied.push(label.box);
+          retryPlacedIds.add(edge.id);
+        }
       }
       if (restart) continue;
       labelGeometries.clear();

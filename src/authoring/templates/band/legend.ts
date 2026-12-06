@@ -106,6 +106,7 @@ export function renderBandLegend(
       size: 15,
       color: palette.swimlane.primary,
       width: LEGEND_WIDTH - LEGEND_PADDING * 2,
+      textRole: "title",
     }),
   ];
 

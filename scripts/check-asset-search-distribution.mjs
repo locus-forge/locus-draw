@@ -51,6 +51,10 @@ function assertPackageContents(files) {
     "assets/core/manifest.csv",
     "assets/trading/manifest.json",
     "assets/trading/manifest.csv",
+    "assets/general/manifest.json",
+    "assets/general/manifest.csv",
+    "assets/tech/manifest.json",
+    "assets/tech/manifest.csv",
     "docs/guides/icon-packs.md",
   ];
   for (const path of required) {
@@ -59,10 +63,10 @@ function assertPackageContents(files) {
     }
   }
   const svgPaths = paths.filter((path) =>
-    /^assets\/(?:core|trading)\/svg\/[^/]+\.svg$/u.test(path),
+    /^assets\/(?:core|trading|general|tech)\/svg\/[^/]+\.svg$/u.test(path),
   );
-  if (svgPaths.length !== 140) {
-    throw new Error(`Packed artifact has ${svgPaths.length} SVGs, expected 140.`);
+  if (svgPaths.length !== 268) {
+    throw new Error(`Packed artifact has ${svgPaths.length} SVGs, expected 268.`);
   }
   const forbidden = paths.filter((path) => FORBIDDEN_PACKAGE_PATH.test(path));
   if (forbidden.length > 0) {
@@ -228,7 +232,7 @@ export function runDistributionCheck() {
         tarball_sha256: tarballSha256,
         packed_file_count: packReport.entryCount,
         packed_svg_count: packReport.files.filter((file) =>
-          /^assets\/(?:core|trading)\/svg\/[^/]+\.svg$/u.test(file.path),
+          /^assets\/(?:core|trading|general|tech)\/svg\/[^/]+\.svg$/u.test(file.path),
         ).length,
         production_dependency_count: Object.keys(
           packageJson.dependencies ?? {},

@@ -617,6 +617,7 @@ function renderSequence(
     color: palette.sequence.primary,
     width: title.width,
     lineHeight: title.fitted.lineHeight,
+    textRole: "title",
   });
 
   const legendEntries = sequenceLegendEntries(

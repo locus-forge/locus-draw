@@ -282,7 +282,7 @@ it("opts C4 card faces and cylinder samples into their original hachure paint", 
   const solid = buildScene(input, { style: "handwritten" });
   const hatched = buildScene(input, { style: "handwritten", handwrittenCardFill: "hachure" });
   const affected = new Set(["lm:node:sender:shape", "lm:node:receiver:card-outline", "lm:node:receiver:card-cap",
-    "lm:page:parcel:legend:actor:sample", "lm:page:parcel:legend:record:sample"]);
+    "lm:page:parcel:legend:actor:sample", "lm:page:parcel:legend:record:sample", "lm:page:parcel:legend:record:sample-cap"]);
   expect(hatched.elements.filter(e => e.fillStyle === "hachure").map(e => e.id).sort()).toEqual([...affected].sort());
   expect(hatched.elements).toEqual(solid.elements.map(e => affected.has(e.id) ? handwrittenElement(e, true) : e));
   expect(hatched.geometry).toEqual(solid.geometry);

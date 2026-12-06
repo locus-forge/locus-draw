@@ -1,0 +1,10 @@
+{
+  "method": "js",
+  "style": "default",
+  "libraries": [
+    {
+      "name": "prioritized-gantt",
+      "path": "../examples/custom-libraries/prioritized-gantt"
+    }
+  ]
+}

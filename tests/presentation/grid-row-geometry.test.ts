@@ -47,6 +47,7 @@ it('expands exactly one boundary and includes it in a spanning note', () => {
   const grid = after.layout.grid!;
   expect(grid.gap).toEqual([96,72]);
   expect(grid.columnGaps).toEqual([96 + shortage, 96]);
+  expect(grid.rowGaps).toEqual([72]);
   expect(grid.rows[1].y - grid.rows[0].y - grid.rows[0].height).toBe(72);
   for (const id of Object.keys(fixture.layout.cells)) {
     const column = fixture.layout.cells[id as keyof typeof fixture.layout.cells][1];

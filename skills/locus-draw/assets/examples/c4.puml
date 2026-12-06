@@ -69,6 +69,7 @@ LM_LabelAt("provider-payments", 0.25, right)
 
 ' ---- Legend ----
 LM_Legend("Legend")
+LM_LegendItem("person", "Customer (Person)", "node:customer")
 LM_LegendItem("component", "Component of the backend", "node:orders")
 LM_LegendItem("store", "Database", "node:db")
 LM_LegendItem("external", "External system", "node:provider")

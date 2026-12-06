@@ -1,0 +1,10 @@
+{
+  "method": "js",
+  "style": "handwritten",
+  "libraries": [
+    {
+      "name": "football-tactics",
+      "path": "../examples/custom-libraries/football-tactics"
+    }
+  ]
+}

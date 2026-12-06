@@ -20,7 +20,7 @@ const BOUNDARY = /^(Boundary|System_Boundary|Container_Boundary|Enterprise_Bound
 const DIRECTION: Record<string, string> = { D: 'D', Down: 'D', U: 'U', Up: 'U', L: 'L', Left: 'L', R: 'R', Right: 'R', Neighbor: 'R' };
 const TAGS: Record<string, Record<string, [string, string | boolean]>> = {
   node: { accent: ['accent', true], external: ['external', true], library: ['kind', 'library'], artifact: ['kind', 'artifact'],
-    wide: ['size', 'wide'], 'extra-wide': ['size', 'extra-wide'], proposed: ['status', 'proposed'], unknown: ['status', 'unknown'] },
+    compact: ['size', 'compact'], wide: ['size', 'wide'], 'extra-wide': ['size', 'extra-wide'], proposed: ['status', 'proposed'], unknown: ['status', 'unknown'] },
   relation: { accent: ['colour', 'accent'], api: ['colour', 'api'], muted: ['colour', 'muted'], async: ['line', 'dashed'],
     dashed: ['line', 'dashed'], dotted: ['line', 'dotted'], data: ['kind', 'data'], call: ['kind', 'call'],
     dependency: ['kind', 'dependency'], nolabel: ['displayLabel', false], proposed: ['status', 'proposed'], unknown: ['status', 'unknown'] },
@@ -37,7 +37,7 @@ const LM_ARGS: Record<string, string[]> = {
   LM_LineShape: ['shape'], LM_Shape: ['rel', 'shape'], LM_Ports: ['rel', 'from', 'to'],
   LM_LabelAt: ['rel', 'at', 'side', 'gap'], LM_Route: ['rel', 'points'],
   LM_Note: ['id', 'text', 'place', 'area', 'tone'], LM_AreaNote: ['area', 'id', 'text'],
-  LM_Legend: ['title', 'position', 'mode'], LM_LegendItem: ['id', 'label', 'sample'],
+  LM_Legend: ['title', 'position', 'mode', 'cardAnatomy'], LM_LegendItem: ['id', 'label', 'sample'],
 };
 const LM_REQUIRED: Record<string, number> = { LM_Rel: 3, LM_Ports: 1, LM_LabelAt: 3, LM_Note: 2, LM_Legend: 0 };
 const ELEMENT_STYLE_ARGS = ['bgColor', 'fontColor', 'borderColor', 'shadowing', 'shape', 'sprite', 'techn', 'legendText', 'legendSprite', 'borderStyle', 'borderThickness'];
@@ -545,6 +545,11 @@ export function parsePlantumlSource(text: unknown, { sourcePath = '<input>' } = 
     if (mode === 'auto' && legendItems.length) report('LEGEND_MODE_CONFLICT', 'Auto legend cannot contain authored items.', row);
     const legend = mark({ mode, ...(mode === 'declared' ? { items: legendItems } : {}) }, row ?? { line: 1, column: 1 }, { mode: p.mode });
     for (const key of ['title', 'position']) if (v[key]) set(legend, key, v[key], p[key]);
+    if (v.cardAnatomy !== undefined && v.cardAnatomy !== '') {
+      if (v.cardAnatomy === 'true') set(legend, 'cardAnatomy', true, p.cardAnatomy);
+      else if (v.cardAnatomy === 'false') set(legend, 'cardAnatomy', false, p.cardAnatomy);
+      else report('ARGUMENT_INVALID', 'LM_Legend $cardAnatomy must be "true" or "false".', p.cardAnatomy);
+    }
     set(source.page, 'legend', legend, row);
   }
   const ids = new Map<string, number>();

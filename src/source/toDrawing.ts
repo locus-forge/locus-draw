@@ -1,5 +1,5 @@
 import { appearanceFields } from './nodeAppearance.js';
-import type { DiagramSource, SourceHint } from "./types.js";
+import type { DiagramSource, SourceHint, SourceLegend } from "./types.js";
 import type { DrawSceneInput, DrawLayoutHint, LabelAnchor } from "../scene/types.js";
 import { validateDiagramSource } from "./diagramSource.js";
 import { C4_REFERENCE_PROFILE } from "./profiles.js";
@@ -13,6 +13,32 @@ const TYPE = Object.freeze({
   library: ["library", "Component"],
   artifact: ["artifact", "Artifact"],
 });
+
+const RU_C4_TAG: Record<string, string> = {
+  Person: "человек",
+  "Software System": "программная система",
+  Container: "контейнер",
+  Component: "компонент",
+  "Data Store": "хранилище данных",
+  Artifact: "артефакт",
+};
+
+const RU_C4_EXTERNAL_TAG: Record<string, string> = {
+  Person: "внешний человек",
+  "Software System": "внешняя система",
+  Container: "внешний контейнер",
+  Component: "внешний компонент",
+  "Data Store": "внешнее хранилище",
+  Artifact: "внешний артефакт",
+};
+
+function defaultC4ReferenceTag(type: string, external: boolean, language: "en" | "ru") {
+  if (language === "ru") {
+    const label = (external ? RU_C4_EXTERNAL_TAG[type] : undefined) ?? RU_C4_TAG[type] ?? type.toLocaleLowerCase("ru-RU");
+    return `«${label}»`;
+  }
+  return `«${type.toLocaleLowerCase("en-US")}»`;
+}
 
 function existingHint(hint: SourceHint): SourceHint {
   if ("row" in hint) return { row: [...hint.row] };
@@ -32,7 +58,7 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
     const authoredTag = Object.hasOwn(node, "tag")
       ? node.tag
       : source.profile === C4_REFERENCE_PROFILE && type
-        ? `«${type.toLocaleLowerCase("en-US")}»`
+        ? defaultC4ReferenceTag(type, external, language)
         : undefined;
     return {
       id: node.id,
@@ -112,6 +138,7 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
     return fields.length ? [[node.id, Object.fromEntries(fields)]] : [];
   });
   const tones = source.nodes.flatMap(node => node.tone ? [[node.id, node.tone] as const] : []);
+  const widths = source.nodes.flatMap(node => node.width === undefined ? [] : [[node.id, node.width] as const]);
   const layout: DrawSceneInput["layout"] = {
     family: "semantic",
     mode: source.layout.mode,
@@ -119,6 +146,8 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
       nodeSizes: Object.fromEntries(
         source.nodes.map((node) => [node.id, node.size ?? "normal"]),
       ),
+      ...(widths.length ? { nodeWidths: Object.fromEntries(widths) } : {}),
+      ...(source.layout.cardWidthPolicy ? { cardWidthPolicy: source.layout.cardWidthPolicy } : {}),
       ...(appearances.length ? {nodeAppearance: Object.fromEntries(appearances)} : {}),
       ...(tones.length && { nodeTones: Object.fromEntries(tones) }),
       relations: relationChoices,
@@ -172,6 +201,10 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
     }),
   );
   if (Object.keys(routes).length) layout.routes = routes;
+  const copyCardAnatomy = (anatomy: SourceLegend["cardAnatomy"]) =>
+    anatomy && typeof anatomy === "object"
+      ? { ...anatomy, ...(anatomy.slots ? { slots: [...anatomy.slots] } : {}) }
+      : anatomy;
   const authoredPage = source.page ?? {};
   const page: NonNullable<DrawSceneInput["page"]> = {
     title: source.title,
@@ -192,9 +225,17 @@ export function toDrawing(input: DiagramSource): DrawSceneInput {
         : authoredPage.legend === false
           ? false
           : authoredPage.legend.mode === "auto"
-            ? { ...authoredPage.legend }
+            ? {
+                ...authoredPage.legend,
+                ...(authoredPage.legend.cardAnatomy === undefined
+                  ? {}
+                  : { cardAnatomy: copyCardAnatomy(authoredPage.legend.cardAnatomy) }),
+              }
             : {
                 ...authoredPage.legend,
+                ...(authoredPage.legend.cardAnatomy === undefined
+                  ? {}
+                  : { cardAnatomy: copyCardAnatomy(authoredPage.legend.cardAnatomy) }),
                 items: authoredPage.legend.items.map((item) => ({
                   ...item,
                   sample: { ...item.sample },

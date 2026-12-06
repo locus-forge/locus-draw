@@ -101,6 +101,8 @@ function searchOne(
 function manifests(
   core: readonly AssetDescriptor[],
   trading: readonly AssetDescriptor[],
+  general: readonly AssetDescriptor[] = packDescriptors("general"),
+  tech: readonly AssetDescriptor[] = packDescriptors("tech"),
 ): Record<BundledAssetPack, ParsedAssetManifest> {
   return {
     core: {
@@ -115,6 +117,18 @@ function manifests(
       pack: "trading",
       assets: [...trading],
     },
+    general: {
+      schema_version: 2,
+      taxonomy_version: 1,
+      pack: "general",
+      assets: [...general],
+    },
+    tech: {
+      schema_version: 2,
+      taxonomy_version: 1,
+      pack: "tech",
+      assets: [...tech],
+    },
   };
 }
 
@@ -122,10 +136,11 @@ function packDescriptors(
   pack: BundledAssetPack,
   count = 64,
 ): AssetDescriptor[] {
+  const isLegacy = pack === "core" || pack === "trading";
   return Array.from({ length: count }, (_, index) => {
     const name = `item${String(index + 1).padStart(2, "0")}`;
     const code = `99-${String(index + 1).padStart(2, "0")}`;
-    const id = `${pack}_${name}_${code}`;
+    const id = isLegacy ? `${pack}_${name}_${code}` : `${pack}-item-${String(index + 1).padStart(2, "0")}`;
     return descriptor({
       id,
       filename: `${id}.svg`,
@@ -133,6 +148,12 @@ function packDescriptors(
       name,
       code,
       aliases: [],
+      ...(isLegacy ? {} : {
+        labels: { en: `Item ${index + 1}`, ru: "" },
+        descriptions: { en: `Sample item ${index + 1}`, ru: "" },
+        keywords: { en: ["sample"], ru: [] },
+        synonyms: { en: ["example"], ru: [] },
+      }),
     });
   });
 }
@@ -969,6 +990,14 @@ describe("assets CLI search", () => {
         args: ["list", "--pack", "core", "--pack", "trading"],
         error: "Existing asset commands accept exactly one --pack",
       },
+      {
+        args: ["list", "--offset", "-1"],
+        error: "--offset must be a non-negative integer",
+      },
+      {
+        args: ["search", "test", "--offset", "2"],
+        error: "--offset is not valid for search",
+      },
     ];
 
     for (const item of cases) {
@@ -976,5 +1005,81 @@ describe("assets CLI search", () => {
       expect(run.status).toBe(1);
       expect(run.stderr).toContain(item.error);
     }
+  });
+
+  it("loads general and tech bundled packs, normalizes kebab-case groups, paginates list, and bounds resolve errors", () => {
+    const general = AssetRegistry.bundled("general");
+    const tech = AssetRegistry.bundled("tech");
+    expect(general.ids()).toHaveLength(64);
+    expect(tech.ids()).toHaveLength(64);
+    expect(general.resolve("target-bullseye").data.toString("utf8")).toContain("currentColor");
+    expect(general.resolveGroup("people-roles", "user-profile").id).toBe("user-profile");
+    expect(general.resolveGroup("people_roles", "user_profile").id).toBe("user-profile");
+    expect(tech.resolve("cpu-chip").data.toString("utf8")).toContain("<title>CPU chip</title>");
+    expect(tech.resolve("api-plug").data.toString("utf8")).toContain("<title>API plug</title>");
+
+    // Bounded AssetRegistry.resolve() error shows count and at most 3 closest matches.
+    let errMsg = "";
+    try {
+      tech.resolve("cpu_chp");
+    } catch (error) {
+      errMsg = (error as Error).message;
+    }
+    expect(errMsg).toContain("64 assets in registry");
+    expect(errMsg).toContain("cpu-chip");
+    expect(errMsg.length).toBeLessThan(260);
+    const matchList = errMsg.split("Closest matches: ")[1]?.replace(/\.$/, "").split(", ") ?? [];
+    expect(matchList.length).toBeLessThanOrEqual(3);
+
+    // Compact 1-line-per-pack summary for `packs`
+    const packsRun = runAssetsCli(["packs"]);
+    expect(packsRun.status, packsRun.stderr).toBe(0);
+    const packLines = packsRun.stdout.trim().split("\n");
+    expect(packLines).toHaveLength(4);
+    expect(packLines[0]).toMatch(/^core\t76\tbundled\t.+/);
+    expect(packLines[2]).toMatch(/^general\t64\tbundled\t.+/);
+    expect(packLines[3]).toMatch(/^tech\t64\tbundled\t.+/);
+
+    // Kebab-case and snake_case `--group` normalization + `--limit` / `--offset` pagination
+    const kebabGroup = runAssetsCli(["--pack", "general", "list", "--group", "people-roles", "--limit", "4", "--offset", "2"]);
+    const snakeGroup = runAssetsCli(["--pack", "general", "list", "--group", "people_roles", "--limit", "4", "--offset", "2"]);
+    expect(kebabGroup.status, kebabGroup.stderr).toBe(0);
+    expect(snakeGroup.status, snakeGroup.stderr).toBe(0);
+    expect(kebabGroup.stdout).toBe(snakeGroup.stdout);
+    const listLines = kebabGroup.stdout.trim().split("\n");
+    expect(listLines).toHaveLength(5); // 4 items + pagination footer
+    expect(listLines[0]).toMatch(/^general:teacher  Teacher$/);
+    expect(listLines[4]).toBe("Showing 3-6 of 16; next: --offset 6");
+
+    // Search with `--group`, compact default EN output, and `--explain` witness output
+    const compactSearch = runAssetsCli([
+      "search",
+      "database",
+      "--pack",
+      "tech",
+      "--group",
+      "backend-cloud-net",
+      "--limit",
+      "2",
+    ]);
+    expect(compactSearch.status, compactSearch.stderr).toBe(0);
+    expect(compactSearch.stdout).toContain("tech:database-sql [backend-cloud-net] — Database SQL:");
+    expect(compactSearch.stdout).not.toContain("(score ");
+    expect(compactSearch.stdout).not.toContain("RU:");
+
+    const explainSearch = runAssetsCli([
+      "search",
+      "database",
+      "--pack",
+      "tech",
+      "--group",
+      "backend_cloud_net",
+      "--limit",
+      "1",
+      "--explain",
+    ]);
+    expect(explainSearch.status, explainSearch.stderr).toBe(0);
+    expect(explainSearch.stdout).toContain("(score ");
+    expect(explainSearch.stdout).toContain("-> database");
   });
 });

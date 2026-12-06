@@ -1,13 +1,14 @@
-import { fitText, textWidth, type TextMetrics } from "../card/text-fit.js";
+import { fitText, isMonospaceFamily, textWidth, type TextMetrics, type TextOverflow } from "../card/text-fit.js";
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
+import { isColorRole, resolveColor, type ColorRole } from "./colors.js";
+import { mergeElementMeta, type ElementTextRole } from "./htmlMeta.js";
 import type { Scene } from "./scene.js";
 import { connectRouted } from "./layout.js";
 
-const EXCALIFONT = 5;
+const MONOSPACE_FAMILY = 3;
 
 function metricsForScene(scene: Scene, override?: TextMetrics): TextMetrics {
-  if (override) return override;
-  return scene.style === "handwritten" ? "handwritten" : "approximate";
+  return override ?? scene.textMetrics;
 }
 
 function insertElementsBefore(scene: Scene, moving: ElementLike[], before: ElementLike[]): void {
@@ -151,7 +152,6 @@ export function badge(scene: Scene, x: number, y: number, label: string | number
     color: textColor,
     width: diameter,
     align: "center",
-    family: EXCALIFONT,
     lineHeight,
   });
   const elements = [circle, labelEl];
@@ -165,9 +165,12 @@ export interface PillOptions {
   paddingY?: number;
   minWidth?: number;
   height?: number;
-  color?: string;
+  color?: ColorRole | string;
   backgroundColor?: string;
-  textColor?: string;
+  textColor?: ColorRole | string;
+  role?: ColorRole;
+  family?: number;
+  textRole?: ElementTextRole;
   strokeWidth?: number;
   cornerRadius?: number;
   roughness?: number;
@@ -182,13 +185,14 @@ export function pill(scene: Scene, x: number, y: number, text: string, options: 
   const paddingY = options.paddingY ?? 4;
   const lineHeight = 1.2;
   const metrics = metricsForScene(scene, options.metrics);
-  const measuredW = Math.ceil(textWidth(text, fontSize, metrics)) + 4;
+  const measuredW = Math.ceil(textWidth(text, fontSize, metrics, options.family)) + 4;
   const width = Math.max(options.minWidth ?? 0, measuredW + paddingX * 2);
   const textH = fontSize * lineHeight;
   const height = options.height ?? Math.ceil(textH + paddingY * 2);
-  const color = options.color ?? "#93c5fd";
+  const role = options.role ?? (options.color && isColorRole(options.color) ? options.color : undefined);
+  const color = resolveColor(options.color ?? role, "#93c5fd");
   const backgroundColor = options.backgroundColor ?? "#eff6ff";
-  const textColor = options.textColor ?? "#1e40af";
+  const textColor = resolveColor(options.textColor ?? role, "#1e40af");
   const strokeWidth = options.strokeWidth ?? 1;
   const cornerRadius = options.cornerRadius ?? 6;
   const roughness = options.roughness ?? 0;
@@ -206,9 +210,12 @@ export function pill(scene: Scene, x: number, y: number, text: string, options: 
     color: textColor,
     width,
     align: "center",
-    family: EXCALIFONT,
+    family: options.family,
     lineHeight,
+    textRole: options.textRole,
+    role,
   });
+  if (role) mergeElementMeta(rect, { role });
   const elements = [rect, textEl];
   if (options.group !== false) scene.group(elements);
   return new PlacedBlock(elements, boundsFor([rect])).withBindingTarget(rect);
@@ -277,6 +284,12 @@ export interface IndentedTreeResult {
   block: PlacedBlock;
   rows: Record<string, IndentedTreeRow>;
   rowList: IndentedTreeRow[];
+}
+
+const treeRowGuidesMap = new WeakMap<IndentedTreeRow, ElementLike[]>();
+
+export function treeRowGuides(row: IndentedTreeRow): ElementLike[] {
+  return treeRowGuidesMap.get(row) ?? [];
 }
 
 interface FlatTreeEntry {
@@ -477,6 +490,7 @@ export function indentedTree(
   // Soft rounded branch guides (vertical trunks + smooth curved child elbows)
   const branchRadius = options.branchRadius ?? 8;
   const guideElements: ElementLike[] = [];
+  const rowGuides = entries.map((): ElementLike[] => []);
   for (let i = 0; i < entries.length; i += 1) {
     const entry = entries[i];
     if (entry.childIndices.length === 0) continue;
@@ -491,14 +505,14 @@ export function indentedTree(
     const lastR = clampBranchRadius(branchRadius, lastTargetX - trunkX, lastChildY - startY);
 
     if (lastChildY - lastR > startY + 0.5) {
-      guideElements.push(
-        scene.line([[trunkX, startY], [trunkX, lastChildY - lastR]], {
-          color: guideColor,
-          strokeWidth: 1.25,
-          roughness: 0,
-          roundness: null,
-        }),
-      );
+      const trunk = scene.line([[trunkX, startY], [trunkX, lastChildY - lastR]], {
+        color: guideColor,
+        strokeWidth: 1.25,
+        roughness: 0,
+        roundness: null,
+      });
+      guideElements.push(trunk);
+      rowGuides[entry.childIndices[0]].push(trunk);
     }
     for (const childIdx of entry.childIndices) {
       const child = entries[childIdx];
@@ -511,14 +525,14 @@ export function indentedTree(
         const pts: Array<[number, number]> = r >= 2
           ? roundedBranchElbow(trunkX, cy, targetX, r)
           : [[trunkX, cy], [targetX, cy]];
-        guideElements.push(
-          scene.line(pts, {
-            color: guideColor,
-            strokeWidth: 1.25,
-            roughness: 0,
-            roundness: null,
-          }),
-        );
+        const elbow = scene.line(pts, {
+          color: guideColor,
+          strokeWidth: 1.25,
+          roughness: 0,
+          roundness: null,
+        });
+        guideElements.push(elbow);
+        rowGuides[childIdx].push(elbow);
       }
     }
   }
@@ -528,6 +542,7 @@ export function indentedTree(
   // Foreground rows (glyph + label + optional badge/dot)
   const rows: Record<string, IndentedTreeRow> = {};
   const rowList: IndentedTreeRow[] = [];
+  const rowAnchorIds: string[] = [];
 
   for (let i = 0; i < entries.length; i += 1) {
     const entry = entries[i];
@@ -561,7 +576,6 @@ export function indentedTree(
       size: fontSize,
       color: entry.highlighted ? highlightTextColor : textColor,
       width: labelW,
-      family: EXCALIFONT,
       lineHeight,
     });
     rowEls.push(labelEl);
@@ -612,6 +626,16 @@ export function indentedTree(
     };
     rows[entry.id] = rowInfo;
     rowList.push(rowInfo);
+    treeRowGuidesMap.set(rowInfo, [...rowGuides[i]]);
+    const anchorId = String((highlightRect ?? labelEl).id);
+    rowAnchorIds.push(anchorId);
+    scene.registerBinding({
+      target: { kind: "node", id: entry.id },
+      title: entry.name,
+      elementIds: [...rowEls, ...rowGuides[i]].map((element) => String(element.id)),
+      anchorId,
+      parentId: rowAnchorIds[entry.parentIndex],
+    });
   }
 
   const outerBlock = new IndentedTreeBlock(allElements, boundsFor(allElements), rowList);
@@ -809,8 +833,8 @@ export function calloutRail(
       size: titleSize,
       color: titleColor,
       width: titleMaxW,
-      family: EXCALIFONT,
       lineHeight: 1.2,
+      textRole: "title",
     });
     cardEls.push(titleEl);
 
@@ -819,7 +843,6 @@ export function calloutRail(
       size: m.fittedBody.size,
       color: bodyColor,
       width: m.bodyWidth,
-      family: EXCALIFONT,
       lineHeight: m.fittedBody.lineHeight,
     });
     cardEls.push(bodyEl);
@@ -831,6 +854,7 @@ export function calloutRail(
     cardList.push(cardBlock);
     allElements.push(...cardEls);
 
+    let leader: ElementLike | undefined;
     if (connect && m.item.anchor) {
       const canBind = useBindings && Boolean(m.item.anchor.bindingTarget);
       const dy = Math.abs(m.item.anchor.bounds.centerY - cardBlock.bounds.centerY);
@@ -843,9 +867,16 @@ export function calloutRail(
         color: connectorColor,
         strokeWidth,
       });
-      connectors.push(routed.arrow);
-      allElements.push(routed.arrow);
+      leader = routed.arrow;
+      connectors.push(leader);
+      allElements.push(leader);
     }
+    scene.registerBinding({
+      target: { kind: "area", id: key },
+      title: m.item.title,
+      elementIds: [...cardEls, ...(leader ? [leader] : [])].map((element) => String(element.id)),
+      anchorId: String(cardRect.id),
+    });
   }
 
   return {
@@ -966,8 +997,8 @@ export function windowFrame(
         size: titleSize,
         color: titleColor,
         width: Math.max(80, width - (titleLeft - x) - 110),
-        family: EXCALIFONT,
         lineHeight: 1.2,
+        textRole: "title",
       }),
     );
   }
@@ -987,4 +1018,750 @@ export function windowFrame(
 
   const allElements = [...chromeEls, ...content.elements];
   return new PlacedBlock(allElements, boundsFor([outerRect])).withBindingTarget(outerRect);
+}
+
+// ---------------------------------------------------------------------------
+// 6. Clipped Diagonal Hatch Overlay
+// ---------------------------------------------------------------------------
+
+export type HatchOverlayRect =
+  | Bounds
+  | PlacedBlock
+  | { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+  | { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+  | ElementLike;
+
+export interface HatchOverlayOptions {
+  /** Axis spacing in px between adjacent diagonal hatch lines (default: 10). */
+  step?: number;
+  /** Uniform inset padding inside the rectangle in px (default: 4). */
+  pad?: number;
+  /** Stroke color for hatch lines (default: "#94a3b8"). */
+  color?: string;
+  /** Stroke width in px (default: 1). */
+  strokeWidth?: number;
+  /** Excalidraw opacity from 0 to 100 (default: 40). */
+  opacity?: number;
+  /** Excalidraw roughness (default: 0). */
+  roughness?: number;
+  /** Diagonal direction: "/" (bottom-left to top-right, default) or "\\" (top-left to bottom-right). */
+  direction?: "/" | "\\";
+  /** Group created hatch line elements together (default: false). */
+  group?: boolean;
+}
+
+function resolveHatchRect(rect: HatchOverlayRect): { x: number; y: number; width: number; height: number } {
+  if (rect instanceof PlacedBlock) {
+    return resolveHatchRect(rect.bounds);
+  }
+  if (rect instanceof Bounds) {
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+  }
+  if (!rect || typeof rect !== "object") {
+    throw new Error("addHatchOverlay requires a rectangle with finite x, y, width, and height.");
+  }
+  const raw = rect as Record<string, unknown>;
+  const x = raw.x;
+  const y = raw.y;
+  const width = raw.width !== undefined ? raw.width : raw.w;
+  const height = raw.height !== undefined ? raw.height : raw.h;
+  if (
+    typeof x !== "number" || !Number.isFinite(x)
+    || typeof y !== "number" || !Number.isFinite(y)
+    || typeof width !== "number" || !Number.isFinite(width)
+    || typeof height !== "number" || !Number.isFinite(height)
+  ) {
+    throw new Error("addHatchOverlay requires finite numeric x, y, width, and height.");
+  }
+  return { x, y, width, height };
+}
+
+/**
+ * Draw deterministic diagonal hatching lines clipped strictly inside `rect`.
+ * Useful for marking settled, archived, or draft cards without ad-hoc line math.
+ */
+export function addHatchOverlay(
+  scene: Scene,
+  rect: HatchOverlayRect,
+  options: HatchOverlayOptions = {},
+): PlacedBlock {
+  const { x, y, width, height } = resolveHatchRect(rect);
+  const step = options.step ?? 10;
+  const pad = options.pad ?? 4;
+  const color = options.color ?? "#94a3b8";
+  const strokeWidth = options.strokeWidth ?? 1;
+  const opacity = options.opacity ?? 40;
+  const roughness = options.roughness ?? 0;
+  const direction = options.direction ?? "/";
+
+  if (!Number.isFinite(step) || step <= 0) {
+    throw new Error(`addHatchOverlay requires a finite positive 'step' (got ${String(step)}).`);
+  }
+  if (!Number.isFinite(pad) || pad < 0) {
+    throw new Error(`addHatchOverlay requires a finite non-negative 'pad' (got ${String(pad)}).`);
+  }
+  if (!Number.isFinite(strokeWidth) || strokeWidth <= 0) {
+    throw new Error(`addHatchOverlay requires a finite positive 'strokeWidth' (got ${String(strokeWidth)}).`);
+  }
+  if (!Number.isFinite(opacity) || opacity < 0 || opacity > 100) {
+    throw new Error(`addHatchOverlay requires 'opacity' between 0 and 100 (got ${String(opacity)}).`);
+  }
+  if (!Number.isFinite(roughness) || roughness < 0) {
+    throw new Error(`addHatchOverlay requires a finite non-negative 'roughness' (got ${String(roughness)}).`);
+  }
+  if (direction !== "/" && direction !== "\\") {
+    throw new Error(`addHatchOverlay requires 'direction' to be "/" or "\\\\" (got ${String(direction)}).`);
+  }
+
+  const left = x + pad;
+  const top = y + pad;
+  const innerW = width - pad * 2;
+  const innerH = height - pad * 2;
+  if (innerW <= 0 || innerH <= 0) {
+    return new PlacedBlock([], new Bounds(left, top, 0, 0));
+  }
+
+  const span = innerW + innerH;
+  const elements: ElementLike[] = [];
+  for (let k = 1; ; k += 1) {
+    const d = k * step;
+    if (d >= span - 1e-9) break;
+    const uMin = Math.max(0, d - innerH);
+    const uMax = Math.min(innerW, d);
+    if (uMax - uMin <= 1e-9) continue;
+
+    const p1: [number, number] = direction === "\\"
+      ? [left + uMin, top + innerH - (d - uMin)]
+      : [left + uMin, top + (d - uMin)];
+    const p2: [number, number] = direction === "\\"
+      ? [left + uMax, top + innerH - (d - uMax)]
+      : [left + uMax, top + (d - uMax)];
+
+    elements.push(
+      scene.line([p1, p2], {
+        color,
+        strokeWidth,
+        opacity,
+        roughness,
+        roundness: null,
+      }),
+    );
+  }
+
+  if (options.group && elements.length > 0) {
+    scene.group(elements);
+  }
+  return new PlacedBlock(
+    elements,
+    elements.length > 0 ? boundsFor(elements) : new Bounds(left, top, innerW, innerH),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 7. Analytical Card Primitives (divider, insetPanel, keyValueRow, segmentBar)
+// ---------------------------------------------------------------------------
+
+function assertFiniteNumber(fn: string, name: string, value: number): void {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error(`${fn} requires a finite numeric '${name}' (got ${String(value)}).`);
+  }
+}
+
+function assertPositiveNumber(fn: string, name: string, value: number): void {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    throw new Error(`${fn} requires a finite positive '${name}' (got ${String(value)}).`);
+  }
+}
+
+function assertNonNegativeNumber(fn: string, name: string, value: number): void {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    throw new Error(`${fn} requires a finite non-negative '${name}' (got ${String(value)}).`);
+  }
+}
+
+function assertOpacity(fn: string, name: string, value: number): void {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 100) {
+    throw new Error(`${fn} requires '${name}' between 0 and 100 (got ${String(value)}).`);
+  }
+}
+
+export interface DividerOptions {
+  /** Stroke color or semantic ColorRole (default: "#cbd5e1"). */
+  color?: ColorRole | string;
+  /** Semantic ColorRole for t3-adaptive HTML/SVG styling. */
+  role?: ColorRole;
+  /** Stroke width in px (default: 1). */
+  strokeWidth?: number;
+  /** Draw a dashed rule (default: false). */
+  dashed?: boolean;
+  /** Explicit Excalidraw stroke style ("solid" | "dashed" | "dotted"). */
+  strokeStyle?: "solid" | "dashed" | "dotted";
+  /** Excalidraw opacity from 0 to 100 (default: 100). */
+  opacity?: number;
+  /** Excalidraw roughness (default: 0). */
+  roughness?: number;
+}
+
+/** Draw a crisp horizontal rule across `[x, x + width]` at `y`. */
+export function divider(
+  scene: Scene,
+  x: number,
+  y: number,
+  width: number,
+  options: DividerOptions = {},
+): PlacedBlock {
+  assertFiniteNumber("divider", "x", x);
+  assertFiniteNumber("divider", "y", y);
+  assertPositiveNumber("divider", "width", width);
+
+  const strokeWidth = options.strokeWidth ?? 1;
+  const opacity = options.opacity ?? 100;
+  const roughness = options.roughness ?? 0;
+  assertPositiveNumber("divider", "strokeWidth", strokeWidth);
+  assertOpacity("divider", "opacity", opacity);
+  assertNonNegativeNumber("divider", "roughness", roughness);
+
+  const role = options.role ?? (options.color && isColorRole(options.color) ? options.color : undefined);
+  const color = resolveColor(options.color ?? role, "#cbd5e1");
+
+  const line = scene.line([[x, y], [x + width, y]], {
+    color,
+    strokeWidth,
+    dashed: options.dashed,
+    strokeStyle: options.strokeStyle,
+    opacity,
+    roughness,
+    roundness: null,
+  });
+  if (role) mergeElementMeta(line, { role });
+
+  return new PlacedBlock([line], boundsFor([line]));
+}
+
+export interface InsetPanelOptions {
+  /** Border stroke color or semantic ColorRole (default: "#cbd5e1"). */
+  color?: ColorRole | string;
+  /** Fill color for Excalidraw / editorial rendering (default: "#f1f5f9"). */
+  backgroundColor?: string;
+  /** Semantic ColorRole for t3-adaptive HTML/SVG tinting. */
+  role?: ColorRole;
+  fillStyle?: "solid" | "hachure" | "cross-hatch";
+  /** Border width in px (default: 1). */
+  strokeWidth?: number;
+  dashed?: boolean;
+  strokeStyle?: "solid" | "dashed" | "dotted";
+  /** Corner radius in px (default: 6). */
+  cornerRadius?: number;
+  /** Excalidraw roughness (default: 0). */
+  roughness?: number;
+  /** Excalidraw opacity from 0 to 100 (default: 100). */
+  opacity?: number;
+  /** Optional compact eyebrow/section header rendered inside the top of the panel. */
+  title?: string;
+  titleSize?: number;
+  titleColor?: ColorRole | string;
+  titleRole?: ColorRole;
+  titleFamily?: number;
+  titleTextRole?: ElementTextRole;
+  paddingX?: number;
+  paddingY?: number;
+  metrics?: TextMetrics;
+  /** Group created elements when multiple elements are emitted (default: true when titled). */
+  group?: boolean;
+}
+
+/** Draw a subtle tinted/bordered inner box for formulas, metric comparisons, or callouts. */
+export function insetPanel(
+  scene: Scene,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  options: InsetPanelOptions = {},
+): PlacedBlock {
+  assertFiniteNumber("insetPanel", "x", x);
+  assertFiniteNumber("insetPanel", "y", y);
+  assertPositiveNumber("insetPanel", "width", width);
+  assertPositiveNumber("insetPanel", "height", height);
+
+  const strokeWidth = options.strokeWidth ?? 1;
+  const cornerRadius = options.cornerRadius ?? 6;
+  const roughness = options.roughness ?? 0;
+  const opacity = options.opacity ?? 100;
+  const paddingX = options.paddingX ?? 10;
+  const paddingY = options.paddingY ?? 8;
+  const titleSize = options.titleSize ?? 11;
+  assertPositiveNumber("insetPanel", "strokeWidth", strokeWidth);
+  assertNonNegativeNumber("insetPanel", "cornerRadius", cornerRadius);
+  assertNonNegativeNumber("insetPanel", "roughness", roughness);
+  assertOpacity("insetPanel", "opacity", opacity);
+  assertNonNegativeNumber("insetPanel", "paddingX", paddingX);
+  assertNonNegativeNumber("insetPanel", "paddingY", paddingY);
+  assertPositiveNumber("insetPanel", "titleSize", titleSize);
+
+  const role = options.role ?? (options.color && isColorRole(options.color) ? options.color : undefined);
+  const strokeColor = resolveColor(options.color ?? role, "#cbd5e1");
+  const backgroundColor = options.backgroundColor ?? "#f1f5f9";
+
+  // Validate and fit optional title before mutating the scene so errors leave no stray shapes.
+  const hasTitle = options.title !== undefined && options.title.trim().length > 0;
+  let titlePlan:
+    | {
+      text: string;
+      size: number;
+      lineHeight: number;
+      innerWidth: number;
+      color: string;
+      role?: ColorRole;
+    }
+    | undefined;
+  if (hasTitle) {
+    const innerWidth = width - paddingX * 2;
+    if (innerWidth <= 0) {
+      throw new Error(
+        `insetPanel width (${width}) is too narrow for paddingX (${paddingX}) with a title.`,
+      );
+    }
+    const metrics = metricsForScene(scene, options.metrics);
+    const fittedTitle = fitText(options.title!, {
+      width: innerWidth,
+      size: titleSize,
+      minSize: Math.min(titleSize, 9),
+      maxLines: 1,
+      lineHeight: 1.2,
+      overflow: "ellipsis",
+      family: options.titleFamily,
+      metrics,
+    });
+    if (fittedTitle.text.trim().length === 0 || fittedTitle.width > innerWidth + 1e-9) {
+      throw new Error(
+        `insetPanel inner width (${innerWidth}) is too narrow to render title "${options.title}" without overflow.`,
+      );
+    }
+    const minHeightForTitle = paddingY * 2 + fittedTitle.height;
+    if (height < minHeightForTitle - 1e-9) {
+      throw new Error(
+        `insetPanel height (${height}) is too short to contain its title and paddingY (${paddingY}); need at least ${Math.ceil(minHeightForTitle)}.`,
+      );
+    }
+    const titleRole = options.titleRole
+      ?? (options.titleColor && isColorRole(options.titleColor)
+        ? options.titleColor
+        : options.titleColor === undefined
+          ? (role ?? "note")
+          : undefined);
+    const titleColor = resolveColor(options.titleColor ?? titleRole, "#475569");
+    titlePlan = {
+      text: fittedTitle.text,
+      size: fittedTitle.size,
+      lineHeight: fittedTitle.lineHeight,
+      innerWidth,
+      color: titleColor,
+      role: titleRole,
+    };
+  }
+
+  const rect = scene.rect(x, y, width, height, {
+    color: strokeColor,
+    backgroundColor,
+    fillStyle: options.fillStyle ?? "solid",
+    strokeWidth,
+    dashed: options.dashed,
+    strokeStyle: options.strokeStyle,
+    cornerRadius,
+    roughness,
+    opacity,
+  });
+  if (role) mergeElementMeta(rect, { role });
+
+  const elements: ElementLike[] = [rect];
+
+  if (titlePlan) {
+    const titleEl = scene.text(x + paddingX, y + paddingY, titlePlan.text, {
+      size: titlePlan.size,
+      color: titlePlan.color,
+      width: titlePlan.innerWidth,
+      family: options.titleFamily,
+      lineHeight: titlePlan.lineHeight,
+      textRole: options.titleTextRole ?? "title",
+      role: titlePlan.role,
+    });
+    elements.push(titleEl);
+  }
+
+  if (options.group === true || (options.group !== false && elements.length > 1)) {
+    scene.group(elements);
+  }
+
+  return new PlacedBlock(elements, boundsFor([rect])).withBindingTarget(rect);
+}
+
+export interface KeyValueRowOptions {
+  /** Fixed key column width in px (recommended when aligning stacked rows). */
+  labelWidth?: number;
+  /** Horizontal gap between label and value columns in px (default: 10). */
+  gap?: number;
+  /** Shared font size in px when labelSize / valueSize are omitted (default: 12). */
+  fontSize?: number;
+  labelSize?: number;
+  valueSize?: number;
+  minSize?: number;
+  lineHeight?: number;
+  /** Max wrapped lines for the value column (default: 3). */
+  maxLines?: number;
+  /** Max wrapped lines for the label column (default: 2). */
+  labelMaxLines?: number;
+  overflow?: TextOverflow;
+  labelColor?: ColorRole | string;
+  valueColor?: ColorRole | string;
+  labelRole?: ColorRole;
+  valueRole?: ColorRole;
+  /** Shorthand semantic ColorRole applied to the value text when valueRole is omitted. */
+  role?: ColorRole;
+  /** Render the value in monospace (`family: 3` / `MONOSPACE`) with monospace metrics. */
+  monospace?: boolean;
+  labelFamily?: number;
+  valueFamily?: number;
+  /** Value alignment: "left" (default) or "right". */
+  valueAlign?: "left" | "right";
+  labelTextRole?: ElementTextRole;
+  valueTextRole?: ElementTextRole;
+  metrics?: TextMetrics;
+  balanceLines?: boolean;
+  /** Group label and value elements together (default: true). */
+  group?: boolean;
+}
+
+/**
+ * Draw an aligned key/value row within `[x, x + width]`, with optional monospace
+ * value rendering (`monospace: true` or `valueFamily: MONOSPACE`) and semantic roles.
+ */
+export function keyValueRow(
+  scene: Scene,
+  x: number,
+  y: number,
+  width: number,
+  label: string,
+  value: string,
+  options: KeyValueRowOptions = {},
+): PlacedBlock {
+  assertFiniteNumber("keyValueRow", "x", x);
+  assertFiniteNumber("keyValueRow", "y", y);
+  assertPositiveNumber("keyValueRow", "width", width);
+
+  const gap = options.gap ?? 10;
+  const fontSize = options.fontSize ?? 12;
+  const labelSize = options.labelSize ?? fontSize;
+  const valueSize = options.valueSize ?? fontSize;
+  const minSize = options.minSize ?? Math.min(labelSize, valueSize, 10);
+  const lineHeight = options.lineHeight ?? 1.22;
+  const maxLines = options.maxLines ?? 3;
+  const labelMaxLines = options.labelMaxLines ?? 2;
+  const overflow = options.overflow ?? "shrink";
+  const valueAlign = options.valueAlign ?? "left";
+  assertNonNegativeNumber("keyValueRow", "gap", gap);
+  assertPositiveNumber("keyValueRow", "fontSize", fontSize);
+  assertPositiveNumber("keyValueRow", "labelSize", labelSize);
+  assertPositiveNumber("keyValueRow", "valueSize", valueSize);
+  assertPositiveNumber("keyValueRow", "minSize", minSize);
+  assertPositiveNumber("keyValueRow", "lineHeight", lineHeight);
+  if (valueAlign !== "left" && valueAlign !== "right") {
+    throw new Error(`keyValueRow requires 'valueAlign' to be "left" or "right" (got ${String(valueAlign)}).`);
+  }
+
+  const labelFamily = options.labelFamily;
+  const valueFamily = options.valueFamily ?? (options.monospace ? MONOSPACE_FAMILY : undefined);
+  const metrics = metricsForScene(scene, options.metrics);
+
+  const available = width - gap;
+  if (available <= 2) {
+    throw new Error(`keyValueRow width (${width}) is too narrow for gap (${gap}).`);
+  }
+
+  let labelW: number;
+  let valueW: number;
+  if (options.labelWidth !== undefined) {
+    assertPositiveNumber("keyValueRow", "labelWidth", options.labelWidth);
+    if (options.labelWidth >= available) {
+      throw new Error(
+        `keyValueRow labelWidth (${options.labelWidth}) + gap (${gap}) must be less than width (${width}).`,
+      );
+    }
+    labelW = options.labelWidth;
+    valueW = available - labelW;
+  } else if (valueAlign === "right") {
+    const measuredLblW = Math.ceil(textWidth(label, labelSize, metrics, labelFamily)) + 4;
+    const measuredValW = Math.ceil(textWidth(value, valueSize, metrics, valueFamily)) + 4;
+    if (measuredLblW + measuredValW <= available) {
+      labelW = Math.max(1, measuredLblW);
+      valueW = available - labelW;
+    } else {
+      const minCol = Math.min(48, Math.floor(available / 2));
+      labelW = Math.max(minCol, Math.min(available - minCol, Math.round(available * 0.48), measuredLblW));
+      valueW = available - labelW;
+    }
+  } else {
+    const measuredLblW = Math.ceil(textWidth(label, labelSize, metrics, labelFamily)) + 4;
+    const minCol = Math.min(48, Math.floor(available / 2));
+    labelW = Math.max(minCol, Math.min(Math.floor(available * 0.42), measuredLblW));
+    valueW = available - labelW;
+  }
+
+  const fittedLabel = fitText(label, {
+    width: labelW,
+    size: labelSize,
+    minSize: Math.min(minSize, labelSize),
+    maxLines: labelMaxLines,
+    lineHeight,
+    overflow,
+    family: labelFamily,
+    metrics,
+  });
+  const fittedValue = fitText(value, {
+    width: valueW,
+    size: valueSize,
+    minSize: Math.min(minSize, valueSize),
+    maxLines,
+    lineHeight,
+    overflow,
+    family: valueFamily,
+    metrics,
+    balanceLines: options.balanceLines,
+  });
+
+  if (label.trim().length > 0 && fittedLabel.width > labelW + 1e-9) {
+    throw new Error(
+      `keyValueRow label column width (${labelW}) is too narrow to hold label "${label}" at minSize (${Math.min(minSize, labelSize)}).`,
+    );
+  }
+  if (value.trim().length > 0 && fittedValue.width > valueW + 1e-9) {
+    throw new Error(
+      `keyValueRow value column width (${valueW}) is too narrow to hold value "${value}" at minSize (${Math.min(minSize, valueSize)}).`,
+    );
+  }
+
+  const labelRole = options.labelRole
+    ?? (options.labelColor && isColorRole(options.labelColor)
+      ? options.labelColor
+      : options.labelColor === undefined
+        ? "note"
+        : undefined);
+  const valueRole = options.valueRole
+    ?? (options.valueColor && isColorRole(options.valueColor)
+      ? options.valueColor
+      : options.role ?? (options.valueColor === undefined ? "default" : undefined));
+
+  const labelColor = resolveColor(options.labelColor ?? labelRole, "#475569");
+  const valueColor = resolveColor(
+    options.valueColor ?? options.valueRole ?? options.role,
+    "#0f172a",
+  );
+  const labelTextRole = options.labelTextRole ?? "note";
+  const valueTextRole = options.valueTextRole ?? (isMonospaceFamily(valueFamily) ? "code" : "body");
+
+  const labelEl = scene.text(x, y, fittedLabel.text, {
+    size: fittedLabel.size,
+    color: labelColor,
+    width: labelW,
+    align: "left",
+    family: labelFamily,
+    lineHeight: fittedLabel.lineHeight,
+    textRole: labelTextRole,
+    role: labelRole,
+  });
+  const valueEl = scene.text(x + labelW + gap, y, fittedValue.text, {
+    size: fittedValue.size,
+    color: valueColor,
+    width: valueW,
+    align: valueAlign,
+    family: valueFamily,
+    lineHeight: fittedValue.lineHeight,
+    textRole: valueTextRole,
+    role: valueRole,
+  });
+
+  const elements = [labelEl, valueEl];
+  if (options.group !== false) scene.group(elements);
+  return new PlacedBlock(elements, boundsFor(elements));
+}
+
+export interface SegmentBarOptions {
+  /** Height of each discrete segment in px (default: 10). */
+  height?: number;
+  /** Horizontal gap between segments in px (default: 4). */
+  gap?: number;
+  /** Corner radius of each segment in px (default: 3). */
+  cornerRadius?: number;
+  strokeWidth?: number;
+  roughness?: number;
+  /** Semantic ColorRole for filled segments in t3-adaptive HTML/SVG. */
+  role?: ColorRole;
+  /** Fill color for completed segments (default: resolved from role or "#087f3f"). */
+  filledColor?: ColorRole | string;
+  /** Stroke color for completed segments (default: filledColor). */
+  filledStrokeColor?: ColorRole | string;
+  /** Fill color for unfilled segments (default: "transparent"). */
+  emptyColor?: ColorRole | string;
+  /** Stroke color for unfilled segments (default: "#cbd5e1"). */
+  emptyStrokeColor?: ColorRole | string;
+  /** Semantic ColorRole for unfilled segments (default: "note"). */
+  emptyRole?: ColorRole;
+  /** Opacity for unfilled segments from 0 to 100 (default: 60). */
+  emptyOpacity?: number;
+  /** Optional progress/gate label such as "4/4" or "3/4 blocks". */
+  label?: string;
+  labelPosition?: "right" | "left";
+  labelGap?: number;
+  labelSize?: number;
+  labelColor?: ColorRole | string;
+  labelRole?: ColorRole;
+  labelFamily?: number;
+  labelTextRole?: ElementTextRole;
+  metrics?: TextMetrics;
+  /** Group created elements together (default: true when multiple elements exist). */
+  group?: boolean;
+}
+
+/**
+ * Draw a discrete segmented progress/gate bar (`filled` of `total` segments)
+ * with an optional inline monospace label, fitted strictly inside `[x, x + width]`.
+ */
+export function segmentBar(
+  scene: Scene,
+  x: number,
+  y: number,
+  width: number,
+  filled: number,
+  total: number,
+  options: SegmentBarOptions = {},
+): PlacedBlock {
+  assertFiniteNumber("segmentBar", "x", x);
+  assertFiniteNumber("segmentBar", "y", y);
+  assertPositiveNumber("segmentBar", "width", width);
+
+  if (typeof total !== "number" || !Number.isInteger(total) || total < 1) {
+    throw new Error(`segmentBar requires an integer 'total' >= 1 (got ${String(total)}).`);
+  }
+  if (typeof filled !== "number" || !Number.isInteger(filled) || filled < 0 || filled > total) {
+    throw new Error(`segmentBar requires an integer 'filled' between 0 and total (${total}) (got ${String(filled)}).`);
+  }
+
+  const barHeight = options.height ?? 10;
+  const gap = options.gap ?? 4;
+  const cornerRadius = options.cornerRadius ?? 3;
+  const strokeWidth = options.strokeWidth ?? 1;
+  const roughness = options.roughness ?? 0;
+  const emptyOpacity = options.emptyOpacity ?? 60;
+  const labelPosition = options.labelPosition ?? "right";
+  const labelGap = options.labelGap ?? 8;
+  const labelSize = options.labelSize ?? 11.5;
+
+  assertPositiveNumber("segmentBar", "height", barHeight);
+  assertNonNegativeNumber("segmentBar", "gap", gap);
+  assertNonNegativeNumber("segmentBar", "cornerRadius", cornerRadius);
+  assertPositiveNumber("segmentBar", "strokeWidth", strokeWidth);
+  assertNonNegativeNumber("segmentBar", "roughness", roughness);
+  assertOpacity("segmentBar", "emptyOpacity", emptyOpacity);
+  assertNonNegativeNumber("segmentBar", "labelGap", labelGap);
+  assertPositiveNumber("segmentBar", "labelSize", labelSize);
+  if (labelPosition !== "right" && labelPosition !== "left") {
+    throw new Error(`segmentBar requires 'labelPosition' to be "right" or "left" (got ${String(labelPosition)}).`);
+  }
+
+  const metrics = metricsForScene(scene, options.metrics);
+  const hasLabel = options.label !== undefined && options.label.length > 0;
+  const labelFamily = options.labelFamily ?? MONOSPACE_FAMILY;
+  const labelLineHeight = 1.2;
+  const labelTextH = labelSize * labelLineHeight;
+  const labelW = hasLabel
+    ? Math.ceil(textWidth(options.label!, labelSize, metrics, labelFamily)) + 4
+    : 0;
+
+  const barWidth = hasLabel ? width - labelW - labelGap : width;
+  const segW = (barWidth - gap * (total - 1)) / total;
+  if (segW <= 0) {
+    throw new Error(
+      `segmentBar width (${width}) is too narrow for ${total} segments${hasLabel ? ` and label "${options.label}"` : ""}.`,
+    );
+  }
+
+  const totalH = Math.max(barHeight, hasLabel ? labelTextH : 0);
+  const barY = y + (totalH - barHeight) / 2;
+  const barStartX = hasLabel && labelPosition === "left" ? x + labelW + labelGap : x;
+
+  const filledRole = options.role
+    ?? (options.filledColor && isColorRole(options.filledColor) ? options.filledColor : undefined);
+  const filledFill = resolveColor(options.filledColor ?? filledRole, "#087f3f");
+  const filledStroke = resolveColor(options.filledStrokeColor ?? options.filledColor ?? filledRole, filledFill);
+
+  const emptyRole = options.emptyRole
+    ?? (options.emptyColor && isColorRole(options.emptyColor)
+      ? options.emptyColor
+      : options.emptyStrokeColor && isColorRole(options.emptyStrokeColor)
+        ? options.emptyStrokeColor
+        : options.emptyColor === undefined && options.emptyStrokeColor === undefined
+          ? "note"
+          : undefined);
+  const emptyFill = options.emptyColor !== undefined ? resolveColor(options.emptyColor) : "transparent";
+  const emptyStroke = resolveColor(options.emptyStrokeColor ?? emptyRole, "#cbd5e1");
+
+  const elements: ElementLike[] = [];
+  for (let i = 0; i < total; i += 1) {
+    const sx = barStartX + i * (segW + gap);
+    const isFilled = i < filled;
+    if (isFilled) {
+      const seg = scene.rect(sx, barY, segW, barHeight, {
+        color: filledStroke,
+        backgroundColor: filledFill,
+        fillStyle: "solid",
+        strokeWidth: Math.max(strokeWidth, 1.25),
+        cornerRadius,
+        roughness,
+      });
+      if (filledRole) mergeElementMeta(seg, { role: filledRole });
+      elements.push(seg);
+    } else {
+      const seg = scene.rect(sx, barY, segW, barHeight, {
+        color: emptyStroke,
+        backgroundColor: emptyFill,
+        fillStyle: "solid",
+        strokeWidth,
+        cornerRadius,
+        roughness,
+        opacity: emptyOpacity,
+      });
+      if (emptyRole) mergeElementMeta(seg, { role: emptyRole });
+      elements.push(seg);
+    }
+  }
+
+  if (hasLabel) {
+    const labelRole = options.labelRole
+      ?? (options.labelColor && isColorRole(options.labelColor)
+        ? options.labelColor
+        : options.labelColor === undefined
+          ? "note"
+          : undefined);
+    const labelColor = resolveColor(options.labelColor ?? labelRole, "#475569");
+    const labelTextRole = options.labelTextRole ?? (isMonospaceFamily(labelFamily) ? "code" : "note");
+    const labelX = labelPosition === "left" ? x : x + width - labelW;
+    const labelY = y + (totalH - labelTextH) / 2;
+    const labelEl = scene.text(labelX, labelY, options.label!, {
+      size: labelSize,
+      color: labelColor,
+      width: labelW,
+      align: labelPosition === "left" ? "left" : "right",
+      family: labelFamily,
+      lineHeight: labelLineHeight,
+      textRole: labelTextRole,
+      role: labelRole,
+    });
+    elements.push(labelEl);
+  }
+
+  if (options.group === true || (options.group !== false && elements.length > 1)) {
+    scene.group(elements);
+  }
+
+  return new PlacedBlock(elements, boundsFor(elements));
 }

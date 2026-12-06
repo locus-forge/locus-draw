@@ -10,7 +10,12 @@ import {
 import {
   inspectPageScene,
   inspectEditorialHatchPair,
+  legendMeasuredDimensions,
+  matchesLegendSilhouette,
   matchesRelationSample,
+  pageNoteElementId,
+  pageRoleElementId,
+  pageSceneParts,
   protectedSceneParts,
   protectedGroupGeometryCatalog,
   retainedAutoPageNoteOffsets,
@@ -26,11 +31,17 @@ import {
   reanchorDiagramLabels,
   anchoredLabelBox,
   matchesRelationLabelMetrics,
+  relationLabelMetrics,
   inspectDeclaredEndpointCorridors,
 } from "../presentation/relationLabels.js";
+import { wrapText as graphWrapText } from "../graph-layout/text.js";
+import { GRID_NOTE_PADDING } from "../presentation/gridLayout.js";
+import { modelCardTemplate } from "../presentation/cards/template.js";
+import { wrapPresentationText } from "../presentation/cards/text.js";
+import { nodeTextTiers } from "../presentation/presentation.js";
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { relationPresentation, diagramRouting } from '../presentation/profiles.js';
-import { EDITORIAL_V2_PROFILE, hasEditorialCardOptions, isRoleCardProfile, isDiagramPresentationProfile, routePaint } from "../presentation/profiles.js";
+import { ARCHIMATE_PROFILE, EDITORIAL_V2_PROFILE, isDiagramPresentationProfile, routePaint } from "../presentation/profiles.js";
 import { semanticElementId } from "../presentation/identity.js";
 import { DrawSceneError } from "../presentation/errors.js";
 import {
@@ -43,7 +54,7 @@ import type { Box, FitPolicy } from "../graph-layout/types.js";
 import type { SourceDiagnostic } from "../source/types.js";
 import type {
   DrawSceneInput, GeometryPatch, PresentationGeometry, PresentationInspection,
-  PresentationReconciliation, PresentationSnapshot, RelativeBox, SceneElementView,
+  PresentationReconciliation, PresentationSnapshot, RelativeBox, SceneElement, SceneElementView,
 } from "../scene/types.js";
 export * from "../presentation/routeGeometry.js";
 export {
@@ -66,28 +77,329 @@ type InspectionOptions = {
   baseline?: PresentationSnapshot;
   persistedGroups?: Readonly<Record<string, RelativeBox>>;
   savedNarrowEditorial?: boolean;
+  savedFlatLegendSamples?: boolean;
+  savedFlatPersonLegend?: boolean;
+  savedLegacyBullets?: boolean;
 };
+
+function elementsByIdMap(elements: readonly (SceneElement | null | undefined)[]) {
+  const byId = new Map<string, SceneElement>();
+  for (const element of elements) {
+    if (element && typeof element.id === 'string') byId.set(element.id, element);
+  }
+  return byId;
+}
+
+function isSavedLegacyBulletSnapshot(
+  model: ReturnType<typeof drawingModel>,
+  candidate: PresentationSnapshot | undefined,
+): boolean {
+  if (!candidate || !Array.isArray(candidate.elements) || !Array.isArray(candidate.geometry?.parts)) return false;
+  const byId = elementsByIdMap(candidate.elements);
+  const mappedIds = new Set(
+    candidate.geometry.parts
+      .filter((part): part is NonNullable<typeof part> => Boolean(part && typeof part.elementId === 'string'))
+      .map(part => part.elementId),
+  );
+  const mapped = candidate.elements.filter((element): element is SceneElement => Boolean(element && typeof element.id === 'string' && mappedIds.has(element.id)));
+  const handwritten = hasHandwrittenText(mapped);
+  const currentModel = { ...model, handwritten, savedLegacyBullets: false };
+  const legacyModel = { ...model, handwritten, savedLegacyBullets: true };
+  const currentTemplate = modelCardTemplate(currentModel);
+  const legacyTemplate = modelCardTemplate(legacyModel);
+  const appearances = model.layout.presentation?.nodeAppearance;
+  let matchedLegacyGeometry = false;
+  let matchedCurrentGeometry = false;
+
+  for (const node of model.nodes) {
+    const badge = appearances && Object.hasOwn(appearances, node.id) ? appearances[node.id]?.badge : undefined;
+    const texts = [node.label, node.technical?.responsibility, node.technical?.technology, node.technical?.tag, node.technical?.outcome, badge];
+    if (!texts.some(value => typeof value === 'string' && value.includes('•'))) continue;
+    const frame = byId.get(semanticElementId('node', node.id, 'shape'));
+    const width = model.layout.family === 'sequence' && frame && !frame.isDeleted && typeof frame.width === 'number'
+      ? frame.width : undefined;
+    let legacyLayout;
+    try {
+      legacyLayout = nodeTextTiers(node, {}, width, { template: legacyTemplate });
+    } catch {
+      continue;
+    }
+    let currentLayout;
+    try {
+      currentLayout = nodeTextTiers(node, {}, width, { template: currentTemplate });
+    } catch {
+      currentLayout = undefined;
+    }
+    if (frame && !frame.isDeleted && typeof frame.width === 'number' && typeof frame.height === 'number') {
+      const widthChanged = !currentLayout || Math.abs(legacyLayout.width - currentLayout.width) > 0.25;
+      const heightChanged = !currentLayout || Math.abs(legacyLayout.height - currentLayout.height) > 0.25;
+      if (widthChanged || heightChanged) {
+        if (Math.abs(frame.width - legacyLayout.width) <= 0.5 && Math.abs(frame.height - legacyLayout.height) <= 0.5) {
+          matchedLegacyGeometry = true;
+        } else if (currentLayout && Math.abs(frame.width - currentLayout.width) <= 0.5 && Math.abs(frame.height - currentLayout.height) <= 0.5) {
+          matchedCurrentGeometry = true;
+        }
+      }
+    }
+    const badgeShape = byId.get(semanticElementId('node', node.id, 'badge-shape'));
+    if (legacyLayout.badgeBox && badgeShape && !badgeShape.isDeleted
+      && typeof badgeShape.width === 'number' && typeof badgeShape.height === 'number') {
+      const currentBadge = currentLayout?.badgeBox;
+      const badgeChanged = !currentBadge
+        || Math.abs(legacyLayout.badgeBox.width - currentBadge.width) > 0.25
+        || Math.abs(legacyLayout.badgeBox.height - currentBadge.height) > 0.25;
+      if (badgeChanged) {
+        if (Math.abs(badgeShape.width - legacyLayout.badgeBox.width) <= 0.5
+          && Math.abs(badgeShape.height - legacyLayout.badgeBox.height) <= 0.5) {
+          matchedLegacyGeometry = true;
+        } else if (currentBadge
+          && Math.abs(badgeShape.width - currentBadge.width) <= 0.5
+          && Math.abs(badgeShape.height - currentBadge.height) <= 0.5) {
+          matchedCurrentGeometry = true;
+        }
+      }
+    }
+  }
+
+  if (isDiagramPresentationProfile(model.presentationProfile)) {
+    for (const edge of model.edges) {
+      const label = byId.get(semanticElementId('edge', edge.id, 'label'));
+      if (!label || label.isDeleted || typeof label.text !== 'string' || !label.text.includes('•')) continue;
+      const canonical = relationLabelMetrics(currentModel, edge)?.text;
+      if (!canonical) continue;
+      const matchesCopy = label.text === canonical
+        || (!canonical.includes('\n') && label.text.split('\n').length <= 3 && label.text.replaceAll('\n', ' ') === canonical);
+      if (!matchesCopy) continue;
+      const currentMetrics = relationLabelMetrics(currentModel, edge, undefined, label.text);
+      const legacyMetrics = relationLabelMetrics(legacyModel, edge, undefined, label.text);
+      if (currentMetrics && legacyMetrics && typeof label.width === 'number'
+        && Math.abs(legacyMetrics.width - currentMetrics.width) > 0.25) {
+        if (Math.abs(label.width - legacyMetrics.width) <= 0.5) matchedLegacyGeometry = true;
+        else if (Math.abs(label.width - currentMetrics.width) <= 0.5) matchedCurrentGeometry = true;
+      }
+    }
+  }
+
+  const legendAnatomyTextIds = new Set<string>();
+  const currentLegend = legendMeasuredDimensions(currentModel);
+  const legacyLegend = legendMeasuredDimensions(legacyModel);
+  if (currentLegend && legacyLegend) {
+    if (Math.abs(legacyLegend.width - currentLegend.width) > 0.25) {
+      const titleEl = byId.get(legacyLegend.titleId);
+      if (titleEl && !titleEl.isDeleted && typeof titleEl.width === 'number') {
+        if (Math.abs(titleEl.width - legacyLegend.width) <= 0.5) matchedLegacyGeometry = true;
+        else if (Math.abs(titleEl.width - currentLegend.width) <= 0.5) matchedCurrentGeometry = true;
+      }
+    }
+    if (legacyLegend.anatomyFrameId && legacyLegend.anatomyFrameWidth !== undefined && legacyLegend.anatomyFrameHeight !== undefined
+      && currentLegend.anatomyFrameWidth !== undefined && currentLegend.anatomyFrameHeight !== undefined
+      && (Math.abs(legacyLegend.anatomyFrameWidth - currentLegend.anatomyFrameWidth) > 0.25
+        || Math.abs(legacyLegend.anatomyFrameHeight - currentLegend.anatomyFrameHeight) > 0.25)) {
+      const anatomyFrame = byId.get(legacyLegend.anatomyFrameId);
+      if (anatomyFrame && !anatomyFrame.isDeleted && typeof anatomyFrame.width === 'number' && typeof anatomyFrame.height === 'number') {
+        if (Math.abs(anatomyFrame.width - legacyLegend.anatomyFrameWidth) <= 0.5
+          && Math.abs(anatomyFrame.height - legacyLegend.anatomyFrameHeight) <= 0.5) {
+          matchedLegacyGeometry = true;
+        } else if (Math.abs(anatomyFrame.width - currentLegend.anatomyFrameWidth) <= 0.5
+          && Math.abs(anatomyFrame.height - currentLegend.anatomyFrameHeight) <= 0.5) {
+          matchedCurrentGeometry = true;
+        }
+      }
+    }
+    const anatomyTexts: { id: string; legacyText: string; legacyHeight: number; currentHeight: number }[] = [];
+    if (legacyLegend.anatomyHeadingId && legacyLegend.anatomyHeadingText !== undefined
+      && legacyLegend.anatomyHeadingHeight !== undefined && currentLegend.anatomyHeadingHeight !== undefined) {
+      anatomyTexts.push({
+        id: legacyLegend.anatomyHeadingId,
+        legacyText: legacyLegend.anatomyHeadingText,
+        legacyHeight: legacyLegend.anatomyHeadingHeight,
+        currentHeight: currentLegend.anatomyHeadingHeight,
+      });
+    }
+    if (legacyLegend.anatomyNoteId && legacyLegend.anatomyNoteText !== undefined
+      && legacyLegend.anatomyNoteHeight !== undefined && currentLegend.anatomyNoteHeight !== undefined) {
+      anatomyTexts.push({
+        id: legacyLegend.anatomyNoteId,
+        legacyText: legacyLegend.anatomyNoteText,
+        legacyHeight: legacyLegend.anatomyNoteHeight,
+        currentHeight: currentLegend.anatomyNoteHeight,
+      });
+    }
+    legacyLegend.anatomySlots.forEach((legacySlot, index) => {
+      const currentSlot = currentLegend.anatomySlots[index];
+      if (currentSlot) {
+        anatomyTexts.push({
+          id: legacySlot.id,
+          legacyText: legacySlot.text,
+          legacyHeight: legacySlot.height,
+          currentHeight: currentSlot.height,
+        });
+      }
+    });
+    legacyLegend.rows.forEach((legacyRow, index) => {
+      const currentRow = currentLegend.rows[index];
+      if (currentRow && currentRow.id === legacyRow.id) {
+        anatomyTexts.push({
+          id: legacyRow.id,
+          legacyText: legacyRow.text,
+          legacyHeight: legacyRow.height,
+          currentHeight: currentRow.height,
+        });
+      }
+    });
+    for (const item of anatomyTexts) {
+      legendAnatomyTextIds.add(item.id);
+      if (Math.abs(item.legacyHeight - item.currentHeight) <= 0.25) continue;
+      const el = byId.get(item.id);
+      if (!el || el.isDeleted || typeof el.height !== 'number') continue;
+      if (el.text === item.legacyText && Math.abs(el.height - item.legacyHeight) <= 0.5) {
+        matchedLegacyGeometry = true;
+      } else if (Math.abs(el.height - item.currentHeight) <= 0.5) {
+        matchedCurrentGeometry = true;
+      }
+    }
+  }
+
+  const gridCellNoteIds = new Set(
+    (model.page?.notes ?? [])
+      .filter(note => Array.isArray(note.cell))
+      .map(note => pageNoteElementId(model, note.id)),
+  );
+  for (const element of mapped) {
+    if (element.isDeleted || element.type !== 'text' || element.id.startsWith('lm:node:')
+      || legendAnatomyTextIds.has(element.id)
+      || typeof element.originalText !== 'string' || !element.originalText.includes('•')
+      || typeof element.text !== 'string' || typeof element.width !== 'number'
+      || typeof element.height !== 'number' || typeof element.fontSize !== 'number') continue;
+    const isGridCellNote = gridCellNoteIds.has(element.id);
+    const wrapWidth = isGridCellNote ? Math.max(1, element.width - GRID_NOTE_PADDING * 2) : element.width;
+    const currentWrapped = isGridCellNote && !handwritten
+      ? graphWrapText(element.originalText, wrapWidth, element.fontSize)
+      : wrapPresentationText(currentModel, element.originalText, wrapWidth, element.fontSize);
+    const legacyWrapped = isGridCellNote && !handwritten
+      ? graphWrapText(element.originalText, wrapWidth, element.fontSize, undefined, { legacyBullets: true })
+      : wrapPresentationText(legacyModel, element.originalText, wrapWidth, element.fontSize);
+    const currentHeight = currentWrapped.split('\n').length * element.fontSize * 1.25;
+    const legacyHeight = legacyWrapped.split('\n').length * element.fontSize * 1.25;
+    if (Math.abs(legacyHeight - currentHeight) > 0.25) {
+      if (element.text === legacyWrapped && Math.abs(element.height - legacyHeight) <= 0.5) {
+        matchedLegacyGeometry = true;
+      } else if (Math.abs(element.height - currentHeight) <= 0.5) {
+        matchedCurrentGeometry = true;
+      }
+    }
+  }
+
+  return matchedLegacyGeometry && !matchedCurrentGeometry;
+}
+
+function isSavedFlatPersonLegendSnapshot(model: ReturnType<typeof drawingModel>, candidate: PresentationSnapshot | undefined) {
+  if (!candidate || !Array.isArray(candidate.elements) || !Array.isArray(candidate.geometry?.parts)) return false;
+  if (model.presentationProfile !== 'c4-reference-v1' || !model.page?.legend) return false;
+  const expected = pageSceneParts(model);
+  const personRoles = new Set(['legend-sample-head', 'legend-sample-torso']);
+  const personSampleIds = new Set(
+    [...expected]
+      .filter(([, part]) => personRoles.has(part.role))
+      .map(([id]) => id.replace(/:sample-(?:head|torso)$/u, ':sample')),
+  );
+  if (!personSampleIds.size) return false;
+  if (candidate.geometry.parts.some(part => personRoles.has(part?.role))) return false;
+  if (candidate.elements.some(element => element && !element.isDeleted
+    && (personRoles.has(element.part?.role ?? '')
+      || (typeof element.id === 'string' && (element.id.endsWith(':sample-head') || element.id.endsWith(':sample-torso')))))) return false;
+  const byId = elementsByIdMap(candidate.elements);
+  return [...personSampleIds].every(id => {
+    const element = byId.get(id);
+    return element && !element.isDeleted && element.type === 'rectangle';
+  });
+}
+
+function isSavedFlatLegendSnapshot(model: ReturnType<typeof drawingModel>, candidate: PresentationSnapshot | undefined) {
+  if (!candidate || !Array.isArray(candidate.elements) || !Array.isArray(candidate.geometry?.parts)) return false;
+  if (!model.page?.legend || typeof model.page.legend !== 'object' || model.page.legend.cardAnatomy !== undefined) return false;
+  const expected = pageSceneParts(model);
+  const expectedLineSamples = new Set(
+    [...expected].filter(([, part]) => part.role === 'legend-sample' && part.sampleNodeId && part.type === 'line').map(([id]) => id),
+  );
+  const silhouetteDetailRoles = new Set(['legend-sample-cap', 'legend-sample-fold', 'legend-sample-head', 'legend-sample-torso']);
+  const hasSilhouetteSample = expectedLineSamples.size > 0
+    || [...expected.values()].some(part => silhouetteDetailRoles.has(part.role));
+  if (!hasSilhouetteSample) return false;
+  if (candidate.geometry.parts.some(part => silhouetteDetailRoles.has(part?.role))) return false;
+  const byId = elementsByIdMap(candidate.elements);
+  if (candidate.elements.some(element => element && !element.isDeleted
+    && (silhouetteDetailRoles.has(element.part?.role ?? '')
+      || (typeof element.id === 'string' && (
+        element.id.endsWith(':sample-cap') || element.id.endsWith(':sample-fold')
+        || element.id.endsWith(':sample-head') || element.id.endsWith(':sample-torso')
+        || (element.type === 'line' && expectedLineSamples.has(element.id))
+      ))))) return false;
+  const flatExpected = pageSceneParts({ ...model, savedFlatLegendSamples: true });
+  const flatNodeSamples = [...flatExpected].filter(([, part]) => part.role === 'legend-sample' && part.sampleNodeId);
+  if (!flatNodeSamples.length) return false;
+  return flatNodeSamples.every(([id]) => {
+    const element = byId.get(id);
+    return element && !element.isDeleted && element.type === 'rectangle';
+  });
+}
 
 export function inspectPresentation(
   input: DrawSceneInput, current: PresentationSnapshot, options: InspectionOptions = {},
 ): PresentationInspection {
   const currentGeometry = inspectPresentationVariant(input, current, options);
+  if (currentGeometry.valid || currentGeometry.limited) return currentGeometry;
+  const reference = options.baseline ?? current;
+  let inspectedModel: ReturnType<typeof drawingModel> | null = null;
+  try {
+    const budget = createWorkBudget('inspection');
+    inspectSnapshotResources(current, budget, '/current');
+    if (options.baseline) inspectSnapshotResources(options.baseline, budget, '/baseline');
+    inspectedModel = drawingModel(input, { budget });
+  } catch {
+    inspectedModel = null;
+  }
+  const flat = options.savedFlatLegendSamples === undefined && inspectedModel !== null
+    && isSavedFlatLegendSnapshot(inspectedModel, reference);
+  const flatPerson = !flat && options.savedFlatPersonLegend === undefined && inspectedModel !== null
+    && isSavedFlatPersonLegendSnapshot(inspectedModel, reference);
+  const legacyBullets = options.savedLegacyBullets === undefined && inspectedModel !== null
+    && isSavedLegacyBulletSnapshot(inspectedModel, reference);
+  const compatOptions: InspectionOptions = {
+    ...options,
+    ...(flat ? { savedFlatLegendSamples: true } : {}),
+    ...(flatPerson ? { savedFlatPersonLegend: true } : {}),
+    ...(legacyBullets ? { savedLegacyBullets: true } : {}),
+  };
+  let fallbackResult = currentGeometry;
+  if (flat || flatPerson || legacyBullets) {
+    fallbackResult = inspectPresentationVariant(input, current, compatOptions);
+    if (fallbackResult.valid || fallbackResult.limited) return fallbackResult;
+  }
   if ((input.template ?? input.profile) !== EDITORIAL_V2_PROFILE || options.savedNarrowEditorial !== undefined
-    || currentGeometry.valid || currentGeometry.limited
-    || !currentGeometry.diagnostics.some(item => /^(PAGE_PART_POSITION_CHANGED|AREA_(MEMBER_OUTSIDE|NOTE_BOUNDARY|ROUTE_OUTSIDE))$/.test(item.code))) return currentGeometry;
+    || !fallbackResult.diagnostics.some(item => /^(PAGE_PART_POSITION_CHANGED|AREA_(MEMBER_OUTSIDE|NOTE_BOUNDARY|ROUTE_OUTSIDE))$/.test(item.code))) {
+    return fallbackResult;
+  }
   // Require one complete protected geometry, including areas and notes.
   try {
-    const narrow = inspectPresentationVariant(input, current, { ...options, savedNarrowEditorial: true });
-    return narrow.valid ? narrow : currentGeometry;
+    const narrowLegacyBullets = !legacyBullets && options.savedLegacyBullets === undefined && inspectedModel !== null
+      && isSavedLegacyBulletSnapshot({ ...inspectedModel, savedNarrowEditorial: true }, reference);
+    const narrow = inspectPresentationVariant(input, current, {
+      ...compatOptions,
+      savedNarrowEditorial: true,
+      ...(narrowLegacyBullets ? { savedLegacyBullets: true } : {}),
+    });
+    if (narrow.valid) return narrow;
+    return fallbackResult;
   } catch (error) {
     if (!(error instanceof Error) || !('code' in error) || error.code !== 'CARD_TEXT_OVERFLOW') throw error;
-    return currentGeometry;
+    return fallbackResult;
   }
 }
 
 function inspectPresentationVariant(
   input: DrawSceneInput, current: PresentationSnapshot,
-  { baseline, persistedGroups, savedNarrowEditorial }: InspectionOptions,
+  { baseline, persistedGroups, savedNarrowEditorial, savedFlatLegendSamples, savedFlatPersonLegend, savedLegacyBullets }: InspectionOptions,
 ): PresentationInspection {
   const budget = createWorkBudget('inspection');
   try {
@@ -97,6 +409,9 @@ function inspectPresentationVariant(
     ...drawingModel(input, {budget}),
     persistedGroups: baseline ? undefined : persistedGroups,
     savedNarrowEditorial,
+    savedFlatLegendSamples,
+    savedFlatPersonLegend,
+    savedLegacyBullets,
   };
   const diagnostics: SourceDiagnostic[] = [];
   const report = reportTo(diagnostics);
@@ -127,7 +442,7 @@ function inspectPresentationVariant(
   const elements = hydrateSnapshot(current),
     previous = baseline ? hydrateSnapshot(baseline) : undefined;
   model.handwritten = hasHandwrittenText(elements.filter(element => element.part));
-  model.cardHatches = cardHatchStyles((hasEditorialCardOptions(model.template) || isRoleCardProfile(model.template)) && previous ? previous : elements,
+  model.cardHatches = cardHatchStyles(model.template !== ARCHIMATE_PROFILE && previous ? previous : elements,
     element => element.part, model.template);
   const measuredRoutes = new Map<string, MeasuredRoute>();
   let unsupportedShape = false;
@@ -347,7 +662,16 @@ export function reconcilePresentation(
   let retainedAutoRoutes: PresentationGeometry["autoRoutes"];
   try {
   inspectSnapshotResources(previous, budget, '/previous'); inspectSnapshotResources(current, budget, '/current');
-  const model = drawingModel(input, {budget});
+  const baseModel = drawingModel(input, {budget});
+  const flatLegend = isSavedFlatLegendSnapshot(baseModel, previous);
+  const flatPerson = !flatLegend && isSavedFlatPersonLegendSnapshot(baseModel, previous);
+  const legacyBullets = isSavedLegacyBulletSnapshot(baseModel, previous);
+  const model = {
+    ...baseModel,
+    ...(flatLegend ? { savedFlatLegendSamples: true } : {}),
+    ...(flatPerson ? { savedFlatPersonLegend: true } : {}),
+    ...(legacyBullets ? { savedLegacyBullets: true } : {}),
+  };
   const diagnostics: SourceDiagnostic[] = [];
   const report = reportTo(diagnostics);
   inspectCatalog(model, current, report);
@@ -378,18 +702,42 @@ export function reconcilePresentation(
     };
   const before = hydrateSnapshot(previous);
   model.handwritten = hasHandwrittenText(before.filter(element => element.part));
-  if ((hasEditorialCardOptions(model.template) || isRoleCardProfile(model.template))) model.cardHatches = cardHatchStyles(before, element => element.part, model.template);
+  if (model.template !== ARCHIMATE_PROFILE) model.cardHatches = cardHatchStyles(before, element => element.part, model.template);
   const previousById = new Map(
     previous.elements.map((element) => [element.id, element]),
   );
   const currentById = new Map(
     current.elements.map((element) => [element.id, element]),
   );
+  const titleId = pageRoleElementId(model, 'title');
+  const prevTitle = previousById.get(titleId), curTitle = currentById.get(titleId);
   for (const [id, part] of protectedSceneParts(model)) {
     budget.charge('comparisons', 1, '/inspection/repair/page');
-    inspectEditorialHatchPair(model, part, currentById.get(id), currentById, report);
-    if (part.sample?.type === 'arrow' && !matchesRelationSample(currentById.get(id), part.sample))
-      report('LEGEND_SAMPLE_CHANGED', currentById.get(id), 'A repair cannot change the canonical relation sample.');
+    const curEl = currentById.get(id), prevEl = previousById.get(id);
+    const hatched = inspectEditorialHatchPair(model, part, curEl, currentById, report);
+    if (part.sample && !hatched && part.sample.fillStyle === 'hachure' && curEl?.fillStyle !== 'hachure') {
+      report('LEGEND_SAMPLE_CHANGED', curEl, 'The sample must retain the diagonal card fill.');
+    }
+    if (part.sample?.type === 'arrow' && !matchesRelationSample(curEl, part.sample))
+      report('LEGEND_SAMPLE_CHANGED', curEl, 'A repair cannot change the canonical relation sample.');
+    if ((part.sample?.type === 'line' || part.sample?.type === 'ellipse') && !matchesLegendSilhouette(curEl, part.sample))
+      report('LEGEND_SAMPLE_CHANGED', curEl, 'A repair cannot change the canonical legend silhouette.');
+    if (part.sample?.type === 'rectangle' && !hatched) {
+      if (!curEl || curEl.isDeleted
+        || (['strokeColor', 'backgroundColor', 'strokeStyle', 'strokeWidth', 'opacity', 'startArrowhead', 'endArrowhead'] as const)
+          .some(key => (curEl[key] ?? null) !== (part.sample![key] ?? null))) {
+        report('LEGEND_SAMPLE_CHANGED', curEl, 'A repair cannot change the canonical legend sample.');
+      }
+    }
+    if (part.mapped && part.role.startsWith('legend-')
+      && prevEl && curEl && !prevEl.isDeleted && !curEl.isDeleted
+      && prevTitle && curTitle && !prevTitle.isDeleted && !curTitle.isDeleted
+      && (Math.abs((curEl.x - curTitle.x) - (prevEl.x - prevTitle.x)) > 0.25
+        || Math.abs((curEl.y - curTitle.y) - (prevEl.y - prevTitle.y)) > 0.25
+        || Math.abs(curEl.width! - prevEl.width!) > 0.25
+        || Math.abs(curEl.height! - prevEl.height!) > 0.25)) {
+      report('PAGE_PART_POSITION_CHANGED', curEl, 'Legend parts must move only with their complete page group.');
+    }
   }
   for (const part of current.geometry.parts)
     if (["node", "edge"].includes(part.kind)) {

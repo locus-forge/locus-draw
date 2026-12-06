@@ -63,7 +63,8 @@ the `diagram` / `layout` namespaces.
 
 ## Scene
 
-`new Scene({ seed: 7, assetRegistry: null, background: "#ffffff" })`
+`new Scene({ seed: 7, target: "excalidraw", assetRegistry: null, background: "#ffffff" })`
+(pass `target: "t3-html"` for a 712 px T3 width budget, clean sans-serif metrics, and crisp `roughness: 0` defaults).
 
 Core primitives:
 
@@ -71,7 +72,7 @@ Core primitives:
 - `scene.ellipse(x, y, w, h, { color: BLUE, strokeWidth: 2 })`
 - `scene.line(points, { color: BLUE, strokeWidth: 2, dashed: false })`
 - `scene.arrow(points, { color: BLUE, strokeWidth: 2, dashed: false })`
-- `scene.text(x, y, content, { size: 18, color: BLUE, width, align: "left", valign: "top", style })`
+- `scene.text(x, y, content, { size: 18, color: BLUE, width, family, align: "left", valign: "top", style, textRole, role })` — when `style: "handwritten"` is active on `Scene`, non-monospace text defaults to `EXCALIFONT` (`5`), while explicit monospace families (`family: 3` / `MONOSPACE`, or `8`) are preserved. `textRole` (`"title" | "body" | "note" | "code"`) and `role` (`ColorRole`) are stored only in WeakMap HTML metadata and never alter `.excalidraw` JSON.
 
 SVG and bundled assets:
 
@@ -85,11 +86,41 @@ Serialization:
 - `scene.toJson({ indent: 2 })`
 - `scene.write(path)` writes an editable scene directly.
 - `await scene.export(outDir, options?)` uses Chromium to write the scene, PNG and diagnostics into a new directory. See the [JS/TS guide](../guides/javascript-authoring.md).
+- `scene.renderHtml(options?)` compiles the current `Scene` in pure Node into `{ artifact, diagnostics }` (`HtmlDiagramArtifact`) without launching Chromium.
+- `scene.toHtml(options?)` renders and packages self-contained HTML via `toHtmlDocument(...)`.
+- `await scene.writeHtml(path, options?)` writes self-contained HTML to disk.
 
-Grouping and bounds:
+Grouping, bounds, overlays, and semantic bindings:
 
 - `scene.bounds(elements?)` — bounds of the passed elements, or of the whole scene when omitted
-- `scene.group(elements)`
+- `scene.group(elements)` — returns a `PlacedBlock`; call `.withSemanticId(meta)` and `.withBindingTarget(element)` to attach HTML metadata (including optional `breadcrumb`, `kindLabel`, and `statusLabel`) without altering `.excalidraw` JSON.
+- `addHatchOverlay(scene, rect, { step: 10, pad: 4, color: "#94a3b8", strokeWidth: 1, opacity: 40, roughness: 0, direction: "/", group: false })` — pure, deterministic diagonal hatching lines clipped strictly inside a rectangle (`Bounds`, `PlacedBlock`, `ElementLike`, or `{ x, y, width, height }` / `{ x, y, w, h }`), useful for settled, archived, or draft cards. Also available as `layout.addHatchOverlay(...)`.
+- Analytical card primitives (exported at root and under `layout.*`; return `PlacedBlock` with WeakMap `mergeElementMeta` roles for `t3-adaptive` HTML/SVG + Excalidraw parity):
+  - `divider(scene, x, y, width, { color, role, strokeWidth, dashed, strokeStyle, opacity, roughness })` — crisp horizontal rule across `[x, x + width]` at `y`.
+  - `insetPanel(scene, x, y, width, height, { color, backgroundColor, role, title, titleSize, titleRole, cornerRadius, paddingX, paddingY, group })` — subtle tinted/bordered inner box (with `.withBindingTarget(rect)`) for formulas, metric comparisons, or callouts.
+  - `keyValueRow(scene, x, y, width, label, value, { labelWidth, gap, fontSize, monospace, valueAlign, labelRole, valueRole, role, maxLines, group })` — aligned key/value row with measured wrapping and optional monospace value (`monospace: true` or `valueFamily: MONOSPACE`, preserving fixed-width metrics even on handwritten scenes).
+  - `segmentBar(scene, x, y, width, filled, total, { height, gap, role, filledColor, emptyColor, emptyRole, label, labelPosition, labelSize, group })` — discrete progress/gate bar (`filled` of `total` segments) with optional inline monospace label fitted strictly inside `[x, x + width]`.
+
+### HTML Rendering (`@locus-forge/locus-draw/html`)
+
+```ts
+import {
+  renderSceneHtml,
+  toHtmlFragment,
+  toHtmlDocument,
+  bindingsFromFlow,
+  bindingsFromC4,
+  bindingsFromTree,
+} from "@locus-forge/locus-draw/html";
+```
+
+- Themes: `"t3-adaptive"` (default), `"editorial"`, and `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
+- Packaging targets: `"t3"` (compact responsive container for inline chat), `"standalone"` (complete document with theme toggle), and `"embed"` (inert embed fragment).
+- Viewer layouts: `layout: "stacked"` (default) or `layout: "split-right"` (side-by-side canvas + sticky master–detail inspector with search filtering on desktop widths, falling back to a stacked layout at `<= 640px`, with zero `vh` or `height: 100%` rules on `html`/`body`).
+- Packaging options: `initialSelection` (`{ kind: "node" | "edge" | "area"; id: string } | string`) auto-selects and opens an object's details on initial load; `headerMeta` renders a compact monospace metadata pill in the document header (`standalone`) or top meta bar (`t3` / fragment); `locale: "en" | "ru"` (default `"en"`) localizes built-in viewer UI controls, legend labels, search placeholder, empty state, and inspector actions.
+- Semantic details (`details` with `summary`, `detailsFormat: "commonmark-v1"`, `sources`, and optional structured header metadata `breadcrumb`, `kindLabel`, `statusLabel` on bindings or details) and tree folder branches (`parentId`) enable shape-matched hit targets, keyboard navigation, hover neighbor highlights, inspector drawers, and branch folding only where applicable.
+- Vertical fold reflow (`foldReflow: "auto" | "vertical" | "none"`, default `"auto"` on `RenderHtmlOptions`): automatically compacts collapsed `.ld-folded` subtrees in vertically separable layouts (indented trees, vertical roadmaps, collapsible swimlanes), shortens spanning vertical guides/frames/gridlines and SVG `viewBox`/height, auto-hides edges attached to folded nodes, and restores exact coordinates on expand while leaving horizontal, multi-column, and radial graphs untouched.
+- Card and section titles (`nodeCard`, `layout.section`, `layout.panel`, `layout.calloutRail`, templates, and `scene.text(..., { textRole: "title" })`) render with `font-weight="600"` and `.ld-text-title`, while ordinary body, note, badge, and monospace code text stay regular weight without altering `.excalidraw` JSON.
 
 ## GraphSpec / diagram.flow
 
@@ -207,7 +238,7 @@ checking the receiving API: they use different routing implementations.
 `note(...).attachTo(id, { side })` creates a gray folded-corner note card and a
 dashed connector back to the attached node. Use `annotation(id, spec)` for compact,
 unattached explanatory cards. An annotation is a small list of rows: each row may
-be a string or `{ text, role/color, size }`. Width is auto-sized from the title
+be a string or `{ text, role/color, family, size }`. Width is auto-sized from the title
 and rows by default, while `width`, `preferredWidth`, `minWidth`, `maxWidth`,
 `minHeight`, `maxHeight`, `padding`, `titleSize`, `itemSize`/`rowSize`,
 `titleGap`, `itemGap`/`rowGap`, and `strict` remain source-level knobs.
@@ -273,7 +304,7 @@ discovering missing text after the scene already exists.
 
 ### Measured text
 
-`fitText(content, { width, maxLines, size, minSize, lineHeight, overflow, id })`
+`fitText(content, { width, maxLines, size, minSize, lineHeight, overflow, id, family, metrics })`
 wraps by spaces and code delimiters (`_ . / :: → -`); hard-breaks only after
 delimiters fail. Policy: grow height to `maxLines`, then shrink the font to
 `minSize`, then apply `overflow`:
@@ -282,9 +313,14 @@ delimiters fail. Policy: grow height to `maxLines`, then shrink the font to
 - `"ellipsis"` — truncate to `maxLines` with `…`.
 - `"error"` — throw, message includes `id`.
 
-Returns `FittedText`: `{ text, lines, size, width, height, overflowed, warnings }`.
+Passing `family: 3` (`MONOSPACE`, or `8`) or `metrics: "monospace"` selects fixed-width
+monospace measurement (`monospaceTextWidth`) and delimiter-aware monospace wrapping,
+preserving indentation and internal spacing so metrics, formulas, paths, and code snippets
+do not clip or wrap unexpectedly.
 
-`textBox(scene, x, y, content, { width, ...FitTextOptions, color, align })` runs
+Returns `FittedText`: `{ text, lines, size, width, height, lineHeight, overflowed, warnings }`.
+
+`textBox(scene, x, y, content, { width, ...FitTextOptions, color, align, textRole })` runs
 `fitText` and places a real text element. Returns `{ element, block, bounds, fitted, overflowed, warnings }`.
 
 ### NodeCard
@@ -292,16 +328,21 @@ Returns `FittedText`: `{ text, lines, size, width, height, overflowed, warnings 
 `nodeCard(scene, spec)` — a grouped node primitive emitting ordinary
 `rectangle` / `text` / `image` elements (never a flattened SVG), all sharing one
 `groupId` so the card moves and edits as a unit. Text is measured and kept
-inside the frame padding by construction.
+inside the frame padding by construction. Use `spec.rows` (`ContentCardRow[]`)
+for mixed prose and monospace rows (`{ text, family: 3, role, color, size }`);
+per-row `family: 3` is preserved even on `style: "handwritten"` scenes.
 
 ```ts
 const card = nodeCard(scene, {
   id: "publish_batch",
   title: "publish_batch_with_optional_reindex",
   iconId: "robot_agent",            // optional
+  iconLayout: "header",             // "header" (default) or "left-column" (alias: icon_layout)
+  iconGap: 12,                      // optional gap beside icon (alias: icon_gap)
   bullets: ["batches pending documents", "optional reindex pass"],
   x: 0, y: 0,
   width: 320,                        // preferred 280–360, hard max ~420
+  minHeight: 112,                    // optional minimum height (alias: min_height)
   color: "default",                  // ColorRole or hex
   strict: false,                     // true → throw if text overflows
 });
@@ -330,16 +371,22 @@ const card = fitCard({
 ```
 
 `metrics: 'helvetica'` uses the shared `graph-layout/text` measurer, which supports
-Cyrillic. The default `approximate` keeps the earlier width estimate. `lineHeight`
-sets the line-height multiplier explicitly; the earlier default is `1.22`. Naming a
-font family does not switch metrics by itself. To match the calculation, the
-consumer must render with the same font and spacing.
+Cyrillic. `metrics: 'handwritten'` uses Excalifont advances, and `metrics: 'monospace'`
+(or per-row `family: 3` / `8`) uses fixed-width monospace advances (`monospaceTextWidth`)
+and delimiter-aware wrapping so monospace rows do not clip or wrap unexpectedly. The
+default `approximate` keeps the earlier proportional width estimate. `lineHeight` sets
+the line-height multiplier explicitly; the earlier default is `1.22`. Naming a
+proportional font family does not switch proportional metrics by itself; to match the
+calculation, the consumer must render with the same font and spacing.
 
-`title`, `rows` and `badge` hold the text calculation, coordinates, available
-width, and source lines. `height` grows with the content. The `maxLines`,
-`minSize`, `overflow`, `maxHeight` and `strict` limits keep their earlier meaning.
-`strict` rejects the card when even the smallest character does not fit the
-available width. Negative or zero widths are rejected.
+`title`, `rows`, `badge`, and `icon` hold the layout calculation, coordinates,
+available width, and source lines. `iconLayout: "left-column"` places the icon
+in a dedicated vertically centered left column beside the wrapped title, rows,
+and badge so the icon never collides with multi-line text. `height` grows with
+the content and honors `minHeight`. The `maxLines`, `minSize`, `overflow`,
+`maxHeight` and `strict` limits keep their earlier meaning. `strict` rejects
+the card when even the smallest character does not fit the available width.
+Negative or zero widths are rejected.
 
 The library does not know Map roles, diagram types, statuses, localization, or
 text-shortening rules. The consumer sets them. The root Node APIs `fitCard`,
@@ -654,9 +701,10 @@ computes the final parent bounds.
 ## Tree Layout
 
 Use `layout.tree(...)` when an agent should describe a top-down hierarchy as
-data instead of hand-placing every node. The helper creates measured
-`iconPanel` nodes, computes row heights and subtree widths, then connects
-parent/child relations as primary top-down edges.
+data instead of hand-placing every node. The helper creates measured grouped
+`nodeCard` cards (`iconLayout: "left-column"`) for icon-bearing nodes, computes
+row heights and subtree widths, then connects parent/child relations as primary
+top-down edges.
 
 ```ts
 const diagram = layout.tree(scene, {
@@ -826,7 +874,8 @@ const diagram = layout.fromMermaid(scene, `
 
 In tree scenario, solid unlabeled arrows become primary hierarchy. Dotted or
 labeled arrows become routed `secondaryEdges` that stay outside the main flow.
-Use `icons` or `defaultIconId` because tree nodes render as `iconPanel` blocks.
+Use `icons` or `defaultIconId` to render tree nodes as left-column `nodeCard`
+blocks; omit icons for compact pills.
 `nodeWidth` and `nodeHeight` size those blocks; pass `reservedTopBand` when the
 canvas has a title so routed edges keep clear of it. Without `scenario: "tree"`
 the default scenario lays nodes out by Mermaid level from `{ x, y }`. Refine

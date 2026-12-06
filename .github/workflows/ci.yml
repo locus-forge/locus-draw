@@ -38,6 +38,8 @@ jobs:
           actionlint -shellcheck=
           node --check scripts/pack-npm.mjs
           node --check scripts/public-readiness.mjs
+          node --check scripts/build-skill-catalog.mjs
+          node --check scripts/skill-catalog/catalog-lib.mjs
       - name: Full history and current tree
         run: |
           test "$(git rev-parse --is-shallow-repository)" = false
@@ -67,6 +69,7 @@ jobs:
           npm ci --no-audit --no-fund
           npm run release:check
           npm run typecheck
+          npm run catalog:check
           DRAW_VERSION=$(node -p 'require("./package.json").version')
           npm run pack:npm -- --version "$DRAW_VERSION" --out-dir "$RUNNER_TEMP/draw-archive"
       - uses: actions/upload-artifact@v7
@@ -84,6 +87,8 @@ jobs:
           node_modules/.bin/locus-draw --help
           cp "$GITHUB_WORKSPACE/tests/installed/skill/js-export.mjs" .
           node js-export.mjs
+          cp "$GITHUB_WORKSPACE/tests/installed/skill/probe.mjs" skill-probe.mjs
+          node skill-probe.mjs
           cp "$GITHUB_WORKSPACE/tests/installed/assets/browser.mjs" browser-icons.mjs
           node browser-icons.mjs
           node_modules/.bin/locus-draw compile --source "node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.puml" --out source.map.json
@@ -148,7 +153,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: draw-windows-candidate
           path: ${{ runner.temp }}/draw-archive

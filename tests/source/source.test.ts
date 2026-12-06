@@ -197,4 +197,97 @@ describe('standalone source boundary', () => {
       expect(isPlainText(text)).toBe(typeof text === 'string' && !text.includes('<b>'));
     }
   });
+
+  it('admits Unicode bullet lines in card body and hints toward "• " when Markdown list syntax is used', () => {
+    const bulletBody = '• Parses collapsed details and code fences\n• Isolates block formulas and TOC\n• Splits lists, quotes, and tables';
+    const withBullets: DiagramSource = {
+      ...source,
+      profile: 'editorial-v5',
+      nodes: [{ id: 'api', label: 'Parse Markdown', technology: 'Text.kt :: parseMarkdownBlocks', body: bulletBody }, source.nodes[1]],
+    };
+    const admitted = validateDiagramSource(withBullets);
+    expect(admitted.nodes[0].body).toBe(bulletBody);
+    const printed = printPlantumlSource(admitted);
+    const reparsed = parsePlantumlSource(printed);
+    expect(reparsed.diagnostics).toEqual([]);
+    expect(reparsed.source.nodes[0].body).toBe(bulletBody);
+
+    // Inline hyphens inside bullet lines remain valid plain text.
+    expect(validateDiagramSource({
+      ...source,
+      nodes: [{ id: 'api', label: 'API', body: '• Handles $10–$20 ranges - no markup\n• Preserves step-by-step order' }, source.nodes[1]],
+    }).nodes[0].body).toContain('step-by-step');
+
+    // Markdown list prefixes in card body fail with INVALID_TEXT and point to "• " (U+2022).
+    for (const badBody of [
+      '- First item\n- Second item',
+      '* Star item',
+      '+ Plus item',
+      '1. Ordered item\n2. Next item',
+      'Summary:\n  - Indented bullet',
+      '• Canonical bullet\n- Stray markdown bullet',
+    ]) {
+      const rows = diagnostics(() => validateDiagramSource({
+        ...source,
+        nodes: [{ id: 'api', label: 'API', body: badBody }, source.nodes[1]],
+      }));
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ code: 'INVALID_TEXT', path: '/nodes/0/body' });
+      expect(rows[0].message).toContain('• ');
+      expect(rows[0].message).toContain('U+2022');
+      expect(rows[0].message).toContain('details');
+    }
+
+    // PlantUML $descr with Markdown list syntax surfaces the same hint with source location.
+    const pumlBulletErr = diagnostics(() => parsePlantumlSource(puml('Component(api, "API", "Express", "- First\\n- Second")'), { sourcePath: 'bullets.puml' }));
+    expect(pumlBulletErr[0]).toMatchObject({ code: 'INVALID_TEXT', path: '/nodes/0/body', sourcePath: 'bullets.puml', line: 7 });
+    expect(pumlBulletErr[0].message).toContain('• ');
+
+    // Non-list markup, HTML, links, fences, headings, and control characters stay strictly rejected with the standard message.
+    for (const unsafeBody of [
+      '<b>bold</b>',
+      '• Item with <script>alert(1)</script>',
+      '## Heading\n- Mixed list',
+      '```text\ncode\n```',
+      '• See [docs](https://example.test)',
+      '• Control\u0007bell',
+      '<b>HTML</b>\n- plus list',
+    ]) {
+      const rows = diagnostics(() => validateDiagramSource({
+        ...source,
+        nodes: [{ id: 'api', label: 'API', body: unsafeBody }, source.nodes[1]],
+      }));
+      expect(rows).toEqual([{ code: 'INVALID_TEXT', path: '/nodes/0/body', message: 'Use plain text without markup or control characters.' }]);
+    }
+
+    // Invisible characters inside bulleted body remain rejected with INVISIBLE_TEXT.
+    expect(diagnostics(() => validateDiagramSource({
+      ...source,
+      nodes: [{ id: 'api', label: 'API', body: '• Visible\u200bhidden' }, source.nodes[1]],
+    })).map(row => row.code)).toContain('INVISIBLE_TEXT');
+
+    // Non-body fields still reject Markdown list syntax without emitting the card-body bullet hint.
+    const nonBodyCases: { candidate: DiagramSource; path: string }[] = [
+      { candidate: { ...source, title: '- Title' }, path: '/title' },
+      { candidate: { ...source, question: '1. Which service?' }, path: '/question' },
+      { candidate: { ...source, nodes: [{ id: 'api', label: '- API' }, source.nodes[1]] }, path: '/nodes/0/label' },
+      { candidate: { ...source, nodes: [{ id: 'api', label: 'API', tag: '- TAG' }, source.nodes[1]] }, path: '/nodes/0/tag' },
+      { candidate: { ...source, nodes: [{ id: 'api', label: 'API', technology: '* Express' }, source.nodes[1]] }, path: '/nodes/0/technology' },
+      {
+        candidate: {
+          ...source,
+          profile: 'task-card-v1',
+          nodes: [{ id: 'api', label: 'API', outcome: '- Done' }, source.nodes[1]],
+        },
+        path: '/nodes/0/outcome',
+      },
+      { candidate: { ...source, relations: [{ ...source.relations![0], label: '- writes' }] }, path: '/relations/0/label' },
+      { candidate: { ...source, areas: [{ id: 'zone', title: '- Zone', nodes: ['api'] }] }, path: '/areas/0/title' },
+      { candidate: { ...source, page: { footer: '- Footer item' } }, path: '/page/footer' },
+    ];
+    for (const { candidate, path } of nonBodyCases) {
+      const rows = diagnostics(() => validateDiagramSource(candidate));
+      expect(rows).toContainEqual({ code: 'INVALID_TEXT', path, message: 'Use plain text without markup or control characters.' });
+    }
+  });
 });

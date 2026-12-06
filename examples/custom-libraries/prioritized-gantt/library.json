@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "name": "prioritized-gantt",
+  "version": "1.0.0",
+  "description": "Prioritized Gantt swimlanes (P0/P1/P2), proportional progress bars, decision milestones, bound dependency arrows, and split-right HTML inspector wiring.",
+  "guidance": "./SKILL.md",
+  "themes": [
+    {
+      "name": "GANTT_THEME",
+      "module": "./themes/gantt.mjs",
+      "export": "GANTT_THEME",
+      "summary": "Priority lane tones (P0/P1/P2), task status colors, gridlines, and timeline spacing tokens."
+    }
+  ],
+  "components": [
+    {
+      "name": "ganttTaskBar",
+      "kind": "card",
+      "module": "./components/gantt.mjs",
+      "export": "ganttTaskBar",
+      "style": "function",
+      "summary": "Task bar with proportional progress fill, bottom progress meter, measured label, and completion counter (e.g. 4/5).",
+      "props": [
+        { "name": "title", "type": "string", "required": true, "description": "Task display title" },
+        { "name": "width", "type": "number", "required": false, "default": 180 },
+        { "name": "done", "type": "number", "required": false, "description": "Completed unit count" },
+        { "name": "total", "type": "number", "required": false, "description": "Total unit count" },
+        { "name": "progress", "type": "number", "required": false, "description": "Fractional progress 0..1 when done/total are omitted" },
+        { "name": "priority", "type": "\"P0\" | \"P1\" | \"P2\"", "required": false },
+        { "name": "status", "type": "\"done\" | \"active\" | \"risk\" | \"blocked\" | \"planned\"", "required": false },
+        { "name": "id", "type": "string", "required": false },
+        { "name": "parentId", "type": "string", "required": false }
+      ],
+      "returns": "PlacedBlock"
+    },
+    {
+      "name": "ganttMilestone",
+      "kind": "card",
+      "module": "./components/gantt.mjs",
+      "export": "ganttMilestone",
+      "style": "function",
+      "summary": "Decision or release milestone diamond (◆) with optional measured label and native binding target.",
+      "props": [
+        { "name": "title", "type": "string", "required": true },
+        { "name": "size", "type": "number", "required": false, "default": 22 },
+        { "name": "labelSide", "type": "\"right\" | \"left\"", "required": false, "default": "right" },
+        { "name": "id", "type": "string", "required": false },
+        { "name": "parentId", "type": "string", "required": false }
+      ],
+      "returns": "PlacedBlock"
+    },
+    {
+      "name": "ganttDependency",
+      "kind": "connector",
+      "module": "./components/gantt.mjs",
+      "export": "ganttDependency",
+      "style": "function",
+      "summary": "Native-bound orthogonal dependency connector (blocking, handoff, advisory) with optional HTML edge binding.",
+      "props": [
+        { "name": "kind", "type": "\"blocking\" | \"handoff\" | \"advisory\"", "required": false, "default": "blocking" },
+        { "name": "label", "type": "string", "required": false },
+        { "name": "from", "type": "string", "required": false, "default": "right" },
+        { "name": "to", "type": "string", "required": false, "default": "left" },
+        { "name": "id", "type": "string", "required": false }
+      ],
+      "returns": "RoutedConnection"
+    },
+    {
+      "name": "ganttSwimlane",
+      "kind": "frame",
+      "module": "./components/gantt.mjs",
+      "export": "ganttSwimlane",
+      "style": "function",
+      "summary": "Collapsible priority swimlane header (P0/P1/P2) paired with a foldable body band for HTML vertical reflow.",
+      "props": [
+        { "name": "id", "type": "string", "required": true },
+        { "name": "priority", "type": "\"P0\" | \"P1\" | \"P2\"", "required": false, "default": "P1" },
+        { "name": "title", "type": "string", "required": true },
+        { "name": "width", "type": "number", "required": true },
+        { "name": "bodyHeight", "type": "number", "required": true },
+        { "name": "trackLabels", "type": "string[]", "required": false }
+      ],
+      "returns": "{ header, body, block, bodyTop, bodyBottom, trackY }"
+    },
+    {
+      "name": "prioritizedGantt",
+      "kind": "composite",
+      "module": "./components/gantt.mjs",
+      "export": "prioritizedGantt",
+      "style": "function",
+      "summary": "High-level Prioritized Gantt roadmap builder emitting editable Excalidraw scenes and split-right interactive HTML.",
+      "props": [
+        { "name": "spec", "type": "PrioritizedGanttSpec", "required": true, "description": "Columns, P0/P1/P2 lanes, tasks, milestones, and dependencies" },
+        { "name": "theme", "type": "typeof GANTT_THEME", "required": false }
+      ],
+      "returns": "PrioritizedGanttResult"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Platform Release Roadmap",
+      "path": "./examples/platform-release-gantt.mjs",
+      "summary": "Three-lane P0/P1/P2 release Gantt with proportional progress fills, decision gates, dependencies, and split-right HTML export."
+    }
+  ]
+}

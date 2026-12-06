@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-12-04T18:31:16Z"
-source_commit: "4af2d4deb3eb"
-update_event: "sync"
-context: "changes=M files=5"
+updated: "2026-12-06T00:21:42Z"
+source_commit: "56a640242adf"
+update_event: "user_request"
+context: "changes=L files=17"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -48,7 +48,7 @@ choices, and optional prepared reading-key content. Relations carry separate
 evidence, assets, cue approval or UI state. `profile` is explicit; `template`
 selects an existing saved template when a document consumer needs it. Supported
 markers include `legacy`, `e2`, `c4-2b`, compact structure, scenario candidate,
-ArchiMate application, C4 reference, `c4-modern-v1`, `c4-modern-v2`, and `editorial-v1` through `editorial-v4`. Family is semantic, component,
+ArchiMate application, C4 reference, `c4-modern-v1`, `c4-modern-v2`, `editorial-v1` through `editorial-v5`, and `task-card-v1`. Family is semantic, component,
 sequence or decision. Existing IDs, seeds, paint order and profile measurements
 are retained. Unknown profiles fail before placement.
 The modern C4 profile uses warm paper, role-colored faces and badges, tinted
@@ -57,7 +57,7 @@ Its primary and supporting arrows use the width and head resolved from the autho
 relation style. Label placement and move repair measure the two open wings or the
 filled triangle, including the stroke width and short final segment.
 
-For editorial-v2 through editorial-v4 and modern C4, `layout.presentation.nodeAppearance`
+For editorial-v2 through editorial-v5 and modern C4, `layout.presentation.nodeAppearance`
 maps selected node IDs to their explicit `iconId`, `shape` and `badge` fields.
 Each entry has at least one field. A missing field inherits the selected template.
 Membership, role compatibility, badge length and canonical catalog IDs are checked
@@ -73,7 +73,7 @@ Pass the file key to `catalogIconForFile` from `assets/browser` to recover its I
 
 The editorial markers select distinct native templates: v1 retains its outlined
 tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifiers,
-14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. V4 puts the title first and suppresses the generic component label and glyph on action cards. All four retain the paper background,
+14-unit body text and a thin subdued frame. V3 adds a labeled role glyph, cylinder and decision silhouettes, and a dashed external treatment. V4 puts the title first and suppresses the generic component label and glyph on action cards. V5 raises body text to 16, metadata to 14, edge labels to 15, and badges/tags to 13, adds an 8-unit body gap, uses `320`/`420`/`520` tiers with `maxHeight: 1200`, enables non-ASCII Helvetica typography advances, balances wrapped titles automatically, keeps default `kind: "artifact"` rectangles unfolded unless given explicit `shape: "document"`, places `badge` consistently on its own secondary row directly beneath the title (`editorial-v4` and `c4-modern-v2` preserve inline-when-fits placement for saved-bundle compatibility), and joins `editorial-v4`, `c4-modern-v2`, and `task-card-v1` in supporting `layout.presentation.cardWidthPolicy` (`tier` or `fit-title` with caps in `320..640`) and bounded `layout.presentation.nodeWidths` (`240..640`) with width priority `requestedWidth -> nodeWidths -> cardWidthPolicy -> nodeSizes`. Scene inspection (`inspectPresentation`) and live repair (`reconcilePresentation`) also retain cold-open compatibility for previously saved flat-rectangle legend swatches (`savedFlatLegendSamples`). All five editorial profiles retain the paper background,
 accent identity and native editable text. Saved geometry keeps its exact marker;
 scene admission rejects parts from different editorial templates.
 
@@ -147,12 +147,12 @@ encode the cross-record refinement.
 | Hint | Exactly one `SourceHint` form: row/column/lane list, or node with place/below/rightOf |
 | Route and port side | top/right/bottom/left (`graph-layout/pipeline.ts`, source port contract) |
 | Relation line / colour token | solid/dashed/dotted / default/api/accent/muted (`nativePresentation.js:nativeEdgeStyle`) |
-| Card size / routing | `cardSizesForProfile(template ?? profile)` includes `extra-wide` for `editorial-v2` through `editorial-v4` / orthogonal, rounded, straight, curved |
+| Card size / routing | `cardSizesForProfile(template ?? profile)` includes `extra-wide` for `editorial-v2` through `editorial-v5` and `compact` for `task-card-v1` (`nodeWidths` `240..640` and `cardWidthPolicy` on title-first profiles and `task-card-v1`) / orthogonal, rounded, straight, curved |
 | Area style | dashed/tinted/outline (`areas.js:areaStyle`) |
 | Label anchor | Required at in [0.1,0.9], side above/below/left/right, gap in [8,24]; or literal `auto` |
 | Port fraction | Required finite at in [0.1,0.9] after source projection |
 | Note tone | normal/aside; omitted retains the existing default |
-| Legend | auto forbids items; declared requires items. Each sample selects exactly one node/relation/area. Position bottom/bottom-right |
+| Legend | auto forbids items; declared requires items. Each sample selects exactly one node/relation/area and renders matching silhouettes (`cylinder`, `hexagon`, `document`, dashed frames). Position `bottom`/`bottom-right`. Optional `cardAnatomy` (`boolean \| {title?,slots?,note?}`) appends a Card Anatomy key |
 | Guide shape | rectangle/diamond/ellipse: native Excalidraw shape primitives |
 | Guide body | rectangle/hexagon/cylinder/document. The native key uses `cardBodyParts` for composite shapes. |
 | Guide glyph | person/software-system/container/component/data-store/artifact/decision/application-process/application-component/data-object (`cards/glyphs.js`); null or omission draws no glyph |
@@ -279,6 +279,15 @@ editorial 48/64) and permits bounded growth for adjacent labels that cannot fit
 in three whole-word lines. Explicit gaps, including gaps in older saved inputs,
 remain authoritative. Growth stays at most 240 and within the grid envelope's
 Fit allowance; it does not grant more solver work or guarantee a dense layout.
+
+Grid layout exposes per-boundary `columnGaps[]` and `rowGaps[]` alongside the
+base `gap` tuple. When `layout.areas` is present, only the specific row
+boundaries entering a titled area or transitioning between different areas
+reserve the area's wrapped header height and frame clearance, and only
+column boundaries entering or exiting an area reserve horizontal frame
+separation. Same-area sibling rows and columns keep the base `gap`, explicit
+gaps that already exceed the required headroom stay unchanged, and cold
+inspection continues to admit complete pre-widening saved pages.
 
 Horizontal straight candidates try display wrapping before a detour. Authored
 newlines remain exact, vertical labels retain their height, and source/model

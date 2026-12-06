@@ -3,8 +3,27 @@ export {
   AssetRegistry,
   BUNDLED_PACKS,
   bundledManifest,
+  detectImageMimeType,
   getAssetDescriptor,
+  loadConfiguredAssets,
+  loadConfiguredAssetsSync,
+  loadCustomPack,
   searchAssets,
+  searchCustomPack,
+} from "./assets/registry.js";
+export type {
+  AssetOptions,
+  AssetRegistryOptions,
+  CustomAssetDescriptor,
+  CustomAssetManifestItem,
+  CustomAssetSearchResult,
+  CustomPackManifest,
+  ImageMimeType,
+  LoadConfiguredAssetsOptions,
+  LoadPackOptions,
+  LoadedCustomPack,
+  MergeRegistryEntry,
+  PrefixRegistryOptions,
 } from "./assets/registry.js";
 export {
   ASSET_CATEGORIES,
@@ -51,7 +70,8 @@ export type {
 } from "./authoring/bindings.js";
 export { BLUE, GRAY, GREEN, LIGHT_GRAY, RED } from "./authoring/colors.js";
 export { measureText } from "./authoring/text.js";
-export { EXCALIFONT, SCENE_EPOCH, Scene, TextStyle } from "./authoring/scene.js";
+export { EXCALIFONT, MONOSPACE, SCENE_EPOCH, Scene, TextStyle } from "./authoring/scene.js";
+export type { AssetPlacementOptions, EmbedImageOptions, SceneOptions, TextOptions } from "./authoring/scene.js";
 export { writeArchitectureSemanticRedraw, writeLocusDrawArchitecture } from "./authoring/examples.js";
 export { readSemanticRedrawSpec, validateSemanticRedrawSpec, writeSemanticRedrawDiagram } from "./authoring/redraw/spec.js";
 export { SEMANTIC_FIGURE_NAMES } from "./authoring/redraw/figure.js";
@@ -166,10 +186,18 @@ export type { ElementLike, PointTuple } from "./authoring/bounds.js";
 export * as layout from "./authoring/layout.js";
 
 // MVP measured-text + NodeCard + validation surface.
-export { CHAR_WIDTH_RATIO, fitText, fit_text, textBox, text_box } from "./authoring/text.js";
-export type { FitTextOptions, FittedText, PlacedTextBox, TextBoxOptions, TextOverflow } from "./authoring/text.js";
+export { CHAR_WIDTH_RATIO, fitText, fit_text, isMonospaceFamily, monospaceTextWidth, textBox, text_box } from "./authoring/text.js";
+export type { FitTextOptions, FittedText, PlacedTextBox, TextBoxOptions, TextMetrics, TextOverflow } from "./authoring/text.js";
 export { fitCard, fit_card } from "./card/fit.js";
-export type { ContentCardRow, FitCardOptions, FittedCard, FittedCardBadge, FittedCardLine } from "./card/fit.js";
+export type {
+  CardIconLayout,
+  ContentCardRow,
+  FitCardOptions,
+  FittedCard,
+  FittedCardBadge,
+  FittedCardIcon,
+  FittedCardLine,
+} from "./card/fit.js";
 export {
   AMBER,
   Colors,
@@ -226,3 +254,29 @@ export type {
   ValidationIssue,
   ValidationResult,
 } from "./authoring/validate.js";
+export { inspectSceneQuality } from "./authoring/quality.js";
+export type {
+  QualityCheckOptions,
+  QualityFinding,
+  QualityFindingCode,
+  QualitySeverity,
+  SceneQualityMetrics,
+  SceneQualityReport,
+} from "./authoring/quality.js";
+export {
+  addHatchOverlay,
+  divider,
+  insetPanel,
+  keyValueRow,
+  segmentBar,
+} from "./authoring/primitives.js";
+export type {
+  DividerOptions,
+  HatchOverlayOptions,
+  HatchOverlayRect,
+  InsetPanelOptions,
+  KeyValueRowOptions,
+  SegmentBarOptions,
+} from "./authoring/primitives.js";
+export { renderSceneHtml, toHtmlFragment, toHtmlDocument, bindingsFromFlow, bindingsFromC4, bindingsFromTree } from "./html/index.js";
+export type * from "./html/index.js";

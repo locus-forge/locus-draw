@@ -10,7 +10,7 @@ format and destination. Draw text uses PlantUML for layout and transfers its
 composition to Excalidraw. Draw code uses the public JS/TS API to compose
 scenes from data, templates, or explicit placement.
 
-For schema-v1 diagrams, [choose the card presentation](references/presentation-profiles.md) to compare editorial and C4 role cards, select catalog icons, or customize a node.
+For schema-v1 diagrams, [choose the card presentation](references/presentation-profiles.md) (defaulting standard C4 overviews to `c4-reference-v1`, workflows to `editorial-v5`, and task boards to `task-card-v1`), select catalog icons, or customize a node.
 
 ## First setup and route
 
@@ -32,13 +32,48 @@ Apply the selected appearance explicitly. For handwritten, use
 `new Scene({ style: "handwritten" })` or `buildDiagramSpec(spec, { style: "handwritten" })`
 in JS/TS; for PlantUML transfer, use `build --style handwritten`. This preset uses
 Excalifont throughout and keeps solid card fills.
-Open [settings](references/settings.md) for precedence examples or to save a preference.
+Open [settings](references/settings.md) for precedence examples, custom
+`assetPacks` and `libraries`, or to save a preference.
+
+When `locus-draw settings` reports project or user `assetPacks` or `libraries`
+(including conventional `.locus/draw/library/` or `~/.locus-draw/library/`
+libraries), or when an active companion domain skill defines custom icons, JS
+card helpers, or visual conventions, inspect configured libraries statically
+before authoring:
+
+```sh
+npx --no-install locus-draw library list
+npx --no-install locus-draw library show <name> --json
+```
+
+`library list` and `library show` are strictly read-only and never execute
+library JavaScript. Importing a library's `.mjs` components or themes in Node
+executes module top-level code, so only import modules from libraries trusted
+for the current task (such as explicitly configured or user-approved libraries;
+do not blindly execute code auto-discovered inside an untrusted third-party
+checkout). For trusted active libraries, read `guidancePath` (`SKILL.md`),
+prefer their components, theme tokens, and `AssetRegistry.fromConfig()` packs
+over Draw's default card styles and bundled icons, and keep Draw responsible for
+layout, routing, export, and visual verification.
+
+Draw bundles four icon packs (`core`, `trading`, `general`, `tech`) and supports
+optional external packs (such as `science`, `humanities`, and `football`) via
+`assetPacks`. Discover icons progressively in small batches rather than dumping
+full catalogs:
+
+```sh
+npx --no-install locus-draw assets packs
+npx --no-install locus-draw assets --pack tech groups
+npx --no-install locus-draw assets --pack tech list --group backend-cloud-net --limit 16 --offset 0
+npx --no-install locus-draw assets search "load balancer" --pack tech --group backend-cloud-net --limit 5
+```
 
 | Need | Route |
 | --- | --- |
 | Editable scene or image from PlantUML | **Draw text.** Open the catalog's PlantUML page, then [transfer](references/transfer.md) for the scene, PNG, and optional SVG. |
 | Image rendered by PlantUML itself | **Native PlantUML.** Use the same PlantUML page and source. Choose [PNG](references/transfer.md#native-png) or [SVG](references/transfer.md#native-svg). |
 | Code, templates, or custom composition | **Draw code.** Open the catalog's JavaScript page, then [JS/TS authoring](references/javascript-authoring.md) for the API, style, and export. |
+| Self-contained interactive HTML/SVG (no Chromium) | **Draw HTML.** Use `new Scene({ target: "t3-html" })` with `scene.toHtml()` or `scene.writeHtml()`; see [JS/TS HTML export](references/javascript-authoring.md#export-self-contained-html). |
 
 To place a finished fragment in another scene, follow [Reuse an SVG diagram](references/javascript-authoring.md#reuse-an-svg-diagram).
 
@@ -58,6 +93,8 @@ a complete source with line explanations, a scene and an exported PNG.
 
 For an existing PlantUML source, start with [transfer](references/transfer.md).
 Use [view conventions](references/views.md) to refine the reader’s question.
+For task, capability, or breakdown trees, start with [compact trees and single-line labels](references/tree-authoring.md) (defaults to borderless `open-leaf` nodes with optional pills, inline icons, WBS hybrid columns, indented checklists, and slim annotated cards).
+When the user wants to brainstorm or compare several visual styles before choosing one, follow [explore diagram variants](references/explore-variants.md).
 
 ## Write and build
 
@@ -69,7 +106,11 @@ Use [view conventions](references/views.md) to refine the reader’s question.
    Keep the source appearance for `style: plantuml`.
    For `draw` or a custom style, follow [PlantUML styling](references/style.md)
    to copy and include a style file.
-   JS/TS styling lives in the script. Use [semantic templates](references/semantic-templates.md)
+   JS/TS styling lives in the script. When project `assetPacks` or `libraries`
+   (or a companion domain skill) are active, load configured packs with
+   `AssetRegistry.fromConfig()` (or `AssetRegistry.loadPack()`) and build cards
+   with the library's `PlacedBlock` helpers before routing with Draw. Otherwise
+   use [semantic templates](references/semantic-templates.md)
    for bounded C4 containers, sequences, swimlanes, and banded processes.
    Use [JS composition and layout](references/javascript-layout.md) with
    `nodeCard` for content-sized cards, nested sections, vertical owner columns,
