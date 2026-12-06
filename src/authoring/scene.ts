@@ -104,6 +104,7 @@ export interface TextOptions {
   line_height?: number;
   style?: TextStyle | null;
   textRole?: ElementTextRole;
+  role?: ColorRole;
 }
 
 export interface EmbedImageOptions {
@@ -254,7 +255,12 @@ export class Scene {
       roundness: null,
     });
     if (options.width !== undefined || options.w !== undefined) this.#allocatedText.add(element);
-    if (options.textRole) mergeElementMeta(element, { textRole: options.textRole });
+    if (options.textRole || options.role) {
+      mergeElementMeta(element, {
+        ...(options.textRole ? { textRole: options.textRole } : {}),
+        ...(options.role ? { role: options.role } : {}),
+      });
+    }
     return this.add(element);
   }
 

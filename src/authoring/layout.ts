@@ -64,10 +64,14 @@ export {
   addHatchOverlay,
   badge,
   calloutRail,
+  divider,
   fileGlyph,
   folderGlyph,
   indentedTree,
+  insetPanel,
+  keyValueRow,
   pill,
+  segmentBar,
   windowFrame,
 } from "./primitives.js";
 export type {
@@ -75,6 +79,7 @@ export type {
   CalloutRailItem,
   CalloutRailOptions,
   CalloutRailResult,
+  DividerOptions,
   GlyphOptions,
   HatchOverlayOptions,
   HatchOverlayRect,
@@ -82,7 +87,10 @@ export type {
   IndentedTreeOptions,
   IndentedTreeResult,
   IndentedTreeRow,
+  InsetPanelOptions,
+  KeyValueRowOptions,
   PillOptions,
+  SegmentBarOptions,
   WindowFrameOptions,
 } from "./primitives.js";
 

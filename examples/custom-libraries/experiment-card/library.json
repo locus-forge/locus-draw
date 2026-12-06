@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "name": "experiment-card",
+  "version": "1.0.0",
+  "description": "ADR-015 structured ML experiment cards with 3-second idea header, setup rows, monospace math block, and separated RMSE vs account planes.",
+  "guidance": "./SKILL.md",
+  "themes": [
+    {
+      "name": "RESEARCH_THEME",
+      "module": "./themes/research.mjs",
+      "export": "RESEARCH_THEME",
+      "summary": "Equal-prominence ADR-015 status palette, neutral analytical surfaces, and typography tokens."
+    }
+  ],
+  "components": [
+    {
+      "name": "experimentCard",
+      "kind": "card",
+      "module": "./components/experimentCard.mjs",
+      "export": "experimentCard",
+      "style": "function",
+      "summary": "Measured ADR-015 ML experiment card built from divider, insetPanel, keyValueRow, and segmentBar with bindable frame and HTML metadata.",
+      "props": [
+        { "name": "id", "type": "string", "required": false, "description": "Semantic node ID for HTML inspector bindings" },
+        { "name": "experimentId", "type": "string", "required": true, "description": "Monospace trace identifier (e.g. exp-breadth-014 · v2)" },
+        { "name": "protocolPath", "type": "string", "required": false, "description": "Source protocol path (e.g. examples/protocols/exp-breadth-014.md)" },
+        { "name": "title", "type": "string", "required": true, "description": "Plain-language 3-second idea headline" },
+        { "name": "status", "type": "\"development_candidate\" | \"no_candidate\" | \"economic_result_indeterminate\" | \"diagnostic\" | \"failed\"", "required": true, "description": "Equal-prominence ADR-015 verdict status" },
+        { "name": "setup", "type": "{ hypothesis, baseline, horizon, decisionRule, extraRows? }", "required": true, "description": "Mandatory ADR-015 setup object (hypothesis, baseline, horizon, and pre-registered decisionRule) with optional extraRows" },
+        { "name": "math", "type": "{ title?, target?, feature?, model?, metric?, lines? }", "required": true, "description": "Mandatory exact vector monospace formula block" },
+        { "name": "forecast", "type": "{ title?, role?, metrics, gate? }", "required": true, "description": "Mandatory forecast accuracy plane (RMSE / 0-fit) with non-empty metrics and optional stability segmentBar" },
+        { "name": "account", "type": "{ title?, role?, metrics, caveat?, caveatRole? }", "required": true, "description": "Mandatory physically separated research account plane (₽ / $ != RMSE) with explicit metrics or N/A rows" },
+        { "name": "width", "type": "number", "required": false, "default": 460 },
+        { "name": "theme", "type": "object", "required": false, "default": "RESEARCH_THEME" }
+      ],
+      "returns": "PlacedBlock"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Ablation Comparison (ADR-015)",
+      "path": "./examples/ablation-comparison.mjs",
+      "summary": "Four-card ML ablation study (accepted, rejected, indeterminate, 0-fit diagnostic) producing editable .excalidraw and interactive split-right HTML/SVG."
+    }
+  ]
+}

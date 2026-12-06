@@ -72,7 +72,7 @@ Core primitives:
 - `scene.ellipse(x, y, w, h, { color: BLUE, strokeWidth: 2 })`
 - `scene.line(points, { color: BLUE, strokeWidth: 2, dashed: false })`
 - `scene.arrow(points, { color: BLUE, strokeWidth: 2, dashed: false })`
-- `scene.text(x, y, content, { size: 18, color: BLUE, width, family, align: "left", valign: "top", style, textRole })` — when `style: "handwritten"` is active on `Scene`, non-monospace text defaults to `EXCALIFONT` (`5`), while explicit monospace families (`family: 3` / `MONOSPACE`, or `8`) are preserved. `textRole` (`"title" | "body" | "note" | "code"`) is stored only in WeakMap HTML metadata and never alters `.excalidraw` JSON.
+- `scene.text(x, y, content, { size: 18, color: BLUE, width, family, align: "left", valign: "top", style, textRole, role })` — when `style: "handwritten"` is active on `Scene`, non-monospace text defaults to `EXCALIFONT` (`5`), while explicit monospace families (`family: 3` / `MONOSPACE`, or `8`) are preserved. `textRole` (`"title" | "body" | "note" | "code"`) and `role` (`ColorRole`) are stored only in WeakMap HTML metadata and never alter `.excalidraw` JSON.
 
 SVG and bundled assets:
 
@@ -95,6 +95,11 @@ Grouping, bounds, overlays, and semantic bindings:
 - `scene.bounds(elements?)` — bounds of the passed elements, or of the whole scene when omitted
 - `scene.group(elements)` — returns a `PlacedBlock`; call `.withSemanticId(meta)` and `.withBindingTarget(element)` to attach HTML metadata (including optional `breadcrumb`, `kindLabel`, and `statusLabel`) without altering `.excalidraw` JSON.
 - `addHatchOverlay(scene, rect, { step: 10, pad: 4, color: "#94a3b8", strokeWidth: 1, opacity: 40, roughness: 0, direction: "/", group: false })` — pure, deterministic diagonal hatching lines clipped strictly inside a rectangle (`Bounds`, `PlacedBlock`, `ElementLike`, or `{ x, y, width, height }` / `{ x, y, w, h }`), useful for settled, archived, or draft cards. Also available as `layout.addHatchOverlay(...)`.
+- Analytical card primitives (exported at root and under `layout.*`; return `PlacedBlock` with WeakMap `mergeElementMeta` roles for `t3-adaptive` HTML/SVG + Excalidraw parity):
+  - `divider(scene, x, y, width, { color, role, strokeWidth, dashed, strokeStyle, opacity, roughness })` — crisp horizontal rule across `[x, x + width]` at `y`.
+  - `insetPanel(scene, x, y, width, height, { color, backgroundColor, role, title, titleSize, titleRole, cornerRadius, paddingX, paddingY, group })` — subtle tinted/bordered inner box (with `.withBindingTarget(rect)`) for formulas, metric comparisons, or callouts.
+  - `keyValueRow(scene, x, y, width, label, value, { labelWidth, gap, fontSize, monospace, valueAlign, labelRole, valueRole, role, maxLines, group })` — aligned key/value row with measured wrapping and optional monospace value (`monospace: true` or `valueFamily: MONOSPACE`, preserving fixed-width metrics even on handwritten scenes).
+  - `segmentBar(scene, x, y, width, filled, total, { height, gap, role, filledColor, emptyColor, emptyRole, label, labelPosition, labelSize, group })` — discrete progress/gate bar (`filled` of `total` segments) with optional inline monospace label fitted strictly inside `[x, x + width]`.
 
 ### HTML Rendering (`@locus-forge/locus-draw/html`)
 

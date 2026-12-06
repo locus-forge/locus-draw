@@ -263,7 +263,20 @@ export type {
   SceneQualityMetrics,
   SceneQualityReport,
 } from "./authoring/quality.js";
-export { addHatchOverlay } from "./authoring/primitives.js";
-export type { HatchOverlayOptions, HatchOverlayRect } from "./authoring/primitives.js";
+export {
+  addHatchOverlay,
+  divider,
+  insetPanel,
+  keyValueRow,
+  segmentBar,
+} from "./authoring/primitives.js";
+export type {
+  DividerOptions,
+  HatchOverlayOptions,
+  HatchOverlayRect,
+  InsetPanelOptions,
+  KeyValueRowOptions,
+  SegmentBarOptions,
+} from "./authoring/primitives.js";
 export { renderSceneHtml, toHtmlFragment, toHtmlDocument, bindingsFromFlow, bindingsFromC4, bindingsFromTree } from "./html/index.js";
 export type * from "./html/index.js";
