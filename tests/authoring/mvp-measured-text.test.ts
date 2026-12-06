@@ -4,16 +4,22 @@ import {
   Bounds,
   CHAR_WIDTH_RATIO,
   Colors,
+  EXCALIFONT,
   GREEN,
+  MONOSPACE,
   PlacedBlock,
   Scene,
+  TextStyle,
   accentRoles,
   assertDiagramHealthy,
   avoidOverlap,
+  diagram,
   fitText,
   legendNeeded,
+  measureText,
   nodeCard,
   resolveColor,
+  textBox,
   validateDiagram,
 } from "../../src/index.js";
 import { boundsFor, elementBounds } from "../../src/authoring/bounds.js";
@@ -333,5 +339,95 @@ describe("Colors glossary", () => {
     expect(card.texts[3].strokeColor).toBe(Colors.risk);
     expect(card.texts[4].strokeColor).toBe("#0ea5e9");
     expect(card.texts[5].strokeColor).toBe("#1e293b");
+  });
+});
+
+describe("per-row monospace and handwritten font preservation", () => {
+  it("preserves explicit monospace family on handwritten scenes without affecting non-monospace defaults", () => {
+    const scene = new Scene({ style: "handwritten", seed: 41 });
+    const defaultText = scene.text(0, 0, "Regular handwritten");
+    const overriddenSans = scene.text(0, 30, "Proportional sans overridden", { family: 2 });
+    const explicitMono = scene.text(0, 60, "p99 = 12.4ms", { size: 13, family: MONOSPACE });
+    const styledMono = scene.text(0, 90, "sha256:9f86d08", { style: new TextStyle({ size: 13, family: 3 }) });
+    const comicShanns = scene.text(0, 120, "const x = 1;", { size: 13, family: 8 });
+    const monoBox = textBox(scene, 0, 150, "src/card/text-fit.ts", { width: 110, size: 13, family: 3 });
+
+    expect(defaultText.fontFamily).toBe(EXCALIFONT);
+    expect(overriddenSans.fontFamily).toBe(EXCALIFONT);
+    expect(explicitMono.fontFamily).toBe(3);
+    expect(styledMono.fontFamily).toBe(3);
+    expect(comicShanns.fontFamily).toBe(8);
+    expect(monoBox.element.fontFamily).toBe(3);
+    expect(monoBox.fitted.lines.length).toBeGreaterThan(1);
+
+    // measureText uses monospace advances when family: 3 is specified even with proportional metrics.
+    const narrow = "il1./:il1./:il1./:";
+    expect(measureText(narrow, { size: 13, metrics: "helvetica", family: 3 }).width)
+      .toBeGreaterThan(measureText(narrow, { size: 13, metrics: "helvetica" }).width * 1.5);
+  });
+
+  it("renders mixed proportional and monospace rows in nodeCard on handwritten and t3-html scenes", () => {
+    const handwritten = new Scene({ style: "handwritten", seed: 42 });
+    const hwCard = nodeCard(handwritten, {
+      id: "exp_hw",
+      title: "Experiment A/B",
+      width: 240,
+      strict: true,
+      rows: [
+        { text: "Checkout funnel conversion lift", size: 13, maxLines: 2 },
+        { text: "delta = +1.42% (p = 0.003, n = 48,200)", size: 12, family: 3, maxLines: 3 },
+        { text: "src/experiments/checkout-v2.ts", size: 12, family: 3, role: "note", maxLines: 3 },
+      ],
+    });
+    expect(hwCard.overflowed).toBe(false);
+    expect(hwCard.texts).toHaveLength(4);
+    expect(hwCard.texts[0].fontFamily).toBe(EXCALIFONT);
+    expect(hwCard.texts[1].fontFamily).toBe(EXCALIFONT);
+    expect(hwCard.texts[2].fontFamily).toBe(3);
+    expect(hwCard.texts[3].fontFamily).toBe(3);
+    // Monospace formula row wrapped cleanly to fit inside the 240px frame (208px inner width).
+    expect(String(hwCard.texts[2].text)).toContain("\n");
+    for (const text of hwCard.texts) {
+      const tb = elementBounds(text);
+      expect(tb.right).toBeLessThanOrEqual(hwCard.bounds.right - 15);
+      expect(tb.bottom).toBeLessThanOrEqual(hwCard.bounds.bottom - 15);
+    }
+
+    const t3 = new Scene({ target: "t3-html", seed: 43 });
+    const t3Card = nodeCard(t3, {
+      id: "exp_t3",
+      title: "Latency Budget",
+      width: 220,
+      strict: true,
+      rows: [
+        { text: "API gateway response budget", size: 13 },
+        { text: "il1./:il1./:il1./:il1./:il1./:", size: 13, family: 3, maxLines: 3 },
+      ],
+    });
+    expect(t3Card.overflowed).toBe(false);
+    expect(t3Card.texts[0].fontFamily).toBe(2);
+    expect(t3Card.texts[1].fontFamily).toBe(2);
+    expect(t3Card.texts[2].fontFamily).toBe(3);
+    // Wrapped because monospace width exceeds 188px inner width even though Helvetica would fit on one line.
+    expect(String(t3Card.texts[2].text)).toContain("\n");
+
+    // diagram.flow annotation cards preserve per-row monospace family even on handwritten scenes.
+    const flowScene = new Scene({ style: "handwritten", seed: 44 });
+    const flow = diagram.flow(flowScene, {
+      nodes: { api: { title: "API", bullets: ["serves traffic"] } },
+      annotations: {
+        metrics: {
+          title: "SLOs",
+          items: [
+            { text: "Latency target", role: "note" },
+            { text: "p99 <= 25ms", role: "added", family: 3 },
+          ],
+        },
+      },
+    }).layout();
+    expect(flow.notes.metrics.texts).toHaveLength(3);
+    expect(flow.notes.metrics.texts[0].fontFamily).toBe(EXCALIFONT);
+    expect(flow.notes.metrics.texts[1].fontFamily).toBe(EXCALIFONT);
+    expect(flow.notes.metrics.texts[2].fontFamily).toBe(3);
   });
 });

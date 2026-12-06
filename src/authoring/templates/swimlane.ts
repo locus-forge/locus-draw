@@ -728,6 +728,7 @@ function renderSwimlane(
     color: palette.swimlane.primary,
     width: boardWidth,
     lineHeight: title.lineHeight,
+    textRole: "title",
   });
 
   const activityCards = spec.activities.map((activity, index) => {
@@ -800,6 +801,7 @@ function renderSwimlane(
         color: palette.swimlane.text,
         width: LANE_HEADER_WIDTH - LANE_PADDING * 2,
         lineHeight: fitted.lineHeight,
+        textRole: "title",
       },
     );
     const divider = scene.line([

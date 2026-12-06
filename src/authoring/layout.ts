@@ -257,6 +257,7 @@ export function panel(scene: Scene, x: number, y: number, w: number, h: number, 
       size: options.titleSize ?? options.title_size ?? 17,
       w: w - 36,
       color: options.titleColor ?? color,
+      textRole: "title",
     }));
   }
   return new PlacedBlock(elements, boundsFor(elements));
@@ -493,7 +494,7 @@ export function card(scene: Scene, x: number, y: number, w: number, h: number, o
   const descSize = options.descSize ?? options.desc_size ?? 12;
   const elements = [scene.rect(x, y, w, h, { strokeWidth: 1 })];
   elements.push(scene.placeAsset(iconId, x + (w - iconSize) / 2, y + 16, iconSize));
-  elements.push(scene.text(x + 12, y + 16 + iconSize + 10, options.title, { size: titleSize, w: w - 24, align: "center" }));
+  elements.push(scene.text(x + 12, y + 16 + iconSize + 10, options.title, { size: titleSize, w: w - 24, align: "center", textRole: "title" }));
   if (options.description) {
     elements.push(scene.text(x + 14, y + h - 50, options.description, { size: descSize, color: GRAY, w: w - 28, align: "center" }));
   }
@@ -565,7 +566,7 @@ export function iconPanel(scene: Scene, x: number, y: number, w: number, h: numb
     const finalHeight = Math.max(h, iconTop + iconSize + bottomPadding);
     const elements: ElementLike[] = [
       scene.rect(x, y, w, finalHeight, { strokeWidth: 1 }),
-      scene.text(x + 18, y + titleTop, options.title, { size: titleSize, w: w - 36, align: "center" }),
+      scene.text(x + 18, y + titleTop, options.title, { size: titleSize, w: w - 36, align: "center", textRole: "title" }),
       scene.placeAsset(iconId, x + (w - iconSize) / 2, y + iconTop, iconSize),
     ];
     return new PlacedBlock(elements, boundsFor(elements)).withBindingTarget(elements[0]);
@@ -1736,7 +1737,7 @@ function measureTreeNode(
     if (noteMeas) {
       const stackH = titleMeas.height + 3 + noteMeas.height;
       const topY = (h - stackH) / 2;
-      els.push(scene.text(12, topY, spec.title, { size: titleSize, width: w - 24, align: "center", color: "#0f172a" }));
+      els.push(scene.text(12, topY, spec.title, { size: titleSize, width: w - 24, align: "center", color: "#0f172a", textRole: "title" }));
       els.push(scene.text(12, topY + titleMeas.height + 3, noteText, { size: 12.5, width: w - 24, align: "center", color: "#475569" }));
     } else {
       els.push(scene.text(12, (h - titleMeas.height) / 2, spec.title, {
@@ -1744,6 +1745,7 @@ function measureTreeNode(
         width: w - 24,
         align: "center",
         color: depth === 0 ? "#1e3a8a" : "#0f172a",
+        textRole: "title",
       }));
     }
     scene.group(els);
@@ -2165,6 +2167,7 @@ function sidecarPanel(scene: Scene, x: number, y: number, w: number, h: number, 
     color: GRAY,
     width: innerWidth,
     lineHeight: fittedTitle.lineHeight,
+    textRole: "title",
   });
   const bulletElements: ElementLike[] = [];
   let currentY = y + bulletTop;

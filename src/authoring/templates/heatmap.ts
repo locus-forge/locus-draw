@@ -151,7 +151,7 @@ export function buildHeatmap(input: unknown, options: DiagramSpecOptions = {}): 
     for (const value of row) cellWidth = Math.max(cellWidth, measure(display(value)).width + 2 * padding);
   }
 
-  const titleText = scene.text(20, 18, title, { size: 26, family: 2, color: "#203547" });
+  const titleText = scene.text(20, 18, title, { size: 26, family: 2, color: "#203547", textRole: "title" });
   const headerY = elementBounds(titleText).bottom + 20;
   const left = 20 + rowLabelWidth + 18;
   const top = headerY + columnLabelHeight + 10;

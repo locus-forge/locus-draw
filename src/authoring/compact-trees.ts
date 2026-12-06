@@ -450,6 +450,7 @@ export function renderCompactHorizontalTree(
         family: fam,
         width: availW,
         align: "left",
+        textRole: "title",
       }));
       if (noteText && noteMeas) {
         els.push(scene.text(contentX, topOffset + tMeas.height + 3, noteText, {
@@ -497,6 +498,7 @@ export function renderCompactHorizontalTree(
       });
       els.push(frame);
 
+      const pillTextRole = node.isLeaf ? undefined : ("title" as const);
       if (hasIcon) {
         const iconId = (node.spec.iconId ?? node.spec.icon_id)!;
         const iconX = node.x + 12;
@@ -508,6 +510,7 @@ export function renderCompactHorizontalTree(
           family: fam,
           width: Math.max(20, node.x + node.width - textX - 10),
           align: "left",
+          textRole: pillTextRole,
         }));
       } else if (statusStyle) {
         const d = 8;
@@ -526,6 +529,7 @@ export function renderCompactHorizontalTree(
           family: fam,
           width: Math.max(20, node.x + node.width - textX - 10),
           align: "left",
+          textRole: pillTextRole,
         }));
       } else {
         els.push(scene.text(node.x + 10, node.y + (node.height - tMeas.height) / 2, node.spec.title, {
@@ -534,6 +538,7 @@ export function renderCompactHorizontalTree(
           family: fam,
           width: node.width - 20,
           align: "center",
+          textRole: pillTextRole,
         }));
       }
       scene.group(els);
@@ -775,6 +780,7 @@ export function wbsTree(
     family: fam,
     width: rootW - 20,
     align: "center",
+    textRole: "title",
   });
   scene.group([rootFrame, rootLabel]);
   nodes[spec.root.id] = new PlacedBlock([rootFrame, rootLabel], boundsFor([rootFrame, rootLabel])).withBindingTarget(rootFrame);
@@ -803,6 +809,7 @@ export function wbsTree(
       family: fam,
       width: colW - 20,
       align: "center",
+      textRole: "title",
     });
     scene.group([bFrame, bLabel]);
     nodes[branch.id] = new PlacedBlock([bFrame, bLabel], boundsFor([bFrame, bLabel])).withBindingTarget(bFrame);
@@ -1269,6 +1276,7 @@ export function indentedTaskTree(
         family: fam,
         width: Math.ceil(meas.width + 6),
         align: "left",
+        textRole: "title",
       }));
       if (showChips) {
         const summary = `${row.leafCounts.done}/${row.leafCounts.total} done`;
@@ -1319,6 +1327,7 @@ export function indentedTaskTree(
         family: fam,
         width: Math.ceil(meas.width + 6),
         align: "left",
+        textRole: "title",
       }));
       if (showChips) {
         const countStr = `${row.leafCounts.done}/${row.leafCounts.total}`;
