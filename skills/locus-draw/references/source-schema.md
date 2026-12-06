@@ -155,6 +155,9 @@ Placement modes are:
   widest card, rows use their tallest content, cards are horizontally centred,
   and row tops align. Gaps are 24–240; defaults are `[72,80]` for C4 and
   `[48,64]` for editorial. Empty intervening rows or columns keep their gap.
+  When `areas` are declared, grid layout reserves area header headroom and
+  frame clearance selectively on per-boundary `rowGaps` and inter-area
+  `columnGaps` without inflating sibling rows or columns inside the same area.
 - `{"mode":"auto","direction":"TB|LR","hints":[...]}`: direction defaults
   to `TB`, or `LR` when root `mainPath` is declared. Existing `{node,place}`, `{node,below}`, and `{node,rightOf}` hints
   remain available. `{row:[ids]}` fixes left-to-right order on one screen row;

@@ -280,6 +280,15 @@ in three whole-word lines. Explicit gaps, including gaps in older saved inputs,
 remain authoritative. Growth stays at most 240 and within the grid envelope's
 Fit allowance; it does not grant more solver work or guarantee a dense layout.
 
+Grid layout exposes per-boundary `columnGaps[]` and `rowGaps[]` alongside the
+base `gap` tuple. When `layout.areas` is present, only the specific row
+boundaries entering a titled area or transitioning between different areas
+reserve the area's wrapped header height and frame clearance, and only
+column boundaries entering or exiting an area reserve horizontal frame
+separation. Same-area sibling rows and columns keep the base `gap`, explicit
+gaps that already exceed the required headroom stay unchanged, and cold
+inspection continues to admit complete pre-widening saved pages.
+
 Horizontal straight candidates try display wrapping before a detour. Authored
 newlines remain exact, vertical labels retain their height, and source/model
 wording stays unchanged. The scene stores the fitted copy in both `text` and
