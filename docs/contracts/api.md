@@ -90,10 +90,11 @@ Serialization:
 - `scene.toHtml(options?)` renders and packages self-contained HTML via `toHtmlDocument(...)`.
 - `await scene.writeHtml(path, options?)` writes self-contained HTML to disk.
 
-Grouping, bounds, and semantic bindings:
+Grouping, bounds, overlays, and semantic bindings:
 
 - `scene.bounds(elements?)` — bounds of the passed elements, or of the whole scene when omitted
-- `scene.group(elements)` — returns a `PlacedBlock`; call `.withSemanticId(meta)` and `.withBindingTarget(element)` to attach HTML metadata without altering `.excalidraw` JSON.
+- `scene.group(elements)` — returns a `PlacedBlock`; call `.withSemanticId(meta)` and `.withBindingTarget(element)` to attach HTML metadata (including optional `breadcrumb`, `kindLabel`, and `statusLabel`) without altering `.excalidraw` JSON.
+- `addHatchOverlay(scene, rect, { step: 10, pad: 4, color: "#94a3b8", strokeWidth: 1, opacity: 40, roughness: 0, direction: "/", group: false })` — pure, deterministic diagonal hatching lines clipped strictly inside a rectangle (`Bounds`, `PlacedBlock`, `ElementLike`, or `{ x, y, width, height }` / `{ x, y, w, h }`), useful for settled, archived, or draft cards. Also available as `layout.addHatchOverlay(...)`.
 
 ### HTML Rendering (`@locus-forge/locus-draw/html`)
 
@@ -110,7 +111,9 @@ import {
 
 - Themes: `"t3-adaptive"` (default), `"editorial"`, and `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
 - Packaging targets: `"t3"` (compact responsive container for inline chat), `"standalone"` (complete document with theme toggle), and `"embed"` (inert embed fragment).
-- Semantic details (`details` with `summary`, `detailsFormat: "commonmark-v1"`, `sources`) and tree folder branches (`parentId`) enable shape-matched hit targets, keyboard navigation, hover neighbor highlights, inspector drawers, and branch folding only where applicable.
+- Viewer layouts: `layout: "stacked"` (default) or `layout: "split-right"` (side-by-side canvas + sticky master–detail inspector with search filtering on desktop widths, falling back to a stacked layout at `<= 640px`, with zero `vh` or `height: 100%` rules on `html`/`body`).
+- Packaging options: `initialSelection` (`{ kind: "node" | "edge" | "area"; id: string } | string`) auto-selects and opens an object's details on initial load; `headerMeta` renders a compact monospace metadata pill in the document header (`standalone`) or top meta bar (`t3` / fragment); `locale: "en" | "ru"` (default `"en"`) localizes built-in viewer UI controls, legend labels, search placeholder, empty state, and inspector actions.
+- Semantic details (`details` with `summary`, `detailsFormat: "commonmark-v1"`, `sources`, and optional structured header metadata `breadcrumb`, `kindLabel`, `statusLabel` on bindings or details) and tree folder branches (`parentId`) enable shape-matched hit targets, keyboard navigation, hover neighbor highlights, inspector drawers, and branch folding only where applicable.
 - Card and section titles (`nodeCard`, `layout.section`, `layout.panel`, `layout.calloutRail`, templates, and `scene.text(..., { textRole: "title" })`) render with `font-weight="600"` and `.ld-text-title`, while ordinary body, note, badge, and monospace code text stay regular weight without altering `.excalidraw` JSON.
 
 ## GraphSpec / diagram.flow

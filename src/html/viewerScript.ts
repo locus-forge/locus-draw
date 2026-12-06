@@ -8,6 +8,39 @@ const VIEWER_SCRIPT = `(() => {
   const r2 = (n) => Math.round(n * 100) / 100;
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   const trunc = (s, n) => (s && s.length > n ? s.slice(0, n - 3) + "..." : s || "");
+  const own = (o, k) => Boolean(o) && Object.prototype.hasOwnProperty.call(o, k);
+
+  const I18N = {
+    en: {
+      theme: { auto: "Theme: Auto", light: "Theme: Light", dark: "Theme: Dark" },
+      fold: "Fold",
+      expand: "Expand",
+      foldAria: "Collapse all branches",
+      expandAria: "Expand all branches",
+      collapseBranch: "Collapse branch",
+      expandBranch: "Expand branch",
+      copy: "Copy",
+      copied: "Copied",
+      kinds: { node: "node", edge: "edge", area: "area" },
+      roles: null,
+      noMatches: "No matching objects",
+    },
+    ru: {
+      theme: { auto: "Тема: Авто", light: "Тема: Светлая", dark: "Тема: Тёмная" },
+      fold: "Свернуть",
+      expand: "Развернуть",
+      foldAria: "Свернуть все ветки",
+      expandAria: "Развернуть все ветки",
+      collapseBranch: "Свернуть ветку",
+      expandBranch: "Развернуть ветку",
+      copy: "Копировать",
+      copied: "Скопировано",
+      kinds: { node: "узел", edge: "связь", area: "область" },
+      roles: { default: "Основной", added: "Добавлено", changed: "Изменено", removed: "Удалено", risk: "Риск", note: "Заметка", external: "Внешний" },
+      noMatches: "Совпадений не найдено",
+    },
+  };
+  const loc = (v) => (v === "ru" ? I18N.ru : I18N.en);
 
   function parseVb(svg, fb) {
     if (Array.isArray(fb) && fb.length === 4) {
@@ -20,7 +53,6 @@ const VIEWER_SCRIPT = `(() => {
 
   function bindThemes() {
     const m = ["auto", "light", "dark"];
-    const l = { auto: "Theme: Auto", light: "Theme: Light", dark: "Theme: Dark" };
     for (const b of qa(document, "[data-ld-theme-toggle]")) {
       if (b.dataset.ldThemeBound === "1") continue;
       b.dataset.ldThemeBound = "1";
@@ -29,12 +61,15 @@ const VIEWER_SCRIPT = `(() => {
         const n = m[(m.indexOf(d.ldColorScheme || "auto") + 1) % 3];
         if (n === "auto") delete d.ldColorScheme;
         else d.ldColorScheme = n;
-        for (const x of qa(document, "[data-ld-theme-toggle]")) x.textContent = l[n];
+        for (const x of qa(document, "[data-ld-theme-toggle]")) {
+          const t = loc(x.dataset.ldLocale || d.ldLocale);
+          x.textContent = t.theme[n];
+        }
       });
     }
   }
 
-  function initPage(blk) {
+  function initPage(blk, root) {
     const svg = q(blk, "svg.ld-svg");
     const st = q(blk, ".ld-stage");
     const de = q(blk, "script.ld-data");
@@ -42,6 +77,8 @@ const VIEWER_SCRIPT = `(() => {
     let data;
     try { data = JSON.parse(de.textContent || "{}"); } catch { return; }
 
+    const t = loc(data.locale || root?.dataset?.ldLocale || document.documentElement?.dataset?.ldLocale);
+    const isSplit = data.layout === "split-right" || blk.classList.contains("ld-page-split");
     const objs = data.objects && typeof data.objects === "object" ? data.objects : {};
     const adj = data.adjacency && typeof data.adjacency === "object" ? data.adjacency : {};
     const brs = data.branches && typeof data.branches === "object" ? data.branches : {};
@@ -140,6 +177,7 @@ const VIEWER_SCRIPT = `(() => {
 
     let hov = null;
     let role = null;
+    let query = "";
     let sel = null;
     let trig = null;
     let copyT = null;
@@ -149,14 +187,21 @@ const VIEWER_SCRIPT = `(() => {
     const tipT = tip && q(tip, ".ld-tooltip-title");
     const tipS = tip && q(tip, ".ld-tooltip-summary");
     const dr = q(blk, ".ld-drawer");
+    const dEmpty = dr && q(dr, ".ld-drawer-empty");
+    const dCont = dr && q(dr, ".ld-drawer-content");
+    const dCrumb = dr && q(dr, ".ld-drawer-breadcrumb");
     const dT = dr && q(dr, ".ld-drawer-title");
     const dK = dr && q(dr, ".ld-drawer-kind");
+    const dSt = dr && q(dr, ".ld-drawer-status");
     const dR = dr && q(dr, ".ld-drawer-role");
     const dF = dr && q(dr, ".ld-drawer-fold");
     const dC = dr && q(dr, ".ld-drawer-copy");
     const dX = dr && q(dr, ".ld-drawer-close");
     const dB = dr && q(dr, ".ld-drawer-body");
+    const dSrcWrap = dr && q(dr, ".ld-sources-section");
     const dSrc = dr && q(dr, ".ld-sources");
+    const searchIn = dr && q(dr, ".ld-search-input");
+    const searchSt = dr && q(dr, ".ld-search-status");
 
     const tipProbe = document.createElement("div");
     function norm(s) { return String(s || "").replace(/\\s+/g, " ").trim(); }
@@ -174,7 +219,10 @@ const VIEWER_SCRIPT = `(() => {
       if (typeof o.detailsHtml === "string" && o.detailsHtml.trim().length > 0) return true;
       if (typeof o.details === "string" && norm(o.details).length > 0) return true;
       if (extraSummary(o).length > 0) return true;
-      return Array.isArray(o.sources) && o.sources.length > 0;
+      if (Array.isArray(o.sources) && o.sources.length > 0) return true;
+      if (Array.isArray(o.breadcrumb) && o.breadcrumb.length > 0) return true;
+      if (norm(o.kindLabel).length > 0 || norm(o.statusLabel).length > 0) return true;
+      return false;
     }
     function tipSummary(o) {
       if (!o) return "";
@@ -182,15 +230,49 @@ const VIEWER_SCRIPT = `(() => {
       if (es) return trunc(es, 140);
       const pt = htmlText(o.detailsHtml) || norm(o.details);
       if (pt && pt !== norm(o.title)) return trunc(pt, 140);
+      if (norm(o.statusLabel)) return trunc(o.statusLabel.trim(), 140);
       return "";
+    }
+
+    function matchKeys(qStr) {
+      const matches = new Set();
+      if (!qStr) return matches;
+      for (const k of Object.keys(objs)) {
+        const o = objs[k];
+        if (!o) continue;
+        if (role && o.role !== role) continue;
+        const hay = [
+          o.title,
+          o.id,
+          o.summary,
+          o.kindLabel,
+          o.statusLabel,
+          Array.isArray(o.breadcrumb) ? o.breadcrumb.join(" ") : "",
+          Array.isArray(o.sources) ? o.sources.join(" ") : "",
+        ].join(" ").toLowerCase();
+        if (hay.includes(qStr)) matches.add(k);
+      }
+      return matches;
     }
 
     function syncDim() {
       const hasNeighbors = hov && Array.isArray(adj[hov]) && adj[hov].length > 0;
       const keep = hasNeighbors ? new Set([hov, ...adj[hov]]) : null;
+      const searchMatches = query ? matchKeys(query) : null;
+      if (searchSt) {
+        const empty = Boolean(searchMatches && searchMatches.size === 0);
+        searchSt.hidden = !empty;
+        if (empty) searchSt.textContent = t.noMatches;
+      }
       for (const e of objEls) {
         const k = ga(e, "data-locus-object");
-        e.classList.toggle("ld-dimmed", keep ? !keep.has(k) : role ? objs[k]?.role !== role : false);
+        const roleMismatch = Boolean(role && (!own(objs, k) || objs[k]?.role !== role));
+        const dim = keep
+          ? !keep.has(k)
+          : searchMatches
+            ? !searchMatches.has(k) || roleMismatch
+            : roleMismatch;
+        e.classList.toggle("ld-dimmed", dim);
       }
     }
 
@@ -209,10 +291,10 @@ const VIEWER_SCRIPT = `(() => {
       }
       if (brB) {
         const any = col.size > 0;
-        brB.textContent = any ? "Expand" : "Fold";
-        sa(brB, "aria-label", any ? "Expand all branches" : "Collapse all branches");
+        brB.textContent = any ? t.expand : t.fold;
+        sa(brB, "aria-label", any ? t.expandAria : t.foldAria);
       }
-      if (dF && sel && brs[sel]?.length) dF.textContent = col.has(sel) ? "Expand branch" : "Collapse branch";
+      if (dF && sel && brs[sel]?.length) dF.textContent = col.has(sel) ? t.expandBranch : t.collapseBranch;
     }
 
     function toggleBr(k) {
@@ -231,13 +313,13 @@ const VIEWER_SCRIPT = `(() => {
     }
 
     function hideTitle(h) {
-      const t = q(h, "title");
-      if (t && t.textContent) { h.dataset.ldNativeTitle = t.textContent; t.textContent = ""; }
+      const tt = q(h, "title");
+      if (tt && tt.textContent) { h.dataset.ldNativeTitle = tt.textContent; tt.textContent = ""; }
     }
     function restoreTitle(h) {
       if (!h.dataset.ldNativeTitle) return;
-      const t = q(h, "title");
-      if (t) t.textContent = h.dataset.ldNativeTitle;
+      const tt = q(h, "title");
+      if (tt) tt.textContent = h.dataset.ldNativeTitle;
       delete h.dataset.ldNativeTitle;
     }
 
@@ -267,17 +349,47 @@ const VIEWER_SCRIPT = `(() => {
       for (const h of hitEls) h.classList.toggle("ld-active", ga(h, "data-locus-hit") === k);
       sel = k;
       trig = tr || hitMap[k] || null;
+      if (dCrumb) {
+        dCrumb.textContent = "";
+        const crumbs = Array.isArray(o.breadcrumb) ? o.breadcrumb : [];
+        crumbs.forEach((seg, idx) => {
+          if (idx > 0) {
+            const sep = document.createElement("span");
+            sep.className = "ld-crumb-sep";
+            sa(sep, "aria-hidden", "true");
+            sep.textContent = "/";
+            dCrumb.appendChild(sep);
+          }
+          const sp = document.createElement("span");
+          sp.className = "ld-crumb";
+          sp.textContent = String(seg);
+          dCrumb.appendChild(sp);
+        });
+        dCrumb.hidden = !crumbs.length;
+      }
       if (dT) dT.textContent = o.title || o.id || k;
-      if (dK) dK.textContent = o.kind || "node";
+      if (dK) dK.textContent = o.kindLabel || (own(t.kinds, o.kind) ? t.kinds[o.kind] : o.kind) || t.kinds.node;
+      if (dSt) {
+        const hasSt = Boolean(o.statusLabel);
+        dSt.hidden = !hasSt;
+        if (hasSt) {
+          dSt.textContent = o.statusLabel;
+          if (o.role) dSt.dataset.ldRole = o.role;
+          else delete dSt.dataset.ldRole;
+        } else {
+          dSt.textContent = "";
+          delete dSt.dataset.ldRole;
+        }
+      }
       if (dR) {
         dR.hidden = !o.role;
-        if (o.role) { dR.textContent = o.role; dR.dataset.ldRole = o.role; }
+        if (o.role) { dR.textContent = (t.roles && own(t.roles, o.role) ? t.roles[o.role] : o.role); dR.dataset.ldRole = o.role; }
         else delete dR.dataset.ldRole;
       }
       if (dF) {
         const hb = Boolean(brs[k]?.length);
         dF.hidden = !hb;
-        if (hb) dF.textContent = col.has(k) ? "Expand branch" : "Collapse branch";
+        if (hb) dF.textContent = col.has(k) ? t.expandBranch : t.collapseBranch;
       }
       if (dB) {
         if (typeof o.detailsHtml === "string" && o.detailsHtml.trim().length) dB.innerHTML = o.detailsHtml;
@@ -301,12 +413,25 @@ const VIEWER_SCRIPT = `(() => {
           dSrc.appendChild(sp);
         }
         dSrc.hidden = !list.length;
+        if (dSrcWrap) dSrcWrap.hidden = !list.length;
       }
+      if (dEmpty) dEmpty.hidden = true;
+      if (dCont) dCont.hidden = false;
       dr.hidden = false;
     }
 
     function closeDr(rf) {
-      if (!dr || dr.hidden) return;
+      if (!dr) return;
+      if (isSplit) {
+        if (!sel) return;
+        sel = null;
+        for (const h of hitEls) h.classList.remove("ld-active");
+        if (dEmpty) dEmpty.hidden = false;
+        if (dCont) dCont.hidden = true;
+        if (rf) trig?.focus?.();
+        return;
+      }
+      if (dr.hidden) return;
       dr.hidden = true;
       sel = null;
       for (const h of hitEls) h.classList.remove("ld-active");
@@ -319,15 +444,40 @@ const VIEWER_SCRIPT = `(() => {
       if (!o) return;
       const txt = o.summary ? o.id + ": " + o.summary : o.title ? o.id + " (" + o.title + ")" : o.id;
       navigator.clipboard?.writeText?.(txt).then(() => {
-        dC.textContent = "Copied";
+        dC.textContent = t.copied;
         clearTimeout(copyT);
-        copyT = setTimeout(() => { dC.textContent = "Copy"; }, 1200);
+        copyT = setTimeout(() => { dC.textContent = t.copy; }, 1200);
       }).catch(() => {});
     });
     on(dX, "click", () => closeDr(true));
     on(blk, "keydown", (e) => {
-      if (e.key === "Escape" && dr && !dr.hidden) { e.preventDefault(); closeDr(true); }
+      if (e.key === "Escape" && dr && (isSplit ? sel !== null : !dr.hidden)) { e.preventDefault(); closeDr(true); }
     });
+
+    if (searchIn) {
+      on(searchIn, "input", () => {
+        query = norm(searchIn.value).toLowerCase();
+        syncDim();
+      });
+      on(searchIn, "keydown", (e) => {
+        if (e.key === "Escape" && searchIn.value) {
+          e.preventDefault();
+          e.stopPropagation?.();
+          searchIn.value = "";
+          query = "";
+          syncDim();
+        } else if (e.key === "Enter" && query) {
+          const matches = matchKeys(query);
+          for (const mk of matches) {
+            if (hasDetails(objs[mk])) {
+              e.preventDefault();
+              openDr(mk, hitMap[mk] || null);
+              break;
+            }
+          }
+        }
+      });
+    }
 
     for (const h of hitEls) {
       const k = ga(h, "data-locus-hit");
@@ -369,6 +519,9 @@ const VIEWER_SCRIPT = `(() => {
       });
     }
     if (brKeys.length) syncBrs();
+    if (typeof data.initialSelection === "string" && own(objs, data.initialSelection) && hasDetails(objs[data.initialSelection])) {
+      openDr(data.initialSelection, hitMap[data.initialSelection] || null);
+    }
   }
 
   function initAll() {
@@ -376,7 +529,7 @@ const VIEWER_SCRIPT = `(() => {
     for (const r of qa(document, ".ld-root[data-ld-instance]")) {
       if (r.dataset.ldHydrated === "1") continue;
       r.dataset.ldHydrated = "1";
-      for (const p of qa(r, ".ld-page-block")) initPage(p);
+      for (const p of qa(r, ".ld-page-block")) initPage(p, r);
     }
   }
 

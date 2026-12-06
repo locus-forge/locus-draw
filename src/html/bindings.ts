@@ -75,7 +75,12 @@ export function bindingsFromTree(result: IndentedTreeResult): SceneBinding[] {
   });
 }
 
-function blockBindings(scene: Scene): SceneBinding[] {
+interface CandidateBinding {
+  binding: SceneBinding;
+  hasExplicitTitle: boolean;
+}
+
+function blockBindings(scene: Scene): CandidateBinding[] {
   const blocks = new Set<PlacedBlock>();
   for (const element of scene.elements) {
     for (const block of semanticBlocksFor(element)) blocks.add(block);
@@ -84,13 +89,20 @@ function blockBindings(scene: Scene): SceneBinding[] {
   return [...blocks].flatMap((block) => {
     const meta = getBlockSemanticMeta(block);
     if (!meta) return [];
+    const hasExplicitTitle = typeof meta.title === "string" && meta.title.trim().length > 0;
     return [{
-      target: { kind: meta.kind, id: meta.id },
-      title: meta.title ?? meta.id,
-      elementIds: elementIds(block.elements),
-      anchorId: block.bindingTarget && String(block.bindingTarget.id),
-      role: meta.role,
-      parentId: meta.parentId,
+      hasExplicitTitle,
+      binding: {
+        target: { kind: meta.kind, id: meta.id },
+        title: hasExplicitTitle ? meta.title! : meta.id,
+        elementIds: elementIds(block.elements),
+        anchorId: block.bindingTarget && String(block.bindingTarget.id),
+        role: meta.role,
+        parentId: meta.parentId,
+        breadcrumb: meta.breadcrumb,
+        kindLabel: meta.kindLabel,
+        statusLabel: meta.statusLabel,
+      },
     }];
   });
 }
@@ -110,12 +122,24 @@ export function resolveBindings(
   const allElements = new Map(elements.map((element) => [element.id, element]));
   const bindings = new Map<string, SceneBinding>();
   const report = (code: string, path: string, message: string) => diagnostics.push({ code, path, message, severity: "warning" });
-  const automatic = options.autoBindings !== false ? [...scene.getBindings(), ...blockBindings(scene)] : [];
-  for (const [set, candidates] of [automatic, options.bindings ?? []].entries()) {
+  const autoScene: CandidateBinding[] = options.autoBindings !== false
+    ? scene.getBindings().map((binding) => ({ binding, hasExplicitTitle: true }))
+    : [];
+  const autoBlocks: CandidateBinding[] = options.autoBindings !== false ? blockBindings(scene) : [];
+  const explicitBindings: CandidateBinding[] = (options.bindings ?? []).map((binding) => ({
+    binding,
+    hasExplicitTitle: true,
+  }));
+  const passes: Array<{ pathPrefix: string; isAutomatic: boolean; candidates: readonly CandidateBinding[] }> = [
+    { pathPrefix: "$.autoBindings", isAutomatic: true, candidates: autoScene },
+    { pathPrefix: "$.blockBindings", isAutomatic: true, candidates: autoBlocks },
+    { pathPrefix: "$.bindings", isAutomatic: false, candidates: explicitBindings },
+  ];
+  for (const { pathPrefix, isAutomatic, candidates } of passes) {
     const seen = new Set<string>();
-    for (const [index, binding] of candidates.entries()) {
+    for (const [index, { binding, hasExplicitTitle }] of candidates.entries()) {
       const key = objectKey(binding.target);
-      const path = set === 0 ? `$.autoBindings[${index}]` : `$.bindings[${index}]`;
+      const path = `${pathPrefix}[${index}]`;
       const uniqueIds = new Set(binding.elementIds);
       if (seen.has(key) || uniqueIds.size !== binding.elementIds.length) {
         report("HTML_DUPLICATE_BINDING", path, `Duplicate binding or element ID for '${key}'.`);
@@ -128,23 +152,27 @@ export function resolveBindings(
       }
       seen.add(key);
       const prior = bindings.get(key);
-      if (prior && set === 0 && !binding.elementIds.every((id) => prior.elementIds.includes(id))) {
-        report("HTML_DUPLICATE_BINDING", path, `Conflicting automatic bindings for '${key}'.`);
-        continue;
-      }
       const sameObject = prior && binding.elementIds.some((id) => prior.elementIds.includes(id));
       if (prior && !sameObject) {
+        if (isAutomatic) {
+          report("HTML_DUPLICATE_BINDING", path, `Conflicting automatic bindings for '${key}'.`);
+          continue;
+        }
         report("HTML_DUPLICATE_BINDING", path, `Binding '${key}' replaces a different object.`);
       }
-      // A supplied binding can enrich an automatic binding for the same object.
+      // A supplied or block semantic binding can enrich an automatic binding for the same object.
       if (sameObject) {
         bindings.set(key, {
           ...binding,
+          title: hasExplicitTitle ? binding.title : (prior.title || binding.title),
           elementIds: [...new Set([...prior.elementIds, ...binding.elementIds])],
           anchorId: binding.anchorId ?? prior.anchorId,
           role: binding.role ?? prior.role,
           parentId: binding.parentId ?? prior.parentId,
           endpoints: binding.endpoints ?? prior.endpoints,
+          breadcrumb: binding.breadcrumb ?? prior.breadcrumb,
+          kindLabel: binding.kindLabel ?? prior.kindLabel,
+          statusLabel: binding.statusLabel ?? prior.statusLabel,
         });
       } else {
         bindings.set(key, binding);
@@ -177,6 +205,18 @@ export function resolveBindings(
   for (const [key, binding] of bindings) {
     const { target, title, role, anchorId } = binding;
     const detail = details.get(key);
+    const rawBreadcrumb = detail?.breadcrumb ?? binding.breadcrumb;
+    const breadcrumb = Array.isArray(rawBreadcrumb)
+      ? rawBreadcrumb.map((item) => String(item).trim()).filter((item) => item.length > 0)
+      : undefined;
+    const rawKindLabel = detail?.kindLabel ?? binding.kindLabel;
+    const kindLabel = typeof rawKindLabel === "string" && rawKindLabel.trim().length > 0
+      ? rawKindLabel.trim()
+      : undefined;
+    const rawStatusLabel = detail?.statusLabel ?? binding.statusLabel;
+    const statusLabel = typeof rawStatusLabel === "string" && rawStatusLabel.trim().length > 0
+      ? rawStatusLabel.trim()
+      : undefined;
     objects[key] = {
       id: target.id,
       kind: target.kind,
@@ -189,6 +229,9 @@ export function resolveBindings(
         ? renderSafeCommonMark(detail.details)
         : `<p>${escapeHtml(detail.details)}</p>`,
       sources: detail?.sources && [...detail.sources],
+      ...(breadcrumb && breadcrumb.length > 0 ? { breadcrumb } : {}),
+      ...(kindLabel !== undefined ? { kindLabel } : {}),
+      ...(statusLabel !== undefined ? { statusLabel } : {}),
     };
     if (role) roles.add(role);
     if (anchorId) anchors.set(anchorId, key);
