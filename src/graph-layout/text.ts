@@ -27,9 +27,32 @@ const cyrillicAdvances: Record<string, number> = {
 export const measureText = (text: string, size: number, legacy = false) => [...text].reduce((sum, char) => sum
   + (nativeAdvances[char] ?? (!legacy ? cyrillicAdvances[char] : undefined) ?? (/\d/u.test(char) ? 556 : 1000)), 0) / 1000 * size * 1.02 + 2;
 
+/** Split only at standalone hyphen graphemes so combining marks stay attached to their base. */
+function splitHyphenPieces(token: string, graphemes: Intl.Segmenter): string[] {
+  const clusters = [...graphemes.segment(token)].map(({ segment }) => segment);
+  const pieces: string[] = [];
+  let buffer = '';
+  for (let i = 0; i < clusters.length; i += 1) {
+    buffer += clusters[i];
+    if (clusters[i] === '-' && i + 1 < clusters.length) {
+      pieces.push(buffer);
+      buffer = '';
+    }
+  }
+  if (buffer) pieces.push(buffer);
+  return pieces.length ? pieces : [token];
+}
+
 /** Native display wrapping changes only line breaks, never the source or word
  * spelling. Browser allocation supplies actual Helvetica measurements. */
-export function wrapText(content: string, width: number, fontSize: number, measure: (text: string, size: number) => number = measureText) {
+export function wrapText(
+  content: string,
+  width: number,
+  fontSize: number,
+  measure: (text: string, size: number) => number = measureText,
+  options?: { legacyBullets?: boolean },
+) {
+  const legacyBullets = Boolean(options?.legacyBullets);
   const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
   return content.replace(/\r\n?/gu, '\n').split('\n').map(paragraph => {
     const lines: string[] = [], tokens = paragraph.match(/\s+|\S+/gu) || [];
@@ -37,7 +60,27 @@ export function wrapText(content: string, width: number, fontSize: number, measu
     const nextLine = () => { lines.push(line); line = ''; pendingSpace = ''; };
     for (const token of tokens) {
       if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
-      if (line && measure(line + pendingSpace + token, fontSize) > width) nextLine();
+      const leadingBullet = !legacyBullets && lines.length === 0 && /^\s*•$/u.test(line);
+      if (line && measure(line + pendingSpace + token, fontSize) > width) {
+        const firstGrapheme = graphemes.segment(token)[Symbol.iterator]().next().value?.segment ?? token;
+        if (leadingBullet && pendingSpace && measure(line + pendingSpace + firstGrapheme, fontSize) <= width) {
+          line += pendingSpace;
+          pendingSpace = '';
+          const pieces = splitHyphenPieces(token, graphemes);
+          let hasWordContent = false;
+          for (const piece of pieces) {
+            if (hasWordContent && measure(line + piece, fontSize) > width) { nextLine(); hasWordContent = false; }
+            if (measure(line + piece, fontSize) <= width) { line += piece; hasWordContent = true; continue; }
+            for (const { segment } of graphemes.segment(piece)) {
+              if (hasWordContent && measure(line + segment, fontSize) > width) { nextLine(); hasWordContent = false; }
+              line += segment;
+              hasWordContent = true;
+            }
+          }
+          continue;
+        }
+        nextLine();
+      }
       const prefix = pendingSpace && measure(line + pendingSpace + token, fontSize) <= width ? pendingSpace : '';
       pendingSpace = '';
       if (measure(line + prefix + token, fontSize) <= width) { line += prefix + token; continue; }

@@ -132,7 +132,7 @@ function diagramLayout(node: DrawNode, resolved: NativePresentation, requestedWi
     const tierWidth = source.role === 'type' && badgeBox && inlineBadge
       ? badgeBox.x - 8 - tierInset : width - tierInset - rightInset;
     const measure = template.handwritten ? handwrittenTextWidth : source.fontFamily === 3 ? (text: string, size: number) => nativeTextWidth(text, size) * 1.25 : nativeTextWidth;
-    const text = wrapNativeText(source.displayText, tierWidth, source.fontSize, measure);
+    const text = wrapNativeText(source.displayText, tierWidth, source.fontSize, measure, template.savedLegacyBullets ? { legacyBullets: true } : undefined);
     const lines = text.split('\n').length;
     if (lines > source.maxLines) {
       const error: CardTextError = new Error(`Card ${node.id} ${source.role} exceeds the ${source.maxLines}-line profile budget.`);
@@ -196,10 +196,11 @@ function savedLayout(node: DrawNode, resolved: NativePresentation, copy: CardCop
       // split. At the minimum size, genuinely over-wide words may still wrap.
       while (fontSize > minimumSize && words.some(word => measure(word, fontSize) > tierWidth)) fontSize--;
     }
+    const wrapOptions = template.savedLegacyBullets ? { legacyBullets: true } : undefined;
     if (tier.role === 'name') {
-      while (fontSize > card.minimumNameSize && wrapNativeText(tier.text, tierWidth, fontSize, measure).split('\n').length > 2) fontSize--;
+      while (fontSize > card.minimumNameSize && wrapNativeText(tier.text, tierWidth, fontSize, measure, wrapOptions).split('\n').length > 2) fontSize--;
     }
-    const text = wrapNativeText(tier.text, tierWidth, fontSize, measure);
+    const text = wrapNativeText(tier.text, tierWidth, fontSize, measure, wrapOptions);
     return { ...tier, text, fontSize, inset, width: tierWidth, height: Math.max(e2 && tier.role === 'name' ? card.glyphSize : 0, text.split('\n').length * fontSize * 1.25) };
   });
   const contentHeight = tiers.reduce((sum, tier) => sum + tier.gap + tier.height, 0);
@@ -261,7 +262,7 @@ export function cardLayout(node: DrawNode, resolved: NativePresentation, copy: C
     const minimum = tier.role === 'name' ? card.minimumNameSize : tier.role === 'responsibility' ? card.minimumResponsibilitySize : fontSize;
     const value = (tier.displayText ?? tier.originalText)!;
     while (fontSize > minimum && (value.match(/\S+/gu) ?? []).some(word => measure(word, fontSize) > usable)) fontSize--;
-    const text = wrapNativeText(value, usable, fontSize, measure);
+    const text = wrapNativeText(value, usable, fontSize, measure, template.savedLegacyBullets ? { legacyBullets: true } : undefined);
     return { ...tier, text, fontSize, inset, width: usable, height: text.split('\n').length * fontSize * 1.25 };
   });
   const headerInset = card.badgeSize + card.glyphGap + (resolved.body === 'cylinder' ? 16 : 0);

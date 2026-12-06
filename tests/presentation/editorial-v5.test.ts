@@ -1,13 +1,17 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { inspectPresentation } from '../../src/geometry/index.js';
+import { inspectPresentation, reconcilePresentation } from '../../src/geometry/index.js';
 import { createLayoutRuntime } from '../../src/graph-layout/engines-node.js';
+import { wrapText as graphWrapText } from '../../src/graph-layout/text.js';
+import { protectedSceneParts } from '../../src/presentation/page.js';
 import {
   matchesRelationLabelMetrics, relationLabelMetrics, relationLabelTypography, wrapRelationLabel,
 } from '../../src/presentation/relationLabels.js';
+import { buildSceneSkeleton } from '../../src/presentation/skeleton.js';
 import { buildScene, presentation, type DrawLayoutInput, type SceneElement } from '../../src/scene/api.js';
 import { drawingModel } from '../../src/scene/input.js';
+import { splitElements } from '../../src/scene/snapshot.js';
 import { DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH, parsePlantumlSource, printPlantumlPreview, printPlantumlSource, toDrawing, validateDiagramSource, type CardWidthPolicy, type DiagramSource } from '../../src/source/index.js';
 import { snapshot } from '../geometry/helpers.js';
 
@@ -41,6 +45,7 @@ it('opts into extended Helvetica advances without changing either historical mea
   const advances = {
     '₽': 667, '—': 1000, '–': 557, '«': 557, '»': 557, '№': 901,
     '…': 1000, '→': 1000, '\u00a0': 278, '−': 584, '×': 584, '≠': 549,
+    '•': 351,
   };
   const size = 20;
   const width = (advance: number) => advance / 1000 * size * 1.02 + 2;
@@ -448,4 +453,334 @@ it('defaults fit-title decision hexagons to 512 for Cyrillic and long titles whi
   const modernFitted = measureCards({ ...source([{ id: 'd', kind: 'decision', label: modernCyrillicFit }], { mode: 'fit-title' }), profile: 'c4-modern-v2' });
   expect(modernFitted.get('d')!.width).toBe(512);
   expect(nameText(modernFitted.get('d')!)).toBe(modernCyrillicFit);
+});
+
+it('measures and wraps card body bullet lines cleanly without orphan bullets or clipping across profiles', () => {
+  const { matchesNativeText } = presentation;
+  const longTokenBullet = '• parseMarkdownBlocksWithSuperLongName';
+  const wrappedLong = wrapNativeText(longTokenBullet, 150, 16, nativeTypographyTextWidth);
+  const longLines = wrappedLong.split('\n');
+  expect(longLines.length).toBeGreaterThan(1);
+  expect(longLines[0]).not.toBe('•');
+  expect(longLines[0].startsWith('• parse')).toBe(true);
+  expect(longLines.every(line => nativeTypographyTextWidth(line, 16) <= 150)).toBe(true);
+  expect(matchesNativeText(wrappedLong, longTokenBullet)).toBe(true);
+
+  const hyphenBullet = '• parse-markdown-blocks-pipeline';
+  const wrappedHyphen = wrapNativeText(hyphenBullet, 130, 16, nativeTypographyTextWidth);
+  const hyphenLines = wrappedHyphen.split('\n');
+  expect(hyphenLines[0]).toBe('• parse-');
+  expect(hyphenLines.every(line => nativeTypographyTextWidth(line, 16) <= 130)).toBe(true);
+  expect(matchesNativeText(wrappedHyphen, hyphenBullet)).toBe(true);
+
+  // Ultra-narrow widths where even "• p" cannot fit fall back safely without trailing spaces.
+  const tiny = wrapNativeText('• abc', 10, 16, nativeTypographyTextWidth);
+  expect(tiny.split('\n')[0]).toBe('•');
+  expect(matchesNativeText(tiny, '• abc')).toBe(true);
+
+  // Delimiter splitting never breaks inside a grapheme cluster (e.g. combining mark after hyphen).
+  const combiningHyphen = '• a-\u0301b';
+  const wrappedNativeCombining = wrapNativeText(combiningHyphen, 37, 14, nativeTextWidth);
+  const wrappedGraphCombining = graphWrapText(combiningHyphen, 37, 14);
+  for (const wrapped of [wrappedNativeCombining, wrappedGraphCombining]) {
+    expect(wrapped.split('\n').some(line => line.startsWith('\u0301'))).toBe(false);
+    expect(matchesNativeText(wrapped, combiningHyphen)).toBe(true);
+  }
+
+  // Balancing never strands a previously attached leading bullet onto its own line.
+  const wrapHelv = (text: string, w: number, s: number) => wrapNativeText(text, w, s, nativeTextWidth).split('\n');
+  const initialBulletLines = wrapHelv('• a b', 29, 14);
+  expect(initialBulletLines).toEqual(['• a', 'b']);
+  expect(balanceSingleParagraph('• a b', initialBulletLines, 29, 14, wrapHelv, nativeTextWidth)).toEqual(['• a', 'b']);
+
+  // Multi-line bullet bodies build and pass full presentation inspection across profiles.
+  const bulletBody = [
+    '• Выделяет свёрнутые details и блоки кода',
+    '• Отделяет блочные формулы $$...$$ и TOC',
+    '• Разбирает списки, цитаты, таблицы и абзацы',
+  ].join('\n');
+  const shortBullets = '• Validates schema\n• Persists state\n• Emits events';
+
+  for (const [profile, body, size] of [
+    ['editorial-v5', bulletBody, 'wide'],
+    ['editorial-v4', shortBullets, 'extra-wide'],
+    ['c4-modern-v2', shortBullets, 'wide'],
+    ['c4-reference-v1', shortBullets, 'wide'],
+    ['task-card-v1', bulletBody, 'compact'],
+  ] as const) {
+    const diagram: DiagramSource = {
+      schemaVersion: 1,
+      id: `bullets-${profile}`,
+      title: 'Card bullets',
+      profile,
+      language: body === bulletBody ? 'ru' : 'en',
+      nodes: [{
+        id: 'step',
+        label: body === bulletBody ? 'Шаг 1 · Разбор Markdown на блоки' : 'Parse Markdown',
+        technology: 'Text.kt :: parseMarkdownBlocks()',
+        body,
+        size,
+        ...(profile === 'task-card-v1' ? { outcome: 'Produces typed block tokens' } : {}),
+      }],
+      layout: { mode: 'explicit', positions: { step: { x: 80, y: 80 } } },
+    };
+    const input = toDrawing(diagram);
+    const built = buildScene(input);
+    const shape = built.elements.find(e => e.id === 'lm:node:step:shape')!;
+    const resp = built.elements.find(e => e.id === 'lm:node:step:responsibility')!;
+    expect(resp.originalText).toBe(body);
+    expect(matchesNativeText(resp.text, body)).toBe(true);
+    expect(resp.text!.split('\n').every(line => line.trim() !== '•')).toBe(true);
+    expect(resp.x).toBeGreaterThanOrEqual(shape.x);
+    expect(resp.x + resp.width!).toBeLessThanOrEqual(shape.x + shape.width!);
+    expect(resp.y + resp.height!).toBeLessThanOrEqual(shape.y + shape.height!);
+    if (profile === 'task-card-v1') {
+      const outcome = built.elements.find(e => e.id === 'lm:node:step:outcome')!;
+      expect(outcome.y).toBeGreaterThan(resp.y + resp.height!);
+    }
+    expect(inspectPresentation(input, snapshot(built)).valid).toBe(true);
+  }
+});
+
+it('preserves saved-scene inspection and reconciliation for pre-update bullet snapshots while rejecting forged note moves', async () => {
+  const runtime = await createLayoutRuntime();
+  const cases: { profile: DiagramSource['profile']; body: string }[] = [
+    { profile: 'editorial-v2', body: `• ${'A'.repeat(28)} ends` },
+    { profile: 'editorial-v3', body: `• ${'A'.repeat(28)} ends` },
+    { profile: 'editorial-v4', body: `• ${'A'.repeat(28)} ends` },
+    { profile: 'c4-reference-v1', body: `• ${'A'.repeat(22)} ends` },
+    { profile: 'c4-modern-v2', body: `• ${'A'.repeat(22)} ends` },
+    // Triggers the editorial-v5 "•" advance change (1000 -> 351) across a wrap boundary.
+    { profile: 'editorial-v5', body: `• ${'A'.repeat(23)} x` },
+  ];
+
+  for (const { profile, body } of cases) {
+    const diagram: DiagramSource = {
+      schemaVersion: 1,
+      id: `saved-bullets-${profile}`,
+      title: 'Saved bullet compatibility',
+      profile,
+      nodes: [{ id: 'card', label: 'Card', body }],
+      layout: { mode: 'auto' },
+      page: { legend: false, notes: [{ id: 'below-note', below: 'card', text: 'Anchored note' }] },
+    };
+    const input = toDrawing(diagram);
+    const oldModel = { ...drawingModel(input), savedLegacyBullets: true };
+    const oldSnapshot = snapshot(splitElements(buildSceneSkeleton(oldModel, runtime).elements, protectedSceneParts(oldModel)));
+    const freshSnapshot = snapshot(buildScene(input, { runtime }));
+
+    const oldFrame = oldSnapshot.elements.find(e => e.id === 'lm:node:card:shape')!;
+    const freshFrame = freshSnapshot.elements.find(e => e.id === 'lm:node:card:shape')!;
+    expect(oldFrame.height).toBeGreaterThan(freshFrame.height!);
+
+    // Saved pre-update snapshot passes inspection and reconciliation cleanly without shrinking the card.
+    expect(inspectPresentation(input, oldSnapshot).diagnostics).toEqual([]);
+    const oldNote = oldSnapshot.elements.find(e => e.id.endsWith(':note:below-note'))!;
+    const moved = structuredClone(oldSnapshot);
+    for (const el of moved.elements) if (el.id.startsWith('lm:node:card:')) el.x += 40;
+    const repaired = reconcilePresentation(input, oldSnapshot, moved);
+    expect(repaired.status).toBe('repaired');
+    expect(repaired.patches.find(patch => patch.elementId === oldNote.id)?.changes).toEqual({ x: oldNote.x + 40 });
+
+    // Fresh post-update snapshot passes inspection, and tampering its below-note to the old height is rejected.
+    expect(inspectPresentation(input, freshSnapshot).diagnostics).toEqual([]);
+    const forged = structuredClone(freshSnapshot);
+    const note = forged.elements.find(e => e.id.endsWith(':note:below-note'))!;
+    note.y += oldFrame.height! - freshFrame.height!;
+    expect(inspectPresentation(input, forged).valid).toBe(false);
+    expect(inspectPresentation(input, forged, { baseline: freshSnapshot }).valid).toBe(false);
+  }
+
+  // Finding #1: copying legacy display text onto a fresh explicit-layout card must not unlock legacy note placement.
+  const explicitDiagram: DiagramSource = {
+    schemaVersion: 1,
+    id: 'saved-bullets-explicit-forge',
+    title: 'Explicit forge guard',
+    profile: 'editorial-v5',
+    nodes: [{ id: 'card', label: 'Card', body: `• ${'A'.repeat(23)} x` }],
+    layout: { mode: 'explicit', positions: { card: { x: 80, y: 80 } } },
+    page: { legend: false, notes: [{ id: 'below-note', below: 'card', text: 'Anchored note' }] },
+  };
+  const explicitInput = toDrawing(explicitDiagram);
+  const explicitOldModel = { ...drawingModel(explicitInput), savedLegacyBullets: true };
+  const explicitOld = snapshot(splitElements(buildSceneSkeleton(explicitOldModel).elements, protectedSceneParts(explicitOldModel)));
+  const explicitFresh = snapshot(buildScene(explicitInput));
+  const explicitDelta = explicitOld.elements.find(e => e.id === 'lm:node:card:shape')!.height!
+    - explicitFresh.elements.find(e => e.id === 'lm:node:card:shape')!.height!;
+  expect(explicitDelta).toBeGreaterThan(0);
+  const forgedTextOnly = structuredClone(explicitFresh);
+  forgedTextOnly.elements.find(e => e.id === 'lm:node:card:responsibility')!.text =
+    explicitOld.elements.find(e => e.id === 'lm:node:card:responsibility')!.text;
+  const forgedNote = forgedTextOnly.elements.find(e => e.id.endsWith(':note:below-note'))!;
+  forgedNote.y += explicitDelta;
+  if (forgedTextOnly.geometry.groupGeometry[forgedNote.id]) {
+    forgedTextOnly.geometry.groupGeometry[forgedNote.id].dy += explicitDelta;
+  }
+  expect(inspectPresentation(explicitInput, forgedTextOnly).valid).toBe(false);
+
+  // Finding #2a: saved editorial-v5 badge ("• OK") and legend cardAnatomy width changes remain admitted.
+  const badgeAndAnatomyDiagram: DiagramSource = {
+    schemaVersion: 1,
+    id: 'saved-bullets-badge-anatomy',
+    title: 'Badge and anatomy',
+    profile: 'editorial-v5',
+    nodes: [{ id: 'card', label: 'Card', badge: '• OK' }],
+    layout: { mode: 'explicit', positions: { card: { x: 80, y: 80 } } },
+    page: {
+      legend: {
+        mode: 'auto',
+        cardAnatomy: { slots: ['Title', `• ${'M'.repeat(22)}`, 'Body'] },
+      },
+    },
+  };
+  const badgeInput = toDrawing(badgeAndAnatomyDiagram);
+  const badgeOldModel = { ...drawingModel(badgeInput), savedLegacyBullets: true };
+  const badgeOld = snapshot(splitElements(buildSceneSkeleton(badgeOldModel).elements, protectedSceneParts(badgeOldModel)));
+  const badgeFresh = snapshot(buildScene(badgeInput));
+  expect(badgeOld.elements.find(e => e.id === 'lm:node:card:badge-shape')!.width)
+    .toBeGreaterThan(badgeFresh.elements.find(e => e.id === 'lm:node:card:badge-shape')!.width!);
+  expect(inspectPresentation(badgeInput, badgeOld).diagnostics).toEqual([]);
+  expect(reconcilePresentation(badgeInput, badgeOld, badgeOld).status).toBe('unchanged');
+
+  // Finding #2b: saved grid-cell notes with leading bullets remain admitted.
+  const gridNoteDiagram: DiagramSource = {
+    schemaVersion: 1,
+    id: 'saved-bullets-grid-note',
+    title: 'Grid note',
+    profile: 'editorial-v4',
+    nodes: [{ id: 'card', label: 'Card' }],
+    layout: { mode: 'grid', cells: { card: [0, 0] } },
+    page: { legend: false, notes: [{ id: 'cell-note', cell: [1, 0], text: `• ${'A'.repeat(32)}` }] },
+  };
+  const gridNoteInput = toDrawing(gridNoteDiagram);
+  const gridOldModel = { ...drawingModel(gridNoteInput), savedLegacyBullets: true };
+  const gridOld = snapshot(splitElements(buildSceneSkeleton(gridOldModel, runtime).elements, protectedSceneParts(gridOldModel)));
+  const gridFresh = snapshot(buildScene(gridNoteInput, { runtime }));
+  expect(gridOld.elements.find(e => e.id.endsWith(':note:cell-note'))!.height)
+    .toBeGreaterThan(gridFresh.elements.find(e => e.id.endsWith(':note:cell-note'))!.height!);
+  expect(inspectPresentation(gridNoteInput, gridOld).diagnostics).toEqual([]);
+
+  // Finding #2c: saved combining-mark-after-hyphen body lines keep legacy hyphen-split geometry.
+  const combiningDiagram: DiagramSource = {
+    schemaVersion: 1,
+    id: 'saved-bullets-combining-hyphen',
+    title: 'Combining hyphen legacy',
+    profile: 'editorial-v5',
+    nodes: [{ id: 'card', label: 'Card', body: `• a-\u0301${'b'.repeat(30)}` }],
+    layout: { mode: 'explicit', positions: { card: { x: 80, y: 80 } } },
+    page: { legend: false, notes: [{ id: 'below-note', below: 'card', text: 'Anchored note' }] },
+  };
+  const combiningInput = toDrawing(combiningDiagram);
+  const combiningOldModel = { ...drawingModel(combiningInput), savedLegacyBullets: true };
+  const combiningOld = snapshot(splitElements(buildSceneSkeleton(combiningOldModel).elements, protectedSceneParts(combiningOldModel)));
+  const combiningFresh = snapshot(buildScene(combiningInput));
+  expect(combiningOld.elements.find(e => e.id === 'lm:node:card:shape')!.height)
+    .toBeGreaterThan(combiningFresh.elements.find(e => e.id === 'lm:node:card:shape')!.height!);
+  expect(inspectPresentation(combiningInput, combiningOld).diagnostics).toEqual([]);
+
+  // Finding #3: malformed snapshots with null or numeric-id entries report structured errors instead of throwing.
+  const malformed = structuredClone(explicitFresh);
+  (malformed.elements as unknown[]).push(null);
+  const malformedInspection = inspectPresentation(explicitInput, malformed);
+  expect(malformedInspection.valid).toBe(false);
+  expect(malformedInspection.diagnostics.some(d => d.code === 'INVALID_PRESENTATION_SNAPSHOT')).toBe(true);
+  const malformedReconcile = reconcilePresentation(explicitInput, malformed, explicitFresh);
+  expect(malformedReconcile.status).toBe('refused');
+  expect(malformedReconcile.diagnostics.some(d => d.code === 'INVALID_PRESENTATION_SNAPSHOT')).toBe(true);
+
+  const c4PersonInput = toDrawing({
+    schemaVersion: 1,
+    id: 'malformed-numeric-id',
+    title: 'Numeric id guard',
+    profile: 'c4-reference-v1',
+    nodes: [{ id: 'user', label: 'Visitor', kind: 'person' }],
+    layout: { mode: 'explicit', positions: { user: { x: 80, y: 80 } } },
+    page: { legend: { mode: 'auto' } },
+  });
+  const c4NumericId = snapshot(buildScene(c4PersonInput));
+  (c4NumericId.elements as unknown[]).push({ id: 123, type: 'rectangle' });
+  expect(inspectPresentation(c4PersonInput, c4NumericId).diagnostics.some(d => d.code === 'INVALID_PRESENTATION_SNAPSHOT')).toBe(true);
+
+  // Wrapped editorial-v5 relation label with "•" saved before the 351-unit advance remains admitted.
+  const wrappedEdgeDiagram: DiagramSource = {
+    schemaVersion: 1,
+    id: 'saved-bullets-wrapped-edge',
+    title: 'Wrapped edge bullet',
+    profile: 'editorial-v5',
+    nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }],
+    relations: [{ id: 'a-b', from: 'a', to: 'b', label: '• ₽MMMM writes book' }],
+    layout: { mode: 'grid', cells: { a: [0, 0], b: [0, 1] }, gap: [140, 64] },
+    page: { legend: false },
+  };
+  const wrappedEdgeInput = toDrawing(wrappedEdgeDiagram);
+  const wrappedEdgeOldModel = { ...drawingModel(wrappedEdgeInput), savedLegacyBullets: true };
+  const wrappedEdgeOld = snapshot(splitElements(buildSceneSkeleton(wrappedEdgeOldModel, runtime).elements, protectedSceneParts(wrappedEdgeOldModel)));
+  expect(wrappedEdgeOld.elements.find(e => e.id === 'lm:edge:a-b:label')!.text).toContain('\n');
+  expect(inspectPresentation(wrappedEdgeInput, wrappedEdgeOld).diagnostics).toEqual([]);
+  expect(reconcilePresentation(wrappedEdgeInput, wrappedEdgeOld, wrappedEdgeOld).status).toBe('unchanged');
+
+  // Wrapped editorial-v5 legend anatomy note with "•" remains admitted using the legend's own wrap width.
+  const anatomyNoteDiagram: DiagramSource = {
+    schemaVersion: 1,
+    id: 'saved-bullets-anatomy-note',
+    title: 'Anatomy note bullet',
+    profile: 'editorial-v5',
+    nodes: [{ id: 'card', label: 'Card' }],
+    layout: { mode: 'explicit', positions: { card: { x: 80, y: 80 } } },
+    page: {
+      legend: {
+        mode: 'auto',
+        cardAnatomy: { slots: ['Title', 'Body'], note: `• ${'M'.repeat(32)}` },
+      },
+    },
+  };
+  const anatomyNoteInput = toDrawing(anatomyNoteDiagram);
+  const anatomyNoteOldModel = { ...drawingModel(anatomyNoteInput), savedLegacyBullets: true };
+  const anatomyNoteOld = snapshot(splitElements(buildSceneSkeleton(anatomyNoteOldModel).elements, protectedSceneParts(anatomyNoteOldModel)));
+  const anatomyNoteFresh = snapshot(buildScene(anatomyNoteInput));
+  expect(anatomyNoteOld.elements.find(e => e.id.endsWith(':anatomy:note'))!.height)
+    .toBeGreaterThan(anatomyNoteFresh.elements.find(e => e.id.endsWith(':anatomy:note'))!.height!);
+  expect(inspectPresentation(anatomyNoteInput, anatomyNoteOld).diagnostics).toEqual([]);
+
+  // Wrapped editorial-v5 declared legend item row with "•" remains admitted using the legend's 280px row width.
+  const legendRowDiagram: DiagramSource = {
+    schemaVersion: 1,
+    id: 'saved-bullets-legend-row',
+    title: 'Legend row bullet',
+    profile: 'editorial-v5',
+    nodes: [{ id: 'card', label: 'Card' }],
+    layout: { mode: 'explicit', positions: { card: { x: 80, y: 80 } } },
+    page: {
+      legend: {
+        mode: 'declared',
+        items: [{ id: 'item', label: `• ${'M'.repeat(24)}`, sample: { node: 'card' } }],
+        cardAnatomy: { slots: ['Title', 'Body'], note: 'M'.repeat(34) },
+      },
+    },
+  };
+  const legendRowInput = toDrawing(legendRowDiagram);
+  const legendRowOldModel = { ...drawingModel(legendRowInput), savedLegacyBullets: true };
+  const legendRowOld = snapshot(splitElements(buildSceneSkeleton(legendRowOldModel).elements, protectedSceneParts(legendRowOldModel)));
+  const legendRowFresh = snapshot(buildScene(legendRowInput));
+  expect(legendRowOld.elements.find(e => e.id.endsWith(':item:label'))!.height)
+    .toBeGreaterThan(legendRowFresh.elements.find(e => e.id.endsWith(':item:label'))!.height!);
+  expect(inspectPresentation(legendRowInput, legendRowOld).diagnostics).toEqual([]);
+
+  // Bullet-free card bodies with combining marks after hyphens preserve historical wrapping unchanged.
+  const bulletFreeCombiningDiagram: DiagramSource = {
+    schemaVersion: 1,
+    id: 'saved-bullet-free-combining',
+    title: 'Bullet-free combining',
+    profile: 'editorial-v5',
+    nodes: [{ id: 'card', label: 'Card', body: `a-\u0301${'b'.repeat(32)}` }],
+    layout: { mode: 'explicit', positions: { card: { x: 80, y: 80 } } },
+    page: { legend: false, notes: [{ id: 'below-note', below: 'card', text: 'Anchored note' }] },
+  };
+  const bulletFreeInput = toDrawing(bulletFreeCombiningDiagram);
+  const bulletFreeOldModel = { ...drawingModel(bulletFreeInput), savedLegacyBullets: true };
+  const bulletFreeOld = snapshot(splitElements(buildSceneSkeleton(bulletFreeOldModel).elements, protectedSceneParts(bulletFreeOldModel)));
+  const bulletFreeFresh = snapshot(buildScene(bulletFreeInput));
+  expect(bulletFreeFresh.elements.find(e => e.id === 'lm:node:card:shape')!.height)
+    .toBe(bulletFreeOld.elements.find(e => e.id === 'lm:node:card:shape')!.height);
+  expect(inspectPresentation(bulletFreeInput, bulletFreeOld).diagnostics).toEqual([]);
 });

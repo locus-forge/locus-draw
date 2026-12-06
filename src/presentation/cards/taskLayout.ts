@@ -10,6 +10,7 @@ import { presentationLabels } from './labels.js';
 
 type TaskTemplate = typeof TASK_CARD & {
   handwritten?: boolean;
+  savedLegacyBullets?: boolean;
   nodeSizes?: Record<string, NodeSize>;
   nodeWidths?: Record<string, number>;
   cardWidthPolicy?: CardWidthPolicy;
@@ -45,8 +46,9 @@ export function taskCardLayout(node: DrawNode, resolved: NativePresentation, req
   const card = template.card, padding = card.padding, usable = width - padding * 2;
   const measure = template.handwritten ? handwrittenTextWidth : nativeTextWidth;
   const tiers: CardLayout['tiers'] = [];
+  const wrapOptions = template.savedLegacyBullets ? { legacyBullets: true } : undefined;
   const tier = (role: string, originalText: string, fontSize: number, inset: number, available: number, y: number, textAlign: 'left' | 'right' = 'left') => {
-    const text = wrapNativeText(originalText, available, fontSize, measure);
+    const text = wrapNativeText(originalText, available, fontSize, measure, wrapOptions);
     const part = { role, originalText, text, fontSize, inset, y, width: available,
       height: text.split('\n').length * fontSize * 1.25, textAlign, gap: 0, fontFamily: 2,
       color: ['name', 'outcome'].includes(role) ? resolved.palette.text : resolved.palette.secondary };

@@ -17,6 +17,7 @@ import { TASK_CARD } from './templates/task-card.js';
 
 type Context = {
   handwritten?: boolean;
+  savedLegacyBullets?: boolean;
   accentId?: string;
   nodeAppearance?: NonNullable<DrawingModel['layout']['presentation']>['nodeAppearance'];
   nodeTones?: Record<string, import('../../source/profiles.js').EditorialTone>;
@@ -66,7 +67,7 @@ export function cardTemplate({ template, legacy = false }: { template?: object; 
   return template ?? (legacy ? LEGACY : currentCardTemplate());
 }
 
-type TemplateContext = Pick<DrawingModel, 'nodes' | 'handwritten' | 'layout' | 'savedNarrowEditorial'>;
+type TemplateContext = Pick<DrawingModel, 'nodes' | 'handwritten' | 'layout' | 'savedNarrowEditorial' | 'savedLegacyBullets'>;
 /** A projection can filter out the last styled node. Its empty catalog inherits the profile. */
 export function activeNodeAppearance(catalog: Context['nodeAppearance']) {
   for (const id in catalog) if (Object.hasOwn(catalog, id)) return catalog;
@@ -79,6 +80,7 @@ export function contextualCardTemplate(model: TemplateContext, template: CardTem
     template = { ...template, card: SAVED_NARROW_EDITORIAL_CARD, person: SAVED_NARROW_EDITORIAL_CARD };
   }
   if (model.handwritten) template = {...template, handwritten: true};
+  if (model.savedLegacyBullets) template = {...template, savedLegacyBullets: true};
   if (isDiagramPresentationProfile(template.id)) return {
     ...template,
     nodeTones: model.layout?.presentation?.nodeTones,

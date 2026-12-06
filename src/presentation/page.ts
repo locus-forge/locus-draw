@@ -245,7 +245,8 @@ function legendFont(model: DrawingModel) {
 function legendTextMeasure(model: DrawingModel) {
   const fontFamily = model.handwritten ? 5 : legendFont(model);
   const typography = model.presentationProfile === EDITORIAL_V5_PROFILE;
-  return (text: string, size: number) => renderedTextWidth(text, size, fontFamily, { typography });
+  const legacyBullets = Boolean(model.savedLegacyBullets);
+  return (text: string, size: number) => renderedTextWidth(text, size, fontFamily, { typography, legacyBullets });
 }
 
 function legendHeading(model: DrawingModel, title: string) {
@@ -583,14 +584,15 @@ function legendLayout(model: DrawingModel) {
     Math.max(...row.label.split('\n').map(line => model.handwritten ? handwrittenTextWidth(line, 13) : line.length * 8)))));
   const anatomy = anatomySpec ? (() => {
     const frameWidth = Math.min(width, 320), slotWidth = frameWidth - 24;
-    const heading = wrapNativeText(anatomySpec.title, Math.max(120, width - 20), 13, anatomyMeasure);
+    const wrapOptions = model.savedLegacyBullets ? { legacyBullets: true } : undefined;
+    const heading = wrapNativeText(anatomySpec.title, Math.max(120, width - 20), 13, anatomyMeasure, wrapOptions);
     const slots = anatomySpec.slots.map((slot, index) => {
       const fontSize = index === anatomySpec.titleSlotIndex ? 14 : 12;
-      const text = wrapNativeText(slot, Math.max(120, slotWidth - 16), fontSize, anatomyMeasure);
+      const text = wrapNativeText(slot, Math.max(120, slotWidth - 16), fontSize, anatomyMeasure, wrapOptions);
       return { source: slot, text, fontSize, height: textHeight(text, fontSize) };
     });
     const frameHeight = 20 + slots.reduce((sum, slot, index) => sum + slot.height + (index ? 4 : 0), 0);
-    const note = anatomySpec.note ? wrapNativeText(anatomySpec.note, Math.max(120, width - 20), 12, anatomyMeasure) : undefined;
+    const note = anatomySpec.note ? wrapNativeText(anatomySpec.note, Math.max(120, width - 20), 12, anatomyMeasure, wrapOptions) : undefined;
     return {
       headingSource: anatomySpec.title, heading, headingHeight: textHeight(heading, 13),
       frameWidth, frameHeight, slotWidth, slots, titleSlotIndex: anatomySpec.titleSlotIndex,
@@ -598,6 +600,35 @@ function legendLayout(model: DrawingModel) {
     };
   })() : null;
   return { legend, rows, width, anatomy };
+}
+
+/** Expose legend and card-anatomy frame dimensions for saved-scene compatibility checks. */
+export function legendMeasuredDimensions(model: DrawingModel) {
+  const measured = legendLayout(model);
+  if (!measured) return null;
+  return {
+    titleId: pageLegendElementId(model, 'title', 'title'),
+    width: measured.width,
+    anatomyFrameId: measured.anatomy ? pageLegendElementId(model, 'anatomy', 'frame') : undefined,
+    anatomyFrameWidth: measured.anatomy?.frameWidth,
+    anatomyFrameHeight: measured.anatomy?.frameHeight,
+    anatomyHeadingId: measured.anatomy ? pageLegendElementId(model, 'anatomy', 'heading') : undefined,
+    anatomyHeadingText: measured.anatomy?.heading,
+    anatomyHeadingHeight: measured.anatomy?.headingHeight,
+    anatomyNoteId: measured.anatomy?.note ? pageLegendElementId(model, 'anatomy', 'note') : undefined,
+    anatomyNoteText: measured.anatomy?.note,
+    anatomyNoteHeight: measured.anatomy?.noteHeight,
+    anatomySlots: measured.anatomy?.slots.map((slot, index) => ({
+      id: pageLegendElementId(model, 'anatomy', `slot-${index}`),
+      text: slot.text,
+      height: slot.height,
+    })) ?? [],
+    rows: measured.rows.map(row => ({
+      id: pageLegendElementId(model, row.item.id, 'label'),
+      text: row.label,
+      height: textHeight(row.label, 13),
+    })),
+  };
 }
 
 export function legendElementIds(model: DrawingModel) {

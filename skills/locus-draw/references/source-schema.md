@@ -28,9 +28,12 @@ Unknown fields fail. IDs match `[A-Za-z0-9][A-Za-z0-9._:-]*`, contain 1–128
 characters and cannot be `__proto__`, `prototype` or `constructor`. Nodes,
 relations, areas and notes share one namespace; legend IDs are unique within
 the legend. PlantUML node/area aliases have stricter rules in the language contract.
-Ordinary plain-text fields reject markup, controls, bidi controls, U+2063 and
-invisible-only filler. Details have the format-specific policy below. Legacy
-line-ending normalization does not authorize trimming CommonMark body text.
+Ordinary plain-text fields reject markup (including HTML tags, headings, code
+fences, links, and Markdown list prefixes `- `, `* `, `+ `, `1. `), controls,
+bidi controls, U+2063 and invisible-only filler. For concise bulleted card
+`body` lines, prefix each line with the Unicode bullet `• ` (`U+2022`). Details
+have the format-specific policy below. Legacy line-ending normalization does not
+authorize trimming CommonMark body text.
 
 ### Root
 
@@ -67,8 +70,17 @@ Each node requires `id` and a 1–256-character `label`. Optional fields are:
   in `c4-reference-v1` when `language` is `"ru"`); editorial tags must
   be authored in uppercase.
 - `technology`: zero to 120 visible characters. An empty value creates no tier.
-- `body`: zero to 240 visible characters for the card. An empty or omitted body
-  creates no element or gap.
+- `body`: zero to 240 visible plain-text characters for the card. An empty or omitted body
+  creates no element or gap. For concise multi-line card bullets, separate items
+  with `\n` and prefix each line with the canonical Unicode bullet `• ` (`U+2022`),
+  for example `"• Parses blocks\n• Preserves anchors"`. Markdown list prefixes
+  (`- `, `* `, `+ `, `1. `) are refused with `INVALID_TEXT` (with a hint to use
+  `• ` or move Markdown lists to `details`). Multi-line bullet lists read best on
+  left-aligned cards (`editorial-v5`, `editorial-v4`, `task-card-v1`, `editorial-v2`,
+  `editorial-v3`, `c4-modern-v1`, or rectangular/document `c4-modern-v2` cards);
+  `c4-reference-v1` centers all card text, title-first profiles (`editorial-v4`,
+  `editorial-v5`, `c4-modern-v2`) center text inside hexagons and cylinders, and
+  fixed-height profiles enforce their line and height budgets.
 - `outcome`: 1–240 plain-text characters, available only with `task-card-v1`; a separate expected-result row.
 - `details`: 1–4,000 characters in the same details grammar as relations
   (paragraphs, `## ` headings, `- ` lists, closed `text` or `sh` fences). It
@@ -243,7 +255,7 @@ the copy up to 1,200 units, beyond which the build reports `CARD_TEXT_OVERFLOW`.
 Earlier saved `editorial-v2` scenes can retain their 232-unit default cards.
 Saved `editorial-v1` scenes retain their original presentation.
 
-`editorial-v5` keeps the title-first structure and `editorial-v4` saved-scene compatibility while balancing typography (`20` title, `16` body with an `8`-unit separation gap, `14` metadata, `15` edge labels, `13` badges/tags), fixing `normal`/`wide`/`extra-wide` width tiers at `320`/`420`/`520` with `maxHeight: 1200`, applying accurate non-ASCII Helvetica typography advances (`₽`, `—`, `–`, `«`, `»`, `№`, `…`, `→`, `\u00A0`, `−`, `×`, `≠`), automatically balancing wrapped titles without explicit newlines, and emitting a single aggregated `CARD_TITLE_WRAP` warning instead of silent wraps.
+`editorial-v5` keeps the title-first structure and `editorial-v4` saved-scene compatibility while balancing typography (`20` title, `16` body with an `8`-unit separation gap, `14` metadata, `15` edge labels, `13` badges/tags), fixing `normal`/`wide`/`extra-wide` width tiers at `320`/`420`/`520` with `maxHeight: 1200`, applying accurate non-ASCII Helvetica typography advances (`₽`, `—`, `–`, `«`, `»`, `№`, `…`, `→`, `\u00A0`, `−`, `×`, `≠`, `•`), automatically balancing wrapped titles without explicit newlines, and emitting a single aggregated `CARD_TITLE_WRAP` warning instead of silent wraps.
 
 `task-card-v1` is an opt-in work-item card: a left identifier (`tag`) and right
 source-status text (`technology`) share the header (`50%/50%` on `800`-unit

@@ -32,7 +32,8 @@ const NODE_OPTIONAL = [...appearanceFields, 'kind', 'tag', 'technology', 'body',
 const RELATION_FIELDS = ['id', 'from', 'to'];
 const RELATION_OPTIONAL = ['kind', 'label', 'technology', 'details', 'detailsFormat', 'sources', 'condition', 'status', 'displayLabel', 'line', 'colour', 'labelPosition', 'ports', 'route', 'shape'];
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/u;
-const MARKUP = /(?:<\s*(?:\/?\s*[a-z][^>]*|![^>]*|\?[^>]*)>|(?:^|\n)\s*(?:#{1,6}\s|```|[-+*]\s|\d+\.\s)|!?\[[^\]]+\]\([^)]+\))/iu;
+const MARKUP_NON_LIST = /(?:<\s*(?:\/?\s*[a-z][^>]*|![^>]*|\?[^>]*)>|(?:^|\n)\s*(?:#{1,6}\s|```)|!?\[[^\]]+\]\([^)]+\))/iu;
+const MARKUP_LIST = /(?:^|\n)\s*(?:[-+*]\s|\d+\.\s)/u;
 const CONTROL = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/u;
 const INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2060\u2063\u2066-\u2069\ufeff]/u;
 const NODE_KINDS = ['person', 'system', 'container', 'component', 'store', 'external', 'library', 'artifact'];
@@ -105,11 +106,21 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
     }
     return true;
   };
-  const text = (value: unknown, path: string, maximum: number, { empty = false, nullable = false } = {}) => {
+  const text = (value: unknown, path: string, maximum: number, { empty = false, nullable = false, bulletHint = false } = {}) => {
     if (nullable && value === null) return true;
     if (typeof value !== 'string') { report('INVALID_TYPE', path, 'Expected a string.'); return false; }
     if (value.length > maximum || (!empty && !value.trim())) report('OUT_OF_RANGE', path, `Text must contain ${empty ? '0' : '1'}–${maximum} characters.`);
-    if (!isPlainText(value) || CONTROL.test(value) || MARKUP.test(value)) report('INVALID_TEXT', path, 'Use plain text without markup or control characters.');
+    if (!isPlainText(value) || CONTROL.test(value) || MARKUP_NON_LIST.test(value)) {
+      report('INVALID_TEXT', path, 'Use plain text without markup or control characters.');
+    } else if (MARKUP_LIST.test(value)) {
+      report(
+        'INVALID_TEXT',
+        path,
+        bulletHint
+          ? 'Use plain text without Markdown list syntax; prefix card body bullet lines with "• " (U+2022) or move Markdown lists to details.'
+          : 'Use plain text without markup or control characters.',
+      );
+    }
     if (INVISIBLE.test(value) || (value.length > 0 && !value.replace(/[\s\u200b-\u200f\u202a-\u202e\u2060\u2063\u2066-\u2069\ufeff]/gu, '').length)) {
       report('INVISIBLE_TEXT', path, 'Remove invisible separators, bidi controls, BOM characters, and invisible-only filler text.');
     }
@@ -197,7 +208,7 @@ export function validateDiagramSource(input: unknown): Readonly<DiagramSource> {
       }
     }
     if (has(node, 'technology')) text(node.technology, `${path}/technology`, 120, { empty: true });
-    if (has(node, 'body')) text(node.body, `${path}/body`, 240, { empty: true });
+    if (has(node, 'body')) text(node.body, `${path}/body`, 240, { empty: true, bulletHint: true });
     if (has(node, 'outcome')) {
       text(node.outcome, `${path}/outcome`, 240);
       if (source.profile !== TASK_CARD_PROFILE) report('PROFILE_KIND', `${path}/outcome`, 'Outcome text requires task-card-v1.');

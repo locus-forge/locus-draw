@@ -231,7 +231,7 @@ forms) fail with `ELEMENT_UNSUPPORTED`: Locus Draw has no queue shape.
 
 Arguments:
 
-- `$alias` → `id`; `$label` → `label`; `$descr` → `body`.
+- `$alias` → `id`; `$label` → `label`; `$descr` → `body` (plain text; use `\n` and `• ` (`U+2022`) for concise multi-line card bullets instead of Markdown `- ` / `* ` / `+ ` / `1. ` list prefixes).
 - `$techn` (container and component families) → `technology`.
 - `$type` (person and system families) → `tag`, the visible type text.
 - `$tags` → [closed tags](#closed-tags).

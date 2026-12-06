@@ -1333,7 +1333,7 @@ export function insetPanel(
       family: options.titleFamily,
       metrics,
     });
-    if (fittedTitle.width > innerWidth + 1e-9) {
+    if (fittedTitle.text.trim().length === 0 || fittedTitle.width > innerWidth + 1e-9) {
       throw new Error(
         `insetPanel inner width (${innerWidth}) is too narrow to render title "${options.title}" without overflow.`,
       );

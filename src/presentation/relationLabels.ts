@@ -16,7 +16,7 @@ export {distanceBoxToPolyline} from './routeGeometry.js';
 
 const resourcePath = (budget: WorkBudget, id = '') => `${budget.purpose === 'inspection' ? '/inspection' : '/layout'}/labels/${String(id).replace(/~/g, '~0').replace(/\//g, '~1')}`;
 const update = (element: SceneElementView, changes: Partial<SceneElementView>): SceneElementView => ({...element,...changes});
-type LabelModel = Pick<DrawingModel, 'presentationProfile' | 'handwritten'>;
+type LabelModel = Pick<DrawingModel, 'presentationProfile' | 'handwritten' | 'savedLegacyBullets'>;
 type RouteModel = LabelModel & {layout: Pick<DrawLayoutInput, 'routes' | 'presentation' | 'grid'>};
 type LabelEdge = {id: string; displayText: DrawEdge['displayText'] | undefined};
 type RouteEdge = Pick<DrawEdge, 'from' | 'to'> & LabelEdge;
@@ -49,6 +49,7 @@ export interface RelationLabelMetrics {
   width: number;
   legacyWidth: number;
   typography?: true;
+  legacyBullets?: true;
   height: number;
 }
 export interface RelationLabelGeometry {
@@ -1750,12 +1751,14 @@ export function relationLabelMetrics(model: LabelModel, edge: LabelEdge, budget?
   }
   const lines = text.split('\n');
   const typography = model.presentationProfile === EDITORIAL_V5_PROFILE;
+  const legacyBullets = Boolean(model.savedLegacyBullets);
   const legacyWidth = Math.max(...lines.map(line => nativeTextWidth(line, fontSize))) + 2;
   return {
     text, fontSize, fontFamily,
-    width: Math.max(...lines.map(line => renderedTextWidth(line, fontSize, fontFamily, { typography }))) + 2,
+    width: Math.max(...lines.map(line => renderedTextWidth(line, fontSize, fontFamily, { typography, legacyBullets }))) + 2,
     legacyWidth,
     ...(typography && { typography: true as const }),
+    ...(legacyBullets && { legacyBullets: true as const }),
     height: lines.length * fontSize * 1.25,
   };
 }

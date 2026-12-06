@@ -9,7 +9,11 @@ import { isEditorialTitleFirstTemplate, type TitleFirstTemplate } from './templa
 import { nativeTextWidth, nativeTypographyTextWidth } from './text.js';
 
 export const titleFirstMeasure = (template: TitleFirstTemplate) => template.handwritten ? handwrittenTextWidth
-  : template.id === EDITORIAL_V5_PROFILE ? nativeTypographyTextWidth : nativeTextWidth;
+  : template.id === EDITORIAL_V5_PROFILE
+    ? template.savedLegacyBullets
+      ? (text: string, size: number) => nativeTextWidth(text, size, { typography: true, legacyBullets: true })
+      : nativeTypographyTextWidth
+    : nativeTextWidth;
 
 export const titleFirstIconSpace = (resolved: NativePresentation, { card }: TitleFirstTemplate) =>
   resolved.glyph || resolved.iconId ? card.glyphSize + card.glyphGap : 0;

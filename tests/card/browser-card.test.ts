@@ -266,4 +266,78 @@ describe('shared browser card calculation', () => {
       strict: true,
     })).toThrow(/strict/);
   });
+
+  it('keeps leading "• " attached to the first word across all fitText metrics without clipping', () => {
+    const input = '• parse_markdown_blocks_pipeline';
+    for (const [metrics, family] of [
+      ['approximate', undefined],
+      ['helvetica', undefined],
+      ['handwritten', undefined],
+      ['monospace', 3],
+    ] as const) {
+      const fitted = fitText(input, { width: 130, size: 14, minSize: 14, metrics, family });
+      expect(fitted.lines.length).toBeGreaterThan(1);
+      expect(fitted.lines[0]).not.toBe('•');
+      expect(fitted.lines[0].startsWith('• parse')).toBe(true);
+      expect(fitted.width).toBeLessThanOrEqual(130);
+    }
+
+    // Delimiter splitting keeps combining marks attached to their base delimiter grapheme.
+    const combining = '• a-\u0301b';
+    for (const [metrics, family, width] of [
+      ['approximate', undefined, 35],
+      ['helvetica', undefined, 37],
+      ['monospace', 3, 37],
+    ] as const) {
+      const fitted = fitText(combining, { width, size: 14, minSize: 14, metrics, family });
+      expect(fitted.lines.some((line) => line.startsWith('\u0301'))).toBe(false);
+    }
+
+    // Approximate wrapping checks the actual first grapheme width before attaching "• ",
+    // and hardBreak never splits combining marks or UTF-16 surrogate pairs.
+    const narrowGrapheme = fitText('• e\u0301cho', { width: 27, size: 14, minSize: 14, metrics: 'approximate' });
+    expect(narrowGrapheme.width).toBeLessThanOrEqual(27);
+    expect(narrowGrapheme.lines.some((line) => line.startsWith('\u0301'))).toBe(false);
+
+    const narrowCombining = fitText('• e\u0301-\u0301b', { width: 27, size: 14, minSize: 14, metrics: 'approximate' });
+    expect(narrowCombining.width).toBeLessThanOrEqual(27);
+    expect(narrowCombining.lines.some((line) => line.startsWith('\u0301'))).toBe(false);
+
+    const narrowEmoji = fitText('• e\u0301😀bc', { width: 27, size: 14, minSize: 14, metrics: 'approximate' });
+    expect(narrowEmoji.width).toBeLessThanOrEqual(27);
+    expect(narrowEmoji.lines.every((line) => !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(line))).toBe(true);
+
+    // Intact multi-code-unit graphemes shrink toward minSize to fit width and report overflow when still wider.
+    const shrunkSkinTone = fitText('• 👍🏽', { width: 27, size: 14, minSize: 10, metrics: 'approximate' });
+    expect(shrunkSkinTone.lines).toEqual(['•', '👍🏽']);
+    expect(shrunkSkinTone.size).toBe(10);
+    expect(shrunkSkinTone.width).toBeLessThanOrEqual(27);
+    expect(shrunkSkinTone.overflowed).toBe(false);
+
+    const overflowedSkinTone = fitText('• 👍🏽', { width: 20, size: 14, minSize: 10, metrics: 'approximate' });
+    expect(overflowedSkinTone.size).toBe(10);
+    expect(overflowedSkinTone.overflowed).toBe(true);
+    expect(overflowedSkinTone.warnings.length).toBeGreaterThan(0);
+
+    const ellipsizedSkinTone = fitText('• 👍🏽', { width: 20, size: 14, minSize: 10, maxLines: 2, overflow: 'ellipsis', metrics: 'approximate' });
+    expect(ellipsizedSkinTone.overflowed).toBe(true);
+    expect(ellipsizedSkinTone.lines).toEqual(['•', '…']);
+    expect(ellipsizedSkinTone.width).toBeLessThanOrEqual(20);
+
+    const ellipsizedMultiLine = fitText('• 👍🏽\na\nb', { width: 20, size: 14, minSize: 10, maxLines: 3, overflow: 'ellipsis', metrics: 'approximate' });
+    expect(ellipsizedMultiLine.overflowed).toBe(true);
+    expect(ellipsizedMultiLine.lines).toEqual(['•', '…', 'a…']);
+    expect(ellipsizedMultiLine.width).toBeLessThanOrEqual(20);
+
+    const narrowerThanEllipsis = fitText('• 👍🏽', { width: 5, size: 14, minSize: 10, maxLines: 2, overflow: 'ellipsis', metrics: 'approximate' });
+    expect(narrowerThanEllipsis.overflowed).toBe(true);
+    expect(narrowerThanEllipsis.width).toBeLessThanOrEqual(5);
+
+    for (const metrics of ['helvetica', 'handwritten'] as const) {
+      const tinyCleared = fitText('• 👍🏽\na\nb', { width: 1, size: 14, minSize: 10, maxLines: 3, overflow: 'ellipsis', metrics });
+      expect(tinyCleared.overflowed).toBe(true);
+      expect(tinyCleared.lines).toEqual(['', '', '']);
+      expect(tinyCleared.width).toBe(0);
+    }
+  });
 });
