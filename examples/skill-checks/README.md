@@ -28,19 +28,35 @@ JavaScript scene and PNG. Compare the three images and inspect diagnostics
 before copying the Draw scene and PNG pairs into `skills/locus-draw/assets/types/`.
 The `legacy/` output contains the compatibility builds and JavaScript starter.
 
-## Update the active comparison catalog
+## Update the diagram catalog
 
-After updating the shipped examples or their guides, refresh the same project
-report from the checkout containing those changes. The generator reads the
-[shipped categories](../../skills/locus-draw/references/diagram-types.md) and
-renders each native PNG with PlantUML. Draw text and JavaScript use the PNGs
-and editable scenes shipped beside their sources.
+The tracked English diagram catalog lives in `docs/catalog/` (`docs/catalog/index.html`
+and `docs/catalog/catalog.json`). It is auto-generated in pure Node (no Java or PlantUML
+required) directly from the [shipped categories](../../skills/locus-draw/references/diagram-types.md),
+the `skills/locus-draw/references/{plantuml,js}/type-*.md` pages, auto-discovered
+`skills/locus-draw/assets/common-cases/*.mjs` patterns, HTML/SVG renderer documentation,
+and `examples/custom-libraries/*/` manifests.
 
 ```sh
-node scripts/build-skill-catalog.mjs
+npm run catalog:generate
+npm run catalog:check
 ```
 
-With Locus installed, this replaces `catalog.html` on the project's report
-shelf (normally `.reports/catalog.html` in the main checkout). To choose an
-output without Locus, pass its filename as the first argument. Relative output
-paths start at the current working directory. The report works offline.
+## Update the active comparison catalog
+
+After updating the shipped examples or their guides, refresh the tracked catalog above
+and optionally rebuild the standalone offline comparison report (with embedded base64
+PNGs, editable scenes, and live native PlantUML renders):
+
+```sh
+npm run catalog:offline
+```
+
+For backward compatibility, `node scripts/build-skill-catalog.mjs` runs the same
+standalone offline build (`--standalone --with-plantuml`), and
+`node scripts/build-skill-catalog.mjs --standalone` builds a pure-Node offline bundle
+without requiring PlantUML. With Locus installed, the default standalone output replaces
+`catalog.html` on the project's report shelf (normally `.reports/catalog.html` in the
+main checkout). To choose a custom output file, pass `--out <file>` or a positional
+filename. Relative output paths start at the current working directory. The report works
+offline.

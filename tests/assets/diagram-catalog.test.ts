@@ -1,0 +1,316 @@
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  GENERATED_DOCS_CATALOG_PATHS,
+  collectCatalogData,
+  generateDocsCatalog,
+  generateStandaloneCatalog,
+  parseCatalogArgs,
+} from "../../scripts/build-skill-catalog.mjs";
+
+const REPO_ROOT = resolve(import.meta.dirname, "../..");
+const temporaryRoots: string[] = [];
+
+function temporaryRoot(prefix = "diagram-catalog-"): string {
+  const root = mkdtempSync(join(tmpdir(), prefix));
+  temporaryRoots.push(root);
+  return root;
+}
+
+function createFixtureCheckout(): string {
+  const root = temporaryRoot("diagram-catalog-fixture-");
+  for (const rel of [
+    "skills/locus-draw",
+    "examples/custom-libraries",
+    "scripts/skill-catalog",
+    "docs/catalog",
+    "docs/contracts/package.md",
+  ]) {
+    cpSync(join(REPO_ROOT, rel), join(root, rel), { recursive: true });
+  }
+  return root;
+}
+
+afterEach(() => {
+  for (const root of temporaryRoots.splice(0)) {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+describe("diagram catalog generation", () => {
+  it("eliminates manual Russian sidecar and reproduces docs/catalog byte for byte", async () => {
+    expect(existsSync(join(REPO_ROOT, "scripts/skill-catalog/descriptions.ru.json"))).toBe(false);
+
+    const outDir = temporaryRoot();
+    const first = await generateDocsCatalog({ root: REPO_ROOT, outDir });
+    const secondOutDir = temporaryRoot();
+    await generateDocsCatalog({ root: REPO_ROOT, outDir: secondOutDir });
+
+    expect(first.counts.categories).toBe(53);
+    expect(first.counts.plantumlRoutes).toBe(48);
+    expect(first.counts.jsRoutes).toBe(23);
+    expect(first.counts.commonCases).toBeGreaterThanOrEqual(8);
+    expect(first.counts.renderers).toBe(3);
+    expect(first.counts.libraries).toBeGreaterThanOrEqual(1);
+    expect(first.counts.customPacks).toBeGreaterThanOrEqual(5);
+
+    for (const relPath of GENERATED_DOCS_CATALOG_PATHS) {
+      const filename = relPath.split("/").pop()!;
+      const committed = readFileSync(join(REPO_ROOT, relPath), "utf8");
+      const generatedFirst = readFileSync(join(outDir, filename), "utf8");
+      const generatedSecond = readFileSync(join(secondOutDir, filename), "utf8");
+      expect(generatedFirst).toBe(committed);
+      expect(generatedSecond).toBe(generatedFirst);
+      expect(committed).not.toContain("data:image/png;base64,");
+    }
+  });
+
+  it("extracts rich English metadata, API hints, common cases, HTML/SVG renderer, and custom packs", async () => {
+    const catalog = JSON.parse(
+      readFileSync(join(REPO_ROOT, "docs/catalog/catalog.json"), "utf8"),
+    );
+
+    expect(catalog.schemaVersion).toBe(1);
+    expect(catalog.categories).toHaveLength(53);
+
+    for (const cat of catalog.categories) {
+      expect(cat.readerQuestion.trim().length, `${cat.key} readerQuestion`).toBeGreaterThan(10);
+      expect(cat.whenToUse.trim().length, `${cat.key} whenToUse`).toBeGreaterThan(10);
+      expect(existsSync(join(REPO_ROOT, cat.primaryPngPath)), `${cat.key} primaryPngPath`).toBe(true);
+      for (const example of cat.examples) {
+        for (const route of ["plantuml", "js"] as const) {
+          if (!example[route]) continue;
+          expect(existsSync(join(REPO_ROOT, example[route].guidePath))).toBe(true);
+          expect(existsSync(join(REPO_ROOT, example[route].sourcePath))).toBe(true);
+          expect(existsSync(join(REPO_ROOT, example[route].pngPath))).toBe(true);
+          expect(existsSync(join(REPO_ROOT, example[route].scenePath))).toBe(true);
+        }
+      }
+    }
+
+    const fileTree = catalog.categories.find((c: { key: string }) => c.key === "file-tree");
+    expect(fileTree).toBeDefined();
+    expect(fileTree.apiHints).toContain("layout.indentedTree");
+    expect(fileTree.apiHints).toContain("layout.calloutRail");
+    expect(fileTree.apiHints).not.toContain("layout.ts");
+
+    const commonKeys = catalog.commonCases.map((c: { key: string }) => c.key);
+    expect(commonKeys).toEqual(
+      expect.arrayContaining([
+        "compact-tree-open-leaf",
+        "horizontal-tree",
+        "indented-task-tree",
+        "offset-routing",
+        "review-build",
+        "slim-annotated-tree",
+        "wbs-task-tree",
+        "windowed-badges",
+      ]),
+    );
+    expect(commonKeys).not.toContain("measure");
+
+    for (const cc of catalog.commonCases) {
+      expect(cc.name.trim().length, `${cc.key} name`).toBeGreaterThan(2);
+      expect(cc.description.trim().length, `${cc.key} description`).toBeGreaterThan(10);
+      expect(existsSync(join(REPO_ROOT, cc.guidePath)), `${cc.key} guidePath`).toBe(true);
+      expect(existsSync(join(REPO_ROOT, cc.sourcePath)), `${cc.key} sourcePath`).toBe(true);
+      expect(existsSync(join(REPO_ROOT, cc.pngPath)), `${cc.key} pngPath`).toBe(true);
+      expect(existsSync(join(REPO_ROOT, cc.scenePath)), `${cc.key} scenePath`).toBe(true);
+      expect(cc.description.endsWith(":")).toBe(false);
+    }
+
+    const htmlRenderer = catalog.renderers.find((r: { key: string }) => r.key === "html-svg");
+    expect(htmlRenderer).toBeDefined();
+    expect(htmlRenderer.summary.endsWith(":")).toBe(false);
+    expect(htmlRenderer.apiHints).toEqual(
+      expect.arrayContaining(["scene.writeHtml", "scene.toHtml", "scene.renderHtml"]),
+    );
+    for (const renderer of catalog.renderers) {
+      expect(existsSync(join(REPO_ROOT, renderer.guidePath))).toBe(true);
+      if (renderer.contractPath) expect(existsSync(join(REPO_ROOT, renderer.contractPath))).toBe(true);
+    }
+
+    const football = catalog.libraries.find((l: { key: string }) => l.key === "football-tactics");
+    expect(football).toBeDefined();
+    expect(football.components.map((c: { name: string }) => c.name)).toEqual(
+      expect.arrayContaining(["drawPitch", "playerCard", "tacticNoteCard", "passLink"]),
+    );
+    expect(football.packs[0].assetCount).toBe(17);
+    expect(existsSync(join(REPO_ROOT, football.manifestPath))).toBe(true);
+    expect(existsSync(join(REPO_ROOT, football.guidancePath))).toBe(true);
+    expect(existsSync(join(REPO_ROOT, football.readmePath))).toBe(true);
+    for (const comp of football.components) expect(existsSync(join(REPO_ROOT, comp.module))).toBe(true);
+    for (const theme of football.themes) expect(existsSync(join(REPO_ROOT, theme.module))).toBe(true);
+    for (const ex of football.examples) expect(existsSync(join(REPO_ROOT, ex.path))).toBe(true);
+    for (const asset of football.packs[0].sampleAssets) {
+      expect(existsSync(join(REPO_ROOT, asset.path))).toBe(true);
+    }
+
+    const packKeys = catalog.customPacks.map((p: { key: string }) => p.key);
+    expect(packKeys).toEqual(
+      expect.arrayContaining([
+        "business-pack",
+        "health-pack",
+        "humanities-pack",
+        "science-pack",
+        "travel-pack",
+      ]),
+    );
+    for (const pack of catalog.customPacks) {
+      expect(existsSync(join(REPO_ROOT, pack.manifestPath))).toBe(true);
+      if (pack.readmePath) expect(existsSync(join(REPO_ROOT, pack.readmePath))).toBe(true);
+      for (const asset of pack.sampleAssets) expect(existsSync(join(REPO_ROOT, asset.path))).toBe(true);
+    }
+    // Verify D–Z custom pack keywords are not truncated alphabetically.
+    const businessPack = catalog.customPacks.find((p: { key: string }) => p.key === "business-pack");
+    const travelPack = catalog.customPacks.find((p: { key: string }) => p.key === "travel-pack");
+    const sciencePack = catalog.customPacks.find((p: { key: string }) => p.key === "science-pack");
+    expect(businessPack.keywords).toEqual(expect.arrayContaining(["roadmap", "hiring", "subscription"]));
+    expect(travelPack.keywords).toEqual(expect.arrayContaining(["flight", "hotel", "passport"]));
+    expect(sciencePack.keywords).toEqual(expect.arrayContaining(["dna", "quantum", "telescope", "wavelength"]));
+
+    const html = readFileSync(join(REPO_ROOT, "docs/catalog/index.html"), "utf8");
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain("Locus Draw Diagram Catalog");
+    expect(html).not.toContain("Каталог диаграмм");
+    const embeddedMatch = /<script type="application\/json" id="catalog-data">\s*([\s\S]*?)\s*<\/script>/.exec(html);
+    expect(embeddedMatch).not.toBeNull();
+    expect(embeddedMatch![1]).not.toContain("</script>");
+    expect(JSON.parse(embeddedMatch![1])).toEqual(catalog);
+  });
+
+  it("produces identical LF output when markdown and templates use Windows CRLF line endings", async () => {
+    const crlfFixture = createFixtureCheckout();
+    for (const rel of [
+      "skills/locus-draw/references/diagram-types.md",
+      "skills/locus-draw/references/js/type-file-tree.md",
+      "skills/locus-draw/references/plantuml/type-sequence.md",
+      "skills/locus-draw/references/tree-authoring.md",
+      "skills/locus-draw/references/javascript-authoring.md",
+      "scripts/skill-catalog/docs-catalog.html",
+    ]) {
+      const target = join(crlfFixture, rel);
+      const lf = readFileSync(target, "utf8").replace(/\r\n?/g, "\n");
+      writeFileSync(target, lf.replace(/\n/g, "\r\n"), "utf8");
+    }
+
+    const outDir = temporaryRoot("diagram-catalog-crlf-");
+    await generateDocsCatalog({ root: crlfFixture, outDir });
+    expect(readFileSync(join(outDir, "catalog.json"), "utf8")).toBe(
+      readFileSync(join(REPO_ROOT, "docs/catalog/catalog.json"), "utf8"),
+    );
+    expect(readFileSync(join(outDir, "index.html"), "utf8")).toBe(
+      readFileSync(join(REPO_ROOT, "docs/catalog/index.html"), "utf8"),
+    );
+    await expect(generateDocsCatalog({ root: crlfFixture, check: true })).resolves.toMatchObject({
+      counts: { categories: 53 },
+    });
+  });
+
+  it("validates committed docs/catalog with --check and detects stale output or source drift", async () => {
+    await expect(
+      generateDocsCatalog({ root: REPO_ROOT, check: true }),
+    ).resolves.toMatchObject({
+      counts: { categories: 53 },
+    });
+
+    // 1. Stale catalog.json detected
+    const staleFixture = createFixtureCheckout();
+    writeFileSync(join(staleFixture, "docs/catalog/catalog.json"), "{}\n", "utf8");
+    await expect(
+      generateDocsCatalog({ root: staleFixture, check: true }),
+    ).rejects.toThrow(/generated content is stale/i);
+
+    // 2. Missing index.html detected
+    const missingFixture = createFixtureCheckout();
+    rmSync(join(missingFixture, "docs/catalog/index.html"));
+    await expect(
+      generateDocsCatalog({ root: missingFixture, check: true }),
+    ).rejects.toThrow(/missing generated file/i);
+
+    // 3. Added common-case pattern triggers drift failure
+    const commonCaseFixture = createFixtureCheckout();
+    const casesDir = join(commonCaseFixture, "skills/locus-draw/assets/common-cases");
+    cpSync(join(casesDir, "offset-routing.mjs"), join(casesDir, "new-demo-pattern.mjs"));
+    cpSync(join(casesDir, "offset-routing.png"), join(casesDir, "new-demo-pattern.png"));
+    cpSync(join(casesDir, "offset-routing.excalidraw"), join(casesDir, "new-demo-pattern.excalidraw"));
+    await expect(
+      generateDocsCatalog({ root: commonCaseFixture, check: true }),
+    ).rejects.toThrow(/generated content is stale/i);
+
+    // 4. Modified Library v1 manifest triggers drift failure
+    const libFixture = createFixtureCheckout();
+    const libPath = join(libFixture, "examples/custom-libraries/football-tactics/library.json");
+    const libJson = JSON.parse(readFileSync(libPath, "utf8"));
+    libJson.description = "Updated tactical library description";
+    writeFileSync(libPath, `${JSON.stringify(libJson, null, 2)}\n`, "utf8");
+    await expect(
+      generateDocsCatalog({ root: libFixture, check: true }),
+    ).rejects.toThrow(/generated content is stale/i);
+  });
+
+  it("supports standalone pure-Node offline bundle generation without PlantUML", async () => {
+    const outDir = temporaryRoot("diagram-catalog-standalone-");
+    const outFile = join(outDir, "catalog-offline.html");
+    const result = await generateStandaloneCatalog({
+      root: REPO_ROOT,
+      outputPath: outFile,
+      withPlantuml: false,
+    });
+
+    expect(result.output).toBe(outFile);
+    expect(result.withPlantuml).toBe(false);
+    const html = readFileSync(outFile, "utf8");
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain("Locus Draw Diagram Comparison Catalog");
+    expect(html).not.toContain("Каталог диаграмм");
+    expect(html).toContain("data:image/png;base64,");
+    expect(html).toContain("compact-tree-open-leaf");
+    expect(html).toContain("football-tactics");
+    expect(html).toContain("scene.writeHtml");
+  });
+
+  it("parses CLI modes and runs --check cleanly via subprocess", async () => {
+    expect(parseCatalogArgs(["--docs"])).toMatchObject({ mode: "docs", withPlantuml: false });
+    expect(parseCatalogArgs(["--check"])).toMatchObject({ mode: "check", withPlantuml: false });
+    expect(parseCatalogArgs(["--standalone"])).toMatchObject({
+      mode: "standalone",
+      withPlantuml: false,
+    });
+    expect(parseCatalogArgs(["--standalone", "--with-plantuml"])).toMatchObject({
+      mode: "standalone",
+      withPlantuml: true,
+    });
+    expect(parseCatalogArgs([])).toMatchObject({ mode: "standalone", withPlantuml: true });
+    expect(parseCatalogArgs(["custom.html"])).toMatchObject({
+      mode: "standalone",
+      outputPath: "custom.html",
+      withPlantuml: true,
+    });
+    expect(() => parseCatalogArgs(["--docs", "--check"])).toThrow(/Conflicting modes/);
+    expect(() => parseCatalogArgs(["--docs", "out.html"])).toThrow(/only valid in --standalone/);
+    expect(() => parseCatalogArgs(["--docs", "--with-plantuml"])).toThrow(/only valid in --standalone/);
+    expect(() => parseCatalogArgs(["--out-dir", "--check"])).toThrow(/--out-dir requires/);
+
+    const stdout = execFileSync(
+      process.execPath,
+      [join(REPO_ROOT, "scripts/build-skill-catalog.mjs"), "--check"],
+      { encoding: "utf8" },
+    );
+    expect(stdout).toContain("Validated docs catalog (53 categories");
+
+    // Also verify collectCatalogData works directly
+    const data = await collectCatalogData({ root: REPO_ROOT });
+    expect(data.categories).toHaveLength(53);
+  });
+});

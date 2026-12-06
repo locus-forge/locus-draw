@@ -5,9 +5,9 @@ export const C4_REFERENCE = Object.freeze({
   card: Object.freeze({ width: 264, wideWidth: 320, minHeight: 112, maxHeight: 248, padding: 12,
     nameSize: 20, technologySize: 14, responsibilitySize: 15, tagSize: 12, typeSize: 12,
     radius: 8, glyphSize: 28, glyphGap: 8, capHeight: 20, strokeWidth: 1.4 }),
-  person: Object.freeze({ width: 264, wideWidth: 320, minHeight: 112, maxHeight: 248, padding: 12,
+  person: Object.freeze({ width: 264, wideWidth: 320, minHeight: 112, maxHeight: 288, padding: 12,
     nameSize: 20, technologySize: 14, responsibilitySize: 15, tagSize: 12, typeSize: 12,
-    radius: 8, glyphSize: 28, glyphGap: 8, capHeight: 20, strokeWidth: 1.4 }),
+    radius: 8, glyphSize: 36, glyphGap: 8, capHeight: 20, strokeWidth: 1.4 }),
   palette: Object.freeze({
     system: palette('#D9E8FA', '#4B6F99', '#17375B'),
     container: palette('#DBEAFE', '#5B8DB8', '#17375B'),

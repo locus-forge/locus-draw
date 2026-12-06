@@ -7,6 +7,12 @@ export type HtmlSketchPalette = "adaptive" | "paper";
 
 export type HtmlPackagingTarget = "t3" | "standalone" | "embed";
 
+export type HtmlViewerLayout = "stacked" | "split-right";
+
+export type HtmlViewerLocale = "en" | "ru";
+
+export type HtmlInitialSelection = SemanticTarget | string;
+
 export interface SemanticTarget {
   kind: "node" | "edge" | "area";
   id: string;
@@ -23,6 +29,9 @@ export interface SceneBinding {
     from: string;
     to: string;
   };
+  breadcrumb?: readonly string[];
+  kindLabel?: string;
+  statusLabel?: string;
 }
 
 export interface HtmlObjectDetailsInput {
@@ -31,6 +40,9 @@ export interface HtmlObjectDetailsInput {
   details?: string;
   detailsFormat?: "commonmark-v1";
   sources?: readonly string[];
+  breadcrumb?: readonly string[];
+  kindLabel?: string;
+  statusLabel?: string;
 }
 
 export interface HtmlObjectDetails {
@@ -43,6 +55,9 @@ export interface HtmlObjectDetails {
   detailsHtml?: string;
   detailsFormat?: "commonmark-v1";
   sources?: string[];
+  breadcrumb?: string[];
+  kindLabel?: string;
+  statusLabel?: string;
 }
 
 export interface HtmlArtifactPage {
@@ -92,6 +107,10 @@ export interface HtmlFragmentOptions {
   interactive?: boolean;
   zoom?: boolean;
   legend?: boolean;
+  layout?: HtmlViewerLayout;
+  initialSelection?: HtmlInitialSelection;
+  headerMeta?: string;
+  locale?: HtmlViewerLocale;
 }
 
 export interface HtmlDocumentOptions {
@@ -103,6 +122,10 @@ export interface HtmlDocumentOptions {
   interactive?: boolean;
   zoom?: boolean;
   legend?: boolean;
+  layout?: HtmlViewerLayout;
+  initialSelection?: HtmlInitialSelection;
+  headerMeta?: string;
+  locale?: HtmlViewerLocale;
 }
 
 export type SceneToHtmlOptions = RenderHtmlOptions & HtmlDocumentOptions;
