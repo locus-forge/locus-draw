@@ -33,6 +33,7 @@ four composable layers (see the full
 For runnable references covering external packs and full custom libraries, see:
 
 - [examples/custom-libraries/football-tactics/](../../examples/custom-libraries/football-tactics/README.md) — 16 monochrome football SVGs + PNG club crest, JS card helpers, and companion skill.
+- [examples/custom-libraries/prioritized-gantt/](../../examples/custom-libraries/prioritized-gantt/README.md) — collapsible `P0`/`P1`/`P2` priority swimlanes, proportional task progress bars, decision milestones (`◆`), bound dependency arrows, and `split-right` HTML export.
 - [examples/custom-libraries/science-pack/](../../examples/custom-libraries/science-pack/README.md) — 64 monochrome math, statistics, physics, and biology icons (`science`).
 - [examples/custom-libraries/humanities-pack/](../../examples/custom-libraries/humanities-pack/README.md) — 64 monochrome philosophy and psychology icons (`humanities`).
 - [examples/custom-libraries/business-pack/](../../examples/custom-libraries/business-pack/README.md) — 64 monochrome product, sales, marketing, corporate finance, and personal finance icons (`business`).

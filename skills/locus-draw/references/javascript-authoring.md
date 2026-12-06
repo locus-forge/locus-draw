@@ -132,9 +132,12 @@ or rendering inline inside T3 chat without launching Chromium:
   keep `style: "handwritten"` with `theme: "sketch"` for roughjs output).
 - Attach semantic metadata with `block.withSemanticId({ kind, id, title, role, breadcrumb, kindLabel, statusLabel })`,
   `bindingsFromFlow(...)`, `bindingsFromC4(...)`, or `bindingsFromTree(...)`.
-- Call `scene.renderHtml({ theme, bindings, details })` for `{ artifact, diagnostics }`,
+- Call `scene.renderHtml({ theme, bindings, details, foldReflow })` for `{ artifact, diagnostics }`,
   `scene.toHtml({ target: "t3", layout: "split-right", initialSelection, headerMeta, locale })`
   for an HTML string, or `scene.writeHtml(path, { target: "t3" })`.
+- Collapsible vertical hierarchies (`layout.indentedTree` and stacked swimlanes using `parentId`)
+  reflow vertically by default (`foldReflow: "auto"`), shortening spanning spines/frames and `viewBox`
+  without distorting horizontal or radial graphs (pass `foldReflow: "none"` to hide in place).
 - Use `layout: "split-right"` for master–detail dashboards with a sticky right-hand inspector
   and object search on desktop (automatically stacking below `640px`), `initialSelection` to
   open a default node/edge on load, `headerMeta` for compact monospace source/revision context,

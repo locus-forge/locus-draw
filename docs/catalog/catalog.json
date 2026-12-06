@@ -7,7 +7,7 @@
     "jsRoutes": 23,
     "commonCases": 8,
     "renderers": 3,
-    "libraries": 2,
+    "libraries": 3,
     "customPacks": 5
   },
   "families": [
@@ -2500,7 +2500,8 @@
       "bullets": [
         "Construct `new Scene({ target: \"t3-html\", seed: 42 })` to enable the 712 px T3 width budget, crisp sans-serif metrics, and `roughness: 0` defaults (or keep `style: \"handwritten\"` with `theme: \"sketch\"` for roughjs output).",
         "Attach semantic metadata with `block.withSemanticId({ kind, id, title, role, breadcrumb, kindLabel, statusLabel })`, `bindingsFromFlow(...)`, `bindingsFromC4(...)`, or `bindingsFromTree(...)`.",
-        "Call `scene.renderHtml({ theme, bindings, details })` for `{ artifact, diagnostics }`, `scene.toHtml({ target: \"t3\", layout: \"split-right\", initialSelection, headerMeta, locale })` for an HTML string, or `scene.writeHtml(path, { target: \"t3\" })`.",
+        "Call `scene.renderHtml({ theme, bindings, details, foldReflow })` for `{ artifact, diagnostics }`, `scene.toHtml({ target: \"t3\", layout: \"split-right\", initialSelection, headerMeta, locale })` for an HTML string, or `scene.writeHtml(path, { target: \"t3\" })`.",
+        "Collapsible vertical hierarchies (`layout.indentedTree` and stacked swimlanes using `parentId`) reflow vertically by default (`foldReflow: \"auto\"`), shortening spanning spines/frames and `viewBox` without distorting horizontal or radial graphs (pass `foldReflow: \"none\"` to hide in place).",
         "Use `layout: \"split-right\"` for master–detail dashboards with a sticky right-hand inspector and object search on desktop (automatically stacking below `640px`), `initialSelection` to open a default node/edge on load, `headerMeta` for compact monospace source/revision context, and `locale: \"en\" | \"ru\"` to localize viewer controls.",
         "Use `addHatchOverlay(scene, rect, { step, pad, color, strokeWidth, opacity, roughness })` to add deterministic clipped diagonal hatching across settled, archived, or draft cards.",
         "Themes: `\"t3-adaptive\"` (default Light/Dark CSS variables), `\"editorial\"`, and `\"sketch\"` (`sketchPalette: \"adaptive\" | \"paper\"`).",
@@ -2969,6 +2970,267 @@
         "frame",
         "library",
         "library-v1"
+      ]
+    },
+    {
+      "key": "prioritized-gantt",
+      "name": "prioritized-gantt",
+      "version": "1.0.0",
+      "schemaVersion": 1,
+      "description": "Prioritized Gantt swimlanes (P0/P1/P2), proportional progress bars, decision milestones, bound dependency arrows, and split-right HTML inspector wiring.",
+      "manifestPath": "examples/custom-libraries/prioritized-gantt/library.json",
+      "readmePath": "examples/custom-libraries/prioritized-gantt/README.md",
+      "guidancePath": "examples/custom-libraries/prioritized-gantt/SKILL.md",
+      "packs": [],
+      "themes": [
+        {
+          "name": "GANTT_THEME",
+          "module": "examples/custom-libraries/prioritized-gantt/themes/gantt.mjs",
+          "export": "GANTT_THEME",
+          "summary": "Priority lane tones (P0/P1/P2), task status colors, gridlines, and timeline spacing tokens."
+        }
+      ],
+      "components": [
+        {
+          "name": "ganttTaskBar",
+          "kind": "card",
+          "module": "examples/custom-libraries/prioritized-gantt/components/gantt.mjs",
+          "export": "ganttTaskBar",
+          "summary": "Task bar with proportional progress fill, bottom progress meter, measured label, and completion counter (e.g. 4/5).",
+          "returns": "PlacedBlock",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "description": "Task display title"
+            },
+            {
+              "name": "width",
+              "type": "number",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "done",
+              "type": "number",
+              "required": false,
+              "description": "Completed unit count"
+            },
+            {
+              "name": "total",
+              "type": "number",
+              "required": false,
+              "description": "Total unit count"
+            },
+            {
+              "name": "progress",
+              "type": "number",
+              "required": false,
+              "description": "Fractional progress 0..1 when done/total are omitted"
+            },
+            {
+              "name": "priority",
+              "type": "\"P0\" | \"P1\" | \"P2\"",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "status",
+              "type": "\"done\" | \"active\" | \"risk\" | \"blocked\" | \"planned\"",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "parentId",
+              "type": "string",
+              "required": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "ganttMilestone",
+          "kind": "card",
+          "module": "examples/custom-libraries/prioritized-gantt/components/gantt.mjs",
+          "export": "ganttMilestone",
+          "summary": "Decision or release milestone diamond (◆) with optional measured label and native binding target.",
+          "returns": "PlacedBlock",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "size",
+              "type": "number",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "labelSide",
+              "type": "\"right\" | \"left\"",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "parentId",
+              "type": "string",
+              "required": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "ganttDependency",
+          "kind": "connector",
+          "module": "examples/custom-libraries/prioritized-gantt/components/gantt.mjs",
+          "export": "ganttDependency",
+          "summary": "Native-bound orthogonal dependency connector (blocking, handoff, advisory) with optional HTML edge binding.",
+          "returns": "RoutedConnection",
+          "props": [
+            {
+              "name": "kind",
+              "type": "\"blocking\" | \"handoff\" | \"advisory\"",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "from",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "to",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "ganttSwimlane",
+          "kind": "frame",
+          "module": "examples/custom-libraries/prioritized-gantt/components/gantt.mjs",
+          "export": "ganttSwimlane",
+          "summary": "Collapsible priority swimlane header (P0/P1/P2) paired with a foldable body band for HTML vertical reflow.",
+          "returns": "{ header, body, block, bodyTop, bodyBottom, trackY }",
+          "props": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "priority",
+              "type": "\"P0\" | \"P1\" | \"P2\"",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "width",
+              "type": "number",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "bodyHeight",
+              "type": "number",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "trackLabels",
+              "type": "string[]",
+              "required": false,
+              "description": ""
+            }
+          ]
+        },
+        {
+          "name": "prioritizedGantt",
+          "kind": "composite",
+          "module": "examples/custom-libraries/prioritized-gantt/components/gantt.mjs",
+          "export": "prioritizedGantt",
+          "summary": "High-level Prioritized Gantt roadmap builder emitting editable Excalidraw scenes and split-right interactive HTML.",
+          "returns": "PrioritizedGanttResult",
+          "props": [
+            {
+              "name": "spec",
+              "type": "PrioritizedGanttSpec",
+              "required": true,
+              "description": "Columns, P0/P1/P2 lanes, tasks, milestones, and dependencies"
+            },
+            {
+              "name": "theme",
+              "type": "typeof GANTT_THEME",
+              "required": false,
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "name": "Platform Release Roadmap",
+          "path": "examples/custom-libraries/prioritized-gantt/examples/platform-release-gantt.mjs",
+          "summary": "Three-lane P0/P1/P2 release Gantt with proportional progress fills, decision gates, dependencies, and split-right HTML export."
+        }
+      ],
+      "apiHints": [
+        "AssetRegistry.fromConfig",
+        "GANTT_THEME",
+        "ganttDependency",
+        "ganttMilestone",
+        "ganttSwimlane",
+        "ganttTaskBar",
+        "locus-draw library list",
+        "locus-draw library show",
+        "prioritizedGantt"
+      ],
+      "tags": [
+        "card",
+        "composite",
+        "connector",
+        "custom-library",
+        "frame",
+        "library",
+        "library-v1",
+        "prioritized-gantt"
       ]
     }
   ],

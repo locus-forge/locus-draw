@@ -11,7 +11,15 @@ export type HtmlViewerLayout = "stacked" | "split-right";
 
 export type HtmlViewerLocale = "en" | "ru";
 
+export type HtmlFoldReflowMode = "auto" | "vertical" | "none";
+
 export type HtmlInitialSelection = SemanticTarget | string;
+
+export interface HtmlFoldReflowData {
+  mode: "vertical";
+  branchSpans: Record<string, [number, number]>;
+  edgeEndpoints?: Record<string, string[]>;
+}
 
 export interface SemanticTarget {
   kind: "node" | "edge" | "area";
@@ -70,7 +78,9 @@ export interface HtmlArtifactPage {
   objects: Record<string, HtmlObjectDetails>;
   adjacency: Record<string, string[]>;
   branches: Record<string, string[]>;
+  edgeEndpoints?: Record<string, string[]>;
   roles: ColorRole[];
+  reflow?: HtmlFoldReflowData;
 }
 
 export interface HtmlDiagramArtifact {
@@ -93,6 +103,7 @@ export interface RenderHtmlOptions {
   bindings?: readonly SceneBinding[];
   details?: readonly HtmlObjectDetailsInput[];
   autoBindings?: boolean;
+  foldReflow?: HtmlFoldReflowMode;
 }
 
 export interface HtmlRenderResult {
