@@ -331,6 +331,42 @@ describe.skipIf(!plantuml)(plantuml ? `Draw style with live PlantUML ${plantuml.
     }
   }, 120000);
 
+  it('gives C4_Sequence black labels, gray arrows/lifelines, circled numbering across Rel_Back, and unbroken newline [techn] tags', async () => {
+    const dir = join(project, 'docs/diagrams');
+    await addStyle({ dir, home });
+    const source = await write(join(dir, 'workflow.puml'), [
+      '@startuml',
+      '!include <C4/C4_Sequence>',
+      '!include draw-style.iuml',
+      'SHOW_INDEX()',
+      'Container(lead, "Lead", "Sonnet")',
+      'Container(worker, "Worker", "Haiku")',
+      'Container(wiki, "Wiki Store", "Managed")',
+      'Rel(lead, worker, "step.parallel(25): extract facts", "withRetry x1")',
+      'Rel(worker, wiki, "Cross-read wiki and raw batches", "9 resolved / 1 unres / 303 open")',
+      'Rel_Back(lead, worker, "index_entries", "JSON")',
+      '@enduml',
+      '',
+    ].join('\n'));
+    const rendered = await renderPlantumlPages(source, { plantuml: plantuml! });
+    const elements = convertPlantumlSvg(rendered.pages[0]!.svg).elements;
+    const arrows = elements.filter(element => element.type === 'arrow');
+    expect(arrows.length).toBe(3);
+    expect(arrows.every(arrow => arrow.strokeColor === '#52647A')).toBe(true);
+
+    const participantTexts = new Set(['«container»', 'Lead', 'Worker', 'Wiki Store', '[Sonnet]', '[Haiku]', '[Managed]']);
+    const labels = elements
+      .filter(element => element.type === 'text' && !participantTexts.has(String(element.text)))
+      .map(element => ({ text: String(element.text).replace(/\u00a0/g, ' '), color: element.strokeColor }));
+    expect(labels.length).toBeGreaterThan(0);
+    expect(labels.every(item => item.color === '#000000')).toBe(true);
+    expect(labels.some(item => item.text.startsWith('① step.parallel(25): extract'))).toBe(true);
+    expect(labels.some(item => item.text === '[withRetry x1]')).toBe(true);
+    expect(labels.some(item => item.text === '[9 resolved / 1 unres / 303 open]')).toBe(true);
+    expect(labels.some(item => item.text === '③ index_entries')).toBe(true);
+    expect(labels.some(item => item.text === '[JSON]')).toBe(true);
+  }, 60000);
+
   it('includes an own style whose name has a space, natively and in the transfer', async () => {
     const dir = join(project, 'docs/diagrams');
     await write(projectProfile(), '{"style": "../styles/team colors.iuml"}');
