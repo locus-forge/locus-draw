@@ -92,7 +92,8 @@ With Locus installed, start repository work with `locus context preamble`, or
 use `locus context skills` to load the same preamble and the active skill guidance.
 
 Run `npm test` and `npm run typecheck`. Run `npm run assets:check` after asset
-changes and `npm run pack:check` after changing package paths or exports.
+changes, `npm run catalog:check` after diagram type or catalog changes, and
+`npm run pack:check` after changing package paths or exports.
 Use a clean consumer for installed-package checks. Follow
 [CONTRIBUTING.md](CONTRIBUTING.md) for integration and release gates.
 
@@ -116,6 +117,8 @@ composes shapes manually. Rebuild the PNGs and scenes with the current package
 and verify the installed resource links and section order with
 `tests/installed/skill/probe.mjs`.
 
-After updating the shipped type catalog, examples or guides, refresh the
-active comparison at `.reports/catalog.html` using the
-[comparison catalog command](examples/skill-checks/README.md#update-the-active-comparison-catalog).
+After updating the shipped type catalog, examples or guides, regenerate the
+tracked English catalog (`docs/catalog/`) with `npm run catalog:generate` and
+verify it with `npm run catalog:check`. Optionally refresh the offline
+comparison bundle at `.reports/catalog.html` with `npm run catalog:offline`
+([comparison catalog command](examples/skill-checks/README.md#update-the-active-comparison-catalog)).
