@@ -144,7 +144,7 @@ Only the semantic family with `c4-reference-v1`, `editorial-v1`, `editorial-v2`,
 
 All placement modes on title-first profiles (`c4-modern-v2`, `editorial-v4`, `editorial-v5`) and `task-card-v1` also accept optional `layout.cardWidthPolicy` (JSON-only; refused by `printPlantumlSource` with `TEXT_NOT_REPRESENTABLE`):
 - `{"mode":"tier"}`: use the profile's `node.size` tier (`normal`, `wide`, `extra-wide`, or `compact` for `task-card-v1`). No width caps are allowed in `tier` mode.
-- `{"mode":"fit-title","maxWidth"?:320..640,"hexagonMaxWidth"?:320..640}`: measure each single-line title (accounting for icons, shape cuts, and explicit newlines without stretching for single-line badges) and quantize upward through `[320, 420, 480, 512, 560]` up to `maxWidth` (`560` by default; `420` by default for decision hexagons via `hexagonMaxWidth`). Explicit `node.width` takes precedence over `cardWidthPolicy`. At most one aggregated `CARD_TITLE_WRAP` warning reports titles that still wrap onto more lines than authored.
+- `{"mode":"fit-title","maxWidth"?:320..640,"hexagonMaxWidth"?:320..640}`: measure each single-line title (accounting for icons, shape cuts, and explicit newlines without stretching for single-line badges) and quantize upward through `[320, 420, 480, 512, 560]` up to `maxWidth` (`560` by default; `512` by default for decision hexagons via `hexagonMaxWidth`). Explicit `node.width` takes precedence over `cardWidthPolicy`. At most one aggregated `CARD_TITLE_WRAP` warning reports titles that still wrap onto more lines than authored.
 
 Placement modes are:
 
