@@ -235,6 +235,7 @@ export interface DrawingModel extends Omit<DrawSceneInput, "profile"> {
   savedNarrowEditorial?: boolean;
   savedFlatLegendSamples?: boolean;
   savedFlatPersonLegend?: boolean;
+  savedLegacyBullets?: boolean;
   profile?: DrawProfile;
   presentationProfile?: Exclude<DrawProfile, "legacy">;
   persistedGroups?: Readonly<Record<string, RelativeBox>>;

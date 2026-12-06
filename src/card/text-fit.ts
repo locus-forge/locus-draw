@@ -93,9 +93,12 @@ export function fitText(content: string, options: FitTextOptions): FittedText {
   const overflow = options.overflow ?? "shrink";
 
   const { wrap, measure } = resolveTextMeasurer(options.metrics, options.family);
+  const lineWidth = (line: string, fontSize: number) => (line.length > 0 ? measure(line, fontSize) : 0);
+  const maxLineWidth = (candidate: string[], fontSize: number) =>
+    candidate.reduce((max, line) => Math.max(max, lineWidth(line, fontSize)), 0);
   let size = preferredSize;
   let lines = wrap(content, width, size);
-  while (lines.length > maxLines && size > minSize) {
+  while ((lines.length > maxLines || maxLineWidth(lines, size) > width) && size > minSize) {
     size -= 1;
     lines = wrap(content, width, size);
   }
@@ -121,11 +124,32 @@ export function fitText(content: string, options: FitTextOptions): FittedText {
     }
   }
 
+  const widestLine = maxLineWidth(lines, size);
+  if (widestLine > width) {
+    if (!overflowed) {
+      overflowed = true;
+      if (overflow === "error") {
+        throw new Error(
+          `fitText overflow${idSuffix(options.id)}: widest line needs ${Math.ceil(widestLine)}px at minSize ${minSize}px `
+          + `but width is ${width}px`,
+        );
+      }
+    }
+    if (overflow === "ellipsis") {
+      lines = lines.map((line) => (lineWidth(line, size) > width ? ellipsizeLine(line, width, size, measure) : line));
+      warnings.push(`text${idSuffix(options.id)} truncated to fit width ${width}px with ellipsis`);
+    } else if (warnings.length === 0) {
+      warnings.push(
+        `text${idSuffix(options.id)} exceeds width ${width}px (needs ${Math.ceil(widestLine)}px) at minSize ${minSize}px`,
+      );
+    }
+  }
+
   if (options.balanceLines && !overflowed && lines.length >= 2) {
     lines = balanceWrappedLines(content, lines, width, size, wrap, measure);
   }
 
-  const measuredWidth = lines.reduce((max, line) => Math.max(max, measure(line, size)), 0);
+  const measuredWidth = maxLineWidth(lines, size);
   const height = lines.length * size * lineHeight;
   return {
     text: lines.join("\n"),
@@ -172,6 +196,34 @@ function wrapParagraph(paragraph: string, width: number, size: number): string[]
   let current = "";
 
   for (const word of words) {
+    const firstGrapheme = graphemes.segment(word)[Symbol.iterator]().next().value?.segment ?? word;
+    if (lines.length === 0 && current === "•" && current.length + 1 + firstGrapheme.length <= maxChars && current.length + 1 + word.length > maxChars) {
+      const pieces = splitToken(word);
+      current = "• ";
+      let hasWordContent = false;
+      for (const piece of pieces) {
+        if (hasWordContent && current.length + piece.length > maxChars) {
+          lines.push(current);
+          current = "";
+          hasWordContent = false;
+        }
+        if (current.length + piece.length <= maxChars) {
+          current += piece;
+          hasWordContent = true;
+          continue;
+        }
+        for (const { segment } of graphemes.segment(piece)) {
+          if (hasWordContent && current.length + segment.length > maxChars) {
+            lines.push(current);
+            current = "";
+            hasWordContent = false;
+          }
+          current += segment;
+          hasWordContent = true;
+        }
+      }
+      continue;
+    }
     if (word.length > maxChars) {
       if (current.length > 0) {
         lines.push(current);
@@ -218,20 +270,21 @@ function wrapLongToken(token: string, maxChars: number): string[] {
 }
 
 function splitToken(token: string): string[] {
+  const clusters = [...graphemes.segment(token)].map(({ segment }) => segment);
   const pieces: string[] = [];
   let buffer = "";
   let index = 0;
-  while (index < token.length) {
-    if (token.startsWith("::", index)) {
+  while (index < clusters.length) {
+    if (clusters[index] === ":" && clusters[index + 1] === ":") {
       buffer += "::";
       pieces.push(buffer);
       buffer = "";
       index += 2;
       continue;
     }
-    const char = token[index];
-    buffer += char;
-    if (SINGLE_CHAR_DELIMITERS.has(char)) {
+    const cluster = clusters[index];
+    buffer += cluster;
+    if (SINGLE_CHAR_DELIMITERS.has(cluster)) {
       pieces.push(buffer);
       buffer = "";
     }
@@ -245,26 +298,33 @@ function splitToken(token: string): string[] {
 
 function hardBreak(value: string, maxChars: number): string[] {
   const out: string[] = [];
-  for (let index = 0; index < value.length; index += maxChars) {
-    out.push(value.slice(index, index + maxChars));
+  let current = "";
+  for (const { segment } of graphemes.segment(value)) {
+    if (current.length > 0 && current.length + segment.length > maxChars) {
+      out.push(current);
+      current = "";
+    }
+    current += segment;
+  }
+  if (current.length > 0) {
+    out.push(current);
   }
   return out.length > 0 ? out : [value];
 }
 
+function ellipsizeLine(line: string, width: number, size: number, measure = approxWidth): string {
+  if (measure(ELLIPSIS, size) > width) return "";
+  let clusters = [...graphemes.segment(line)].map((item) => item.segment);
+  while (clusters.length > 0 && measure(clusters.join("") + ELLIPSIS, size) > width) {
+    clusters = clusters.slice(0, -1);
+  }
+  return `${clusters.join("").replace(/\s+$/, "")}${ELLIPSIS}`;
+}
+
 function ellipsize(lines: string[], maxLines: number, width: number, size: number, measure = approxWidth): string[] {
   const kept = lines.slice(0, maxLines);
-  let last = kept[kept.length - 1] ?? "";
-  if (measure === approxWidth) {
-    const maxChars = maxCharsForWidth(width, size);
-    if (last.length + ELLIPSIS.length > maxChars) last = last.slice(0, Math.max(0, maxChars - ELLIPSIS.length));
-  } else {
-    let clusters = [...graphemes.segment(last)].map((item) => item.segment);
-    while (clusters.length > 0 && measure(clusters.join("") + ELLIPSIS, size) > width) {
-      clusters = clusters.slice(0, -1);
-    }
-    last = clusters.join("");
-  }
-  kept[kept.length - 1] = `${last.replace(/\s+$/, "")}${ELLIPSIS}`;
+  const last = kept[kept.length - 1] ?? "";
+  kept[kept.length - 1] = ellipsizeLine(last, width, size, measure);
   return kept;
 }
 
@@ -284,7 +344,35 @@ export function wrapMonospaceText(content: string, width: number, fontSize: numb
         pendingSpace += token;
         continue;
       }
+      const leadingBullet = lines.length === 0 && /^\s*•$/u.test(line);
       if (line && monospaceTextWidth(line + pendingSpace + token, fontSize) > width) {
+        const firstGrapheme = graphemes.segment(token)[Symbol.iterator]().next().value?.segment ?? token;
+        if (leadingBullet && pendingSpace && monospaceTextWidth(line + pendingSpace + firstGrapheme, fontSize) <= width) {
+          line += pendingSpace;
+          pendingSpace = "";
+          const pieces = splitToken(token);
+          let hasWordContent = false;
+          for (const piece of pieces) {
+            if (hasWordContent && monospaceTextWidth(line + piece, fontSize) > width) {
+              nextLine();
+              hasWordContent = false;
+            }
+            if (monospaceTextWidth(line + piece, fontSize) <= width) {
+              line += piece;
+              hasWordContent = true;
+              continue;
+            }
+            for (const { segment } of graphemes.segment(piece)) {
+              if (hasWordContent && monospaceTextWidth(line + segment, fontSize) > width) {
+                nextLine();
+                hasWordContent = false;
+              }
+              line += segment;
+              hasWordContent = true;
+            }
+          }
+          continue;
+        }
         nextLine();
       }
       const leadingSpace = pendingSpace;

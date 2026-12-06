@@ -35,7 +35,8 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
   }
   if (badgeWidth > available) overflow('/badge', 'Badge exceeds available card width.');
   const titleRoom = headRoom - iconSpace - (inlineBadge ? badgeWidth + 8 : 0);
-  const wrapTitle = (text: string, width: number, size: number) => wrapNativeText(text, width, size, measure).split('\n');
+  const wrapOptions = template.savedLegacyBullets ? { legacyBullets: true } : undefined;
+  const wrapTitle = (text: string, width: number, size: number) => wrapNativeText(text, width, size, measure, wrapOptions).split('\n');
   let titleLines = wrapTitle(title, titleRoom, card.nameSize);
   if (editorialV5 && !title.includes('\n') && titleLines.length >= 2) {
     titleLines = balanceSingleParagraph(title, titleLines, titleRoom, card.nameSize, wrapTitle, measure, { preserveWholeWords: true });
@@ -77,7 +78,7 @@ export function titleFirstLayout(node: DrawNode, resolved: NativePresentation, r
 
   function row(role: string, value: string | undefined, fontSize: number, color: string, display = value) {
     if (!value || !display) return;
-    const text = wrapNativeText(display, available, fontSize, measure);
+    const text = wrapNativeText(display, available, fontSize, measure, wrapOptions);
     const height = text.split('\n').length * fontSize * 1.25;
     const gap = editorialV5 && role === 'responsibility' ? 8 : 6;
     y += gap;

@@ -12,7 +12,7 @@ not evidence for another diagram.
 | Node label | Canvas, 1–4 words | Recognisable name |
 | `LM_Tag(node, text)` or `$type` | Canvas, 1–2 words | Type or role |
 | Node technology | Canvas, 1–2 short lines | Exact class, package or product |
-| Node `$descr` | Canvas, at most 2 lines | One responsibility phrase, never a file path |
+| Node `$descr` | Canvas, short prose or `• ` bullets | One responsibility phrase or concise `• ` (`U+2022`) bullet lines, never a file path |
 | `LM_Details(node, text)` | Consumer's element details | Ownership, delegation, limits, failure and relevance |
 | Relation label and technology | Canvas | Action and object; evidenced protocol |
 | `LM_Condition(rel, text)` | Consumer's element details | Full guard, never automatically added to the label |
@@ -24,7 +24,10 @@ For clickable CommonMark and citations, Locus Map displays them in its Inspector
 
 A file path is evidence, not a responsibility: put it in `$techn` when the reader
 needs it on the card, otherwise in `LM_Sources`. A path-like `$descr` warns with
-`DESCR_LOOKS_LIKE_PATH`.
+`DESCR_LOOKS_LIKE_PATH`. For concise multi-line bullets inside a card's `body` /
+`$descr`, separate lines with `\n` and start each line with the Unicode bullet
+`• ` (`U+2022`); Markdown list prefixes (`- `, `* `, `+ `, `1. `) are rejected
+in plain-text canvas fields and belong in `LM_Details` / `details`.
 
 ## Add details when the reader needs them
 

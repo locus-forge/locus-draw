@@ -29,14 +29,16 @@ const cyrillicAdvances: Record<string, number | undefined> = {
 const extendedTypographyAdvances: Record<string, number | undefined> = {
   '₽': 667, '—': 1000, '–': 557, '«': 557, '»': 557, '№': 901,
   '…': 1000, '→': 1000, '\u00A0': 278, '−': 584, '×': 584, '≠': 549,
+  '•': 351,
 };
 export function nativeTextWidth(text: string, size: number,
-  legacyOrOptions: boolean | { legacy?: boolean; typography?: boolean } = false) {
+  legacyOrOptions: boolean | { legacy?: boolean; typography?: boolean; legacyBullets?: boolean } = false) {
   const legacy = typeof legacyOrOptions === 'boolean' ? legacyOrOptions : legacyOrOptions.legacy;
   const typography = !legacy && typeof legacyOrOptions === 'object' && legacyOrOptions.typography;
+  const legacyBullets = typeof legacyOrOptions === 'object' && Boolean(legacyOrOptions.legacyBullets);
   return [...text].reduce((sum, char) => sum
     + (nativeAdvances[char] ?? (!legacy ? cyrillicAdvances[char] : undefined)
-      ?? (typography ? extendedTypographyAdvances[char] : undefined)
+      ?? (typography && !(legacyBullets && char === '•') ? extendedTypographyAdvances[char] : undefined)
       ?? (/\d/u.test(char) ? 556 : 1000)), 0) / 1000 * size * 1.02 + 2;
 }
 export const nativeTypographyTextWidth = (text: string, size: number) => nativeTextWidth(text, size, { typography: true });
@@ -44,20 +46,63 @@ export const nativeTypographyTextWidth = (text: string, size: number) => nativeT
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 // Cascadia Code's rendered advance is 600/1024 em for every supported cell.
 export const cascadiaTextWidth = (text: string, size: number) => [...graphemes.segment(text)].length * size * 600 / 1024;
-export const renderedTextWidth = (text: string, size: number, fontFamily = 2, options?: { typography?: boolean }) => fontFamily === 3
+export const renderedTextWidth = (text: string, size: number, fontFamily = 2, options?: { typography?: boolean; legacyBullets?: boolean }) => fontFamily === 3
   ? cascadiaTextWidth(text, size) : fontFamily === 5 ? handwrittenTextWidth(text, size)
-    : nativeTextWidth(text, size, { typography: fontFamily === 2 && Boolean(options?.typography) });
+    : nativeTextWidth(text, size, { typography: fontFamily === 2 && Boolean(options?.typography), legacyBullets: Boolean(options?.legacyBullets) });
+
+/** Split only at standalone hyphen graphemes so combining marks stay attached to their base. */
+function splitHyphenPieces(token: string): string[] {
+  const clusters = [...graphemes.segment(token)].map(({ segment }) => segment);
+  const pieces: string[] = [];
+  let buffer = '';
+  for (let i = 0; i < clusters.length; i += 1) {
+    buffer += clusters[i];
+    if (clusters[i] === '-' && i + 1 < clusters.length) {
+      pieces.push(buffer);
+      buffer = '';
+    }
+  }
+  if (buffer) pieces.push(buffer);
+  return pieces.length ? pieces : [token];
+}
 
 /** Native display wrapping changes only line breaks, never the source or word
  * spelling. Browser allocation supplies actual Helvetica measurements. */
-export function wrapNativeText(content: string, width: number, fontSize: number, measure = nativeTextWidth) {
+export function wrapNativeText(
+  content: string,
+  width: number,
+  fontSize: number,
+  measure = nativeTextWidth,
+  options?: { legacyBullets?: boolean },
+) {
+  const legacyBullets = Boolean(options?.legacyBullets);
   return content.replace(/\r\n?/gu, '\n').split('\n').map(paragraph => {
     const lines: string[] = [], tokens = paragraph.match(/\s+|\S+/gu) || [];
     let line = '', pendingSpace = '';
     const nextLine = () => { lines.push(line); line = ''; pendingSpace = ''; };
     for (const token of tokens) {
       if (/^\s+$/u.test(token)) { pendingSpace += token; continue; }
-      if (line && measure(line + pendingSpace + token, fontSize) > width) nextLine();
+      const leadingBullet = !legacyBullets && lines.length === 0 && /^\s*•$/u.test(line);
+      if (line && measure(line + pendingSpace + token, fontSize) > width) {
+        const firstGrapheme = graphemes.segment(token)[Symbol.iterator]().next().value?.segment ?? token;
+        if (leadingBullet && pendingSpace && measure(line + pendingSpace + firstGrapheme, fontSize) <= width) {
+          line += pendingSpace;
+          pendingSpace = '';
+          const pieces = splitHyphenPieces(token);
+          let hasWordContent = false;
+          for (const piece of pieces) {
+            if (hasWordContent && measure(line + piece, fontSize) > width) { nextLine(); hasWordContent = false; }
+            if (measure(line + piece, fontSize) <= width) { line += piece; hasWordContent = true; continue; }
+            for (const { segment } of graphemes.segment(piece)) {
+              if (hasWordContent && measure(line + segment, fontSize) > width) { nextLine(); hasWordContent = false; }
+              line += segment;
+              hasWordContent = true;
+            }
+          }
+          continue;
+        }
+        nextLine();
+      }
       const prefix = pendingSpace && measure(line + pendingSpace + token, fontSize) <= width ? pendingSpace : '';
       pendingSpace = '';
       if (measure(line + prefix + token, fontSize) <= width) { line += prefix + token; continue; }
@@ -124,10 +169,12 @@ export function matchesNativeText(visible: unknown, source: unknown) {
 }
 
 /** Reserve the same lines during construction and persisted page-geometry checks. */
-export function wrapPresentationText(model: { handwritten?: boolean; presentationProfile?: string }, content: string, width: number, size: number) {
+export function wrapPresentationText(model: { handwritten?: boolean; presentationProfile?: string; savedLegacyBullets?: boolean }, content: string, width: number, size: number) {
   const measure = model.handwritten ? handwrittenTextWidth
-    : model.presentationProfile === EDITORIAL_V5_PROFILE ? nativeTypographyTextWidth : nativeTextWidth;
-  return wrapNativeText(content, width, size, measure);
+    : model.presentationProfile === EDITORIAL_V5_PROFILE
+      ? (text: string, fontSize: number) => nativeTextWidth(text, fontSize, { typography: true, legacyBullets: Boolean(model.savedLegacyBullets) })
+      : nativeTextWidth;
+  return wrapNativeText(content, width, size, measure, { legacyBullets: Boolean(model.savedLegacyBullets) });
 }
 
 export function balanceSingleParagraph(
@@ -156,12 +203,14 @@ export function balanceSingleParagraph(
     }
     lo = Math.min(lo, hi);
   }
+  const hadAttachedBullet = /^\s*•\s+\S/u.test(initialLines[0] ?? '');
   let best = initialLines;
   for (let step = 0; step < 12 && lo <= hi; step += 1) {
     const mid = Math.floor((lo + hi) / 2);
     const candidate = wrap(paragraph, mid, size);
     const fitsWidth = candidate.every((line) => measure(line, size) <= maxWidth);
-    if (candidate.length <= targetCount && fitsWidth) {
+    const strandsBullet = hadAttachedBullet && /^\s*•\s*$/u.test(candidate[0] ?? '');
+    if (candidate.length <= targetCount && fitsWidth && !strandsBullet) {
       best = candidate;
       hi = mid - 1;
     } else {

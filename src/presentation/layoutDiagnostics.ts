@@ -59,7 +59,7 @@ export function containsBox(parent: PositionedBox, child: PositionedBox) {
   });
 }
 
-type PaintedTextOptions = { typography?: boolean };
+type PaintedTextOptions = { typography?: boolean; legacyBullets?: boolean };
 
 function measurePaintedText(text: MeasurableText | null | undefined, budget: WorkBudget, options?: PaintedTextOptions) {
   if (text?.type !== 'text' || !finite(text.x) || !finite(text.y)

@@ -163,7 +163,7 @@ export function buildSceneSkeleton(input: DrawingModel, engines?: LayoutRuntime,
   budget.charge('values', obstacleElements.length, '/layout/obstacles');
   budget.charge('comparisons', obstacleElements.length, '/layout/obstacles');
   const lowerPageIds = autoLowerPageElementIds(model, budget);
-  const textOptions = { typography: model.presentationProfile === EDITORIAL_V5_PROFILE };
+  const textOptions = { typography: model.presentationProfile === EDITORIAL_V5_PROFILE, legacyBullets: Boolean(model.savedLegacyBullets) };
   const routeTextObstacles = obstacleElements
     .filter(element => element.type === 'text' && !lowerPageIds.has(element.id))
     .flatMap(element => {

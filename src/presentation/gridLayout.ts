@@ -10,7 +10,8 @@ import { wrapPresentationText } from './cards/text.js';
 
 const MARGIN = 80;
 const NOTE_FONT_SIZE = 14;
-const NOTE_PADDING = 10;
+export const GRID_NOTE_PADDING = 10;
+const NOTE_PADDING = GRID_NOTE_PADDING;
 const AREA_HORIZONTAL_CLEARANCE = 24;
 const AREA_VERTICAL_CLEARANCE = 36;
 const AREA_HORIZONTAL_OVERLAP_MARGIN = 4;
@@ -43,7 +44,7 @@ type GridAreaGeometry = GridAreaSpan & {
 type GridNote = Box & { row: number; column: number; span: number; text: string };
 export type GridLayout = Omit<NonNullable<DrawLayout['grid']>, 'noteCells'> & { noteCells: Map<string, GridNote> };
 
-export function resolveGridLayout(model: Pick<DrawingModel, 'layout' | 'edges' | 'page' | 'presentationProfile' | 'handwritten'>, sizes: ReadonlyMap<string, Size>,
+export function resolveGridLayout(model: Pick<DrawingModel, 'layout' | 'edges' | 'page' | 'presentationProfile' | 'handwritten' | 'savedLegacyBullets'>, sizes: ReadonlyMap<string, Size>,
   _internalOptions?: { budget?: WorkBudget; widenBoundaries?: boolean; widenAreas?: boolean }): GridLayout {
   const internal = _internalOptions ?? {};
   const budget = internal.budget === undefined
@@ -385,6 +386,7 @@ export function resolveGridLayout(model: Pick<DrawingModel, 'layout' | 'edges' |
     }
   }
 
+  const wrapOptions = model.savedLegacyBullets ? { legacyBullets: true } : undefined;
   const noteCells = new Map<string, Omit<GridNote, 'x' | 'y'>>();
   for (const [noteIndex, note] of notes.entries()) {
     if (!Array.isArray(note.cell)) continue;
@@ -395,7 +397,7 @@ export function resolveGridLayout(model: Pick<DrawingModel, 'layout' | 'edges' |
     assertDerivedSize(width, '/page/notes/cell');
     const noteWidth = Math.max(1, width - NOTE_PADDING * 2);
     const wrapped = model.handwritten ? wrapPresentationText(model, note.text, noteWidth, NOTE_FONT_SIZE)
-      : wrapText(note.text, noteWidth, NOTE_FONT_SIZE);
+      : wrapText(note.text, noteWidth, NOTE_FONT_SIZE, undefined, wrapOptions);
     const height = lines(wrapped) * NOTE_FONT_SIZE * 1.25 + NOTE_PADDING * 2;
     assertDerivedSize(height, '/page/notes/cell');
     rowHeights[row] = Math.max(rowHeights[row] ?? 0, height);
@@ -411,7 +413,7 @@ export function resolveGridLayout(model: Pick<DrawingModel, 'layout' | 'edges' |
       const targetWidth = sizes.get(note.below)!.width;
       const wrapped = diagramProfile
         ? wrapPresentationText(model, note.text, targetWidth, NOTE_FONT_SIZE)
-        : wrapText(note.text, targetWidth, NOTE_FONT_SIZE);
+        : wrapText(note.text, targetWidth, NOTE_FONT_SIZE, undefined, wrapOptions);
       const height = lines(wrapped) * NOTE_FONT_SIZE * 1.25;
       assertDerivedSize(height, '/page/notes');
       belowNoteHeights.set(note.id, height);
@@ -445,7 +447,7 @@ export function resolveGridLayout(model: Pick<DrawingModel, 'layout' | 'edges' |
       } else {
         budget.text(span.area.title, '/layout/areas');
         budget.charge('comparisons', span.area.title.length, '/layout/areas');
-        const headerHeight = lines(wrapText(span.area.title, textWidth, 24)) * 24 * 1.25 + 28;
+        const headerHeight = lines(wrapText(span.area.title, textWidth, 24, undefined, wrapOptions)) * 24 * 1.25 + 28;
         topInset = headerHeight + 24;
       }
       assertDerivedSize(topInset, '/layout/areas');
