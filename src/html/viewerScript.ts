@@ -4,6 +4,7 @@ const VIEWER_SCRIPT = `(() => {
   const qa = (e, s) => Array.from(e.querySelectorAll(s));
   const on = (e, t, f) => e && e.addEventListener(t, f);
   const sa = (e, k, v) => e && e.setAttribute(k, v);
+  const ra = (e, k) => e && (e.removeAttribute ? e.removeAttribute(k) : e.setAttribute(k, ""));
   const ga = (e, k) => e.getAttribute(k);
   const r2 = (n) => Math.round(n * 100) / 100;
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -84,6 +85,10 @@ const VIEWER_SCRIPT = `(() => {
     const brs = data.branches && typeof data.branches === "object" ? data.branches : {};
     const minF = Number(data.minFontSize) || 0;
     const [bx, by, bw, bh] = parseVb(svg, data.viewBox);
+    let effBh = bh;
+    let savedZoomY = null;
+    const origSvgH = ga(svg, "height");
+    const origVbAttr = ga(svg, "viewBox");
     const cur = { x: bx, y: by, w: bw, h: bh };
     const fitB = q(st, '[data-ld-zoom="fit"]');
     const actB = q(st, '[data-ld-zoom="actual"]');
@@ -91,10 +96,11 @@ const VIEWER_SCRIPT = `(() => {
 
     function applyVb() {
       cur.w = clamp(cur.w, Math.max(1, bw / 8), bw);
-      cur.h = cur.w * (bh / bw);
+      cur.h = cur.w * (effBh / bw);
       cur.x = clamp(cur.x, bx, bx + bw - cur.w);
-      cur.y = clamp(cur.y, by, by + bh - cur.h);
-      sa(svg, "viewBox", r2(cur.x) + " " + r2(cur.y) + " " + r2(cur.w) + " " + r2(cur.h));
+      cur.y = clamp(cur.y, by, by + effBh - cur.h);
+      const isOrig = origVbAttr && effBh === bh && cur.x === bx && cur.y === by && cur.w === bw;
+      sa(svg, "viewBox", isOrig ? origVbAttr : r2(cur.x) + " " + r2(cur.y) + " " + r2(cur.w) + " " + r2(cur.h));
       const z = bw / cur.w;
       st.dataset.ldZoomed = z > 1.01 ? "true" : "false";
       sa(fitB, "aria-pressed", String(z <= 1.01));
@@ -110,10 +116,11 @@ const VIEWER_SCRIPT = `(() => {
     }
 
     function zoomBy(m) {
+      savedZoomY = null;
       const cx = cur.x + cur.w / 2;
       const cy = cur.y + cur.h / 2;
       cur.w = bw / clamp((bw / cur.w) * m, 1, 8);
-      cur.h = cur.w * (bh / bw);
+      cur.h = cur.w * (effBh / bw);
       cur.x = cx - cur.w / 2;
       cur.y = cy - cur.h / 2;
       applyVb();
@@ -121,14 +128,15 @@ const VIEWER_SCRIPT = `(() => {
 
     for (const b of qa(st, "[data-ld-zoom]")) {
       on(b, "click", () => {
+        savedZoomY = null;
         const a = b.dataset.ldZoom;
         if (a === "in") zoomBy(1.25);
         else if (a === "out") zoomBy(0.8);
-        else if (a === "fit") { Object.assign(cur, { x: bx, y: by, w: bw, h: bh }); applyVb(); }
+        else if (a === "fit") { Object.assign(cur, { x: bx, y: by, w: bw, h: effBh }); applyVb(); }
         else if (a === "actual") {
           const tw = Math.min(bw, Math.max(1, st.clientWidth || bw));
-          const th = tw * (bh / bw);
-          Object.assign(cur, { x: bx + (bw - tw) / 2, y: by + (bh - th) / 2, w: tw, h: th });
+          const th = tw * (effBh / bw);
+          Object.assign(cur, { x: bx + (bw - tw) / 2, y: by + (effBh - th) / 2, w: tw, h: th });
           applyVb();
         }
       });
@@ -150,6 +158,7 @@ const VIEWER_SCRIPT = `(() => {
         try { st.setPointerCapture?.(e.pointerId); } catch {}
       }
       if (drag.moved) {
+        savedZoomY = null;
         const r = svg.getBoundingClientRect();
         cur.x = drag.ox - dx * (cur.w / (r.width || 1));
         cur.y = drag.oy - dy * (cur.h / (r.height || 1));
@@ -276,10 +285,220 @@ const VIEWER_SCRIPT = `(() => {
       }
     }
 
+    const reflowCfg = data.reflow && data.reflow.mode === "vertical" ? data.reflow : null;
+    const brSpans = reflowCfg && reflowCfg.branchSpans && typeof reflowCfg.branchSpans === "object" ? reflowCfg.branchSpans : null;
+    const edgeEps = (data.edgeEndpoints && typeof data.edgeEndpoints === "object" ? data.edgeEndpoints : null)
+      || (reflowCfg && reflowCfg.edgeEndpoints && typeof reflowCfg.edgeEndpoints === "object" ? reflowCfg.edgeEndpoints : null);
+    const reflowItems = brSpans ? qa(svg, "[data-ld-y]").map((el) => {
+      const p = (ga(el, "data-ld-y") || "").split(",").map(Number);
+      if (p.length !== 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) return null;
+      const origTx = ga(el, "transform") || "";
+      const hasTx = Boolean(origTx || qa(el, "[transform]").some((c) => Boolean(ga(c, "transform"))));
+      const rigid = ga(el, "data-ld-rigid") === "1";
+      return { el, top: p[0], bot: p[1], origTx, hasTx, rigid, saved: null };
+    }).filter(Boolean) : [];
+
+    function remapPath(d, sf) {
+      const s = String(d || "");
+      const n = s.length;
+      let i = 0, cmd = "", out = "", cx = 0, cy = 0, sx = 0, sy = 0;
+      const skip = () => { while (i < n && (s[i] === "," || s[i] <= " ")) i++; };
+      const readNum = () => {
+        skip();
+        const m = /^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?/.exec(s.slice(i));
+        if (!m) return NaN;
+        i += m[0].length;
+        return Number(m[0]);
+      };
+      const readFlag = () => {
+        skip();
+        if (i >= n || (s[i] !== "0" && s[i] !== "1")) return NaN;
+        return Number(s[i++]);
+      };
+      while (true) {
+        skip();
+        if (i >= n) break;
+        if (/[a-zA-Z]/.test(s[i])) {
+          cmd = s[i++];
+          if (cmd === "Z" || cmd === "z") { out += cmd; cx = sx; cy = sy; continue; }
+        } else if (!cmd) {
+          return d;
+        }
+        const c = cmd.toUpperCase(), rel = cmd !== c;
+        if (c === "M" || c === "L" || c === "T") {
+          const rx = readNum(), ry = readNum();
+          if (!Number.isFinite(rx) || !Number.isFinite(ry)) return d;
+          const x = rx + (rel ? cx : 0), y = ry + (rel ? cy : 0);
+          cx = x; cy = y;
+          if (c === "M") { sx = x; sy = y; cmd = rel ? "l" : "L"; }
+          out += c + r2(x) + " " + r2(y - sf(y));
+        } else if (c === "H") {
+          const rx = readNum();
+          if (!Number.isFinite(rx)) return d;
+          cx = rx + (rel ? cx : 0);
+          out += "H" + r2(cx);
+        } else if (c === "V") {
+          const ry = readNum();
+          if (!Number.isFinite(ry)) return d;
+          cy = ry + (rel ? cy : 0);
+          out += "V" + r2(cy - sf(cy));
+        } else if (c === "C") {
+          const a = readNum(), b = readNum(), c1 = readNum(), d1 = readNum(), e = readNum(), f = readNum();
+          if (![a, b, c1, d1, e, f].every(Number.isFinite)) return d;
+          const x1 = a + (rel ? cx : 0), y1 = b + (rel ? cy : 0);
+          const x2 = c1 + (rel ? cx : 0), y2 = d1 + (rel ? cy : 0);
+          const x = e + (rel ? cx : 0), y = f + (rel ? cy : 0);
+          cx = x; cy = y;
+          out += "C" + r2(x1) + " " + r2(y1 - sf(y1)) + " " + r2(x2) + " " + r2(y2 - sf(y2)) + " " + r2(x) + " " + r2(y - sf(y));
+        } else if (c === "S" || c === "Q") {
+          const a = readNum(), b = readNum(), e = readNum(), f = readNum();
+          if (![a, b, e, f].every(Number.isFinite)) return d;
+          const x1 = a + (rel ? cx : 0), y1 = b + (rel ? cy : 0);
+          const x = e + (rel ? cx : 0), y = f + (rel ? cy : 0);
+          cx = x; cy = y;
+          out += c + r2(x1) + " " + r2(y1 - sf(y1)) + " " + r2(x) + " " + r2(y - sf(y));
+        } else if (c === "A") {
+          const rx = readNum(), ry = readNum(), rot = readNum(), la = readFlag(), sw = readFlag(), e = readNum(), f = readNum();
+          if (![rx, ry, rot, la, sw, e, f].every(Number.isFinite)) return d;
+          const x = e + (rel ? cx : 0), y = f + (rel ? cy : 0);
+          cx = x; cy = y;
+          out += "A" + r2(rx) + " " + r2(ry) + " " + r2(rot) + " " + la + " " + sw + " " + r2(x) + " " + r2(y - sf(y));
+        } else {
+          return d;
+        }
+      }
+      return out;
+    }
+
+    function remapPts(pts, sf) {
+      const ns = String(pts || "").match(/-?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?/g);
+      if (!ns || ns.length < 2) return pts;
+      const out = [];
+      for (let i = 0; i + 1 < ns.length; i += 2) {
+        const x = Number(ns[i]), y = Number(ns[i + 1]);
+        out.push(r2(x) + " " + r2(y - sf(y)));
+      }
+      return out.join(" ");
+    }
+
+    function setTx(item, dy) {
+      if (Math.abs(dy) <= 0.01) {
+        if (item.origTx) sa(item.el, "transform", item.origTx);
+        else ra(item.el, "transform");
+      } else {
+        const tr = "translate(0 " + r2(-dy) + ")";
+        sa(item.el, "transform", item.origTx ? tr + " " + item.origTx : tr);
+      }
+    }
+
+    function restoreShapes(item) {
+      if (!item.saved) return;
+      for (const s of item.saved) {
+        if (s.tag === "RECT") { sa(s.el, "y", s.y); sa(s.el, "height", s.h); }
+        else if (s.tag === "PATH") sa(s.el, "d", s.d);
+        else if (s.tag === "POLYGON") sa(s.el, "points", s.pts);
+        else if (s.tag === "LINE") { sa(s.el, "y1", s.y1); sa(s.el, "y2", s.y2); }
+      }
+    }
+
+    function captureShapes(item) {
+      if (item.saved) return item.saved;
+      const tg = (e) => String(e.tagName || "").toUpperCase();
+      const prim = new Set(["RECT", "PATH", "POLYGON", "LINE"]);
+      const list = prim.has(tg(item.el)) ? [item.el] : qa(item.el, "rect,path,polygon,line");
+      item.saved = list.map((el) => {
+        const tag = tg(el);
+        if (tag === "RECT") return { el, tag, y: ga(el, "y") || "0", h: ga(el, "height") || "0" };
+        if (tag === "PATH") return { el, tag, d: ga(el, "d") || "" };
+        if (tag === "POLYGON") return { el, tag, pts: ga(el, "points") || "" };
+        return { el, tag, y1: ga(el, "y1") || "0", y2: ga(el, "y2") || "0" };
+      });
+      return item.saved;
+    }
+
+    function syncReflow() {
+      if (!brSpans) return;
+      const raw = [];
+      col.forEach((pk) => {
+        if (!own(brSpans, pk)) return;
+        const sp = brSpans[pk];
+        if (Array.isArray(sp) && sp.length === 2 && sp[1] > sp[0]) raw.push([sp[0], sp[1]]);
+      });
+      raw.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const ivs = [];
+      for (const iv of raw) {
+        const last = ivs[ivs.length - 1];
+        if (last && iv[0] <= last[1] + 0.01) last[1] = Math.max(last[1], iv[1]);
+        else ivs.push([iv[0], iv[1]]);
+      }
+      const sf = (y) => {
+        let d = 0;
+        for (const iv of ivs) {
+          if (y >= iv[1]) d += iv[1] - iv[0];
+          else if (y > iv[0]) d += y - iv[0];
+          else break;
+        }
+        return d;
+      };
+      for (const item of reflowItems) {
+        if (!ivs.length) {
+          restoreShapes(item);
+          setTx(item, 0);
+          continue;
+        }
+        const dyTop = sf(item.top);
+        const dyBot = sf(item.bot);
+        if (Math.abs(dyBot - dyTop) <= 0.01) {
+          restoreShapes(item);
+          setTx(item, dyTop);
+        } else {
+          const shapes = !item.rigid && !item.hasTx ? captureShapes(item) : [];
+          if (shapes.length) {
+            setTx(item, 0);
+            for (const s of shapes) {
+              if (s.tag === "RECT") {
+                const oy = Number(s.y), oh = Number(s.h);
+                const nt = oy - sf(oy), nb = oy + oh - sf(oy + oh);
+                sa(s.el, "y", String(r2(nt)));
+                sa(s.el, "height", String(r2(Math.max(0, nb - nt))));
+              } else if (s.tag === "PATH") {
+                sa(s.el, "d", remapPath(s.d, sf));
+              } else if (s.tag === "POLYGON") {
+                sa(s.el, "points", remapPts(s.pts, sf));
+              } else if (s.tag === "LINE") {
+                const oy1 = Number(s.y1), oy2 = Number(s.y2);
+                sa(s.el, "y1", String(r2(oy1 - sf(oy1))));
+                sa(s.el, "y2", String(r2(oy2 - sf(oy2))));
+              }
+            }
+          } else {
+            setTx(item, (dyTop + dyBot) / 2);
+          }
+        }
+      }
+      const totalShift = ivs.length ? sf(by + bh) - sf(by) : 0;
+      const nextBh = Math.max(1, bh - totalShift);
+      if (Math.abs(nextBh - effBh) > 0.01 || (!ivs.length && effBh !== bh)) {
+        const atFit = Math.abs(cur.w - bw) <= 0.5;
+        if (!atFit && ivs.length && savedZoomY === null) savedZoomY = cur.y;
+        effBh = ivs.length ? nextBh : bh;
+        if (origSvgH !== null) sa(svg, "height", ivs.length ? String(r2(effBh)) : origSvgH);
+        if (atFit) { cur.y = by; cur.h = effBh; savedZoomY = null; }
+        else if (!ivs.length && savedZoomY !== null) { cur.y = savedZoomY; savedZoomY = null; }
+        applyVb();
+      }
+    }
+
     const brKeys = Object.keys(brs).filter((k) => Array.isArray(brs[k]) && brs[k].length > 0);
     function syncBrs() {
       const f = new Set();
       col.forEach((pk) => { for (const d of brs[pk] || []) f.add(d); });
+      if (edgeEps) {
+        for (const ek of Object.keys(edgeEps)) {
+          const ep = edgeEps[ek];
+          if (Array.isArray(ep) && ep.some((k) => f.has(k))) f.add(ek);
+        }
+      }
       for (const e of objEls) e.classList.toggle("ld-folded", f.has(ga(e, "data-locus-object")));
       for (const pk of brKeys) {
         const h = hitMap[pk];
@@ -295,6 +514,7 @@ const VIEWER_SCRIPT = `(() => {
         sa(brB, "aria-label", any ? t.expandAria : t.foldAria);
       }
       if (dF && sel && brs[sel]?.length) dF.textContent = col.has(sel) ? t.expandBranch : t.collapseBranch;
+      syncReflow();
     }
 
     function toggleBr(k) {

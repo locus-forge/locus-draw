@@ -13,6 +13,7 @@ import {
   normalizeScene, type NormalizedElement, type NormalizedImage, type NormalizedLine,
   type NormalizedShape, type NormalizedText,
 } from "./normalize.js";
+import { computeFoldReflow, type PaintedBox } from "./reflow.js";
 import { escapeXml, namespaceSvgIds } from "./sanitize.js";
 import type { HtmlDiagramArtifact, HtmlObjectDetails, HtmlRenderResult, HtmlThemeMode, RenderHtmlOptions } from "./types.js";
 
@@ -212,7 +213,6 @@ interface PaintContext {
 function paintElement(
   element: NormalizedElement,
   context: PaintContext,
-  annotations: Record<string, string | undefined>,
   role?: ColorRole,
 ) {
   const { x, y, width, height, opacity, strokeWidth } = element;
@@ -271,9 +271,8 @@ function paintElement(
       content = paintShape(element, stroke, fill, sketch ? roughOptions : undefined, dash, bounds);
   }
 
-  if (opacity === 0) return { markup: "", bounds: new Extents(), hitPath, transform: attribute };
-  const markup = content ? `<g${attrs({ ...annotations, transform: attribute, opacity: opacity === 1 ? undefined : opacity })}>${content}</g>` : "";
-  return { markup, bounds, hitPath, transform: attribute };
+  if (opacity === 0) return { content: "", bounds: new Extents(), hitPath, transform: attribute, opacity };
+  return { content, bounds, hitPath, transform: attribute, opacity };
 }
 
 function rectangleRadius(element: Pick<NormalizedShape, "width" | "height" | "roundness">) {
@@ -475,20 +474,43 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
   const painted = new Map<string, ReturnType<typeof paintElement>>();
   let minFontSize = Infinity;
 
-  const layers = elements.map((element) => {
+  const r2 = (value: number) => Math.round(value * 100) / 100;
+  const yRangeAttr = (bounds: Extents): string | undefined =>
+    bounds.top !== Infinity && bounds.bottom !== -Infinity ? `${r2(bounds.top)},${r2(bounds.bottom)}` : undefined;
+
+  const paintedBounds = new Map<string, PaintedBox>();
+  const layerData = elements.map((element) => {
     const key = semantics.byElement.get(element.id);
     const binding = key !== undefined ? semantics.bindings.get(key) : undefined;
     const role = element.meta?.role ?? binding?.role;
-    const result = paintElement(element, context, {
+    const result = paintElement(element, context, role);
+    painted.set(element.id, result);
+    if (result.bounds.left !== Infinity) {
+      paintedBounds.set(element.id, {
+        left: result.bounds.left,
+        top: result.bounds.top,
+        right: result.bounds.right,
+        bottom: result.bounds.bottom,
+      });
+      allBounds.include(result.bounds);
+    }
+    if (element.type === "text" && result.content !== "") minFontSize = Math.min(minFontSize, element.fontSize);
+    return { key, binding, role, result };
+  });
+
+  const reflow = computeFoldReflow(elementById, paintedBounds, semantics, options.foldReflow);
+
+  const layers = layerData.map(({ key, binding, role, result }) => {
+    if (!result.content) return "";
+    return `<g${attrs({
       "data-locus-object": key,
       "data-locus-kind": binding?.target.kind,
       "data-locus-role": role,
       "data-locus-parent": key !== undefined ? semantics.parents.get(key) : undefined,
-    }, role);
-    painted.set(element.id, result);
-    allBounds.include(result.bounds);
-    if (element.type === "text" && result.markup !== "") minFontSize = Math.min(minFontSize, element.fontSize);
-    return result.markup;
+      "data-ld-y": reflow ? yRangeAttr(result.bounds) : undefined,
+      transform: result.transform,
+      opacity: result.opacity === 1 ? undefined : result.opacity,
+    })}>${result.content}</g>`;
   });
   const entries = [...semantics.bindings];
   // Broad area hits sit beneath specific objects. A connector hit follows its
@@ -497,30 +519,42 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
   const hits = ordered.map(([key, binding]) => {
     const object = semantics.objects[key];
     const tooltip = hitTooltip(object);
-    const hitAttributes = attrs({
+    const anchorKeyId = binding.anchorId ?? (binding.elementIds.length === 1 ? binding.elementIds[0] : undefined);
+    const anchor = anchorKeyId ? painted.get(anchorKeyId) : undefined;
+    const baseHitAttrs = {
       class: "ld-hit", "data-locus-hit": key, "data-locus-object": key,
       "data-locus-kind": binding.target.kind, "data-locus-role": binding.role, "data-locus-parent": semantics.parents.get(key),
       "aria-label": object.title,
-    });
-    const anchorKeyId = binding.anchorId ?? (binding.elementIds.length === 1 ? binding.elementIds[0] : undefined);
-    const anchor = anchorKeyId ? painted.get(anchorKeyId) : undefined;
+    };
     if (binding.target.kind === "edge" && anchor?.hitPath) {
+      const hitAttributes = attrs(baseHitAttrs);
       const d = anchor.hitPath;
       const paths = `<path${attrs({ d, stroke: "transparent", "stroke-width": 14, "pointer-events": "stroke", fill: "none" })}/>`
         + `<path${attrs({ d, class: "ld-hit-outline", "stroke-width": 2, "pointer-events": "none", fill: "none" })}/>`;
       const labels = binding.elementIds.filter((id) => painted.get(id)?.hitPath === undefined).map((id) => {
         const labelBounds = painted.get(id)!.bounds;
         const [x, y, width, height] = labelBounds.box(2);
-        return `<rect${attrs({ x, y, width, height, rx: 3, fill: "transparent", stroke: "transparent" })}/>`;
+        return `<rect${attrs({
+          x, y, width, height, rx: 3, fill: "transparent", stroke: "transparent",
+          "data-ld-y": reflow ? yRangeAttr(labelBounds) : undefined,
+          "data-ld-rigid": reflow ? "1" : undefined,
+        })}/>`;
       }).join("");
-      return `<g${hitAttributes}>${tooltip}<g${attrs({ transform: anchor.transform })}>${paths}</g>${labels}</g>`;
+      return `<g${hitAttributes}>${tooltip}<g${attrs({
+        transform: anchor.transform,
+        "data-ld-y": reflow ? yRangeAttr(anchor.bounds) : undefined,
+      })}>${paths}</g>${labels}</g>`;
     }
 
     const anchorElement = anchorKeyId ? elementById.get(anchorKeyId) : undefined;
-    const shapeHit = anchor && anchor.bounds.left !== Infinity
-      ? shapeHitElement(anchorElement, anchor.transform, hitAttributes, tooltip)
-      : undefined;
-    if (shapeHit) return shapeHit;
+    if (anchor && anchor.bounds.left !== Infinity) {
+      const hitAttributes = attrs({
+        ...baseHitAttrs,
+        "data-ld-y": reflow ? yRangeAttr(anchor.bounds) : undefined,
+      });
+      const shapeHit = shapeHitElement(anchorElement, anchor.transform, hitAttributes, tooltip);
+      if (shapeHit) return shapeHit;
+    }
 
     const hitBounds = new Extents();
     if (binding.anchorId && anchor) hitBounds.include(anchor.bounds);
@@ -529,6 +563,10 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
     }
     if (hitBounds.left === Infinity) return "";
     const [x, y, width, height] = hitBounds.box(2);
+    const hitAttributes = attrs({
+      ...baseHitAttrs,
+      "data-ld-y": reflow ? `${r2(y)},${r2(y + height)}` : undefined,
+    });
     return `<rect${hitAttributes}${attrs({ x, y, width, height, rx: 4, fill: "transparent", stroke: "transparent" })}>${tooltip}</rect>`;
   });
 
@@ -541,12 +579,17 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
     class: "ld-svg", xmlns: "http://www.w3.org/2000/svg", viewBox: viewBox.join(" "), width, height,
     role: "img", "aria-label": title,
   })}>${defs}${layers.join("")}<g class="ld-hits">${hits.join("")}</g></svg>`;
+  const edgeEndpoints = Object.keys(semantics.edgeEndpoints).length > 0
+    ? { ...semantics.edgeEndpoints }
+    : undefined;
   return {
     artifact: {
       format: "locus-draw-html", version: 1, id, title, theme, sketchPalette, resources: { ...context.resources },
       pages: [{
         id: "page-1", svg, width, height, viewBox, minFontSize: Number.isFinite(minFontSize) ? minFontSize : 0,
         objects: semantics.objects, roles: semantics.roles, adjacency: semantics.adjacency, branches: semantics.branches,
+        ...(edgeEndpoints ? { edgeEndpoints } : {}),
+        ...(reflow ? { reflow } : {}),
       }],
     },
     diagnostics,

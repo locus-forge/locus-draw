@@ -392,6 +392,8 @@ function renderPageBlock(
     branches,
     layout: opts.layout,
     locale: opts.locale,
+    ...(page.edgeEndpoints && Object.keys(page.edgeEndpoints).length > 0 ? { edgeEndpoints: page.edgeEndpoints } : {}),
+    ...(page.reflow ? { reflow: page.reflow } : {}),
     ...(initialKey ? { initialSelection: initialKey } : {}),
   };
   const dataScript = `<script type="application/json" class="ld-data">${escapeJsonForScript(payload)}</script>`;

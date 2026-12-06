@@ -107,10 +107,11 @@ function blockBindings(scene: Scene): CandidateBinding[] {
   });
 }
 
-interface ResolvedBindings extends Pick<HtmlArtifactPage, "objects" | "roles" | "adjacency" | "branches"> {
+export interface ResolvedBindings extends Pick<HtmlArtifactPage, "objects" | "roles" | "adjacency" | "branches"> {
   bindings: Map<string, SceneBinding>;
   byElement: Map<string, string>;
   parents: Map<string, string>;
+  edgeEndpoints: Record<string, string[]>;
 }
 
 export function resolveBindings(
@@ -193,6 +194,7 @@ export function resolveBindings(
   const byElement = new Map<string, string>();
   const anchors = new Map<string, string>();
   const parents = new Map<string, string>();
+  const edgeEndpoints: Record<string, string[]> = {};
   const roles = new Set<NonNullable<SceneBinding["role"]>>();
   const neighbors = new Map<string, Set<string>>([...bindings.keys()].map((key) => [key, new Set()]));
 
@@ -260,10 +262,15 @@ export function resolveBindings(
       else report("HTML_STALE_BINDING_PARENT", "$.bindings", `Parent '${binding.parentId}' of '${key}' was not found.`);
     }
     const endpoints = binding.endpoints;
+    const resolvedEndpoints = new Set<string>();
     if (endpoints) {
       const from = resolveObject(endpoints.from);
       const to = resolveObject(endpoints.to);
       if (!from || !to) report("HTML_STALE_BINDING_ENDPOINT", "$.bindings", `Missing endpoint for '${key}'.`);
+      else {
+        resolvedEndpoints.add(from);
+        resolvedEndpoints.add(to);
+      }
       link(key, from);
       link(key, to);
       if (from) link(from, to);
@@ -271,8 +278,17 @@ export function resolveBindings(
     for (const id of binding.elementIds) {
       const element = allElements.get(id);
       if (element?.type === "line" || element?.type === "arrow") {
-        for (const linked of element.linkedElements) link(key, resolveObject(linked));
+        for (const linked of element.linkedElements) {
+          const resolved = resolveObject(linked);
+          link(key, resolved);
+          if (binding.target.kind === "edge" && resolved && resolved !== key) {
+            resolvedEndpoints.add(resolved);
+          }
+        }
       }
+    }
+    if (resolvedEndpoints.size > 0) {
+      edgeEndpoints[key] = [...resolvedEndpoints];
     }
   }
 
@@ -295,5 +311,5 @@ export function resolveBindings(
   for (const key of cyclic) parents.delete(key);
 
   const adjacency = Object.fromEntries([...neighbors].map(([key, set]) => [key, [...set]]));
-  return { bindings, byElement, parents, objects, roles: [...roles], adjacency, branches };
+  return { bindings, byElement, parents, edgeEndpoints, objects, roles: [...roles], adjacency, branches };
 }

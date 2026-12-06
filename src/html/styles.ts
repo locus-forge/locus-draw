@@ -192,6 +192,12 @@ body {
 .ld-hit[data-ld-clickable="true"] {
   cursor: pointer;
 }
+.ld-hit[data-ld-collapsed="true"],
+.ld-hit[data-ld-collapsed="true"] .ld-hit-outline {
+  stroke: var(--ld-primary);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
 .ld-hit[data-ld-clickable="true"]:hover,
 .ld-hit[data-ld-clickable="true"]:focus-visible,
 .ld-hit[data-ld-clickable="true"].ld-active,
