@@ -1,3 +1,11 @@
+import { setBlockSemanticMeta, type PlacedBlockSemanticMeta } from "./htmlMeta.js";
+
+const semanticBlocksByElement = new WeakMap<ElementLike, Set<PlacedBlock>>();
+
+export function semanticBlocksFor(element: ElementLike): Iterable<PlacedBlock> {
+  return semanticBlocksByElement.get(element) ?? [];
+}
+
 export type ElementLike = Record<string, unknown>;
 export type PointTuple = [number, number];
 
@@ -66,6 +74,19 @@ export class PlacedBlock {
 
   withBindingTarget(target: ElementLike): this {
     this.bindingTarget = target;
+    return this;
+  }
+
+  withSemanticId(meta: PlacedBlockSemanticMeta): this {
+    setBlockSemanticMeta(this, meta);
+    for (const element of this.elements) {
+      let blocks = semanticBlocksByElement.get(element);
+      if (!blocks) {
+        blocks = new Set();
+        semanticBlocksByElement.set(element, blocks);
+      }
+      blocks.add(this);
+    }
     return this;
   }
 

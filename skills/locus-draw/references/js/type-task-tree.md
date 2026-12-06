@@ -52,12 +52,16 @@ Read [`draw-code.mjs`](../../assets/types/task-tree/draw-code.mjs) with these li
 ## Limits
 
 The example uses manual composition to route a short, bound prerequisite
-between sibling branches. For a computed hierarchy with an icon on each
-card, use [tree layout](../javascript-layout.md#tree-layout-and-data-only-specs).
-Put dependencies in `secondaryEdges` so they leave the hierarchy intact.
-That layout routes secondary arrows around the tree and leaves their ends free.
-The [PlantUML pair](../plantuml/type-task-tree.md) uses the same hierarchy
-and prerequisite with an explicit legend beneath the tree.
+between sibling branches. For computed task hierarchies without manual
+coordinates, see [compact trees and single-line labels](../tree-authoring.md):
+use `layout.horizontalTree(..., { nodeStyle: "open-leaf" })` for general
+branching trees, `layout.wbsTree(...)` for top-down groups with hanging leaf
+spines and bottom-corridor `secondaryEdges`, `layout.indentedTaskTree(...)` for
+narrow status-tracked checklists, or `nodeStyle: "slim-card"` when every node
+carries a genuinely non-redundant `note`. Put dependencies in `secondaryEdges`
+so they leave the hierarchy intact. The [PlantUML pair](../plantuml/type-task-tree.md)
+uses the same hierarchy and prerequisite with an explicit legend beneath the
+tree.
 
 ## Run the example
 

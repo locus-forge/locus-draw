@@ -1,0 +1,10 @@
+{
+  "method": "js",
+  "style": "handwritten",
+  "libraries": [
+    {
+      "name": "experiment-card",
+      "path": "../examples/custom-libraries/experiment-card"
+    }
+  ]
+}

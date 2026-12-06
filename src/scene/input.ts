@@ -1,5 +1,6 @@
 import { appearanceFields, isIconId, supportsNodeAppearance, validNodeBadge, validNodeShape } from '../source/nodeAppearance.js';
-import { EDITORIAL_TONES, cardSizesForProfile, hasEditorialCardOptions } from '../source/profiles.js';
+import { EDITORIAL_TONES, cardSizesForProfile, hasEditorialCardOptions, supportsCardTone, supportsCardWidthControl,
+  NODE_WIDTH_MIN, NODE_WIDTH_MAX, FIT_TITLE_MIN_CAP, FIT_TITLE_MAX_CAP } from '../source/profiles.js';
 import { RELATION_SHAPES, effectiveRelationShape } from '../source/relationShapes.js';
 import { DRAW_RESOURCE_LIMITS as LIMITS, resourceLimit, reserveCompositionWork } from "../limits.js";
 import { DrawSceneError } from "../presentation/errors.js";
@@ -14,7 +15,7 @@ type VisitValue = (value: unknown, path: string) => void;
 const profiles = [
   "legacy", "e2", "c4-2b", "compact-b-structure-v1",
   "compact-b-scenario-candidate-v1", "archimate-application-v1",
-  "c4-reference-v1", "editorial-v1", "editorial-v2", "editorial-v3", "editorial-v4", "c4-modern-v2", "c4-modern-v1", "task-card-v1",
+  "c4-reference-v1", "editorial-v1", "editorial-v2", "editorial-v3", "editorial-v4", "editorial-v5", "c4-modern-v2", "c4-modern-v1", "task-card-v1",
 ];
 const sides = ["top", "right", "bottom", "left"];
 const strokes = ["solid", "dashed", "dotted"];
@@ -184,8 +185,25 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       });
     if (value.presentation !== undefined) {
       const presentation = value.presentation, p = at(path, "presentation");
-      if (!closed(presentation, p, ["nodeSizes", "relations", "routing", "accent", "nodeTones", "nodeAppearance"], ["nodeSizes", "relations", "routing"])) return;
+      if (!closed(presentation, p, ["nodeSizes", "relations", "routing", "accent", "nodeTones", "nodeAppearance", "cardWidthPolicy", "nodeWidths"], ["nodeSizes", "relations", "routing"])) return;
       strings(presentation, p, ["accent"]);
+      const widthControl = supportsCardWidthControl(profile) && supportsCardWidthControl(template);
+      if (presentation.cardWidthPolicy !== undefined) {
+        const policy = presentation.cardWidthPolicy, pp = at(p, "cardWidthPolicy");
+        if (!widthControl) fail(pp, "Card width policy requires a title-first profile or task-card-v1.");
+        if (closed(policy, pp, ["mode", "maxWidth", "hexagonMaxWidth"], ["mode"])) {
+          choice(policy.mode, at(pp, "mode"), ["tier", "fit-title"]);
+          for (const field of ["maxWidth", "hexagonMaxWidth"]) {
+            if (policy.mode === "tier" && Object.hasOwn(policy, field)) fail(at(pp, field), "Width caps require fit-title mode.");
+            if (policy.mode === "fit-title" && policy[field] !== undefined) range(policy[field], at(pp, field), FIT_TITLE_MIN_CAP, FIT_TITLE_MAX_CAP);
+          }
+        }
+      }
+      if (presentation.nodeWidths !== undefined) {
+        const wp = at(p, "nodeWidths");
+        if (!widthControl) fail(wp, "Node widths require a title-first profile or task-card-v1.");
+        catalog(presentation.nodeWidths, wp, (width, ep) => range(width, ep, NODE_WIDTH_MIN, NODE_WIDTH_MAX));
+      }
       if (presentation.nodeAppearance !== undefined) {
         if (!supportsNodeAppearance(profile) || !supportsNodeAppearance(template)) fail(at(p, 'nodeAppearance'), 'This template does not support per-node appearance.');
         catalog(presentation.nodeAppearance, at(p, 'nodeAppearance'), (entry, ep) => {
@@ -196,7 +214,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
         });
       }
       if (presentation.nodeTones !== undefined) {
-        if (!hasEditorialCardOptions(template)) fail(at(p, "nodeTones"), "Card tones require editorial-v2, editorial-v3 or editorial-v4.");
+        if (!supportsCardTone(template)) fail(at(p, "nodeTones"), "Card tones require editorial-v2 through editorial-v5 or task-card-v1.");
         catalog(presentation.nodeTones, at(p, "nodeTones"), (tone, tp) => choice(tone, tp, EDITORIAL_TONES));
       }
       choice(presentation.routing, at(p, "routing"), RELATION_SHAPES);
@@ -235,10 +253,22 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
     });
     if (value.legend !== undefined && value.legend !== false) {
       const legend = value.legend, p = at(path, "legend");
-      if (!closed(legend, p, ["mode", "title", "position", "items"], ["mode"])) return;
+      if (!closed(legend, p, ["mode", "title", "position", "items", "cardAnatomy"], ["mode"])) return;
       strings(legend, p, ["title"]);
       choice(legend.mode, at(p, "mode"), ["auto", "declared"]);
       optionalChoice(legend, p, "position", ["bottom", "bottom-right"]);
+      if (legend.cardAnatomy !== undefined && typeof legend.cardAnatomy !== "boolean") {
+        const ap = at(p, "cardAnatomy");
+        if (closed(legend.cardAnatomy, ap, ["title", "slots", "note"])) {
+          strings(legend.cardAnatomy, ap, ["title", "note"]);
+          if (legend.cardAnatomy.slots !== undefined) {
+            textList(legend.cardAnatomy.slots, at(ap, "slots"));
+            if (Array.isArray(legend.cardAnatomy.slots) && (legend.cardAnatomy.slots.length < 1 || legend.cardAnatomy.slots.length > 4)) {
+              fail(at(ap, "slots"), "Expected 1–4 card anatomy slots.");
+            }
+          }
+        }
+      }
       if (legend.mode === "auto" && legend.items !== undefined)
         fail(at(p, "items"), "Automatic legend cannot declare items.");
       if (legend.mode === "declared" || legend.items !== undefined)
@@ -349,9 +379,10 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
       fail('/layout/presentation/routing', 'New shapes require a semantic C4 or editorial drawing.');
     for (const edge of value.edges) {
       const relation = layout.presentation?.relations?.[edge.id];
-      const shape = effectiveRelationShape(relation, layout.presentation?.routing);
-      if (['straight', 'curved'].includes(shape) && (!isDiagramPresentationProfile(value.profile) || layout.family !== 'semantic'))
+      const declaredShape = relation?.shape ?? layout.presentation?.routing;
+      if (declaredShape && ['straight', 'curved'].includes(declaredShape) && (!isDiagramPresentationProfile(value.profile) || layout.family !== 'semantic'))
         fail('/layout/presentation', 'Straight and curved shapes require a semantic C4 or editorial drawing.');
+      const shape = effectiveRelationShape(relation, layout.presentation?.routing);
       if (shape === 'straight' && layout.routes?.[edge.id]?.waypoints !== undefined)
         fail(`/layout/routes/${edge.id}/waypoints`, 'Straight relations cannot declare waypoints.');
     }
@@ -369,6 +400,7 @@ export function drawingModel(input: unknown, { budget }: { budget?: WorkBudget }
           fail(at(at('/layout/presentation/nodeAppearance', node.id), 'shape'), 'Shape conflicts with the declared role.');
       }
     }
+    keys(layout.presentation?.nodeWidths, nodeIds, "/layout/presentation/nodeWidths", "node");
     keys(layout.presentation?.nodeSizes, nodeIds, "/layout/presentation/nodeSizes", "node");
     keys(layout.presentation?.nodeTones, nodeIds, "/layout/presentation/nodeTones", "node");
     if (layout.presentation?.accent && Object.hasOwn(layout.presentation.nodeTones ?? {}, layout.presentation.accent))

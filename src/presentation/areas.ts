@@ -30,8 +30,8 @@ import { stableSeed, semanticElementId } from './identity.js';
 import { matchesNativeText } from './nativePresentation.js';
 import { wrapPresentationText } from './cards/text.js';
 import { areaGeometry as sharedAreaGeometry, areaGeometries as sharedAreaGeometries } from '../graph-layout/index.js';
-import { C4_REFERENCE_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
-import { RouteGeometryError, measureRoute, absoluteRoutePoints, segmentEntersBox } from './routeGeometry.js';
+import { C4_REFERENCE_PROFILE, EDITORIAL_V5_PROFILE, isDiagramPresentationProfile } from '../presentation/profiles.js';
+import { RouteGeometryError, measureRoute, absoluteRoutePoints, segmentEntersBox, routeSegments } from './routeGeometry.js';
 import { modelCardTemplate } from './cards/template.js';
 import { nodeSize } from './layout.js';
 import { paintedTextLines } from './layoutDiagnostics.js';
@@ -44,6 +44,8 @@ const inside = (outer: SceneElementView, inner: SceneElementView | undefined) =>
 const mapping = (_input: DrawingModel, subjectId: string, role: string) => ({kind:'page' as const,subjectId,role});
 const lineHeight = (text: string, fontSize: number) => text.split('\n').length * fontSize * 1.25;
 export const ROUTE_DETOUR_WARN_RATIO = 4;
+export const ADJACENT_DETOUR_WARN_RATIO = 2.5;
+export const TIGHT_CORRIDOR_MIN_SUBSPAN = 64;
 const AUTO_AREA_ROW_GAP = 128;
 const AUTO_AREA_RANK_GAP = 168;
 
@@ -446,23 +448,171 @@ function inspectAreaLayoutWithinBudget(model: DrawingModel, elements: readonly S
   const areas = model.layout?.areas ?? [], diagramProfile = isDiagramPresentationProfile(model.presentationProfile);
   // Build-only: interactive inspection and saved-document admission keep their existing contract.
   const notes = [];
+  const textOptions = { typography: model.presentationProfile === EDITORIAL_V5_PROFILE };
   if (checkNoteBoundaries) for (const element of elements) {
     if (element.isDeleted || element.part?.kind !== 'page' || !['note', 'area-note'].includes(element.part.role)) continue;
     budget.text(element.text ?? '', '/inspection/areas/notes');
-    const lines = paintedTextLines(element, budget);
+    const lines = paintedTextLines(element, budget, textOptions);
     if (lines) notes.push({ element, lines });
   }
+  const nodeBoxes = new Map<string, Box>();
+  if (diagramProfile) for (const node of model.nodes) {
+    const shape = byId.get(semanticElementId('node', node.id, 'shape'));
+    if (shape && !shape.isDeleted && Number.isFinite(shape.width) && Number.isFinite(shape.height)) {
+      nodeBoxes.set(node.id, { x: shape.x, y: shape.y, width: shape.width!, height: shape.height! });
+    }
+  }
+  const sideForPoint = (box: Box, point: readonly number[]) => {
+    const distances = [
+      ['left', Math.abs(point[0] - box.x)],
+      ['right', Math.abs(point[0] - (box.x + box.width))],
+      ['top', Math.abs(point[1] - box.y)],
+      ['bottom', Math.abs(point[1] - (box.y + box.height))],
+    ] as const;
+    return distances.reduce((best, item) => item[1] < best[1] ? item : best)[0];
+  };
+  const unobstructedFacing = (fromId: string, toId: string, source: Box, target: Box) => {
+    const overlapY = Math.min(source.y + source.height, target.y + target.height) - Math.max(source.y, target.y);
+    const overlapX = Math.min(source.x + source.width, target.x + target.width) - Math.max(source.x, target.x);
+    const dx = Math.max(0, target.x - (source.x + source.width), source.x - (target.x + target.width));
+    const dy = Math.max(0, target.y - (source.y + source.height), source.y - (target.y + target.height));
+    if (overlapY > 0 && dx > 0 && dy === 0) {
+      const left = Math.min(source.x + source.width, target.x + target.width);
+      const right = Math.max(source.x, target.x);
+      const top = Math.max(source.y, target.y);
+      const bottom = Math.min(source.y + source.height, target.y + target.height);
+      for (const [id, box] of nodeBoxes) {
+        budget.charge('comparisons', 1, '/inspection/areas/routes');
+        if (id === fromId || id === toId) continue;
+        if (box.x < right - 1 && box.x + box.width > left + 1 && box.y < bottom - 1 && box.y + box.height > top + 1) return null;
+      }
+      return {
+        axis: 'horizontal' as const, gap: dx, left, right, top, bottom,
+        facingFrom: source.x + source.width <= target.x ? 'right' as const : 'left' as const,
+        facingTo: source.x + source.width <= target.x ? 'left' as const : 'right' as const,
+      };
+    }
+    if (overlapX > 0 && dy > 0 && dx === 0) {
+      const top = Math.min(source.y + source.height, target.y + target.height);
+      const bottom = Math.max(source.y, target.y);
+      const left = Math.max(source.x, target.x);
+      const right = Math.min(source.x + source.width, target.x + target.width);
+      for (const [id, box] of nodeBoxes) {
+        budget.charge('comparisons', 1, '/inspection/areas/routes');
+        if (id === fromId || id === toId) continue;
+        if (box.x < right - 1 && box.x + box.width > left + 1 && box.y < bottom - 1 && box.y + box.height > top + 1) return null;
+      }
+      return {
+        axis: 'vertical' as const, gap: dy, left, right, top, bottom,
+        facingFrom: source.y + source.height <= target.y ? 'bottom' as const : 'top' as const,
+        facingTo: source.y + source.height <= target.y ? 'top' as const : 'bottom' as const,
+      };
+    }
+    return null;
+  };
   if (diagramProfile) for (const edge of model.edges) {
     const arrow = byId.get(semanticElementId('edge', edge.id, 'arrow'));
     if (!arrow || arrow.isDeleted || !Array.isArray(arrow.points) || arrow.points.length < 2) continue;
     const route = absoluteRoutePoints(arrow as SceneElementView & { points: number[][] });
     const length = routes.get(arrow.id)!.length;
-    const direct = Math.abs(route[0][0] - route.at(-1)![0]) + Math.abs(route[0][1] - route.at(-1)![1]);
+    const portDirect = Math.abs(route[0][0] - route.at(-1)![0]) + Math.abs(route[0][1] - route.at(-1)![1]);
+    const sourceBox = nodeBoxes.get(edge.from), targetBox = nodeBoxes.get(edge.to);
+    const cardDx = sourceBox && targetBox && edge.from !== edge.to
+      ? Math.max(0, targetBox.x - (sourceBox.x + sourceBox.width), sourceBox.x - (targetBox.x + targetBox.width)) : 0;
+    const cardDy = sourceBox && targetBox && edge.from !== edge.to
+      ? Math.max(0, targetBox.y - (sourceBox.y + sourceBox.height), sourceBox.y - (targetBox.y + targetBox.height)) : 0;
+    const cardDirect = cardDx + cardDy;
+    const direct = cardDirect > 0 ? cardDirect : portDirect;
     if (direct > 0 && length / direct > ROUTE_DETOUR_WARN_RATIO) warnings.push({
-      code: 'EDGE_ROUTE_DETOUR', path: `/edges/${edge.id}`, ids: [edge.id],
+      code: 'EDGE_ROUTE_DETOUR', severity: 'warning', path: `/edges/${edge.id}`, ids: [edge.id],
       value: Number((length / direct).toFixed(4)), limit: ROUTE_DETOUR_WARN_RATIO,
       message: `Relation ${edge.id} is more than ${ROUTE_DETOUR_WARN_RATIO}× its direct orthogonal distance.`,
     });
+    if (!sourceBox || !targetBox || edge.from === edge.to) continue;
+    const adjacent = unobstructedFacing(edge.from, edge.to, sourceBox, targetBox);
+    if (!adjacent) continue;
+    const declaredPorts = model.layout?.presentation?.relations?.[edge.id]?.ports;
+    const hasWaypoints = Boolean(model.layout?.routes?.[edge.id]?.waypoints?.length);
+    const requestsNonFacingPort = Boolean(
+      (declaredPorts?.from && declaredPorts.from.side !== adjacent.facingFrom)
+      || (declaredPorts?.to && declaredPorts.to.side !== adjacent.facingTo),
+    );
+    const hasExplicitRoute = hasWaypoints || requestsNonFacingPort;
+    const actualFrom = sideForPoint(sourceBox, route[0]), actualTo = sideForPoint(targetBox, route.at(-1)!);
+    const abandonedFacing = actualFrom !== adjacent.facingFrom || actualTo !== adjacent.facingTo;
+    const ratio = adjacent.gap > 0 ? length / adjacent.gap : 0;
+    if (!hasExplicitRoute && (abandonedFacing || ratio > ADJACENT_DETOUR_WARN_RATIO)) {
+      warnings.push({
+        code: 'ADJACENT_EDGE_DETOUR', severity: 'warning', path: `/edges/${edge.id}`, ids: [edge.id],
+        value: Number(ratio.toFixed(4)), limit: ADJACENT_DETOUR_WARN_RATIO,
+        message: abandonedFacing
+          ? `Adjacent relation ${edge.id} abandoned its facing ${adjacent.facingFrom}/${adjacent.facingTo} sides (${actualFrom}/${actualTo}, ${ratio.toFixed(2)}× the ${Math.round(adjacent.gap)}px card gap).`
+          : `Adjacent relation ${edge.id} detours ${ratio.toFixed(2)}× the ${Math.round(adjacent.gap)}px card gap (limit ${ADJACENT_DETOUR_WARN_RATIO}×).`,
+      });
+    }
+    if (adjacent.axis === 'horizontal') {
+      const labelEl = byId.get(semanticElementId('edge', edge.id, 'label'));
+      if (!labelEl || labelEl.isDeleted || !Number.isFinite(labelEl.width) || !Number.isFinite(labelEl.height)) continue;
+      const transitIds: string[] = [];
+      const crossings: number[] = [];
+      const arrowY = route.every(point => Math.abs(point[1] - route[0][1]) < 2)
+        ? route[0][1] : (adjacent.top + adjacent.bottom) / 2;
+      for (const other of model.edges) {
+        if (other.id === edge.id) continue;
+        const sharesEndpoint = other.from === edge.from || other.from === edge.to
+          || other.to === edge.from || other.to === edge.to;
+        const otherArrow = byId.get(semanticElementId('edge', other.id, 'arrow'));
+        if (!otherArrow || otherArrow.isDeleted) continue;
+        const otherRoute = routes.get(otherArrow.id);
+        if (!otherRoute) continue;
+        let crosses = false;
+        for (const [a, b] of routeSegments(otherRoute)) {
+          budget.charge('comparisons', 1, '/inspection/areas/routes');
+          const segTop = Math.min(a[1], b[1]), segBottom = Math.max(a[1], b[1]);
+          if (sharesEndpoint) {
+            if (!(segTop < arrowY - 1 && segBottom > arrowY + 1)) continue;
+          } else if (segBottom < adjacent.top + 1 || segTop > adjacent.bottom - 1) continue;
+          const dy = b[1] - a[1];
+          const crossX = Math.abs(dy) > 1e-6
+            ? a[0] + (b[0] - a[0]) * Math.max(0, Math.min(1, (arrowY - a[1]) / dy))
+            : (a[0] + b[0]) / 2;
+          if (crossX > adjacent.left + 1 && crossX < adjacent.right - 1) {
+            crosses = true;
+            crossings.push(crossX);
+          }
+        }
+        if (crosses) transitIds.push(other.id);
+      }
+      if (!transitIds.length) continue;
+      crossings.sort((left, right) => left - right);
+      const uniqueXs: number[] = [];
+      for (const x of crossings) if (!uniqueXs.length || x - uniqueXs.at(-1)! > 1) uniqueXs.push(x);
+      const cuts = [adjacent.left, ...uniqueXs, adjacent.right];
+      let maxSubSpan = 0;
+      for (let index = 0; index < cuts.length - 1; index += 1) {
+        maxSubSpan = Math.max(maxSubSpan, cuts[index + 1] - cuts[index]);
+      }
+      const labelOutsideCorridor = labelEl.x < adjacent.left - 2
+        || labelEl.x + labelEl.width! > adjacent.right + 2
+        || labelEl.y + labelEl.height! < adjacent.top - 2
+        || labelEl.y > adjacent.bottom + 2;
+      const labelSqueezed = labelEl.width! + 16 > maxSubSpan;
+      const crampedSubSpan = maxSubSpan < TIGHT_CORRIDOR_MIN_SUBSPAN;
+      if (labelOutsideCorridor || labelSqueezed || crampedSubSpan) {
+        warnings.push({
+          code: 'TIGHT_CORRIDOR', severity: 'warning', path: `/edges/${edge.id}`,
+          ids: [edge.id, ...transitIds],
+          value: {
+            gap: Math.round(adjacent.gap),
+            maxSubSpan: Math.round(maxSubSpan),
+            transitEdges: transitIds.length,
+            labelWidth: Math.round(labelEl.width!),
+          },
+          limit: { minSubSpan: Math.max(TIGHT_CORRIDOR_MIN_SUBSPAN, Math.round(labelEl.width! + 16)) },
+          message: `Tight corridor between ${edge.from} and ${edge.to} (${Math.round(adjacent.gap)}px gap, ${transitIds.length} transit relation(s): ${transitIds.join(', ')}; max free sub-span ${Math.round(maxSubSpan)}px for label ${edge.id} (${Math.round(labelEl.width!)}px)). Increase horizontal gap or reorder crossing cards.`,
+        });
+      }
+    }
   }
   const descendantNodes = (areaId: string) => {
     const owned = new Set(areas.find(area => area.id === areaId)?.nodeIds ?? []), pending = areas.filter(area => area.parentId === areaId);

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "name": "football-tactics",
+  "version": "1.0.0",
+  "description": "Editable pitch, player cards, measured coaching notes, and tactical pass/press connectors.",
+  "guidance": "./SKILL.md",
+  "packs": [
+    {
+      "name": "football",
+      "path": "./packs/football"
+    }
+  ],
+  "themes": [
+    {
+      "name": "PITCH_THEME",
+      "module": "./themes/pitch.mjs",
+      "export": "PITCH_THEME",
+      "summary": "Grass, home blue, away red, and tactical connector palette."
+    }
+  ],
+  "components": [
+    {
+      "name": "drawPitch",
+      "kind": "frame",
+      "module": "./components/cards.mjs",
+      "export": "drawPitch",
+      "style": "function",
+      "summary": "Editable football pitch with markings, optional pressing zone, goal/corner SVGs, and club crest PNG.",
+      "props": [
+        { "name": "title", "type": "string", "required": false },
+        { "name": "subtitle", "type": "string", "required": false },
+        { "name": "pressZone", "type": "{ dx, dy, w, h, label? }", "required": false },
+        { "name": "registry", "type": "AssetRegistry", "required": false }
+      ],
+      "returns": "PlacedBlock"
+    },
+    {
+      "name": "playerCard",
+      "kind": "card",
+      "module": "./components/cards.mjs",
+      "export": "playerCard",
+      "style": "function",
+      "summary": "Tinted jersey or goalkeeper card with shirt number, name, role, and optional ball or captain badge.",
+      "props": [
+        { "name": "number", "type": "number", "required": true, "description": "Shirt number" },
+        { "name": "name", "type": "string", "required": true, "description": "Player display name" },
+        { "name": "role", "type": "string", "required": true, "description": "Tactical role (e.g. LW, DM)" },
+        { "name": "team", "type": "\"home\" | \"away\"", "required": false, "default": "home" },
+        { "name": "hasBall", "type": "boolean", "required": false, "default": false },
+        { "name": "isCaptain", "type": "boolean", "required": false, "default": false }
+      ],
+      "returns": "PlacedBlock"
+    },
+    {
+      "name": "tacticNoteCard",
+      "kind": "card",
+      "module": "./components/cards.mjs",
+      "export": "tacticNoteCard",
+      "style": "function",
+      "summary": "Measured sidebar coaching note card built on fitCard with icon header and auto-wrapping bullets.",
+      "props": [
+        { "name": "title", "type": "string", "required": true },
+        { "name": "bullets", "type": "string[]", "required": false },
+        { "name": "icon", "type": "string", "required": false, "default": "tactics_board" },
+        { "name": "width", "type": "number", "required": false, "default": 320 }
+      ],
+      "returns": "PlacedBlock"
+    },
+    {
+      "name": "passLink",
+      "kind": "connector",
+      "module": "./components/connectors.mjs",
+      "export": "passLink",
+      "style": "function",
+      "summary": "Bound tactical connector supporting pass, press, run, and switch kinds.",
+      "props": [
+        { "name": "kind", "type": "\"pass\" | \"press\" | \"run\" | \"switch\"", "required": false, "default": "pass" },
+        { "name": "label", "type": "string", "required": false },
+        { "name": "from", "type": "string", "required": false },
+        { "name": "to", "type": "string", "required": false }
+      ],
+      "returns": "RoutedConnection"
+    }
+  ],
+  "examples": [
+    {
+      "name": "4-3-3 Pressing Trap",
+      "path": "./examples/pressing-433.mjs",
+      "summary": "Full pitch diagram with 11 home/away cards, measured coaching sidebar, and bound arrows."
+    }
+  ]
+}

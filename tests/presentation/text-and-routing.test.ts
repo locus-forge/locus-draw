@@ -15,6 +15,7 @@ import {
 import type { DiagramSource } from "../../src/source/types.js";
 import { drawingModel } from "../../src/scene/input.js";
 import { anchoredLabelBox } from "../../src/presentation/relationLabels.js";
+import { paintedTextBox } from "../../src/presentation/layoutDiagnostics.js";
 import {
   createWorkBudget,
   DRAW_RESOURCE_LIMITS,
@@ -167,12 +168,13 @@ it("default-port routing clears the displayed area heading without changing endp
     (element) => element.id === "lm:area:area-route:zone:title",
   )!;
   const route = measureRoute(arrow);
+  const paintedHeading = paintedTextBox(heading as any, createWorkBudget("inspection"))!;
   expect(
     route.intersectsBox({
-      left: heading.x! - 4,
-      top: heading.y! - 4,
-      right: heading.x! + heading.width! + 4,
-      bottom: heading.y! + heading.height! + 4,
+      left: paintedHeading.x - 4,
+      top: paintedHeading.y - 4,
+      right: paintedHeading.x + paintedHeading.width + 4,
+      bottom: paintedHeading.y + paintedHeading.height + 4,
     }),
   ).toBe(false);
   const source = build.elements.find(
@@ -203,14 +205,15 @@ it("refuses a default-port route when no bounded candidate clears the area headi
     profile: "c4-reference-v1",
     nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }, { id: "c", label: "C" }],
     relations: [{ id: "ab", from: "a", to: "b" }],
-    areas: [{ id: "area", title: Array.from({ length: 12 }, () => "Heading").join("\n"), nodes: ["b", "c"] }],
+    areas: [{ id: "area", title: Array.from({ length: 7 }, () => "Protected area heading blocks route").join("\n"), nodes: ["b", "c"] }],
     layout: { mode: "explicit", routing: "orthogonal", positions: { a: { x: 200, y: 0 }, b: { x: 200, y: 800 }, c: { x: 700, y: 800 } } },
     page: { legend: false },
   };
   const initial = buildScene(toDrawing(source), { runtime });
   const heading = initial.elements.find((element) => element.id === "lm:area:blocked-heading:area:title")!;
+  const painted = paintedTextBox(heading as any, createWorkBudget("inspection"))!;
   if (source.layout.mode !== "explicit") throw new Error("Expected explicit fixture layout.");
-  source.layout.positions.a = { x: heading.x! + 20, y: heading.y! + 30 };
+  source.layout.positions.a = { x: painted.x + 10, y: painted.y + 20 };
   try {
     buildScene(toDrawing(source), { runtime });
     throw new Error("Expected the obstructed route to be refused.");

@@ -154,16 +154,30 @@ connector paths need to be predictable. Set the grid before drawing cards.
 
 ## Tree layout and data-only specs
 
-- `tree` — parent/child hierarchy that branches.
-- `wide-tree` — still vertical hierarchy, but nodes need wider panels for context.
-- `horizontal-tree` — parent/child hierarchy that reads left-to-right, with depths
-  as columns and tight `leafGap` spacing for final leaf rows. Use this for
-  conceptual capability or taxonomy trees with icon cards and aligned right-hand
-  `sidecars` (for on-disk directory hierarchies, prefer `layout.indentedTree`
-  in [File tree](js/type-file-tree.md)). Prefer cards roughly 20–30% wider than
-  default when reasonable titles would otherwise wrap: single-line titles reduce
-  row height and fit more sibling branches on one screen without stretching cards
-  into wide banners.
+Start with [compact trees and single-line labels](tree-authoring.md) before
+building a tree so nodes stay crisp and scannable instead of inflating into
+redundant title+description cards.
+
+- `horizontal-tree` (`layout.horizontalTree`) — left-to-right hierarchy. When
+  `iconId` is omitted (or `nodeStyle: "open-leaf"` is passed), renders compact
+  color-coded branch pills with borderless single-line leaves (use
+  `leafStyle: "pill"` for boxed leaves, `icons: "none" | "branches" | "all"`
+  for optional inline icons, or `nodeStyle: "slim-card"` for top-left icons
+  spanning title + one non-redundant `note`).
+- `wbs-tree` (`layout.wbsTree`) — top-down WBS hybrid with horizontal depth-1
+  groups, hanging vertical leaf spines, optional native status dots/legend, and
+  bottom-corridor cross-branch `secondaryEdges`. Ideal for 2-level groups with
+  flat task or experiment lists.
+- `indented-task-tree` (`layout.indentedTaskTree`) — narrow single-column
+  vertical task outliner with soft branch elbows, native vector status glyphs,
+  branch progress counts (`2/3`), and right-aligned status chips. Scales cleanly
+  to 15–40+ tasks in narrow doc or chat columns.
+- `tree` — measured top-down hierarchy (`iconId` is optional; omitting it renders
+  compact single-line pills).
+- `wide-tree` — deep vertical hierarchy with wider cards for context.
+- Card style (`nodeStyle: "card"`) — renders measured grouped `nodeCard` cards
+  (`iconLayout: "left-column"`) when wide icon cards and right-hand `sidecars`
+  are explicitly needed:
 
 ![Conceptual horizontal hierarchy built with layout.horizontalTree and aligned right-hand sidecars](../assets/common-cases/horizontal-tree.png)
 
@@ -171,6 +185,11 @@ connector paths need to be predictable. Set the grid before drawing cards.
 - `process-flow` — explicitly chosen rows alternating left-to-right and right-to-left.
   For a long chain, choose the reading direction and available space first.
 - a custom pipeline / swimlane — when phases, owners, or environments matter more than ancestry (draw it directly with `layout.section(...)` + `layout.row(...)`; see the foundational example in [custom composition](#custom-composition)).
+
+Run `inspectSceneQuality(scene)` from `@locus-forge/locus-draw` after building
+a tree to catch bloated `AREA_PER_NODE`, shrunken effective font sizes,
+`DESCRIPTION_REPEATS_TITLE`, or unreadable micro-icons before handing over the
+PNG (see [explore diagram variants](explore-variants.md)).
 
 ### Data-only CLI fallback
 

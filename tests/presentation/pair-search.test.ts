@@ -54,8 +54,8 @@ it.each([[96,80],[200,140]])('enforces rendered-curve quality with a fixed expec
   })]}));
   let message='';
   try {buildScene(input,{runtime});}catch(error:any){message=error.diagnostics[0].message;}
-  const command=/skinparam linetype ortho/.exec(message)?.[0];
-  expect(command).toBe('skinparam linetype ortho');expect(message).toContain('"routing":"orthogonal"');
+  const command=/LM_LineShape\(rounded\)/.exec(message)?.[0];
+  expect(command).toBe('LM_LineShape(rounded)');expect(message).toContain('"routing":"rounded"');
   const repaired=parsePlantumlSource(text.replace('@enduml',`${command}\n@enduml`)).source;
   expect(buildScene(toDrawing(repaired),{runtime}).elements.filter(e=>e.type==='arrow'&&e.id.startsWith('lm:edge:'))).toHaveLength(14);
  } else {
@@ -128,7 +128,7 @@ it('upgrades a normal pair limit when a later relation gets reduced search, with
 });
 
 it('marks a hard resource limit after a feasible pair as reduced',()=>{
- const edge={id:'parcel',from:'sender',to:'receiver',displayText:''},model={presentationProfile:'c4-reference-v1',edges:[edge],layout:{}};
+ const edge={id:'parcel',from:'sender',to:'receiver',displayText:''},model={presentationProfile:'c4-reference-v1',edges:[edge],layout:{presentation:{routing:'orthogonal' as const,relations:{},nodeSizes:{}}}};
  const boxes=new Map([['sender',{x:0,y:0,width:100,height:100}],['receiver',{x:300,y:0,width:100,height:100}]]);
  const diagnostics:any[]=[],points=[[100,50],[300,50]];
  const oversized=Array.from({length:DRAW_RESOURCE_LIMITS.listLength+1},(_,i)=>[200,i]);
@@ -139,7 +139,7 @@ it('marks a hard resource limit after a feasible pair as reduced',()=>{
 
 it('replaces the collapsed incoming drag loop with a clear ordinary detour',()=>{
  const edge={id:'parcel',from:'sender',to:'receiver',displayText:''};
- const model={presentationProfile:'c4-reference-v1',edges:[edge],layout:{}};
+ const model={presentationProfile:'c4-reference-v1',edges:[edge],layout:{presentation:{routing:'orthogonal' as const,relations:{},nodeSizes:{}}}};
  // Both free endpoints now lie on the bottom edges after a grouped-card move.
  const boxes=new Map([['sender',{x:-144,y:-112,width:264,height:112}],
   ['receiver',{x:-174,y:-112,width:264,height:112}]]);

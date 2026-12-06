@@ -23,6 +23,7 @@ worktree, also check the primary checkout listed by `git worktree list`.
 | `skills/locus-draw/` | Installed skill, language and layout references, and source starters. | tracked |
 | `docs/` | Guides, contracts and layout design. Follow [the documentation rules](docs/AGENTS.md). | tracked |
 | `examples/skill-checks/` | [Example rebuild instructions](examples/skill-checks/README.md) and [ten blind authoring scenarios](examples/skill-checks/blind/README.md). | tracked |
+| `examples/custom-libraries/` | [Football tactics](examples/custom-libraries/football-tactics/README.md) and [ADR-015 experiment card](examples/custom-libraries/experiment-card/README.md) custom library examples. | tracked |
 | `tests/` | Regression tests, fixtures and isolated installed-package probes. | tracked |
 | `assets/` | [Individual SVGs and pack manifests](assets/README.md) shipped to users. | tracked |
 | `catalog-review/` | [Inputs and visual evidence](catalog-review/README.md) for the asset catalog checks. | tracked |
@@ -67,6 +68,7 @@ Use the action you want to change to find its owner in the source checkout.
 | Fit card text, search bundled icons or parse CommonMark | `src/card/`, `src/assets/`, `src/markdown/` | `tests/card/`, `tests/assets/`, `tests/markdown/` |
 | Build, present or inspect an application scene | `src/scene/`, `src/presentation/`, `src/geometry/` | `tests/scene/`, `tests/presentation/`, `tests/geometry/` |
 | Change automatic placement or routing | `src/graph-layout/` | `tests/graph-layout/` |
+| Render a Scene to self-contained HTML/SVG or update the viewer | `src/html/` | `tests/html/` |
 | Verify package entry points and installed resources | `package.json`, `src/index.ts` | `tests/installed/` |
 
 `src/bin/locus-draw.ts` is the executable entry. The npm archive runs its
@@ -90,7 +92,8 @@ With Locus installed, start repository work with `locus context preamble`, or
 use `locus context skills` to load the same preamble and the active skill guidance.
 
 Run `npm test` and `npm run typecheck`. Run `npm run assets:check` after asset
-changes and `npm run pack:check` after changing package paths or exports.
+changes, `npm run catalog:check` after diagram type or catalog changes, and
+`npm run pack:check` after changing package paths or exports.
 Use a clean consumer for installed-package checks. Follow
 [CONTRIBUTING.md](CONTRIBUTING.md) for integration and release gates.
 
@@ -114,6 +117,8 @@ composes shapes manually. Rebuild the PNGs and scenes with the current package
 and verify the installed resource links and section order with
 `tests/installed/skill/probe.mjs`.
 
-After updating the shipped type catalog, examples or guides, refresh the
-active comparison at `.reports/catalog.html` using the
-[comparison catalog command](examples/skill-checks/README.md#update-the-active-comparison-catalog).
+After updating the shipped type catalog, examples or guides, regenerate the
+tracked English catalog (`docs/catalog/`) with `npm run catalog:generate` and
+verify it with `npm run catalog:check`. Optionally refresh the offline
+comparison bundle at `.reports/catalog.html` with `npm run catalog:offline`
+([comparison catalog command](examples/skill-checks/README.md#update-the-active-comparison-catalog)).

@@ -1,11 +1,17 @@
 import type { DrawLayoutInput } from '../scene/types.js';
 
-type DiagramPresentationProfile = 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'editorial-v3' | 'editorial-v4' | 'c4-modern-v2' | 'c4-modern-v1' | 'task-card-v1';
+type DiagramPresentationProfile = 'c4-reference-v1' | 'editorial-v1' | 'editorial-v2' | 'editorial-v3' | 'editorial-v4' | 'editorial-v5' | 'c4-modern-v2' | 'c4-modern-v1' | 'task-card-v1';
 type PresentationRoutingModel = { layout?: Pick<DrawLayoutInput, 'presentation'> };
 export type RelationPresentation = NonNullable<DrawLayoutInput['presentation']>['relations'][string];
 
-import { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile } from '../source/profiles.js';
-export { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile };
+import { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsCardTone, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile } from '../source/profiles.js';
+export { C4_REFERENCE_PROFILE, EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, EDITORIAL_V3_PROFILE, C4_MODERN_PROFILE, C4_MODERN_V2_PROFILE, EDITORIAL_V4_PROFILE, isModernProfile, isTitleFirstProfile, isRoleCardProfile, hasEditorialCardOptions, supportsCardTone, supportsDecision, TASK_CARD_PROFILE, isEditorialPresentationProfile };
+export {
+  EDITORIAL_V5_PROFILE, isEditorialTitleFirstProfile, supportsCardWidthControl,
+  NODE_WIDTH_MIN, NODE_WIDTH_MAX, FIT_TITLE_MIN_CAP, FIT_TITLE_MAX_CAP,
+  FIT_TITLE_WIDTH_STEPS, DEFAULT_FIT_TITLE_MAX_WIDTH, DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH,
+} from '../source/profiles.js';
+export type { CardWidthPolicy } from '../source/types.js';
 export const ARCHIMATE_PROFILE = 'archimate-application-v1';
 export const STRUCTURE_PROFILE = 'compact-b-structure-v1';
 export const SCENARIO_PROFILE = 'compact-b-scenario-candidate-v1';
@@ -13,7 +19,7 @@ export const DIAGRAM_CARD_PRESENTATION = 'diagram-card-v1';
 export const isDecisionNode = (node: { kind?: string } | null | undefined) => node?.kind === 'decision';
 export const isDiagramPresentationProfile = (value: unknown): value is DiagramPresentationProfile => isModernProfile(value) || value === C4_REFERENCE_PROFILE || value === TASK_CARD_PROFILE || isEditorialPresentationProfile(value);
 export const relationPresentation = (input: PresentationRoutingModel, id: string): RelationPresentation => input.layout?.presentation?.relations?.[id] ?? {display:true,line:'solid',colour:'default'};
-export const diagramRouting = (input: PresentationRoutingModel) => input.layout?.presentation?.routing ?? 'orthogonal';
+export const diagramRouting = (input: PresentationRoutingModel) => input.layout?.presentation?.routing ?? 'curved';
 export function pageBackground(profile: unknown) {
   return isModernProfile(profile) ? '#FBF8F2' : isEditorialPresentationProfile(profile) ? '#F5F5F5' : '#ffffff';
 }

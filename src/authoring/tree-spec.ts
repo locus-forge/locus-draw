@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { AssetRegistry } from "../assets/registry.js";
+import type { BundledPack } from "../assets/registry.js";
 import { Scene } from "./scene.js";
 import * as layout from "./layout.js";
 
@@ -8,8 +9,8 @@ export interface TreeSpecDocument {
   title?: string;
   subtitle?: string;
   seed?: number;
-  assetPack?: "core" | "trading";
-  asset_pack?: "core" | "trading";
+  assetPack?: BundledPack;
+  asset_pack?: BundledPack;
   layout?: layout.TreeLayoutRequest;
   layout_family?: layout.TreeLayoutRequest;
   root: layout.TreeNodeSpec;
@@ -38,7 +39,7 @@ export function writeTreeSpecDiagram(spec: TreeSpecDocument, excalidrawPath: str
   const pack = spec.assetPack ?? spec.asset_pack ?? "core";
   const scene = new Scene({
     seed: spec.seed ?? 20260602,
-    assetRegistry: AssetRegistry.bundled(pack === "trading" ? "trading" : undefined),
+    assetRegistry: AssetRegistry.bundled(pack),
   });
 
   const options = spec.options ?? {};
@@ -53,7 +54,7 @@ export function writeTreeSpecDiagram(spec: TreeSpecDocument, excalidrawPath: str
   const y = Math.max(plan.options.y ?? titleOffset, titleOffset);
   const titleWidth = plan.family === "process-flow" || plan.family === "horizontal-tree" ? 1560 : 1120;
   if (spec.title) {
-    scene.text(40, 24, spec.title, { size: 30, width: titleWidth, align: "center" });
+    scene.text(40, 24, spec.title, { size: 30, width: titleWidth, align: "center", textRole: "title" });
   }
   if (spec.subtitle) {
     scene.text(40, 64, spec.subtitle, {
@@ -73,6 +74,10 @@ export function writeTreeSpecDiagram(spec: TreeSpecDocument, excalidrawPath: str
     layout.processFlow(scene, treeSpec, diagramOptions);
   } else if (plan.family === "horizontal-tree") {
     layout.horizontalTree(scene, treeSpec, diagramOptions);
+  } else if (plan.family === "wbs-tree") {
+    layout.wbsTree(scene, treeSpec, diagramOptions);
+  } else if (plan.family === "indented-task-tree") {
+    layout.indentedTaskTree(scene, treeSpec, diagramOptions);
   } else {
     layout.tree(scene, treeSpec, diagramOptions);
   }
@@ -103,9 +108,8 @@ function validateTreeSpec(spec: TreeSpecDocument): void {
 }
 
 function validateTreeNode(node: layout.TreeNodeSpec): void {
-  const iconId = node.iconId ?? node.icon_id;
-  if (!iconId) {
-    throw new Error(`Tree node '${node.id}' requires iconId`);
+  if (!node.id || !node.title) {
+    throw new Error("Every tree node requires id and title");
   }
   for (const child of node.children ?? []) {
     validateTreeNode(child);

@@ -2,11 +2,21 @@ import type { ColorRole } from "../authoring/colors.js";
 import { fitText, textWidth } from "./text-fit.js";
 import type { FittedText, TextOverflow, TextMetrics } from "./text-fit.js";
 
+export type CardIconLayout = "header" | "left-column";
+
+export interface FittedCardIcon {
+  x: number;
+  y: number;
+  size: number;
+}
+
 export interface ContentCardRow {
   text: string;
   id?: string;
   role?: ColorRole;
   color?: ColorRole | string;
+  /** Excalidraw font family ID for this row (e.g., `3` for monospace). */
+  family?: number;
   size?: number;
   minSize?: number;
   maxLines?: number;
@@ -40,6 +50,8 @@ export interface FitCardOptions {
   iconId?: string | null;
   iconSize?: number;
   iconGap?: number;
+  /** Icon placement mode: beside the title ("header", default) or in a dedicated left column ("left-column"). */
+  iconLayout?: CardIconLayout;
   overflow?: TextOverflow;
 }
 
@@ -70,6 +82,7 @@ export interface FittedCard {
   height: number;
   padding: number;
   innerWidth: number;
+  icon?: FittedCardIcon | null;
   title: FittedCardLine | null;
   badge?: FittedCardBadge | null;
   rows: FittedCardLine[];
@@ -93,21 +106,39 @@ export function fitCard(options: FitCardOptions): FittedCard {
   const badgeText = options.badge?.trim().length ? options.badge.trim() : null;
   const titleSize = options.titleSize ?? 17;
   const rowSize = options.rowSize ?? 13;
+  const iconLayout: CardIconLayout = options.iconLayout ?? "header";
+  const isLeftColumn = iconLayout === "left-column";
   const iconId = options.iconId ?? null;
-  const iconSize = options.iconSize ?? 0;
+  const iconSize = iconId ? (options.iconSize ?? 0) : 0;
   const iconGap = iconId ? (options.iconGap ?? 12) : 0;
   const iconSpace = iconId ? iconSize + iconGap : 0;
-  const naturalContentWidth = Math.max(
-    titleText ? textWidth(titleText, titleSize, options.metrics) + iconSpace : 0,
-    badgeText ? textWidth(badgeText, BADGE_FONT_SIZE, options.metrics) + BADGE_PADDING_X * 2 : 0,
-    ...rows.map((row) => textWidth(row.text, row.size ?? rowSize, options.metrics)),
-    1,
-  );
+  const titleNaturalWidth = titleText ? textWidth(titleText, titleSize, options.metrics) : 0;
+  const badgeNaturalWidth = badgeText ? textWidth(badgeText, BADGE_FONT_SIZE, options.metrics) + BADGE_PADDING_X * 2 : 0;
+  const rowNaturalWidths = rows.map((row) => textWidth(row.text, row.size ?? rowSize, options.metrics, row.family));
+  const hasTextContent = Boolean(titleText || badgeText || rows.length > 0);
+  const naturalContentWidth = isLeftColumn
+    ? Math.max(
+        hasTextContent ? iconSpace + Math.max(titleNaturalWidth, badgeNaturalWidth, ...rowNaturalWidths, 0) : iconSize,
+        1,
+      )
+    : Math.max(
+        titleText ? titleNaturalWidth + iconSpace : 0,
+        badgeNaturalWidth,
+        ...rowNaturalWidths,
+        1,
+      );
   const width = chooseCardWidth(naturalContentWidth + padding * 2, options);
   const innerWidth = Math.max(1, width - padding * 2);
+  const titleX = padding + iconSpace;
   const titleWidth = Math.max(1, innerWidth - iconSpace);
+  const contentX = isLeftColumn ? padding + iconSpace : padding;
+  const contentWidth = isLeftColumn ? Math.max(1, innerWidth - iconSpace) : innerWidth;
   const warnings: string[] = [];
   let overflowed = false;
+  if (iconId && iconSize > innerWidth + EPS) {
+    overflowed = true;
+    warnings.push(`card [${options.id}] icon needs ${Math.ceil(iconSize)}px width but innerWidth is ${Math.floor(innerWidth)}px`);
+  }
   let cursorY = padding;
 
   let title: FittedCardLine | null = null;
@@ -127,11 +158,11 @@ export function fitCard(options: FitCardOptions): FittedCard {
       kind: "title",
       source: { text: titleText },
       fitted,
-      x: padding + iconSpace,
+      x: titleX,
       y: cursorY,
       availableWidth: titleWidth,
     };
-    cursorY += Math.max(iconId ? iconSize : 0, fitted.height);
+    cursorY += isLeftColumn ? fitted.height : Math.max(iconSize, fitted.height);
     if (rows.length > 0 || badgeText) {
       cursorY += options.titleGap ?? options.rowGap ?? 8;
     }
@@ -142,22 +173,24 @@ export function fitCard(options: FitCardOptions): FittedCard {
     const size = row.size ?? rowSize;
     const fitted = fitText(row.text, {
       id: row.id ?? `${options.id}.row[${index}]`,
-      width: innerWidth,
-      metrics: options.metrics, lineHeight: options.lineHeight,
+      width: contentWidth,
+      metrics: options.metrics,
+      family: row.family,
+      lineHeight: options.lineHeight,
       size,
       minSize: row.minSize ?? options.rowMinSize ?? Math.min(size, 11),
       maxLines: row.maxLines ?? options.rowMaxLines,
       overflow: row.overflow ?? options.overflow ?? "shrink",
     });
-    overflowed = overflowed || fitted.overflowed || fitted.width > innerWidth + EPS;
+    overflowed = overflowed || fitted.overflowed || fitted.width > contentWidth + EPS;
     warnings.push(...fitted.warnings);
     fittedRows.push({
       kind: "row",
       source: row,
       fitted,
-      x: padding,
+      x: contentX,
       y: cursorY,
-      availableWidth: innerWidth,
+      availableWidth: contentWidth,
     });
     cursorY += fitted.height;
     if (index < rows.length - 1) {
@@ -170,7 +203,7 @@ export function fitCard(options: FitCardOptions): FittedCard {
     if (rows.length > 0) {
       cursorY += BADGE_GAP;
     }
-    const availableWidth = Math.max(1, innerWidth - BADGE_PADDING_X * 2);
+    const availableWidth = Math.max(1, contentWidth - BADGE_PADDING_X * 2);
     const fitted = fitText(badgeText, {
       id: `${options.id}.badge`,
       width: availableWidth,
@@ -182,27 +215,57 @@ export function fitCard(options: FitCardOptions): FittedCard {
     });
     overflowed = overflowed || fitted.overflowed || fitted.width > availableWidth + EPS;
     warnings.push(...fitted.warnings);
-    const badgeWidth = Math.min(innerWidth, Math.ceil(fitted.width + BADGE_PADDING_X * 2));
+    const badgeWidth = Math.min(contentWidth, Math.ceil(fitted.width + BADGE_PADDING_X * 2));
     const badgeHeight = Math.ceil(fitted.height + BADGE_PADDING_Y * 2);
     badge = {
       text: badgeText,
       fitted,
-      x: padding,
+      x: contentX,
       y: cursorY,
       width: badgeWidth,
       height: badgeHeight,
-      textX: padding + BADGE_PADDING_X,
+      textX: contentX + BADGE_PADDING_X,
       textY: cursorY + BADGE_PADDING_Y,
       availableWidth: Math.max(1, badgeWidth - BADGE_PADDING_X * 2),
     };
     cursorY += badgeHeight;
   }
 
+  const textStackHeight = Math.max(0, cursorY - padding);
   let height = cursorY + padding;
-  if (title && rows.length === 0 && !badge) {
-    height = Math.max(height, padding * 2 + Math.max(iconId ? iconSize : 0, title.fitted.height));
+  if (isLeftColumn) {
+    height = Math.max(height, padding * 2 + iconSize);
+  } else if (title && rows.length === 0 && !badge) {
+    height = Math.max(height, padding * 2 + Math.max(iconSize, title.fitted.height));
   }
-  height = Math.max(height, options.minHeight ?? 1);
+  const minHeight = options.minHeight !== undefined && Number.isFinite(options.minHeight)
+    ? Math.max(1, options.minHeight)
+    : 1;
+  height = Math.max(height, minHeight);
+
+  if (isLeftColumn && textStackHeight > 0) {
+    const verticalOffset = (height - textStackHeight) / 2 - padding;
+    if (verticalOffset > 0) {
+      if (title) {
+        title = { ...title, y: title.y + verticalOffset };
+      }
+      for (let i = 0; i < fittedRows.length; i += 1) {
+        fittedRows[i] = { ...fittedRows[i], y: fittedRows[i].y + verticalOffset };
+      }
+      if (badge) {
+        badge = { ...badge, y: badge.y + verticalOffset, textY: badge.textY + verticalOffset };
+      }
+    }
+  }
+
+  const icon: FittedCardIcon | null = iconId
+    ? {
+        x: padding,
+        y: isLeftColumn ? (height - iconSize) / 2 : padding,
+        size: iconSize,
+      }
+    : null;
+
   if (options.maxHeight !== undefined && height > options.maxHeight + EPS) {
     overflowed = true;
     warnings.push(
@@ -223,6 +286,7 @@ export function fitCard(options: FitCardOptions): FittedCard {
     height,
     padding,
     innerWidth,
+    icon,
     title,
     badge,
     rows: fittedRows,
@@ -253,5 +317,5 @@ function positiveWidth(value: number, id: string): number {
   return value;
 }
 
-export { fitText, fit_text } from "./text-fit.js";
+export { fitText, fit_text, isMonospaceFamily, monospaceTextWidth } from "./text-fit.js";
 export type { FitTextOptions, FittedText, TextMetrics, TextOverflow } from "./text-fit.js";

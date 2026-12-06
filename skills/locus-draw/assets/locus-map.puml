@@ -15,6 +15,7 @@ AddElementTag("accent", $borderColor="#d4572a", $borderThickness="3", $legendTex
 AddElementTag("external", $bgColor="#8c8c8c", $borderColor="#7a7a7a", $legendText="external")
 AddElementTag("library", $legendText="library")
 AddElementTag("artifact", $legendText="artifact")
+AddElementTag("compact")
 AddElementTag("wide")
 AddElementTag("extra-wide")
 AddElementTag("proposed", $borderStyle=DashedLine(), $legendText="proposed")
@@ -109,7 +110,7 @@ Rel($from, $to, $label, $techn, "", "", $tags)
 !endprocedure
 !unquoted procedure LM_AreaNote($area, $id, $text)
 !endprocedure
-!unquoted procedure LM_Legend($title="", $position="", $mode="")
+!unquoted procedure LM_Legend($title="", $position="", $mode="", $cardAnatomy="")
 !endprocedure
 !unquoted procedure LM_LegendItem($id, $label, $sample)
 !endprocedure

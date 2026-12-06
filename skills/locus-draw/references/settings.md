@@ -59,13 +59,19 @@ track the file in Git. If the repository ignores the entire `.locus/`
 directory, use a contents rule such as `**/.locus/*` and add the exception
 `!/.locus/locus.draw.json`.
 
-Use strict JSON with the optional keys `method` and `style`. Remove a key to
-inherit its value from the next level.
+Use strict JSON with the optional keys `method`, `style`, `assetPacks`, and
+`libraries`. Remove a key to inherit its value from the next level.
 
 ```json
 {
   "method": "js",
-  "style": "handwritten"
+  "style": "handwritten",
+  "libraries": [
+    {
+      "name": "football-tactics",
+      "path": "../examples/custom-libraries/football-tactics"
+    }
+  ]
 }
 ```
 
@@ -73,6 +79,8 @@ inherit its value from the next level.
 | --- | --- |
 | `method` | `text` selects a PlantUML source and transfer, `js` selects programmatic composition |
 | `style` | `plantuml` keeps the source's appearance, `draw` selects the bundled style, `handwritten` selects Excalifont with solid card fills, and a relative `.iuml` path selects a custom PlantUML style |
+| `assetPacks` | Optional array of `{ name, path }` entries pointing to local SVG/PNG icon pack directories (with or without a `manifest.json`), such as `science`, `humanities`, or `football`. Paths resolve relative to the profile directory (with `~/` expanded against home). Precedence is explicit project `assetPacks` > project library `packs` > explicit user `assetPacks` > user library `packs`; all active packs appear alongside `core`, `trading`, `general`, and `tech` in `locus-draw assets` and `AssetRegistry.fromConfig()`. Reserved names: `core`, `trading`, `general`, `tech`, `all`. |
+| `libraries` | Optional array of `{ name, path, description? }` entries pointing to a **Locus Draw Library** directory (with `library.json`, `schemaVersion: 1`), an explicit `library.json` path, or a legacy loose `.mjs`/`.md` file. Paths resolve relative to the profile directory (with `~/` supported) and project entries override user entries with the same `name`. Conventional libraries at `<project-root>/.locus/draw/library/library.json` and `~/.locus-draw/library/library.json` are auto-discovered when present (`discovery: "convention"`). Registering a structured library surfaces its `SKILL.md` guidance, component/theme exports, and bundled `packs` automatically via `locus-draw library list`, `locus-draw library show <name> --json`, `locus-draw assets`, and `AssetRegistry.fromConfig()`. |
 
 Resolve a custom style path relative to the profile that sets it. When
 moving a root profile into `.locus/`, update relative paths. For example,

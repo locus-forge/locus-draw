@@ -1,5 +1,6 @@
 import type { NativeFixedPointBinding } from "./bindings.js";
 import { BLUE, GRAY } from "./colors.js";
+import { nodeCard } from "./node.js";
 import type { Scene } from "./scene.js";
 import { fitText, measureText } from "./text.js";
 import {
@@ -25,13 +26,52 @@ import {
   translate,
 } from "./bounds.js";
 
+import {
+  DEFAULT_BRANCH_PALETTE,
+  indentedTaskTree,
+  renderCompactHorizontalTree,
+  resolveTreeNodeStyle,
+  wbsTree,
+} from "./compact-trees.js";
+import type {
+  BranchPaletteEntry,
+  IndentedTaskTreeOptions,
+  TreeIconMode,
+  TreeLeafStyle,
+  TreeNodeStyle,
+  TreeTaskStatus,
+  WbsTreeOptions,
+} from "./compact-trees.js";
+
 export {
+  DEFAULT_BRANCH_PALETTE,
+  indentedTaskTree,
+  wbsTree,
+};
+export const wbs_tree = wbsTree;
+export const indented_task_tree = indentedTaskTree;
+export type {
+  BranchPaletteEntry,
+  IndentedTaskTreeOptions,
+  TreeIconMode,
+  TreeLeafStyle,
+  TreeNodeStyle,
+  TreeTaskStatus,
+  WbsTreeOptions,
+};
+
+export {
+  addHatchOverlay,
   badge,
   calloutRail,
+  divider,
   fileGlyph,
   folderGlyph,
   indentedTree,
+  insetPanel,
+  keyValueRow,
   pill,
+  segmentBar,
   windowFrame,
 } from "./primitives.js";
 export type {
@@ -39,12 +79,18 @@ export type {
   CalloutRailItem,
   CalloutRailOptions,
   CalloutRailResult,
+  DividerOptions,
   GlyphOptions,
+  HatchOverlayOptions,
+  HatchOverlayRect,
   IndentedTreeNode,
   IndentedTreeOptions,
   IndentedTreeResult,
   IndentedTreeRow,
+  InsetPanelOptions,
+  KeyValueRowOptions,
   PillOptions,
+  SegmentBarOptions,
   WindowFrameOptions,
 } from "./primitives.js";
 
@@ -223,6 +269,7 @@ export function panel(scene: Scene, x: number, y: number, w: number, h: number, 
       size: options.titleSize ?? options.title_size ?? 17,
       w: w - 36,
       color: options.titleColor ?? color,
+      textRole: "title",
     }));
   }
   return new PlacedBlock(elements, boundsFor(elements));
@@ -459,7 +506,7 @@ export function card(scene: Scene, x: number, y: number, w: number, h: number, o
   const descSize = options.descSize ?? options.desc_size ?? 12;
   const elements = [scene.rect(x, y, w, h, { strokeWidth: 1 })];
   elements.push(scene.placeAsset(iconId, x + (w - iconSize) / 2, y + 16, iconSize));
-  elements.push(scene.text(x + 12, y + 16 + iconSize + 10, options.title, { size: titleSize, w: w - 24, align: "center" }));
+  elements.push(scene.text(x + 12, y + 16 + iconSize + 10, options.title, { size: titleSize, w: w - 24, align: "center", textRole: "title" }));
   if (options.description) {
     elements.push(scene.text(x + 14, y + h - 50, options.description, { size: descSize, color: GRAY, w: w - 28, align: "center" }));
   }
@@ -531,7 +578,7 @@ export function iconPanel(scene: Scene, x: number, y: number, w: number, h: numb
     const finalHeight = Math.max(h, iconTop + iconSize + bottomPadding);
     const elements: ElementLike[] = [
       scene.rect(x, y, w, finalHeight, { strokeWidth: 1 }),
-      scene.text(x + 18, y + titleTop, options.title, { size: titleSize, w: w - 36, align: "center" }),
+      scene.text(x + 18, y + titleTop, options.title, { size: titleSize, w: w - 36, align: "center", textRole: "title" }),
       scene.placeAsset(iconId, x + (w - iconSize) / 2, y + iconTop, iconSize),
     ];
     return new PlacedBlock(elements, boundsFor(elements)).withBindingTarget(elements[0]);
@@ -1010,7 +1057,13 @@ export interface TreeNodeSpec {
   title: string;
   iconId?: string;
   icon_id?: string;
+  /** Concise single-line non-redundant explanation used by nodeStyle: "slim-card". */
+  note?: string;
   bullets?: string[];
+  /** Optional native task status indicator (done | active | queued | blocked). */
+  status?: TreeTaskStatus;
+  /** Optional accent color override for open-leaf / branch pills. */
+  color?: string;
   children?: TreeNodeSpec[];
 }
 
@@ -1044,9 +1097,25 @@ export interface TreeLayoutOptions {
   /** Soft bend radius on tree fork elbows (default 14; set 0 for sharp 90° corners). */
   cornerRadius?: number;
   corner_radius?: number;
+  /** Node rendering style: compact open-leaf (default for iconless horizontal trees), pill, slim-card, or legacy card. */
+  nodeStyle?: TreeNodeStyle;
+  node_style?: TreeNodeStyle;
+  /** Leaf rendering inside open-leaf trees: borderless "open" text (default) or framed "pill". */
+  leafStyle?: TreeLeafStyle;
+  leaf_style?: TreeLeafStyle;
+  /** Optional inline SVG icon visibility in compact modes ("none" | "branches" | "all"). */
+  icons?: TreeIconMode;
+  /** Custom branch accent palette for open-leaf trees. */
+  branchPalette?: BranchPaletteEntry[];
 }
 
-export type TreeLayoutFamily = "tree" | "wide-tree" | "process-flow" | "horizontal-tree";
+export type TreeLayoutFamily =
+  | "tree"
+  | "wide-tree"
+  | "process-flow"
+  | "horizontal-tree"
+  | "wbs-tree"
+  | "indented-task-tree";
 export type TreeLayoutRequest = TreeLayoutFamily | "left-right-tree" | "auto";
 
 export interface TreeLayoutPlan {
@@ -1219,6 +1288,16 @@ export function tree(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOpti
 export const layout_tree = tree;
 
 export function horizontalTree(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOptions = {}): TreeDiagram {
+  const style = resolveTreeNodeStyle(spec, options, "horizontal");
+  if (style !== "card") {
+    return renderCompactHorizontalTree(scene, spec, options, style, {
+      placeSidecars: (s, n, sidecars, b, opts) =>
+        placeTreeSidecars(s, n, sidecars, b, routeOptionsFromTreeLayout(opts)),
+      routeSecondaryEdges: (s, diag, edges, opts) =>
+        routeEdges(s, diag, edges, routeOptionsFromTreeLayout(opts)),
+    });
+  }
+
   const nodeWidth = options.nodeWidth ?? options.node_width ?? 240;
   const nodeHeight = options.nodeHeight ?? options.node_height ?? 92;
   const levelGap = options.levelGap ?? options.level_gap ?? 84;
@@ -1307,11 +1386,7 @@ export function processFlow(scene: Scene, spec: TreeLayoutSpec, options: TreeLay
     if (!iconId) {
       throw new Error(`Tree node '${node.id}' requires iconId`);
     }
-    const block = iconPanel(scene, 0, 0, nodeWidth, nodeHeight, {
-      title: node.title,
-      iconId,
-      bullets: node.bullets ?? [],
-    });
+    const block = treeIconCard(scene, node, iconId, nodeWidth, nodeHeight);
     nodes[node.id] = block;
 
     const row = Math.floor(index / columns);
@@ -1456,6 +1531,10 @@ function optionsForTreeLayoutFamily(family: TreeLayoutFamily, options: TreeLayou
     };
   }
   if (family === "horizontal-tree") {
+    const requestedStyle = options.nodeStyle ?? options.node_style;
+    if (requestedStyle && requestedStyle !== "card") {
+      return options;
+    }
     return {
       ...options,
       nodeWidth: options.nodeWidth ?? options.node_width ?? 240,
@@ -1642,14 +1721,46 @@ function measureTreeNode(
     throw new Error(`Duplicate tree node id: ${spec.id}`);
   }
   const iconId = spec.iconId ?? spec.icon_id;
+  let block: PlacedBlock;
   if (!iconId) {
-    throw new Error(`Tree node '${spec.id}' requires iconId`);
+    // Compact single-line pill (or slim two-line card when note/bullets exist)
+    const metrics = scene.style === "handwritten" ? "handwritten" : "approximate";
+    const titleSize = depth === 0 ? 17.5 : depth === 1 ? 16 : 15;
+    const titleMeas = measureText(spec.title, { size: titleSize, metrics });
+    const noteText = spec.note ?? spec.bullets?.[0] ?? "";
+    const noteMeas = noteText ? measureText(noteText, { size: 12.5, metrics }) : null;
+    const w = Math.max(Math.ceil(Math.max(titleMeas.width, noteMeas?.width ?? 0) + 38), 120);
+    const h = noteMeas
+      ? Math.max(54, Math.ceil(titleMeas.height + noteMeas.height + 22))
+      : depth === 0 ? 42 : 38;
+    const frame = scene.rect(0, 0, w, h, {
+      color: depth === 0 ? "#2563eb" : depth === 1 ? "#475569" : "#94a3b8",
+      backgroundColor: depth === 0 ? "#eff6ff" : depth === 1 ? "#f8fafc" : "#ffffff",
+      fillStyle: "solid",
+      strokeWidth: depth === 0 ? 2 : 1.5,
+      roughness: scene.style === "handwritten" ? 0.75 : 0,
+      cornerRadius: depth === 0 ? 10 : 8,
+    });
+    const els: ElementLike[] = [frame];
+    if (noteMeas) {
+      const stackH = titleMeas.height + 3 + noteMeas.height;
+      const topY = (h - stackH) / 2;
+      els.push(scene.text(12, topY, spec.title, { size: titleSize, width: w - 24, align: "center", color: "#0f172a", textRole: "title" }));
+      els.push(scene.text(12, topY + titleMeas.height + 3, noteText, { size: 12.5, width: w - 24, align: "center", color: "#475569" }));
+    } else {
+      els.push(scene.text(12, (h - titleMeas.height) / 2, spec.title, {
+        size: titleSize,
+        width: w - 24,
+        align: "center",
+        color: depth === 0 ? "#1e3a8a" : "#0f172a",
+        textRole: "title",
+      }));
+    }
+    scene.group(els);
+    block = new PlacedBlock(els, boundsFor(els)).withBindingTarget(frame);
+  } else {
+    block = treeIconCard(scene, spec, iconId, nodeWidth, nodeHeight);
   }
-  const block = iconPanel(scene, 0, 0, nodeWidth, nodeHeight, {
-    title: spec.title,
-    iconId,
-    bullets: spec.bullets ?? [],
-  });
   nodes[spec.id] = block;
   rowHeights[depth] = Math.max(rowHeights[depth] ?? 0, block.bounds.height);
   return {
@@ -1660,6 +1771,26 @@ function measureTreeNode(
     subtreeWidth: block.bounds.width,
     subtreeHeight: block.bounds.height,
   };
+}
+
+function treeIconCard(
+  scene: Scene,
+  spec: TreeNodeSpec,
+  iconId: string,
+  nodeWidth: number,
+  nodeHeight: number,
+): PlacedBlock {
+  return nodeCard(scene, {
+    id: spec.id,
+    title: spec.title,
+    iconId,
+    bullets: spec.bullets ?? [],
+    width: nodeWidth,
+    minHeight: nodeHeight,
+    iconSize: 44,
+    iconLayout: "left-column",
+    ...(spec.color ? { color: spec.color } : {}),
+  }).block;
 }
 
 function computeTreeWidth(node: MeasuredTreeNode, siblingGap: number): number {
@@ -2060,6 +2191,7 @@ function sidecarPanel(scene: Scene, x: number, y: number, w: number, h: number, 
     color: GRAY,
     width: innerWidth,
     lineHeight: fittedTitle.lineHeight,
+    textRole: "title",
   });
   const bulletElements: ElementLike[] = [];
   let currentY = y + bulletTop;

@@ -5,17 +5,18 @@ import type { DrawEdge, DrawLayoutInput, DrawingModel, LabelAnchor, SceneElement
 import type { RelationShape, SourceDiagnostic, SourcePort, SourceSide } from '../source/types.js';
 import { effectiveRelationShape } from '../source/relationShapes.js';
 import { createWorkBudget, requireWorkBudget, pairSearchBudget, PairComparisonLimit, LayoutResourceError, resourceLimit, assertDerivedBox, assertDerivedPoints, type WorkBudget } from '../limits.js';
-import { C4_REFERENCE_PROFILE, hasEditorialCardOptions, diagramRouting, routePaint, isDiagramPresentationProfile, relationPresentation } from './profiles.js';
+import { C4_REFERENCE_PROFILE, EDITORIAL_V5_PROFILE, hasEditorialCardOptions, diagramRouting, routePaint, isDiagramPresentationProfile, relationPresentation } from './profiles.js';
 import { nativeTextWidth, renderedTextWidth } from './cards/text.js';
+import { paintedTextObstacle } from './layoutDiagnostics.js';
 import { absoluteRoutePoints as routeEndpoints, measureRoute, terminalHead, terminalApproach, strokeRadius, headTouchesBox, paintedRouteTouchesBox, type RoutePaint, routeSegments, matchesRouteShape, segmentEntersBox, segmentTouchesBox,
-  curveQuality, curvePairQuality, type MeasuredRoute, type RoutePoint } from './routeGeometry.js';
+  curveQuality, curvePairQuality, type MeasuredRoute, type RouteBox, type RoutePoint } from './routeGeometry.js';
 import { DrawSceneError, relationRouteRepair, curveReadabilityRepair, curveLabelSlotRepair } from './errors.js';
 import { recallRoutes, type RouteHistory } from './routeHistory.js';
 export {distanceBoxToPolyline} from './routeGeometry.js';
 
 const resourcePath = (budget: WorkBudget, id = '') => `${budget.purpose === 'inspection' ? '/inspection' : '/layout'}/labels/${String(id).replace(/~/g, '~0').replace(/\//g, '~1')}`;
 const update = (element: SceneElementView, changes: Partial<SceneElementView>): SceneElementView => ({...element,...changes});
-type LabelModel = Pick<DrawingModel, 'presentationProfile' | 'handwritten'>;
+type LabelModel = Pick<DrawingModel, 'presentationProfile' | 'handwritten' | 'savedLegacyBullets'>;
 type RouteModel = LabelModel & {layout: Pick<DrawLayoutInput, 'routes' | 'presentation' | 'grid'>};
 type LabelEdge = {id: string; displayText: DrawEdge['displayText'] | undefined};
 type RouteEdge = Pick<DrawEdge, 'from' | 'to'> & LabelEdge;
@@ -47,6 +48,8 @@ export interface RelationLabelMetrics {
   fontFamily: number;
   width: number;
   legacyWidth: number;
+  typography?: true;
+  legacyBullets?: true;
   height: number;
 }
 export interface RelationLabelGeometry {
@@ -232,6 +235,7 @@ function authoredOrthogonal(start: number[], end: number[], sourceSide: SourceSi
 
 function rounded(points: Points, budget: WorkBudget, path: string) {
   budget.list(points.length, path);
+  points = compactPoints(points);
   let expanded = Math.min(2, points.length);
   for (let index = 1; index < points.length - 1; index++) {
     budget.charge('comparisons', 1, path);
@@ -304,46 +308,587 @@ function usableTerminalApproach(points: Points, port: PointInput, side: SourceSi
   return points.length >= 2 && same(points.at(-1)!, port) && approachesPort(points.at(-2)!, port, side);
 }
 
+const TEXT_CLUSTER_GAP = 18;
+/** Maximum congestion penalty (in scene-length units) that can tip a detour choice.
+ * A detour strictly longer than the shortest clear candidate by more than this
+ * threshold cannot win, preventing gratuitous long detours. */
+export const DETOUR_CLOSE_LENGTH_TOLERANCE = 120;
+const DETOUR_PORT_SIDE_PENALTY = 40;
+const DETOUR_PORT_EXTRA_PENALTY = 16;
+const DETOUR_PORT_POINT_PENALTY = 24;
+const DETOUR_PORT_POINT_EXTRA_PENALTY = 12;
+const DETOUR_PORT_POINT_RADIUS = 8;
+const DETOUR_SEGMENT_CONFLICT_PENALTY = 56;
+const DETOUR_SEGMENT_PARALLEL_PENALTY = 32;
+const DETOUR_CORRIDOR_PROXIMITY = 28;
+const DETOUR_LABEL_CONGESTION_PENALTY = 56;
+const DETOUR_LABEL_CLEARANCE = 8;
+
+type DetourPortEntry = {
+  edgeId: string;
+  point: RoutePoint;
+};
+
+type DetourSibling = {
+  edgeId: string;
+  from: string;
+  to: string;
+  points: Points;
+  bounds: RouteBox;
+  sourceSide: SourceSide;
+  targetSide: SourceSide;
+  labelBox: Box | null;
+};
+
+export interface DetourContext {
+  readonly siblings: Map<string, DetourSibling>;
+  readonly nodeSidePorts: Map<string, Map<SourceSide, DetourPortEntry[]>>;
+  readonly textDetoured: Set<string>;
+}
+
+type DetourContextInput = DetourContext | (() => DetourContext);
+
+function polylineBounds(points: Points): RouteBox {
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+  for (const [x, y] of points) {
+    if (x < left) left = x;
+    if (x > right) right = x;
+    if (y < top) top = y;
+    if (y > bottom) bottom = y;
+  }
+  return { left, top, right, bottom };
+}
+
+const boxesOverlap = (a: RouteBox, b: RouteBox, margin = 0) =>
+  a.left <= b.right + margin && a.right + margin >= b.left
+  && a.top <= b.bottom + margin && a.bottom + margin >= b.top;
+
+function polylinePointAndDirection(points: Points, fraction: number): { point: RoutePoint; dx: number; dy: number } | null {
+  if (points.length < 2) return null;
+  let total = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+  }
+  if (total <= 1e-6) return { point: [points[0][0], points[0][1]], dx: 1, dy: 0 };
+  const target = total * fraction;
+  let covered = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    const a = points[i - 1], b = points[i];
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    if (covered + len >= target - 1e-6 || i === points.length - 1) {
+      const t = len > 1e-6 ? Math.max(0, Math.min(1, (target - covered) / len)) : 0;
+      return { point: [a[0] + dx * t, a[1] + dy * t], dx, dy };
+    }
+    covered += len;
+  }
+  const last = points.at(-1)!;
+  return { point: [last[0], last[1]], dx: 1, dy: 0 };
+}
+
+function estimatedLabelBox(model: RouteModel, edge: RouteEdge, points: Points, budget: WorkBudget): Box | null {
+  const metrics = relationRouteLabelMetrics(model, edge, points, budget);
+  if (!metrics) return null;
+  const choice = relationPresentation(model, edge.id);
+  const authored = choice.labelPosition && choice.labelPosition !== 'auto' ? choice.labelPosition : null;
+  const sample = polylinePointAndDirection(points, authored ? authored.at : 0.5);
+  if (!sample) return null;
+  const { point, dx, dy } = sample;
+  if (authored) {
+    const gap = authored.gap;
+    let x = point[0] - metrics.width / 2, y = point[1] - metrics.height / 2;
+    if (authored.side === 'above') y -= metrics.height / 2 + gap;
+    if (authored.side === 'below') y += metrics.height / 2 + gap;
+    if (authored.side === 'left') x -= metrics.width / 2 + gap;
+    if (authored.side === 'right') x += metrics.width / 2 + gap;
+    return { x, y, width: metrics.width, height: metrics.height };
+  }
+  if (Math.abs(dy) <= Math.abs(dx) * 0.25) {
+    const padY = metrics.height + 16;
+    return { x: point[0] - metrics.width / 2, y: point[1] - padY, width: metrics.width, height: 2 * padY };
+  }
+  if (Math.abs(dx) <= Math.abs(dy) * 0.25) {
+    const padX = metrics.width + 16;
+    return { x: point[0] - padX, y: point[1] - metrics.height / 2, width: 2 * padX, height: metrics.height };
+  }
+  return {
+    x: point[0] - metrics.width / 2 - 12,
+    y: point[1] - metrics.height / 2 - 12,
+    width: metrics.width + 24,
+    height: metrics.height + 24,
+  };
+}
+
+function registerDetourPort(
+  nodeSidePorts: Map<string, Map<SourceSide, DetourPortEntry[]>>,
+  edgeId: string,
+  nodeId: string,
+  side: SourceSide,
+  point: RoutePoint,
+) {
+  let sides = nodeSidePorts.get(nodeId);
+  if (!sides) nodeSidePorts.set(nodeId, sides = new Map());
+  let entries = sides.get(side);
+  if (!entries) sides.set(side, entries = []);
+  entries.push({ edgeId, point });
+}
+
+function unregisterDetourPort(
+  nodeSidePorts: Map<string, Map<SourceSide, DetourPortEntry[]>>,
+  edgeId: string,
+  nodeId: string,
+  side: SourceSide,
+  budget: WorkBudget,
+  path: string,
+) {
+  const entries = nodeSidePorts.get(nodeId)?.get(side);
+  if (!entries) return;
+  for (let i = entries.length - 1; i >= 0; i -= 1) {
+    budget.charge('comparisons', 1, path);
+    if (entries[i].edgeId === edgeId) entries.splice(i, 1);
+  }
+}
+
+function buildDetourSibling(
+  model: RouteModel,
+  edge: RouteEdge,
+  points: Points,
+  boxes: Boxes,
+  budget: WorkBudget,
+  path: string,
+): DetourSibling | null {
+  const sourceBox = boxes.get(edge.from), targetBox = boxes.get(edge.to);
+  if (!sourceBox || !targetBox || points.length < 2) return null;
+  budget.charge('comparisons', points.length * 2, path);
+  const choice = relationPresentation(model, edge.id);
+  const sourceSide = choice.ports?.from?.side ?? sideForPoint(sourceBox, points[0]);
+  const targetSide = choice.ports?.to?.side ?? sideForPoint(targetBox, points.at(-1)!);
+  return {
+    edgeId: edge.id,
+    from: edge.from,
+    to: edge.to,
+    points,
+    bounds: polylineBounds(points),
+    sourceSide,
+    targetSide,
+    labelBox: estimatedLabelBox(model, edge, points, budget),
+  };
+}
+
+export function createDetourContext(
+  model: RouteModel,
+  orderedEdges: readonly RouteEdge[],
+  initialRoutes: ReadonlyMap<string, RouteSides & { points: Points }> | undefined,
+  resolvedRoutes: ReadonlyMap<string, Points>,
+  boxes: Boxes,
+  budget: WorkBudget,
+): DetourContext {
+  const path = '/layout/routes/detour-context';
+  budget.list(orderedEdges.length, path);
+  budget.charge('values', orderedEdges.length * 4, path);
+  const siblings = new Map<string, DetourSibling>();
+  const nodeSidePorts = new Map<string, Map<SourceSide, DetourPortEntry[]>>();
+  for (const edge of orderedEdges) {
+    budget.charge('comparisons', 1, path);
+    const sourceBox = boxes.get(edge.from), targetBox = boxes.get(edge.to);
+    if (!sourceBox || !targetBox) continue;
+    const resolved = resolvedRoutes.get(edge.id);
+    const initial = initialRoutes?.get(edge.id);
+    const rawPoints = resolved ?? initial?.points;
+    if (!rawPoints || rawPoints.length < 2) continue;
+    const choice = relationPresentation(model, edge.id);
+    let points = rawPoints;
+    if (!resolved && (choice.ports?.from || choice.ports?.to)) {
+      const start = choice.ports.from ? portPoint(sourceBox, choice.ports.from) : rawPoints[0];
+      const end = choice.ports.to ? portPoint(targetBox, choice.ports.to) : rawPoints.at(-1)!;
+      if (edgeShape(model, edge.id) === 'straight') {
+        points = [start, end];
+      } else {
+        const sourceSide = choice.ports.from?.side ?? initial?.sourceSide ?? sideForPoint(sourceBox, start);
+        const targetSide = choice.ports.to?.side ?? initial?.targetSide ?? sideForPoint(targetBox, end);
+        const waypoints = model.layout.routes?.[edge.id]?.waypoints;
+        points = waypoints?.length
+          ? authoredOrthogonal(start, end, sourceSide, targetSide, waypoints)
+          : compactPoints(directOrthogonal(start, end, sourceSide, targetSide));
+      }
+    }
+    const sibling = buildDetourSibling(model, edge, points, boxes, budget, path);
+    if (!sibling) continue;
+    siblings.set(edge.id, sibling);
+    registerDetourPort(nodeSidePorts, edge.id, edge.from, sibling.sourceSide, [points[0][0], points[0][1]]);
+    registerDetourPort(nodeSidePorts, edge.id, edge.to, sibling.targetSide, [points.at(-1)![0], points.at(-1)![1]]);
+  }
+  return { siblings, nodeSidePorts, textDetoured: new Set() };
+}
+
+export function updateDetourContext(
+  context: DetourContext,
+  model: RouteModel,
+  edge: RouteEdge,
+  points: Points,
+  boxes: Boxes,
+  budget: WorkBudget,
+): void {
+  if (points.length < 2) return;
+  const path = resourcePath(budget, edge.id);
+  const prev = context.siblings.get(edge.id);
+  if (prev) {
+    if (prev.points === points) return;
+    if (prev.points.length === points.length) {
+      budget.charge('comparisons', points.length, path);
+      if (prev.points.every((pt, i) => same(pt, points[i]))) return;
+    }
+    unregisterDetourPort(context.nodeSidePorts, edge.id, prev.from, prev.sourceSide, budget, path);
+    unregisterDetourPort(context.nodeSidePorts, edge.id, prev.to, prev.targetSide, budget, path);
+  }
+  const sibling = buildDetourSibling(model, edge, points, boxes, budget, path);
+  if (!sibling) {
+    context.siblings.delete(edge.id);
+    return;
+  }
+  context.siblings.set(edge.id, sibling);
+  registerDetourPort(context.nodeSidePorts, edge.id, edge.from, sibling.sourceSide, [points[0][0], points[0][1]]);
+  registerDetourPort(context.nodeSidePorts, edge.id, edge.to, sibling.targetSide, [points.at(-1)![0], points.at(-1)![1]]);
+}
+
+function segmentsCrossGeneral(a: PointInput, b: PointInput, c: PointInput, d: PointInput): boolean {
+  const cross = (o: PointInput, p: PointInput, q: PointInput) =>
+    (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+  const onSegment = (o: PointInput, p: PointInput, q: PointInput) =>
+    Math.min(o[0], p[0]) - 1e-6 <= q[0] && q[0] <= Math.max(o[0], p[0]) + 1e-6
+    && Math.min(o[1], p[1]) - 1e-6 <= q[1] && q[1] <= Math.max(o[1], p[1]) + 1e-6;
+  const d1 = cross(a, b, c), d2 = cross(a, b, d), d3 = cross(c, d, a), d4 = cross(c, d, b);
+  if (((d1 > 1e-6 && d2 < -1e-6) || (d1 < -1e-6 && d2 > 1e-6))
+    && ((d3 > 1e-6 && d4 < -1e-6) || (d3 < -1e-6 && d4 > 1e-6))) return true;
+  if (Math.abs(d1) <= 1e-6 && onSegment(a, b, c)) return true;
+  if (Math.abs(d2) <= 1e-6 && onSegment(a, b, d)) return true;
+  if (Math.abs(d3) <= 1e-6 && onSegment(c, d, a)) return true;
+  if (Math.abs(d4) <= 1e-6 && onSegment(c, d, b)) return true;
+  return false;
+}
+
+function segmentsConflict(a: PointInput, b: PointInput, c: PointInput, d: PointInput): 'conflict' | 'parallel' | 'none' {
+  const abDx = b[0] - a[0], abDy = b[1] - a[1];
+  const cdDx = d[0] - c[0], cdDy = d[1] - c[1];
+  if (Math.hypot(abDx, abDy) < 1e-6 || Math.hypot(cdDx, cdDy) < 1e-6) return 'none';
+  const aMinX = Math.min(a[0], b[0]), aMaxX = Math.max(a[0], b[0]);
+  const aMinY = Math.min(a[1], b[1]), aMaxY = Math.max(a[1], b[1]);
+  const cMinX = Math.min(c[0], d[0]), cMaxX = Math.max(c[0], d[0]);
+  const cMinY = Math.min(c[1], d[1]), cMaxY = Math.max(c[1], d[1]);
+  if (aMaxX + DETOUR_CORRIDOR_PROXIMITY < cMinX || cMaxX + DETOUR_CORRIDOR_PROXIMITY < aMinX
+    || aMaxY + DETOUR_CORRIDOR_PROXIMITY < cMinY || cMaxY + DETOUR_CORRIDOR_PROXIMITY < aMinY) {
+    return 'none';
+  }
+  const abH = Math.abs(abDy) < 1e-6, abV = Math.abs(abDx) < 1e-6;
+  const cdH = Math.abs(cdDy) < 1e-6, cdV = Math.abs(cdDx) < 1e-6;
+  if (abH && cdH) {
+    const dy = Math.abs(a[1] - c[1]);
+    const overlapX = Math.min(aMaxX, cMaxX) - Math.max(aMinX, cMinX);
+    if (dy <= 6 && overlapX >= 4) return 'conflict';
+    if (dy <= DETOUR_CORRIDOR_PROXIMITY && overlapX >= 16) return 'parallel';
+    return 'none';
+  }
+  if (abV && cdV) {
+    const dx = Math.abs(a[0] - c[0]);
+    const overlapY = Math.min(aMaxY, cMaxY) - Math.max(aMinY, cMinY);
+    if (dx <= 6 && overlapY >= 4) return 'conflict';
+    if (dx <= DETOUR_CORRIDOR_PROXIMITY && overlapY >= 16) return 'parallel';
+    return 'none';
+  }
+  const sharesEndpoint = same(a, c) || same(a, d) || same(b, c) || same(b, d);
+  if (abH && cdV) {
+    if (!sharesEndpoint && c[0] >= aMinX - 4 && c[0] <= aMaxX + 4 && a[1] >= cMinY - 4 && a[1] <= cMaxY + 4) {
+      return 'conflict';
+    }
+    return 'none';
+  }
+  if (abV && cdH) {
+    if (!sharesEndpoint && a[0] >= cMinX - 4 && a[0] <= cMaxX + 4 && c[1] >= aMinY - 4 && c[1] <= aMaxY + 4) {
+      return 'conflict';
+    }
+    return 'none';
+  }
+  return !sharesEndpoint && segmentsCrossGeneral(a, b, c, d) ? 'conflict' : 'none';
+}
+
+function segmentsParallelCrowded(a: PointInput, b: PointInput, c: PointInput, d: PointInput): boolean {
+  const abH = Math.abs(b[1] - a[1]) < 1e-6, abV = Math.abs(b[0] - a[0]) < 1e-6;
+  const cdH = Math.abs(d[1] - c[1]) < 1e-6, cdV = Math.abs(d[0] - c[0]) < 1e-6;
+  if (abH && cdH) {
+    const dy = Math.abs(a[1] - c[1]);
+    if (dy <= 4 || dy > DETOUR_CORRIDOR_PROXIMITY) return false;
+    const overlapX = Math.min(Math.max(a[0], b[0]), Math.max(c[0], d[0])) - Math.max(Math.min(a[0], b[0]), Math.min(c[0], d[0]));
+    return overlapX >= 16;
+  }
+  if (abV && cdV) {
+    const dx = Math.abs(a[0] - c[0]);
+    if (dx <= 4 || dx > DETOUR_CORRIDOR_PROXIMITY) return false;
+    const overlapY = Math.min(Math.max(a[1], b[1]), Math.max(c[1], d[1])) - Math.max(Math.min(a[1], b[1]), Math.min(c[1], d[1]));
+    return overlapY >= 16;
+  }
+  return false;
+}
+
+function detourCongestionPenalty(
+  candidate: Points,
+  edge: EdgeEndpoints,
+  source: Box,
+  target: Box,
+  context: DetourContext,
+  budget: WorkBudget,
+  path: string,
+  options: {
+    scoreSourcePort: boolean;
+    scoreTargetPort: boolean;
+    scoreSegments: 'all' | 'parallel' | 'none';
+    placedLabelEdgeIds?: ReadonlySet<string>;
+  },
+): number {
+  if (candidate.length < 2) return 0;
+  let penalty = 0;
+  const portPenalty = (nodeId: string, box: Box, point: PointInput) => {
+    const side = sideForPoint(box, point);
+    const entries = context.nodeSidePorts.get(nodeId)?.get(side);
+    if (!entries?.length) return 0;
+    let sideCount = 0, pointCount = 0;
+    for (const entry of entries) {
+      budget.charge('comparisons', 1, path);
+      if (entry.edgeId === edge.id) continue;
+      sideCount += 1;
+      if (pointDistance(entry.point, point) <= DETOUR_PORT_POINT_RADIUS) pointCount += 1;
+    }
+    if (!sideCount) return 0;
+    let total = DETOUR_PORT_SIDE_PENALTY + Math.min(3, sideCount - 1) * DETOUR_PORT_EXTRA_PENALTY;
+    if (pointCount > 0) {
+      total += DETOUR_PORT_POINT_PENALTY + Math.min(2, pointCount - 1) * DETOUR_PORT_POINT_EXTRA_PENALTY;
+    }
+    return total;
+  };
+  if (options.scoreSourcePort) penalty += portPenalty(edge.from, source, candidate[0]);
+  if (options.scoreTargetPort) penalty += portPenalty(edge.to, target, candidate.at(-1)!);
+  if (penalty >= DETOUR_CLOSE_LENGTH_TOLERANCE) return DETOUR_CLOSE_LENGTH_TOLERANCE;
+  budget.charge('comparisons', candidate.length, path);
+  const candBounds = polylineBounds(candidate);
+  for (const sibling of context.siblings.values()) {
+    if (sibling.edgeId === edge.id) continue;
+    budget.charge('comparisons', 1, path);
+    if (options.scoreSegments === 'all' && boxesOverlap(candBounds, sibling.bounds, DETOUR_CORRIDOR_PROXIMITY)) {
+      let worst: 'none' | 'parallel' | 'conflict' = 'none';
+      for (let i = 1; i < candidate.length && worst !== 'conflict'; i += 1) {
+        const a = candidate[i - 1], b = candidate[i];
+        for (let j = 1; j < sibling.points.length; j += 1) {
+          budget.charge('comparisons', 1, path);
+          const relation = segmentsConflict(a, b, sibling.points[j - 1], sibling.points[j]);
+          if (relation === 'conflict') {
+            worst = 'conflict';
+            break;
+          }
+          if (relation === 'parallel') worst = 'parallel';
+        }
+      }
+      if (worst === 'conflict') penalty += DETOUR_SEGMENT_CONFLICT_PENALTY;
+      else if (worst === 'parallel') penalty += DETOUR_SEGMENT_PARALLEL_PENALTY;
+      if (penalty >= DETOUR_CLOSE_LENGTH_TOLERANCE) return DETOUR_CLOSE_LENGTH_TOLERANCE;
+    } else if (options.scoreSegments === 'parallel' && boxesOverlap(candBounds, sibling.bounds, DETOUR_CORRIDOR_PROXIMITY)) {
+      let parallel = false;
+      for (let i = 1; i < candidate.length && !parallel; i += 1) {
+        const a = candidate[i - 1], b = candidate[i];
+        const abH = Math.abs(b[1] - a[1]) < 1e-6, abV = Math.abs(b[0] - a[0]) < 1e-6;
+        if (!abH && !abV) {
+          budget.charge('comparisons', 1, path);
+          continue;
+        }
+        for (let j = 1; j < sibling.points.length; j += 1) {
+          budget.charge('comparisons', 1, path);
+          if (segmentsParallelCrowded(a, b, sibling.points[j - 1], sibling.points[j])) {
+            parallel = true;
+            break;
+          }
+        }
+      }
+      if (parallel) {
+        penalty += DETOUR_SEGMENT_PARALLEL_PENALTY;
+        if (penalty >= DETOUR_CLOSE_LENGTH_TOLERANCE) return DETOUR_CLOSE_LENGTH_TOLERANCE;
+      }
+    }
+    if (sibling.labelBox && !options.placedLabelEdgeIds?.has(sibling.edgeId)) {
+      const labelBounds = bounds(sibling.labelBox);
+      if (boxesOverlap(candBounds, labelBounds, DETOUR_LABEL_CLEARANCE)) {
+        let touches = false;
+        for (let i = 1; i < candidate.length; i += 1) {
+          budget.charge('comparisons', 1, path);
+          if (segmentTouchesBox([candidate[i - 1], candidate[i]], labelBounds, DETOUR_LABEL_CLEARANCE)) {
+            touches = true;
+            break;
+          }
+        }
+        if (touches) {
+          penalty += DETOUR_LABEL_CONGESTION_PENALTY;
+          if (penalty >= DETOUR_CLOSE_LENGTH_TOLERANCE) return DETOUR_CLOSE_LENGTH_TOLERANCE;
+        }
+      }
+    }
+  }
+  return Math.min(DETOUR_CLOSE_LENGTH_TOLERANCE, penalty);
+}
+
+function pickBestDetourCandidate(
+  candidates: readonly Points[],
+  edge: EdgeEndpoints,
+  source: Box,
+  target: Box,
+  context: DetourContext | undefined,
+  budget: WorkBudget,
+  path: string,
+  ports?: Ports,
+): Points | null {
+  if (!candidates.length) return null;
+  budget.list(candidates.length, path);
+  budget.charge('values', candidates.length, path);
+  const measured = candidates.map((points, index) => {
+    budget.charge('comparisons', points.length, path);
+    return { points, length: routeLength(points), index };
+  });
+  let minLength = Infinity;
+  for (const entry of measured) if (entry.length < minLength) minLength = entry.length;
+  if (!context) {
+    measured.sort((left, right) => {
+      budget.charge('comparisons', 1, path);
+      return left.length - right.length || left.index - right.index;
+    });
+    return measured[0].points;
+  }
+  const close = measured.filter(entry => entry.length <= minLength + DETOUR_CLOSE_LENGTH_TOLERANCE + 1e-6);
+  if (close.length === 1) return close[0].points;
+  const first = close[0].points;
+  const scoreSourcePort = !ports?.from && close.some(entry => !same(entry.points[0], first[0]));
+  const scoreTargetPort = !ports?.to && close.some(entry => !same(entry.points.at(-1)!, first.at(-1)!));
+  const scored = close.map(entry => {
+    const congestion = detourCongestionPenalty(entry.points, edge, source, target, context, budget, path, {
+      scoreSourcePort,
+      scoreTargetPort,
+      scoreSegments: 'all',
+    });
+    return { ...entry, congestion, score: entry.length + congestion };
+  });
+  scored.sort((left, right) => {
+    budget.charge('comparisons', 1, path);
+    const scoreDiff = left.score - right.score;
+    if (Math.abs(scoreDiff) > 1e-6) return scoreDiff;
+    const lengthDiff = left.length - right.length;
+    if (Math.abs(lengthDiff) > 1e-6) return lengthDiff;
+    const bendsDiff = left.points.length - right.points.length;
+    if (bendsDiff !== 0) return bendsDiff;
+    return left.index - right.index;
+  });
+  return scored[0].points;
+}
+
+function pageTextObstacleEntries(
+  text: readonly SizedElement[],
+  budget: WorkBudget,
+  options?: { typography?: boolean },
+): [string, Box][] {
+  return text.flatMap((element): [string, Box][] => {
+    if (element.part?.kind === 'edge') return [];
+    const box = paintedTextObstacle(element, budget, options);
+    return box ? [[element.id, box]] : [];
+  });
+}
+
+function clusterTextObstacles(textObstacles: readonly Box[], budget: WorkBudget, path: string): Box[] {
+  if (textObstacles.length <= 1) return textObstacles.map(box => ({ ...box }));
+  const clusters = textObstacles.map(box => ({ ...box }));
+  let merged = true;
+  while (merged) {
+    merged = false;
+    for (let i = 0; i < clusters.length && !merged; i += 1) {
+      const a = clusters[i];
+      for (let j = i + 1; j < clusters.length; j += 1) {
+        const b = clusters[j];
+        budget.charge('comparisons', 1, path);
+        if (a.x - TEXT_CLUSTER_GAP <= b.x + b.width && b.x - TEXT_CLUSTER_GAP <= a.x + a.width
+          && a.y - TEXT_CLUSTER_GAP <= b.y + b.height && b.y - TEXT_CLUSTER_GAP <= a.y + a.height) {
+          const left = Math.min(a.x, b.x), top = Math.min(a.y, b.y);
+          const right = Math.max(a.x + a.width, b.x + b.width);
+          const bottom = Math.max(a.y + a.height, b.y + b.height);
+          clusters[i] = { x: left, y: top, width: right - left, height: bottom - top };
+          clusters.splice(j, 1);
+          merged = true;
+          break;
+        }
+      }
+    }
+  }
+  return clusters;
+}
+
 function obstacleDetourCandidates(start: number[], end: number[], sourceSide: SourceSide, targetSide: SourceSide, boxes: Boxes, textObstacles: readonly Box[], budget: WorkBudget, path: string): Points[] {
-  const obstacleCount = boxes.size + textObstacles.length, candidateCount = textObstacles.length * 4 + 4;
-  budget.list(obstacleCount, path); budget.list(candidateCount, path);
+  const obstacleCount = boxes.size + textObstacles.length;
+  budget.list(obstacleCount, path);
+  const clusters = clusterTextObstacles(textObstacles, budget, path);
+  const candidateCount = clusters.length * 8 + 4;
+  budget.list(candidateCount, path);
   budget.charge('values', obstacleCount * 5 + candidateCount * 8, path);
   budget.charge('candidates', candidateCount, path);
   budget.charge('comparisons', obstacleCount * 4 + candidateCount * 8, path);
-  const obstacles = [...boxes.values(), ...textObstacles];
+  const obstacles = [...boxes.values(), ...clusters];
   if (!obstacles.length) return [];
   const sourceStub = outwardStub(start, sourceSide), targetStub = outwardStub(end, targetSide);
   const left = Math.min(...obstacles.map(item => item.x)) - 24;
   const right = Math.max(...obstacles.map(item => item.x + item.width)) + 24;
   const top = Math.min(...obstacles.map(item => item.y)) - 24;
   const bottom = Math.max(...obstacles.map(item => item.y + item.height)) + 24;
-  const local = textObstacles.flatMap(obstacle => {
+  const local = clusters.flatMap(obstacle => {
     const leftEdge = obstacle.x - 12, rightEdge = obstacle.x + obstacle.width + 12;
     const topEdge = obstacle.y - 12, bottomEdge = obstacle.y + obstacle.height + 12;
     return [
       [start, sourceStub, [sourceStub[0], topEdge], [leftEdge, topEdge], [leftEdge, bottomEdge], [targetStub[0], bottomEdge], targetStub, end],
       [start, sourceStub, [sourceStub[0], topEdge], [rightEdge, topEdge], [rightEdge, bottomEdge], [targetStub[0], bottomEdge], targetStub, end],
+      [start, sourceStub, [sourceStub[0], bottomEdge], [leftEdge, bottomEdge], [leftEdge, topEdge], [targetStub[0], topEdge], targetStub, end],
+      [start, sourceStub, [sourceStub[0], bottomEdge], [rightEdge, bottomEdge], [rightEdge, topEdge], [targetStub[0], topEdge], targetStub, end],
       [start, sourceStub, [leftEdge, sourceStub[1]], [leftEdge, topEdge], [rightEdge, topEdge], [rightEdge, targetStub[1]], targetStub, end],
       [start, sourceStub, [leftEdge, sourceStub[1]], [leftEdge, bottomEdge], [rightEdge, bottomEdge], [rightEdge, targetStub[1]], targetStub, end],
+      [start, sourceStub, [rightEdge, sourceStub[1]], [rightEdge, topEdge], [leftEdge, topEdge], [leftEdge, targetStub[1]], targetStub, end],
+      [start, sourceStub, [rightEdge, sourceStub[1]], [rightEdge, bottomEdge], [leftEdge, bottomEdge], [leftEdge, targetStub[1]], targetStub, end],
     ];
   });
+  const seen = new Set<string>();
   return [...local,
     [start, sourceStub, [left, sourceStub[1]], [left, targetStub[1]], targetStub, end],
     [start, sourceStub, [right, sourceStub[1]], [right, targetStub[1]], targetStub, end],
     [start, sourceStub, [sourceStub[0], top], [targetStub[0], top], targetStub, end],
     [start, sourceStub, [sourceStub[0], bottom], [targetStub[0], bottom], targetStub, end],
-  ].map(compactPoints).filter(candidate => followsPortDirections(candidate, sourceSide, targetSide));
+  ].map(compactPoints).filter(candidate => {
+    budget.charge('comparisons', 1, path);
+    const key = JSON.stringify(candidate);
+    if (seen.has(key) || !followsPortDirections(candidate, sourceSide, targetSide)) return false;
+    seen.add(key);
+    return true;
+  }).sort((leftRoute, rightRoute) => {
+    budget.charge('comparisons', leftRoute.length + rightRoute.length, path);
+    return routeLength(leftRoute) - routeLength(rightRoute);
+  });
 }
 
-function defaultTextClearRoute(edge: EdgeEndpoints, route: RouteSides, boxes: Boxes, textObstacles: readonly Box[], budget: WorkBudget, path: string, shape: RelationShape = 'orthogonal', paint?: RoutePaint) {
+function defaultTextClearRoute(
+  edge: EdgeEndpoints,
+  route: RouteSides,
+  boxes: Boxes,
+  textObstacles: readonly Box[],
+  budget: WorkBudget,
+  path: string,
+  shape: RelationShape = 'orthogonal',
+  paint?: RoutePaint,
+  detourContext?: DetourContext,
+) {
   const source = boxes.get(edge.from), target = boxes.get(edge.to);
   if (!source || !target) return null;
   const pairs: [SourceSide, SourceSide][] = [[route.sourceSide, route.targetSide],
     ['left', 'left'], ['right', 'right'], ['top', 'top'], ['bottom', 'bottom'],
     ['left', 'right'], ['right', 'left'], ['top', 'bottom'], ['bottom', 'top']];
-  const seen = new Set(), candidates = [];
+  const seen = new Set(), candidates: Points[] = [];
   budget.list(pairs.length, path);
-  const maximumCandidates = pairs.length * (10 + textObstacles.length * 4);
+  const maximumCandidates = pairs.length * (10 + textObstacles.length * 8);
   budget.list(maximumCandidates, path);
   budget.charge('values', maximumCandidates, path);
   for (const [sourceSide, targetSide] of pairs) {
@@ -363,11 +908,7 @@ function defaultTextClearRoute(edge: EdgeEndpoints, route: RouteSides, boxes: Bo
       if (simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint)) candidates.push(candidate);
     }
   }
-  budget.list(candidates.length, path);
-  return candidates.sort((left, right) => {
-    budget.charge('comparisons', left.length + right.length, path);
-    return routeLength(left) - routeLength(right);
-  })[0] ?? null;
+  return pickBestDetourCandidate(candidates, edge, source, target, detourContext, budget, path);
 }
 
 function connectionsToPort(point: number[], port: number[], box: Box, side: SourceSide, otherBox: Box | undefined, budget: WorkBudget, path: string) {
@@ -613,9 +1154,20 @@ export function retainDiagramRouteProvenance(model: DrawingModel, previousElemen
 
 /** Presentation post-processing adds port fractions and rounded point geometry. */
 /** Public calls own a fresh budget; the sixth argument is internal forwarding only. */
-export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: RouteSides & {points: Points}, boxes: Boxes, textObstacles: readonly Box[] = [], _internalBudget?: WorkBudget): Points {
+export function diagramRoute(
+  model: RouteModel,
+  edge: EdgeEndpoints,
+  route: RouteSides & {points: Points},
+  boxes: Boxes,
+  textObstacles: readonly Box[] = [],
+  _internalBudget?: WorkBudget,
+  _internalContext?: DetourContextInput,
+): Points {
   const budget = _internalBudget === undefined
     ? createWorkBudget() : requireWorkBudget(_internalBudget);
+  const detourContextInput = _internalContext === undefined
+    ? undefined : (requireWorkBudget(_internalBudget), _internalContext);
+  const resolveDetourContext = () => typeof detourContextInput === 'function' ? detourContextInput() : detourContextInput;
   const path = resourcePath(budget, edge.id);
   budget.list(boxes.size, path); budget.list(textObstacles.length, path);
   assertDerivedPoints(route.points, path, budget);
@@ -623,6 +1175,14 @@ export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: Rout
   const choice = relationPresentation(model, edge.id), ports = choice.ports;
   let points: Points | null | undefined = route.points;
   const shape = edgeShape(model, edge.id), paint = routePaint(model, edge.id);
+  const routeTouchesText = (candidate: Points) => {
+    if (!textObstacles.length) return false;
+    const measured = measuredPoints(candidatePoints(candidate, shape, budget, path), shape, budget, path, paint);
+    return textObstacles.some(box => {
+      budget.charge('comparisons', 1, path);
+      return measured.touchesBox(box, 4 + strokeRadius(measured)) || Boolean(paint && headTouchesBox(measured, bounds(box), 4));
+    });
+  };
   if (shape === 'straight' || shape === 'curved') {
     const source = boxes.get(edge.from)!, target = boxes.get(edge.to)!;
     const waypoints = model.layout.routes?.[edge.id]?.waypoints;
@@ -653,11 +1213,39 @@ export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: Rout
         if (supported && simpleRouteClear(supported, edge, boxes, textObstacles, budget, shape, paint)) return supported;
         throw declaredRouteObstructed(edge.id);
       }
-      const candidates = [...simpleOrthogonalCandidates(start, end, sourceSide, targetSide, budget, path, true),
-        ...obstacleDetourCandidates(start, end, sourceSide, targetSide, boxes, textObstacles, budget, path)];
-      candidates.push(...candidates.map(candidate => boundedCurveSupports(candidate, budget, path)).filter(candidate => candidate !== null));
-      points = candidates.find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
+      const textBlocked = routeTouchesText(points);
+      const detourContext = textBlocked ? resolveDetourContext() : undefined;
+      const simpleCandidates = simpleOrthogonalCandidates(start, end, sourceSide, targetSide, budget, path, true);
+      const detourCandidates = obstacleDetourCandidates(start, end, sourceSide, targetSide, boxes, textObstacles, budget, path);
+      if (!ports?.from || !ports?.to) {
+        const boundaryStart = ports?.from ? start : portPoint(source, { side: sourceSide });
+        const boundaryEnd = ports?.to ? end : portPoint(target, { side: targetSide });
+        if (!same(boundaryStart, start) || !same(boundaryEnd, end)) {
+          simpleCandidates.push(...simpleOrthogonalCandidates(boundaryStart, boundaryEnd, sourceSide, targetSide, budget, path, true));
+          detourCandidates.push(...obstacleDetourCandidates(boundaryStart, boundaryEnd, sourceSide, targetSide, boxes, textObstacles, budget, path));
+        }
+      }
+      if (detourContext) {
+        const clearSimple = simpleCandidates.filter(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
+        points = pickBestDetourCandidate(clearSimple, edge, source, target, detourContext, budget, path, ports);
+        if (!points) {
+          const clearDetours = detourCandidates.filter(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
+          points = pickBestDetourCandidate(clearDetours, edge, source, target, detourContext, budget, path, ports);
+        }
+        if (!points) {
+          const supported = [...simpleCandidates, ...detourCandidates]
+            .map(candidate => boundedCurveSupports(candidate, budget, path))
+            .filter((candidate): candidate is Points => candidate !== null);
+          const clearSupported = supported.filter(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
+          points = pickBestDetourCandidate(clearSupported, edge, source, target, detourContext, budget, path, ports);
+        }
+      } else {
+        const candidates = [...simpleCandidates, ...detourCandidates];
+        candidates.push(...candidates.map(candidate => boundedCurveSupports(candidate, budget, path)).filter((candidate): candidate is Points => candidate !== null));
+        points = candidates.find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
+      }
       if (!points) throw declaredRouteObstructed(edge.id);
+      if (textBlocked) detourContext?.textDetoured.add(edge.id);
     }
     return points;
   }
@@ -671,8 +1259,8 @@ export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: Rout
       points = authoredOrthogonal(start, end, sourceSide, targetSide, waypoints);
       if (paint && !simpleRouteClear(points, edge, boxes, textObstacles, budget, shape, paint)) throw declaredRouteObstructed(edge.id);
     } else {
-      points = simpleOrthogonalCandidates(start, end, sourceSide, targetSide, budget, path)
-        .find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
+      const simpleCandidates = simpleOrthogonalCandidates(start, end, sourceSide, targetSide, budget, path);
+      points = simpleCandidates.find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
       const existing = compactPoints(route.points);
       if (!points && same(existing[0], start) && same(existing.at(-1)!, end)
         && followsPortDirections(existing, sourceSide, targetSide)
@@ -684,16 +1272,25 @@ export function diagramRoute(model: RouteModel, edge: EdgeEndpoints, route: Rout
         }, budget, path);
         if (repaired && simpleRouteClear(repaired, edge, boxes, textObstacles, budget, shape, paint)) points = repaired;
       }
-      if (!points) points = obstacleDetourCandidates(start, end, sourceSide, targetSide, boxes, textObstacles, budget, path)
-        .find(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
+      if (!points) {
+        const textBlocked = simpleCandidates.some(candidate => routeTouchesText(candidate)) || routeTouchesText(existing);
+        const detourContext = textBlocked ? resolveDetourContext() : undefined;
+        const clearDetours = obstacleDetourCandidates(start, end, sourceSide, targetSide, boxes, textObstacles, budget, path)
+          .filter(candidate => simpleRouteClear(candidate, edge, boxes, textObstacles, budget, shape, paint));
+        points = pickBestDetourCandidate(clearDetours, edge, boxes.get(edge.from)!, boxes.get(edge.to)!, detourContext, budget, path, ports);
+        if (points && textBlocked) detourContext?.textDetoured.add(edge.id);
+      }
       if (!points) throw declaredRouteObstructed(edge.id);
     }
   } else if (!simpleRouteClear(points, edge, boxes, textObstacles, budget, shape, paint)) {
-    points = defaultTextClearRoute(edge, route, boxes, textObstacles, budget, path, shape, paint);
+    const textBlocked = routeTouchesText(points);
+    const detourContext = textBlocked ? resolveDetourContext() : undefined;
+    points = defaultTextClearRoute(edge, route, boxes, textObstacles, budget, path, shape, paint, detourContext);
     if (!points) throw new DrawSceneError('No bounded default-port route clears the protected page text.', [{
       code: 'DEFAULT_ROUTE_TEXT_OBSTRUCTED', path: `/relations/${edge.id}`,
       message: 'Move the cards or declare an explicit route whose painted path clears protected page and area text.',
     }]);
+    if (textBlocked) detourContext?.textDetoured.add(edge.id);
   }
   return candidatePoints(points, shape, budget, path);
 }
@@ -842,7 +1439,7 @@ export function reconcileDiagramEndpoints(
         const text = candidate.filter((e): e is SizedElement => e.type === 'text' && !e.isDeleted && e.part?.kind !== 'node'
           && !(e.part?.kind === 'edge' && e.part.subjectId === edge.id));
         const occupied = text.filter(e => e.part?.kind === 'edge');
-        const obstacles = new Map<string, Box>([...boxes, ...text.filter(e => e.part?.kind !== 'edge').map(e => [e.id, e] as const)]);
+        const obstacles = new Map<string, Box>([...boxes, ...pageTextObstacleEntries(text, budget, { typography: model.presentationProfile === EDITORIAL_V5_PROFILE })]);
         const saved = recalled.find(e => e.id === arrow.id)!;
         if (JSON.stringify(saved.labelAnchor) !== JSON.stringify(arrow.labelAnchor)
           || !simpleRouteClear(points, edge, obstacles, occupied, budget, edgeShape(model, edge.id), routePaint(model, edge.id))) return false;
@@ -891,6 +1488,14 @@ export function reconcileDiagramEndpoints(
     }
   }
   const required = (edge: EdgeEndpoints) => movedNodes.has(edge.from) || movedNodes.has(edge.to) || blockedNeighbors.has(edge.id);
+  const textOptions = { typography: model.presentationProfile === EDITORIAL_V5_PROFILE };
+  let cachedPageTextObstacles: [string, Box][] | undefined;
+  const pageTextObstacles = () => cachedPageTextObstacles ??= pageTextObstacleEntries(
+    elements.filter((element): element is SizedElement => !element.isDeleted && element.type === 'text'
+      && element.part?.kind !== 'node' && element.part?.kind !== 'edge'),
+    budget,
+    textOptions,
+  );
   let nearbyChecked = 0;
   let remainingRelations = model.edges.length;
   for (const requiredPass of [true, false]) for (const edge of model.edges) {
@@ -917,11 +1522,11 @@ export function reconcileDiagramEndpoints(
       && beforePoints.length === 2 && !model.layout.routes?.[edge.id]?.waypoints?.length
       && !beforeArrow.roundness && !arrow.roundness;
     const bridgeObstacles = bridgePorts ? () => {
+      const edgeLabels = elements.filter((element): element is SizedElement => !element.isDeleted && element.type === 'text'
+        && element.part?.kind === 'edge' && !(element.part.subjectId === edge.id && element.part.role === 'label'));
       const obstacles = {
         boxes: [...boxes].filter(([id]) => id !== edge.from && id !== edge.to).map(([, box]) => box),
-        text: elements.filter((element): element is SizedElement => !element.isDeleted && element.type === 'text'
-          && element.part?.kind !== 'node' && !(element.part?.kind === 'edge'
-            && element.part.subjectId === edge.id && element.part.role === 'label')),
+        text: [...edgeLabels, ...pageTextObstacles().map(([, box]) => box)],
       };
       budget.list(obstacles.boxes.length, path); budget.list(obstacles.text.length, path);
       budget.charge('values', (obstacles.boxes.length + obstacles.text.length) * 4, path);
@@ -977,13 +1582,12 @@ export function reconcileDiagramEndpoints(
     try {
       let points: Points | null, selected: RelationPair | undefined;
       if (automatic) {
-        const text = elements.filter((element): element is SizedElement => !element.isDeleted && element.type === 'text'
-          && element.part?.kind !== 'node' && !(element.part?.kind === 'edge' && element.part.subjectId === edge.id));
-        const obstacles = new Map<string, Box>([...boxes, ...text.filter(element => element.part?.kind !== 'edge').map(element => [element.id, element] as const)]);
+        const occupied = elements.filter((element): element is SizedElement => !element.isDeleted && element.type === 'text'
+          && element.part?.kind === 'edge' && element.part.subjectId !== edge.id);
+        const obstacles = new Map<string, Box>([...boxes, ...pageTextObstacles()]);
         const foreignRoutes = new Map(elements.filter(element => element.type === 'arrow' && !element.isDeleted
           && element.part?.kind === 'edge' && finiteRoute(element)).map(element =>
             [element.part!.subjectId, routeEndpoints((replacements.get(element.id) ?? element) as RoutedElement)]));
-        const occupied = text.filter(element => element.part?.kind === 'edge');
         const direct = directEndpoints(sourceBox, targetBox, choice.ports);
         const ends = [choice.ports?.from ? sourcePort : direct[0], choice.ports?.to ? targetPort : direct[1]];
         const moved = incomingPoints.map((point, index) => index === 0 ? ends[0] : index === incomingPoints.length - 1 ? ends[1] : point);
@@ -1128,7 +1732,8 @@ function drawnPairTouchesBox(
 
 export function relationLabelTypography(model: LabelModel) {
   const profile = model.presentationProfile;
-  const fontSize = hasEditorialCardOptions(profile) ? 13 : profile === C4_REFERENCE_PROFILE || isModernProfile(profile) || profile === 'task-card-v1' ? 14 : 15;
+  const fontSize = profile === EDITORIAL_V5_PROFILE ? 15 : hasEditorialCardOptions(profile) ? 13
+    : profile === C4_REFERENCE_PROFILE || isModernProfile(profile) || profile === 'task-card-v1' ? 14 : 15;
   const fontFamily = profile === C4_REFERENCE_PROFILE || isModernProfile(profile) || hasEditorialCardOptions(profile) || profile === 'task-card-v1' ? 2 : 3;
   return {fontSize, fontFamily: model.handwritten ? 5 : fontFamily};
 }
@@ -1145,11 +1750,15 @@ export function relationLabelMetrics(model: LabelModel, edge: LabelEdge, budget?
     budget.list(lineCount, path); budget.charge('values', lineCount, path);
   }
   const lines = text.split('\n');
+  const typography = model.presentationProfile === EDITORIAL_V5_PROFILE;
+  const legacyBullets = Boolean(model.savedLegacyBullets);
   const legacyWidth = Math.max(...lines.map(line => nativeTextWidth(line, fontSize))) + 2;
   return {
     text, fontSize, fontFamily,
-    width: Math.max(...lines.map(line => renderedTextWidth(line, fontSize, fontFamily))) + 2,
+    width: Math.max(...lines.map(line => renderedTextWidth(line, fontSize, fontFamily, { typography, legacyBullets }))) + 2,
     legacyWidth,
+    ...(typography && { typography: true as const }),
+    ...(legacyBullets && { legacyBullets: true as const }),
     height: lines.length * fontSize * 1.25,
   };
 }
@@ -1159,10 +1768,11 @@ export function wrapRelationLabel(metrics: RelationLabelMetrics | null, width: n
   if (!metrics || metrics.text.includes('\n') || metrics.width <= width || !/^[^\s]+(?: [^\s]+)+$/u.test(metrics.text)) return null;
   budget?.charge('comparisons', metrics.text.length, path);
   const {fontSize, fontFamily} = metrics;
-  const empty = renderedTextWidth('', fontSize, fontFamily), space = renderedTextWidth(' ', fontSize, fontFamily) - empty;
+  const empty = renderedTextWidth('', fontSize, fontFamily, metrics);
+  const space = renderedTextWidth(' ', fontSize, fontFamily, metrics) - empty;
   const lines = []; let line = '', used = empty + 2;
   for (const word of metrics.text.split(' ')) {
-    const size = renderedTextWidth(word, fontSize, fontFamily) - empty;
+    const size = renderedTextWidth(word, fontSize, fontFamily, metrics) - empty;
     if (size + empty + 2 > width) return null;
     if (line && used + space + size > width) {
       lines.push(line); if (lines.length === 3) return null;
@@ -1248,8 +1858,17 @@ export function reanchorDiagramLabels(elements: SceneElementView[], budget = cre
   }).map(element => [element.part!.subjectId,
     labelRoute(element)]));
   const replacements = new Map<string, SceneElementView>();
-  const fixed = modern ? elements.filter((e): e is SizedElement => !e.isDeleted
-    && (e.part?.kind === 'node' && e.part.role === 'shape' || e.part?.kind === 'page' && e.type === 'text')) : [];
+  const typography = model ? model.presentationProfile === EDITORIAL_V5_PROFILE
+    : elements.some(e => e.part?.kind === 'node' && e.part.role === 'shape' && e.part.presentation === EDITORIAL_V5_PROFILE);
+  const fixed: Box[] = modern ? elements.flatMap((e): Box[] => {
+    if (e.isDeleted) return [];
+    if (e.part?.kind === 'node' && e.part.role === 'shape') return [e as SizedElement];
+    if (e.part?.kind === 'page' && e.type === 'text') {
+      const box = paintedTextObstacle(e, budget, { typography });
+      return box ? [box] : [];
+    }
+    return [];
+  }) : [];
   const occupied = new Map<string, Box>();
   if (modern) for (const element of byEdgeRole.values())
     if (element.part?.role === 'label' && !element.isDeleted) occupied.set(element.id, element);
@@ -1363,20 +1982,80 @@ export function relationLabelGeometry(
     if (!locations.has(at)) locations.set(at, ownRoute.pointAt(at));
     return locations.get(at)!;
   }};
+  const tryAnchor = (fitted: RelationLabelMetrics, anchor: LabelAnchor) => {
+    budget.charge('candidates', 1, path);
+    const box = labelBox(cachedRoute, fitted, anchor, budget, path);
+    if (obstacles.some(node => drawnPairTouchesBox({label:box}, node, budget, path))
+      || occupied.some(other => {budget.charge('comparisons',1,path); return intersects(box,other);})
+      || !authored && areaBoundaries.some(segment => {budget.charge('comparisons',1,path); return segmentTouchesBox(segment, bounds(box),8);})) return null;
+    if (headTouchesBox(ownRoute, bounds(box), 4)) return null;
+    if (foreignRoutes.some(route => route.touchesBox(box, 4 + strokeRadius(route)) || route.paint && headTouchesBox(route, bounds(box), 4))) return null;
+    if (ownRoute.paint && ownRoute.touchesBox(box, 4 + strokeRadius(ownRoute))) return null;
+    const ownDistance = ownRoute.distanceToBox(box) - strokeRadius(ownRoute);
+    if (ownDistance > Math.max(24, 2 * fontSize)) return null;
+    if (foreignRoutes.some(route => route.distanceToBox(box) - strokeRadius(route) <= ownDistance + 4)) return null;
+    return { text: fitted.text, fontSize, fontFamily, anchor, box };
+  };
   for (const fitted of metrics === originalMetrics ? [metrics] : [metrics, originalMetrics]) {
     for (const anchor of candidates) {
-      budget.charge('candidates', 1, path);
-      const box = labelBox(cachedRoute, fitted, anchor, budget, path);
-      if (obstacles.some(node => drawnPairTouchesBox({label:box}, node, budget, path))
-        || occupied.some(other => {budget.charge('comparisons',1,path); return intersects(box,other);})
-        || !authored && areaBoundaries.some(segment => {budget.charge('comparisons',1,path); return segmentTouchesBox(segment, bounds(box),8);})) continue;
-      if (headTouchesBox(ownRoute, bounds(box), 4)) continue;
-      if (foreignRoutes.some(route => route.touchesBox(box, 4 + strokeRadius(route)) || route.paint && headTouchesBox(route, bounds(box), 4))) continue;
-      if (ownRoute.paint && ownRoute.touchesBox(box, 4 + strokeRadius(ownRoute))) continue;
-      const ownDistance = ownRoute.distanceToBox(box) - strokeRadius(ownRoute);
-      if (ownDistance > Math.max(24, 2 * fontSize)) continue;
-      if (foreignRoutes.some(route => route.distanceToBox(box) - strokeRadius(route) <= ownDistance + 4)) continue;
-      return { text: fitted.text, fontSize, fontFamily, anchor, box };
+      const placed = tryAnchor(fitted, anchor);
+      if (placed) return placed;
+    }
+  }
+  // When foreign transit routes split a straight horizontal corridor during fresh build,
+  // try wrapping to the widest free sub-corridor(s) before giving up and triggering a detour.
+  if (budget.purpose === 'build' && foreignRoutes.length && !originalMetrics.text.includes('\n')
+    && originalMetrics.text.includes(' ') && points.length >= 2
+    && points.every(point => Math.abs(point[1] - points[0][1]) < 1e-6)) {
+    const startX = points[0][0], endX = points.at(-1)![0], y = points[0][1];
+    const minX = Math.min(startX, endX), maxX = Math.max(startX, endX), span = maxX - minX;
+    if (span > 16) {
+      const bandTop = y - 56, bandBottom = y + 56;
+      const crossings: number[] = [];
+      for (const route of foreignRoutes) {
+        for (const [a, b] of routeSegments(route)) {
+          budget.charge('comparisons', 1, path);
+          const segTop = Math.min(a[1], b[1]), segBottom = Math.max(a[1], b[1]);
+          if (segBottom < bandTop || segTop > bandBottom) continue;
+          const dy = b[1] - a[1];
+          const crossX = Math.abs(dy) > 1e-6
+            ? a[0] + (b[0] - a[0]) * Math.max(0, Math.min(1, (y - a[1]) / dy))
+            : (a[0] + b[0]) / 2;
+          if (crossX > minX + 4 && crossX < maxX - 4) crossings.push(crossX);
+        }
+      }
+      if (crossings.length) {
+        crossings.sort((left, right) => left - right);
+        const unique: number[] = [];
+        for (const x of crossings) if (!unique.length || x - unique.at(-1)! > 1) unique.push(x);
+        const cuts = [minX, ...unique, maxX];
+        const subSpans: { usable: number; midAt: number }[] = [];
+        for (let index = 0; index < cuts.length - 1; index += 1) {
+          const left = cuts[index], right = cuts[index + 1];
+          const leftPad = index > 0 ? 12 : 4, rightPad = index < cuts.length - 2 ? 12 : 4;
+          const usable = right - left - leftPad - rightPad - 2;
+          const rawAt = ((left + right) / 2 - startX) / (endX - startX);
+          const midAt = Number(Math.max(0.1, Math.min(0.9, rawAt)).toFixed(4));
+          if (usable > 8) subSpans.push({ usable, midAt });
+        }
+        subSpans.sort((left, right) => right.usable - left.usable);
+        const seenTexts = new Set([originalMetrics.text, metrics.text]);
+        for (const sub of subSpans.slice(0, 2)) {
+          const wrapped = wrapRelationLabel(originalMetrics, sub.usable, budget, path);
+          if (!wrapped || seenTexts.has(wrapped)) continue;
+          seenTexts.add(wrapped);
+          const fitted = relationLabelMetrics(model, edge, budget, wrapped);
+          if (!fitted) continue;
+          const localAnchors: LabelAnchor[] = authored ? candidates : [
+            ...([8, 16].flatMap(gap => (['above', 'below', 'right', 'left'] as const).map(side => ({ at: sub.midAt, side, gap })))),
+            ...candidates,
+          ];
+          for (const anchor of localAnchors) {
+            const placed = tryAnchor(fitted, anchor);
+            if (placed) return placed;
+          }
+        }
+      }
     }
   }
   return { text: originalMetrics.text, fontSize, fontFamily,
@@ -1601,8 +2280,49 @@ export function assertReadableCurves(model: RouteModel, routes: Routes, budget: 
   }
 }
 
+function adjacentFacingInfo(edge: EdgeEndpoints, boxes: Boxes): {
+  facingFrom: SourceSide;
+  facingTo: SourceSide;
+  cardGap: number;
+} | null {
+  if (edge.from === edge.to) return null;
+  const source = boxes.get(edge.from), target = boxes.get(edge.to);
+  if (!source || !target) return null;
+  const overlapY = Math.min(source.y + source.height, target.y + target.height) - Math.max(source.y, target.y);
+  const overlapX = Math.min(source.x + source.width, target.x + target.width) - Math.max(source.x, target.x);
+  const dx = Math.max(0, target.x - (source.x + source.width), source.x - (target.x + target.width));
+  const dy = Math.max(0, target.y - (source.y + source.height), source.y - (target.y + target.height));
+  if (overlapY > 0 && dx > 0 && dy === 0) {
+    const left = Math.min(source.x + source.width, target.x + target.width);
+    const right = Math.max(source.x, target.x);
+    const top = Math.max(source.y, target.y);
+    const bottom = Math.min(source.y + source.height, target.y + target.height);
+    for (const [id, box] of boxes) {
+      if (id === edge.from || id === edge.to) continue;
+      if (box.x < right - 1 && box.x + box.width > left + 1 && box.y < bottom - 1 && box.y + box.height > top + 1) return null;
+    }
+    return source.x + source.width <= target.x
+      ? { facingFrom: 'right', facingTo: 'left', cardGap: dx }
+      : { facingFrom: 'left', facingTo: 'right', cardGap: dx };
+  }
+  if (overlapX > 0 && dy > 0 && dx === 0) {
+    const top = Math.min(source.y + source.height, target.y + target.height);
+    const bottom = Math.max(source.y, target.y);
+    const left = Math.max(source.x, target.x);
+    const right = Math.min(source.x + source.width, target.x + target.width);
+    for (const [id, box] of boxes) {
+      if (id === edge.from || id === edge.to) continue;
+      if (box.x < right - 1 && box.x + box.width > left + 1 && box.y < bottom - 1 && box.y + box.height > top + 1) return null;
+    }
+    return source.y + source.height <= target.y
+      ? { facingFrom: 'bottom', facingTo: 'top', cardGap: dy }
+      : { facingFrom: 'top', facingTo: 'bottom', cardGap: dy };
+  }
+  return null;
+}
+
 // Scores use scene units. Shared runs are costlier than isolated crossings.
-function pairScore(points: Points, own: MeasuredRoute, foreign: MeasuredRoute[], previous: Points | undefined, budget: WorkBudget, path: string) {
+function pairScore(points: Points, own: MeasuredRoute, foreign: MeasuredRoute[], previous: Points | undefined, budget: WorkBudget, path: string, extraPenalty = 0) {
   let crossings = 0, contacts = 0, shared = 0;
   for (const route of foreign) {
     if (own.intersectsPath(route)) crossings++;
@@ -1620,7 +2340,7 @@ function pairScore(points: Points, own: MeasuredRoute, foreign: MeasuredRoute[],
   }
   const stability = previous && previous.length === points.length
     ? points.reduce((sum, point, index) => sum + pointDistance(point, previous[index]), 0) : 0;
-  return pairBaseCost(points, own.length, own.paint) + (own.kind === 'native-curve' && budget.purpose === 'build' ? 2 * points.length : 0)
+  return pairBaseCost(points, own.length, own.paint) + extraPenalty + (own.kind === 'native-curve' && budget.purpose === 'build' ? 2 * points.length : 0)
     + 120 * crossings + 40 * contacts + 4 * shared + Math.min(1, 0.005 * stability);
 }
 
@@ -1659,14 +2379,22 @@ function fullHeadCandidate(points: Points, shape: RelationShape, budget: WorkBud
   return compactPoints(result);
 }
 
+type InternalDetourState = {
+  context: DetourContext;
+  placedLabelEdgeIds?: ReadonlySet<string>;
+};
+
 /** One bounded route/label selector for fresh builds and automatic move repair.
  */
 export function selectRelationPair(
   model: RouteModel & {edges: readonly EdgeEndpoints[]}, edge: RouteEdge, route: RouteSides, points: Points, boxes: Boxes,
   occupied: readonly Box[], routes: Routes, areaBoundaries: readonly AreaBoundary[] = [], _internalBudget?: WorkBudget,
   {previous, diagnostics = [], remainingRelations = 1, deferLabel = false}: PairOptions = {},
+  _internalDetour?: InternalDetourState,
 ): RelationPair {
   const budget = _internalBudget === undefined ? createWorkBudget() : requireWorkBudget(_internalBudget);
+  const detourState = _internalDetour === undefined
+    ? undefined : (requireWorkBudget(_internalBudget), _internalDetour);
   const shape = edgeShape(model, edge.id), path = resourcePath(budget, edge.id);
   // Fresh generation is a readability admission boundary. Retained scenes and
   // native history keep their existing repair contract; never regenerate Undo.
@@ -1733,6 +2461,25 @@ export function selectRelationPair(
     for (const y of [points[0][1], points.at(-1)![1]]) if (y >= top && y <= bottom)
       initial.push([[direct[0][0], y], [direct[1][0], y]]);
   }
+  const adjacentFacing = !previous && !choice.ports?.from && !choice.ports?.to ? adjacentFacingInfo(edge, boxes) : null;
+  const adjacentSidePenalty = (candidate: Points) => {
+    if (!adjacentFacing) return 0;
+    const fromSide = sideForPoint(source, candidate[0]), toSide = sideForPoint(target, candidate.at(-1)!);
+    // Flat penalty for abandoning the facing-side corridor: strongly favors compact
+    // facing routes over bottom/bottom loops without distorting non-facing fallbacks
+    // (such as top->top vs right->top) when a huge label genuinely cannot fit in the gap.
+    return fromSide !== adjacentFacing.facingFrom || toSide !== adjacentFacing.facingTo ? 240 : 0;
+  };
+  const adjacentPenalty = (candidate: Points) => adjacentSidePenalty(candidate);
+  const detourPenalty = (candidate: Points, workBudget: WorkBudget) => {
+    if (previous || budget.purpose !== 'build' || !detourState?.context.textDetoured.has(edge.id)) return 0;
+    return detourCongestionPenalty(candidate, edge, source, target, detourState.context, workBudget, path, {
+      scoreSourcePort: !choice.ports?.from,
+      scoreTargetPort: !choice.ports?.to,
+      scoreSegments: shape === 'curved' ? 'none' : 'parallel',
+      placedLabelEdgeIds: detourState.placedLabelEdgeIds,
+    });
+  };
   const selection: {best: RelationPair | null; pending: RelationPair | null} = {best: null, pending: null};
   let score = Infinity, qualityFailure: string | null = null;
   const foreignFor = (work: WorkBudget) => [...routes].filter(([id]) => id !== edge.id)
@@ -1754,7 +2501,8 @@ export function selectRelationPair(
     const key = JSON.stringify(candidate);
     if (seen.has(key)) return true;
     seen.add(key);
-    if (selection.best && pairBaseCost(candidate, routeLength(candidate), paint) >= score - 1e-6) return true;
+    const approxLength = routeLength(candidate);
+    if (selection.best && pairBaseCost(candidate, approxLength, paint) + adjacentPenalty(candidate) >= score - 1e-6) return true;
     if (!clear(candidate, work)) return false;
     if (checkQuality) {
       const reason = curveDefect(measuredPoints(candidate, shape, work, path, paint), [...routes]
@@ -1770,7 +2518,7 @@ export function selectRelationPair(
     if (!selection.best) {selection.best = {points: candidate, label}; stage = 'required';}
     if (!foreign) foreign = foreignFor(work);
     const measured = measuredPoints(candidate, shape, work, path, paint);
-    const value = pairScore(candidate, measured, foreign, previous, work, path);
+    const value = pairScore(candidate, measured, foreign, previous, work, path, adjacentPenalty(candidate) + detourPenalty(candidate, work));
     if (value < score - 1e-6) { selection.best = {points: candidate, label}; score = value; }
     return true;
   };
@@ -1779,7 +2527,8 @@ export function selectRelationPair(
     if (checkQuality && candidate.length > 3) {
       evaluate(sparseCurveSupports(candidate, work, path));
     }
-    if (!previous && shape === 'curved' && selection.best && pairBaseCost(candidate, routeLength(candidate), paint) >= score - 1e-6) return;
+    if (!previous && shape === 'curved' && selection.best
+      && pairBaseCost(candidate, routeLength(candidate), paint) + adjacentPenalty(candidate) >= score - 1e-6) return;
     if (!previous && shape === 'curved' && candidate.length > 2
       && candidate.some((point, index) => index && pointDistance(candidate[index - 1], point) > 30)) {
       const support = boundedCurveSupports(candidate, work, path);

@@ -1,8 +1,9 @@
 import * as assets from "../assets/registry.js";
 import { Scene } from "./scene.js";
-import { ColorRole, resolveColor } from "./colors.js";
+import { ColorRole, isColorRole, resolveColor } from "./colors.js";
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
-import { ContentCardRow, fitCard } from "../card/fit.js";
+import { getAssetProvenance, mergeElementMeta, setAssetProvenance } from "./htmlMeta.js";
+import { CardIconLayout, ContentCardRow, fitCard } from "../card/fit.js";
 
 /**
  * `nodeCard` — a real, grouped node primitive: `rect + title + icon + bullets`
@@ -36,6 +37,9 @@ export interface NodeCardSpec {
   y?: number;
   /** Preferred width (contract: 280–360, hard max ~420). Default 320. */
   width?: number;
+  /** Minimum card height in px; content taller than minHeight still expands the card. */
+  minHeight?: number;
+  min_height?: number;
   color?: ColorRole | string;
   /** Throw when any text overflows even after shrink to minSize. */
   strict?: boolean;
@@ -47,6 +51,11 @@ export interface NodeCardSpec {
   bulletMaxLines?: number;
   bulletGap?: number;
   iconSize?: number;
+  iconGap?: number;
+  icon_gap?: number;
+  /** Icon placement mode: beside the title ("header", default) or in a dedicated left column ("left-column"). */
+  iconLayout?: CardIconLayout;
+  icon_layout?: CardIconLayout;
   /** Named anchor ports in addition to the implicit side/center anchors. */
   ports?: Record<string, NodePortSpec>;
 }
@@ -69,14 +78,18 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   const x = spec.x ?? 0;
   const y = spec.y ?? 0;
   const width = spec.width ?? 320;
+  const minHeight = spec.minHeight ?? spec.min_height;
   const padding = spec.padding ?? 16;
   const color = resolveColor(spec.color, undefined);
+  const requestedColor = spec.color ?? "default";
+  const role = isColorRole(requestedColor) ? requestedColor : undefined;
   const iconId = spec.iconId ?? spec.icon_id;
+  const iconLayout = spec.iconLayout ?? spec.icon_layout ?? "header";
   const iconSize = spec.iconSize ?? 36;
-  const headerGap = 12;
+  const headerGap = spec.iconGap ?? spec.icon_gap ?? 12;
   const bulletGap = spec.bulletGap ?? 8;
   const cardFit = fitCard({
-    ...(scene.style === "handwritten" ? {metrics: "handwritten"} : {}),
+    metrics: scene.textMetrics === "approximate" ? undefined : scene.textMetrics,
     id: spec.id,
     title: spec.title,
     badge: spec.badge,
@@ -88,6 +101,7 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
       maxLines: spec.bulletMaxLines ?? 2,
     })),
     width,
+    minHeight,
     padding,
     titleSize: spec.titleSize ?? 17,
     titleMinSize: spec.titleMinSize ?? 13,
@@ -100,6 +114,7 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
     iconId,
     iconSize,
     iconGap: headerGap,
+    iconLayout,
   });
 
   const elements: ElementLike[] = [];
@@ -112,10 +127,14 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   elements.push(frame);
 
   let icon: ElementLike | null = null;
-  if (iconId) {
-    icon = assets.place(scene, iconId, x + padding, y + padding, iconSize, {
+  if (iconId && cardFit.icon) {
+    icon = scene.placeAsset(iconId, x + cardFit.icon.x, y + cardFit.icon.y, cardFit.icon.size, {
       registry: spec.iconRegistry,
+      tintRole: scene.target === "excalidraw" ? undefined : role,
     });
+    // Legacy card icons retain their original file bytes but carry a role for HTML.
+    const provenance = getAssetProvenance(icon);
+    if (provenance && role) setAssetProvenance(icon, { ...provenance, tintRole: role });
     elements.push(icon);
   }
   if (cardFit.title) {
@@ -124,19 +143,24 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
       color: color ?? undefined,
       width: cardFit.title.availableWidth,
       lineHeight: cardFit.title.fitted.lineHeight,
+      textRole: "title",
     });
     elements.push(titleElement);
     texts.push(titleElement);
   }
+  const rowElements: ElementLike[] = [];
   for (const row of cardFit.rows) {
+    const rowColor = resolveColor(row.source.color ?? row.source.role, color);
     const bulletElement = scene.text(x + row.x, y + row.y, row.fitted.text, {
       size: row.fitted.size,
-      color: color ?? undefined,
+      color: rowColor ?? undefined,
       width: row.availableWidth,
+      family: row.source.family,
       lineHeight: row.fitted.lineHeight,
     });
     elements.push(bulletElement);
     texts.push(bulletElement);
+    rowElements.push(bulletElement);
   }
   let badge: { frame: ElementLike; text: ElementLike } | null = null;
   if (cardFit.badge) {
@@ -170,6 +194,19 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   const groupId = groupIds[groupIds.length - 1] ?? "";
 
   const anchors = buildAnchors(bounds, spec.ports);
+  if (role) for (const element of elements) mergeElementMeta(element, { role });
+  for (const [index, row] of cardFit.rows.entries()) {
+    const rowRole = row.source.color && isColorRole(row.source.color) ? row.source.color : row.source.role;
+    if (rowRole) mergeElementMeta(rowElements[index], { role: rowRole });
+  }
+  mergeElementMeta(frame, { title: spec.title });
+  scene.registerBinding({
+    target: { kind: "node", id: spec.id },
+    title: spec.title,
+    elementIds: elements.map((element) => String(element.id)),
+    anchorId: String(frame.id),
+    role,
+  });
 
   return {
     id: spec.id,

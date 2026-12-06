@@ -8,6 +8,7 @@ import type { LayoutRuntime } from "../graph-layout/runtime-types.js";
 import type {
   SourceDiagnostic,
   NodeSize,
+  CardWidthPolicy,
   SourceHint,
   SourceLegend,
   SourceNote,
@@ -26,6 +27,7 @@ export type DrawProfile =
   | "editorial-v1"
   | "editorial-v2"
   | "editorial-v4"
+  | "editorial-v5"
   | "c4-modern-v2"
   | "editorial-v3"
   | "c4-modern-v1"
@@ -129,6 +131,8 @@ export interface DrawLayoutInput {
   }[];
   presentation?: {
     nodeSizes: Record<string, NodeSize>;
+    nodeWidths?: Record<string, number>;
+    cardWidthPolicy?: CardWidthPolicy;
     nodeAppearance?: Record<string, import('../source/nodeAppearance.js').NodeAppearance>;
     nodeTones?: Record<string, import("../source/profiles.js").EditorialTone>;
     relations: Record<
@@ -229,6 +233,9 @@ export interface DrawingModel extends Omit<DrawSceneInput, "profile"> {
   hatchedNodes?: ReadonlySet<string>;
   cardHatches?: ReadonlyMap<string, import("./handwritten.js").CardHatch>;
   savedNarrowEditorial?: boolean;
+  savedFlatLegendSamples?: boolean;
+  savedFlatPersonLegend?: boolean;
+  savedLegacyBullets?: boolean;
   profile?: DrawProfile;
   presentationProfile?: Exclude<DrawProfile, "legacy">;
   persistedGroups?: Readonly<Record<string, RelativeBox>>;
@@ -297,6 +304,7 @@ export interface DrawLayout {
     rows: { index: number; y: number; height: number }[];
     noteCells: Map<string, Box>;
     columnGaps: number[];
+    rowGaps: number[];
     gap: number[];
   };
 }

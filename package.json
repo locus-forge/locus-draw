@@ -1,6 +1,6 @@
 {
   "name": "@locus-forge/locus-draw",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Locus Forge Locus Draw: TypeScript engine for editable Excalidraw diagrams, layout, cards, and bundled SVG assets.",
   "type": "module",
   "license": "MIT",
@@ -108,6 +108,11 @@
       "types": "./dist/assets/browser.d.ts",
       "import": "./dist/assets/browser.js",
       "default": "./dist/assets/browser.js"
+    },
+    "./html": {
+      "types": "./dist/html/index.d.ts",
+      "import": "./dist/html/index.js",
+      "default": "./dist/html/index.js"
     }
   },
   "bin": {
@@ -119,6 +124,10 @@
     "assets",
     "skills",
     "docs",
+    "!docs/adr",
+    "!docs/adr/**",
+    "!docs/catalog",
+    "!docs/catalog/**",
     "locus-draw.png",
     "README.md",
     "SECURITY.md",
@@ -131,6 +140,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "assets:generate": "tsx scripts/generate-asset-catalog.ts",
     "assets:check": "tsx scripts/generate-asset-catalog.ts --check",
+    "catalog:generate": "node scripts/build-skill-catalog.mjs --docs",
+    "catalog:check": "node scripts/build-skill-catalog.mjs --check",
+    "catalog:offline": "node scripts/build-skill-catalog.mjs --standalone --with-plantuml",
     "benchmark:asset-search": "npm run build && node scripts/benchmark-asset-search.mjs",
     "distribution:asset-search": "npm run build && node scripts/check-asset-search-distribution.mjs",
     "verify:asset-search": "npm run benchmark:asset-search && npm run distribution:asset-search",

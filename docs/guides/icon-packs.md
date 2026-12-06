@@ -11,28 +11,43 @@ description: "Describes core and trading SVGs, discovery commands and registry i
 
 # Bundled icon packs
 
-Bundled SVG assets ship as npm package data in two packs:
+Bundled SVG assets ship as npm package data in four physical packs (268 icons total), with direct 1:1 `pack === folder === CLI --pack` naming:
 
-- `core` (default, 76 icons) — architecture outlines plus agent and data illustrations.
-- `trading` (64 icons) — thematic fintech pack for markets, positions, derivatives, execution.
+- `core` (default, 76 icons) — AI agents, data pipelines, and 24-unit architecture outlines (`arch_*`).
+- `trading` (64 icons) — markets, order books, positions, derivatives, and risk.
+- `general` (64 icons) — monochrome `currentColor` icons across `people-roles` (16), `study-knowledge` (16), `process-decisions` (16), and `time-status-tools` (16).
+- `tech` (64 icons) — monochrome `currentColor` icons across `hardware-os` (16), `data-structures-algo` (16), `backend-cloud-net` (16), and `devtools-security` (16).
+
+Optional domain packs (`science`, `humanities`, `business`, `health`, `travel`, and `football`) live under `examples/custom-libraries/` and load through `assetPacks` without bloating the core npm package.
 
 After the package is installed, do not guess the physical path. Use the CLI or the TypeScript registry.
 
-## CLI
+## Progressive-disclosure CLI workflow
+
+For humans and AI agents, discover icons in small, bounded batches instead of dumping entire catalogs:
 
 ```bash
+# 1. Inspect available packs (1-line summary: pack, count, source, purpose)
 locus-draw assets packs
-locus-draw assets groups
-locus-draw assets --pack trading groups
-locus-draw assets list --group agents
-locus-draw assets list --json
-locus-draw assets --pack trading list --json
+
+# 2. Inspect groups inside one pack
+locus-draw assets --pack general groups
+locus-draw assets --pack tech groups
+
+# 3. Browse one group or page through a pack with --limit / --offset
+locus-draw assets --pack general list --group people-roles --limit 16 --offset 0
+locus-draw assets --pack tech list --group backend-cloud-net --limit 16 --offset 0
+
+# 4. Search across packs or narrow by --pack and --group (compact 1-line hits)
+locus-draw assets search "human approval step" --limit 5
+locus-draw assets search "database" --pack tech --group backend-cloud-net --limit 5
+locus-draw assets search "order book" --pack trading --lang ru --explain
+
+# 5. Inspect full metadata or export a bundled pack
 locus-draw assets show robot_agent
-locus-draw assets search "human approval step"
-locus-draw assets search "order book" --pack trading --lang en
-locus-draw assets search "data store" --pack core --pack trading --json
+locus-draw assets --pack tech show cpu-chip
 locus-draw assets export ./asset-catalog
-locus-draw assets --pack trading export ./trading-catalog
+locus-draw assets --pack general export ./general-catalog
 ```
 
 `export` copies:
@@ -47,10 +62,13 @@ The raw manifest is the v2 descriptor envelope. JavaScript callers that need
 the normalized legacy item array should use `bundledManifest()`.
 
 `search` is discovery, not placement. With no `--pack`, it searches all bundled
-packs; repeat `--pack` to constrain discovery. Human output always shows both
-labels and uses the English description unless `--lang ru` is supplied.
-`--json` returns `{result, descriptor}` pairs. Existing exact commands keep
-their single-pack `core` default.
+and configured packs; repeat `--pack` or pass `--group` to constrain discovery.
+Human output defaults to compact English lines (`<pack>:<id> [<group>] — Label: description`).
+Pass `--lang ru` for Russian labels/descriptions and `--explain` to print per-token
+scoring witnesses. `--json` returns `{result, descriptor}` pairs. `list` defaults to
+16 items per page in human mode (`--limit` / `--offset` paginate both human and JSON output),
+and group matching normalizes kebab-case and snake_case (`people-roles` and `people_roles`
+match identically). Existing exact commands keep their single-pack `core` default.
 
 ## TypeScript
 
@@ -61,21 +79,27 @@ import {
   searchAssets,
 } from "@locus-forge/locus-draw/assets";
 
-const core = AssetRegistry.bundled();       // pack="core" by default
+const core = AssetRegistry.bundled();          // pack="core" by default
 const trading = AssetRegistry.bundled("trading");
+const general = AssetRegistry.bundled("general");
+const tech = AssetRegistry.bundled("tech");
 
-const groups = core.groups();
-const assetIds = core.ids();
+const groups = general.groups();
+const assetIds = tech.ids();
 const robot = core.resolve("robot_agent");
 const bull = trading.resolve("bull");
+const cpu = tech.resolve("cpu-chip");
 
-const suggestions = searchAssets("human approval step", {
-  packs: "all",
+const suggestions = searchAssets("load balancer", {
+  packs: ["tech"],
+  group: "backend-cloud-net",
   limit: 5,
 });
 const selected = suggestions[0]; // inspect before choosing
 const descriptor = getAssetDescriptor(selected.pack, selected.id);
 ```
+
+All bundled SVGs authored with `currentColor` (the 12 `arch_*` outlines plus all 64 `general` and 64 `tech` monochrome icons) support monochrome tinting via `scene.placeAsset(id, x, y, size, { tint: "#1d4ed8" })` and browser `loadIconFile(id, "#1d4ed8")`.
 
 ## Description-driven selection
 
@@ -108,16 +132,16 @@ const chosenRegistry = AssetRegistry.bundled(chosen.pack);
 const chosenAsset = chosenRegistry.resolve(chosen.id);
 ```
 
-Search covers the two bundled catalogs and does not make custom directories
-searchable. It never reads SVG bytes, acquires an asset, places an icon, or
-changes the throwing, case-sensitive exact lookup contract.
+Search via `searchAssets()` covers all four bundled catalogs (`core`, `trading`, `general`, `tech`); the CLI `locus-draw assets search` also searches configured `assetPacks`. It never reads SVG bytes, acquires an asset, places an icon, or changes the throwing, case-sensitive exact lookup contract.
 
 ## Groups
 
 - `core` pack groups: `agents` (33), `data` (31), `arch` (12).
 - `trading` pack groups: `trading` (64).
+- `general` pack groups: `people-roles` (16), `study-knowledge` (16), `process-decisions` (16), `time-status-tools` (16).
+- `tech` pack groups: `hardware-os` (16), `data-structures-algo` (16), `backend-cloud-net` (16), `devtools-security` (16).
 
-When writing generic diagrams, prefer `core` neutral aliases such as `robot_agent`, `tool_call`, `api_connector`, `data_catalog`, `vector_database`, `prompt_template`, `guardrails`, `monitoring_dashboard`. Switch to `trading` only when the diagram is genuinely about markets, positions, derivatives, or execution.
+When writing generic diagrams, prefer `general` for universal people/process/time/status marks, `tech` for software/hardware/cloud/devtools diagrams, and `core` for AI-agent and data-pipeline diagrams. Switch to `trading` only when the diagram is genuinely about markets, positions, derivatives, or execution.
 
 ## Common Aliases (core)
 
@@ -171,3 +195,7 @@ console.log(trading.resolve("bull").id);       // trading_bull_01-03
 `.size`.
 
 Numeric codes (`GG-II`) are pack-local: `01-01` in `core` is `robot_agent`; `01-01` in `trading` is `tech_chart_up`.
+
+## Custom and external asset packs
+
+Optional specialist packs ship under `examples/custom-libraries/` (`science-pack`, `humanities-pack`, `business-pack`, `health-pack`, `travel-pack`, and `football-tactics/packs/football`). To add these or your own project-local/personal SVG/PNG icon packs alongside `core`, `trading`, `general`, and `tech`, declare `assetPacks` or register a Locus Draw Library in `.locus/locus.draw.json` or `~/.locus-draw/settings.json` and load them with `AssetRegistry.loadPack()` or `AssetRegistry.fromConfig()`. See [Custom asset packs and domain libraries](custom-libraries.md).

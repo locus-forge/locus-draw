@@ -58,14 +58,32 @@ review.frame.backgroundColor = "#e7f1fc";
 `nodeCard` fits **height** to the chosen `width` (default `320` px); its default
 `titleSize` (`17`) and `bulletSize` (`13`, shrinking to `11` under the default
 2-line cap) are compact, so pass explicit `titleSize` and `rows` when targeting
-document-readable scale. To avoid empty horizontal slack on short copy, choose a
-narrower `width` or call `fitCard({ id, title, rows, metrics: "handwritten" })`
-without a fixed `width`.
+document-readable scale. Individual rows in `nodeCard` / `fitCard` accept
+`family: 3` (`MONOSPACE`) for metrics, IDs, formulas, paths, and code snippets;
+monospace rows are measured with fixed-width monospace metrics and are preserved
+even when `new Scene({ style: "handwritten" })` is active. To avoid empty
+horizontal slack on short copy, choose a narrower `width` or call
+`fitCard({ id, title, rows, metrics: "handwritten" })` without a fixed `width`.
 
 For standalone wrapped text blocks, use `textBox(scene, x, y, text, { width, size })`
 (which also defaults to handwritten metrics on a handwritten scene) or `fitText`.
 When measuring manually with `measureText(content, options)`, always pass an
 options object such as `{ size: 16, metrics: "handwritten" }`.
+
+For structured analytical cards (status headers, setup tables, inset formula
+blocks, or discrete gate/progress bars), compose the domain-neutral core
+primitives (`divider`, `insetPanel`, `keyValueRow`, `segmentBar`, also available
+on `layout.*`):
+
+- `divider(scene, x, y, width, { role, color, dashed, opacity })` — crisp horizontal rule.
+- `insetPanel(scene, x, y, width, height, { title, role, color, backgroundColor })` — subtle tinted/bordered inner box for formulas, metric comparisons, or callouts.
+- `keyValueRow(scene, x, y, width, label, value, { labelWidth, monospace, valueAlign, role })` — aligned key/value row with measured wrapping and optional monospace values (`family: 3`).
+- `segmentBar(scene, x, y, width, filled, total, { role, label, labelPosition })` — discrete progress/gate bar (for example `4/4` segments) fitted strictly inside `width`.
+
+All four return `PlacedBlock` values and attach WeakMap semantic roles for
+`t3-adaptive` HTML/SVG + Excalidraw parity without changing `.excalidraw` JSON.
+For a complete Locus Draw Library built from these primitives, see
+`examples/custom-libraries/experiment-card/`.
 
 ## Export a scene and PNG
 
@@ -103,6 +121,38 @@ gives `TEXT_WIDTH_OVERFLOW`, the element ID, position, measured and allocated
 widths. Prefer `nodeCard`, `textBox`, or `fitText` so lines wrap to measured
 widths instead of widening boxes or inserting manual `\n` breaks. Text without a
 width grows to fit.
+
+## Export self-contained HTML
+
+Use the pure-Node HTML renderer when delivering an interactive HTML/SVG diagram
+or rendering inline inside T3 chat without launching Chromium:
+
+- Construct `new Scene({ target: "t3-html", seed: 42 })` to enable the 712 px
+  T3 width budget, crisp sans-serif metrics, and `roughness: 0` defaults (or
+  keep `style: "handwritten"` with `theme: "sketch"` for roughjs output).
+- Attach semantic metadata with `block.withSemanticId({ kind, id, title, role, breadcrumb, kindLabel, statusLabel })`,
+  `bindingsFromFlow(...)`, `bindingsFromC4(...)`, or `bindingsFromTree(...)`.
+- Call `scene.renderHtml({ theme, bindings, details, foldReflow })` for `{ artifact, diagnostics }`,
+  `scene.toHtml({ target: "t3", layout: "split-right", initialSelection, headerMeta, locale })`
+  for an HTML string, or `scene.writeHtml(path, { target: "t3" })`.
+- Collapsible vertical hierarchies (`layout.indentedTree` and stacked swimlanes using `parentId`)
+  reflow vertically by default (`foldReflow: "auto"`), shortening spanning spines/frames and `viewBox`
+  without distorting horizontal or radial graphs (pass `foldReflow: "none"` to hide in place).
+- Use `layout: "split-right"` for master–detail dashboards with a sticky right-hand inspector
+  and object search on desktop (automatically stacking below `640px`), `initialSelection` to
+  open a default node/edge on load, `headerMeta` for compact monospace source/revision context,
+  and `locale: "en" | "ru"` to localize viewer controls.
+- Use `addHatchOverlay(scene, rect, { step, pad, color, strokeWidth, opacity, roughness })`
+  to add deterministic clipped diagonal hatching across settled, archived, or draft cards.
+- Themes: `"t3-adaptive"` (default Light/Dark CSS variables), `"editorial"`, and
+  `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
+- Card and section titles (`nodeCard`, `layout.section`, `layout.calloutRail`,
+  templates, or `scene.text(..., { textRole: "title" })`) render at
+  `font-weight: 600` (`.ld-text-title`) while body, note, and monospace code
+  rows stay regular weight.
+- Objects without `details`, extra `summary`, `sources`, structured inspector
+  metadata (`breadcrumb`, `kindLabel`, `statusLabel`), or collapsible tree
+  branches remain non-clickable and omit redundant hover tooltips or empty drawers.
 
 ## Reuse an SVG diagram
 
@@ -155,7 +205,7 @@ elements where their role calls for it. Keep the node IDs and edge directions.
 
 | What to style | How |
 | --- | --- |
-| Text | Pass `family: EXCALIFONT` to `scene.text()` for Excalidraw's hand-drawn typeface. Pass `family: 2` for sans serif. |
+| Text | Pass `family: EXCALIFONT` to `scene.text()` for Excalidraw's hand-drawn typeface, `family: 2` for sans serif, or `family: 3` (`MONOSPACE`) for code, paths, IDs, and formulas (preserved even on `style: "handwritten"` scenes). Pass `textRole: "title"` for custom HTML/SVG headings (`font-weight: 600`). |
 | Card | Prefer `nodeCard()` for text cards and adjust `card.frame` (`backgroundColor`, `strokeColor`, `roughness`). For custom frames, pass `color`, `strokeWidth`, `dashed`, `backgroundColor`, `roughness`, and `cornerRadius` to `scene.rect()`. |
 | Connector | Pass `color`, `strokeWidth`, `dashed`, and the desired `path` to `layout.connectRouted()`. Set `roughness` on the returned `arrow`. Use dashes consistently where they indicate a different kind of relation. |
 

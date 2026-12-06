@@ -3,9 +3,13 @@ import { dirname, join, resolve } from "node:path";
 import type { Scene } from "../authoring/scene.js";
 import type { ElementLike } from "../authoring/bounds.js";
 import { packageRoot as findPackageRoot } from "../package/paths.js";
+import { resolveSettings, resolveSettingsSync } from "../cli/settings.js";
+import type { ResolvedAssetPack } from "../cli/settings.js";
 import {
   BUNDLED_ASSET_PACKS,
   catalogSha256,
+  codeUnitCompare,
+  normalizeGroupSlug,
   parseAssetManifest,
   searchAssetCatalog,
   validateAssetManifestItems,
@@ -20,6 +24,28 @@ import type {
   BundledAssetPack,
   ParsedAssetManifest,
 } from "./catalog.js";
+import {
+  loadCustomPack,
+  searchCustomPack,
+} from "./customPack.js";
+import type {
+  CustomAssetDescriptor,
+  CustomAssetManifestItem,
+  CustomAssetSearchResult,
+  CustomPackManifest,
+  LoadedCustomPack,
+  RankedCustomSearchHit,
+} from "./customPack.js";
+import {
+  DEFAULT_IMAGE_EXTENSIONS,
+  SUPPORTED_IMAGE_EXTENSIONS,
+  SUPPORTED_IMAGE_MIME_TYPES,
+  detectImageMimeType,
+  fileIdPrefixForMimeType,
+  mimeTypeFromFilename,
+  tintSvgBytes,
+} from "./imageMime.js";
+
 export {
   ASSET_CATEGORIES,
   ASSET_DOMAINS,
@@ -52,6 +78,28 @@ export type {
   BundledAssetPack,
   ParsedAssetManifest,
 } from "./catalog.js";
+export {
+  DEFAULT_IMAGE_EXTENSIONS,
+  SUPPORTED_IMAGE_EXTENSIONS,
+  SUPPORTED_IMAGE_MIME_TYPES,
+  detectImageMimeType,
+  fileIdPrefixForMimeType,
+  mimeTypeFromFilename,
+  tintSvgBytes,
+} from "./imageMime.js";
+export type { ImageMimeType } from "./imageMime.js";
+export {
+  loadCustomPack,
+  searchCustomPack,
+} from "./customPack.js";
+export type {
+  CustomAssetDescriptor,
+  CustomAssetManifestItem,
+  CustomAssetSearchResult,
+  CustomPackManifest,
+  LoadedCustomPack,
+  RankedCustomSearchHit,
+} from "./customPack.js";
 
 export const BUNDLED_PACKS = BUNDLED_ASSET_PACKS;
 export type BundledPack = BundledAssetPack;
@@ -65,12 +113,15 @@ export interface AssetOptions {
   iconIndex?: number | null;
   icon_index?: number | null;
   aliases?: string[];
+  mimeType?: string;
+  mime_type?: string;
 }
 
 export class Asset {
   readonly id: string;
   readonly filename: string;
   readonly data: Buffer;
+  readonly mimeType: string;
   readonly group: string;
   readonly name: string;
   readonly code: string;
@@ -82,12 +133,17 @@ export class Asset {
     this.id = id;
     this.filename = filename;
     this.data = Buffer.from(data);
+    this.mimeType = options.mimeType ?? options.mime_type ?? detectImageMimeType(this.data, filename);
     this.group = options.group ?? "";
     this.name = options.name ?? "";
     this.code = options.code ?? "";
     this.groupIndex = options.groupIndex ?? options.group_index ?? null;
     this.iconIndex = options.iconIndex ?? options.icon_index ?? null;
     this.aliases = options.aliases ?? [];
+  }
+
+  get mime_type(): string {
+    return this.mimeType;
   }
 
   get group_index(): number | null {
@@ -104,6 +160,30 @@ export interface AssetRegistryOptions {
   order?: string[];
 }
 
+export interface PrefixRegistryOptions {
+  includeUnprefixed?: boolean;
+}
+
+export type MergeRegistryEntry =
+  | AssetRegistry
+  | {
+    registry: AssetRegistry;
+    prefix?: string;
+    includeUnprefixed?: boolean;
+  };
+
+export interface LoadPackOptions {
+  pack?: string;
+}
+
+export interface LoadConfiguredAssetsOptions {
+  start?: string;
+  project?: string;
+  home?: string;
+  includeBundled?: boolean | readonly BundledPack[];
+  packs?: readonly string[];
+}
+
 export class AssetRegistry {
   private readonly assets: Map<string, Asset>;
   private readonly aliases: Map<string, string>;
@@ -112,7 +192,7 @@ export class AssetRegistry {
   constructor(assets: Record<string, Asset> | Map<string, Asset> = {}, options: AssetRegistryOptions = {}) {
     this.assets = assets instanceof Map ? new Map(assets) : new Map(Object.entries(assets));
     this.aliases = new Map(Object.entries(options.aliases ?? {}));
-    this.order = options.order ?? Array.from(this.assets.keys()).sort();
+    this.order = options.order ? [...options.order] : Array.from(this.assets.keys()).sort();
   }
 
   static bundled(pack: BundledPack = "core"): AssetRegistry {
@@ -138,18 +218,106 @@ export class AssetRegistry {
     return AssetRegistry.fromManifest(path, svgDir);
   }
 
-  static fromDirectory(path: string, pattern = "*.svg"): AssetRegistry {
+  static fromDirectory(path: string, pattern?: string): AssetRegistry {
     const root = resolve(path);
     const registry = new AssetRegistry();
-    const suffix = pattern.startsWith("*.") ? pattern.slice(1) : ".svg";
-    for (const filename of readdirSync(root).filter((name) => name.endsWith(suffix)).sort()) {
-      registry.register(filename.replace(/\.svg$/i, ""), join(root, filename));
+    const files = readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => entry.name)
+      .sort(codeUnitCompare);
+
+    if (pattern === undefined) {
+      for (const filename of files) {
+        const lower = filename.toLowerCase();
+        const ext = DEFAULT_IMAGE_EXTENSIONS.find((candidate) => lower.endsWith(candidate));
+        if (!ext) continue;
+        const id = filename.slice(0, filename.length - ext.length);
+        registry.register(id, join(root, filename));
+      }
+      return registry;
+    }
+
+    const suffix = pattern.startsWith("*.")
+      ? pattern.slice(1)
+      : pattern.startsWith(".")
+        ? pattern
+        : ".svg";
+    const lowerSuffix = suffix.toLowerCase();
+    for (const filename of files) {
+      if (!filename.toLowerCase().endsWith(lowerSuffix)) continue;
+      const id = filename.slice(0, filename.length - suffix.length);
+      registry.register(id, join(root, filename));
     }
     return registry;
   }
 
-  static from_directory(path: string, pattern = "*.svg"): AssetRegistry {
+  static from_directory(path: string, pattern?: string): AssetRegistry {
     return AssetRegistry.fromDirectory(path, pattern);
+  }
+
+  static loadPack(path: string, options: LoadPackOptions = {}): AssetRegistry {
+    const loaded = loadCustomPack(path, options.pack);
+    return registryFromLoadedCustomPack(loaded);
+  }
+
+  static load_pack(path: string, options: LoadPackOptions = {}): AssetRegistry {
+    return AssetRegistry.loadPack(path, options);
+  }
+
+  static merge(...entries: MergeRegistryEntry[]): AssetRegistry {
+    const assets = new Map<string, Asset>();
+    const aliases = new Map<string, string>();
+    const order: string[] = [];
+    const seenOrder = new Set<string>();
+
+    for (const entry of entries) {
+      const normalized = entry instanceof AssetRegistry
+        ? entry
+        : entry.prefix
+          ? entry.registry.withPrefix(entry.prefix, { includeUnprefixed: entry.includeUnprefixed })
+          : entry.registry;
+
+      for (const [key, asset] of normalized.assets.entries()) {
+        assets.set(key, asset);
+        // A later real asset key (unprefixed or qualified `<prefix>:<id>`) clears
+        // any stale alias from earlier registries so it cannot shadow this asset.
+        aliases.delete(key);
+      }
+      for (const id of normalized.order) {
+        if (!normalized.assets.has(id)) continue;
+        if (!seenOrder.has(id)) {
+          seenOrder.add(id);
+          order.push(id);
+        }
+      }
+      for (const [alias, targetId] of normalized.aliases.entries()) {
+        if (normalized.assets.has(alias) && targetId !== alias) {
+          continue;
+        }
+        aliases.set(alias, targetId);
+      }
+    }
+
+    return new AssetRegistry(assets, {
+      aliases: Object.fromEntries(aliases),
+      order,
+    });
+  }
+
+  static async fromConfig(options: LoadConfiguredAssetsOptions = {}): Promise<AssetRegistry> {
+    return loadConfiguredAssets(options);
+  }
+
+  static from_config(options: LoadConfiguredAssetsOptions = {}): Promise<AssetRegistry> {
+    return loadConfiguredAssets(options);
+  }
+
+  static fromConfigSync(options: LoadConfiguredAssetsOptions = {}): AssetRegistry {
+    return loadConfiguredAssetsSync(options);
+  }
+
+  static from_config_sync(options: LoadConfiguredAssetsOptions = {}): AssetRegistry {
+    return loadConfiguredAssetsSync(options);
   }
 
   static fromItems(items: readonly AssetManifestItem[], root: string): AssetRegistry {
@@ -177,6 +345,73 @@ export class AssetRegistry {
     return new AssetRegistry(assets, { aliases, order });
   }
 
+  withPrefix(prefix: string, options: PrefixRegistryOptions = {}): AssetRegistry {
+    const cleanPrefix = prefix.trim();
+    if (!cleanPrefix) {
+      throw new Error("AssetRegistry prefix must be a non-empty string.");
+    }
+    const includeUnprefixed = options.includeUnprefixed ?? true;
+    const nextAssets = new Map<string, Asset>();
+    const nextAliases = new Map<string, string>();
+    const nextOrder: string[] = [];
+
+    const orderSet = new Set(this.order);
+    for (const id of this.order) {
+      const asset = this.assets.get(id);
+      if (!asset) continue;
+      const prefixedKey = `${cleanPrefix}:${id}`;
+      const targetId = includeUnprefixed ? id : prefixedKey;
+      const storedAsset = includeUnprefixed
+        ? asset
+        : new Asset(targetId, asset.filename, asset.data, {
+          group: asset.group,
+          name: asset.name,
+          code: asset.code,
+          groupIndex: asset.groupIndex,
+          iconIndex: asset.iconIndex,
+          aliases: asset.aliases,
+          mimeType: asset.mimeType,
+        });
+      nextAssets.set(targetId, storedAsset);
+      if (includeUnprefixed) {
+        // Keep a dedicated prefixed slot so later packs with the same unprefixed id
+        // cannot clobber explicit `<prefix>:<id>` lookups after AssetRegistry.merge().
+        nextAssets.set(prefixedKey, storedAsset);
+      }
+      nextOrder.push(targetId);
+    }
+
+    // Preserve dedicated non-order lookup slots (e.g. `<pack>:<id>` from earlier merges)
+    // alongside their newly prefixed counterparts (`<cleanPrefix>:<pack>:<id>`).
+    for (const [key, asset] of this.assets.entries()) {
+      if (orderSet.has(key)) continue;
+      const prefixedKey = `${cleanPrefix}:${key}`;
+      if (includeUnprefixed) {
+        nextAssets.set(key, asset);
+      }
+      nextAssets.set(prefixedKey, asset);
+    }
+
+    for (const [alias, targetId] of this.aliases.entries()) {
+      const prefixedTarget = `${cleanPrefix}:${targetId}`;
+      if (includeUnprefixed) {
+        const mapped = alias.startsWith(`${cleanPrefix}:`) ? prefixedTarget : targetId;
+        if (!nextAssets.has(alias) || mapped === alias) {
+          nextAliases.set(alias, mapped);
+        }
+      }
+      const prefixedAlias = `${cleanPrefix}:${alias}`;
+      if (!nextAssets.has(prefixedAlias) || prefixedTarget === prefixedAlias) {
+        nextAliases.set(prefixedAlias, prefixedTarget);
+      }
+    }
+
+    return new AssetRegistry(nextAssets, {
+      aliases: Object.fromEntries(nextAliases),
+      order: nextOrder,
+    });
+  }
+
   register(assetId: string, path: string): void {
     const filename = path.split(/[\\/]/).at(-1) ?? assetId;
     this.assets.set(assetId, new Asset(assetId, filename, readFileSync(path)));
@@ -189,15 +424,60 @@ export class AssetRegistry {
     const resolvedId = this.aliases.get(assetId) ?? assetId;
     const asset = this.assets.get(resolvedId);
     if (!asset) {
-      const known = this.ids().join(", ");
-      const knownAliases = Array.from(this.aliases.keys()).sort().join(", ");
-      let message = `Unknown asset id '${assetId}'. Known ids: ${known}`;
-      if (knownAliases) {
-        message += `. Known aliases/codes: ${knownAliases}`;
-      }
-      throw new Error(message);
+      const suggestions = this.closestMatches(assetId, 3);
+      const total = this.order.length;
+      const hint = suggestions.length > 0 ? ` Closest matches: ${suggestions.join(", ")}.` : "";
+      throw new Error(`Unknown asset id '${assetId}' (${total} assets in registry).${hint}`);
     }
     return asset;
+  }
+
+  private closestMatches(query: string, limit: number): string[] {
+    if (this.assets.size === 0 || limit <= 0) {
+      return [];
+    }
+    const normQuery = slug(query);
+    const queryTokens = normQuery ? normQuery.split("_").filter(Boolean) : [];
+    const bestByTarget = new Map<string, number>();
+
+    const scoreCandidate = (candidate: string, targetId: string): void => {
+      const normCandidate = slug(candidate);
+      if (!normCandidate) {
+        return;
+      }
+      let score: number;
+      if (normQuery && normCandidate === normQuery) {
+        score = 0;
+      } else if (normQuery && (normCandidate.includes(normQuery) || normQuery.includes(normCandidate))) {
+        score = 10 + Math.abs(normCandidate.length - normQuery.length);
+      } else {
+        const candidateTokens = normCandidate.split("_").filter(Boolean);
+        let shared = 0;
+        for (const qt of queryTokens) {
+          if (candidateTokens.some((ct) => ct === qt || (qt.length >= 3 && (ct.startsWith(qt) || qt.startsWith(ct))))) {
+            shared += 1;
+          }
+        }
+        const dist = normQuery ? levenshteinBounded(normQuery, normCandidate, 16) : normCandidate.length;
+        score = 100 - shared * 25 + dist;
+      }
+      const prev = bestByTarget.get(targetId);
+      if (prev === undefined || score < prev) {
+        bestByTarget.set(targetId, score);
+      }
+    };
+
+    for (const id of this.order) {
+      scoreCandidate(id, id);
+    }
+    for (const [alias, targetId] of this.aliases.entries()) {
+      scoreCandidate(alias, targetId);
+    }
+
+    return [...bestByTarget.entries()]
+      .sort((a, b) => a[1] - b[1] || codeUnitCompare(a[0], b[0]))
+      .slice(0, limit)
+      .map(([id]) => id);
   }
 
   resolveGroup(group: string, name: string): Asset {
@@ -262,7 +542,108 @@ export class AssetRegistry {
   }
 }
 
-export function place(scene: Scene, iconId: string, x: number, y: number, size = 64, options: { registry?: AssetRegistry | null } = {}): ElementLike {
+function registryFromLoadedCustomPack(loaded: LoadedCustomPack): AssetRegistry {
+  const assets: Record<string, Asset> = {};
+  const aliases: Record<string, string> = {};
+  const order: string[] = [];
+
+  for (const item of loaded.assets) {
+    const asset = new Asset(item.id, item.filename, item.data, {
+      group: item.group,
+      name: item.name,
+      code: item.code,
+      groupIndex: item.groupIndex,
+      iconIndex: item.iconIndex,
+      aliases: item.aliases,
+      mimeType: item.mimeType,
+    });
+    assets[asset.id] = asset;
+    order.push(asset.id);
+    for (const alias of assetAliases(asset)) {
+      aliases[alias] ??= asset.id;
+    }
+  }
+
+  return new AssetRegistry(assets, { aliases, order });
+}
+
+export async function loadConfiguredAssets(
+  options: LoadConfiguredAssetsOptions = {},
+): Promise<AssetRegistry> {
+  const settings = await resolveSettings({
+    start: options.start,
+    project: options.project,
+    home: options.home,
+  });
+  return assembleConfiguredRegistry(settings.assetPacks ?? [], options);
+}
+
+export function loadConfiguredAssetsSync(
+  options: LoadConfiguredAssetsOptions = {},
+): AssetRegistry {
+  const settings = resolveSettingsSync({
+    start: options.start,
+    project: options.project,
+    home: options.home,
+  });
+  return assembleConfiguredRegistry(settings.assetPacks ?? [], options);
+}
+
+function assembleConfiguredRegistry(
+  configuredPacks: readonly ResolvedAssetPack[],
+  options: LoadConfiguredAssetsOptions,
+): AssetRegistry {
+  const configuredByName = new Map(configuredPacks.map((pack) => [pack.name, pack]));
+  const entries: MergeRegistryEntry[] = [];
+
+  if (options.packs !== undefined) {
+    for (const packName of options.packs) {
+      if (isBundledPack(packName)) {
+        entries.push({ registry: AssetRegistry.bundled(packName), prefix: packName });
+      } else {
+        const custom = configuredByName.get(packName);
+        if (!custom) {
+          const available = [...BUNDLED_PACKS, ...configuredPacks.map((p) => p.name)].join(", ");
+          throw new Error(`Unknown pack '${packName}'. Available: ${available}`);
+        }
+        entries.push({
+          registry: AssetRegistry.loadPack(custom.dir, { pack: custom.name }),
+          prefix: custom.name,
+        });
+      }
+    }
+    return AssetRegistry.merge(...entries);
+  }
+
+  const bundledToInclude: BundledPack[] = options.includeBundled === false
+    ? []
+    : options.includeBundled === true
+      ? ["trading", "general", "tech", "core"]
+      : Array.isArray(options.includeBundled)
+        ? [...options.includeBundled]
+        : ["core"];
+
+  for (const pack of bundledToInclude) {
+    entries.push({ registry: AssetRegistry.bundled(pack), prefix: pack });
+  }
+
+  // Merge lower-precedence custom packs first so higher-precedence packs win unprefixed ID collisions:
+  // user library -> user explicit -> project library -> project explicit.
+  const userLibraryPacks = configuredPacks.filter((pack) => pack.source === "user" && Boolean(pack.library));
+  const userExplicitPacks = configuredPacks.filter((pack) => pack.source === "user" && !pack.library);
+  const projectLibraryPacks = configuredPacks.filter((pack) => pack.source === "project" && Boolean(pack.library));
+  const projectExplicitPacks = configuredPacks.filter((pack) => pack.source === "project" && !pack.library);
+  for (const pack of [...userLibraryPacks, ...userExplicitPacks, ...projectLibraryPacks, ...projectExplicitPacks]) {
+    entries.push({
+      registry: AssetRegistry.loadPack(pack.dir, { pack: pack.name }),
+      prefix: pack.name,
+    });
+  }
+
+  return AssetRegistry.merge(...entries);
+}
+
+export function place(scene: Scene, iconId: string, x: number, y: number, size = 64, options: { registry?: AssetRegistry | null; tint?: string } = {}): ElementLike {
   return scene.placeAsset(iconId, x, y, size, options);
 }
 
@@ -273,7 +654,7 @@ export function placeRect(
   y: number,
   w: number,
   h: number,
-  options: { registry?: AssetRegistry | null } = {},
+  options: { registry?: AssetRegistry | null; tint?: string } = {},
 ): ElementLike {
   return scene.placeAssetRect(iconId, x, y, w, h, options);
 }
@@ -364,10 +745,9 @@ function bundledCatalog(): LoadedBundledCatalog {
     BUNDLED_ASSET_PACKS.map((pack) => [pack, readBundledManifest(pack)]),
   ) as Record<BundledAssetPack, ParsedAssetManifest>;
   const descriptors = validateBundledCatalog(manifests);
-  const byPack = {
-    core: new Map<string, AssetDescriptor>(),
-    trading: new Map<string, AssetDescriptor>(),
-  };
+  const byPack = Object.fromEntries(
+    BUNDLED_PACKS.map((pack) => [pack, new Map<string, AssetDescriptor>()]),
+  ) as Record<BundledPack, Map<string, AssetDescriptor>>;
   const entries: AssetCatalogEntry[] = [];
   let offset = 0;
   for (const pack of BUNDLED_PACKS) {
@@ -401,41 +781,180 @@ function legacyManifestItem(item: AssetManifestItem): AssetManifestItem {
   };
 }
 
-export function assetsMain(argv = process.argv.slice(2)): number {
+const BUNDLED_PACK_PURPOSE: Readonly<Record<BundledPack, string>> = {
+  core: "AI agents, data pipelines, and 24px architecture outlines",
+  trading: "Markets, order books, positions, derivatives, and risk",
+  general: "People, study, process flows, decisions, time, and status",
+  tech: "Hardware, OS, data structures, algorithms, cloud, and devtools",
+};
+
+const DEFAULT_LIST_LIMIT = 16;
+
+export interface AssetsCliContext {
+  start?: string;
+  project?: string;
+  home?: string;
+}
+
+export function assetsMain(argv = process.argv.slice(2), context: AssetsCliContext = {}): number {
   try {
-    const args = parseAssetsArgs(argv);
-    if (args.help || !args.command) {
+    const preArgs = parseAssetsArgs(argv);
+    if (preArgs.help || !preArgs.command) {
       printAssetsUsage();
-      return args.command ? 0 : 2;
-    }
-    if (args.command === "packs") {
-      print(args.json ? JSON.stringify(BUNDLED_PACKS) : BUNDLED_PACKS.join("\n"));
-      return 0;
+      return preArgs.command ? 0 : 2;
     }
 
-    if (args.command === "search") {
-      const results = searchAssets(args.query ?? "", {
-        packs: args.searchPacks,
-        limit: args.limit,
-      });
-      const projected = results.map((result) => ({
-        result,
-        descriptor: getAssetDescriptor(result.pack, result.id),
-      }));
-      if (args.json) {
-        print(JSON.stringify(projected, null, 2));
-      } else if (projected.length === 0) {
-        print("No matching assets.");
+    const settings = resolveSettingsSync({
+      start: context.start,
+      project: preArgs.project ?? context.project,
+      home: context.home,
+    });
+    const configuredPacks = settings.assetPacks ?? [];
+    const configuredByName = new Map(configuredPacks.map((pack) => [pack.name, pack]));
+    const allPacks = [...BUNDLED_PACKS, ...configuredPacks.map((pack) => pack.name)];
+
+    if (preArgs.command === "packs") {
+      if (preArgs.json) {
+        print(JSON.stringify(allPacks));
       } else {
-        print(formatSearchResults(projected, args.language));
+        const lines: string[] = [];
+        for (const pack of BUNDLED_PACKS) {
+          const count = bundledCatalog().byPack[pack].size;
+          lines.push(`${pack}\t${count}\tbundled\t${BUNDLED_PACK_PURPOSE[pack]}`);
+        }
+        for (const pack of configuredPacks) {
+          try {
+            const loaded = loadCustomPack(pack.dir, pack.name);
+            lines.push(`${pack.name}\t${loaded.assets.length}\t${pack.source}\t${loaded.description ?? "Custom asset pack"}`);
+          } catch {
+            lines.push(`${pack.name}\t0\t${pack.source}\tCustom asset pack (unreadable path)`);
+          }
+        }
+        print(lines.join("\n"));
       }
       return 0;
     }
 
-    const registry = AssetRegistry.bundled(args.pack);
-    if (args.command === "groups") {
+    if (preArgs.command === "search") {
+      const selectedPacks = resolveSearchPackNames(preArgs.rawPacks, allPacks);
+      const selectedBundled = selectedPacks.filter(isBundledPack);
+      const selectedCustom = selectedPacks
+        .map((name) => configuredByName.get(name))
+        .filter((pack): pack is ResolvedAssetPack => Boolean(pack));
+
+      // Fast path when only bundled packs are searched: preserve exact bundled behavior.
+      if (selectedCustom.length === 0) {
+        const bundledPacksArg: readonly BundledPack[] | "all" =
+          selectedBundled.length === BUNDLED_PACKS.length ? "all" : selectedBundled;
+        const results = searchAssets(preArgs.query ?? "", {
+          packs: bundledPacksArg,
+          group: preArgs.group ?? undefined,
+          limit: preArgs.limit,
+        });
+        const projected = results.map((result) => ({
+          result,
+          descriptor: getAssetDescriptor(result.pack, result.id),
+        }));
+        if (preArgs.json) {
+          print(JSON.stringify(projected, null, 2));
+        } else if (projected.length === 0) {
+          print("No matching assets.");
+        } else {
+          print(formatSearchResults(projected, preArgs.language, preArgs.explain));
+        }
+        return 0;
+      }
+
+      const limit = preArgs.limit ?? 5;
+      const mergedHits: Array<{
+        result: AssetSearchResult | CustomAssetSearchResult;
+        descriptor: AssetDescriptor | CustomAssetDescriptor;
+        exactClass: number;
+        matchedTokenCount: number;
+      }> = [];
+
+      if (selectedBundled.length > 0) {
+        const bundledPacksArg: readonly BundledPack[] | "all" =
+          selectedBundled.length === BUNDLED_PACKS.length ? "all" : selectedBundled;
+        const bundledResults = searchAssets(preArgs.query ?? "", {
+          packs: bundledPacksArg,
+          group: preArgs.group ?? undefined,
+          limit: Math.max(limit * 4, 100),
+        });
+        for (const result of bundledResults) {
+          const hasExactId = result.reasons.some((r) => r.field === "id" && r.match === "exact");
+          const hasExactAlias = result.reasons.some((r) => r.field === "alias" && r.match === "exact" && r.delta >= 10_000);
+          const hasExactToken = result.reasons.some((r) => r.match === "exact");
+          const exactClass = hasExactId ? 3 : hasExactAlias ? 2 : hasExactToken ? 1 : 0;
+          const matchedTokenCount = new Set(
+            result.reasons
+              .filter((r) => r.match !== "negative" && r.match !== "phrase" && r.delta < 10_000)
+              .map((r) => r.query_term),
+          ).size;
+          mergedHits.push({
+            result,
+            descriptor: getAssetDescriptor(result.pack, result.id),
+            exactClass,
+            matchedTokenCount,
+          });
+        }
+      }
+
+      for (const customPack of selectedCustom) {
+        const loaded = loadCustomPack(customPack.dir, customPack.name);
+        const hits: RankedCustomSearchHit[] = searchCustomPack(preArgs.query ?? "", loaded, {
+          group: preArgs.group ?? undefined,
+        });
+        for (const hit of hits) {
+          mergedHits.push(hit);
+        }
+      }
+
+      mergedHits.sort((left, right) => (
+        right.result.score - left.result.score
+        || right.exactClass - left.exactClass
+        || right.matchedTokenCount - left.matchedTokenCount
+        || codeUnitCompare(left.result.id, right.result.id)
+      ));
+
+      const projected = mergedHits.slice(0, limit).map(({ result, descriptor }) => ({
+        result,
+        descriptor,
+      }));
+
+      if (preArgs.json) {
+        print(JSON.stringify(projected, null, 2));
+      } else if (projected.length === 0) {
+        print("No matching assets.");
+      } else {
+        print(formatSearchResults(projected, preArgs.language, preArgs.explain));
+      }
+      return 0;
+    }
+
+    const selectedPackName = preArgs.rawPacks.length === 0 ? "core" : preArgs.rawPacks[0];
+    let registry: AssetRegistry;
+    let labelsById = new Map<string, string>();
+    if (isBundledPack(selectedPackName)) {
+      registry = AssetRegistry.bundled(selectedPackName);
+      for (const [id, descriptor] of bundledCatalog().byPack[selectedPackName].entries()) {
+        labelsById.set(id, descriptor.labels.en);
+      }
+    } else {
+      const configured = configuredByName.get(selectedPackName);
+      if (!configured) {
+        throw new Error(`Unknown pack '${selectedPackName}'. Available: ${allPacks.join(", ")}`);
+      }
+      const loaded = loadCustomPack(configured.dir, configured.name);
+      registry = registryFromLoadedCustomPack(loaded);
+      for (const item of loaded.assets) {
+        labelsById.set(item.id, item.descriptor.labels.en);
+      }
+    }
+
+    if (preArgs.command === "groups") {
       const groups = registry.groups();
-      if (args.json) {
+      if (preArgs.json) {
         print(JSON.stringify(groups, null, 2));
       } else {
         print(Object.entries(groups).map(([group, ids]) => `${group}: ${ids.length}`).join("\n"));
@@ -443,29 +962,60 @@ export function assetsMain(argv = process.argv.slice(2)): number {
       return 0;
     }
 
-    if (args.command === "list") {
+    if (preArgs.command === "list") {
       let assets = registry.items();
-      if (args.group) {
-        const group = slug(args.group);
-        assets = assets.filter((asset) => asset.group === group);
+      if (preArgs.group) {
+        const group = slug(preArgs.group);
+        assets = assets.filter((asset) => slug(asset.group) === group);
       }
-      print(args.json ? JSON.stringify(assets.map(assetDict), null, 2) : assets.map((asset) => asset.id).join("\n"));
+      const total = assets.length;
+      const offset = preArgs.offset ?? 0;
+      if (preArgs.json) {
+        const page = preArgs.limit !== undefined || preArgs.offset !== undefined
+          ? assets.slice(offset, preArgs.limit !== undefined ? offset + preArgs.limit : undefined)
+          : assets;
+        print(JSON.stringify(page.map(assetDict), null, 2));
+        return 0;
+      }
+      const limit = preArgs.limit ?? DEFAULT_LIST_LIMIT;
+      const page = assets.slice(offset, offset + limit);
+      if (page.length === 0) {
+        print(total === 0 ? "No matching assets." : `No assets at offset ${offset} (${total} total).`);
+        return 0;
+      }
+      const lines = page.map((asset) => {
+        const label = labelsById.get(asset.id) || asset.name || asset.id;
+        return `${selectedPackName}:${asset.id}  ${label}`;
+      });
+      if (page.length < total || preArgs.limit !== undefined || preArgs.offset !== undefined) {
+        const start = offset + 1;
+        const end = offset + page.length;
+        const nextHint = end < total ? `; next: --offset ${end}` : "";
+        lines.push(`Showing ${start}-${end} of ${total}${nextHint}`);
+      }
+      print(lines.join("\n"));
       return 0;
     }
 
-    if (args.command === "show") {
-      if (!args.assetId) {
+    if (preArgs.command === "show") {
+      if (!preArgs.assetId) {
         throw new Error("show requires an asset id");
       }
-      print(JSON.stringify(registry.describe(args.assetId), null, 2));
+      print(JSON.stringify(registry.describe(preArgs.assetId), null, 2));
       return 0;
     }
 
-    if (args.command === "export") {
-      if (!args.target) {
+    if (preArgs.command === "export") {
+      if (!preArgs.target) {
         throw new Error("export requires a target directory");
       }
-      print(exportBundledAssets(args.target, args.pack));
+      if (!isBundledPack(selectedPackName)) {
+        const configured = configuredByName.get(selectedPackName);
+        throw new Error(
+          `export is only supported for bundled packs (${BUNDLED_PACKS.join(", ")}). Custom pack '${selectedPackName}' already lives at '${configured?.dir ?? ""}'.`,
+        );
+      }
+      print(exportBundledAssets(preArgs.target, selectedPackName));
       return 0;
     }
 
@@ -478,8 +1028,8 @@ export function assetsMain(argv = process.argv.slice(2)): number {
 }
 
 interface ParsedAssetsArgs {
-  pack: BundledPack;
-  searchPacks: readonly BundledPack[] | "all";
+  rawPacks: string[];
+  project: string | undefined;
   json: boolean;
   group: string | null;
   command: string | null;
@@ -487,16 +1037,21 @@ interface ParsedAssetsArgs {
   target: string | null;
   query: string | null;
   limit: number | undefined;
+  offset: number | undefined;
   language: "en" | "ru";
+  explain: boolean;
   help: boolean;
 }
 
 function parseAssetsArgs(argv: string[]): ParsedAssetsArgs {
   let json = false;
   let group: string | null = null;
+  let project: string | undefined;
   let help = false;
   let limit: number | undefined;
+  let offset: number | undefined;
   let language: "en" | "ru" = "en";
+  let explain = false;
   const packValues: string[] = [];
   const positional: string[] = [];
 
@@ -504,15 +1059,23 @@ function parseAssetsArgs(argv: string[]): ParsedAssetsArgs {
     const arg = argv[index];
     if (arg === "--pack") {
       packValues.push(requiredOptionValue(argv, ++index, "--pack"));
+    } else if (arg === "--project") {
+      project = requiredOptionValue(argv, ++index, "--project");
     } else if (arg === "--json") {
       json = true;
     } else if (arg === "--group") {
       group = requiredOptionValue(argv, ++index, "--group");
     } else if (arg === "--limit") {
-      const raw = requiredOptionValue(argv, ++index, "--limit");
+      const raw = requiredNumberOptionValue(argv, ++index, "--limit");
       limit = Number(raw);
       if (!Number.isInteger(limit) || limit <= 0) {
         throw new Error("--limit must be a positive integer");
+      }
+    } else if (arg === "--offset") {
+      const raw = requiredNumberOptionValue(argv, ++index, "--offset");
+      offset = Number(raw);
+      if (!Number.isInteger(offset) || offset < 0) {
+        throw new Error("--offset must be a non-negative integer");
       }
     } else if (arg === "--lang") {
       const raw = requiredOptionValue(argv, ++index, "--lang");
@@ -520,6 +1083,8 @@ function parseAssetsArgs(argv: string[]): ParsedAssetsArgs {
         throw new Error("--lang must be 'en' or 'ru'");
       }
       language = raw;
+    } else if (arg === "--explain") {
+      explain = true;
     } else if (arg === "--help" || arg === "-h") {
       help = true;
     } else if (arg.startsWith("-")) {
@@ -531,34 +1096,57 @@ function parseAssetsArgs(argv: string[]): ParsedAssetsArgs {
 
   const command = positional[0] ?? null;
   if (command === "search") {
-    if (group !== null) {
-      throw new Error("--group is not valid for search");
+    if (offset !== undefined) {
+      throw new Error("--offset is not valid for search");
     }
-    const searchPacks = parseSearchPacks(packValues);
     return {
-      pack: "core",
-      searchPacks,
+      rawPacks: packValues,
+      project,
       json,
-      group: null,
+      group,
       command,
       assetId: null,
       target: null,
       query: positional.slice(1).join(" "),
       limit,
+      offset: undefined,
       language,
+      explain,
       help,
     };
   }
-  if (limit !== undefined || language !== "en") {
-    throw new Error("--limit and --lang are valid only for search");
+  if (command === "list") {
+    if (language !== "en" || explain) {
+      throw new Error("--lang and --explain are valid only for search");
+    }
+    if (packValues.length > 1) {
+      throw new Error("Existing asset commands accept exactly one --pack");
+    }
+    return {
+      rawPacks: packValues,
+      project,
+      json,
+      group,
+      command,
+      assetId: null,
+      target: null,
+      query: null,
+      limit,
+      offset,
+      language,
+      explain: false,
+      help,
+    };
+  }
+  if (limit !== undefined || offset !== undefined || language !== "en" || explain) {
+    throw new Error("--limit, --offset, --lang, and --explain are not valid for this command");
   }
   if (packValues.length > 1) {
     throw new Error("Existing asset commands accept exactly one --pack");
   }
-  const pack = packValues.length === 0 ? "core" : parsePack(packValues[0]);
   return {
-    pack,
-    searchPacks: "all",
+    rawPacks: packValues,
+    project,
     json,
     group,
     command,
@@ -566,7 +1154,9 @@ function parseAssetsArgs(argv: string[]): ParsedAssetsArgs {
     target: command === "export" ? positional[1] ?? null : null,
     query: null,
     limit: undefined,
+    offset: undefined,
     language,
+    explain: false,
     help,
   };
 }
@@ -583,25 +1173,41 @@ function requiredOptionValue(
   return value;
 }
 
-function parseSearchPacks(values: readonly string[]): readonly BundledPack[] | "all" {
+function requiredNumberOptionValue(
+  argv: readonly string[],
+  index: number,
+  option: string,
+): string {
+  const value = argv[index];
+  if (!value || (value.startsWith("-") && !/^-\d/.test(value))) {
+    throw new Error(`${option} requires a value`);
+  }
+  return value;
+}
+
+function resolveSearchPackNames(values: readonly string[], allPacks: readonly string[]): string[] {
   if (values.length === 0) {
-    return "all";
+    return [...allPacks];
   }
   if (values.includes("all")) {
     if (values.length !== 1) {
       throw new Error("--pack all cannot be combined with another pack");
     }
-    return "all";
+    return [...allPacks];
   }
-  const requested = new Set(values.map(parsePack));
-  return BUNDLED_PACKS.filter((pack) => requested.has(pack));
+  const available = new Set(allPacks);
+  const requested = new Set<string>();
+  for (const value of values) {
+    if (!available.has(value)) {
+      throw new Error(`Unknown pack '${value}'. Available: ${allPacks.join(", ")}`);
+    }
+    requested.add(value);
+  }
+  return allPacks.filter((pack) => requested.has(pack));
 }
 
-function parsePack(value: string | undefined): BundledPack {
-  if (value === "core" || value === "trading") {
-    return value;
-  }
-  throw new Error(`Unknown pack '${value}'. Available: ${BUNDLED_PACKS.join(", ")}`);
+function isBundledPack(value: string): value is BundledPack {
+  return BUNDLED_PACKS.includes(value as BundledPack);
 }
 
 function assertPack(pack: string): asserts pack is BundledPack {
@@ -624,18 +1230,48 @@ function assetAliases(asset: Asset): Set<string> {
   }
   if (asset.group && asset.name) {
     aliases.add(`${asset.group}:${asset.name}`);
+    const normGroup = slug(asset.group);
+    const normName = slug(asset.name);
+    if (normGroup && normName) {
+      aliases.add(`${normGroup}:${normName}`);
+    }
   }
   return aliases;
 }
 
 function slug(value: string): string {
-  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return normalizeGroupSlug(value);
+}
+
+function levenshteinBounded(left: string, right: string, maxDistance: number): number {
+  if (Math.abs(left.length - right.length) > maxDistance) {
+    return maxDistance + 1;
+  }
+  let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= left.length; i += 1) {
+    const current = [i];
+    let rowMin = i;
+    for (let j = 1; j <= right.length; j += 1) {
+      const cost = left.charCodeAt(i - 1) === right.charCodeAt(j - 1) ? 0 : 1;
+      const value = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + cost);
+      current[j] = value;
+      if (value < rowMin) {
+        rowMin = value;
+      }
+    }
+    if (rowMin > maxDistance) {
+      return maxDistance + 1;
+    }
+    previous = current;
+  }
+  return previous[right.length];
 }
 
 function assetDict(asset: Asset): Record<string, unknown> {
   return {
     id: asset.id,
     filename: asset.filename,
+    mimeType: asset.mimeType,
     group: asset.group,
     name: asset.name,
     code: asset.code,
@@ -647,37 +1283,55 @@ function assetDict(asset: Asset): Record<string, unknown> {
 
 function formatSearchResults(
   items: ReadonlyArray<{
-    result: AssetSearchResult;
-    descriptor: AssetDescriptor;
+    result: AssetSearchResult | CustomAssetSearchResult;
+    descriptor: AssetDescriptor | CustomAssetDescriptor;
   }>,
   language: "en" | "ru",
+  explain: boolean,
 ): string {
   return items.flatMap(({ result, descriptor }, index) => {
-    const lines = [
-      `${index + 1}. ${result.pack}:${result.id} (score ${result.score})`,
-      `   EN: ${descriptor.labels.en}`,
-      `   RU: ${descriptor.labels.ru}`,
-      `   ${language.toUpperCase()}: ${descriptor.descriptions[language]}`,
-    ];
-    for (const item of result.reasons) {
-      const delta = item.delta >= 0 ? `+${item.delta}` : String(item.delta);
-      lines.push(
-        `   ${delta} ${item.match} ${item.field}: ${item.query_term} -> ${item.matched_term}`,
-      );
+    const scoreTag = explain ? ` (score ${result.score})` : "";
+    let lines: string[];
+    if (language === "ru") {
+      lines = [
+        `${index + 1}. ${result.pack}:${result.id} [${descriptor.group}]${scoreTag}`,
+        `   EN: ${descriptor.labels.en}`,
+      ];
+      if (descriptor.labels.ru) {
+        lines.push(`   RU: ${descriptor.labels.ru}`);
+      }
+      const description = descriptor.descriptions.ru || descriptor.descriptions.en;
+      if (description) {
+        lines.push(`   RU: ${description}`);
+      }
+    } else {
+      const description = descriptor.descriptions.en;
+      const descSuffix = description ? `: ${description}` : "";
+      lines = [
+        `${index + 1}. ${result.pack}:${result.id} [${descriptor.group}] — ${descriptor.labels.en}${descSuffix}${scoreTag}`,
+      ];
+    }
+    if (explain) {
+      for (const item of result.reasons) {
+        const delta = item.delta >= 0 ? `+${item.delta}` : String(item.delta);
+        lines.push(
+          `   ${delta} ${item.match} ${item.field}: ${item.query_term} -> ${item.matched_term}`,
+        );
+      }
     }
     return lines;
   }).join("\n");
 }
 
 function printAssetsUsage(): void {
-  const text = `Usage: locus-draw assets [--pack core|trading|all] <command> [options]
+  const text = `Usage: locus-draw assets [--pack PACK|all] [--project DIR] <command> [options]
 
 Commands:
-  packs
+  packs [--json]
   groups [--json]
-  list [--group GROUP] [--json]
+  list [--group GROUP] [--limit N] [--offset M] [--json]
   show ASSET_ID
-  search QUERY... [--pack core|trading|all] [--limit N] [--lang en|ru] [--json]
+  search QUERY... [--pack PACK|all] [--group GROUP] [--limit N] [--lang en|ru] [--explain] [--json]
   export TARGET
 `;
   writeFileSync(1, text);

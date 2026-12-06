@@ -64,7 +64,9 @@ describe("assets", () => {
     expect(registry.resolve("01-01").id).toBe(expected);
     expect(registry.resolveGroup("agents", "robot agent").id).toBe(expected);
     expect(registry.resolveIndex(1, 1).id).toBe(expected);
-    expect(() => registry.resolve("missing_icon")).toThrow(/Unknown asset id 'missing_icon'.*agents_robot_agent/s);
+    expect(() => registry.resolve("robot_agnt")).toThrow(
+      /Unknown asset id 'robot_agnt' \(\d+ assets in registry\)\. Closest matches: .*agents_robot_agent_01-01/,
+    );
   });
 
   it("loads trading and custom asset registries", () => {
@@ -223,7 +225,7 @@ describe("layout and geometry", () => {
       title: "Repository",
       iconId: "missing_folder",
       bullets: ["source folders"],
-    })).toThrow(/Unknown asset id 'missing_folder'.*server_stack/s);
+    })).toThrow(/Unknown asset id 'missing_folder' \(\d+ assets in registry\)\. Closest matches: .*arch_folder_03-09/);
   });
 
   it("fits section panels around real child bounds and keeps children below the header", () => {

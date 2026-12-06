@@ -101,4 +101,17 @@ const svg = await readFile(join(svgOutput, "scene.svg"), "utf8");
 assert.match(svg, /^<svg\b[^>]*viewBox="0 0 [1-9]\d* [1-9]\d*"/);
 assert.match(svg, /Request flow reused in two places/);
 assert.match(svg, /data:image\/svg\+xml;base64,/);
-console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG and SVG reuse.");
+
+const { Scene } = await import("@locus-forge/locus-draw");
+const { toHtmlDocument } = await import("@locus-forge/locus-draw/html");
+const htmlScene = new Scene({ target: "t3-html", seed: 11 });
+const htmlShape = htmlScene.ellipse(0, 0, 120, 48);
+htmlScene.group([htmlShape]).withBindingTarget(htmlShape).withSemanticId({ kind: "node", id: "entry", title: "Entry" });
+const t3Html = toHtmlDocument(htmlScene.renderHtml({ title: "Installed HTML check" }).artifact, { target: "t3" });
+assert.match(t3Html, /<svg\b[^>]*class="ld-svg"/);
+assert.match(t3Html, /<ellipse[^>]*data-locus-hit="node:entry"/);
+assert.ok(!t3Html.includes("No additional details available."));
+await htmlScene.writeHtml(join(root, "installed-html.html"), { target: "t3" });
+assert.ok((await readFile(join(root, "installed-html.html"), "utf8")).includes("<svg"));
+
+console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse and pure-Node HTML.");

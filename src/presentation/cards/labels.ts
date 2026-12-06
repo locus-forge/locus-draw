@@ -5,7 +5,7 @@ export const PRESENTATION_LANGUAGES = Object.freeze(['en', 'ru']);
 type TypeLabels = Record<string, string | undefined>;
 const labels = {
   en: {
-    types: { Person: 'Person', 'Software System': 'Software System', Container: 'Container', Component: 'Component', 'Data Store': 'Data Store', Artifact: 'Artifact', Decision: 'Decision' } satisfies TypeLabels,
+    types: { Person: 'Person', 'External Person': 'External Person', 'Software System': 'Software System', 'External Software System': 'External Software System', Container: 'Container', Component: 'Component', 'Data Store': 'Data Store', Database: 'Database', Artifact: 'Artifact', Decision: 'Decision' } satisfies TypeLabels,
     statuses: { current: 'Current', proposed: 'Proposed', unknown: 'Unknown' }, external: 'External',
     emphasis: { negative: 'Negative', positive: 'Positive', caution: 'Caution', accent: 'Accent' },
     flow: 'Call / dependency / flow', data: 'Data transfer',
@@ -19,7 +19,7 @@ const labels = {
     selection: 'Gold: selected · green: direct relationships. Highlights are temporary and are not exported. Escape closes details.',
   },
   ru: {
-    types: { Person: 'Человек', 'Software System': 'Программная система', Container: 'Контейнер', Component: 'Компонент', 'Data Store': 'Хранилище данных', Artifact: 'Артефакт', Decision: 'Решение' } satisfies TypeLabels,
+    types: { Person: 'Человек', 'External Person': 'Внешний человек', 'Software System': 'Программная система', 'External Software System': 'Внешняя программная система', Container: 'Контейнер', Component: 'Компонент', 'Data Store': 'Хранилище данных', Database: 'База данных', Artifact: 'Артефакт', Decision: 'Решение' } satisfies TypeLabels,
     statuses: { current: 'Действует', proposed: 'Предложение', unknown: 'Неизвестно' }, external: 'Внешний участник',
     emphasis: { negative: 'Ухудшение', positive: 'Улучшение', caution: 'Внимание', accent: 'Акцент' },
     flow: 'Вызов / зависимость / поток', data: 'Передача данных',

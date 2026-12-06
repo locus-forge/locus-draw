@@ -1,21 +1,24 @@
 # Choose a card presentation
 
 Use these profiles for schema-v1 JSON or C4 PlantUML with Draw's `LM_*` annotations.
-Set JSON `profile` or call `LM_Profile("editorial-v4")` after including `locus-map.puml`.
+Set JSON `profile` or call `LM_Profile("editorial-v5")` after including `locus-map.puml`.
 The CLI applies these recipes with `build --mode legacy`. A new output directory receives an editable Excalidraw scene and a PNG. Select `--style default` for crisp lettering or `--style handwritten` for Excalifont.
 
 | Reader's question | Choose | Visible cues |
 | --- | --- | --- |
-| Which action comes next? | [Title-first editorial](profiles/editorial-v4.md) | A verb-led title, optional metadata and explicit decision and object cues |
-| What is each element responsible for? | [Title-first C4](profiles/c4-modern-v2.md) | Name, bracketed C4 role and technology, then responsibility |
+| What is the system architecture (standard C4 overview)? | [Standard C4 cards (`c4-reference-v1`)](profiles/c4-reference-v1.md) (default) | Low-chroma C4 palette, localized `«…»` role tags, store cylinder, dashed boundaries, matching legend silhouettes |
+| Which action comes next with balanced type and title-fit widths? | [Balanced title-first editorial (`editorial-v5`)](profiles/editorial-v5.md) | `20/16/14/15/13` type scale, fixed `320/420/520` tiers, balanced multi-line title wrapping, optional `fit-title` width policy |
+| Which action comes next (legacy fixed 420 cap)? | [Title-first editorial (`editorial-v4`)](profiles/editorial-v4.md) | A verb-led title, optional metadata and explicit decision and object cues |
+| What is each element responsible for (opt-in editorial/pastel C4)? | [Title-first C4 (`c4-modern-v2`)](profiles/c4-modern-v2.md) | Opt-in warm pastel roles, role glyph, `[Role: Tech]` subline, per-node appearance overrides |
+| Which work items belong in a stream board or backlog? | `task-card-v1` | Identifier and status header, full wrapped title, summary, outcome rule, `compact` (`420`) or wide (`800`) column width, semantic `tone` accents |
 | What does each step do? | `editorial-v2` | Light cards, quiet borders, optional editorial emphasis |
 | Which steps are decisions, stores or external participants? | [Editorial role cards](profiles/editorial-v3.md) | Role glyphs, a hexagonal decision, a cylinder for storage, labeled external cards |
-| Which path is primary and which interactions support it? | [Modern C4](profiles/c4-modern-v1.md) | Role colors and badges, tinted boundaries, two authored connector weights and heads |
+| Which path is primary and which interactions support it (opt-in editorial C4)? | [Modern C4 (`c4-modern-v1`)](profiles/c4-modern-v1.md) | Opt-in warm pastel C4 palette, role badges, tinted boundaries, two authored connector weights and heads |
 | Which specific tool, file or check should readers recognize? | [Per-node appearance](node-appearance.md) on the profiles above | An optional catalog icon, role-compatible outline or short badge |
 
 Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for a literal match that distinguishes sibling nodes of the same role. Use at most three to five explicit catalog icons per view. Avoid busy multicolor icons inside decision hexagons and storage cylinders.
 
-On `editorial-v2` through `editorial-v4`, prefer `size: "extra-wide"` (420 units instead of 320, about 30% wider; PlantUML `$tags="extra-wide"`) when reasonable titles wrap onto multiple lines—especially in horizontal (`LR`) trees or longer-word languages such as Russian. Keeping titles on one line makes each card shorter so more sibling nodes fit on one screen, without turning cards into wide banners. For an orthogonal hub with many exclusive outgoing edges on one side (for example 8 or more), keep the hub at standard width or split its ports so the shorter widened edge does not hit `PORT_CAPACITY_EXCEEDED`.
+On `editorial-v5`, prefer schema-v1 JSON with `layout.cardWidthPolicy: { "mode": "fit-title" }` (default `560` cap, dense `512` cap, default `hexagonMaxWidth: 512`) or per-node `node.width` (`240..640`) when titles should stay on a single line across quantized modular steps `[320, 420, 480, 512, 560]`; any wrapped title still emits a single `CARD_TITLE_WRAP` summary with exact grid-width deltas. On `editorial-v2` through `editorial-v4`, prefer `size: "extra-wide"` (420 units instead of 320, about 30% wider; PlantUML `$tags="extra-wide"`) when reasonable titles wrap onto multiple lines—especially in horizontal (`LR`) trees or longer-word languages such as Russian. Keeping titles on one line makes each card shorter so more sibling nodes fit on one screen, without turning cards into wide banners. For an orthogonal hub with many exclusive outgoing edges on one side (for example 8 or more), keep the hub at standard width or split its ports so the shorter widened edge does not hit `PORT_CAPACITY_EXCEEDED`.
 
 ## Compare title-first cards
 

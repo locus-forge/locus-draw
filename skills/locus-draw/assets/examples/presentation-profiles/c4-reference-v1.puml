@@ -1,0 +1,49 @@
+@startuml c4-reference-v1
+!include <C4/C4_Component>
+!include ../../locus-map.puml
+
+LM_Language(en)
+LM_Profile("c4-reference-v1")
+LM_Question("How do standard C4 entities, boundaries, and legends appear in c4-reference-v1?")
+title Order Fulfillment · C4 Reference
+
+Person(customer, "Customer", "Browses the catalog and places orders.")
+LM_Technology(customer, "Web & Mobile")
+
+Boundary(platform, "Order Fulfillment Platform", $descr="[software system]") {
+  System(storefront, "Storefront System", "Serves product pages and checkout.")
+  LM_Technology(storefront, "Next.js")
+  Container(api, "Order API", "Node.js · HTTP", "Validates carts and starts checkout.")
+  Component(worker, "Fulfillment Worker", "OrderProcessor", "Dispatches paid orders and updates status.")
+  ContainerDb(db, "Orders Database", "PostgreSQL", "Stores orders, line items, and ledger state.")
+}
+
+System_Ext(provider, "Payment Provider", "Authorizes and settles card charges.")
+LM_Technology(provider, "REST API")
+
+LM_Rel("browse", customer, storefront, "Places order", "HTTPS")
+LM_Rel("checkout", storefront, api, "Submits checkout", "JSON/HTTPS")
+LM_Rel("charge", api, provider, "Charges card", "HTTPS")
+LM_Rel("enqueue", api, worker, "Enqueues job", "Queue", $tags="async")
+LM_Rel("persist", worker, db, "Writes state", "SQL")
+
+LM_Cell(customer, 0, 0)
+LM_Cell(storefront, 0, 1)
+LM_Cell(api, 0, 2)
+LM_Cell(worker, 1, 2)
+LM_Cell(db, 1, 1)
+LM_Cell(provider, 0, 3)
+LM_GridGap(150, 120)
+
+LM_Legend("C4 Reference Legend", $cardAnatomy="true")
+LM_LegendItem("person", "Person", "node:customer")
+LM_LegendItem("system", "Software System", "node:storefront")
+LM_LegendItem("container", "Container", "node:api")
+LM_LegendItem("component", "Component", "node:worker")
+LM_LegendItem("store", "Data Store", "node:db")
+LM_LegendItem("external", "External System", "node:provider")
+LM_LegendItem("boundary", "System Boundary", "area:platform")
+LM_LegendItem("sync", "Synchronous call", "relation:browse")
+LM_LegendItem("async", "Asynchronous event", "relation:enqueue")
+SHOW_LEGEND()
+@enduml

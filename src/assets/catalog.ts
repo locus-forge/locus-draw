@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 
-export const BUNDLED_ASSET_PACKS = ["core", "trading"] as const;
+export const BUNDLED_ASSET_PACKS = ["core", "trading", "general", "tech"] as const;
 export type BundledAssetPack = (typeof BUNDLED_ASSET_PACKS)[number];
+
+const LEGACY_NUMBERED_PACKS = new Set<string>(["core", "trading"]);
 
 export const ASSET_CATEGORIES = [
   "actor",
@@ -126,6 +128,7 @@ export interface AssetCatalogEntry {
 
 export interface AssetSearchOptions {
   packs?: readonly BundledAssetPack[] | "all";
+  group?: string;
   limit?: number;
 }
 
@@ -251,6 +254,10 @@ interface RankedAssetSearchResult extends AssetSearchResult {
   matchedTokenCount: number;
 }
 
+export function normalizeGroupSlug(value: string): string {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
 export function normalizeAssetSearchText(value: string): string {
   return (value.normalize("NFKC").toLowerCase().match(SEARCH_TOKEN) ?? []).join(" ");
 }
@@ -262,6 +269,7 @@ export function searchAssetCatalog(
   options: AssetSearchOptions = {},
 ): AssetSearchResult[] {
   const selectedPacks = normalizeSearchPacks(options.packs);
+  const selectedGroup = options.group !== undefined ? normalizeGroupSlug(options.group) : null;
   const limit = normalizeSearchLimit(options.limit);
   const normalizedQuery = normalizeAssetSearchText(query);
   if (!normalizedQuery) {
@@ -273,6 +281,9 @@ export function searchAssetCatalog(
   const ranked: RankedAssetSearchResult[] = [];
   for (const entry of entries) {
     if (!selectedPacks.has(entry.pack)) {
+      continue;
+    }
+    if (selectedGroup && normalizeGroupSlug(entry.descriptor.group) !== selectedGroup) {
       continue;
     }
     const scored = scoreDescriptor(
@@ -462,6 +473,9 @@ function descriptorSearchFields(
     localeIndex = 0,
   ): void => {
     values.forEach((value, valueIndex) => {
+      if (!value) {
+        return;
+      }
       const normalized = normalizeAssetSearchText(value);
       fields.push({
         field,
@@ -650,7 +664,7 @@ export function parseAssetManifest(raw: unknown, expectedPack?: string): ParsedA
     schema_version: 2,
     taxonomy_version: 1,
     pack,
-    assets: manifest.assets.map((item, index) => parseDescriptor(item, `assets[${index}]`)),
+    assets: manifest.assets.map((item, index) => parseDescriptor(item, `assets[${index}]`, pack)),
   };
   validateAssetManifestItems(parsed.assets, pack);
   return parsed;
@@ -707,14 +721,18 @@ export function validateBundledCatalog(
     if (manifest.pack !== pack) {
       fail(`${pack} manifest declares pack '${manifest.pack}'`);
     }
-    const legacy = manifest.assets.filter(item => !item.id.startsWith("arch_"));
-    if (legacy.length !== 64 || (pack === "trading" && legacy.length !== manifest.assets.length)) {
-      fail(`${pack} must retain its 64 legacy assets; architecture additions belong in core`);
+    if (pack === "core" || pack === "trading") {
+      const legacy = manifest.assets.filter(item => !item.id.startsWith("arch_"));
+      if (legacy.length !== 64 || (pack === "trading" && legacy.length !== manifest.assets.length)) {
+        fail(`${pack} must retain its 64 legacy assets; architecture additions belong in core`);
+      }
+    } else if (manifest.assets.length !== 64) {
+      fail(`${pack} must contain exactly 64 bundled assets`);
     }
     validateAssetManifestItems(manifest.assets, pack);
 
     for (const item of manifest.assets) {
-      const descriptor = parseDescriptor(item, `${pack}:${item.id ?? "<unknown>"}`);
+      const descriptor = parseDescriptor(item, `${pack}:${item.id ?? "<unknown>"}`, pack);
       if (ids.has(descriptor.id)) {
         fail(`duplicate asset id '${descriptor.id}'`);
       }
@@ -762,7 +780,7 @@ function parseManifestItem(raw: unknown, path: string): AssetManifestItem {
   return parsed;
 }
 
-function parseDescriptor(raw: unknown, path: string): AssetDescriptor {
+function parseDescriptor(raw: unknown, path: string, pack?: string): AssetDescriptor {
   const item = record(raw, path);
   knownKeys(item, DESCRIPTOR_KEYS, path);
   const base = parseManifestItem(
@@ -771,6 +789,7 @@ function parseDescriptor(raw: unknown, path: string): AssetDescriptor {
     )),
     path,
   );
+  const isLegacyPack = pack === undefined || LEGACY_NUMBERED_PACKS.has(pack);
   const name = nonEmptyString(item.name, `${path}.name`);
   const code = nonEmptyString(item.code, `${path}.code`);
   const group = nonEmptyString(item.group, `${path}.group`);
@@ -785,25 +804,32 @@ function parseDescriptor(raw: unknown, path: string): AssetDescriptor {
     viewBox: nonEmptyString(item.viewBox, `${path}.viewBox`),
     colors: stringArray(item.colors, `${path}.colors`, true),
     aliases: searchableArray(item.aliases, `${path}.aliases`, false),
-    labels: localizedText(item.labels, `${path}.labels`),
-    descriptions: localizedText(item.descriptions, `${path}.descriptions`),
+    labels: localizedText(item.labels, `${path}.labels`, isLegacyPack),
+    descriptions: localizedText(item.descriptions, `${path}.descriptions`, isLegacyPack),
     categories: enumArray(item.categories, ASSET_CATEGORIES, `${path}.categories`),
     domains: enumArray(item.domains, ASSET_DOMAINS, `${path}.domains`),
-    keywords: localizedTerms(item.keywords, `${path}.keywords`, true),
-    synonyms: localizedTerms(item.synonyms, `${path}.synonyms`, true),
-    negative_keywords: localizedTerms(item.negative_keywords, `${path}.negative_keywords`, false),
+    keywords: localizedTerms(item.keywords, `${path}.keywords`, true, isLegacyPack),
+    synonyms: localizedTerms(item.synonyms, `${path}.synonyms`, true, isLegacyPack),
+    negative_keywords: localizedTerms(item.negative_keywords, `${path}.negative_keywords`, false, false),
     visual_kind: enumValue(item.visual_kind, ASSET_VISUAL_KINDS, `${path}.visual_kind`),
     provenance: provenance(item.provenance, `${path}.provenance`),
   };
 
-  if (descriptor.id !== `${group}_${name}_${code}`) {
-    fail(`${path}.id must equal group + "_" + name + "_" + code`);
+  if (isLegacyPack) {
+    if (descriptor.id !== `${group}_${name}_${code}`) {
+      fail(`${path}.id must equal group + "_" + name + "_" + code`);
+    }
+  } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(descriptor.id)) {
+    fail(`${path}.id must be a lowercase kebab-case slug`);
   }
   if (descriptor.filename !== `${descriptor.id}.svg`) {
     fail(`${path}.filename must equal id + ".svg"`);
   }
   for (const [field, values] of searchableValues(descriptor)) {
     for (const value of values) {
+      if (!value) {
+        continue;
+      }
       searchableString(value, `${path}.${field}`);
     }
   }
@@ -865,21 +891,26 @@ function provenance(raw: unknown, path: string): AssetProvenance {
   return result;
 }
 
-function localizedText(raw: unknown, path: string): AssetLocalizedText {
+function localizedText(raw: unknown, path: string, requireRu: boolean): AssetLocalizedText {
   const value = record(raw, path);
   knownKeys(value, LOCALIZED_KEYS, path);
   return {
     en: searchableString(value.en, `${path}.en`),
-    ru: searchableString(value.ru, `${path}.ru`),
+    ru: !requireRu && value.ru === "" ? "" : searchableString(value.ru, `${path}.ru`),
   };
 }
 
-function localizedTerms(raw: unknown, path: string, nonEmpty: boolean): AssetLocalizedTerms {
+function localizedTerms(
+  raw: unknown,
+  path: string,
+  nonEmptyEn: boolean,
+  nonEmptyRu: boolean,
+): AssetLocalizedTerms {
   const value = record(raw, path);
   knownKeys(value, LOCALIZED_KEYS, path);
   return {
-    en: searchableArray(value.en, `${path}.en`, nonEmpty),
-    ru: searchableArray(value.ru, `${path}.ru`, nonEmpty),
+    en: searchableArray(value.en, `${path}.en`, nonEmptyEn),
+    ru: searchableArray(value.ru, `${path}.ru`, nonEmptyRu),
   };
 }
 
