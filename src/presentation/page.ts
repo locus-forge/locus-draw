@@ -917,10 +917,10 @@ function inspectAutoBelowNotes(model: DrawingModel, elements: ElementList, byId:
 function inspectFixedPageGeometry(model: DrawingModel, elements: ElementList, expectedParts: ReadonlyMap<string, ProtectedPart>, report: ElementReporter, budget: WorkBudget) {
   const sizes = new Map(model.nodes.map(node => [node.id, nodeSize(node, model.layout?.family ?? 'semantic', false, modelCardTemplate(model))]));
   const actualById = new Map(elements.map(element => [element.id, element]));
-  const mismatches = (widenBoundaries: boolean) => {
+  const mismatches = (widenBoundaries: boolean, widenAreas = widenBoundaries) => {
     let grid: GridLayout | undefined, boxes: Map<string, Box>;
     if (model.layout?.mode === 'grid') {
-      grid = resolveGridLayout(model, sizes, {budget, widenBoundaries});
+      grid = resolveGridLayout(model, sizes, {budget, widenBoundaries, widenAreas});
       boxes = new Map(model.nodes.map(node => [node.id, { ...sizes.get(node.id)!, ...grid!.positions[node.id] }]));
     } else if (model.layout?.mode === 'explicit' && model.layout.positions && model.nodes.every(node => Object.hasOwn(model.layout.positions!, node.id))) {
       boxes = new Map(model.nodes.map(node => [node.id, { ...sizes.get(node.id)!, ...model.layout.positions![node.id] }]));
@@ -939,9 +939,12 @@ function inspectFixedPageGeometry(model: DrawingModel, elements: ElementList, ex
     }
     return changed;
   };
-  const changed = mismatches(true);
+  const changed = mismatches(true, true);
   // A saved page must match one complete layout, including spanning notes, never a per-part mixture.
-  if (changed.length && model.layout?.mode === 'grid' && model.layout.grid?.gap && !mismatches(false).length) return;
+  if (changed.length && model.layout?.mode === 'grid') {
+    if (model.layout.areas?.length && model.layout.grid?.gap && !mismatches(true, false).length) return;
+    if ((model.layout.grid?.gap || model.layout.areas?.length) && !mismatches(false, false).length) return;
+  }
   for (const actual of changed) report('PAGE_PART_POSITION_CHANGED', actual,
     'Protected fixed-layout parts may move only with their complete page or area group.');
 }

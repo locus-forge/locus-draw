@@ -301,6 +301,7 @@ export interface DrawLayout {
     rows: { index: number; y: number; height: number }[];
     noteCells: Map<string, Box>;
     columnGaps: number[];
+    rowGaps: number[];
     gap: number[];
   };
 }
