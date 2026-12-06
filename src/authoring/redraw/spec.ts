@@ -4,8 +4,8 @@ import { AssetRegistry } from "../../assets/registry.js";
 import type { BundledPack } from "../../assets/registry.js";
 import { Scene } from "../scene.js";
 import { measureText } from "../text.js";
-import { Bounds, elementBounds } from "../bounds.js";
-import type { ElementLike, PlacedBlock, PointTuple } from "../bounds.js";
+import { Bounds, PlacedBlock, boundsFor, elementBounds } from "../bounds.js";
+import type { ElementLike, PointTuple } from "../bounds.js";
 import * as layout from "../layout.js";
 import {
   SEMANTIC_FIGURE_NAMES,
@@ -526,7 +526,7 @@ export function writeSemanticRedrawDiagram(
       section.cards.map((card) => {
         let block: PlacedBlock;
         if (card.figure === undefined) {
-          block = layout.iconPanel(scene, 0, 0, metrics.cardWidth, metrics.cardHeight, {
+          block = renderLegacyIconPanel(scene, 0, 0, metrics.cardWidth, metrics.cardHeight, {
             title: card.title,
             iconId: registry.resolve(card.iconId ?? card.icon_id ?? "").id,
             bullets: card.bullets,
@@ -830,6 +830,58 @@ function isNonConnectableFigure(
   figure: SemanticFigureName | undefined,
 ): boolean {
   return figure !== undefined && !isSemanticFigureConnectable(figure);
+}
+
+function renderLegacyIconPanel(
+  scene: Scene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  options: {
+    title: string;
+    iconId: string;
+    bullets: string[];
+    iconSize: number;
+    titleSize: number;
+    bulletSize: number;
+    bulletGap: number;
+  },
+): PlacedBlock {
+  // Preserves the frozen v1 byte layout for semantic redraw specs that omit `figure`.
+  const titleTop = 14;
+  if (options.bullets.length === 0) {
+    const titleHeight = measureText(options.title, { size: options.titleSize, width: w - 36 }).height;
+    const iconTop = titleTop + titleHeight + 14;
+    const bottomPadding = 18;
+    const finalHeight = Math.max(h, iconTop + options.iconSize + bottomPadding);
+    const elements: ElementLike[] = [
+      scene.rect(x, y, w, finalHeight, { strokeWidth: 1 }),
+      scene.text(x + 18, y + titleTop, options.title, { size: options.titleSize, w: w - 36, align: "center", textRole: "title" }),
+      scene.placeAsset(options.iconId, x + (w - options.iconSize) / 2, y + iconTop, options.iconSize),
+    ];
+    return new PlacedBlock(elements, boundsFor(elements)).withBindingTarget(elements[0]);
+  }
+  const iconTop = 50;
+  const bulletTop = Math.max(54, titleTop + measureText(options.title, { size: options.titleSize, width: w - 36 }).height + 18);
+  const bottomPadding = 20;
+  const bulletWidth = w - 125;
+  let currentY = 0;
+  let bulletsHeight = 0;
+  for (const item of options.bullets) {
+    const height = measureText(`- ${item}`, { size: options.bulletSize, width: bulletWidth }).height;
+    bulletsHeight = currentY + height;
+    currentY += Math.max(options.bulletGap, height + 4);
+  }
+  const finalHeight = Math.max(h, iconTop + options.iconSize + bottomPadding, bulletTop + bulletsHeight + bottomPadding);
+  const elements = layout.panel(scene, x, y, w, finalHeight, { title: options.title, titleSize: options.titleSize }).elements;
+  elements.push(scene.placeAsset(options.iconId, x + 28, y + iconTop, options.iconSize));
+  elements.push(...layout.bulletList(scene, x + 105, y + bulletTop, options.bullets, {
+    textSize: options.bulletSize,
+    lineGap: options.bulletGap,
+    width: bulletWidth,
+  }).elements);
+  return new PlacedBlock(elements, boundsFor(elements)).withBindingTarget(elements[0]);
 }
 
 function applyLegacyCardPalette(

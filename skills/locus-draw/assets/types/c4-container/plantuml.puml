@@ -5,6 +5,7 @@ title Loan requests · Library Loans containers
 LAYOUT_LEFT_RIGHT()
 skinparam shadowing false
 UpdateElementStyle("container", $bgColor="#2D6BA2")
+UpdateRelStyle("#000000", "#52647A")
 
 System_Boundary(library_loans, "Library Loans") {
   Container(reader_web, "Reader Web", "React", "Provides the loan request interface")
