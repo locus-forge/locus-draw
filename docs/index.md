@@ -2,10 +2,10 @@
 title: Locus Draw documentation
 type: index
 status: active
-updated: "2026-12-05T21:36:01Z"
-source_commit: "9650c7e7ec46"
+updated: "2026-12-06T01:41:25Z"
+source_commit: "3c51f6851c43"
 update_event: "user_request"
-context: "changes=XL files=44"
+context: "changes=L files=12"
 description: "Directs readers to authoring guides, interface contracts and system design."
 ---
 
@@ -21,6 +21,7 @@ can also export an authored scene and a PNG with `Scene.export()`.
 - [Draw with an agent](guides/author-with-an-agent/author-with-an-agent.md) — follow the skill from the reader's purpose to the handover.
 - [Use the bundled icons](guides/icon-packs.md) — inspect, search and place the core and trading SVGs.
 - [Build custom asset packs and libraries](guides/custom-libraries.md) — combine local SVG/PNG packs, JS card helpers, and companion domain skills.
+- [Searchable diagram catalog](catalog/index.html) ([JSON index](catalog/catalog.json)) — auto-generated English browser for all diagram categories, common-case patterns, HTML/SVG output, and Library v1 custom packs.
 - [Diagram type catalog](../skills/locus-draw/SKILL.md#choose-the-diagram-type) — available sources, editable scenes and PNGs.
 
 ## Look up a contract
