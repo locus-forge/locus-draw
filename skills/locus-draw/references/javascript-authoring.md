@@ -217,12 +217,13 @@ elements where their role calls for it. Keep the node IDs and edge directions.
 | Card | Prefer `nodeCard()` for text cards and adjust `card.frame` (`backgroundColor`, `strokeColor`, `roughness`). For custom frames, pass `color`, `strokeWidth`, `dashed`, `backgroundColor`, `roughness`, and `cornerRadius` to `scene.rect()`. |
 | Connector | Pass `color`, `strokeWidth`, `dashed`, and the desired `path` to `layout.connectRouted()`. Set `roughness` on the returned `arrow`. Use dashes consistently where they indicate a different kind of relation. |
 
-**Readable scale.** Start around 950–1400 px wide for document diagrams with
-26–34 px diagram titles, 18–22 px card titles, 15–18 px body text, and 14–15 px
-edge labels (see [C4 component](../assets/types/c4-component/draw-code.mjs)).
-Judge the exported PNG at its intended display size: if the canvas must grow
-wider, raise font sizes proportionally or stack/split sections rather than
-leaving 13–14 px copy on an oversized canvas.
+**Readable scale.** For fixed document images, 950–1400 px width with
+26–34 px titles, 18–22 px card titles, 15–18 px body text and 14–15 px edge labels
+is a starting point (see [C4 component](../assets/types/c4-component/draw-code.mjs)).
+Check the actual display size; change spacing/type or stack sections only when
+that preserves the request, and agree a required split. For a pannable canvas,
+keep text readable at working zoom and let the canvas grow in both dimensions
+without stacking or splitting requested adjacent groups.
 
 For a PlantUML-like appearance, start with clean strokes (`roughness = 0`)
 and the [visual grammar of the view](views.md). Excalifont can change the

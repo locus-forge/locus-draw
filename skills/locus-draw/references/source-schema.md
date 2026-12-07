@@ -243,7 +243,8 @@ below the glyph clearance.
 The editorial width and 13/15/19 type scale preserve the accepted slice-(a)
 rendered-text thresholds at the W2 transcription coordinates.
 
-`editorial-v2` is the standard for fresh editorial diagrams. It keeps the paper
+`editorial-v2` is a supported earlier profile; [card presentation](presentation-profiles.md)
+owns current defaults. It keeps the paper
 background, 320-unit default width and an optional accent node, with an unboxed muted 12-unit tag,
 20-unit title, secondary 13-unit technical identifier and 14-unit body. A thin
 subdued frame and small radius separate the card from the page. Card text and
