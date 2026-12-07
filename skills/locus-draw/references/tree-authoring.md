@@ -5,13 +5,17 @@ title, a large icon, and a bullet description that repeats the title. Default to
 **compact single-line nodes** and add boxes, inline icons, or secondary notes
 only when they carry genuinely new information.
 
+Use these recipes only for a real hierarchy. Independent parallel series need no artificial
+root; compose them directly with rows, columns and sections. Requested orientation, grouping and
+visible content take precedence over compact defaults and the example counts below.
+
 ## Choose the tree archetype
 
 | Reader's situation | Recommended API & style | Why it wins |
 | --- | --- | --- |
 | General branching hierarchy (3+ levels, up to ~25 nodes) | `layout.horizontalTree(scene, spec, { nodeStyle: "open-leaf" })` *(default when `iconId` is omitted)* | Lowest visual noise and smallest footprint (~80% less area than cards); color-coded branch pills with borderless single-line leaves. |
 | Same horizontal tree, but leaves must be framed boxes or binding targets | `layout.horizontalTree(scene, spec, { nodeStyle: "open-leaf", leafStyle: "pill" })` or `nodeStyle: "pill"` | Keeps slim ~38–42 px single-line rows while framing every leaf cleanly. |
-| 2-level groups with flat leaf lists (workstreams, experiments, deliverables) or cross-branch prerequisites | `layout.wbsTree(scene, spec)` | Keeps top-down WBS reading order at normal width (~960 px) via horizontal depth-1 groups and hanging vertical leaf spines; routes `secondaryEdges` cleanly below columns. Avoid > 4 top-level columns. |
+| 2-level groups with flat leaf lists (workstreams, experiments, deliverables) or cross-branch prerequisites | `layout.wbsTree(scene, spec)` | Keeps top-down WBS reading order at normal width (~960 px) via horizontal depth-1 groups and hanging vertical leaf spines; routes `secondaryEdges` cleanly below columns. For narrow fixed output, many columns may need another layout; a requested wide canvas can retain them. |
 | Narrow columns (≤ 720 px), status/progress checklists, or 15–40+ tasks | `layout.indentedTaskTree(scene, spec)` | Native-scale single-column outliner with rounded branch elbows, native vector status glyphs, branch rollups (`2/3`), and right-aligned status chips. |
 | Nodes genuinely carry distinct secondary facts (metric, SLA, owner, threshold) | `layout.horizontalTree(scene, spec, { nodeStyle: "slim-card" })` | Top-left compact icon (26–30 px) spanning title + 1-line `note`; cuts canvas area by ~66% compared to legacy stacked `iconPanel` cards. |
 
@@ -27,7 +31,8 @@ silhouettes, `slim-card` (`26–30 px`), or native `status` dots/glyphs instead.
 
 Vague instructions like *"write a short title"* cause models to drift into
 bureaucratic nouns, raw code IDs, or redundant descriptions. Follow this
-five-rule contract for every tree node:
+guidance for compact tree labels when wording is open. Preserve requested full titles, IDs
+and distinct metadata; use a richer card when needed rather than deleting them:
 
 1. **One scannable line (2–5 plain words, target ≤ 30 chars).** Never add a
    description or bullet that restates the title in slightly different words.

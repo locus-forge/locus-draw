@@ -4,7 +4,7 @@ This page covers the previous Draw dialect for Locus Map and existing sources
 (`--mode legacy` for `.puml`). For ordinary PlantUML, use [transfer](transfer.md).
 
 Decide the story, directed relationships and the roles before placement.
-Start a directed flow at the top and keep its outcome on the main path.
+For one directed flow without a requested orientation, start at the top and keep its outcome on the main path.
 Use the direction required by the view. Let long paths continue across the
 canvas at reading scale. Place supporting objects near the steps they serve.
 
@@ -26,13 +26,11 @@ not know roles: when a helper or record must sit on a particular side, add
 still stays between the path ends. In grid and explicit modes the declaration only
 checks the layout.
 Record the chosen orientation, ordered path and story roles with the build decisions.
-Retain evidence for each role in source-backed work. For Map, treat the build as ready only when
-`check.json` contains all four rows: `MAIN_PATH_TURNS`, `MAIN_PATH_ENTRY_NOT_FIRST`,
-`MAIN_PATH_RESULT_NOT_LAST` and `MAIN_PATH_GAP`, each with `passed: true`.
-A missing row (including an undeclared path) or `passed: false` means not ready;
-these rows retain warning severity even when they pass.
+Retain evidence for each role in source-backed work. This main-path recipe applies to a single
+straight flow; independent series need no invented common root or path. Map owns readiness and
+exceptions in its companion skill’s `references/checks.md`; inspect the requested order there.
 
-Start with `LM_MainPath` and without cells, positions or `LM_Row` so the engine
+For that single-flow recipe, start with `LM_MainPath` and without cells, positions or `LM_Row` so the engine
 places the graph automatically. Build and inspect the consumer's actual image
 against the chosen direction. Add the smallest alignment hint that fixes a
 specific relationship. Use manual cells when rows and columns themselves
@@ -53,8 +51,9 @@ explain the subject. Keep arrow direction clear and leave room for labels.
 - `LM_GridGap(x, y)` sets gaps from 24 to 240. Defaults are C4 `(72, 80)` and editorial `(48, 64)`.
   Start near 160 horizontally for labelled C4 neighbours, 96 for short editorial labels.
   Increase vertical spacing for labels crossing an area border. Empty rows/columns retain their gap.
-- More space also increases page size: five labelled C4 columns approach the width
-  limit. Shorten words or simplify the graph before continually widening it.
+- More space increases canvas and export bounds. There is no universal five-column limit.
+  Check the actual consumer or export diagnostic; preserve requested grouping and readable text.
+  Use the Map source multi-screen route when applicable, or report a concrete engine limit.
 
 ## Automatic placement
 
@@ -156,8 +155,8 @@ A vertical relation keeps its label beside the line; automatic width wrapping
 would increase the constrained height.
 
 When `LM_GridGap` (or JSON `layout.gap`) is absent, an adjacent pair that still
-needs room can increase the default gap. Growth is bounded by the page Fit
-allowance and 240 units; a declared gap is never changed. Obstacles and labels
+needs room can increase the default gap. The current engine bounds automatic growth by its page Fit
+allowance and 240 units (an algorithm limit, not a fixed-canvas authoring requirement); a declared gap is never changed. Obstacles and labels
 that still cannot fit retain the existing detour/refusal and diagnostics. On a
 dense page, inspect the result rather than relying on growth as a guaranteed fix.
 Moving a card in Map keeps the admitted label's line breaks and dimensions;

@@ -28,6 +28,11 @@ asks; do not add a note only to say a topic is absent. For a topic that applies,
 answer found only in Details does not count: put it on the canvas as a label or a
 note, or name it as omitted. An omission report does not satisfy required content.
 
+Compare canvas continuity or page boundaries, axes, grouping, chronology, adjacency, shared results
+and click targets with the original request or sketch. A green geometry report cannot accept their
+loss. For a pannable canvas use Fit for orientation, then inspect every region at reading zoom,
+including distant columns and long continuations. For fixed output inspect the requested size.
+
 Keep required stages, branches and guards visible when simplifying a view. Check
 reading order, the intended editorial emphasis and result labels, matching legend meanings, output language
 and readable text. Report actual checks and gaps; rendering is not factual review.
@@ -67,8 +72,9 @@ see [runtime outputs and refusals](runtime.md). Do not infer a passed build from
 Fix the drawing rather than the measure. Preserve required stages, branches,
 guards, facts and distinctions on the surface the user requested. Required canvas
 content stays on the canvas; requested Details content stays accessible there.
-Remove only genuine redundancy without weakening the agreed answer. If it still
-cannot fit, propose a split or scope change and let the user decide.
+Remove only genuine redundancy without weakening the agreed answer. If a real limit still blocks delivery, name the failing route, diagnostic, measured value/limit
+and affected requirement. Offer intent-preserving options first, then any split or scope change
+with its losses; let the user decide changes to the agreed result.
 
 Check label size at the reader's intended scale. Let the canvas grow with the
 flow when the delivery supports panning or scrolling. Move supporting
@@ -83,6 +89,7 @@ and routing. These preservation rules apply to every repair below.
 | `DECLARED_ROUTE_OBSTRUCTED` | Read the relation ID in `message`. If its cards overlap, or the relation is already rounded or orthogonal, move the cards or declare clear waypoints; shape changes will not help. Otherwise switch all relations to soft rounded bends: `LM_LineShape(rounded)` in `.puml`, replacing any other `linetype`, `LM_LineShape` and `LM_Shape`; `layout.routing: "rounded"` in `.map.json`, removing relation shape overrides. For one relation, add `LM_Shape("rel", rounded)`, or put it in place of that relation's existing `LM_Shape`; in `.map.json`, merge `{"id":"rel","shape":"rounded"}` into the existing relation object with that id, keeping its `from` and `to`; other relations may still fail. Use `orthogonal` (`skinparam linetype ortho` / `layout.routing: "orthogonal"`) only when sharp 90° corners are explicitly requested. Keep the quotes: a `Rel` ID contains a hyphen. In a sparse layout a larger gap may be enough. |
 | `CURVE_UNREADABLE` | Fresh builds only. Explicit curved routing refuses; an absent global setting allows a soft `rounded` retry with `DEFAULT_ROUTING_FALLBACK` in Draw CLI source builds. Read the relation ID and reason in `message`. **Label without a slot**, reason `No collision-free label slot remains on the final route set`: shorten that label. If the relation has waypoints, you can instead delete its `LM_Route` in `.puml` or its `route` in `.map.json`. If it has none, you can instead move the cards further apart with `LM_Position` / `layout.positions`, or `LM_GridGap` / `layout.gap` on a grid. Soft `rounded` routing may also help but is not guaranteed: waypoints stay and can keep the label blocked, and without them the conflict can move to another relation's label as `LABEL_NO_SLOT`. **Unreadable curve**, any other reason: first switch all relations to `rounded` as above. To keep curves, revise the named waypoints, port placement or card spacing. Changing one relation or wrapping labels alone may leave another unreadable curve. Any of these can expose a different refusal, so rebuild after each change. |
 | `LAYOUT_RESOURCE_LIMIT` | Keep the limit. Only an exhausted budget at `/layout/labels/<rel>` carries routing repairs. The budget is shared, so `<rel>` is where the search ran out and may not be the cause. If the relations are curved, switch all of them to `rounded` as above. To keep curves, the one-relation change or a `\n` in that relation's label may be enough but often is not. A larger gap can increase the search. For other resource refusals, reduce the named collection, text, coordinates or diagram size only within the preservation rules above; otherwise propose a split or scope change. Do not interpret every resource refusal as a routing problem. |
+| `RASTER_LIMIT` | Report measured export bounds and the raster limit; use the route-specific [export options](#raster-export-limits) below. Do not paginate the source just to clear export. |
 | `RENDERED_TEXT_MIN` | Use the reading scale defined by the consumer. For a Map source read by panning, use Map’s multi-screen checks. Apply a whole-image Fit limit when the requested delivery has fixed dimensions. |
 | `PAGE_PART_HIDDEN` | A card can cover an area heading after gaps shrink. Move the offending card/cell or restore enough space below the heading, then recheck the whole page; do not remove the heading or relax visibility checks. |
 | `EDGE_ROUTE_DETOUR` | Measured against the direct orthogonal distance between endpoint card boundaries (`> 4×`). If the label is wider than the corridor, insert `\n` in the label or create label room with a different anchor/gap. Otherwise move endpoints closer or reorder cells to clear the route. Recheck fit after enlarging gaps. |
@@ -95,8 +102,8 @@ Routing repairs are included in `message` alongside the existing `code` and
 must be checked by rebuilding. Draw's successful source build writes
 `diagnostics.json`; Map retains build refusals in stderr and failed `check.json`.
 
-Inspect the engine image at the intended reading scale. Follow the entry,
-core and result along the main path. Place helpers and records near the action
+Inspect the engine image at the intended reading scale. When the view has one main path, follow its entry,
+core and result. Place helpers and records near the action
 they support. Every label must
 be readable and associated with its own line; the legend must match real styles.
 Keep meaningful guards visible. A machine pass does not answer these reader questions.
@@ -124,7 +131,7 @@ When preparing a legacy diagram with a main path, check its [direction-first pla
 | Orientation before cells | The main path reads in the intended direction at a readable scale. Investigate visible crowding before splitting a path. |
 | Meaning and order | The entry is first and the outcome is last on the straight main path. Helpers and records sit near the steps they support. |
 | Declaration and record | `LM_MainPath` declares the ordered IDs and places them on one line in automatic mode. The decision trail records the orientation. |
-| Map readiness | `check.json` contains all four `MAIN_PATH_*` rows with `passed: true`; any missing row, `passed: false`, or `MAIN_PATH_MISSING` (an undeclared path) means not ready, unless the Map handoff records `none — <reason>` for a view without one flow; warning severity alone does not determine readiness |
+| Map readiness | `check.json` contains all four `MAIN_PATH_*` rows with `passed: true`; any missing row, `passed: false`, or `MAIN_PATH_MISSING` (an undeclared path) means not ready, unless the Map handoff records `none — <reason>` for a view without one flow; for an explicitly different reading order follow Map’s scoped path checks; warning severity alone does not determine readiness |
 | Crossing repair | No crossing was removed by folding the main path |
 
 ### Default routing and fallback
@@ -168,3 +175,37 @@ Import, compile and print preserve an absent global setting. A rebuild of an old
 `.map.json` without `routing` requests curves. Saved documents keep their stored
 geometry when opened or saved; a fallback document records the actual `rounded`
 routing, while `source.map.json` retains the author's absent setting.
+
+
+## Reader walkthrough cases
+
+These examples exercise the existing acceptance checks, not a universal diagram template.
+
+| Request | Author choice and reviewer check |
+| --- | --- |
+| Adjacent columns on one growing canvas, downward chronology and side conclusions | Compose columns from measured children; keep complete series and shared result connections. Inspect all regions at reading zoom. Pagination, a forced tree root or hidden conclusions fail even with green geometry. |
+| Fixed slide or print image | Check the delivered image at the requested size. A readable zoomed scene does not satisfy unreadable fixed output. |
+| Explicit nested pages or another reading order | Preserve that structure using a supported route/consumer. Trace page links and the requested order; defaults must not rotate or flatten it. |
+| PNG exceeds the export raster limit | Report `RASTER_LIMIT` and requested dimensions. Use the route-specific export options below only if the delivery allows them; retain a required PNG as unmet otherwise. Do not hide the failure by splitting the source. |
+| Ten sequential events, layout open | Compare TB with a clear snake when compactness helps; verify every transition. Do not generalize this chain choice to independent columns or an explicitly chosen layout. |
+
+## Raster export limits
+
+Draw browser exports render a 1× PNG first: at most 8192 pixels per side and
+16,777,216 pixels in area. Measure the export bounds (including padding) separately;
+the refusal message gives limits, not the actual dimensions. `build`, legacy builds
+and `scene.export()` stop before publishing scene/SVG when that PNG fails, including
+with `--svg` or `{ svg: true }`. Standalone Draw has no reduced-overview PNG switch.
+
+Choose only an alternative supported by the source route and the agreed delivery:
+
+- **JS scene:** `scene.write()` saves the editable scene without browser rasterization;
+  `scene.writeHtml()` provides the [HTML/SVG route](javascript-authoring.md#export-self-contained-html).
+  Check its supported features and output; these calls do not prove official browser restore.
+- **Ordinary PlantUML:** [native SVG](transfer.md#native-svg) uses `plantuml -tsvg`.
+  It keeps PlantUML rendering; Draw placement/detail directives remain comments there.
+- **Legacy Map source:** Map `build --source --multi-screen` produces its semantic
+  document and 1600×1000 overview PNG; verify its admission and all reading regions.
+
+A required full-size PNG remains unmet. Scaled-PNG or SVG-only browser export in
+standalone Draw would require an engine change, not a skill flag or hidden source split.

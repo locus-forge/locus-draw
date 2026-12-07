@@ -1,7 +1,8 @@
 # Choose a view and its visual grammar
 
 Use the [type catalog](../SKILL.md#choose-the-diagram-type) to choose the
-view from the reader's question. Use this page when you need the visual
+view from the reader's question. Profile and placement recipes below fill open choices only;
+use [card presentation](presentation-profiles.md) for current profile defaults. Use this page when you need the visual
 conventions behind that choice. Inspect the view at its intended scale
 before proposing an overview and a detail.
 
@@ -11,7 +12,10 @@ The layout and typography advice applies to PlantUML and
 [legacy dialect](plantuml.md). For ordinary PlantUML use
 [source styling](style.md) and [transfer details](details.md).
 
-| Legacy view | Legacy profile |
+The table shows illustrative legacy recipes; use [card presentation](presentation-profiles.md)
+for current defaults and the requested profile.
+
+| Legacy view | Example profile |
 | --- | --- |
 | C4 context, containers or components | `c4-reference-v1` |
 | Story strip or workflow graph | `editorial-v2` |
@@ -33,7 +37,7 @@ for a part within one container. The `Db` variants represent stores. The legacy 
 Center the card text. Show a type tag, a plain name, the known technology in
 square brackets, and one responsibility phrase.
 `LM_Tag(node, "")` suppresses a redundant tag; do not suppress distinctions the
-reader needs. A node's `$descr` should fit two lines; more belongs in `LM_Details`.
+reader needs. Keep `$descr` concise; move only supporting text to `LM_Details`, never content requested on the canvas.
 `$tags="wide"` can enlarge a C4 card, but it cannot fix a diagram with too much text.
 
 Label relations with actions such as "reserves stock". Place the label centered
@@ -48,7 +52,7 @@ the core centrally, stores under their writers and external services right or be
 
 ## Editorial: one story and one core
 
-Set `LM_Profile("editorial-v2")` for a new editorial diagram. Its muted tag, prominent
+The following recipe illustrates `LM_Profile("editorial-v2")`; it is not the default for every new editorial diagram. Its muted tag, prominent
 title and secondary technical identifier keep the reading hierarchy clear.
 Keep `editorial-v1` when continuing an existing v1 document without a deliberate
 regeneration; the packaged editorial example remains a v1 compatibility example.
@@ -69,8 +73,8 @@ at 14. Longer copy wraps and increases the height. Normal and `wide` cards are 2
 - For a data flow, label every relation with the data being moved.
 
 Use `header` as a short uppercase eyebrow, `title` as the topic and `LM_Question`
-as the question answered. Allow at most two short page notes for information the
-reader otherwise misses. A footer identifies the source revision and deliberate omissions.
+as the question answered. Keep page notes concise when wording is open, preserving requested notes within the
+schema limit (16). A footer identifies the source revision and deliberate omissions.
 
 ### Linear process
 
