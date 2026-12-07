@@ -82,7 +82,16 @@ For annotated directory trees, code/config walkthroughs, and side-rail notes, co
 
 See [File tree in JavaScript](js/type-file-tree.md) for the bound callout-rail composition and [Windowed walkthrough with numbered badges](common-cases.md#windowed-walkthrough-with-numbered-badges) for the arrow-free dense layout.
 
+For one long sequential chain with layout left open (for example ten events), compare a
+top-down path with a clearly ordered wrapped/snake layout when the delivery benefits from compactness.
+Keep each transition unambiguous at reading scale. This is a chain-specific choice, not a column,
+width or pagination rule for other diagrams; an explicit user layout takes precedence.
+
 ### Layout family choice
+
+Example widths, two-section counts and family defaults are illustrative. Size the composition from
+its actual groups and measured children. Preserve requested spatial relationships; independent
+columns can share a canvas without a tree root.
 
 Before drawing, choose a layout family and write down the reason in your working
 notes or final answer:

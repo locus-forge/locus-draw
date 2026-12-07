@@ -1,6 +1,6 @@
 # Choose a catalog icon
 
-Leave `iconId` unset to use the profile’s built-in role glyph. Set it only for a literal match that distinguishes sibling nodes of the same role. Use at most three to five explicit catalog icons per view. Avoid busy multicolor icons inside decision hexagons and storage cylinders.
+Follow [card presentation](presentation-profiles.md) for icon selection, consistent roles and visual restraint.
 
 For a **local server**, choose `data_server_stack_02-02` when its hosting role distinguishes it from another component. For a **Git checkout**, use `arch_git_repository_03-08`. An ordinary process step such as **Run the task build** starts with its title in `editorial-v4`. A database icon on a checkout suggests persistent application data.
 

@@ -2428,7 +2428,7 @@
       "key": "wbs-task-tree",
       "name": "Top-down WBS hybrid with cross-branch prerequisite",
       "group": "Tree authoring",
-      "description": "Top-down WBS hybrid with hanging leaf spines and one cross-branch prerequisite. 2-level groups with flat leaf lists (workstreams, experiments, deliverables) or cross-branch prerequisites: Keeps top-down WBS reading order at normal width (~960 px) via horizontal depth-1 groups and hanging vertical leaf spines; routes `secondaryEdges` cleanly below columns. Avoid > 4 top-level columns.",
+      "description": "Top-down WBS hybrid with hanging leaf spines and one cross-branch prerequisite. 2-level groups with flat leaf lists (workstreams, experiments, deliverables) or cross-branch prerequisites: Keeps top-down WBS reading order at normal width (~960 px) via horizontal depth-1 groups and hanging vertical leaf spines; routes `secondaryEdges` cleanly below columns. For narrow fixed output, many columns may need another layout; a requested wide canvas can retain them.",
       "guidePath": "skills/locus-draw/references/tree-authoring.md",
       "guideAnchor": "2-top-down-wbs-hybrid-with-cross-branch-prerequisite",
       "sourcePath": "skills/locus-draw/assets/common-cases/wbs-task-tree.mjs",

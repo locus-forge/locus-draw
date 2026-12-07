@@ -10,6 +10,12 @@ format and destination. Draw text uses PlantUML for layout and transfers its
 composition to Excalidraw. Draw code uses the public JS/TS API to compose
 scenes from data, templates, or explicit placement.
 
+Before choosing a template, retain the requested spatial model: continuous canvas or separate pages,
+reading axes, grouping, order, adjacency, visible conclusions and click targets. Repeated units in a
+sketch illustrate a pattern, not a universal column or node limit. Defaults fill open choices only.
+A pannable canvas may grow in width and height; use Fit for orientation and reading zoom for detail.
+Fixed slides, print sizes and explicitly requested pages keep their own delivery constraints.
+
 For schema-v1 diagrams, [choose the card presentation](references/presentation-profiles.md) (defaulting standard C4 overviews to `c4-reference-v1`, workflows to `editorial-v5`, and task boards to `task-card-v1`), select catalog icons, or customize a node.
 
 ## First setup and route
@@ -129,7 +135,9 @@ When the user wants to brainstorm or compare several visual styles before choosi
 
 ## Check and hand over
 
-Open the exported image at its intended size. Trace the path or message order, check
+First compare the actual composition with the request and reference, then inspect geometry.
+Pass the spatial requirements and any agreed deviations to the reviewer with the output.
+Open the exported image at its intended size; for a pannable scene inspect every reading region. Trace the path or message order, check
 endpoints, branch conditions and payload labels, and verify the text fits.
 Open the scene separately when editability matters. Use [checks](references/checks.md)
 for the appropriate evidence and [transfer diagnostics](references/transfer.md#diagnose-a-refusal)
