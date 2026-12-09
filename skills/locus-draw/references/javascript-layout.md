@@ -168,7 +168,10 @@ connector paths need to be predictable. Set the grid before drawing cards.
 
 Start with [compact trees and single-line labels](tree-authoring.md) before
 building a tree so nodes stay crisp and scannable instead of inflating into
-redundant title+description cards.
+redundant title+description cards. For living or frequently updated hierarchies,
+keep the tree nodes in JSON (`<name>.data.json` or `locus-draw tree-spec`)
+separate from rendering scripts — see
+[separate data, rendering, and HTML chrome](javascript-authoring.md#separate-data-rendering-and-html-chrome).
 
 - `horizontal-tree` (`layout.horizontalTree`) — left-to-right hierarchy. When
   `iconId` is omitted (or `nodeStyle: "open-leaf"` is passed), renders compact

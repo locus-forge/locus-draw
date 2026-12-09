@@ -2506,7 +2506,8 @@
         "Use `addHatchOverlay(scene, rect, { step, pad, color, strokeWidth, opacity, roughness })` to add deterministic clipped diagonal hatching across settled, archived, or draft cards.",
         "Themes: `\"t3-adaptive\"` (default Light/Dark CSS variables), `\"editorial\"`, and `\"sketch\"` (`sketchPalette: \"adaptive\" | \"paper\"`).",
         "Card and section titles (`nodeCard`, `layout.section`, `layout.calloutRail`, templates, or `scene.text(..., { textRole: \"title\" })`) render at `font-weight: 600` (`.ld-text-title`) while body, note, and monospace code rows stay regular weight.",
-        "Objects without `details`, extra `summary`, `sources`, structured inspector metadata (`breadcrumb`, `kindLabel`, `statusLabel`), or collapsible tree branches remain non-clickable and omit redundant hover tooltips or empty drawers."
+        "Objects without `details`, extra `summary`, `sources`, structured inspector metadata (`breadcrumb`, `kindLabel`, `statusLabel`), or collapsible tree branches remain non-clickable and omit redundant hover tooltips or empty drawers.",
+        "When a host page needs custom outer chrome (tabs, topbars, or a companion panel), compose the exported `toHtmlFragment(artifact, { instanceId, target, layout, initialSelection, locale })` inside a host-owned document instead of string-patching `toHtmlDocument()` output."
       ],
       "apiHints": [
         "@locus-forge/locus-draw/html",

@@ -161,6 +161,67 @@ or rendering inline inside T3 chat without launching Chromium:
 - Objects without `details`, extra `summary`, `sources`, structured inspector
   metadata (`breadcrumb`, `kindLabel`, `statusLabel`), or collapsible tree
   branches remain non-clickable and omit redundant hover tooltips or empty drawers.
+- When a host page needs custom outer chrome (tabs, topbars, or a companion
+  panel), compose the exported `toHtmlFragment(artifact, { instanceId, target, layout, initialSelection, locale })`
+  inside a host-owned document instead of string-patching `toHtmlDocument()` output.
+
+## Separate data, rendering, and HTML chrome
+
+Keep editable diagram facts small and readable by separating **domain data**,
+**scene rendering/components**, and **HTML viewer chrome**. Place code on the
+lowest tier that solves the task:
+
+| Tier | Where code lives | What belongs there | When to choose it |
+| --- | --- | --- | --- |
+| **1. Built-in Draw** | `@locus-forge/locus-draw` | `buildDiagramSpec`, `layout.*` (`horizontalTree`, `wbsTree`, `indentedTaskTree`, `indentedTree`, `calloutRail`, `section`), `nodeCard`, core primitives (`divider`, `insetPanel`, `keyValueRow`, `segmentBar`, `addHatchOverlay`), `locus-draw tree-spec`, and `scene.toHtml(...)` / `toHtmlFragment(...)`. | **Default first choice.** Covers most diagrams without bespoke card geometry or custom HTML/CSS/JS. |
+| **2. Shared Draw Library** | `<repo>/.locus/draw/library/library.json` (project) or `~/.locus-draw/library/library.json` (user) | Reusable `PlacedBlock` components (`components/*.mjs`), theme tokens and exported HTML option presets (`themes/*.mjs`), icon packs (`packs/*`), and domain `SKILL.md`. | Promote once **≥ 2 diagrams** or **≥ 2 repositories** share the same card grammar or theme (see [settings](settings.md#choose-the-scope-and-values)). |
+| **3. Diagram-local companions** | Beside the diagram (`<name>.data.json`, `<name>.mjs`, optional `<name>.render.mjs`, `<name>.css`, `<name>.client.js`) | Facts in `<name>.data.json`, a thin build entrypoint in `<name>.mjs`, bespoke scene assembly in `<name>.render.mjs`, and host-shell CSS/JS wrapped around `toHtmlFragment(...)`. | A **single** bespoke diagram whose data changes repeatedly or whose custom layout outgrows a short script. |
+
+**Split rules and thresholds:**
+
+- **Living or repeatedly updated data** (status boards, roadmaps, registries,
+  inventories, experiment logs): store facts in `<name>.data.json` from the
+  start (or use an owning CLI such as `locus-draw tree-spec` / `locus owner board`)
+  so content updates never touch rendering code. Use `<name>.data.mjs` (pure
+  exported object, zero logic) only when multiline Markdown or comments are
+  genuinely needed.
+- **Static one-off diagrams:** a single `<name>.mjs` file is fine up to
+  **150 nonblank lines** (inline data ≤ 60 lines, zero inline `<style>`/`<script>`
+  strings, and zero `html.replace(...)`). Split once the file exceeds **150
+  nonblank lines**, or earlier when a second diagram reuses the component or
+  custom HTML chrome is needed.
+- **Keep the entrypoint thin:** after splitting, keep `<name>.mjs` around
+  **15–50 lines** (reading data, calling the renderer, and writing outputs).
+  Content-only updates edit `<name>.data.json` and re-run `<name>.mjs` without
+  modifying `<name>.render.mjs`, CSS, or client scripts.
+- **No document-string patching:** never embed large `<style>` or `<script>`
+  template strings in a data script and never patch `toHtmlDocument()` output
+  with `html.replace("</style>" | "</body>", ...)`. Use Draw's built-in viewer
+  options first, or wrap `toHtmlFragment()` inside a dedicated host shell.
+
+```js
+// roadmap.mjs — thin entrypoint (data lives in roadmap.data.json)
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildRoadmapScene } from "./roadmap.render.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const data = JSON.parse(readFileSync(resolve(here, "roadmap.data.json"), "utf8"));
+const { scene, details } = buildRoadmapScene(data);
+
+scene.writeHtml(resolve(here, "roadmap.html"), {
+  id: data.id,
+  title: data.title,
+  theme: "t3-adaptive",
+  target: "t3",
+  layout: "split-right",
+  locale: data.locale ?? "en",
+  headerMeta: data.headerMeta,
+  initialSelection: data.initialSelection,
+  details,
+});
+```
 
 ## Reuse an SVG diagram
 
