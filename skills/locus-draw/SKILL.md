@@ -132,6 +132,14 @@ When the user wants to brainstorm or compare several visual styles before choosi
 4. **Attach supporting information.** Use [transfer details and sources](references/details.md)
    to attach supporting Markdown and citations to named PlantUML elements.
    Keep conditions, actions, and other facts needed to follow the diagram visible.
+5. **Separate data, rendering, and HTML chrome.** Keep editable diagram facts
+   separate from reusable layout helpers, CSS, and browser scripts: start with
+   built-in Draw primitives and `scene.toHtml(...)`, promote repeated components
+   to a Draw Library (`library.json`), and split living or oversized JS diagrams
+   into `<name>.data.json` + a thin `<name>.mjs` entrypoint (using `toHtmlFragment()`
+   instead of `html.replace(...)` if custom page chrome is required). Follow the
+   exact split rules and thresholds in
+   [separate data, rendering, and HTML chrome](references/javascript-authoring.md#separate-data-rendering-and-html-chrome).
 
 ## Check and hand over
 
