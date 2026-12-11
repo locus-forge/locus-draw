@@ -68,10 +68,24 @@ describe("validateBandFlowSpec — accepted spec", () => {
     }
     expect(result.value.layout.maxBandWidth).toBe(DEFAULT_MAX_BAND_WIDTH);
     expect(result.value.legend).toBe("auto");
+    expect(result.value.locale).toBe("en");
     expect(result.value.edges[0].kind).toBe("primary");
     // E9: normalization happens on a copy.
     expect(input.legend).toBeUndefined();
+    expect(input.locale).toBeUndefined();
     expect(input.edges[0].kind).toBeUndefined();
+  });
+
+  it("accepts explicit locale 'en' and 'ru'", () => {
+    for (const locale of ["en", "ru"] as const) {
+      const draft = spec();
+      draft.locale = locale;
+      const result = validateBandFlowSpec(draft);
+      expect(result.ok).toBe(true);
+      if (result.ok) {
+        expect(result.value.locale).toBe(locale);
+      }
+    }
   });
 
   it("derives edge ids from the pair and disambiguates by kind only when needed", () => {
@@ -142,6 +156,17 @@ describe("validateBandFlowSpec — structural diagnostics", () => {
     });
     expect(codes(diagnostics)).toContain("INVALID_STRING");
     expect(diagnostics[0].path).toBe("$.legend");
+  });
+
+  it("rejects unsupported locale values with INVALID_STRING at $.locale", () => {
+    for (const badLocale of ["de", "EN", "", 123, true]) {
+      const diagnostics = reject((draft) => {
+        draft.locale = badLocale;
+      });
+      const match = diagnostics.find((diagnostic) => diagnostic.path === "$.locale");
+      expect(match, String(badLocale)).toBeDefined();
+      expect(match!.code).toBe("INVALID_STRING");
+    }
   });
 
   it("S4: a numeric stage reference is not a stage id", () => {

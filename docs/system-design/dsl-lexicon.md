@@ -32,6 +32,7 @@ field eligibility. In particular, status support is explicitly limited below.
 | `subtitle` | diagram subheading, one line below `title` | `flow.band` root |
 | `palette` | named color scheme | all templates |
 | `legend` | automatic legend mode: `auto` \| `none` | `flow.band` root |
+| `locale` | language for generated legend labels: `en` \| `ru` | `flow.band` root |
 | `layout` | container of author-controlled layout settings | `flow.band` root |
 | `lanes` | horizontal responsibility lanes | `flow.band`, `flow.swimlane` |
 | `stages` | vertical process stages (columns) | `flow.band` |
@@ -83,6 +84,8 @@ Add any new exception to this table in the same change as the field.
 | `risk` | supported entity or relationship is marked as risky | `status` |
 | `auto` | engine constructs the legend | `legend` |
 | `none` | no legend | `legend` |
+| `en` | English generated legend labels | `locale` |
+| `ru` | Russian generated legend labels | `locale` |
 
 ## 3. Result and diagnostic terms
 

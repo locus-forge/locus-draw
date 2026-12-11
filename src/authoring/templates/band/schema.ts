@@ -33,6 +33,10 @@ export type BandEdgeKind = typeof BAND_EDGE_KINDS[number];
 
 export type BandLegendMode = "auto" | "none";
 
+/** Deterministic legend language (P4 — never consults host Intl). */
+export const BAND_LOCALES = ["en", "ru"] as const;
+export type BandLocale = typeof BAND_LOCALES[number];
+
 export interface BandLaneSpec {
   id: string;
   label: string;
@@ -78,6 +82,7 @@ export interface BandFlowSpec {
   nodes: BandNodeSpec[];
   edges: BandEdgeSpec[];
   legend?: BandLegendMode;
+  locale?: BandLocale;
 }
 
 /** Edge with defaults resolved: `kind` and `id` are always present downstream (S12a). */
@@ -100,6 +105,7 @@ export interface NormalizedBandFlowSpec {
   nodes: BandNodeSpec[];
   edges: NormalizedBandEdgeSpec[];
   legend: BandLegendMode;
+  locale?: BandLocale;
 }
 
 export type BandDiagramValidationResult =
@@ -120,6 +126,7 @@ export const BAND_ROOT_FIELDS = [
   "nodes",
   "edges",
   "legend",
+  "locale",
 ] as const;
 export const BAND_LAYOUT_FIELDS = ["maxBandWidth"] as const;
 export const BAND_LANE_FIELDS = ["id", "label", "sublabel"] as const;
@@ -187,6 +194,7 @@ export function validateBandFlowSpec(
   const palette = readSemanticPaletteName(value, "$.palette", diagnostics);
   const layout = validateLayout(value, diagnostics);
   const legend = validateLegend(value, diagnostics);
+  const locale = validateLocale(value, diagnostics);
 
   const ids = new Map<string, string>();
   const lanes = validateLanes(value, ids, diagnostics);
@@ -221,6 +229,7 @@ export function validateBandFlowSpec(
     || !edges
     || !layout
     || !legend
+    || !locale
   ) {
     return { ok: false, diagnostics };
   }
@@ -238,6 +247,7 @@ export function validateBandFlowSpec(
       nodes,
       edges,
       legend,
+      locale,
     },
     diagnostics,
   };
@@ -318,6 +328,26 @@ function validateLegend(
     "$.legend",
     "legend must be 'auto' or 'none'",
     "Use the string 'none' to switch the legend off; booleans are not accepted.",
+  ));
+  return null;
+}
+
+function validateLocale(
+  root: Record<string, unknown>,
+  diagnostics: DiagramDiagnostic[],
+): BandLocale | null {
+  if (!hasOwn(root, "locale")) {
+    return "en";
+  }
+  const locale = root.locale;
+  if (typeof locale === "string" && (BAND_LOCALES as readonly string[]).includes(locale)) {
+    return locale as BandLocale;
+  }
+  diagnostics.push(error(
+    "INVALID_STRING",
+    "$.locale",
+    "locale must be 'en' or 'ru'",
+    "Use 'en' (default) or 'ru'.",
   ));
   return null;
 }

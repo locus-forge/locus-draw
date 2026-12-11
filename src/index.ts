@@ -96,6 +96,7 @@ export { buildDiagramSpec, validateDiagramSpec } from "./authoring/templates/dia
 export {
   BAND_DIAGNOSTIC_REGISTRY,
   BAND_EDGE_KINDS,
+  BAND_LOCALES,
   BAND_NODE_TYPES,
   DEFAULT_MAX_BAND_WIDTH,
   MAX_BANDS,
@@ -123,6 +124,7 @@ export type {
   BandLaneSpec,
   BandLayoutSpec,
   BandLegendMode,
+  BandLocale,
   BandNodeSpec,
   BandNodeType,
   BandOnlyCode,

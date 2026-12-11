@@ -379,6 +379,9 @@ inspection surface when it cannot see the PNG.
 | `edge-crossings` | warning | fix-spec: consider stage/lane ordering, then split; count edge-edge crossings. |
 | `edge-through-node` | warning | fix-spec, then accept if appropriate: E5 exhausted its routing ladder. Added in revision 1.2. |
 | `text-shrunk-to-min` | warning | fix-spec: shorten text that reached the minimum font size. |
+| `collinear-edge-overlap` (`COLLINEAR_EDGE_OVERLAP`) | warning | fix-spec: two routed edges share a collinear segment (>8 px within 2 px tolerance) outside a same-direction fan-in/fan-out trunk; separate overlapping corridors or antiparallel edges by moving an endpoint to another stage or lane. |
+| `sparse-band-matrix` (`SPARSE_BAND_MATRIX`) | warning | fix-spec: fewer than 42% of declared `(lane, stage)` cells contain nodes; consolidate lanes/stages or switch to `sequence.interaction`. |
+| `low-readability-scale` (`LOW_READABILITY_SCALE`) | warning | split: primary text (<9.5 px via `inspectSceneQuality`) or edge labels (<8 px) scale below the readability floor at 1280 px display width over diagram content; lower `layout.maxBandWidth` to wrap into bands, or split into views / `sequence.interaction`. |
 
 Warnings do not independently make `ok` false. `label-displaced` remains V2-9;
 `label-over-block-text`, `edge-label-ambiguous`, `dense-region`, and
