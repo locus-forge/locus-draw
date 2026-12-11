@@ -8,7 +8,8 @@ domain-specific schema fields to `@locus-forge/locus-draw` core:
 - `SKILL.md` — thin companion domain rules enforcing the five ADR-015 blocks and strict `RMSE` vs account (`₽`) separation.
 - `themes/research.mjs` — frozen `RESEARCH_THEME` palette, equal-prominence status tokens, and typography metrics.
 - `components/experimentCard.mjs` — `experimentCard(scene, x, y, props)` composed directly from core analytical primitives (`divider`, `insetPanel`, `keyValueRow`, `segmentBar`) and returning a bindable `PlacedBlock`.
-- `examples/ablation-comparison.mjs` — runnable end-to-end ablation comparison producing both an editable `.excalidraw` scene and a self-contained interactive HTML/SVG report with `layout: "split-right"` inspector.
+- `components/experimentComparison.mjs` — `experimentComparison(scene, spec, options)` data-driven composite builder placing cards in a 2-column grid or single column, routing bound lineage edges with obstacle avoidance, evaluating optional `renderBounds` via `validateDiagram`, and deriving offline-ready HTML inspector `details` from one canonical spec.
+- `examples/ablation-comparison.mjs` — runnable end-to-end ablation comparison built with `experimentComparison`, producing both an editable `.excalidraw` scene and a self-contained interactive HTML/SVG report with `layout: "split-right"` inspector.
 
 ## Run the ablation comparison example
 

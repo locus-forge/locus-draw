@@ -23,13 +23,17 @@
       "props": [
         { "name": "title", "type": "string", "required": true, "description": "Task display title" },
         { "name": "width", "type": "number", "required": false, "default": 180 },
+        { "name": "height", "type": "number", "required": false, "default": 30 },
         { "name": "done", "type": "number", "required": false, "description": "Completed unit count" },
         { "name": "total", "type": "number", "required": false, "description": "Total unit count" },
         { "name": "progress", "type": "number", "required": false, "description": "Fractional progress 0..1 when done/total are omitted" },
+        { "name": "progressLabel", "type": "string", "required": false, "description": "Explicit completion label override (defaults to done/total or percentage)" },
         { "name": "priority", "type": "\"P0\" | \"P1\" | \"P2\"", "required": false },
         { "name": "status", "type": "\"done\" | \"active\" | \"risk\" | \"blocked\" | \"planned\"", "required": false },
+        { "name": "statusLabel", "type": "string", "required": false },
         { "name": "id", "type": "string", "required": false },
-        { "name": "parentId", "type": "string", "required": false }
+        { "name": "parentId", "type": "string", "required": false },
+        { "name": "theme", "type": "typeof GANTT_THEME", "required": false }
       ],
       "returns": "PlacedBlock"
     },
@@ -45,7 +49,9 @@
         { "name": "size", "type": "number", "required": false, "default": 22 },
         { "name": "labelSide", "type": "\"right\" | \"left\"", "required": false, "default": "right" },
         { "name": "id", "type": "string", "required": false },
-        { "name": "parentId", "type": "string", "required": false }
+        { "name": "parentId", "type": "string", "required": false },
+        { "name": "statusLabel", "type": "string", "required": false },
+        { "name": "theme", "type": "typeof GANTT_THEME", "required": false }
       ],
       "returns": "PlacedBlock"
     },
@@ -61,7 +67,14 @@
         { "name": "label", "type": "string", "required": false },
         { "name": "from", "type": "string", "required": false, "default": "right" },
         { "name": "to", "type": "string", "required": false, "default": "left" },
-        { "name": "id", "type": "string", "required": false }
+        { "name": "path", "type": "\"orthogonal\" | \"straight\" | \"outer\"", "required": false, "default": "orthogonal" },
+        { "name": "obstacles", "type": "PlacedBlock[]", "required": false },
+        { "name": "id", "type": "string", "required": false },
+        { "name": "fromId", "type": "string", "required": false },
+        { "name": "toId", "type": "string", "required": false },
+        { "name": "parentId", "type": "string", "required": false },
+        { "name": "statusLabel", "type": "string", "required": false },
+        { "name": "theme", "type": "typeof GANTT_THEME", "required": false }
       ],
       "returns": "RoutedConnection"
     },
@@ -78,7 +91,8 @@
         { "name": "title", "type": "string", "required": true },
         { "name": "width", "type": "number", "required": true },
         { "name": "bodyHeight", "type": "number", "required": true },
-        { "name": "trackLabels", "type": "string[]", "required": false }
+        { "name": "trackLabels", "type": "string[]", "required": false },
+        { "name": "theme", "type": "typeof GANTT_THEME", "required": false }
       ],
       "returns": "{ header, body, block, bodyTop, bodyBottom, trackY }"
     },
@@ -88,10 +102,10 @@
       "module": "./components/gantt.mjs",
       "export": "prioritizedGantt",
       "style": "function",
-      "summary": "High-level Prioritized Gantt roadmap builder emitting editable Excalidraw scenes and split-right interactive HTML.",
+      "summary": "Signature: prioritizedGantt(scene, spec, options). High-level Prioritized Gantt roadmap builder emitting editable Excalidraw scenes and split-right interactive HTML.",
       "props": [
         { "name": "spec", "type": "PrioritizedGanttSpec", "required": true, "description": "Columns, P0/P1/P2 lanes, tasks, milestones, and dependencies" },
-        { "name": "theme", "type": "typeof GANTT_THEME", "required": false }
+        { "name": "options", "type": "{ x?, y?, gutterWidth?, columnWidth?, trackHeight?, barHeight?, laneBodyPaddingY?, laneGap?, validateBindings?, theme? }", "required": false, "description": "Optional placement origin, lane/bar spacing, binding validation toggle, and GANTT_THEME overrides" }
       ],
       "returns": "PrioritizedGanttResult"
     }
