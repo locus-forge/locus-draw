@@ -635,17 +635,36 @@ describe("sequence.interaction geometry", () => {
     expect(buildWarning?.message).toContain("message labels");
     expect(buildWarning?.message).toContain("note text");
 
-    // General quality check measures actual 13px messages and 12px notes (not 17px headers) at 1280px and 728px,
-    // and matches identically on plain serialized scene JSON.
+    // General quality check measures actual 13px messages and 12px notes against the fitted SVG
+    // frame (not 17px headers) at 1280px and 728px, preserving metadata across toObject() and
+    // toSnapshot(), while raw JSON round-trip without metadata falls back to generic behavior.
     const q1280 = inspectSceneQuality(result.scene, { targetDisplayWidth: 1280 });
-    const q1280Plain = inspectSceneQuality(result.scene.toObject(), { targetDisplayWidth: 1280 });
-    expect(q1280).toEqual(q1280Plain);
+    const q1280Obj = inspectSceneQuality(result.scene.toObject(), { targetDisplayWidth: 1280 });
+    const q1280Snap = inspectSceneQuality(result.scene.toSnapshot(), { targetDisplayWidth: 1280 });
+    const q1280Raw = inspectSceneQuality(JSON.parse(result.scene.toJson()), { targetDisplayWidth: 1280 });
+    expect(q1280).toEqual(q1280Obj);
+    expect(q1280).toEqual(q1280Snap);
     expect(q1280.metrics.minPrimaryFontSize).toBe(12);
     expect(q1280.metrics.effectiveFontAtTargetWidth).toBeLessThan(9.5);
     const f1280 = q1280.findings.find((f) => f.code === "EFFECTIVE_READABILITY_FLOOR");
     expect(f1280?.severity).toBe("fail");
     expect(Number(f1280?.details?.effectiveMessageFont)).toBeLessThan(9.5);
     expect(Number(f1280?.details?.effectiveNoteFont)).toBeLessThan(9.5);
+    const svgViewBoxWidth = Math.round(result.scene.renderHtml().artifact.pages[0].viewBox[2] * 10) / 10;
+    expect(f1280?.details?.fittedWidth).toBe(svgViewBoxWidth);
+    // Raw JSON round-trip drops WeakMap metadata and uses the generic primary-font contract.
+    expect(q1280Raw.metrics.minPrimaryFontSize).toBeGreaterThanOrEqual(14);
+    expect(q1280Raw.findings.find((f) => f.code === "EFFECTIVE_READABILITY_FLOOR")?.details?.fittedWidth).toBeUndefined();
+
+    // Verify authored sequenceText metadata preserves roles and does not leak into serialized JSON.
+    const firstMsgLabel = result.scene.elements.find((e) => e.id === result.metadata.messages[0].elementIds[1])!;
+    const riskMsgLabel = result.scene.elements.find((e) => e.id === result.metadata.messages[1].elementIds[1])!;
+    const firstNoteText = result.scene.elements.find((e) => e.id === result.metadata.notes[0].elementIds[1])!;
+    expect(getElementMeta(firstMsgLabel)).toMatchObject({ role: "default", sequenceText: "message" });
+    expect(getElementMeta(riskMsgLabel)).toMatchObject({ role: "risk", sequenceText: "message" });
+    expect(getElementMeta(firstNoteText)).toMatchObject({ role: "default", textRole: "note", sequenceText: "note" });
+    const parsedElements = (JSON.parse(result.scene.toJson()) as { elements: Array<Record<string, unknown>> }).elements;
+    expect(parsedElements.every((el) => !("sequenceText" in el))).toBe(true);
 
     const q728 = inspectSceneQuality(result.scene, { targetDisplayWidth: 728 });
     expect(q728.metrics.minPrimaryFontSize).toBe(12);
@@ -654,6 +673,113 @@ describe("sequence.interaction geometry", () => {
     expect(f728?.severity).toBe("fail");
     expect(Number(f728?.details?.effectiveMessageFont)).toBeLessThan(6);
     expect(Number(f728?.details?.effectiveNoteFont)).toBeLessThan(6);
+  });
+
+  it("matches fitted HTML/SVG width across both sides of the 9.5px floor at 728px and 1280px", () => {
+    // 1. Five-participant short call at 1280px: content width 1720px, fitted SVG width 1769px -> 9.4px (< 9.5px).
+    const fiveShort = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "Scene",
+      participants: Array.from({ length: 5 }, (_, i) => ({ id: `p${i}`, name: `P${i}` })),
+      messages: [{ id: "m1", from: "p0", to: "p1", label: "Ready" }],
+    }, { seed: 42 });
+    expect(fiveShort.ok).toBe(true);
+    if (!fiveShort.ok) return;
+    const fiveSvgW = fiveShort.scene.renderHtml().artifact.pages[0].width;
+    expect(fiveShort.diagnostics).toContainEqual(expect.objectContaining({
+      severity: "warning",
+      code: "LOW_READABILITY_SCALE",
+      path: "$",
+    }));
+    const fiveQ1280 = inspectSceneQuality(fiveShort.scene, { targetDisplayWidth: 1280 });
+    expect(fiveQ1280.metrics.effectiveFontAtTargetWidth).toBe(Number((13 * 1280 / fiveSvgW).toFixed(1)));
+    expect(fiveQ1280.findings.find((f) => f.code === "EFFECTIVE_READABILITY_FLOOR")?.severity).toBe("fail");
+
+    // Four-participant short call stays above 9.5px at 1280px (quiet build, no readability finding).
+    const fourShort = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "Scene",
+      participants: Array.from({ length: 4 }, (_, i) => ({ id: `p${i}`, name: `P${i}` })),
+      messages: [{ id: "m1", from: "p0", to: "p1", label: "Ready" }],
+    }, { seed: 42 });
+    expect(fourShort.ok).toBe(true);
+    if (!fourShort.ok) return;
+    expect(fourShort.diagnostics).toEqual([]);
+    const fourQ1280 = inspectSceneQuality(fourShort.scene, { targetDisplayWidth: 1280 });
+    expect(fourQ1280.findings.some((f) => f.code === "EFFECTIVE_READABILITY_FLOOR")).toBe(false);
+
+    // 2. Three-participant 34-W note at 1280px: fitted SVG width 1645px -> 9.3px note (< 9.5px).
+    const threeNoteBelow = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "Service notification",
+      participants: Array.from({ length: 3 }, (_, i) => ({
+        id: `p${i}`,
+        name: `Service ${"W".repeat(34)} ${i}`,
+      })),
+      messages: [{ id: "m", from: "p0", to: "p1", label: "Signal ready" }],
+      notes: [{ id: "n", message: "m", text: "Wait for the signal." }],
+    }, { seed: 42 });
+    expect(threeNoteBelow.ok).toBe(true);
+    if (!threeNoteBelow.ok) return;
+    const noteBelowSvgW = threeNoteBelow.scene.renderHtml().artifact.pages[0].width;
+    expect(threeNoteBelow.diagnostics).toContainEqual(expect.objectContaining({
+      severity: "warning",
+      code: "LOW_READABILITY_SCALE",
+      path: "$",
+    }));
+    const noteBelowQ1280 = inspectSceneQuality(threeNoteBelow.scene, { targetDisplayWidth: 1280 });
+    expect(noteBelowQ1280.metrics.effectiveFontAtTargetWidth).toBe(Number((12 * 1280 / noteBelowSvgW).toFixed(1)));
+    expect(noteBelowQ1280.findings.find((f) => f.code === "EFFECTIVE_READABILITY_FLOOR")?.severity).toBe("fail");
+
+    // Three-participant 28-W note at 1280px stays above 9.5px (quiet build, warn quality).
+    const threeNoteAbove = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "Service notification",
+      participants: Array.from({ length: 3 }, (_, i) => ({
+        id: `p${i}`,
+        name: `Service ${"W".repeat(28)} ${i}`,
+      })),
+      messages: [{ id: "m", from: "p0", to: "p1", label: "Signal ready" }],
+      notes: [{ id: "n", message: "m", text: "Wait for the signal." }],
+    }, { seed: 42 });
+    expect(threeNoteAbove.ok).toBe(true);
+    if (!threeNoteAbove.ok) return;
+    expect(threeNoteAbove.diagnostics).toEqual([]);
+    const noteAboveQ1280 = inspectSceneQuality(threeNoteAbove.scene, { targetDisplayWidth: 1280 });
+    expect(noteAboveQ1280.metrics.effectiveFontAtTargetWidth).toBeGreaterThanOrEqual(9.5);
+    expect(noteAboveQ1280.findings.find((f) => f.code === "EFFECTIVE_READABILITY_FLOOR")?.severity).toBe("warn");
+
+    // 3. Two-participant 47-W at 728px: fitted SVG width 1009px -> 9.4px (< 9.5px fail) vs 42-W -> 10.2px (warn).
+    const twoBelow = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "Service notification",
+      participants: Array.from({ length: 2 }, (_, i) => ({
+        id: `p${i}`,
+        name: `Service ${"W".repeat(47)} ${i}`,
+      })),
+      messages: [{ id: "m", from: "p0", to: "p1", label: "Signal ready" }],
+    }, { seed: 42 });
+    expect(twoBelow.ok).toBe(true);
+    if (!twoBelow.ok) return;
+    const twoBelowSvgW = twoBelow.scene.renderHtml().artifact.pages[0].width;
+    const twoBelowQ728 = inspectSceneQuality(twoBelow.scene, { targetDisplayWidth: 728 });
+    expect(twoBelowQ728.metrics.effectiveFontAtTargetWidth).toBe(Number((13 * 728 / twoBelowSvgW).toFixed(1)));
+    expect(twoBelowQ728.findings.find((f) => f.code === "EFFECTIVE_READABILITY_FLOOR")?.severity).toBe("fail");
+
+    const twoAbove = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "Service notification",
+      participants: Array.from({ length: 2 }, (_, i) => ({
+        id: `p${i}`,
+        name: `Service ${"W".repeat(42)} ${i}`,
+      })),
+      messages: [{ id: "m", from: "p0", to: "p1", label: "Signal ready" }],
+    }, { seed: 42 });
+    expect(twoAbove.ok).toBe(true);
+    if (!twoAbove.ok) return;
+    const twoAboveQ728 = inspectSceneQuality(twoAbove.scene, { targetDisplayWidth: 728 });
+    expect(twoAboveQ728.metrics.effectiveFontAtTargetWidth).toBeGreaterThanOrEqual(9.5);
+    expect(twoAboveQ728.findings.find((f) => f.code === "EFFECTIVE_READABILITY_FLOOR")?.severity).toBe("warn");
   });
 
   it("checks actual 13px message and 12px note readability without treating diagram or phase titles as message text", () => {

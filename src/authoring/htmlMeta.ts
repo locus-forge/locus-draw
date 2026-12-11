@@ -13,6 +13,7 @@ export interface ElementSemanticMeta {
   kind?: "node" | "edge" | "area";
   title?: string;
   textRole?: ElementTextRole;
+  sequenceText?: "message" | "note";
 }
 
 export interface AssetProvenanceMeta {

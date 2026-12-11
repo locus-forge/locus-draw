@@ -7,9 +7,9 @@ import {
   Bounds,
   ElementLike,
   PointTuple,
-  boundsFor,
   elementBounds,
 } from "../bounds.js";
+import { estimateFittedSvgFrame } from "../quality.js";
 import { PlacedNodeCard, nodeCard } from "../node.js";
 import {
   readSemanticPaletteName,
@@ -942,7 +942,10 @@ function renderSequence(
         align: plan.labelAlign,
       },
     );
-    mergeElementMeta(label, { role: message.status ?? "default" });
+    mergeElementMeta(label, {
+      role: message.status ?? "default",
+      sequenceText: "message",
+    });
     messageLabelElements.push(label);
     edges.push({
       id: message.id,
@@ -988,7 +991,11 @@ function renderSequence(
         dashed: true,
       });
       mergeElementMeta(noteFrame, { role: "note" });
-      mergeElementMeta(noteText, { role: "default", textRole: "note" });
+      mergeElementMeta(noteText, {
+        role: "default",
+        textRole: "note",
+        sequenceText: "note",
+      });
       mergeElementMeta(leader, { role: "note" });
       noteTextElements.push(noteText);
       scene.group([noteFrame, noteText]);
@@ -1522,8 +1529,9 @@ function sequenceReadabilityDiagnostics(
   if (scene.elements.length === 0 || messageLabelElements.length === 0) {
     return [];
   }
-  const sceneWidth = Math.max(1, Math.round(boundsFor(scene.elements).width));
-  const scale = Math.min(1, READABILITY_TARGET_DISPLAY_WIDTH / sceneWidth);
+  const fittedFrame = estimateFittedSvgFrame(scene.elements, scene.target);
+  const fittedWidth = Math.round(fittedFrame.width * 10) / 10;
+  const scale = Math.min(1, READABILITY_TARGET_DISPLAY_WIDTH / fittedFrame.width);
   const minMessageFont = Math.min(
     ...messageLabelElements.map((element) => Number(element.fontSize ?? LABEL_SIZE)),
   );
@@ -1544,10 +1552,10 @@ function sequenceReadabilityDiagnostics(
   let message: string;
   if (effectiveNoteFont !== null) {
     message = messageBelowFloor
-      ? `message labels scale to ${effectiveMessageFont}px and note text scales to ${effectiveNoteFont}px at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (scene width ${sceneWidth}px)`
-      : `note text scales to ${effectiveNoteFont}px (message labels ${effectiveMessageFont}px) at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (scene width ${sceneWidth}px)`;
+      ? `message labels scale to ${effectiveMessageFont}px and note text scales to ${effectiveNoteFont}px at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (fitted width ${fittedWidth}px)`
+      : `note text scales to ${effectiveNoteFont}px (message labels ${effectiveMessageFont}px) at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (fitted width ${fittedWidth}px)`;
   } else {
-    message = `message labels scale to ${effectiveMessageFont}px at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (scene width ${sceneWidth}px)`;
+    message = `message labels scale to ${effectiveMessageFont}px at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (fitted width ${fittedWidth}px)`;
   }
 
   return [{

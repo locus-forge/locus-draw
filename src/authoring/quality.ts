@@ -1,6 +1,13 @@
-import { boundsFor, type ElementLike } from "./bounds.js";
-import { getElementFitOverflow, type ElementFitOverflowMeta } from "./htmlMeta.js";
+import { boundsFor, elementBounds, type ElementLike } from "./bounds.js";
+import {
+  getElementFitOverflow,
+  getElementMeta,
+  type ElementFitOverflowMeta,
+  type SceneTarget,
+} from "./htmlMeta.js";
 import type { Scene } from "./scene.js";
+import { monospaceTextWidth, wrapMonospaceText } from "../card/text-fit.js";
+import { renderedTextWidth, wrapNativeText } from "../presentation/cards/text.js";
 
 export type QualitySeverity = "pass" | "warn" | "fail";
 
@@ -89,14 +96,110 @@ function formatOverflowPx(actual: number, limit: number): number {
   return cleaned > 0 ? cleaned : diff;
 }
 
-function isTextInsideRect(text: ElementLike, rect: ElementLike): boolean {
-  const rx = Number(rect.x ?? 0);
-  const ry = Number(rect.y ?? 0);
-  const rw = Number(rect.width ?? 0);
-  const rh = Number(rect.height ?? 0);
-  const tx = Number(text.x ?? 0);
-  const ty = Number(text.y ?? 0);
-  return tx >= rx - 2 && tx <= rx + rw + 2 && ty >= ry - 2 && ty <= ry + rh + 2;
+export function estimateFittedSvgFrame(
+  elements: readonly ElementLike[],
+  target?: SceneTarget,
+): { width: number; height: number } {
+  const padding = target === "t3-html" ? 20 : 24;
+  let left = Number.POSITIVE_INFINITY;
+  let top = Number.POSITIVE_INFINITY;
+  let right = Number.NEGATIVE_INFINITY;
+  let bottom = Number.NEGATIVE_INFINITY;
+
+  const includeBox = (x0: number, y0: number, x1: number, y1: number) => {
+    left = Math.min(left, x0);
+    top = Math.min(top, y0);
+    right = Math.max(right, x1);
+    bottom = Math.max(bottom, y1);
+  };
+
+  for (const el of elements) {
+    if (el.type === "text" && typeof el.text === "string") {
+      const color = typeof el.strokeColor === "string" ? el.strokeColor : "#000000";
+      if (color === "none" || color === "transparent" || !el.text.trim()) {
+        continue;
+      }
+      const fontFamily = Number(el.fontFamily ?? 5);
+      const font = fontFamily === 3 || fontFamily === 8
+        ? "mono"
+        : fontFamily === 1 || fontFamily === 5
+          ? "sketch"
+          : "sans";
+      const family = font === "mono" ? 3 : font === "sketch" ? 5 : 2;
+      const fontSize = Number(el.fontSize ?? 16);
+      const lineHeight = Number(el.lineHeight ?? 1.25) * fontSize;
+      const boxWidth = Number(el.width ?? 0);
+      const boxHeight = Number(el.height ?? 0);
+      const autoResize = el.autoResize === true;
+      const wrapped = !autoResize && boxWidth > 0
+        ? (font === "mono"
+          ? wrapMonospaceText(el.text, boxWidth, fontSize).join("\n")
+          : wrapNativeText(
+            el.text,
+            boxWidth,
+            fontSize,
+            (chunk, size) => renderedTextWidth(chunk, size, family),
+          ))
+        : el.text;
+      const lines = wrapped.replace(/\r\n?/g, "\n").split("\n");
+      const blockHeight = lines.length * lineHeight;
+      const x = Number(el.x ?? 0);
+      const y = Number(el.y ?? 0);
+      const verticalAlign = typeof el.verticalAlign === "string" ? el.verticalAlign : "top";
+      const textAlign = typeof el.textAlign === "string" ? el.textAlign : "left";
+      const textTop = verticalAlign === "middle"
+        ? y + (boxHeight - blockHeight) / 2
+        : verticalAlign === "bottom"
+          ? y + boxHeight - blockHeight
+          : y;
+      const textX = textAlign === "center"
+        ? x + boxWidth / 2
+        : textAlign === "right"
+          ? x + boxWidth
+          : x;
+      const isTitle = getElementMeta(el)?.textRole === "title";
+      for (const [index, line] of lines.entries()) {
+        if (!line.trim()) continue;
+        const baseAdvance = font === "mono"
+          ? monospaceTextWidth(line, fontSize)
+          : renderedTextWidth(line, fontSize, family);
+        const advance = isTitle ? baseAdvance * 1.04 : baseAdvance;
+        const lineLeft = textAlign === "center"
+          ? textX - advance / 2
+          : textAlign === "right"
+            ? textX - advance
+            : textX;
+        const lineTop = textTop + index * lineHeight;
+        includeBox(lineLeft, lineTop, lineLeft + advance, lineTop + Math.max(lineHeight, fontSize));
+      }
+      continue;
+    }
+
+    const b = elementBounds(el);
+    const strokeColor = typeof el.strokeColor === "string" ? el.strokeColor : "#000000";
+    const isStroked = (
+      el.type === "rectangle"
+      || el.type === "ellipse"
+      || el.type === "diamond"
+      || el.type === "line"
+      || el.type === "arrow"
+    ) && strokeColor !== "transparent" && strokeColor !== "none";
+    const strokeRadius = isStroked ? Number(el.strokeWidth ?? 1) / 2 : 0;
+    includeBox(
+      b.left - strokeRadius,
+      b.top - strokeRadius,
+      b.right + strokeRadius,
+      b.bottom + strokeRadius,
+    );
+  }
+
+  if (left === Number.POSITIVE_INFINITY) {
+    return { width: Math.max(1, padding * 2), height: Math.max(1, padding * 2) };
+  }
+  return {
+    width: Math.max(1, right - left + padding * 2),
+    height: Math.max(1, bottom - top + padding * 2),
+  };
 }
 
 const STOPWORDS = new Set([
@@ -214,24 +317,10 @@ export function inspectSceneQuality(
 
   // Identify likely header texts (top 12% of scene & large title or subtitle)
   const headerCutoff = sceneBounds.top + Math.min(90, height * 0.14);
-  const minCardTop = cardRects.length > 0
-    ? Math.min(...cardRects.map((r) => Number(r.y ?? 0)))
-    : Number.POSITIVE_INFINITY;
   const bodyTexts = texts.filter((t) => {
     const ty = Number(t.y ?? 0);
-    const th = Number(t.height ?? 0);
     const fs = Number(t.fontSize ?? 16);
     if (ty <= headerCutoff && fs >= 20) return false;
-    // Exclude shrunk diagram titles (e.g. long sequence titles shrunk to 18px) sitting above all cards.
-    if (
-      ty <= headerCutoff
-      && fs >= 18
-      && cardRects.length > 0
-      && ty + th <= minCardTop + 2
-      && !cardRects.some((r) => isTextInsideRect(t, r))
-    ) {
-      return false;
-    }
     return true;
   });
 
@@ -244,79 +333,57 @@ export function inspectSceneQuality(
     return txt.length > 0;
   });
 
-  // Sequence diagrams render message labels at 11-13px and note text at 11-12px below vertical
-  // dashed lifelines; measure those actual labels instead of only 14-17px participant headers.
-  const arrows = elements.filter((e) => e.type === "arrow");
-  const dashedLines = elements.filter(
-    (e) => e.type === "line" && e.strokeStyle === "dashed",
+  // Authored sequence.interaction message (11-13px) and note (11-12px) labels are tagged
+  // explicitly via ElementSemanticMeta.sequenceText so unmarked diagrams keep generic behavior.
+  const sequenceMessageTexts = texts.filter(
+    (t) => getElementMeta(t)?.sequenceText === "message",
   );
-  const verticalLifelineBounds = dashedLines
-    .map((line) => boundsFor([line]))
-    .filter((b) => b.width <= 2 && b.height >= 40);
-  const horizontalDashedBounds = dashedLines
-    .map((line) => boundsFor([line]))
-    .filter((b) => b.width >= 40 && b.height <= 2);
-  const isSequenceScene = verticalLifelineBounds.length >= 2 && arrows.length >= 1;
-
-  let sequenceMinMessageFont: number | null = null;
-  let sequenceMinNoteFont: number | null = null;
-  if (isSequenceScene) {
-    const lifelineTop = Math.min(...verticalLifelineBounds.map((b) => b.top));
-    const maxLifelineX = Math.max(...verticalLifelineBounds.map((b) => b.right));
-    const isPhaseBannerRect = (rect: ElementLike): boolean => {
-      const rx = Number(rect.x ?? 0);
-      const ry = Number(rect.y ?? 0);
-      const rw = Number(rect.width ?? 0);
-      const rh = Number(rect.height ?? 0);
-      return rx < maxLifelineX && horizontalDashedBounds.some(
-        (lb) => lb.top >= ry && lb.top <= ry + rh && lb.left <= rx + 2 && lb.right >= rx + rw - 2,
-      );
-    };
-    const sequenceMessageTexts = bodyTexts.filter((t) => {
-      const ty = Number(t.y ?? 0);
-      const fs = Number(t.fontSize ?? 13);
-      const txt = String(t.text ?? "").trim();
-      if (ty < lifelineTop - 2) return false;
-      if (fs < 10 || txt.length === 0 || /^\d+\/\d+/.test(txt)) return false;
-      return !cardRects.some((r) => isTextInsideRect(t, r));
-    });
-    const sequenceNoteTexts = bodyTexts.filter((t) => {
-      const ty = Number(t.y ?? 0);
-      const fs = Number(t.fontSize ?? 12);
-      const txt = String(t.text ?? "").trim();
-      if (ty < lifelineTop - 2) return false;
-      if (fs < 10 || txt.length === 0 || /^\d+\/\d+/.test(txt)) return false;
-      const hostRect = cardRects.find((r) => isTextInsideRect(t, r));
-      if (!hostRect || isPhaseBannerRect(hostRect)) return false;
-      const hasLargerTitleInside = texts.some(
-        (other) => isTextInsideRect(other, hostRect) && Number(other.fontSize ?? 14) >= 13.5,
-      );
-      return !hasLargerTitleInside;
-    });
-    if (sequenceMessageTexts.length > 0) {
-      sequenceMinMessageFont = Math.min(
-        ...sequenceMessageTexts.map((t) => Number(t.fontSize ?? 13)),
-      );
-    }
-    if (sequenceNoteTexts.length > 0) {
-      sequenceMinNoteFont = Math.min(
-        ...sequenceNoteTexts.map((t) => Number(t.fontSize ?? 12)),
-      );
-    }
-  }
+  const sequenceNoteTexts = texts.filter(
+    (t) => getElementMeta(t)?.sequenceText === "note",
+  );
+  const sequenceMinMessageFont = sequenceMessageTexts.length > 0
+    ? Math.min(...sequenceMessageTexts.map((t) => Number(t.fontSize ?? 13)))
+    : null;
+  const sequenceMinNoteFont = sequenceNoteTexts.length > 0
+    ? Math.min(...sequenceNoteTexts.map((t) => Number(t.fontSize ?? 12)))
+    : null;
 
   const estimatedNodeCount = options.nodeCount ?? Math.max(1, cardRects.length > 0 ? Math.max(cardRects.length, primaryTexts.length) : primaryTexts.length);
   const areaPerNodePx2 = Math.round(areaPx2 / estimatedNodeCount);
 
   const sequenceContentFonts = [sequenceMinMessageFont, sequenceMinNoteFont]
     .filter((v): v is number => v !== null);
-  const minPrimaryFontSize = sequenceContentFonts.length > 0
+  const isSequenceReadability = sequenceContentFonts.length > 0;
+  const minPrimaryFontSize = isSequenceReadability
     ? Math.min(...sequenceContentFonts)
     : primaryTexts.length > 0
       ? Math.min(...primaryTexts.map((t) => Number(t.fontSize ?? 14)))
       : null;
-  const scaleWidth = targetHeight !== undefined ? Math.max(1, sceneBounds.width) : width;
-  const scaleHeight = Math.max(1, sceneBounds.height);
+
+  // General scenes scale by content bounds (explicit content-only contract); authored sequence
+  // scenes scale by the fitted HTML/SVG frame (strokes + default padding) so display claims match
+  // rendered SVG output without building an HTML document.
+  const sceneTarget = "target" in input && typeof input.target === "string"
+    ? input.target as SceneTarget
+    : undefined;
+  const fittedSequenceFrame = isSequenceReadability
+    ? estimateFittedSvgFrame(elements, sceneTarget)
+    : null;
+  const fittedSequenceWidth = fittedSequenceFrame !== null
+    ? Math.round(fittedSequenceFrame.width * 10) / 10
+    : null;
+  const fittedSequenceHeight = fittedSequenceFrame !== null
+    ? Math.round(fittedSequenceFrame.height * 10) / 10
+    : null;
+
+  const scaleWidth = fittedSequenceFrame !== null
+    ? fittedSequenceFrame.width
+    : targetHeight !== undefined
+      ? Math.max(1, sceneBounds.width)
+      : width;
+  const scaleHeight = fittedSequenceFrame !== null
+    ? fittedSequenceFrame.height
+    : Math.max(1, sceneBounds.height);
   const widthScale = targetWidth / scaleWidth;
   const heightScale = targetHeight !== undefined ? targetHeight / scaleHeight : Number.POSITIVE_INFINITY;
   const scaleAtTarget = Math.min(1, widthScale, heightScale);
@@ -449,7 +516,12 @@ export function inspectSceneQuality(
     if (effectiveSequenceNoteFont !== null) {
       readabilityDetails.effectiveNoteFont = effectiveSequenceNoteFont;
     }
-    const isSequenceReadability = sequenceContentFonts.length > 0;
+    if (fittedSequenceWidth !== null) {
+      readabilityDetails.fittedWidth = fittedSequenceWidth;
+    }
+    if (fittedSequenceHeight !== null && targetHeight !== undefined) {
+      readabilityDetails.fittedHeight = fittedSequenceHeight;
+    }
     const sequenceSubject = effectiveSequenceMessageFont !== null && effectiveSequenceNoteFont !== null
       ? `Sequence message labels (${effectiveSequenceMessageFont}px) and notes (${effectiveSequenceNoteFont}px)`
       : effectiveSequenceMessageFont !== null
@@ -462,8 +534,8 @@ export function inspectSceneQuality(
         severity: "fail",
         message: isSequenceReadability
           ? heightLimited
-            ? `${sequenceSubject} shrink below readable floor at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
-            : `${sequenceSubject} shrink below readable floor at ${targetWidth}px display width (canvas width ${width}px).`
+            ? `${sequenceSubject} shrink below readable floor at ${targetWidth}×${targetHeight}px display frame (height-limited; fitted ${fittedSequenceWidth}×${fittedSequenceHeight}px).`
+            : `${sequenceSubject} shrink below readable floor at ${targetWidth}px display width (fitted width ${fittedSequenceWidth}px).`
           : heightLimited
             ? `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
             : `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width (canvas width ${width}px).`,
@@ -483,8 +555,8 @@ export function inspectSceneQuality(
         severity: "warn",
         message: isSequenceReadability
           ? heightLimited
-            ? `${sequenceSubject} scale down at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
-            : `${sequenceSubject} scale down at ${targetWidth}px display width.`
+            ? `${sequenceSubject} scale down at ${targetWidth}×${targetHeight}px display frame (height-limited; fitted ${fittedSequenceWidth}×${fittedSequenceHeight}px).`
+            : `${sequenceSubject} scale down at ${targetWidth}px display width (fitted width ${fittedSequenceWidth}px).`
           : heightLimited
             ? `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
             : `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width.`,
