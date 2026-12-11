@@ -328,16 +328,19 @@ The engine owns band wrapping, stage column widths, lane heights, routing, and
 the legend. It composes the legend from the archetypes, edge kinds, and statuses
 the diagram actually uses; `legend: "none"` removes it.
 
-Routing tries a ladder of strategies and keeps the shortest clean route. When a
-congested graph leaves no clean route, the internal router can return its
-least-bad route with a crossing warning. This does not guarantee a successful
-public build: subsequent geometry validation may report `arrow-through-block`
-and return `GEOMETRY_ERROR` with no scene. The contract's warning-only fallback
-is therefore an unresolved public-boundary gap, not a guarantee to give callers.
+Routing uses grid-aware orthogonal corridors with port-slot spreading, separated
+antiparallel side loops, and parallel cross-band vertical tracks. When preferred
+corridors cross an obstacle, endpoint card, or earlier route collinearly, it
+searches bounded alternate side pairs and then a fallback routing ladder,
+keeping the lowest-defect route. When a congested graph still leaves no clean
+route, the internal router can return its least-bad route with a crossing
+warning. This does not guarantee a successful public build: subsequent geometry
+validation may report `arrow-through-block` and return `GEOMETRY_ERROR` with no
+scene. The contract's warning-only fallback is therefore an unresolved
+public-boundary gap, not a guarantee to give callers.
 Warnings never fail the build by themselves; an independent geometry error can.
-Diagnostic policy uses `fix-spec`, `accept`, `split`, or `escalate`.
-Lost text, overlapping cards, an arrow through an unrelated card, or an
-over-width scene remain hard failures.
+Diagnostic policy uses `fix-spec`, `accept`, `split`, or `escalate`. Lost text, overlapping cards, an
+arrow through an unrelated card, or an over-width scene remain hard failures.
 
 This view structurally supports lane membership, stage order, node archetype,
 edge direction and kind, retry/feedback cycles, and engine-owned band wrapping.
@@ -345,9 +348,10 @@ It does not model time durations, concurrency semantics, or nested subprocesses.
 
 A congested route is exposed as the `EDGE_THROUGH_NODE` warning in build
 diagnostics. Other readability warnings include `EDGE_CROSSINGS`,
-`LABEL_OVERLAP`, `ASPECT_RATIO`, and `TEXT_SHRUNK_TO_MIN`. A successful scene has
-native start/end arrow bindings. Two builds of one spec are byte-identical: the
-clock is not an input to this template, and ids depend only on the seed and
+`COLLINEAR_EDGE_OVERLAP`, `SPARSE_BAND_MATRIX`, `LOW_READABILITY_SCALE`,
+`LABEL_OVERLAP`, `ASPECT_RATIO`, and `TEXT_SHRUNK_TO_MIN`. A successful scene
+has native start/end arrow bindings. Two builds of one spec are byte-identical:
+the clock is not an input to this template, and ids depend only on the seed and
 creation order.
 
 ## `chart.heatmap` measurements by row and column

@@ -615,6 +615,50 @@ describe("buildBandFlowSpec — readability warnings are the model's eyes", () =
       expect(warning!.message).toContain("primary text scales to");
       expect(warning!.message).toContain("edge labels scale to");
     }
+
+    // Wide heading/subtitle that governs painted viewport width must also expose tiny edge labels,
+    // while an identical short-title control stays quiet (no overestimation from reserved heading box).
+    const headingBase: Omit<BandFlowSpec, "title"> = {
+      template: "flow.band",
+      lanes: [
+        { id: "a", label: "Lane A" },
+        { id: "b", label: "Lane B" },
+      ],
+      stages: [
+        { id: "s1", label: "Stage 1" },
+        { id: "s2", label: "Stage 2" },
+      ],
+      nodes: [
+        { id: "n1", lane: "a", stage: "s1", type: "step", title: "Step 1" },
+        { id: "n2", lane: "b", stage: "s2", type: "step", title: "Step 2" },
+      ],
+      edges: [{ from: "n1", to: "n2", label: "Transfer" }],
+    };
+
+    const wideTitle = buildBandFlowSpec({ ...headingBase, title: "W".repeat(80) }, { style: "handwritten" });
+    expect(wideTitle.ok, wideTitle.ok ? "" : JSON.stringify(wideTitle.diagnostics, null, 2)).toBe(true);
+    if (wideTitle.ok) {
+      const warning = wideTitle.diagnostics.find((d) => d.code === "LOW_READABILITY_SCALE");
+      expect(warning).toBeDefined();
+      expect(warning!.message).toContain("edge labels scale to");
+    }
+
+    const shortTitle = buildBandFlowSpec({ ...headingBase, title: "Example" }, { style: "handwritten" });
+    expect(shortTitle.ok, shortTitle.ok ? "" : JSON.stringify(shortTitle.diagnostics, null, 2)).toBe(true);
+    if (shortTitle.ok) {
+      expect(shortTitle.diagnostics.some((d) => d.code === "LOW_READABILITY_SCALE")).toBe(false);
+    }
+
+    const wideSubtitle = buildBandFlowSpec(
+      { ...headingBase, title: "Example", subtitle: "\uFF37".repeat(120) },
+      { style: "handwritten" },
+    );
+    expect(wideSubtitle.ok, wideSubtitle.ok ? "" : JSON.stringify(wideSubtitle.diagnostics, null, 2)).toBe(true);
+    if (wideSubtitle.ok) {
+      const warning = wideSubtitle.diagnostics.find((d) => d.code === "LOW_READABILITY_SCALE");
+      expect(warning).toBeDefined();
+      expect(warning!.message).toContain("edge labels scale to");
+    }
   });
 
   it("handles shared-endpoint prefix vs later rejoin, interval tolerance, legend exclusion, and 5/12 sparse formatting", () => {
