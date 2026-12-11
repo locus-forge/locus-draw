@@ -210,6 +210,33 @@ describe("themes and scene compatibility", () => {
     expect(resolveHtmlColor("#f5f3ff", "fill", "sketch", "paper")).toBe("#f5f3ff");
   });
 
+  it("restricts pastel surface tint aliases to the fill channel so text and stroke never blend into the card surface", () => {
+    const pastelSurfaces = [
+      "#f0f9ff", "#e0f2fe", "#eef2ff",
+      "#f0fdf4", "#ecfdf5",
+      "#f5f3ff", "#fdf4ff",
+      "#fffbeb",
+      "#fef2f2", "#fff1f2",
+      "#f9fafb", "#f3f4f6", "#e5e7eb",
+    ];
+    for (const hex of pastelSurfaces) {
+      for (const channel of ["text", "stroke"] as const) {
+        const resolved = resolveHtmlColor(hex, channel, "t3-adaptive");
+        expect(resolved, `${hex} on ${channel}`).not.toContain("var(--ld-card)");
+        expect(resolved, `${hex} on ${channel}`).not.toBe("var(--ld-secondary)");
+      }
+    }
+    // #fffbeb specifically resolves to foreground-blended contrast on text/stroke, while still acting as warning tint on fill.
+    expect(resolveHtmlColor("#fffbeb", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-warning) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive")).toMatch(/^color-mix\(in oklab, hsl\(.+45%, var\(--ld-fg\)\)$/);
+    expect(resolveHtmlColor("#fffbeb", "stroke", "t3-adaptive")).toMatch(/^color-mix\(in oklab, hsl\(.+64%, var\(--ld-fg\)\)$/);
+    // Explicit semantic roles still take precedence over hex aliases on every channel.
+    expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive", undefined, "risk")).toBe("var(--ld-warning)");
+    expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive", undefined, "default")).toBe("var(--ld-fg)");
+    // Monochrome dark ink alias remains foreground across text/stroke.
+    expect(resolveHtmlColor("#1f2937", "text", "t3-adaptive")).toBe("var(--ld-fg)");
+  });
+
   it("uses the T3 profile for authoring and keeps default exports free of HTML metadata", () => {
     const t3 = new Scene({ target: "t3-html" });
     expect(t3.widthBudget).toBe(712);
