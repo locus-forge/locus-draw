@@ -25,12 +25,16 @@
       "module": "./components/cards.mjs",
       "export": "drawPitch",
       "style": "function",
-      "summary": "Editable football pitch with markings, optional pressing zone, goal/corner SVGs, and club crest PNG.",
+      "summary": "Signature: drawPitch(scene, x, y, w, h, options). Editable football pitch with markings, optional pressing zone, goal/corner SVGs, and club crest PNG.",
       "props": [
         { "name": "title", "type": "string", "required": false },
         { "name": "subtitle", "type": "string", "required": false },
         { "name": "pressZone", "type": "{ dx, dy, w, h, label? }", "required": false },
-        { "name": "registry", "type": "AssetRegistry", "required": false }
+        { "name": "showCrest", "type": "boolean", "required": false, "default": true },
+        { "name": "showGoals", "type": "boolean", "required": false, "default": true },
+        { "name": "showCorners", "type": "boolean", "required": false, "default": true },
+        { "name": "registry", "type": "AssetRegistry", "required": false },
+        { "name": "theme", "type": "typeof PITCH_THEME", "required": false }
       ],
       "returns": "PlacedBlock"
     },
@@ -46,8 +50,14 @@
         { "name": "name", "type": "string", "required": true, "description": "Player display name" },
         { "name": "role", "type": "string", "required": true, "description": "Tactical role (e.g. LW, DM)" },
         { "name": "team", "type": "\"home\" | \"away\"", "required": false, "default": "home" },
+        { "name": "icon", "type": "string", "required": false, "default": "player_jersey", "description": "Pack icon ID (e.g. player_jersey or goalkeeper_gloves)" },
         { "name": "hasBall", "type": "boolean", "required": false, "default": false },
-        { "name": "isCaptain", "type": "boolean", "required": false, "default": false }
+        { "name": "isCaptain", "type": "boolean", "required": false, "default": false },
+        { "name": "width", "type": "number", "required": false, "description": "Card width in px (defaults to 148 with badge, 134 otherwise)" },
+        { "name": "height", "type": "number", "required": false, "default": 54 },
+        { "name": "tint", "type": "string", "required": false, "description": "Stroke and icon tint override" },
+        { "name": "registry", "type": "AssetRegistry", "required": false },
+        { "name": "theme", "type": "typeof PITCH_THEME", "required": false }
       ],
       "returns": "PlacedBlock"
     },
@@ -59,10 +69,15 @@
       "style": "function",
       "summary": "Measured sidebar coaching note card built on fitCard with icon header and auto-wrapping bullets.",
       "props": [
+        { "name": "id", "type": "string", "required": false, "default": "tactic_note" },
         { "name": "title", "type": "string", "required": true },
         { "name": "bullets", "type": "string[]", "required": false },
         { "name": "icon", "type": "string", "required": false, "default": "tactics_board" },
-        { "name": "width", "type": "number", "required": false, "default": 320 }
+        { "name": "width", "type": "number", "required": false, "default": 320 },
+        { "name": "accentColor", "type": "string", "required": false, "description": "Frame stroke and header icon tint override" },
+        { "name": "fillColor", "type": "string", "required": false, "description": "Card surface fill override" },
+        { "name": "registry", "type": "AssetRegistry", "required": false },
+        { "name": "theme", "type": "typeof PITCH_THEME", "required": false }
       ],
       "returns": "PlacedBlock"
     },
@@ -77,7 +92,12 @@
         { "name": "kind", "type": "\"pass\" | \"press\" | \"run\" | \"switch\"", "required": false, "default": "pass" },
         { "name": "label", "type": "string", "required": false },
         { "name": "from", "type": "string", "required": false },
-        { "name": "to", "type": "string", "required": false }
+        { "name": "to", "type": "string", "required": false },
+        { "name": "color", "type": "string", "required": false },
+        { "name": "dashed", "type": "boolean", "required": false },
+        { "name": "strokeWidth", "type": "number", "required": false, "default": 2 },
+        { "name": "labelOffset", "type": "{ dx?, dy? }", "required": false },
+        { "name": "theme", "type": "typeof PITCH_THEME", "required": false }
       ],
       "returns": "RoutedConnection"
     }

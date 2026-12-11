@@ -1,5 +1,6 @@
 import type { NativeFixedPointBinding } from "./bindings.js";
 import { BLUE, GRAY } from "./colors.js";
+import { setElementFitOverflow } from "./htmlMeta.js";
 import { nodeCard } from "./node.js";
 import type { Scene } from "./scene.js";
 import { CardIconLayout, fitCard } from "../card/fit.js";
@@ -11,6 +12,8 @@ import {
   LONG_EDGE_LENGTH,
   PlacedBlock,
   PointTuple,
+  REFRESH_BLOCK_BOUNDS,
+  TRANSLATE_BLOCK,
   alignBottom,
   alignCenter,
   alignLeft,
@@ -71,6 +74,7 @@ export {
   indentedTree,
   insetPanel,
   keyValueRow,
+  legend,
   pill,
   segmentBar,
   windowFrame,
@@ -90,6 +94,10 @@ export type {
   IndentedTreeRow,
   InsetPanelOptions,
   KeyValueRowOptions,
+  LegendFrameOptions,
+  LegendItem,
+  LegendItemKind,
+  LegendOptions,
   PillOptions,
   SegmentBarOptions,
   WindowFrameOptions,
@@ -357,15 +365,23 @@ class ContainerBlock extends PlacedBlock {
     super(elements, bounds);
   }
 
-  translated(dx: number, dy: number): this {
+  [TRANSLATE_BLOCK](dx: number, dy: number): this {
     super.translated(dx, dy);
     refreshBlockTree(this.childBlocks);
     return this;
   }
 
-  refreshBounds(): void {
+  translated(dx: number, dy: number): this {
+    return this[TRANSLATE_BLOCK](dx, dy);
+  }
+
+  [REFRESH_BLOCK_BOUNDS](): void {
     this.bounds = boundsFor(this.elements);
     refreshBlockTree(this.childBlocks);
+  }
+
+  refreshBounds(): void {
+    this[REFRESH_BLOCK_BOUNDS]();
   }
 }
 
@@ -375,13 +391,27 @@ class SectionChildBlock extends PlacedBlock {
     super(elements, boundsFor(elements));
   }
 
-  translated(dx: number, dy: number): this {
+  [TRANSLATE_BLOCK](dx: number, dy: number): this {
     for (const content of this.contents) {
       translateContent(content, dx, dy);
     }
     this.elements = this.contents.flatMap(elementsForContent);
     this.bounds = boundsFor(this.elements);
     return this;
+  }
+
+  translated(dx: number, dy: number): this {
+    return this[TRANSLATE_BLOCK](dx, dy);
+  }
+
+  [REFRESH_BLOCK_BOUNDS](): void {
+    for (const content of this.contents) {
+      if (content instanceof PlacedBlock) {
+        content[REFRESH_BLOCK_BOUNDS]();
+      }
+    }
+    this.elements = this.contents.flatMap(elementsForContent);
+    this.bounds = boundsFor(this.elements);
   }
 }
 
@@ -397,16 +427,7 @@ function collectChildBlocks(content: FitPanelContent): PlacedBlock[] {
 
 function refreshBlockTree(blocks: PlacedBlock[]): void {
   for (const block of blocks) {
-    if (block instanceof ContainerBlock) {
-      block.refreshBounds();
-    } else if (block instanceof GroupBlock) {
-      for (const key of block.order) {
-        refreshBlockTree([block.blocks[key]]);
-      }
-      block.bounds = boundsFor(block.elements);
-    } else {
-      block.bounds = boundsFor(block.elements);
-    }
+    block[REFRESH_BLOCK_BOUNDS]();
   }
 }
 
@@ -455,7 +476,7 @@ function translateContent(content: FitPanelContent, dx: number, dy: number): voi
     return;
   }
   if (content instanceof PlacedBlock) {
-    content.translated(dx, dy);
+    content[TRANSLATE_BLOCK](dx, dy);
     return;
   }
   translate(elementsForContent(content), dx, dy);
@@ -602,6 +623,9 @@ export function iconPanel(scene: Scene, x: number, y: number, w: number, h: numb
       }),
       scene.placeAsset(iconId, x + (w - iconSize) / 2, y + iconTop, iconSize),
     ];
+    if (fittedTitle.overflowed) {
+      setElementFitOverflow(elements[0], { id: "iconPanel.title", warnings: fittedTitle.warnings });
+    }
     return scene.group(elements).withBindingTarget(elements[0]);
   }
 
@@ -644,6 +668,9 @@ export function iconPanel(scene: Scene, x: number, y: number, w: number, h: numb
   });
 
   const frame = scene.rect(x, y, cardFit.width, cardFit.height, { strokeWidth: 1 });
+  if (cardFit.overflowed) {
+    setElementFitOverflow(frame, { id: cardFit.id, warnings: cardFit.warnings });
+  }
   const elements: ElementLike[] = [frame];
   if (cardFit.title) {
     const titleY = iconLayout === "header" && cardFit.icon && cardFit.title.fitted.height < cardFit.icon.size
@@ -727,13 +754,25 @@ export class GroupBlock<T extends BlockMap = BlockMap> extends PlacedBlock {
     return this.blocks[id];
   }
 
-  translated(dx: number, dy: number): this {
+  [TRANSLATE_BLOCK](dx: number, dy: number): this {
     for (const key of this.order) {
-      this.blocks[key].translated(dx, dy);
+      this.blocks[key][TRANSLATE_BLOCK](dx, dy);
     }
     this.elements = this.order.flatMap((key) => this.blocks[key].elements);
     this.bounds = boundsFor(this.elements);
     return this;
+  }
+
+  translated(dx: number, dy: number): this {
+    return this[TRANSLATE_BLOCK](dx, dy);
+  }
+
+  [REFRESH_BLOCK_BOUNDS](): void {
+    for (const key of this.order) {
+      this.blocks[key][REFRESH_BLOCK_BOUNDS]();
+    }
+    this.elements = this.order.flatMap((key) => this.blocks[key].elements);
+    this.bounds = boundsFor(this.elements);
   }
 }
 
@@ -752,7 +791,7 @@ export function row<T extends BlockMap>(blocks: T, options: ArrangeOptions<T> = 
   for (const key of order) {
     const block = blocks[key];
     const y = alignedStart(top, rowHeight, block.bounds.height, options.align ?? "start");
-    block.translated(currentX - block.bounds.left, y - block.bounds.top);
+    block[TRANSLATE_BLOCK](currentX - block.bounds.left, y - block.bounds.top);
     currentX += block.bounds.width + gap;
   }
   return namedGroup(blocks, order);
@@ -767,7 +806,7 @@ export function column<T extends BlockMap>(blocks: T, options: ArrangeOptions<T>
   for (const key of order) {
     const block = blocks[key];
     const x = alignedStart(left, columnWidth, block.bounds.width, options.align ?? "start");
-    block.translated(x - block.bounds.left, currentY - block.bounds.top);
+    block[TRANSLATE_BLOCK](x - block.bounds.left, currentY - block.bounds.top);
     currentY += block.bounds.height + gap;
   }
   return namedGroup(blocks, order);
@@ -796,7 +835,7 @@ export function distributeHorizontal(blocks: PlacedBlock[], x: number, y: number
   let currentX = x;
   const placed: PlacedBlock[] = [];
   for (const block of blocks) {
-    block.translated(currentX - block.bounds.left, y - block.bounds.top);
+    block[TRANSLATE_BLOCK](currentX - block.bounds.left, y - block.bounds.top);
     placed.push(block);
     currentX += block.bounds.width + (options.gap ?? 0);
   }
@@ -809,7 +848,7 @@ export function distributeVertical(blocks: PlacedBlock[], x: number, y: number, 
   let currentY = y;
   const placed: PlacedBlock[] = [];
   for (const block of blocks) {
-    block.translated(x - block.bounds.left, currentY - block.bounds.top);
+    block[TRANSLATE_BLOCK](x - block.bounds.left, currentY - block.bounds.top);
     placed.push(block);
     currentY += block.bounds.height + (options.gap ?? 0);
   }

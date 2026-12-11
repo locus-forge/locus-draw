@@ -76,6 +76,7 @@ For annotated directory trees, code/config walkthroughs, and side-rail notes, co
 
 - `layout.folderGlyph(scene, x, y)` and `layout.fileGlyph(scene, x, y)` draw crisp, native editable vector micro-icons (`roughness: 0`, zero embedded raster images).
 - `layout.badge(scene, x, y, label)` and `layout.pill(scene, x, y, text)` draw optically centered numbered circles and measured rounded chips with native binding targets.
+- `layout.legend(scene, x, y, items, options)` draws a measured horizontal or vertical legend strip (`kind: "dot" | "rect" | "line" | "dashed"` or custom `glyph` callbacks) with font-matched label sizing, horizontal wrapping (`maxWidth`), `align: "left" | "center" | "right"`, and optional outer pill chrome (`frame: true` or `LegendFrameOptions`).
 - `layout.indentedTree(scene, root, options)` draws a vertical indented list with soft rounded branch guides (`branchRadius`, default `8`), folder/file glyphs, and either `"pill"` (tight filename highlight with bindable anchor) or `"band"` (full-width row highlight with right-aligned badge) highlights.
 - `layout.calloutRail(scene, items, options)` places an aligned right-hand column of balanced-wrapped note cards (`balanceLines: true`), either connected to left anchors with bound horizontal dashed arrows (`connect: true, bindings: true`) or height-equalized without arrows (`connect: false, targetHeight`).
 - `layout.windowFrame(scene, content, options)` wraps any placed block in a framed window header with optional traffic-light dots, title, right chip, and divider, keeping the frame z-ordered behind its content.
@@ -168,7 +169,10 @@ connector paths need to be predictable. Set the grid before drawing cards.
 
 Start with [compact trees and single-line labels](tree-authoring.md) before
 building a tree so nodes stay crisp and scannable instead of inflating into
-redundant title+description cards.
+redundant title+description cards. For living or frequently updated hierarchies,
+keep the tree nodes in JSON (`<name>.data.json` or `locus-draw tree-spec`)
+separate from rendering scripts — see
+[separate data, rendering, and HTML chrome](javascript-authoring.md#separate-data-rendering-and-html-chrome).
 
 - `horizontal-tree` (`layout.horizontalTree`) — left-to-right hierarchy. When
   `iconId` is omitted (or `nodeStyle: "open-leaf"` is passed), renders compact

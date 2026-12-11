@@ -1,4 +1,5 @@
 import { boundsFor, type ElementLike } from "./bounds.js";
+import { getElementFitOverflow, type ElementFitOverflowMeta } from "./htmlMeta.js";
 import type { Scene } from "./scene.js";
 
 export type QualitySeverity = "pass" | "warn" | "fail";
@@ -9,7 +10,16 @@ export type QualityFindingCode =
   | "EFFECTIVE_READABILITY_FLOOR"
   | "DESCRIPTION_REPEATS_TITLE"
   | "MICRO_ICON_LEGIBILITY"
-  | "LABEL_WORD_BUDGET";
+  | "LABEL_WORD_BUDGET"
+  | "FRAME_BUDGET_EXCEEDED"
+  | "CONTENT_FIT_OVERFLOW";
+
+export interface FrameBudget {
+  /** Maximum allowed scene content width in px (compared against unrounded content bounds). */
+  maxWidth?: number;
+  /** Maximum allowed scene content height in px (compared against unrounded content bounds). */
+  maxHeight?: number;
+}
 
 export interface QualityFinding {
   code: QualityFindingCode;
@@ -44,10 +54,39 @@ export interface SceneQualityReport {
 export interface QualityCheckOptions {
   /** Expected rendered display width in px for effective readability check (default 728). */
   targetDisplayWidth?: number;
+  /** Optional expected rendered display height in px for aspect-preserving readability check. */
+  targetDisplayHeight?: number;
+  /** Optional content-dimension cap for grading (independent of display scaling; use validateDiagram({ renderBounds }) for coordinate-aware clipping). */
+  frameBudget?: FrameBudget;
+  /** Opt-in reporting for card/text elements that overflowed during fitCard / textBox / iconPanel fitting. */
+  reportFitOverflow?: boolean;
   /** Optional explicit node count when known by caller. */
   nodeCount?: number;
   /** Whether the diagram intentionally uses multi-line annotated cards (relaxes area/node ceiling). */
   annotatedCards?: boolean;
+}
+
+function positiveFiniteOption(value: number | undefined, name: string): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    throw new RangeError(`inspectSceneQuality option '${name}' must be a finite positive number (got ${String(value)}).`);
+  }
+  return value;
+}
+
+function formatExtentPx(actual: number, limit?: number): number {
+  const cleaned = Number(actual.toPrecision(12));
+  if (limit !== undefined && actual > limit && cleaned <= limit) {
+    return actual;
+  }
+  return cleaned;
+}
+
+function formatOverflowPx(actual: number, limit: number): number {
+  const diff = actual - limit;
+  if (diff <= 0) return 0;
+  const cleaned = Number(diff.toPrecision(12));
+  return cleaned > 0 ? cleaned : diff;
 }
 
 const STOPWORDS = new Set([
@@ -119,6 +158,9 @@ export function inspectSceneQuality(
   const elements = input.elements ?? [];
   const files = "files" in input && input.files ? input.files : {};
   const targetWidth = options.targetDisplayWidth ?? 728;
+  const targetHeight = positiveFiniteOption(options.targetDisplayHeight, "targetDisplayHeight");
+  const maxWidth = positiveFiniteOption(options.frameBudget?.maxWidth, "frameBudget.maxWidth");
+  const maxHeight = positiveFiniteOption(options.frameBudget?.maxHeight, "frameBudget.maxHeight");
 
   if (elements.length === 0) {
     return {
@@ -184,7 +226,12 @@ export function inspectSceneQuality(
   const minPrimaryFontSize = primaryTexts.length > 0
     ? Math.min(...primaryTexts.map((t) => Number(t.fontSize ?? 14)))
     : null;
-  const scaleAtTarget = Math.min(1, targetWidth / width);
+  const scaleWidth = targetHeight !== undefined ? Math.max(1, sceneBounds.width) : width;
+  const scaleHeight = Math.max(1, sceneBounds.height);
+  const widthScale = targetWidth / scaleWidth;
+  const heightScale = targetHeight !== undefined ? targetHeight / scaleHeight : Number.POSITIVE_INFINITY;
+  const scaleAtTarget = Math.min(1, widthScale, heightScale);
+  const heightLimited = targetHeight !== undefined && heightScale < widthScale;
   const effectiveFontAtTargetWidth = minPrimaryFontSize !== null
     ? Number((minPrimaryFontSize * scaleAtTarget).toFixed(1))
     : null;
@@ -289,25 +336,43 @@ export function inspectSceneQuality(
     });
   }
 
-  // 3. Effective readability at target display width
+  // 3. Effective readability at target display frame
   if (effectiveFontAtTargetWidth !== null) {
+    const readabilityDetails: Record<string, number | string> = targetHeight !== undefined
+      ? {
+          effectiveFontAtTargetWidth,
+          targetWidth,
+          targetHeight,
+          width,
+          height,
+          limitingAxis: heightLimited ? "height" : "width",
+        }
+      : { effectiveFontAtTargetWidth, targetWidth, width };
     if (effectiveFontAtTargetWidth < 9.5) {
       penalty += 20;
       findings.push({
         code: "EFFECTIVE_READABILITY_FLOOR",
         severity: "fail",
-        message: `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width (canvas width ${width}px).`,
-        suggestion: "Reduce overall canvas width (use compact single-line nodes or fewer horizontal columns) or increase node font size.",
-        details: { effectiveFontAtTargetWidth, targetWidth, width },
+        message: heightLimited
+          ? `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
+          : `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width (canvas width ${width}px).`,
+        suggestion: heightLimited
+          ? "Reduce overall canvas height (compact vertical rows, wrap into columns, or tighten vertical gaps) or increase node font size."
+          : "Reduce overall canvas width (use compact single-line nodes or fewer horizontal columns) or increase node font size.",
+        details: readabilityDetails,
       });
     } else if (effectiveFontAtTargetWidth < 11.5) {
       penalty += 8;
       findings.push({
         code: "EFFECTIVE_READABILITY_FLOOR",
         severity: "warn",
-        message: `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width.`,
-        suggestion: "Tighten horizontal width or bump leaf font size slightly for crisp reading in docs/chat.",
-        details: { effectiveFontAtTargetWidth, targetWidth, width },
+        message: heightLimited
+          ? `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
+          : `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width.`,
+        suggestion: heightLimited
+          ? "Tighten vertical height or bump leaf font size slightly for crisp reading inside the target frame."
+          : "Tighten horizontal width or bump leaf font size slightly for crisp reading in docs/chat.",
+        details: readabilityDetails,
       });
     }
   }
@@ -348,6 +413,78 @@ export function inspectSceneQuality(
       suggestion: "Keep tree node titles to 2–5 plain words (verb + object for tasks) without repeating parent words.",
       details: { avgLabelWords, maxLabelWords },
     });
+  }
+
+  // 7. Fixed frame content-dimension budget (opt-in)
+  const exceedsWidth = maxWidth !== undefined && sceneBounds.width > maxWidth;
+  const exceedsHeight = maxHeight !== undefined && sceneBounds.height > maxHeight;
+  if (exceedsWidth || exceedsHeight) {
+    penalty += 20;
+    const reportedWidth = formatExtentPx(sceneBounds.width, maxWidth);
+    const reportedHeight = formatExtentPx(sceneBounds.height, maxHeight);
+    const exceededParts: string[] = [];
+    if (exceedsWidth) {
+      exceededParts.push(`width ${reportedWidth}px > ${maxWidth}px`);
+    }
+    if (exceedsHeight) {
+      exceededParts.push(`height ${reportedHeight}px > ${maxHeight}px`);
+    }
+    const details: Record<string, number | string> = {
+      width: reportedWidth,
+      height: reportedHeight,
+    };
+    if (maxWidth !== undefined) {
+      details.maxWidth = maxWidth;
+      details.widthOverflowPx = formatOverflowPx(sceneBounds.width, maxWidth);
+    }
+    if (maxHeight !== undefined) {
+      details.maxHeight = maxHeight;
+      details.heightOverflowPx = formatOverflowPx(sceneBounds.height, maxHeight);
+    }
+    findings.push({
+      code: "FRAME_BUDGET_EXCEEDED",
+      severity: "fail",
+      message: `Scene content exceeds fixed frame budget (${exceededParts.join(", ")}).`,
+      suggestion: exceedsHeight && !exceedsWidth
+        ? "Reduce vertical height (tighten row/section gaps, use denser cards, or redistribute content into columns)."
+        : exceedsWidth && !exceedsHeight
+          ? "Reduce horizontal width (tighten column gaps, narrow cards, or wrap content into additional rows)."
+          : "Tighten spacing, use more compact cards, or split the diagram to stay within the target frame budget.",
+      details,
+    });
+  }
+
+  // 8. Fitted card/text content overflow (opt-in)
+  if (options.reportFitOverflow) {
+    const seen = new Set<ElementLike>();
+    const overflowedItems: ElementFitOverflowMeta[] = [];
+    for (const element of elements) {
+      if (seen.has(element)) continue;
+      seen.add(element);
+      const overflowMeta = getElementFitOverflow(element);
+      if (overflowMeta) {
+        overflowedItems.push(overflowMeta);
+      }
+    }
+    if (overflowedItems.length > 0) {
+      penalty += 10;
+      const ids = overflowedItems.map((item) => item.id);
+      const firstWarning = overflowedItems.find((item) => item.warnings.length > 0)?.warnings[0];
+      const details: Record<string, number | string> = {
+        overflowedCount: overflowedItems.length,
+        ids: ids.join(", "),
+      };
+      if (firstWarning) {
+        details.firstWarning = firstWarning;
+      }
+      findings.push({
+        code: "CONTENT_FIT_OVERFLOW",
+        severity: "warn",
+        message: `${overflowedItems.length} fitted card/text element(s) reported content overflow (${ids.join(", ")}).`,
+        suggestion: "Widen the card or text box, increase maxHeight/maxLines, or shorten the copy; pass strict: true to fitCard when overflow should throw.",
+        details,
+      });
+    }
   }
 
   const score = Math.max(0, 100 - penalty);
