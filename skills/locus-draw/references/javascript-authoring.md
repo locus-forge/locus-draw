@@ -8,26 +8,59 @@ when running `.mjs` scripts against a global installation.
 
 ## Choose the API by meaning
 
-| What the reader needs | API | Boundary |
-| --- | --- | --- |
-| Internal containers and dependencies | `buildDiagramSpec({ template: "c4.container", ... })` | One system, 2–6 internal containers. Fixed left-aligned cards and label placement. |
-| Ordered calls and returns | `sequence.interaction` template | No native concurrency, alternatives, or loops |
-| Who owns each step and where work changes hands | [Vertical owner columns](js/type-swimlane.md) using `Scene` and `layout.connectRouted` | Read top to bottom. Choose `flow.swimlane` when the reader needs horizontal owner rows and the graph fits its limits. |
-| Lanes across ordered stages, wrapping or feedback | `flow.band` template | Engine owns card sizes, band wrapping and ports |
-| Measurements by row and column | [Heatmap template](js/type-heatmap.md) | Validates a rectangular matrix and derives positions, fills and the numeric legend. |
-| A small named graph outside these genres | `diagram.flow(scene, ...)` | Measured rows, not a general graph solver |
-| A hierarchy or a long process | `layout.tree`, `layout.processFlow` | Same tree data; choose the reading direction and whether to wrap |
-| An annotated repository or directory tree | [File tree](js/type-file-tree.md) using `layout.indentedTree` and `layout.calloutRail` | Native folder/file glyphs and bound callout cards; use [windowed badges](common-cases.md#windowed-walkthrough-with-numbered-badges) for dense trees |
-| Nested sections or an editable redraw | `layout.*` | Explicit composition; some advanced geometry remains caller-controlled |
+| What the reader needs | API | Limits & boundaries | Excalidraw arrows | HTML inspector bindings |
+| --- | --- | --- | --- | --- |
+| Internal containers and dependencies | `buildDiagramSpec({ template: "c4.container", ... })` | 1 system, 2–6 containers, ≤8 relationships (unique unordered pairs). Fixed left-aligned cards and label placement. | Editable, **unbound** | Auto-registered (system, containers, relationships) + `bindingsFromC4` |
+| Ordered calls and returns | `buildDiagramSpec({ template: "sequence.interaction", ... })` | 2–6 participants, 1–12 messages (no self-messages), 0–8 notes; no native concurrency, alternatives, or loops. | Editable, **unbound** | No dedicated adapter (participants auto-bind via `nodeCard`; no message/note bindings) |
+| Horizontal owner-handoff DAG | `buildDiagramSpec({ template: "flow.swimlane", ... })` | Acyclic, 2–5 horizontal owner rows, 2–16 activities, 1–24 transitions. | Native **bound** | No dedicated adapter (activities auto-bind via `nodeCard`; no transition/lane bindings) |
+| Lanes across ordered stages, wrapping or feedback | `buildDiagramSpec({ template: "flow.band", ... })` | 2–6 lanes, 1–12 stages, 1–28 nodes, ≤40 edges, ≤3 bands; `primary` edges acyclic (`feedback` for cycles); engine owns sizing/wrapping. | Native **bound** | No dedicated adapter (automatic bindings for rectangular cards only; no edge/lane bindings) |
+| Numeric measurements by row and column | [Heatmap template](js/type-heatmap.md) (`chart.heatmap`) | Rectangular finite numeric/`null` matrix, unique row/column names; derives positions, fills, and numeric legend. | None (matrix cells) | None (no adapter or auto-bindings) |
+| A small named graph outside these templates | `diagram.flow(scene, ...)` (alias `graphFlow`) | Measured rows (explicit or auto-split), not a general graph solver. | Editable, **unbound** | Auto-registered (nodes, notes, edges) + `bindingsFromFlow` |
+| A hierarchy or a long wrapped process | `layout.tree`, `layout.processFlow` | Same tree data; choose reading direction and whether to wrap (`layout.processFlow` requires `iconId` on every node). | Soft connectors | Icon cards auto-bind via `nodeCard` (iconless `layout.tree` pills need explicit bindings); enrich via `withSemanticId`, `bindings`, or `details` |
+| An annotated repository or directory tree | [File tree](js/type-file-tree.md) (`layout.indentedTree` + `layout.calloutRail`) | Native folder/file glyphs, collapsible `parentId` reflow, and callout cards; use [windowed badges](common-cases.md#windowed-walkthrough-with-numbered-badges) for dense trees. | Bound callout leaders by default when anchor has a binding target | Auto-registered (rows + callout areas) + `bindingsFromTree` (`IndentedTreeResult` only) |
+| Domain-specific cards or reusable visual grammars | Explicit JS/TS imports from a `library.json` library + `Scene` + `layout.*` | Portable `PlacedBlock` components, frozen themes, and icon packs (checkout examples: `examples/custom-libraries/experiment-card/`, `examples/custom-libraries/prioritized-gantt/`). | Native **bound** via `connectRouted(..., { bindings: true })` on valid endpoint frames | `block.withSemanticId(...)` (blocks) or `scene.registerBinding(...)` (new targets) for `parentId`, `breadcrumb`, `kindLabel`, `statusLabel` |
+| Vertical owner columns, nested sections, or editable redraw | `Scene` + `nodeCard` + `layout.*` (e.g. [vertical owner columns](js/type-swimlane.md)) | Explicit composition; full control over card widths, sections, and typography; some advanced geometry remains caller-controlled. | Native **bound** via `connectRouted(..., { bindings: true })` on valid endpoint frames | `nodeCard` auto-bindings (enrich via `withSemanticId` / `bindings` / `details`); `scene.registerBinding(...)` for new targets |
+| Larger graphs needing automatic placement or routing | `@locus-forge/locus-draw/graph-layout` (`layoutGraph`, `layoutComponent`, `layoutSequence`) | Returns renderer-independent geometry keyed by ID plus diagnostics (no `Scene`). `layoutGraph` takes measured nodes and needs an initialized runtime (optional Graphviz/libavoid peers) unless positions/routes are complete; `layoutComponent` and `layoutSequence` are engine-free. | Caller draws arrows in target `Scene` or renderer | Caller attaches bindings in the receiving `Scene` |
 
-- Use [custom composition](javascript-layout.md) for the centered C4 cards and
-  near-line labels in the [view guide](views.md), for vertical owner columns,
-  or when fixed card widths make a staged process hard to read. Otherwise,
-  check the [semantic template](semantic-templates.md) limits and example spec.
-- For a named graph, use the [shop starter](../assets/examples/minimal.mjs) and
-  the declarations below.
-- For nested sections, custom geometry, or a tree, read
-  [composition and layout](javascript-layout.md).
+- **Strict templates vs custom composition and libraries:** Strict templates and
+  `diagram.flow` (`graphFlow`) have no custom component injection point and do
+  not accept `library.json` components. Check [semantic templates](semantic-templates.md)
+  for full field schemas, character/depth limits, and example specs. Switch to
+  [custom composition](javascript-layout.md) (or a `library.json` library with
+  explicit imports, `Scene`, and `layout.*`) for domain-specific cards, centered
+  C4 cards and near-line labels ([view guide](views.md)), vertical owner
+  columns, or fixed card widths that make a staged process hard to read.
+- **HTML bindings vs inspector content:** A basic binding alone does not open an
+  inspector drawer: supply `details`, an extra `summary`, `sources`, or
+  structured metadata (`breadcrumb`, `kindLabel`, `statusLabel`) to open the
+  drawer (a `parentId` branch without inspector content only toggles its
+  descendants on click). `c4.container`, `diagram.flow`, `layout.indentedTree`,
+  `layout.calloutRail`, and `nodeCard` auto-register bindings on `scene`;
+  `bindingsFromC4`, `bindingsFromFlow`, and `bindingsFromTree` return optional
+  `SceneBinding[]` arrays for the `bindings` render option. To enrich an
+  already auto-bound target (including sequence participants or swimlane
+  activities), pass `details`, `bindings`, or `block.withSemanticId(...)`;
+  reserve `scene.registerBinding(...)` for **new** targets that lack an
+  automatic binding (calling it twice for the same target emits
+  `HTML_DUPLICATE_BINDING`), or use custom composition when full edge, lane,
+  message, or non-rectangular node inspector metadata is required.
+- **When a graph outgrows `c4.container` or `diagram.flow`:** For a small named
+  graph, start with the [shop starter](../assets/examples/minimal.mjs) and the
+  declarations below. Because `diagram.flow` (`graphFlow`) lays out explicit or
+  auto-split rows without a general graph solver, split larger graphs into
+  focused views or compute renderer-independent geometry via
+  `@locus-forge/locus-draw/graph-layout` (`layoutGraph` with
+  `createLayoutRuntime()` from `@locus-forge/locus-draw/graph-layout/engines`
+  and optional `@hpcc-js/wasm-graphviz` / `libavoid-js` peers—complete
+  `positions` bypass Graphviz and complete `routes` bypass libavoid—or
+  engine-free `layoutComponent` for caller-supplied hierarchies and
+  `layoutSequence` for ordered interactions) before drawing onto a `Scene`.
+- **Nested sections, trees, and bound connectors:** Read
+  [composition and layout](javascript-layout.md) for `layout.section`, trees,
+  and `connectRouted(..., { bindings: true })` (which requires each endpoint
+  block to expose an unrotated `rectangle`, `ellipse`, or `diamond` via
+  `.withBindingTarget(frame)` whose bounds match the block's bounds—keep inner
+  chrome and badges inside `frame`).
 
 ## Measured cards and text
 
@@ -138,8 +171,15 @@ or rendering inline inside T3 chat without launching Chromium:
 - Construct `new Scene({ target: "t3-html", seed: 42 })` to enable the 712 px
   T3 width budget, crisp sans-serif metrics, and `roughness: 0` defaults (or
   keep `style: "handwritten"` with `theme: "sketch"` for roughjs output).
-- Attach semantic metadata with `block.withSemanticId({ kind, id, title, role, breadcrumb, kindLabel, statusLabel })`,
-  `bindingsFromFlow(...)`, `bindingsFromC4(...)`, or `bindingsFromTree(...)`.
+- Enrich existing bindings with `block.withSemanticId({ kind, id, title, role, breadcrumb, kindLabel, statusLabel })`,
+  `details`, or the `bindings` render option (using optional adapters
+  `bindingsFromFlow(...)`, `bindingsFromC4(...)`, and `bindingsFromTree(...)`
+  for `IndentedTreeResult` only); reserve `scene.registerBinding(...)` for new
+  targets that lack an automatic binding (re-registering an existing target
+  emits `HTML_DUPLICATE_BINDING`). `sequence.interaction`, `flow.swimlane`,
+  `flow.band`, and `chart.heatmap` do not ship dedicated `bindingsFrom*`
+  adapters; enrich auto-bound targets directly with `details`, or use custom
+  composition when full edge, lane, or message inspector metadata is required.
 - Call `scene.renderHtml({ theme, bindings, details, foldReflow })` for `{ artifact, diagnostics }`,
   `scene.toHtml({ target: "t3", layout: "split-right", initialSelection, headerMeta, locale })`
   for an HTML string, or `scene.writeHtml(path, { target: "t3" })`.
@@ -163,7 +203,14 @@ or rendering inline inside T3 chat without launching Chromium:
   branches remain non-clickable and omit redundant hover tooltips or empty drawers.
 - When a host page needs custom outer chrome (tabs, topbars, or a companion
   panel), compose the exported `toHtmlFragment(artifact, { instanceId, target, layout, initialSelection, locale })`
-  inside a host-owned document instead of string-patching `toHtmlDocument()` output.
+  (packaging `scene.renderHtml()` output) inside a host-owned document instead
+  of string-patching `toHtmlDocument()` output.
+- Built-in Draw HTML export (`scene.toHtml()`, `scene.writeHtml()`, and
+  `toHtmlFragment(artifact, options)` driven by `withSemanticId` /
+  `registerBinding` / `details`) is separate from external Locus Map
+  `draw-scene-v1` source profiles, which compile scenes into `.locus-map.json`
+  for Locus Map; keep Draw authoring on `Scene` + `toHtml()` / `toHtmlFragment()`
+  unless explicitly targeting a Locus Map export.
 
 ## Separate data, rendering, and HTML chrome
 
