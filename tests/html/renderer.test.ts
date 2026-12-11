@@ -192,6 +192,51 @@ describe("themes and scene compatibility", () => {
     expect(resolveHtmlColor("#af50cc", "fill", "t3-adaptive")).toMatch(/^color-mix\(in oklab, hsl\(.+var\(--ld-card\)\)$/);
   });
 
+  it("maps canonical soft semantic surface tints to theme role tokens without falling back to generic hue math", () => {
+    expect(resolveHtmlColor("#f0f9ff", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-primary) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#e0f2fe", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-primary) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#eef2ff", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-primary) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#f0fdf4", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-success) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#ecfdf5", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-success) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#f5f3ff", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-accent) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#fdf4ff", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-accent) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#fffbeb", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-warning) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#fef2f2", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-destructive) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#fff1f2", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-destructive) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#f9fafb", "fill", "t3-adaptive")).toBe("var(--ld-card)");
+    expect(resolveHtmlColor("#f3f4f6", "fill", "t3-adaptive")).toBe("var(--ld-secondary)");
+    expect(resolveHtmlColor("#e5e7eb", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-muted-fg) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#f5f3ff", "fill", "sketch", "adaptive")).toBe("color-mix(in oklab, var(--ld-accent) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#f5f3ff", "fill", "sketch", "paper")).toBe("#f5f3ff");
+  });
+
+  it("restricts pastel surface tint aliases to the fill channel so text and stroke never blend into the card surface", () => {
+    const pastelSurfaces = [
+      "#f0f9ff", "#e0f2fe", "#eef2ff",
+      "#f0fdf4", "#ecfdf5",
+      "#f5f3ff", "#fdf4ff",
+      "#fffbeb",
+      "#fef2f2", "#fff1f2",
+      "#f9fafb", "#f3f4f6", "#e5e7eb",
+    ];
+    for (const hex of pastelSurfaces) {
+      for (const channel of ["text", "stroke"] as const) {
+        const resolved = resolveHtmlColor(hex, channel, "t3-adaptive");
+        expect(resolved, `${hex} on ${channel}`).not.toContain("var(--ld-card)");
+        expect(resolved, `${hex} on ${channel}`).not.toBe("var(--ld-secondary)");
+      }
+    }
+    // #fffbeb specifically resolves to foreground-blended contrast on text/stroke, while still acting as warning tint on fill.
+    expect(resolveHtmlColor("#fffbeb", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-warning) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive")).toMatch(/^color-mix\(in oklab, hsl\(.+45%, var\(--ld-fg\)\)$/);
+    expect(resolveHtmlColor("#fffbeb", "stroke", "t3-adaptive")).toMatch(/^color-mix\(in oklab, hsl\(.+64%, var\(--ld-fg\)\)$/);
+    // Explicit semantic roles still take precedence over hex aliases on every channel.
+    expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive", undefined, "risk")).toBe("var(--ld-warning)");
+    expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive", undefined, "default")).toBe("var(--ld-fg)");
+    // Monochrome dark ink alias remains foreground across text/stroke.
+    expect(resolveHtmlColor("#1f2937", "text", "t3-adaptive")).toBe("var(--ld-fg)");
+  });
+
   it("uses the T3 profile for authoring and keeps default exports free of HTML metadata", () => {
     const t3 = new Scene({ target: "t3-html" });
     expect(t3.widthBudget).toBe(712);

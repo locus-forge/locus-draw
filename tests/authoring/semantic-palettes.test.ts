@@ -127,6 +127,7 @@ describe("named semantic palette contract", () => {
   it("keeps resolver functions and token records out of the root API", () => {
     expect(publicApi).not.toHaveProperty("resolveSemanticPalette");
     expect(publicApi).not.toHaveProperty("semanticStatusColor");
+    expect(publicApi).not.toHaveProperty("semanticStatusTint");
     expect(publicApi).not.toHaveProperty("PALETTES");
   });
 });

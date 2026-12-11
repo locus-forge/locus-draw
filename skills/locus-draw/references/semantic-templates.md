@@ -10,8 +10,8 @@ dimensions, styling, routing, text fitting, geometry checks, and scene output.
 | --- | --- | --- |
 | Which internal containers and dependencies exist? | Authoring a new fact-based internal Container view with 2-6 containers and at most 8 relationships: `c4.container`. | Converting existing C4/PlantUML, preserving external actors or custom breadth, or exceeding the strict schema: semantic redraw with `layout.*`. |
 | What calls, handoffs, gates, or returns happen, and in what order? | Input order plus `call`, `return`, self-messages, optional `phases`, and one optional note per message describe the interaction or end-to-end handoff trace (prefer `sequence.interaction` over a sparse grid): `sequence.interaction`. | Concurrency, alternatives, loops, activation bars, or richer protocol semantics are load-bearing: custom layout or a more capable source format. |
-| Who owns each activity and handoff? | Use `flow.swimlane` for horizontal owner rows in a bounded acyclic workflow with 2–5 owners. | For top-down handoffs in owner columns, follow the [worked JS swimlane](js/type-swimlane.md). Use custom composition or split views for shapes and graphs outside the template limits. |
-| Which lanes act at which stage of the process? | The process reads as a ribbon: lanes crossed by ordered stages, optionally with cycles/retries, explicit phase bands, or more activities than `flow.swimlane` accepts: `flow.band`. | The flow needs more than 3 bands, 6 lanes, 12 stages, or 28 nodes: split it into views. |
+| Who owns each activity and handoff? | Use `flow.swimlane` for horizontal owner rows in a bounded acyclic workflow with 2–5 owners when owner columns matter more than message order. | Default end-to-end handoffs and quality gates to `sequence` (`sequence.interaction` or PlantUML `sequence`). For top-down handoffs in owner columns, follow the [worked JS swimlane](js/type-swimlane.md). Use custom composition or split views for shapes and graphs outside the template limits. |
+| Which distinct owners act concurrently across ordered process stages? | Only when the process is a genuinely dense lane × stage matrix (passing the hard stop conditions below) with cycles/retries, explicit phase bands, or more activities than `flow.swimlane` accepts: `flow.band`. | End-to-end processes, handoffs, and quality gates default to `sequence` (`sequence.interaction` or PlantUML `sequence`). Do not use `flow.band` if any hard stop condition below triggers; split views above 3 bands, 6 lanes, 12 stages, or 28 nodes. |
 | Which combinations have high, low or missing measurements? | `chart.heatmap` lays out a rectangular numeric matrix and its scale. | For a matrix of roles and permissions, use the [access matrix](plantuml/type-dp-security-matrix.md). |
 
 Use a strict template when it preserves the meaning and its built-in layout
@@ -281,14 +281,29 @@ cannot pass a flag that disables them, and failures are reported as
 
 ## `flow.band`: banded process ribbon
 
-Use this template when the flow is lanes crossed by ordered stages — the shape
-that used to force hand-placed coordinates and a manually offset second row.
+Use this template **only** when the flow is a genuinely dense matrix of distinct
+concurrent owners crossed by ordered stages. End-to-end processes, linear
+handoffs, and quality gates default to **`sequence`** (`sequence.interaction` or
+PlantUML `sequence`), not `flow.band`.
+
+**Hard stop conditions — do NOT use `flow.band` when any of these holds:**
+
+1. Matrix cell occupancy is `< 45–50%` (a sparse diagonal staircase).
+2. `> 50%` of stages have only `1` active lane (a sequential chain disguised as a matrix).
+3. Lanes are internal subsystems or ADRs of a single service rather than genuinely
+   distinct concurrent owners or actors.
+
+When any stop condition triggers, switch to `sequence` (`sequence.interaction`
+or PlantUML `sequence`) or custom JS composition instead of forcing the flow
+into a sparse band matrix.
 
 Allowed fields and limits:
 
-- Root: `template`, `title`, optional `subtitle`, `palette`, `legend`, `layout`,
-  plus `lanes`, `stages`, `nodes`, `transitions` are not used here — connections
-  are `edges`.
+- Root: `template`, `title`, optional `subtitle`, `palette`, `legend`, `locale`,
+  `layout`, plus `lanes`, `stages`, `nodes`, and `edges` (`transitions` are not
+  used here).
+- `locale`: `"en"` (default) or `"ru"`. Localizes the generated legend heading
+  and entries deterministically without reading host `Intl` settings.
 - `title`: single-line, at most 80 characters; `subtitle` at most 120.
 - Lanes: 2-6; fields `id`, `label` (48), optional `sublabel` (48).
 - Stages: 1-12; fields `id`, optional `label` (32). Stage order is the array
@@ -338,16 +353,19 @@ The engine owns band wrapping, stage column widths, lane heights, routing, and
 the legend. It composes the legend from the archetypes, edge kinds, and statuses
 the diagram actually uses; `legend: "none"` removes it.
 
-Routing tries a ladder of strategies and keeps the shortest clean route. When a
-congested graph leaves no clean route, the internal router can return its
-least-bad route with a crossing warning. This does not guarantee a successful
-public build: subsequent geometry validation may report `arrow-through-block`
-and return `GEOMETRY_ERROR` with no scene. The contract's warning-only fallback
-is therefore an unresolved public-boundary gap, not a guarantee to give callers.
+Routing uses grid-aware orthogonal corridors with port-slot spreading, separated
+antiparallel side loops, and parallel cross-band vertical tracks. When preferred
+corridors cross an obstacle, endpoint card, or earlier route collinearly, it
+searches bounded alternate side pairs and then a fallback routing ladder,
+keeping the lowest-defect route. When a congested graph still leaves no clean
+route, the internal router can return its least-bad route with a crossing
+warning. This does not guarantee a successful public build: subsequent geometry
+validation may report `arrow-through-block` and return `GEOMETRY_ERROR` with no
+scene. The contract's warning-only fallback is therefore an unresolved
+public-boundary gap, not a guarantee to give callers.
 Warnings never fail the build by themselves; an independent geometry error can.
-Diagnostic policy uses `fix-spec`, `accept`, `split`, or `escalate`.
-Lost text, overlapping cards, an arrow through an unrelated card, or an
-over-width scene remain hard failures.
+Diagnostic policy uses `fix-spec`, `accept`, `split`, or `escalate`. Lost text, overlapping cards, an
+arrow through an unrelated card, or an over-width scene remain hard failures.
 
 This view structurally supports lane membership, stage order, node archetype,
 edge direction and kind, retry/feedback cycles, and engine-owned band wrapping.
@@ -355,9 +373,10 @@ It does not model time durations, concurrency semantics, or nested subprocesses.
 
 A congested route is exposed as the `EDGE_THROUGH_NODE` warning in build
 diagnostics. Other readability warnings include `EDGE_CROSSINGS`,
-`LABEL_OVERLAP`, `ASPECT_RATIO`, and `TEXT_SHRUNK_TO_MIN`. A successful scene has
-native start/end arrow bindings. Two builds of one spec are byte-identical: the
-clock is not an input to this template, and ids depend only on the seed and
+`COLLINEAR_EDGE_OVERLAP`, `SPARSE_BAND_MATRIX`, `LOW_READABILITY_SCALE`,
+`LABEL_OVERLAP`, `ASPECT_RATIO`, and `TEXT_SHRUNK_TO_MIN`. A successful scene
+has native start/end arrow bindings. Two builds of one spec are byte-identical:
+the clock is not an input to this template, and ids depend only on the seed and
 creation order.
 
 ## `chart.heatmap` measurements by row and column
@@ -424,8 +443,10 @@ agent authoring workflow.
 4. If the same semantic limit remains, use the honest fallback: split the case
    or switch to the path named in the selection table. A concurrency /
    alternative / loop requirement or an over-cap case is a view-selection
-   failure, not geometry to patch. A cycle or explicit phase structure in a
-   `flow.swimlane` spec is not a fallback case at all — it is `flow.band`.
+   failure, not geometry to patch. Default end-to-end processes, handoffs, and
+   quality gates to `sequence` (`sequence.interaction` or PlantUML `sequence`),
+   and only reach for `flow.band` when the flow satisfies its dense-matrix stop
+   conditions.
 
 After success, inspect the rendered image for readable scale, clear reading
 order, clipped text, arrow-through-card collisions, and whether the visual

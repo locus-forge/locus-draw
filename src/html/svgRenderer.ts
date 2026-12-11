@@ -473,7 +473,8 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
     const key = semantics.byElement.get(element.id);
     const binding = key !== undefined ? semantics.bindings.get(key) : undefined;
     const role = element.meta?.role ?? binding?.role;
-    const result = paintElement(element, context, role);
+    const paintRole = element.meta?.preserveColor ? undefined : role;
+    const result = paintElement(element, context, paintRole);
     painted.set(element.id, result);
     if (result.bounds.left !== Infinity) {
       paintedBounds.set(element.id, {

@@ -2,6 +2,8 @@
 // Contract: docs/system-design/flow-band/flow-band.md (revision 1.1) — S8, S10,
 // R3, A8 (a)-(e), A6.
 import { describe, expect, it } from "vitest";
+import { AssetRegistry } from "../../../src/assets/registry.js";
+import { elementBounds } from "../../../src/authoring/bounds.js";
 import { SCENE_EPOCH, Scene } from "../../../src/authoring/scene.js";
 import { BandFlowSpec, validateBandFlowSpec } from "../../../src/authoring/templates/band/schema.js";
 import { renderBandLayout } from "../../../src/authoring/templates/band/render.js";
@@ -177,8 +179,210 @@ describe("renderBandLayout — shapes and determinism", () => {
     }
     const actor = result.rendered.metadata.nodes.find((node) => node.id === "request")!;
     const decision = result.rendered.metadata.nodes.find((node) => node.id === "check")!;
-    // A diamond needs twice the box it contains, an ellipse √2 — so the same title
-    // yields a taller diamond than ellipse.
+    // A diamond inscribes a tighter rectangle than an ellipse — so the same short
+    // title yields a taller diamond than ellipse.
     expect(decision.bounds.height).toBeGreaterThan(actor.bounds.height);
+  });
+
+  it("inscribes diamond/ellipse text strictly inside the shape, centered and without dash bullets", () => {
+    const input = spec({
+      palette: "c4-blue",
+      nodes: [
+        {
+          id: "n_scope",
+          lane: "operator",
+          stage: "intake",
+          type: "actor",
+          title: "Контракт и вилки",
+          details: ["Признаки: A (OHLCV) / B (raw)", "Тикеры, цель, граница Engine"],
+        },
+        {
+          id: "n_decide",
+          lane: "workflow",
+          stage: "intake",
+          type: "decision",
+          title: "Допуск pilot",
+          details: ["Только sandbox", "НЕ live-капитал"],
+        },
+        {
+          id: "n_step",
+          lane: "workflow",
+          stage: "prepare",
+          type: "step",
+          status: "risk",
+          title: "OHLCV recipe (если A)",
+          details: ["Только 7 колонок raw_columns"],
+        },
+        {
+          id: "n_agent",
+          lane: "agents",
+          stage: "run",
+          type: "agent",
+          status: "changed",
+          title: "Agent: explore",
+          details: ["Runs verification"],
+        },
+        {
+          id: "n_artifact",
+          lane: "workflow",
+          stage: "run",
+          type: "artifact",
+          title: "Карточка experiments/",
+          details: ["Регистрация ДО исходов", "tools/experiments.py check"],
+        },
+      ],
+      edges: [
+        { from: "n_scope", to: "n_decide" },
+        { from: "n_decide", to: "n_step" },
+      ],
+    });
+    const validation = validateBandFlowSpec(input);
+    expect(validation.ok).toBe(true);
+    if (!validation.ok) return;
+
+    const scene = new Scene({ style: "handwritten", seed: 42, now: SCENE_EPOCH, assetRegistry: null });
+    const rendered = renderBandLayout(scene, validation.value);
+    expect(rendered.ok).toBe(true);
+    if (!rendered.ok) return;
+
+    // 1. Diamond (n_decide): compact height (160..215px instead of 306px), centered, no "- ",
+    //    and every text corner satisfies |dx|/(W/2) + |dy|/(H/2) <= 1.
+    const decideMeta = rendered.rendered.metadata.nodes.find((node) => node.id === "n_decide")!;
+    const decideFrame = rendered.rendered.nodeFrames.get("n_decide")!;
+    const decideTexts = decideMeta.elementIds
+      .map((id) => scene.elements.find((element) => String(element.id) === id)!)
+      .filter((element) => element.type === "text");
+    expect(decideFrame.type).toBe("diamond");
+    expect(decideFrame.backgroundColor).toBe("#e0f2fe");
+    expect(decideFrame.fillStyle).toBe("solid");
+    expect(decideMeta.bounds.height).toBeGreaterThanOrEqual(160);
+    expect(decideMeta.bounds.height).toBeLessThanOrEqual(215);
+    expect(decideTexts).toHaveLength(3);
+    for (const [idx, text] of decideTexts.entries()) {
+      expect(text.textAlign).toBe("center");
+      expect(String(text.text)).not.toMatch(/^- /);
+      if (idx > 0) {
+        expect(text.strokeColor).toBe("#1e293b");
+      }
+      const tb = elementBounds(text);
+      const cx = decideMeta.bounds.centerX;
+      const cy = decideMeta.bounds.centerY;
+      const rx = decideMeta.bounds.width / 2;
+      const ry = decideMeta.bounds.height / 2;
+      for (const [px, py] of [[tb.left, tb.top], [tb.right, tb.top], [tb.left, tb.bottom], [tb.right, tb.bottom]]) {
+        const norm = Math.abs(px - cx) / rx + Math.abs(py - cy) / ry;
+        expect(norm).toBeLessThanOrEqual(1);
+      }
+    }
+
+    // 2. Ellipse (n_scope): centered, no "- ", soft tint, and every text corner satisfies
+    //    (dx/(W/2))^2 + (dy/(H/2))^2 <= 1.
+    const scopeMeta = rendered.rendered.metadata.nodes.find((node) => node.id === "n_scope")!;
+    const scopeFrame = rendered.rendered.nodeFrames.get("n_scope")!;
+    const scopeTexts = scopeMeta.elementIds
+      .map((id) => scene.elements.find((element) => String(element.id) === id)!)
+      .filter((element) => element.type === "text");
+    expect(scopeFrame.type).toBe("ellipse");
+    expect(scopeFrame.backgroundColor).toBe("#f8fafc");
+    expect(scopeFrame.fillStyle).toBe("solid");
+    for (const [idx, text] of scopeTexts.entries()) {
+      expect(text.textAlign).toBe("center");
+      expect(String(text.text)).not.toMatch(/^- /);
+      if (idx > 0) {
+        expect(text.strokeColor).toBe("#1e293b");
+      }
+      const tb = elementBounds(text);
+      const cx = scopeMeta.bounds.centerX;
+      const cy = scopeMeta.bounds.centerY;
+      const rx = scopeMeta.bounds.width / 2;
+      const ry = scopeMeta.bounds.height / 2;
+      for (const [px, py] of [[tb.left, tb.top], [tb.right, tb.top], [tb.left, tb.bottom], [tb.right, tb.bottom]]) {
+        const norm = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2;
+        expect(norm).toBeLessThanOrEqual(1);
+      }
+    }
+
+    // 3. Artifact (n_artifact): single dashed card with paper tint #f8fafc and a native line
+    //    dog-ear strictly inside bounds and disjoint from all text (no +6px outer rectangle).
+    const artifactMeta = rendered.rendered.metadata.nodes.find((node) => node.id === "n_artifact")!;
+    const artifactElements = artifactMeta.elementIds.map(
+      (id) => scene.elements.find((element) => String(element.id) === id)!,
+    );
+    const artifactRects = artifactElements.filter((element) => element.type === "rectangle");
+    const artifactLines = artifactElements.filter((element) => element.type === "line");
+    const artifactTexts = artifactElements.filter((element) => element.type === "text");
+    expect(artifactRects).toHaveLength(1);
+    expect(artifactRects[0].strokeStyle).toBe("dashed");
+    expect(artifactRects[0].backgroundColor).toBe("#f8fafc");
+    expect(artifactLines).toHaveLength(1);
+    const dogEarBounds = elementBounds(artifactLines[0]);
+    expect(dogEarBounds.left).toBeGreaterThan(artifactMeta.bounds.left);
+    expect(dogEarBounds.right).toBeLessThan(artifactMeta.bounds.right);
+    expect(dogEarBounds.top).toBeGreaterThan(artifactMeta.bounds.top);
+    expect(dogEarBounds.bottom).toBeLessThan(artifactMeta.bounds.bottom);
+    for (const text of artifactTexts) {
+      const tb = elementBounds(text);
+      const overlaps = tb.left < dogEarBounds.right && tb.right > dogEarBounds.left
+        && tb.top < dogEarBounds.bottom && tb.bottom > dogEarBounds.top;
+      expect(overlaps).toBe(false);
+    }
+
+    // 4. Status tints and readable dark body text apply on step & agent cards.
+    expect(rendered.rendered.nodeFrames.get("n_step")!.backgroundColor).toBe("#f5f3ff");
+    expect(rendered.rendered.nodeFrames.get("n_agent")!.backgroundColor).toBe("#fffbeb");
+  });
+
+  it("uses pure black body text on high-contrast palette and overrides artifact paper tint with status tint", () => {
+    const { scene, result } = render(spec({
+      palette: "high-contrast",
+      nodes: [
+        { id: "request", lane: "operator", stage: "intake", type: "actor", title: "Operator", details: ["Sends request"] },
+        { id: "journal", lane: "workflow", stage: "run", type: "artifact", status: "added", title: "journal.ndjson", details: ["Appends events"] },
+        { id: "explore", lane: "agents", stage: "run", type: "agent", title: "Agent: explore", details: ["Runs check"] },
+      ],
+      edges: [{ from: "request", to: "journal" }],
+    }));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const journalFrame = result.rendered.nodeFrames.get("journal")!;
+    expect(journalFrame.backgroundColor).toBe("#ecfdf5");
+    expect(journalFrame.strokeStyle).toBe("dashed");
+    const journalMeta = result.rendered.metadata.nodes.find((node) => node.id === "journal")!;
+    const detailText = journalMeta.elementIds
+      .map((id) => scene.elements.find((element) => String(element.id) === id)!)
+      .find((element) => element.type === "text" && String(element.text).includes("Appends events"));
+    expect(detailText?.strokeColor).toBe("#000000");
+  });
+
+  it("vertically centers a short single-line title beside an icon inside actor and decision shapes", () => {
+    const validation = validateBandFlowSpec(spec({
+      nodes: [
+        { id: "request", lane: "operator", stage: "intake", type: "actor", title: "User", icon: "person" },
+        { id: "check", lane: "workflow", stage: "intake", type: "decision", title: "Gate", icon: "key" },
+        { id: "explore", lane: "agents", stage: "run", type: "agent", title: "Agent: explore" },
+      ],
+      edges: [{ from: "request", to: "check" }],
+    }));
+    expect(validation.ok).toBe(true);
+    if (!validation.ok) return;
+    const scene = new Scene({
+      seed: 42,
+      now: SCENE_EPOCH,
+      assetRegistry: AssetRegistry.bundled("general"),
+    });
+    const rendered = renderBandLayout(scene, validation.value);
+    expect(rendered.ok).toBe(true);
+    if (!rendered.ok) return;
+    for (const id of ["request", "check"]) {
+      const meta = rendered.rendered.metadata.nodes.find((node) => node.id === id)!;
+      const els = meta.elementIds.map((elId) => scene.elements.find((element) => String(element.id) === elId)!);
+      const iconEl = els.find((el) => el.type === "image")!;
+      const titleEl = els.find((el) => el.type === "text")!;
+      expect(iconEl).toBeDefined();
+      expect(titleEl).toBeDefined();
+      const iconBounds = elementBounds(iconEl);
+      const titleBounds = elementBounds(titleEl);
+      expect(Math.abs(titleBounds.centerY - iconBounds.centerY)).toBeLessThanOrEqual(1);
+    }
   });
 });

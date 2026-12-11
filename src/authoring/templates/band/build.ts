@@ -6,6 +6,7 @@ import { Bounds, PointTuple } from "../../bounds.js";
 import { DiagramDiagnostic, DiagramSpecOptions, error } from "../../schema.js";
 import { ValidationIssue, ValidationResult, validateDiagram } from "../../validate.js";
 import { validateNativeBindings } from "../../bindings.js";
+import { estimateFittedSvgFrame, inspectSceneQuality } from "../../quality.js";
 import { NormalizedBandFlowSpec, validateBandFlowSpec } from "./schema.js";
 import { BandDiagramBuildMetadata, renderBandLayout } from "./render.js";
 import { BandEdgeMetadata, renderBandEdges } from "./edges.js";
@@ -17,6 +18,18 @@ export const MAX_SCENE_WIDTH = 2700;
 /** Readability band for the whole scene; outside it the reader has to zoom (warning only). */
 const ASPECT_MIN = 0.4;
 const ASPECT_MAX = 2.5;
+/** Collinear edge overlap thresholds: parallel segments within 2px overlapping more than 8px. */
+const COLLINEAR_TOLERANCE = 2;
+const COLLINEAR_MIN_OVERLAP = 8;
+const COLLINEAR_SIN_TOLERANCE = 0.05;
+/** Minimum fraction of declared (lane, stage) cells occupied before flagging matrix sparsity. */
+const MIN_MATRIX_OCCUPANCY = 0.42;
+/** Standard desktop display width for evaluating effective font readability scale. */
+const READABILITY_TARGET_DISPLAY_WIDTH = 1280;
+/** Minimum effective primary-text size at READABILITY_TARGET_DISPLAY_WIDTH before warning. */
+const PRIMARY_READABILITY_FLOOR = 9.5;
+/** Minimum effective edge-label size at READABILITY_TARGET_DISPLAY_WIDTH before warning. */
+const EDGE_LABEL_READABILITY_FLOOR = 8;
 const BLOCK_GAP = 16;
 const DEFAULT_SEED = 42;
 
@@ -62,7 +75,7 @@ export function buildBandFlowSpec(
   if (!routing.ok) {
     return { ok: false, diagnostics: [...validation.diagnostics, ...routing.diagnostics] };
   }
-  const legend = renderBandLegend(scene, spec, layout.rendered.metadata.bands);
+  const legend = renderBandLegend(scene, spec, layout.rendered.metadata.bands, MAX_SCENE_WIDTH);
 
   const diagnostics: DiagramDiagnostic[] = [...validation.diagnostics];
 
@@ -129,6 +142,72 @@ export function buildBandFlowSpec(
       crossing.path,
       `edges ${crossing.first} and ${crossing.second} cross each other`,
       "Move one endpoint to another stage or lane so the lines stop competing.",
+    ));
+  }
+  for (const overlap of collinearEdgeOverlaps(routing.edges)) {
+    diagnostics.push(bandWarning(
+      "collinear-edge-overlap",
+      overlap.path,
+      `edges ${overlap.first} and ${overlap.second} overlap collinearly`,
+      "Separate overlapping corridors or antiparallel edges by moving an endpoint to another stage or lane.",
+    ));
+  }
+  const occupiedCells = new Set(spec.nodes.map((node) => `${node.lane}\u0000${node.stage}`)).size;
+  const totalCells = spec.lanes.length * spec.stages.length;
+  const occupancy = totalCells > 0 ? occupiedCells / totalCells : 1;
+  if (occupancy < MIN_MATRIX_OCCUPANCY) {
+    const percent = Number((occupancy * 100).toFixed(1));
+    diagnostics.push(bandWarning(
+      "sparse-band-matrix",
+      "$",
+      `band matrix is sparse: ${occupiedCells}/${totalCells} cells occupied (${percent}%, below ${Math.round(MIN_MATRIX_OCCUPANCY * 100)}%)`,
+      `Only ${percent}% of the ${spec.lanes.length}×${spec.stages.length} grid is occupied; consolidate lanes or stages, or switch to sequence.interaction.`,
+    ));
+  }
+  const titleIds = new Set(layout.rendered.metadata.title.elementIds);
+  const legendIds = new Set(legend?.elementIds ?? []);
+  // Headings and legend text contribute to the fitted width but are not node labels.
+  const contentElements = scene.elements.filter(element =>
+    !titleIds.has(String(element.id)) && !legendIds.has(String(element.id))
+  );
+  const quality = inspectSceneQuality(
+    { elements: contentElements, files: scene.files },
+    {
+      nodeCount: spec.nodes.length,
+      annotatedCards: true,
+      targetDisplayWidth: READABILITY_TARGET_DISPLAY_WIDTH,
+    },
+  );
+  const fittedFrame = estimateFittedSvgFrame(scene.elements, scene.target);
+  const scaleAtTarget = Math.min(1, READABILITY_TARGET_DISPLAY_WIDTH / fittedFrame.width);
+  const rawEffectivePrimaryFont = quality.metrics.minPrimaryFontSize !== null
+    ? quality.metrics.minPrimaryFontSize * scaleAtTarget
+    : null;
+  const primaryTooSmall = rawEffectivePrimaryFont !== null && rawEffectivePrimaryFont < PRIMARY_READABILITY_FLOOR;
+  const edgeElementIds = new Set(routing.edges.flatMap((edge) => edge.elementIds));
+  const edgeLabelFontSizes = contentElements
+    .filter((element) => element.type === "text" && edgeElementIds.has(String(element.id)))
+    .map((element) => Number(element.fontSize ?? 0))
+    .filter((size) => Number.isFinite(size) && size > 0);
+  const minEdgeLabelFontSize = edgeLabelFontSizes.length > 0 ? Math.min(...edgeLabelFontSizes) : null;
+  const rawEffectiveEdgeLabelFont = minEdgeLabelFontSize !== null
+    ? minEdgeLabelFontSize * scaleAtTarget
+    : null;
+  const edgeLabelTooSmall = rawEffectiveEdgeLabelFont !== null
+    && rawEffectiveEdgeLabelFont < EDGE_LABEL_READABILITY_FLOOR;
+  if (primaryTooSmall || edgeLabelTooSmall) {
+    const parts: string[] = [];
+    if (primaryTooSmall && rawEffectivePrimaryFont !== null) {
+      parts.push(`primary text scales to ${Number(rawEffectivePrimaryFont.toFixed(1))}px`);
+    }
+    if (edgeLabelTooSmall && rawEffectiveEdgeLabelFont !== null) {
+      parts.push(`edge labels scale to ${Number(rawEffectiveEdgeLabelFont.toFixed(1))}px`);
+    }
+    diagnostics.push(bandWarning(
+      "low-readability-scale",
+      "$",
+      `${parts.join(" and ")} at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (fitted width ${Number(fittedFrame.width.toFixed(1))}px)`,
+      "Lower layout.maxBandWidth to wrap into bands, or split into views / sequence.interaction.",
     ));
   }
   const aspect = sceneBounds.height > 0 ? sceneBounds.width / sceneBounds.height : 0;
@@ -255,6 +334,179 @@ function segmentsCross(p1: PointTuple, p2: PointTuple, p3: PointTuple, p4: Point
 
 function cross(a: PointTuple, b: PointTuple, point: PointTuple): number {
   return (b[0] - a[0]) * (point[1] - a[1]) - (b[1] - a[1]) * (point[0] - a[0]);
+}
+
+interface EdgeOverlap {
+  path: string;
+  first: string;
+  second: string;
+}
+
+/**
+ * Detects pairs of routed edges whose segments overlap collinearly for more than
+ * `COLLINEAR_MIN_OVERLAP` px within `COLLINEAR_TOLERANCE` px. Only a continuous
+ * same-direction shared prefix (fan-out from one source) or suffix (fan-in to one
+ * target) is tolerated; later corridor rejoins, antiparallel pairs, parallel duplicate
+ * pairs, opposite-direction merges, and unrelated edges sharing a corridor are flagged.
+ */
+export function collinearEdgeOverlaps(edges: BandEdgeMetadata[]): EdgeOverlap[] {
+  const overlaps: EdgeOverlap[] = [];
+  for (let first = 0; first < edges.length; first += 1) {
+    for (let second = first + 1; second < edges.length; second += 1) {
+      const edgeA = edges[first];
+      const edgeB = edges[second];
+      const shareOnlyFrom = edgeA.from === edgeB.from && edgeA.to !== edgeB.to;
+      const shareOnlyTo = edgeA.to === edgeB.to && edgeA.from !== edgeB.from;
+      if (polylinesOverlapCollinear(edgeA.points, edgeB.points, shareOnlyFrom, shareOnlyTo)) {
+        overlaps.push({
+          path: edgeA.path,
+          first: edgeA.id,
+          second: edgeB.id,
+        });
+      }
+    }
+  }
+  return overlaps;
+}
+
+function polylinesOverlapCollinear(
+  first: PointTuple[],
+  second: PointTuple[],
+  shareOnlyFrom: boolean,
+  shareOnlyTo: boolean,
+): boolean {
+  const segCountA = first.length - 1;
+  const segCountB = second.length - 1;
+  if (segCountA <= 0 || segCountB <= 0) {
+    return false;
+  }
+
+  let sharedPrefix = 0;
+  if (shareOnlyFrom) {
+    const maxPrefix = Math.min(segCountA, segCountB);
+    while (sharedPrefix < maxPrefix) {
+      const a1 = first[sharedPrefix];
+      const a2 = first[sharedPrefix + 1];
+      const b1 = second[sharedPrefix];
+      const b2 = second[sharedPrefix + 1];
+      const match = segmentsCollinearMatch(a1, a2, b1, b2);
+      if (!((match && match.sameDirection) || segmentsCoincident(a1, a2, b1, b2))) {
+        break;
+      }
+      sharedPrefix += 1;
+    }
+  }
+
+  let sharedSuffix = 0;
+  if (shareOnlyTo) {
+    const maxSuffix = Math.min(segCountA, segCountB);
+    while (sharedSuffix < maxSuffix) {
+      const a = segCountA - 1 - sharedSuffix;
+      const b = segCountB - 1 - sharedSuffix;
+      const a1 = first[a];
+      const a2 = first[a + 1];
+      const b1 = second[b];
+      const b2 = second[b + 1];
+      const match = segmentsCollinearMatch(a1, a2, b1, b2);
+      if (!((match && match.sameDirection) || segmentsCoincident(a1, a2, b1, b2))) {
+        break;
+      }
+      sharedSuffix += 1;
+    }
+  }
+
+  for (let a = 0; a < segCountA; a += 1) {
+    for (let b = 0; b < segCountB; b += 1) {
+      const match = segmentsCollinearMatch(first[a], first[a + 1], second[b], second[b + 1]);
+      if (!match) {
+        continue;
+      }
+      if (match.sameDirection) {
+        const inPrefix = shareOnlyFrom && a === b && a < sharedPrefix;
+        const inSuffix = shareOnlyTo
+          && (segCountA - 1 - a) === (segCountB - 1 - b)
+          && (segCountA - 1 - a) < sharedSuffix;
+        if (inPrefix || inSuffix) {
+          continue;
+        }
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+function segmentsCoincident(
+  a1: PointTuple,
+  a2: PointTuple,
+  b1: PointTuple,
+  b2: PointTuple,
+): boolean {
+  return Math.hypot(a1[0] - b1[0], a1[1] - b1[1]) <= COLLINEAR_TOLERANCE
+    && Math.hypot(a2[0] - b2[0], a2[1] - b2[1]) <= COLLINEAR_TOLERANCE;
+}
+
+function segmentsCollinearMatch(
+  a1: PointTuple,
+  a2: PointTuple,
+  b1: PointTuple,
+  b2: PointTuple,
+): { sameDirection: boolean } | null {
+  const dxA = a2[0] - a1[0];
+  const dyA = a2[1] - a1[1];
+  const dxB = b2[0] - b1[0];
+  const dyB = b2[1] - b1[1];
+  const lenA = Math.hypot(dxA, dyA);
+  const lenB = Math.hypot(dxB, dyB);
+  if (lenA <= COLLINEAR_MIN_OVERLAP || lenB <= COLLINEAR_MIN_OVERLAP) {
+    return null;
+  }
+
+  const ux = dxA / lenA;
+  const uy = dyA / lenA;
+  const vx = dxB / lenB;
+  const vy = dyB / lenB;
+  if (Math.abs(ux * vy - uy * vx) > COLLINEAR_SIN_TOLERANCE) {
+    return null;
+  }
+
+  // Project B onto A's local frame: t along A (0..lenA), d perpendicular to A.
+  const tB1 = (b1[0] - a1[0]) * ux + (b1[1] - a1[1]) * uy;
+  const tB2 = (b2[0] - a1[0]) * ux + (b2[1] - a1[1]) * uy;
+  const dB1 = (b1[0] - a1[0]) * -uy + (b1[1] - a1[1]) * ux;
+  const dB2 = (b2[0] - a1[0]) * -uy + (b2[1] - a1[1]) * ux;
+
+  const lo = Math.max(0, Math.min(tB1, tB2));
+  const hi = Math.min(lenA, Math.max(tB1, tB2));
+  if (hi - lo <= COLLINEAR_MIN_OVERLAP) {
+    return null;
+  }
+
+  // Perpendicular distance dB(t) is linear on [lo, hi]; measure the contiguous sub-interval
+  // of [lo, hi] where |dB(t)| <= COLLINEAR_TOLERANCE.
+  const dt = tB2 - tB1;
+  if (Math.abs(dt) <= 1e-9) {
+    return null;
+  }
+  const dLo = dB1 + ((lo - tB1) / dt) * (dB2 - dB1);
+  const dHi = dB1 + ((hi - tB1) / dt) * (dB2 - dB1);
+  const dd = dHi - dLo;
+  let closeLength: number;
+  if (Math.abs(dd) <= 1e-9) {
+    closeLength = Math.abs(dLo) <= COLLINEAR_TOLERANCE ? hi - lo : 0;
+  } else {
+    const slope = dd / (hi - lo);
+    const tNeg = lo + (-COLLINEAR_TOLERANCE - dLo) / slope;
+    const tPos = lo + (COLLINEAR_TOLERANCE - dLo) / slope;
+    const closeLo = Math.max(lo, Math.min(tNeg, tPos));
+    const closeHi = Math.min(hi, Math.max(tNeg, tPos));
+    closeLength = Math.max(0, closeHi - closeLo);
+  }
+  if (closeLength <= COLLINEAR_MIN_OVERLAP) {
+    return null;
+  }
+
+  return { sameDirection: dxA * dxB + dyA * dyB > 0 };
 }
 
 export type { NormalizedBandFlowSpec };

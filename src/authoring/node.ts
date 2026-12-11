@@ -41,6 +41,12 @@ export interface NodeCardSpec {
   minHeight?: number;
   min_height?: number;
   color?: ColorRole | string;
+  /** Optional card frame fill color (sets solid fillStyle). */
+  backgroundColor?: string;
+  /** Optional body/row text color when a row does not declare its own color or role. */
+  bodyColor?: string;
+  /** Optional horizontal text alignment applied to card title and rows. */
+  align?: "left" | "center" | "right";
   /** Throw when any text overflows even after shrink to minSize. */
   strict?: boolean;
   padding?: number;
@@ -123,8 +129,14 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   if (cardFit.overflowed) {
     setElementFitOverflow(frame, { id: spec.id, warnings: cardFit.warnings });
   }
+  if (spec.backgroundColor !== undefined) {
+    frame.backgroundColor = spec.backgroundColor;
+    frame.fillStyle = "solid";
+  } else if (scene.style === "handwritten") {
+    frame.backgroundColor = handwrittenTint(role, color);
+    frame.fillStyle = "solid";
+  }
   if (scene.style === "handwritten") {
-    frame.backgroundColor = "#bfd5ed";
     frame.strokeWidth = 2;
   }
   elements.push(frame);
@@ -147,19 +159,25 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
       width: cardFit.title.availableWidth,
       lineHeight: cardFit.title.fitted.lineHeight,
       textRole: "title",
+      ...(spec.align ? { align: spec.align } : {}),
     });
     elements.push(titleElement);
     texts.push(titleElement);
   }
+  const defaultBodyColor = spec.bodyColor ?? (scene.style === "handwritten" ? "#1e293b" : undefined);
   const rowElements: ElementLike[] = [];
   for (const row of cardFit.rows) {
-    const rowColor = resolveColor(row.source.color ?? row.source.role, color);
+    const hasExplicitRowColor = row.source.color !== undefined || row.source.role !== undefined;
+    const rowColor = hasExplicitRowColor
+      ? resolveColor(row.source.color ?? row.source.role, color)
+      : (defaultBodyColor ?? color);
     const bulletElement = scene.text(x + row.x, y + row.y, row.fitted.text, {
       size: row.fitted.size,
       color: rowColor ?? undefined,
       width: row.availableWidth,
       family: row.source.family,
       lineHeight: row.fitted.lineHeight,
+      ...(spec.align ? { align: spec.align } : {}),
     });
     elements.push(bulletElement);
     texts.push(bulletElement);
@@ -197,10 +215,24 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   const groupId = groupIds[groupIds.length - 1] ?? "";
 
   const anchors = buildAnchors(bounds, spec.ports);
-  if (role) for (const element of elements) mergeElementMeta(element, { role });
+  const rowElementSet = new Set(rowElements);
+  if (role) {
+    for (const element of elements) {
+      if (!rowElementSet.has(element)) mergeElementMeta(element, { role });
+    }
+  }
   for (const [index, row] of cardFit.rows.entries()) {
     const rowRole = row.source.color && isColorRole(row.source.color) ? row.source.color : row.source.role;
-    if (rowRole) mergeElementMeta(rowElements[index], { role: rowRole });
+    const hasExplicitHex = Boolean(row.source.color && !isColorRole(row.source.color));
+    if (rowRole) {
+      mergeElementMeta(rowElements[index], { role: rowRole });
+    } else if (hasExplicitHex) {
+      mergeElementMeta(rowElements[index], { preserveColor: true });
+    } else if (defaultBodyColor !== undefined) {
+      mergeElementMeta(rowElements[index], { role: "default", textRole: "body" });
+    } else if (role) {
+      mergeElementMeta(rowElements[index], { role });
+    }
   }
   mergeElementMeta(frame, { title: spec.title });
   scene.registerBinding({
@@ -227,6 +259,87 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
 }
 
 export const node_card = nodeCard;
+
+const ROLE_TINTS: Readonly<Record<ColorRole, string>> = {
+  default: "#eff6ff",
+  added: "#f0fdf4",
+  changed: "#f5f3ff",
+  removed: "#fef2f2",
+  risk: "#fffbeb",
+  note: "#f8fafc",
+  external: "#f8fafc",
+};
+
+const HEX_TINTS: Readonly<Record<string, string>> = {
+  "#087f3f": "#f0fdf4",
+  "#15803d": "#f0fdf4",
+  "#047857": "#f0fdf4",
+  "#7c3aed": "#f5f3ff",
+  "#7e22ce": "#f5f3ff",
+  "#6d28d9": "#f5f3ff",
+  "#a21caf": "#f5f3ff",
+  "#d97706": "#fffbeb",
+  "#b45309": "#fffbeb",
+  "#92400e": "#fffbeb",
+  "#d92027": "#fef2f2",
+  "#b91c1c": "#fef2f2",
+  "#be123c": "#fef2f2",
+  "#475569": "#f8fafc",
+  "#64748b": "#f8fafc",
+  "#6b7280": "#f8fafc",
+  "#4b5563": "#f8fafc",
+  "#374151": "#f8fafc",
+  "#334155": "#f8fafc",
+  "#1f2937": "#f8fafc",
+  "#111827": "#f8fafc",
+  "#000000": "#f8fafc",
+};
+
+function handwrittenTint(role: ColorRole | undefined, strokeColor: string): string {
+  if (role !== undefined) {
+    return ROLE_TINTS[role];
+  }
+  const normalized = strokeColor.trim().toLowerCase();
+  const known = HEX_TINTS[normalized];
+  if (known !== undefined) {
+    return known;
+  }
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/u.exec(normalized);
+  if (!match) {
+    return ROLE_TINTS.default;
+  }
+  const r = parseInt(match[1], 16) / 255;
+  const g = parseInt(match[2], 16) / 255;
+  const b = parseInt(match[3], 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  if (delta < 0.12) {
+    return ROLE_TINTS.note;
+  }
+  let hue = 0;
+  if (max === r) {
+    hue = ((g - b) / delta) % 6;
+  } else if (max === g) {
+    hue = (b - r) / delta + 2;
+  } else {
+    hue = (r - g) / delta + 4;
+  }
+  hue = ((hue * 60) + 360) % 360;
+  if (hue < 18 || hue >= 335) {
+    return ROLE_TINTS.removed;
+  }
+  if (hue < 65) {
+    return ROLE_TINTS.risk;
+  }
+  if (hue < 165) {
+    return ROLE_TINTS.added;
+  }
+  if (hue >= 255 && hue < 335) {
+    return ROLE_TINTS.changed;
+  }
+  return ROLE_TINTS.default;
+}
 
 function buildAnchors(bounds: Bounds, ports?: Record<string, NodePortSpec>): Record<string, [number, number]> {
   const anchors: Record<string, [number, number]> = {
