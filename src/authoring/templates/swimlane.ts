@@ -1,5 +1,7 @@
 import { validateNativeBindings } from "../bindings.js";
 import type { NativeBindingIssue } from "../bindings.js";
+import type { ColorRole } from "../colors.js";
+import { applyCardRoleMeta, mergeElementMeta } from "../htmlMeta.js";
 import { Scene } from "../scene.js";
 import { measureText } from "../text.js";
 import {
@@ -723,13 +725,14 @@ function renderSwimlane(
     maxLines: 2,
     overflow: "error",
   });
-  scene.text(BOARD_X, TITLE_Y, title.text, {
+  const titleElement = scene.text(BOARD_X, TITLE_Y, title.text, {
     size: title.size,
     color: palette.swimlane.primary,
     width: boardWidth,
     lineHeight: title.lineHeight,
     textRole: "title",
   });
+  mergeElementMeta(titleElement, { role: "default" });
 
   const activityCards = spec.activities.map((activity, index) => {
     const card = nodeCard(scene, {
@@ -751,6 +754,16 @@ function renderSwimlane(
     });
     if (activity.type === "artifact") {
       card.frame.strokeStyle = "dashed";
+    }
+    const role: ColorRole = activity.status
+      ?? (activity.type === "artifact" ? "note" : "default");
+    applyCardRoleMeta(card, role);
+    if (activity.status) {
+      card.block.withSemanticId({
+        kind: "node",
+        id: activity.id,
+        role: activity.status,
+      });
     }
     return { spec: activity, index, card };
   });
@@ -808,6 +821,9 @@ function renderSwimlane(
       [bounds.x + LANE_HEADER_WIDTH, bounds.top],
       [bounds.x + LANE_HEADER_WIDTH, bounds.bottom],
     ], { color: palette.swimlane.neutral, strokeWidth: 1 });
+    mergeElementMeta(frame, { role: "note" });
+    mergeElementMeta(label, { role: "default" });
+    mergeElementMeta(divider, { role: "note" });
     laneMetadata.push({
       ...lane,
       path: `$.lanes[${laneIndex}]`,
@@ -944,6 +960,12 @@ function renderTransitions(
       });
     } catch {
       throw new TransitionRenderError(index);
+    }
+
+    const edgeRole: ColorRole = transition.status ?? "default";
+    mergeElementMeta(connection.arrow, { role: edgeRole });
+    if (connection.label) {
+      mergeElementMeta(connection.label, { role: edgeRole });
     }
 
     const labelId = connection.label ? `${transition.id}.label` : undefined;

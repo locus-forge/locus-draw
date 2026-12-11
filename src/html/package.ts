@@ -231,11 +231,26 @@ function renderLegend(
   return `<div class="ld-legend" role="group" aria-label="${escapeHtml(ui.legendAria)}">${chips.join("")}</div>`;
 }
 
-function renderToolbar(hasBranches: boolean, ui: ViewerStrings): string {
+const ICON_THEME_AUTO = `<svg class="ld-tb-icon ld-tb-icon-auto" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.4 2"/><circle cx="8" cy="8" r="3.8" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.2A3.8 3.8 0 0 1 8 11.8Z" fill="currentColor"/></svg>`;
+const ICON_THEME_LIGHT = `<svg class="ld-tb-icon ld-tb-icon-light" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M12.6 3.4l-1.2 1.2M4.6 11.4l-1.2 1.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+const ICON_THEME_DARK = `<svg class="ld-tb-icon ld-tb-icon-dark" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.5 5.5 0 0 1 5.8 3.2a5.5 5.5 0 1 0 7 7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const ICON_FIT = `<svg class="ld-tb-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><path d="M2.5 5.5V3.5a1 1 0 0 1 1-1h2M10.5 2.5h2a1 1 0 0 1 1 1v2M13.5 10.5v2a1 1 0 0 1-1 1h-2M5.5 13.5h-2a1 1 0 0 1-1-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function renderToolbar(opts: {
+  zoom: boolean;
+  hasBranches: boolean;
+  locale: HtmlViewerLocale;
+  ui: ViewerStrings;
+}): string {
+  const { zoom, hasBranches, locale, ui } = opts;
   const branchBtn = hasBranches
-    ? `<button type="button" class="ld-tb-btn" data-ld-branches-toggle="collapse" aria-label="${escapeHtml(ui.foldAllAria)}" title="${escapeHtml(ui.foldAllTitle)}">${escapeHtml(ui.foldAllLabel)}</button>`
+    ? `<button type="button" class="ld-tb-btn ld-tb-branch" data-ld-branches-toggle="collapse" aria-label="${escapeHtml(ui.foldAllAria)}" title="${escapeHtml(ui.foldAllTitle)}">${escapeHtml(ui.foldAllLabel)}</button>`
     : "";
-  return `<div class="ld-toolbar" role="toolbar" aria-label="${escapeHtml(ui.toolbarAria)}"><button type="button" class="ld-tb-btn" data-ld-zoom="out" aria-label="${escapeHtml(ui.zoomOutAria)}" title="${escapeHtml(ui.zoomOutAria)}">&minus;</button><button type="button" class="ld-tb-btn" data-ld-zoom="fit" aria-label="${escapeHtml(ui.zoomFitAria)}" title="${escapeHtml(ui.zoomFitTitle)}" aria-pressed="true">${escapeHtml(ui.zoomFitLabel)}</button><button type="button" class="ld-tb-btn" data-ld-zoom="actual" aria-label="${escapeHtml(ui.zoomActualAria)}" title="${escapeHtml(ui.zoomActualAria)}" aria-pressed="false">${escapeHtml(ui.zoomActualLabel)}</button><button type="button" class="ld-tb-btn" data-ld-zoom="in" aria-label="${escapeHtml(ui.zoomInAria)}" title="${escapeHtml(ui.zoomInAria)}">+</button>${branchBtn}</div>`;
+  const themeBtn = `<button type="button" class="ld-tb-btn ld-tb-theme" data-ld-theme-toggle data-ld-theme-state="auto" data-ld-locale="${escapeHtml(locale)}" aria-label="${escapeHtml(ui.themeAuto)}" title="${escapeHtml(ui.themeAuto)}">${ICON_THEME_AUTO}${ICON_THEME_LIGHT}${ICON_THEME_DARK}</button>`;
+  const zoomGrid = zoom
+    ? `<div class="ld-tb-zoom" role="group" aria-label="${escapeHtml(ui.toolbarAria)}"><button type="button" class="ld-tb-btn" data-ld-zoom="out" aria-label="${escapeHtml(ui.zoomOutAria)}" title="${escapeHtml(ui.zoomOutAria)}">&minus;</button><button type="button" class="ld-tb-btn" data-ld-zoom="in" aria-label="${escapeHtml(ui.zoomInAria)}" title="${escapeHtml(ui.zoomInAria)}">+</button><button type="button" class="ld-tb-btn ld-tb-fit" data-ld-zoom="fit" aria-label="${escapeHtml(ui.zoomFitAria)}" title="${escapeHtml(ui.zoomFitTitle)}" aria-pressed="true">${ICON_FIT}</button><button type="button" class="ld-tb-btn" data-ld-zoom="actual" aria-label="${escapeHtml(ui.zoomActualAria)}" title="${escapeHtml(ui.zoomActualAria)}" aria-pressed="false">${escapeHtml(ui.zoomActualLabel)}</button></div>`
+    : "";
+  return `<div class="ld-toolbar" role="toolbar" aria-label="${escapeHtml(ui.toolbarAria)}">${branchBtn}${themeBtn}${zoomGrid}</div>`;
 }
 
 function renderInitialDrawerBody(obj: HtmlObjectDetails | undefined): string {
@@ -361,8 +376,14 @@ function renderPageBlock(
   const tooltipHtml = opts.interactive && hasAnyDetails
     ? `<div class="ld-tooltip" role="tooltip" hidden><div class="ld-tooltip-title"></div><div class="ld-tooltip-summary" hidden></div></div>`
     : "";
-  const toolbarHtml =
-    opts.interactive && opts.zoom ? renderToolbar(hasBranches, opts.ui) : "";
+  const toolbarHtml = opts.interactive
+    ? renderToolbar({
+        zoom: opts.zoom,
+        hasBranches,
+        locale: opts.locale,
+        ui: opts.ui,
+      })
+    : "";
   const legendHtml = opts.legend
     ? renderLegend(uniqueRoles(page.roles), opts.interactive, opts.ui)
     : "";
@@ -394,6 +415,7 @@ function renderPageBlock(
     locale: opts.locale,
     ...(page.edgeEndpoints && Object.keys(page.edgeEndpoints).length > 0 ? { edgeEndpoints: page.edgeEndpoints } : {}),
     ...(page.reflow ? { reflow: page.reflow } : {}),
+    ...(page.readingStart ? { readingStart: page.readingStart } : {}),
     ...(initialKey ? { initialSelection: initialKey } : {}),
   };
   const dataScript = `<script type="application/json" class="ld-data">${escapeJsonForScript(payload)}</script>`;
@@ -561,7 +583,7 @@ export function toHtmlDocument(
     includeScript: interactive,
   });
   const themeToggle = interactive
-    ? `<button type="button" class="ld-theme-toggle" data-ld-theme-toggle data-ld-locale="${escapeHtml(locale)}" aria-label="${escapeHtml(ui.themeToggleAria)}">${escapeHtml(ui.themeAuto)}</button>`
+    ? `<button type="button" class="ld-theme-toggle" data-ld-theme-toggle data-ld-locale="${escapeHtml(locale)}" aria-label="${escapeHtml(ui.themeAuto)}">${escapeHtml(ui.themeAuto)}</button>`
     : "";
   const headerMetaHtml = headerMeta
     ? `<span class="ld-header-meta" title="${escapeHtml(headerMeta)}">${escapeHtml(headerMeta)}</span>`

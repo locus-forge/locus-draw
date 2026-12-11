@@ -13,32 +13,32 @@ const roles: Record<ColorRole, string> = {
   note: "var(--ld-muted-fg)",
   external: "var(--ld-muted-fg)",
 };
+const statusTextRoles = new Set<ColorRole>(["added", "changed", "removed", "risk"]);
 
 const mix = (paint: string, weight: number, surface: string) =>
   `color-mix(in oklab, ${paint} ${weight}%, ${surface})`;
+const lightDark = (light: string, dark: string) => `light-dark(${light}, ${dark})`;
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const card = "var(--ld-card)";
 const foreground = "var(--ld-fg)";
 const muted = "var(--ld-muted-fg)";
 const primary = roles.default;
-const canonical = new Map([
-  ["#ffffff", card], ["#f8fafc", card], ["#f4f6f8", card],
-  ["#f1f5f9", "var(--ld-secondary)"],
-  ["#0f172a", foreground], ["#203244", foreground], ["#1e293b", foreground], ["#1f2937", foreground], ["#000000", foreground],
-  ["#475569", muted], ["#64748b", muted], ["#475b6d", muted],
-  ["#cbd5e1", "var(--ld-border)"], ["#94a3b8", "var(--ld-border)"], ["#718293", "var(--ld-border)"],
-  ["#eff6ff", mix(primary, 15, card)], ["#e7f1fc", mix(primary, 15, card)], ["#bfd5ed", mix(primary, 15, card)],
-  ["#0b1fb3", primary], ["#245c96", primary], ["#2563eb", primary],
-]);
-/** Pastel background tints for semantic card surfaces: fill channel only so text/stroke never blend into the card. */
-const canonicalFill = new Map([
-  ["#f9fafb", card],
-  ["#f3f4f6", "var(--ld-secondary)"],
+const canonicalFills = new Map([
+  ["#ffffff", card], ["#f8fafc", card], ["#f4f6f8", card], ["#f9fafb", card],
+  ["#f1f5f9", "var(--ld-secondary)"], ["#f3f4f6", "var(--ld-secondary)"],
   ["#e5e7eb", mix(muted, 14, card)],
+  ["#eff6ff", mix(primary, 15, card)], ["#e7f1fc", mix(primary, 15, card)], ["#bfd5ed", mix(primary, 15, card)],
   ["#f0f9ff", mix(roles.default, 14, card)], ["#e0f2fe", mix(roles.default, 14, card)], ["#eef2ff", mix(roles.default, 14, card)],
   ["#f0fdf4", mix(roles.added, 14, card)], ["#ecfdf5", mix(roles.added, 14, card)],
   ["#f5f3ff", mix(roles.changed, 14, card)], ["#fdf4ff", mix(roles.changed, 14, card)],
   ["#fffbeb", mix(roles.risk, 14, card)],
   ["#fef2f2", mix(roles.removed, 14, card)], ["#fff1f2", mix(roles.removed, 14, card)],
+]);
+const canonical = new Map([
+  ["#0f172a", foreground], ["#203244", foreground], ["#1e293b", foreground], ["#1f2937", foreground], ["#000000", foreground],
+  ["#475569", muted], ["#64748b", muted], ["#475b6d", muted],
+  ["#cbd5e1", "var(--ld-border)"], ["#94a3b8", "var(--ld-border)"], ["#718293", "var(--ld-border)"],
+  ["#0b1fb3", primary], ["#245c96", primary], ["#2563eb", primary],
 ]);
 
 export function resolveHtmlColor(
@@ -60,15 +60,25 @@ export function resolveHtmlColor(
   if (parsed?.opacity === 0) return "transparent";
   if (role && Object.hasOwn(roles, role)) {
     const token = roles[role];
-    if (channel === "fill") return mix(token, 10, card);
-    return channel === "text" && role === "default" ? foreground : token;
+    const resolved = channel === "fill"
+      ? mix(token, 10, card)
+      : channel === "text"
+        ? role === "default"
+          ? foreground
+          : statusTextRoles.has(role)
+            ? mix(token, 55, foreground)
+            : token
+        : token;
+    return parsed && parsed.opacity < 1
+      ? mix(resolved, Math.round(parsed.opacity * 100), "transparent")
+      : resolved;
   }
   if (paint === "currentcolor") return foreground;
   if (!parsed) return "none";
 
   const hex = parsed.opacity === 1 ? parsed.formatHex() : undefined;
   const known = hex
-    ? (channel === "fill" ? canonicalFill.get(hex) : undefined) ?? canonical.get(hex)
+    ? (channel === "fill" ? canonicalFills.get(hex) : undefined) ?? canonical.get(hex)
     : undefined;
   if (known) return known;
   const lightness = lab(parsed).l;
@@ -82,9 +92,34 @@ export function resolveHtmlColor(
       resolved = lightness < 40 ? foreground : lightness < 76 || channel === "text" ? muted : "var(--ld-border)";
     }
   } else {
-    const chroma = `hsl(${Math.round(hue.h)} ${Math.round(saturation * 100)}% ${Math.round(Math.min(70, Math.max(35, hue.l * 100)))}%)`;
-    resolved = channel === "fill" ? mix(chroma, Math.round(12 + (100 - lightness) * 0.45), card)
-      : mix(chroma, channel === "text" ? 45 : 64, foreground);
+    const h = Math.round(((hue.h % 360) + 360) % 360);
+    const sat = saturation * 100;
+    const lightS = Math.round(clamp(sat, 25, 88));
+    const darkS = Math.round(clamp(sat, 45, 92));
+    const baseL = hue.l * 100;
+    const highLumHue = h >= 35 && h <= 200;
+    if (channel === "fill") {
+      const lightL = Math.round(clamp(baseL, 38, 56));
+      const darkL = Math.round(clamp(baseL + 18, 60, 72));
+      const weight = Math.round(clamp(12 + (100 - lightness) * 0.14, 12, 24));
+      resolved = mix(
+        lightDark(`hsl(${h} ${lightS}% ${lightL}%)`, `hsl(${h} ${darkS}% ${darkL}%)`),
+        weight,
+        card,
+      );
+    } else if (channel === "text") {
+      const lightL = Math.round(clamp(baseL, 26, highLumHue ? 30 : 38));
+      const darkL = Math.round(clamp(baseL + 40, 76, 86));
+      resolved = mix(
+        lightDark(`hsl(${h} ${lightS}% ${lightL}%)`, `hsl(${h} ${darkS}% ${darkL}%)`),
+        70,
+        foreground,
+      );
+    } else {
+      const lightL = Math.round(clamp(baseL, 30, highLumHue ? 36 : 44));
+      const darkL = Math.round(clamp(baseL + 34, 68, 78));
+      resolved = lightDark(`hsl(${h} ${lightS}% ${lightL}%)`, `hsl(${h} ${darkS}% ${darkL}%)`);
+    }
   }
   return parsed.opacity === 1 ? resolved : mix(resolved, Math.round(parsed.opacity * 100), "transparent");
 }

@@ -81,6 +81,8 @@ export interface HtmlArtifactPage {
   edgeEndpoints?: Record<string, string[]>;
   roles: ColorRole[];
   reflow?: HtmlFoldReflowData;
+  /** Optional [x, y, width, height] anchor box for ordered reading entry on 1:1 zoom (e.g. first sequence message). */
+  readingStart?: [number, number, number, number];
 }
 
 export interface HtmlDiagramArtifact {
