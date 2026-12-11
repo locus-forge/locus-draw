@@ -2,7 +2,7 @@ import * as assets from "../assets/registry.js";
 import { Scene } from "./scene.js";
 import { ColorRole, isColorRole, resolveColor } from "./colors.js";
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
-import { getAssetProvenance, mergeElementMeta, setAssetProvenance } from "./htmlMeta.js";
+import { getAssetProvenance, mergeElementMeta, setAssetProvenance, setElementFitOverflow } from "./htmlMeta.js";
 import { CardIconLayout, ContentCardRow, fitCard } from "../card/fit.js";
 
 /**
@@ -120,6 +120,9 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   const elements: ElementLike[] = [];
   const texts: ElementLike[] = [];
   const frame = scene.rect(x, y, cardFit.width, cardFit.height, { color, strokeWidth: 1 });
+  if (cardFit.overflowed) {
+    setElementFitOverflow(frame, { id: spec.id, warnings: cardFit.warnings });
+  }
   if (scene.style === "handwritten") {
     frame.backgroundColor = "#bfd5ed";
     frame.strokeWidth = 2;

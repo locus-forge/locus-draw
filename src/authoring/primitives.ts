@@ -1,14 +1,82 @@
 import { fitText, isMonospaceFamily, textWidth, type TextMetrics, type TextOverflow } from "../card/text-fit.js";
-import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
+import { Bounds, ElementLike, PlacedBlock, REFRESH_BLOCK_BOUNDS, TRANSLATE_BLOCK, boundsFor, translate } from "./bounds.js";
 import { isColorRole, resolveColor, type ColorRole } from "./colors.js";
 import { mergeElementMeta, type ElementTextRole } from "./htmlMeta.js";
 import type { Scene } from "./scene.js";
 import { connectRouted } from "./layout.js";
 
 const MONOSPACE_FAMILY = 3;
+const EXCALIFONT_FAMILY = 5;
+const LEGEND_GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const WIDE_FALLBACK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE6F\uFF00-\uFFEF]|\p{Extended_Pictographic}/u;
 
 function metricsForScene(scene: Scene, override?: TextMetrics): TextMetrics {
   return override ?? scene.textMetrics;
+}
+
+/**
+ * Resolve the actual Excalidraw font family `Scene.text` will emit for `family`
+ * on `scene`, and measure a single-line legend label so SVG and official browser
+ * exports do not wrap unexpectedly (covering Excalifont, Helvetica, Cascadia/monospace
+ * including wide CJK/emoji fallback glyphs, and wider Excalidraw sans families such as Nunito).
+ */
+function resolveEmittedTextFont(
+  scene: Scene,
+  requestedFamily?: number,
+  metricsOverride?: TextMetrics,
+): { family: number; metrics: TextMetrics; wideSansScale: number } {
+  let family = requestedFamily ?? (scene.textMetrics === "helvetica" ? 2 : EXCALIFONT_FAMILY);
+  if (scene.style === "handwritten" && !isMonospaceFamily(family)) {
+    family = EXCALIFONT_FAMILY;
+  }
+  if (metricsOverride !== undefined) {
+    return { family, metrics: metricsOverride, wideSansScale: 1 };
+  }
+  if (isMonospaceFamily(family)) {
+    return { family, metrics: "monospace", wideSansScale: 1 };
+  }
+  if (family === 1 || family === EXCALIFONT_FAMILY) {
+    return { family, metrics: "handwritten", wideSansScale: 1 };
+  }
+  if (family === 2) {
+    return { family, metrics: "helvetica", wideSansScale: 1 };
+  }
+  // Excalidraw proportional sans/display families (e.g. Nunito = 6, Lilita One = 7)
+  // render wider uppercase/Latin advances than Helvetica.
+  return { family, metrics: "helvetica", wideSansScale: 1.15 };
+}
+
+function measureLegendMonospaceWidth(text: string, size: number): number {
+  if (text.length === 0) return 0;
+  let units = 0;
+  for (const { segment } of LEGEND_GRAPHEMES.segment(text)) {
+    units += WIDE_FALLBACK_CHAR.test(segment) ? 1.08 : (600 / 1024) * 1.04;
+  }
+  return units * size + 2;
+}
+
+function measureLegendLabelWidth(
+  label: string,
+  size: number,
+  effectiveFamily: number,
+  effectiveMetrics: TextMetrics,
+  wideSansScale: number,
+  explicitMetrics: TextMetrics | undefined,
+): number {
+  if (explicitMetrics !== undefined) {
+    // Honor explicit metrics override verbatim even when family is monospace.
+    return explicitMetrics === "monospace"
+      ? measureLegendMonospaceWidth(label, size)
+      : textWidth(label, size, explicitMetrics);
+  }
+  if (effectiveMetrics === "monospace") {
+    return measureLegendMonospaceWidth(label, size);
+  }
+  const base = textWidth(label, size, effectiveMetrics, effectiveFamily);
+  if (wideSansScale > 1) {
+    return Math.max(base * wideSansScale, textWidth(label, size, "handwritten"));
+  }
+  return base;
 }
 
 function insertElementsBefore(scene: Scene, moving: ElementLike[], before: ElementLike[]): void {
@@ -313,15 +381,28 @@ class IndentedTreeBlock extends PlacedBlock {
     super(elements, bounds);
   }
 
-  translated(dx: number, dy: number): this {
+  [TRANSLATE_BLOCK](dx: number, dy: number): this {
     super.translated(dx, dy);
+    this.refreshRowGeometry();
+    return this;
+  }
+
+  translated(dx: number, dy: number): this {
+    return this[TRANSLATE_BLOCK](dx, dy);
+  }
+
+  [REFRESH_BLOCK_BOUNDS](): void {
+    super[REFRESH_BLOCK_BOUNDS]();
+    this.refreshRowGeometry();
+  }
+
+  private refreshRowGeometry(): void {
     for (const row of this.rowList) {
       row.block.bounds = boundsFor(row.block.elements);
       row.anchorBlock.bounds = boundsFor(row.anchorBlock.elements);
       row.bounds = row.block.bounds;
       row.centerY = row.anchorBlock.bounds.centerY;
     }
-    return this;
   }
 }
 
@@ -1017,7 +1098,33 @@ export function windowFrame(
   if (options.groupChrome !== false) scene.group(chromeEls);
 
   const allElements = [...chromeEls, ...content.elements];
-  return new PlacedBlock(allElements, boundsFor([outerRect])).withBindingTarget(outerRect);
+  return new WindowFrameBlock(allElements, outerRect, content).withBindingTarget(outerRect);
+}
+
+class WindowFrameBlock extends PlacedBlock {
+  constructor(
+    elements: ElementLike[],
+    private readonly outerRect: ElementLike,
+    private readonly content: PlacedBlock,
+  ) {
+    super(elements, boundsFor([outerRect]));
+  }
+
+  [TRANSLATE_BLOCK](dx: number, dy: number): this {
+    translate(this.elements, dx, dy);
+    this.bounds = boundsFor([this.outerRect]);
+    this.content[REFRESH_BLOCK_BOUNDS]();
+    return this;
+  }
+
+  translated(dx: number, dy: number): this {
+    return this[TRANSLATE_BLOCK](dx, dy);
+  }
+
+  [REFRESH_BLOCK_BOUNDS](): void {
+    this.bounds = boundsFor([this.outerRect]);
+    this.content[REFRESH_BLOCK_BOUNDS]();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1764,4 +1871,543 @@ export function segmentBar(
   }
 
   return new PlacedBlock(elements, boundsFor(elements));
+}
+
+// ---------------------------------------------------------------------------
+// 8. Measured Legend primitive
+// ---------------------------------------------------------------------------
+
+export type LegendItemKind = "dot" | "rect" | "line" | "dashed";
+
+export interface LegendItem {
+  /** Single-line display label measured with the scene's emitted font metrics. */
+  label: string;
+  /** Built-in marker primary/stroke color or semantic ColorRole (default: resolved from `role` or "#2563eb"). */
+  color?: ColorRole | string;
+  /** Built-in marker fill color for `"dot"` / `"rect"` (default: stroke color; pass `"transparent"` for hollow markers). */
+  backgroundColor?: ColorRole | string;
+  /** Built-in marker geometry (default: `"dot"`). Ignored when `glyph` is provided. */
+  kind?: LegendItemKind;
+  /**
+   * Custom vector glyph callback creating and returning a fresh `PlacedBlock`
+   * positioned at `(x, y)` (for example `layout.folderGlyph`, `layout.fileGlyph`, or `layout.badge`).
+   * The returned `PlacedBlock` must own every element the callback appended to `scene`.
+   */
+  glyph?: (scene: Scene, x: number, y: number) => PlacedBlock;
+  /** Semantic ColorRole attached to the built-in marker for `t3-adaptive` HTML/SVG styling. */
+  role?: ColorRole;
+  /** Optional stroke width override in px for the built-in marker. */
+  strokeWidth?: number;
+}
+
+export interface LegendFrameOptions {
+  /** Frame border color or semantic ColorRole (default: "#cbd5e1"). */
+  color?: ColorRole | string;
+  /** Frame fill color (default: "#f8fafc"). */
+  backgroundColor?: string;
+  /** Semantic ColorRole attached to the outer frame for `t3-adaptive` HTML/SVG styling. */
+  role?: ColorRole;
+  /** Frame border width in px (default: 1). */
+  strokeWidth?: number;
+  /** Frame corner radius in px (default: 8). */
+  cornerRadius?: number;
+  /** Excalidraw roughness for the frame (default: 0). */
+  roughness?: number;
+  /** Excalidraw fill style for the frame (default: "solid"). */
+  fillStyle?: "solid" | "hachure" | "cross-hatch";
+  /** Horizontal inner padding in px (default: 12). */
+  paddingX?: number;
+  /** Vertical inner padding in px (default: 7). */
+  paddingY?: number;
+}
+
+export interface LegendOptions {
+  /**
+   * Horizontal anchor alignment relative to `x`:
+   * - `"left"` (default): `x` is the left edge (`bounds.left === x`)
+   * - `"center"`: `x` is the horizontal center (`bounds.centerX === x`)
+   * - `"right"`: `x` is the right edge (`bounds.right === x`)
+   */
+  align?: "left" | "center" | "right";
+  /** Layout direction (default: `"horizontal"`). */
+  direction?: "horizontal" | "vertical";
+  /**
+   * Optional maximum outer width in px for horizontal row packing (including frame `paddingX * 2`).
+   * An individual item wider than the available inner width is placed alone on its own row and may
+   * exceed `maxWidth` rather than clipping. Ignored for wrapping when `direction` is `"vertical"`.
+   */
+  maxWidth?: number;
+  /**
+   * Optional outer pill/frame (`false` by default).
+   * Pass `true` for the default neutral card chrome (`#f8fafc` fill, `#cbd5e1` border, `cornerRadius: 8`),
+   * or pass a `LegendFrameOptions` object to customize padding and styling.
+   */
+  frame?: boolean | LegendFrameOptions;
+  /** Label font size in px (default: 12). */
+  fontSize?: number;
+  /** Label text color or semantic ColorRole (default: "#475569"). */
+  labelColor?: ColorRole | string;
+  /**
+   * Semantic ColorRole attached to label text (default: `"note"` when `labelColor` is omitted
+   * or a `ColorRole`; `undefined` when `labelColor` is an explicit non-role color).
+   */
+  labelRole?: ColorRole;
+  /** HTML text role metadata for label text (default: `"code"` for monospace, otherwise `"note"`). */
+  labelTextRole?: ElementTextRole;
+  /** Excalidraw font family ID (e.g. `2` for Helvetica, `3` for monospace, `5` for Excalifont). */
+  family?: number;
+  /**
+   * Explicit text metrics override. When omitted, metrics are derived from the font family
+   * actually emitted by `Scene.text` so SVG and Excalidraw renders never unexpectedly wrap.
+   */
+  metrics?: TextMetrics;
+  /** Horizontal gap in px between each marker and its label (default: 6). */
+  markerGap?: number;
+  /** Horizontal gap in px between adjacent items in a horizontal row (default: 16). */
+  itemGap?: number;
+  /** Vertical gap in px between wrapped rows or vertical items (default: 8). */
+  rowGap?: number;
+  /** Nominal built-in marker size in px (default: 10). */
+  swatchSize?: number;
+  /** Excalidraw roughness for built-in markers (default: 0). */
+  roughness?: number;
+  /** Group all emitted legend elements together (default: true). */
+  group?: boolean;
+}
+
+const VALID_LEGEND_KINDS = new Set<LegendItemKind>(["dot", "rect", "line", "dashed"]);
+const VALID_FILL_STYLES = new Set(["solid", "hachure", "cross-hatch"]);
+
+interface ResolvedLegendFrame {
+  color: string;
+  backgroundColor: string;
+  role?: ColorRole;
+  strokeWidth: number;
+  cornerRadius: number;
+  roughness: number;
+  fillStyle: "solid" | "hachure" | "cross-hatch";
+  paddingX: number;
+  paddingY: number;
+}
+
+function resolveLegendFrame(frame: LegendOptions["frame"]): ResolvedLegendFrame | undefined {
+  if (frame === undefined || frame === false) {
+    return undefined;
+  }
+  if (frame !== true && (typeof frame !== "object" || frame === null || Array.isArray(frame))) {
+    throw new Error("legend requires 'frame' to be a boolean or a LegendFrameOptions object.");
+  }
+  const opts: LegendFrameOptions = frame === true ? {} : frame;
+  const strokeWidth = opts.strokeWidth ?? 1;
+  const cornerRadius = opts.cornerRadius ?? 8;
+  const roughness = opts.roughness ?? 0;
+  const paddingX = opts.paddingX ?? 12;
+  const paddingY = opts.paddingY ?? 7;
+  const fillStyle = opts.fillStyle ?? "solid";
+  assertPositiveNumber("legend", "frame.strokeWidth", strokeWidth);
+  assertNonNegativeNumber("legend", "frame.cornerRadius", cornerRadius);
+  assertNonNegativeNumber("legend", "frame.roughness", roughness);
+  assertNonNegativeNumber("legend", "frame.paddingX", paddingX);
+  assertNonNegativeNumber("legend", "frame.paddingY", paddingY);
+  if (!VALID_FILL_STYLES.has(fillStyle)) {
+    throw new Error(`legend requires 'frame.fillStyle' to be "solid", "hachure", or "cross-hatch" (got ${String(fillStyle)}).`);
+  }
+  const role = opts.role ?? (opts.color && isColorRole(opts.color) ? opts.color : undefined);
+  const color = resolveColor(opts.color ?? role, "#cbd5e1");
+  const backgroundColor = opts.backgroundColor ?? "#f8fafc";
+  return { color, backgroundColor, role, strokeWidth, cornerRadius, roughness, fillStyle, paddingX, paddingY };
+}
+
+/**
+ * Draw a measured horizontal or vertical diagram legend with built-in markers
+ * (`"dot"`, `"rect"`, `"line"`, `"dashed"`) or custom vector `glyph` callbacks,
+ * optional outer pill/frame chrome, and exact horizontal anchoring (`align`).
+ *
+ * Declarative input validation always completes before any `glyph` callback runs
+ * or any element is added to `scene`. If a `glyph` callback throws or returns an
+ * invalid block, elements appended during the failed call are removed from
+ * `scene.elements` before rethrowing (non-element side effects such as `scene.files`
+ * or registered bindings remain the callback's responsibility).
+ */
+export function legend(
+  scene: Scene,
+  x: number,
+  y: number,
+  items: readonly LegendItem[],
+  options: LegendOptions = {},
+): PlacedBlock {
+  assertFiniteNumber("legend", "x", x);
+  assertFiniteNumber("legend", "y", y);
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error("legend requires a non-empty 'items' array.");
+  }
+
+  const align = options.align ?? "left";
+  const direction = options.direction ?? "horizontal";
+  const fontSize = options.fontSize ?? 12;
+  const markerGap = options.markerGap ?? 6;
+  const itemGap = options.itemGap ?? 16;
+  const rowGap = options.rowGap ?? 8;
+  const swatchSize = options.swatchSize ?? 10;
+  const roughness = options.roughness ?? 0;
+
+  if (align !== "left" && align !== "center" && align !== "right") {
+    throw new Error(`legend requires 'align' to be "left", "center", or "right" (got ${String(align)}).`);
+  }
+  if (direction !== "horizontal" && direction !== "vertical") {
+    throw new Error(`legend requires 'direction' to be "horizontal" or "vertical" (got ${String(direction)}).`);
+  }
+  assertPositiveNumber("legend", "fontSize", fontSize);
+  assertNonNegativeNumber("legend", "markerGap", markerGap);
+  assertNonNegativeNumber("legend", "itemGap", itemGap);
+  assertNonNegativeNumber("legend", "rowGap", rowGap);
+  assertPositiveNumber("legend", "swatchSize", swatchSize);
+  assertNonNegativeNumber("legend", "roughness", roughness);
+  if (options.maxWidth !== undefined) {
+    assertPositiveNumber("legend", "maxWidth", options.maxWidth);
+  }
+  const frame = resolveLegendFrame(options.frame);
+
+  // Validate every item declaratively before invoking any glyph callback or mutating the scene.
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i];
+    if (!item || typeof item !== "object") {
+      throw new Error(`legend items[${i}] must be an object.`);
+    }
+    if (typeof item.label !== "string" || item.label.trim().length === 0) {
+      throw new Error(`legend items[${i}] requires a non-empty string 'label'.`);
+    }
+    if (/[\r\n]/.test(item.label)) {
+      throw new Error(`legend items[${i}].label must be a single line (got "${item.label}").`);
+    }
+    if (item.kind !== undefined && !VALID_LEGEND_KINDS.has(item.kind)) {
+      throw new Error(`legend items[${i}].kind must be "dot", "rect", "line", or "dashed" (got ${String(item.kind)}).`);
+    }
+    if (item.glyph !== undefined && typeof item.glyph !== "function") {
+      throw new Error(`legend items[${i}].glyph must be a function.`);
+    }
+    if (item.strokeWidth !== undefined) {
+      assertPositiveNumber("legend", `items[${i}].strokeWidth`, item.strokeWidth);
+    }
+  }
+
+  const { family: effectiveFamily, metrics: effectiveMetrics, wideSansScale } = resolveEmittedTextFont(
+    scene,
+    options.family,
+    options.metrics,
+  );
+  const labelLineHeight = 1.2;
+  const labelH = fontSize * labelLineHeight;
+  const labelRole = options.labelRole
+    ?? (options.labelColor && isColorRole(options.labelColor)
+      ? options.labelColor
+      : options.labelColor === undefined
+        ? "note"
+        : undefined);
+  const labelColor = resolveColor(options.labelColor ?? labelRole, "#475569");
+  const labelTextRole = options.labelTextRole ?? (isMonospaceFamily(effectiveFamily) ? "code" : "note");
+  const titleAdvanceScale = labelTextRole === "title" ? 1.04 : 1;
+
+  const lineLength = Math.max(16, swatchSize >= 1 ? Math.round(swatchSize * 1.8) : swatchSize * 1.8);
+  const rectWidth = swatchSize >= 1 ? Math.round(swatchSize * 1.4) : swatchSize * 1.4;
+  const paddingX = frame ? frame.paddingX : 0;
+  const paddingY = frame ? frame.paddingY : 0;
+
+  interface PreparedLegendItem {
+    item: LegendItem;
+    kind: LegendItemKind;
+    glyphBlock?: PlacedBlock;
+    markerW: number;
+    markerH: number;
+    paintedW: number;
+    strokePad: number;
+    visualH: number;
+    markerStrokeWidth: number;
+    labelW: number;
+    width: number;
+    height: number;
+  }
+
+  const initialElements = scene.elements.slice();
+  try {
+    const prepared: PreparedLegendItem[] = [];
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      const kind: LegendItemKind = item.kind ?? "dot";
+      const rawLabelW = measureLegendLabelWidth(
+        item.label,
+        fontSize,
+        effectiveFamily,
+        effectiveMetrics,
+        wideSansScale,
+        options.metrics,
+      ) * titleAdvanceScale;
+      const labelW = Math.ceil(rawLabelW) + 4;
+
+      if (item.glyph) {
+        const beforeElements = scene.elements.slice();
+        const glyphBlock = item.glyph(scene, 0, 0);
+        if (!(glyphBlock instanceof PlacedBlock)) {
+          throw new Error(`legend items[${i}].glyph must return a PlacedBlock.`);
+        }
+        const b = glyphBlock.bounds;
+        if (
+          !Number.isFinite(b.x)
+          || !Number.isFinite(b.y)
+          || !Number.isFinite(b.width)
+          || !Number.isFinite(b.height)
+          || b.width < 0
+          || b.height < 0
+        ) {
+          throw new Error(`legend items[${i}].glyph returned a PlacedBlock with invalid bounds.`);
+        }
+        if (
+          scene.elements.length < beforeElements.length
+          || beforeElements.some((el, idx) => scene.elements[idx] !== el)
+        ) {
+          throw new Error(`legend items[${i}].glyph must only append new elements without modifying existing scene elements.`);
+        }
+        const preExisting = new Set(beforeElements);
+        if (glyphBlock.elements.some((el) => preExisting.has(el))) {
+          throw new Error(`legend items[${i}].glyph must create fresh elements rather than returning pre-existing scene elements.`);
+        }
+        const returnedSet = new Set(glyphBlock.elements);
+        if (returnedSet.size !== glyphBlock.elements.length) {
+          throw new Error(`legend items[${i}].glyph returned duplicate element references in its PlacedBlock.`);
+        }
+        const newlyAppended = scene.elements.slice(beforeElements.length);
+        const newlyAppendedSet = new Set(newlyAppended);
+        if (
+          newlyAppended.length !== glyphBlock.elements.length
+          || glyphBlock.elements.some((el) => !newlyAppendedSet.has(el))
+          || newlyAppended.some((el) => !returnedSet.has(el))
+        ) {
+          throw new Error(`legend items[${i}].glyph must return a PlacedBlock containing exactly the elements it added to the scene.`);
+        }
+
+        const markerW = b.width;
+        const markerH = b.height;
+        const visualH = markerH;
+        const gapForItem = markerW > 0 ? markerGap : 0;
+        prepared.push({
+          item,
+          kind,
+          glyphBlock,
+          markerW,
+          markerH,
+          paintedW: markerW,
+          strokePad: 0,
+          visualH,
+          markerStrokeWidth: 0,
+          labelW,
+          width: markerW + gapForItem + labelW,
+          height: Math.max(visualH, labelH),
+        });
+      } else {
+        const defaultSw = kind === "line" || kind === "dashed" ? 2 : kind === "rect" ? 1.25 : 1;
+        const markerStrokeWidth = item.strokeWidth ?? defaultSw;
+        const markerW = kind === "line" || kind === "dashed"
+          ? lineLength
+          : kind === "rect"
+            ? rectWidth
+            : swatchSize;
+        const markerH = kind === "line" || kind === "dashed" ? 0 : swatchSize;
+        // Reserve full symmetric half-stroke clearance on all sides when strokeWidth > 2
+        // so thick markers never bleed into adjacent labels, previous items, or frame borders.
+        const strokePad = markerStrokeWidth > 2 ? markerStrokeWidth / 2 : 0;
+        const paintedW = markerW + strokePad * 2;
+        const visualH = kind === "line" || kind === "dashed"
+          ? Math.max(markerStrokeWidth, 2)
+          : markerH + strokePad * 2;
+        prepared.push({
+          item,
+          kind,
+          markerW,
+          markerH,
+          paintedW,
+          strokePad,
+          visualH,
+          markerStrokeWidth,
+          labelW,
+          width: paintedW + markerGap + labelW,
+          height: Math.max(visualH, labelH),
+        });
+      }
+    }
+
+    interface PackedRow {
+      entries: PreparedLegendItem[];
+      width: number;
+      height: number;
+    }
+
+    const rows: PackedRow[] = [];
+    const verticalMarkerSlot = direction === "vertical"
+      ? Math.max(...prepared.map((p) => p.paintedW))
+      : 0;
+
+    if (direction === "vertical") {
+      for (const entry of prepared) {
+        const gapForRow = verticalMarkerSlot > 0 ? markerGap : 0;
+        rows.push({
+          entries: [entry],
+          width: verticalMarkerSlot + gapForRow + entry.labelW,
+          height: entry.height,
+        });
+      }
+    } else if (options.maxWidth !== undefined) {
+      const maxInnerW = options.maxWidth - paddingX * 2;
+      let current: PreparedLegendItem[] = [];
+      let currentW = 0;
+      let currentH = 0;
+      for (const entry of prepared) {
+        if (current.length === 0) {
+          current = [entry];
+          currentW = entry.width;
+          currentH = entry.height;
+        } else if (currentW + itemGap + entry.width <= maxInnerW + 1e-9) {
+          current.push(entry);
+          currentW += itemGap + entry.width;
+          currentH = Math.max(currentH, entry.height);
+        } else {
+          rows.push({ entries: current, width: currentW, height: currentH });
+          current = [entry];
+          currentW = entry.width;
+          currentH = entry.height;
+        }
+      }
+      if (current.length > 0) {
+        rows.push({ entries: current, width: currentW, height: currentH });
+      }
+    } else {
+      const totalRowW = prepared.reduce((sum, entry) => sum + entry.width, 0) + (prepared.length - 1) * itemGap;
+      const maxRowH = Math.max(...prepared.map((entry) => entry.height));
+      rows.push({ entries: prepared, width: totalRowW, height: maxRowH });
+    }
+
+    const contentW = Math.max(...rows.map((r) => r.width));
+    const contentH = rows.reduce((sum, r) => sum + r.height, 0) + Math.max(0, rows.length - 1) * rowGap;
+    const outerW = contentW + paddingX * 2;
+    const outerH = contentH + paddingY * 2;
+    const startX = align === "right" ? x - outerW : align === "center" ? x - outerW / 2 : x;
+
+    const itemElements: ElementLike[] = [];
+    let cursorY = y + paddingY;
+
+    for (const row of rows) {
+      const rowMidY = cursorY + row.height / 2;
+      let cursorX = startX + paddingX;
+
+      for (const entry of row.entries) {
+        const markerSlotW = direction === "vertical"
+          ? verticalMarkerSlot
+          : entry.paintedW;
+        const paintedLeft = direction === "vertical"
+          ? cursorX + (verticalMarkerSlot - entry.paintedW) / 2
+          : cursorX;
+        const markerX = paintedLeft + entry.strokePad;
+
+        if (entry.glyphBlock) {
+          const b = entry.glyphBlock.bounds;
+          const targetY = cursorY + (row.height - b.height) / 2;
+          entry.glyphBlock.translated(markerX - b.left, targetY - b.top);
+          itemElements.push(...entry.glyphBlock.elements);
+        } else {
+          const { item, kind, markerW, markerH, markerStrokeWidth } = entry;
+          const markerRole = item.role
+            ?? (item.color && isColorRole(item.color)
+              ? item.color
+              : item.backgroundColor && isColorRole(item.backgroundColor)
+                ? item.backgroundColor
+                : undefined);
+          const strokeColor = resolveColor(item.color ?? item.role ?? item.backgroundColor, "#2563eb");
+          const fillColor = item.backgroundColor !== undefined
+            ? resolveColor(item.backgroundColor)
+            : strokeColor;
+
+          let markerEl: ElementLike;
+          if (kind === "dot") {
+            markerEl = scene.ellipse(markerX, cursorY + (row.height - markerH) / 2, markerW, markerH, {
+              color: strokeColor,
+              backgroundColor: fillColor,
+              fillStyle: "solid",
+              strokeWidth: markerStrokeWidth,
+              roughness,
+            });
+          } else if (kind === "rect") {
+            markerEl = scene.rect(markerX, cursorY + (row.height - markerH) / 2, markerW, markerH, {
+              color: strokeColor,
+              backgroundColor: fillColor,
+              fillStyle: "solid",
+              strokeWidth: markerStrokeWidth,
+              cornerRadius: Math.min(3, Math.floor(markerH / 3)),
+              roughness,
+            });
+          } else {
+            markerEl = scene.line([[markerX, rowMidY], [markerX + markerW, rowMidY]], {
+              color: strokeColor,
+              strokeWidth: markerStrokeWidth,
+              dashed: kind === "dashed",
+              roughness,
+              roundness: null,
+            });
+          }
+          if (markerRole) mergeElementMeta(markerEl, { role: markerRole });
+          itemElements.push(markerEl);
+        }
+
+        const labelX = cursorX + markerSlotW + (markerSlotW > 0 ? markerGap : 0);
+        const labelEl = scene.text(labelX, cursorY + (row.height - labelH) / 2, entry.item.label, {
+          size: fontSize,
+          color: labelColor,
+          width: entry.labelW,
+          align: "left",
+          family: effectiveFamily,
+          lineHeight: labelLineHeight,
+          textRole: labelTextRole,
+          role: labelRole,
+        });
+        itemElements.push(labelEl);
+
+        if (direction === "horizontal") {
+          cursorX += entry.width + itemGap;
+        }
+      }
+
+      cursorY += row.height + rowGap;
+    }
+
+    if (frame) {
+      const frameRect = scene.rect(startX, y, outerW, outerH, {
+        color: frame.color,
+        backgroundColor: frame.backgroundColor,
+        fillStyle: frame.fillStyle,
+        strokeWidth: frame.strokeWidth,
+        cornerRadius: frame.cornerRadius,
+        roughness: frame.roughness,
+      });
+      if (frame.role) mergeElementMeta(frameRect, { role: frame.role });
+      insertElementsBefore(scene, [frameRect], itemElements);
+      const allElements = [frameRect, ...itemElements];
+      if (options.group !== false) scene.group(allElements);
+      return new PlacedBlock(allElements, boundsFor([frameRect])).withBindingTarget(frameRect);
+    }
+
+    // Align unframed bounds exactly to the requested anchor x even if custom glyphs
+    // carry internal geometry slightly outside their reported binding box.
+    const unframedBlock = new PlacedBlock(itemElements, boundsFor(itemElements));
+    const dx = align === "right"
+      ? x - unframedBlock.bounds.right
+      : align === "center"
+        ? x - unframedBlock.bounds.centerX
+        : x - unframedBlock.bounds.left;
+    if (Math.abs(dx) > 1e-9) {
+      unframedBlock.translated(dx, 0);
+    }
+    if (options.group !== false) scene.group(itemElements);
+    return unframedBlock;
+  } catch (error) {
+    scene.elements.splice(0, scene.elements.length, ...initialElements);
+    throw error;
+  }
 }

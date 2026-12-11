@@ -34,6 +34,7 @@ For runnable references covering external packs and full custom libraries, see:
 
 - [examples/custom-libraries/football-tactics/](../../examples/custom-libraries/football-tactics/README.md) — 16 monochrome football SVGs + PNG club crest, JS card helpers, and companion skill.
 - [examples/custom-libraries/prioritized-gantt/](../../examples/custom-libraries/prioritized-gantt/README.md) — collapsible `P0`/`P1`/`P2` priority swimlanes, proportional task progress bars, decision milestones (`◆`), bound dependency arrows, and `split-right` HTML export.
+- [examples/custom-libraries/experiment-card/](../../examples/custom-libraries/experiment-card/README.md) — ADR-015 structured ML experiment cards (`experimentCard`), data-driven `experimentComparison` composite, separated RMSE vs account planes, and self-contained `split-right` HTML export.
 - [examples/custom-libraries/science-pack/](../../examples/custom-libraries/science-pack/README.md) — 64 monochrome math, statistics, physics, and biology icons (`science`).
 - [examples/custom-libraries/humanities-pack/](../../examples/custom-libraries/humanities-pack/README.md) — 64 monochrome philosophy and psychology icons (`humanities`).
 - [examples/custom-libraries/business-pack/](../../examples/custom-libraries/business-pack/README.md) — 64 monochrome product, sales, marketing, corporate finance, and personal finance icons (`business`).
@@ -142,24 +143,59 @@ or file extensions while keeping `embedSvg` / `embedSvgData` unchanged.
 
 ## Layer 2: Plain JS card helpers
 
-Keep domain shapes as plain functions that take a `Scene` and return a
-`PlacedBlock` with `.withBindingTarget(frame)`:
+Keep domain shapes as plain functions that take a `Scene`, measure text with
+`fitCard` (or `nodeCard`) so multi-line titles and rows wrap without fixed
+frame heights, and return a `PlacedBlock` with `.withBindingTarget(frame)`:
 
 ```js
-export function playerCard(scene, x, y, { number, name, role, tint, registry }) {
-  const frame = scene.rect(x, y, 126, 62, { color: tint, strokeWidth: 2 });
+import { fitCard } from "@locus-forge/locus-draw";
+
+export function tacticNoteCard(scene, x, y, { id = "note", title, bullets = [], width = 320, accent = "#1d4ed8" }) {
+  const padding = 16;
+  const fitted = fitCard({
+    id,
+    title,
+    rows: bullets.map((bullet, i) => ({ id: `${id}.row[${i}]`, text: `- ${bullet}`, maxLines: 6 })),
+    width,
+    padding,
+    titleSize: 15,
+    rowSize: 12.5,
+    titleGap: 10,
+    rowGap: 8,
+    metrics: scene.textMetrics,
+  });
+
+  // Frame height comes from measured wrapped text rather than hardcoded dimensions.
+  const frame = scene.rect(x, y, fitted.width, fitted.height, { color: accent, strokeWidth: 2 });
   frame.backgroundColor = "#eff6ff";
-  const icon = scene.placeAsset("player_jersey", x + 10, y + 14, 24, { registry, tint });
-  const title = scene.text(x + 42, y + 10, `#${number} ${name}`, { size: 15, color: "#1e293b", w: 76 });
-  const sub = scene.text(x + 42, y + 32, role, { size: 12, color: tint, w: 76 });
-  return scene.group([frame, icon, title, sub]).withBindingTarget(frame);
+  const elements = [frame];
+
+  if (fitted.title) {
+    elements.push(scene.text(x + fitted.title.x, y + fitted.title.y, fitted.title.fitted.text, {
+      size: fitted.title.fitted.size,
+      color: "#1e293b",
+      width: fitted.title.availableWidth,
+      lineHeight: fitted.title.fitted.lineHeight,
+    }));
+  }
+  for (const row of fitted.rows) {
+    elements.push(scene.text(x + row.x, y + row.y, row.fitted.text, {
+      size: row.fitted.size,
+      color: "#475569",
+      width: row.availableWidth,
+      lineHeight: row.fitted.lineHeight,
+    }));
+  }
+  return scene.group(elements).withBindingTarget(frame);
 }
 ```
 
-Because `playerCard` returns a `PlacedBlock` whose `bindingTarget` is `frame`,
-Draw's `layout.connect` and `layout.connectRouted` bind arrows directly to the
-card boundary with `bindings: true`, and `validateDiagram` / `assertNativeBindings`
-check the scene automatically.
+Because `tacticNoteCard` sizes `frame` from `fitCard` and returns a `PlacedBlock`
+whose `bindingTarget` is `frame`, long titles and bullets wrap cleanly inside the
+card boundary, Draw's `layout.connect` and `layout.connectRouted` bind arrows
+directly to the frame with `bindings: true`, and callers can invoke
+`validateDiagram(...)` and `assertNativeBindings(scene.elements)` explicitly to
+verify layout clearance and native bindings before export.
 
 ## Layer 3: Thin companion skills
 

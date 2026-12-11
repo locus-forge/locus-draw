@@ -8,6 +8,9 @@ only when they carry genuinely new information.
 Use these recipes only for a real hierarchy. Independent parallel series need no artificial
 root; compose them directly with rows, columns and sections. Requested orientation, grouping and
 visible content take precedence over compact defaults and the example counts below.
+When tree data changes across iterations (roadmaps, portfolios, checklists), store
+the tree facts in JSON (`<name>.data.json` or `locus-draw tree-spec`) and keep
+the rendering script thin; see [separate data, rendering, and HTML chrome](javascript-authoring.md#separate-data-rendering-and-html-chrome).
 
 ## Choose the tree archetype
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "experiment-card",
   "version": "1.0.0",
-  "description": "ADR-015 structured ML experiment cards with 3-second idea header, setup rows, monospace math block, and separated RMSE vs account planes.",
+  "description": "ADR-015 structured ML experiment cards and data-driven comparison composite with setup rows, monospace math, and separated RMSE vs account planes.",
   "guidance": "./SKILL.md",
   "themes": [
     {
@@ -25,7 +25,11 @@
         { "name": "experimentId", "type": "string", "required": true, "description": "Monospace trace identifier (e.g. exp-breadth-014 · v2)" },
         { "name": "protocolPath", "type": "string", "required": false, "description": "Source protocol path (e.g. examples/protocols/exp-breadth-014.md)" },
         { "name": "title", "type": "string", "required": true, "description": "Plain-language 3-second idea headline" },
-        { "name": "status", "type": "\"development_candidate\" | \"no_candidate\" | \"economic_result_indeterminate\" | \"diagnostic\" | \"failed\"", "required": true, "description": "Equal-prominence ADR-015 verdict status" },
+        { "name": "status", "type": "\"development_candidate\" | \"no_candidate\" | \"economic_result_indeterminate\" | \"diagnostic\" | \"failed\"", "required": true, "description": "Equal-prominence ADR-015 verdict status (also accepts STATUS_ALIASES: accepted, rejected, indeterminate, 0-fit, descriptive, invalid)" },
+        { "name": "statusLabel", "type": "string", "required": false, "description": "Single-line badge text override (defaults to the status palette label)" },
+        { "name": "breadcrumb", "type": "string[]", "required": false, "description": "Semantic inspector breadcrumb segments when id is set" },
+        { "name": "kindLabel", "type": "string", "required": false, "default": "Experiment", "description": "Semantic inspector kind label when id is set" },
+        { "name": "labelWidth", "type": "number", "required": false, "default": 92, "description": "Setup key-value label column width in px (capped to 42% of inner width)" },
         { "name": "setup", "type": "{ hypothesis, baseline, horizon, decisionRule, extraRows? }", "required": true, "description": "Mandatory ADR-015 setup object (hypothesis, baseline, horizon, and pre-registered decisionRule) with optional extraRows" },
         { "name": "math", "type": "{ title?, target?, feature?, model?, metric?, lines? }", "required": true, "description": "Mandatory exact vector monospace formula block" },
         { "name": "forecast", "type": "{ title?, role?, metrics, gate? }", "required": true, "description": "Mandatory forecast accuracy plane (RMSE / 0-fit) with non-empty metrics and optional stability segmentBar" },
@@ -34,13 +38,26 @@
         { "name": "theme", "type": "object", "required": false, "default": "RESEARCH_THEME" }
       ],
       "returns": "PlacedBlock"
+    },
+    {
+      "name": "experimentComparison",
+      "kind": "composite",
+      "module": "./components/experimentComparison.mjs",
+      "export": "experimentComparison",
+      "style": "function",
+      "summary": "Signature: experimentComparison(scene, spec, options). Data-driven ADR-015 comparison composite with local 2-column grid or 1-column placement, obstacle-aware bound routing, fixed-frame renderBounds validation, and self-contained offline HTML details.",
+      "props": [
+        { "name": "spec", "type": "ExperimentComparisonSpec", "required": true, "description": "Header metadata, ordered experiment cards (each with stable semantic id separate from displayed experimentId), and directed lineage relations" },
+        { "name": "options", "type": "{ x?, y?, layoutMode?, availableWidth?, cardWidth?, colGap?, rowGap?, outerGapBase?, outerGapStep?, renderBounds?, strictBounds?, protocolRootDir?, protocolBaseUrl?, validateBindings?, theme? }", "required": false, "description": "Optional placement origin, layoutMode (\"grid\" | \"column\"), width/spacing, fixed-frame renderBounds diagnostic check, contained protocolRootDir or pinned http(s) protocolBaseUrl, binding validation, and RESEARCH_THEME overrides" }
+      ],
+      "returns": "ExperimentComparisonResult"
     }
   ],
   "examples": [
     {
       "name": "Ablation Comparison (ADR-015)",
       "path": "./examples/ablation-comparison.mjs",
-      "summary": "Four-card ML ablation study (accepted, rejected, indeterminate, 0-fit diagnostic) producing editable .excalidraw and interactive split-right HTML/SVG."
+      "summary": "Four-card ML ablation study (accepted, rejected, indeterminate, 0-fit diagnostic) built with experimentComparison producing editable .excalidraw and self-contained split-right HTML/SVG."
     }
   ]
 }
