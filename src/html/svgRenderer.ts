@@ -469,6 +469,7 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
     bounds.top !== Infinity && bounds.bottom !== -Infinity ? `${r2(bounds.top)},${r2(bounds.bottom)}` : undefined;
 
   const paintedBounds = new Map<string, PaintedBox>();
+  let firstReadingBox: PaintedBox | undefined;
   const layerData = elements.map((element) => {
     const key = semantics.byElement.get(element.id);
     const binding = key !== undefined ? semantics.bindings.get(key) : undefined;
@@ -477,13 +478,24 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
     const result = paintElement(element, context, paintRole);
     painted.set(element.id, result);
     if (result.bounds.left !== Infinity) {
-      paintedBounds.set(element.id, {
+      const box: PaintedBox = {
         left: result.bounds.left,
         top: result.bounds.top,
         right: result.bounds.right,
         bottom: result.bounds.bottom,
-      });
+      };
+      paintedBounds.set(element.id, box);
       allBounds.include(result.bounds);
+      if (
+        element.meta?.sequenceText === "message"
+        && (
+          !firstReadingBox
+          || box.top < firstReadingBox.top
+          || (box.top === firstReadingBox.top && box.left < firstReadingBox.left)
+        )
+      ) {
+        firstReadingBox = box;
+      }
     }
     if (element.type === "text" && result.content !== "") minFontSize = Math.min(minFontSize, element.fontSize);
     return { key, binding, role, result };
@@ -573,6 +585,14 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
   const edgeEndpoints = Object.keys(semantics.edgeEndpoints).length > 0
     ? { ...semantics.edgeEndpoints }
     : undefined;
+  const readingStart: [number, number, number, number] | undefined = firstReadingBox
+    ? [
+        r2(firstReadingBox.left),
+        r2(firstReadingBox.top),
+        r2(Math.max(0, firstReadingBox.right - firstReadingBox.left)),
+        r2(Math.max(0, firstReadingBox.bottom - firstReadingBox.top)),
+      ]
+    : undefined;
   return {
     artifact: {
       format: "locus-draw-html", version: 1, id, title, theme, sketchPalette, resources: { ...context.resources },
@@ -581,6 +601,7 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
         objects: semantics.objects, roles: semantics.roles, adjacency: semantics.adjacency, branches: semantics.branches,
         ...(edgeEndpoints ? { edgeEndpoints } : {}),
         ...(reflow ? { reflow } : {}),
+        ...(readingStart ? { readingStart } : {}),
       }],
     },
     diagnostics,

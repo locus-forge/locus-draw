@@ -189,7 +189,7 @@ describe("themes and scene compatibility", () => {
     expect(resolveHtmlColor("#245c96", "stroke", "t3-adaptive", undefined, "removed")).toBe("var(--ld-destructive)");
     expect(resolveHtmlColor("#f4f6f8", "fill", "t3-adaptive")).toBe("var(--ld-card)");
     expect(resolveHtmlColor("#151515", "text", "t3-adaptive")).toBe("var(--ld-fg)");
-    expect(resolveHtmlColor("#af50cc", "fill", "t3-adaptive")).toMatch(/^color-mix\(in oklab, hsl\(.+var\(--ld-card\)\)$/);
+    expect(resolveHtmlColor("#af50cc", "fill", "t3-adaptive")).toMatch(/^color-mix\(in oklab, light-dark\(hsl\([^)]+\), hsl\([^)]+\)\) \d+%, var\(--ld-card\)\)$/);
   });
 
   it("maps canonical soft semantic surface tints to theme role tokens without falling back to generic hue math", () => {
@@ -218,6 +218,8 @@ describe("themes and scene compatibility", () => {
       "#fffbeb",
       "#fef2f2", "#fff1f2",
       "#f9fafb", "#f3f4f6", "#e5e7eb",
+      "#ffffff", "#f8fafc", "#f4f6f8", "#f1f5f9",
+      "#eff6ff", "#e7f1fc", "#bfd5ed",
     ];
     for (const hex of pastelSurfaces) {
       for (const channel of ["text", "stroke"] as const) {
@@ -226,15 +228,29 @@ describe("themes and scene compatibility", () => {
         expect(resolved, `${hex} on ${channel}`).not.toBe("var(--ld-secondary)");
       }
     }
-    // #fffbeb specifically resolves to foreground-blended contrast on text/stroke, while still acting as warning tint on fill.
+    // #fffbeb specifically resolves to adaptive foreground-blended text and lifted stroke, while staying a warning tint on fill.
     expect(resolveHtmlColor("#fffbeb", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-warning) 14%, var(--ld-card))");
-    expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive")).toMatch(/^color-mix\(in oklab, hsl\(.+45%, var\(--ld-fg\)\)$/);
-    expect(resolveHtmlColor("#fffbeb", "stroke", "t3-adaptive")).toMatch(/^color-mix\(in oklab, hsl\(.+64%, var\(--ld-fg\)\)$/);
+    expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive")).toMatch(
+      /^color-mix\(in oklab, light-dark\(hsl\([^)]+\), hsl\([^)]+\)\) 70%, var\(--ld-fg\)\)$/,
+    );
+    expect(resolveHtmlColor("#fffbeb", "stroke", "t3-adaptive")).toMatch(/^light-dark\(hsl\([^)]+\), hsl\([^)]+\)\)$/);
     // Explicit semantic roles still take precedence over hex aliases on every channel.
-    expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive", undefined, "risk")).toBe("var(--ld-warning)");
+    expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive", undefined, "risk")).toBe(
+      "color-mix(in oklab, var(--ld-warning) 55%, var(--ld-fg))",
+    );
+    expect(resolveHtmlColor("#fffbeb", "stroke", "t3-adaptive", undefined, "risk")).toBe("var(--ld-warning)");
     expect(resolveHtmlColor("#fffbeb", "text", "t3-adaptive", undefined, "default")).toBe("var(--ld-fg)");
     // Monochrome dark ink alias remains foreground across text/stroke.
     expect(resolveHtmlColor("#1f2937", "text", "t3-adaptive")).toBe("var(--ld-fg)");
+
+    const scene = new Scene({ target: "t3-html", seed: 19 });
+    scene.rect(0, 0, 180, 56, { color: "#b45309", backgroundColor: "#fffbeb", fillStyle: "solid" });
+    scene.text(12, 18, "Untagged pastel label", { color: "#fffbeb", size: 14 });
+    const { svg } = page(scene, { theme: "t3-adaptive" });
+    expect(svg).toContain('fill="color-mix(in oklab, var(--ld-warning) 14%, var(--ld-card))"');
+    expect(svg).toMatch(
+      /<text\b[^>]*fill="color-mix\(in oklab, light-dark\(hsl\([^)]+\), hsl\([^)]+\)\) 70%, var\(--ld-fg\)\)"[^>]*><tspan[^>]*>Untagged pastel label<\/tspan>/,
+    );
   });
 
   it("uses the T3 profile for authoring and keeps default exports free of HTML metadata", () => {

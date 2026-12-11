@@ -571,10 +571,10 @@ describe("per-row monospace and handwritten font preservation", () => {
       expect(match, `expected <text> containing '${content}'`).toBeTruthy();
       return match![0];
     };
-    expect(textTagFor("Added Service")).toContain('fill="var(--ld-success)"');
+    expect(textTagFor("Added Service")).toContain('fill="color-mix(in oklab, var(--ld-success) 55%, var(--ld-fg))"');
     expect(textTagFor("Body copy stays neutral")).toContain('fill="var(--ld-fg)"');
-    expect(textTagFor("Custom hex accent")).not.toContain('fill="var(--ld-success)"');
-    expect(textTagFor("Explicit risk role")).toContain('fill="var(--ld-warning)"');
+    expect(textTagFor("Custom hex accent")).not.toContain("var(--ld-success)");
+    expect(textTagFor("Explicit risk role")).toContain('fill="color-mix(in oklab, var(--ld-warning) 55%, var(--ld-fg))"');
 
     // P12 invariant: style:"default" with omitted backgroundColor/bodyColor/align keeps transparent fill,
     // stroke-colored body rows, and left alignment.
