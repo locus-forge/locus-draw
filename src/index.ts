@@ -269,6 +269,7 @@ export {
   divider,
   insetPanel,
   keyValueRow,
+  legend,
   segmentBar,
 } from "./authoring/primitives.js";
 export type {
@@ -277,6 +278,10 @@ export type {
   HatchOverlayRect,
   InsetPanelOptions,
   KeyValueRowOptions,
+  LegendFrameOptions,
+  LegendItem,
+  LegendItemKind,
+  LegendOptions,
   SegmentBarOptions,
 } from "./authoring/primitives.js";
 export { renderSceneHtml, toHtmlFragment, toHtmlDocument, bindingsFromFlow, bindingsFromC4, bindingsFromTree } from "./html/index.js";

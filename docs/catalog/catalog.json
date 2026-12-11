@@ -1388,6 +1388,7 @@
         "layout.fileGlyph",
         "layout.folderGlyph",
         "layout.indentedTree",
+        "layout.legend",
         "layout.windowFrame",
         "Scene",
         "scene.export",
@@ -1411,7 +1412,7 @@
             "scenePath": "skills/locus-draw/assets/types/file-tree/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/file-tree/draw-code.mjs\" file-tree-js.excalidraw",
             "whenToUse": "Show how a repository, workspace, or directory hierarchy is organized on disk and explain the responsibility of its key files and folders. Compose the left indented tree with `layout.indentedTree(...)` and attach aligned, natively bound callout cards on the right with `layout.calloutRail(...)`.",
-            "limits": "This type is authored on the JavaScript route using composable primitives (`indentedTree`, `calloutRail`, `folderGlyph`, `fileGlyph`, `badge`) with no PlantUML counterpart. Branch guides use soft rounded elbows (`branchRadius`, default `8`) rather than sharp 90° corners, every folder and file icon is native editable vector geometry rather than rasterized images, and dragging a callout card in Excalidraw pulls its bound dashed arrow along with it. When two adjacent rows both carry long notes or the tree grows beyond roughly 15–20 rows, prefer the arrow-free windowed badges layout (`layout.windowFrame` + `layout.indentedTree({ highlightStyle: \"band\" })` + `layout.calloutRail({ connect: false })`)."
+            "limits": "This type is authored on the JavaScript route using composable primitives (`indentedTree`, `calloutRail`, `legend`, `folderGlyph`, `fileGlyph`, `badge`) with no PlantUML counterpart. Branch guides use soft rounded elbows (`branchRadius`, default `8`) rather than sharp 90° corners, every folder and file icon is native editable vector geometry rather than rasterized images, and dragging a callout card in Excalidraw pulls its bound dashed arrow along with it. When two adjacent rows both carry long notes or the tree grows beyond roughly 15–20 rows, prefer the arrow-free windowed badges layout (`layout.windowFrame` + `layout.indentedTree({ highlightStyle: \"band\" })` + `layout.calloutRail({ connect: false })`)."
           }
         }
       ]

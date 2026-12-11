@@ -1,4 +1,5 @@
 import { BLUE, GRAY } from "./colors.js";
+import { legend } from "./primitives.js";
 import type { Scene } from "./scene.js";
 import { measureText } from "./text.js";
 import {
@@ -926,53 +927,49 @@ export function wbsTree(
 
   insertBehind(scene, allConnectorEls, rootFrame);
 
-  // Optional inline status legend aligned to top-right
+  const rawSecondary = spec.secondaryEdges ?? spec.secondary_edges ?? [];
+
+  // Optional inline status legend aligned to top-right (falling back past the
+  // root node and any secondary connector exiting from the root when narrow).
   const legendElements: ElementLike[] = [];
   if ((options.showLegend ?? true) && statusesPresent.size > 0) {
     const order: TreeTaskStatus[] = ["done", "active", "queued", "blocked"].filter((s) =>
       statusesPresent.has(s as TreeTaskStatus),
     ) as TreeTaskStatus[];
-    const legendLabels = order.map((s) => ({
-      status: s,
-      text: s === "active" ? "In progress" : s.charAt(0).toUpperCase() + s.slice(1),
-      dot: STATUS_STYLE[s].dot,
-    }));
-    const itemWidths = legendLabels.map((item) => 8 + 6 + measureSingleLine(scene, item.text, 12).width);
-    const totalLegendW = itemWidths.reduce((sum, w) => sum + w, 0) + (legendLabels.length - 1) * 16 + 24;
-    const legendH = 26;
-    const lx = originX + totalWidth - totalLegendW;
-    const ly = rootY + (rootH - legendH) / 2;
-    const lBox = scene.rect(lx, ly, totalLegendW, legendH, {
-      color: "#cbd5e1",
-      backgroundColor: "#f8fafc",
-      fillStyle: "solid",
-      strokeWidth: 1,
-      roughness: 0,
-      cornerRadius: 7,
-    });
-    legendElements.push(lBox);
-    let cx = lx + 12;
-    for (let i = 0; i < legendLabels.length; i += 1) {
-      const item = legendLabels[i];
-      const dot = scene.ellipse(cx, ly + (legendH - 7) / 2, 7, 7, {
-        color: item.dot,
-        backgroundColor: item.dot,
-        fillStyle: "solid",
-        strokeWidth: 1,
-        roughness: 0,
-      });
-      const meas = measureSingleLine(scene, item.text, 12);
-      const txt = scene.text(cx + 12, ly + (legendH - meas.height) / 2, item.text, {
-        size: 12,
-        color: "#475569",
+    const legendBlock = legend(
+      scene,
+      originX + totalWidth,
+      rootY,
+      order.map((s) => ({
+        label: s === "active" ? "In progress" : s.charAt(0).toUpperCase() + s.slice(1),
+        color: STATUS_STYLE[s].dot,
+      })),
+      {
+        align: "right",
+        fontSize: 12,
         family: fam,
-        width: Math.ceil(meas.width + 4),
-        align: "left",
-      });
-      legendElements.push(dot, txt);
-      cx += itemWidths[i] + 16;
+        labelColor: "#475569",
+        swatchSize: 7,
+        markerGap: 6,
+        itemGap: 16,
+        frame: {
+          color: "#cbd5e1",
+          backgroundColor: "#f8fafc",
+          cornerRadius: 7,
+          paddingX: 12,
+          paddingY: 5,
+        },
+      },
+    );
+    const hasRootSecondaryExit = rawSecondary.some((e) => e.from === spec.root.id && Boolean(nodes[e.to]));
+    const rootExitClearance = hasRootSecondaryExit ? Math.min(26, columnGap * 0.45) + 16 : 16;
+    const minLegendLeft = rootX + rootW + rootExitClearance;
+    const dx = legendBlock.bounds.left < minLegendLeft ? minLegendLeft - legendBlock.bounds.left : 0;
+    const dy = rootY + (rootH - legendBlock.bounds.height) / 2 - legendBlock.bounds.top;
+    if (dx !== 0 || dy !== 0) {
+      legendBlock.translated(dx, dy);
     }
-    scene.group(legendElements);
+    legendElements.push(...legendBlock.elements);
   }
 
   // Secondary cross-branch prerequisite edges routed cleanly along bottom corridor
@@ -982,7 +979,6 @@ export function wbsTree(
     ...legendElements,
   ]);
   const secondaryEdges: RoutedEdge[] = [];
-  const rawSecondary = spec.secondaryEdges ?? spec.secondary_edges ?? [];
   for (let idx = 0; idx < rawSecondary.length; idx += 1) {
     const edge = rawSecondary[idx];
     const src = nodes[edge.from];
