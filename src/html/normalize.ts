@@ -42,6 +42,7 @@ export interface NormalizedText extends Primitive {
 export interface NormalizedLine extends Primitive {
   type: "line" | "arrow";
   points: PointTuple[];
+  closed: boolean;
   startArrowhead?: "arrow" | "triangle";
   endArrowhead?: "arrow" | "triangle";
   linkedElements: string[];
@@ -68,6 +69,18 @@ const number = (value: unknown): value is number => typeof value === "number" &&
 const string = (value: unknown): value is string => typeof value === "string";
 const finiteOr = (value: unknown, fallback: number) => number(value) ? value : fallback;
 const point = (value: unknown): value is PointTuple => Array.isArray(value) && value.length === 2 && value.every(number);
+
+export function dedupePoints(points: PointTuple[]): PointTuple[] {
+  return points.filter(([x, y], index, list) => !index || x !== list[index - 1][0] || y !== list[index - 1][1]);
+}
+
+/** Only a closed line has an SVG fill. Arrows always use their stroke. */
+export function isClosedLine(type: unknown, points: unknown): boolean {
+  if (type !== "line" || !Array.isArray(points) || !points.every(point)) return false;
+  const path = dedupePoints(points);
+  return path.length >= 4
+    && Math.hypot(path[0][0] - path.at(-1)![0], path[0][1] - path.at(-1)![1]) <= 1e-3;
+}
 
 export function normalizeScene(scene: ExcalidrawSceneObject): NormalizedScene {
   const diagnostics: SourceDiagnostic[] = [];
@@ -146,6 +159,8 @@ export function normalizeScene(scene: ExcalidrawSceneObject): NormalizedScene {
         }
         elements.push({
           ...base, type,
+          // Test in local coordinates so translating the shape cannot change its fill.
+          closed: isClosedLine(type, source.points),
           points: source.points.map(([px, py]) => [x + px, y + py]),
           startArrowhead: arrowhead(source.startArrowhead),
           endArrowhead: arrowhead(source.endArrowhead),

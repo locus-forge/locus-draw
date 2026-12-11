@@ -1,6 +1,15 @@
-import { boundsFor, type ElementLike } from "./bounds.js";
-import { getElementFitOverflow, type ElementFitOverflowMeta } from "./htmlMeta.js";
+import { boundsFor, elementBounds, type ElementLike } from "./bounds.js";
+import {
+  getElementFitOverflow,
+  getElementMeta,
+  type ElementFitOverflowMeta,
+  type SceneTarget,
+} from "./htmlMeta.js";
 import type { Scene } from "./scene.js";
+import { resolveHtmlColor, type PaintChannel } from "../html/color.js";
+import { isClosedLine } from "../html/normalize.js";
+import { monospaceTextWidth, wrapMonospaceText } from "../card/text-fit.js";
+import { renderedTextWidth, wrapNativeText } from "../presentation/cards/text.js";
 
 export type QualitySeverity = "pass" | "warn" | "fail";
 
@@ -87,6 +96,117 @@ function formatOverflowPx(actual: number, limit: number): number {
   if (diff <= 0) return 0;
   const cleaned = Number(diff.toPrecision(12));
   return cleaned > 0 ? cleaned : diff;
+}
+
+function hasPaint(value: unknown, channel: PaintChannel): boolean {
+  const fallback = channel === "fill" ? "transparent" : "#000000";
+  const paint = resolveHtmlColor(typeof value === "string" ? value : fallback, channel, "t3-adaptive");
+  return paint !== "none" && paint !== "transparent";
+}
+
+export function estimateFittedSvgFrame(
+  elements: readonly ElementLike[],
+  target?: SceneTarget,
+): { width: number; height: number } {
+  const padding = target === "t3-html" ? 20 : 24;
+  let left = Number.POSITIVE_INFINITY;
+  let top = Number.POSITIVE_INFINITY;
+  let right = Number.NEGATIVE_INFINITY;
+  let bottom = Number.NEGATIVE_INFINITY;
+
+  const includeBox = (x0: number, y0: number, x1: number, y1: number) => {
+    left = Math.min(left, x0);
+    top = Math.min(top, y0);
+    right = Math.max(right, x1);
+    bottom = Math.max(bottom, y1);
+  };
+
+  for (const el of elements) {
+    if (el.isDeleted === true || Number(el.opacity ?? 100) <= 0) continue;
+    if (el.type === "text" && typeof el.text === "string") {
+      if (!hasPaint(el.strokeColor, "text") || !el.text.trim()) {
+        continue;
+      }
+      const fontFamily = Number(el.fontFamily ?? 5);
+      const font = fontFamily === 3 || fontFamily === 8
+        ? "mono"
+        : fontFamily === 1 || fontFamily === 5
+          ? "sketch"
+          : "sans";
+      const family = font === "mono" ? 3 : font === "sketch" ? 5 : 2;
+      const fontSize = Number(el.fontSize ?? 16);
+      const lineHeight = Number(el.lineHeight ?? 1.25) * fontSize;
+      const boxWidth = Number(el.width ?? 0);
+      const boxHeight = Number(el.height ?? 0);
+      const autoResize = el.autoResize === true;
+      const wrapped = !autoResize && boxWidth > 0
+        ? (font === "mono"
+          ? wrapMonospaceText(el.text, boxWidth, fontSize).join("\n")
+          : wrapNativeText(
+            el.text,
+            boxWidth,
+            fontSize,
+            (chunk, size) => renderedTextWidth(chunk, size, family),
+          ))
+        : el.text;
+      const lines = wrapped.replace(/\r\n?/g, "\n").split("\n");
+      const blockHeight = lines.length * lineHeight;
+      const x = Number(el.x ?? 0);
+      const y = Number(el.y ?? 0);
+      const verticalAlign = typeof el.verticalAlign === "string" ? el.verticalAlign : "top";
+      const textAlign = typeof el.textAlign === "string" ? el.textAlign : "left";
+      const textTop = verticalAlign === "middle"
+        ? y + (boxHeight - blockHeight) / 2
+        : verticalAlign === "bottom"
+          ? y + boxHeight - blockHeight
+          : y;
+      const textX = textAlign === "center"
+        ? x + boxWidth / 2
+        : textAlign === "right"
+          ? x + boxWidth
+          : x;
+      const isTitle = getElementMeta(el)?.textRole === "title";
+      for (const [index, line] of lines.entries()) {
+        if (!line.trim()) continue;
+        const baseAdvance = font === "mono"
+          ? monospaceTextWidth(line, fontSize)
+          : renderedTextWidth(line, fontSize, family);
+        const advance = isTitle ? baseAdvance * 1.04 : baseAdvance;
+        const lineLeft = textAlign === "center"
+          ? textX - advance / 2
+          : textAlign === "right"
+            ? textX - advance
+            : textX;
+        const lineTop = textTop + index * lineHeight;
+        includeBox(lineLeft, lineTop, lineLeft + advance, lineTop + Math.max(lineHeight, fontSize));
+      }
+      continue;
+    }
+
+    const b = elementBounds(el);
+    const shape = el.type === "rectangle" || el.type === "ellipse" || el.type === "diamond";
+    if (shape && (!b.width || !b.height)) continue;
+    const strokeRadius = (shape || el.type === "line" || el.type === "arrow") && hasPaint(el.strokeColor, "stroke")
+      ? Math.max(0, Number(el.strokeWidth ?? 1)) / 2 : 0;
+    if (el.type !== "image" && !strokeRadius) {
+      if (!shape && !isClosedLine(el.type, el.points)) continue;
+      if (!hasPaint(el.backgroundColor, "fill")) continue;
+    }
+    includeBox(
+      b.left - strokeRadius,
+      b.top - strokeRadius,
+      b.right + strokeRadius,
+      b.bottom + strokeRadius,
+    );
+  }
+
+  if (left === Number.POSITIVE_INFINITY) {
+    return { width: Math.max(1, padding * 2), height: Math.max(1, padding * 2) };
+  }
+  return {
+    width: Math.max(1, right - left + padding * 2),
+    height: Math.max(1, bottom - top + padding * 2),
+  };
 }
 
 const STOPWORDS = new Set([
@@ -220,20 +340,69 @@ export function inspectSceneQuality(
     return txt.length > 0;
   });
 
+  // Authored sequence.interaction message (11-13px) and note (11-12px) labels are tagged
+  // explicitly via ElementSemanticMeta.sequenceText so unmarked diagrams keep generic behavior.
+  const sequenceMessageTexts = texts.filter(
+    (t) => getElementMeta(t)?.sequenceText === "message",
+  );
+  const sequenceNoteTexts = texts.filter(
+    (t) => getElementMeta(t)?.sequenceText === "note",
+  );
+  const sequenceMinMessageFont = sequenceMessageTexts.length > 0
+    ? Math.min(...sequenceMessageTexts.map((t) => Number(t.fontSize ?? 13)))
+    : null;
+  const sequenceMinNoteFont = sequenceNoteTexts.length > 0
+    ? Math.min(...sequenceNoteTexts.map((t) => Number(t.fontSize ?? 12)))
+    : null;
+
   const estimatedNodeCount = options.nodeCount ?? Math.max(1, cardRects.length > 0 ? Math.max(cardRects.length, primaryTexts.length) : primaryTexts.length);
   const areaPerNodePx2 = Math.round(areaPx2 / estimatedNodeCount);
 
-  const minPrimaryFontSize = primaryTexts.length > 0
-    ? Math.min(...primaryTexts.map((t) => Number(t.fontSize ?? 14)))
+  const sequenceContentFonts = [sequenceMinMessageFont, sequenceMinNoteFont]
+    .filter((v): v is number => v !== null);
+  const isSequenceReadability = sequenceContentFonts.length > 0;
+  const minPrimaryFontSize = isSequenceReadability
+    ? Math.min(...sequenceContentFonts)
+    : primaryTexts.length > 0
+      ? Math.min(...primaryTexts.map((t) => Number(t.fontSize ?? 14)))
+      : null;
+
+  // General scenes scale by content bounds (explicit content-only contract); authored sequence
+  // scenes scale by the fitted HTML/SVG frame (strokes + default padding) so display claims match
+  // rendered SVG output without building an HTML document.
+  const sceneTarget = "target" in input && typeof input.target === "string"
+    ? input.target as SceneTarget
+    : undefined;
+  const fittedSequenceFrame = isSequenceReadability
+    ? estimateFittedSvgFrame(elements, sceneTarget)
     : null;
-  const scaleWidth = targetHeight !== undefined ? Math.max(1, sceneBounds.width) : width;
-  const scaleHeight = Math.max(1, sceneBounds.height);
+  const fittedSequenceWidth = fittedSequenceFrame !== null
+    ? Math.round(fittedSequenceFrame.width * 10) / 10
+    : null;
+  const fittedSequenceHeight = fittedSequenceFrame !== null
+    ? Math.round(fittedSequenceFrame.height * 10) / 10
+    : null;
+
+  const scaleWidth = fittedSequenceFrame !== null
+    ? fittedSequenceFrame.width
+    : targetHeight !== undefined
+      ? Math.max(1, sceneBounds.width)
+      : width;
+  const scaleHeight = fittedSequenceFrame !== null
+    ? fittedSequenceFrame.height
+    : Math.max(1, sceneBounds.height);
   const widthScale = targetWidth / scaleWidth;
   const heightScale = targetHeight !== undefined ? targetHeight / scaleHeight : Number.POSITIVE_INFINITY;
   const scaleAtTarget = Math.min(1, widthScale, heightScale);
   const heightLimited = targetHeight !== undefined && heightScale < widthScale;
   const effectiveFontAtTargetWidth = minPrimaryFontSize !== null
     ? Number((minPrimaryFontSize * scaleAtTarget).toFixed(1))
+    : null;
+  const effectiveSequenceMessageFont = sequenceMinMessageFont !== null
+    ? Number((sequenceMinMessageFont * scaleAtTarget).toFixed(1))
+    : null;
+  const effectiveSequenceNoteFont = sequenceMinNoteFont !== null
+    ? Number((sequenceMinNoteFont * scaleAtTarget).toFixed(1))
     : null;
 
   const wordCounts = primaryTexts.map((t) =>
@@ -348,30 +517,67 @@ export function inspectSceneQuality(
           limitingAxis: heightLimited ? "height" : "width",
         }
       : { effectiveFontAtTargetWidth, targetWidth, width };
-    if (effectiveFontAtTargetWidth < 9.5) {
+    if (effectiveSequenceMessageFont !== null) {
+      readabilityDetails.effectiveMessageFont = effectiveSequenceMessageFont;
+    }
+    if (effectiveSequenceNoteFont !== null) {
+      readabilityDetails.effectiveNoteFont = effectiveSequenceNoteFont;
+    }
+    if (fittedSequenceWidth !== null) {
+      readabilityDetails.fittedWidth = fittedSequenceWidth;
+    }
+    if (fittedSequenceHeight !== null && targetHeight !== undefined) {
+      readabilityDetails.fittedHeight = fittedSequenceHeight;
+    }
+    const sequenceSubject = effectiveSequenceMessageFont !== null && effectiveSequenceNoteFont !== null
+      ? `Sequence message labels (${effectiveSequenceMessageFont}px) and notes (${effectiveSequenceNoteFont}px)`
+      : effectiveSequenceMessageFont !== null
+        ? `Sequence message labels (${effectiveSequenceMessageFont}px)`
+        : `Sequence note text (${effectiveSequenceNoteFont}px)`;
+    // Grade the fitted sequence before display rounding. Keep legacy grading for generic scenes.
+    const gradeSize = isSequenceReadability && minPrimaryFontSize !== null
+      ? minPrimaryFontSize * scaleAtTarget
+      : effectiveFontAtTargetWidth;
+    if (gradeSize < 9.5) {
       penalty += 20;
       findings.push({
         code: "EFFECTIVE_READABILITY_FLOOR",
         severity: "fail",
-        message: heightLimited
-          ? `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
-          : `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width (canvas width ${width}px).`,
-        suggestion: heightLimited
-          ? "Reduce overall canvas height (compact vertical rows, wrap into columns, or tighten vertical gaps) or increase node font size."
-          : "Reduce overall canvas width (use compact single-line nodes or fewer horizontal columns) or increase node font size.",
+        message: isSequenceReadability
+          ? heightLimited
+            ? `${sequenceSubject} shrink below readable floor at ${targetWidth}×${targetHeight}px display frame (height-limited; fitted ${fittedSequenceWidth}×${fittedSequenceHeight}px).`
+            : `${sequenceSubject} shrink below readable floor at ${targetWidth}px display width (fitted width ${fittedSequenceWidth}px).`
+          : heightLimited
+            ? `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
+            : `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width (canvas width ${width}px).`,
+        suggestion: isSequenceReadability
+          ? heightLimited
+            ? "Split the sequence into focused views or fewer message rows so message and note labels remain readable inside the target frame."
+            : "Shorten participant or message labels, reduce participants or side-rail notes, or split the trace into focused views."
+          : heightLimited
+            ? "Reduce overall canvas height (compact vertical rows, wrap into columns, or tighten vertical gaps) or increase node font size."
+            : "Reduce overall canvas width (use compact single-line nodes or fewer horizontal columns) or increase node font size.",
         details: readabilityDetails,
       });
-    } else if (effectiveFontAtTargetWidth < 11.5) {
+    } else if (gradeSize < 11.5) {
       penalty += 8;
       findings.push({
         code: "EFFECTIVE_READABILITY_FLOOR",
         severity: "warn",
-        message: heightLimited
-          ? `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
-          : `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width.`,
-        suggestion: heightLimited
-          ? "Tighten vertical height or bump leaf font size slightly for crisp reading inside the target frame."
-          : "Tighten horizontal width or bump leaf font size slightly for crisp reading in docs/chat.",
+        message: isSequenceReadability
+          ? heightLimited
+            ? `${sequenceSubject} scale down at ${targetWidth}×${targetHeight}px display frame (height-limited; fitted ${fittedSequenceWidth}×${fittedSequenceHeight}px).`
+            : `${sequenceSubject} scale down at ${targetWidth}px display width (fitted width ${fittedSequenceWidth}px).`
+          : heightLimited
+            ? `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
+            : `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width.`,
+        suggestion: isSequenceReadability
+          ? heightLimited
+            ? "Tighten the trace or split into focused views for crisp message and note reading inside the target frame."
+            : "Shorten participant or message labels, or split the trace for crisp message and note reading at the intended display width."
+          : heightLimited
+            ? "Tighten vertical height or bump leaf font size slightly for crisp reading inside the target frame."
+            : "Tighten horizontal width or bump leaf font size slightly for crisp reading in docs/chat.",
         details: readabilityDetails,
       });
     }
