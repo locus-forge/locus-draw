@@ -12,10 +12,12 @@ import {
   PlacedBlock,
   PointTuple,
   boundsFor,
+  elementBounds,
   inflateBounds,
   polylineIntersectsBounds,
   polylineLength,
   segmentIntersectsBounds,
+  translate,
 } from "../../bounds.js";
 import { connectRouted, resolveLabelCollisions } from "../../layout.js";
 import type {
@@ -705,6 +707,7 @@ export function renderBandEdges(
     textBounds: rendered.nodeTextBounds.get(id) ?? [],
   }));
   resolveLabelCollisions(labels, { cards });
+  clearLabelRouteIntersections(labels, cards, edges);
   for (const edge of edges) {
     const label = labelElements.get(edge.id);
     if (label) {
@@ -713,6 +716,49 @@ export function renderBandEdges(
   }
 
   return { ok: true, edges, warnings };
+}
+
+function clearLabelRouteIntersections(
+  labels: LabelPlacement[],
+  cards: LabelCardObstacle[],
+  edges: BandEdgeMetadata[],
+): void {
+  // Unlabeled neighbors also occupy the gutter. Keep a displaced label beside
+  // its own segment, including the inside of a retry loop when the outside is busy.
+  for (const label of labels) {
+    const box = elementBounds(label.element);
+    if (!edges.some(edge => edge.points !== label.points && polylineIntersectsBounds(edge.points, box))) continue;
+    const obstacles = [
+      ...cards.map(card => card.bounds),
+      ...labels.filter(other => other !== label).map(other => elementBounds(other.element)),
+    ];
+    let bestDistance = Infinity;
+    let best = box;
+    for (let i = 1; i < label.points.length; i++) {
+      const [x, y] = label.points[i - 1];
+      const [endX, endY] = label.points[i];
+      const vertical = x === endX;
+      if (!vertical && y !== endY) continue;
+      const room = (Math.abs(vertical ? endY - y : endX - x) - (vertical ? box.height : box.width)) / 2;
+      for (const slide of [0, 10, -10, 20, -20, 30, -30]) {
+        if (Math.abs(slide) > room) continue;
+        for (const side of [-1, 1]) {
+          const cx = (x + endX) / 2 + (vertical ? side * (box.width / 2 + LABEL_PAD) : slide);
+          const cy = (y + endY) / 2 + (vertical ? slide : side * (box.height / 2 + LABEL_PAD));
+          const distance = Math.hypot(cx - box.centerX, cy - box.centerY);
+          if (distance >= bestDistance) continue;
+          const candidate = new Bounds(cx - box.width / 2, cy - box.height / 2, box.width, box.height);
+          const padded = inflateBounds(candidate, 2);
+          if (obstacles.some(b => b.left < padded.right && b.right > padded.left
+            && b.top < padded.bottom && b.bottom > padded.top)) continue;
+          if (edges.some(edge => polylineIntersectsBounds(edge.points, padded))) continue;
+          bestDistance = distance;
+          best = candidate;
+        }
+      }
+    }
+    if (best !== box) translate(label.element, best.x - box.x, best.y - box.y);
+  }
 }
 
 function pickFreeSlot(

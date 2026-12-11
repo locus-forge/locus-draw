@@ -2,13 +2,11 @@
 // geometry. Contract: docs/system-design/flow-band/flow-band.md (revision 1.2)
 // — R1-R5, E4, E8, E9, A3.
 import { SCENE_EPOCH, Scene } from "../../scene.js";
-import { Bounds, ElementLike, PointTuple, boundsFor } from "../../bounds.js";
-import { getElementMeta } from "../../htmlMeta.js";
+import { Bounds, PointTuple } from "../../bounds.js";
 import { DiagramDiagnostic, DiagramSpecOptions, error } from "../../schema.js";
 import { ValidationIssue, ValidationResult, validateDiagram } from "../../validate.js";
 import { validateNativeBindings } from "../../bindings.js";
-import { inspectSceneQuality } from "../../quality.js";
-import { renderedTextWidth, wrapNativeText } from "../../../presentation/cards/text.js";
+import { estimateFittedSvgFrame, inspectSceneQuality } from "../../quality.js";
 import { NormalizedBandFlowSpec, validateBandFlowSpec } from "./schema.js";
 import { BandDiagramBuildMetadata, renderBandLayout } from "./render.js";
 import { BandEdgeMetadata, renderBandEdges } from "./edges.js";
@@ -168,25 +166,10 @@ export function buildBandFlowSpec(
   }
   const titleIds = new Set(layout.rendered.metadata.title.elementIds);
   const legendIds = new Set(legend?.elementIds ?? []);
-  const contentElements: ElementLike[] = [];
-  for (const element of scene.elements) {
-    const id = String(element.id);
-    if (titleIds.has(id)) {
-      // Keep headings out of primary label font selection and drop their full allocated box,
-      // but include their actual painted extent so wide titles/subtitles govern the scale.
-      const headingExtent = paintedHeadingExtent(element);
-      if (headingExtent) {
-        contentElements.push(headingExtent);
-      }
-      continue;
-    }
-    // Keep the legend frame in the content width measurement, but exclude its text
-    // elements (e.g. the 14px "Legend" heading) from the primary node text floor.
-    if (legendIds.has(id) && element.type === "text") {
-      continue;
-    }
-    contentElements.push(element);
-  }
+  // Headings and legend text contribute to the fitted width but are not node labels.
+  const contentElements = scene.elements.filter(element =>
+    !titleIds.has(String(element.id)) && !legendIds.has(String(element.id))
+  );
   const quality = inspectSceneQuality(
     { elements: contentElements, files: scene.files },
     {
@@ -195,18 +178,12 @@ export function buildBandFlowSpec(
       targetDisplayWidth: READABILITY_TARGET_DISPLAY_WIDTH,
     },
   );
-  const contentBoundsWidth = contentElements.length > 0 ? boundsFor(contentElements).width : 0;
-  const scaleAtTarget = contentBoundsWidth > 0
-    ? Math.min(1, READABILITY_TARGET_DISPLAY_WIDTH / contentBoundsWidth)
-    : 1;
-  const readabilityFail = quality.findings.find(
-    (finding) => finding.code === "EFFECTIVE_READABILITY_FLOOR" && finding.severity === "fail",
-  );
+  const fittedFrame = estimateFittedSvgFrame(scene.elements, scene.target);
+  const scaleAtTarget = Math.min(1, READABILITY_TARGET_DISPLAY_WIDTH / fittedFrame.width);
   const rawEffectivePrimaryFont = quality.metrics.minPrimaryFontSize !== null
     ? quality.metrics.minPrimaryFontSize * scaleAtTarget
     : null;
-  const primaryTooSmall = Boolean(readabilityFail)
-    || (rawEffectivePrimaryFont !== null && rawEffectivePrimaryFont < PRIMARY_READABILITY_FLOOR);
+  const primaryTooSmall = rawEffectivePrimaryFont !== null && rawEffectivePrimaryFont < PRIMARY_READABILITY_FLOOR;
   const edgeElementIds = new Set(routing.edges.flatMap((edge) => edge.elementIds));
   const edgeLabelFontSizes = contentElements
     .filter((element) => element.type === "text" && edgeElementIds.has(String(element.id)))
@@ -229,7 +206,7 @@ export function buildBandFlowSpec(
     diagnostics.push(bandWarning(
       "low-readability-scale",
       "$",
-      `${parts.join(" and ")} at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (content width ${quality.metrics.width}px)`,
+      `${parts.join(" and ")} at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (fitted width ${Number(fittedFrame.width.toFixed(1))}px)`,
       "Lower layout.maxBandWidth to wrap into bands, or split into views / sequence.interaction.",
     ));
   }
@@ -530,44 +507,6 @@ function segmentsCollinearMatch(
   }
 
   return { sameDirection: dxA * dxB + dyA * dyB > 0 };
-}
-
-/**
- * Measure the actual painted horizontal extent of a heading (title or subtitle) without
- * counting its full reserved `maxBandWidth - BOARD_X` allocation box or feeding it into
- * `inspectSceneQuality`'s primary node-text floor.
- */
-function paintedHeadingExtent(element: ElementLike): ElementLike | null {
-  const text = typeof element.text === "string" ? element.text : "";
-  if (!text.trim()) {
-    return null;
-  }
-  const fontSize = Number(element.fontSize ?? 16);
-  const fontFamily = Number(element.fontFamily ?? 5);
-  const family = fontFamily === 1 || fontFamily === 5 ? 5 : 2;
-  const allocatedWidth = Number(element.width ?? 0);
-  const wrapped = allocatedWidth > 0
-    ? wrapNativeText(text, allocatedWidth, fontSize, (chunk, size) => renderedTextWidth(chunk, size, family))
-    : text;
-  const isTitle = getElementMeta(element)?.textRole === "title";
-  let maxAdvance = 0;
-  for (const line of wrapped.replace(/\r\n?/g, "\n").split("\n")) {
-    if (!line.trim()) {
-      continue;
-    }
-    const baseAdvance = renderedTextWidth(line, fontSize, family);
-    maxAdvance = Math.max(maxAdvance, isTitle ? baseAdvance * 1.04 : baseAdvance);
-  }
-  if (maxAdvance <= 0) {
-    return null;
-  }
-  return {
-    type: "heading-extent",
-    x: Number(element.x ?? 0),
-    y: Number(element.y ?? 0),
-    width: maxAdvance,
-    height: Number(element.height ?? fontSize),
-  };
 }
 
 export type { NormalizedBandFlowSpec };

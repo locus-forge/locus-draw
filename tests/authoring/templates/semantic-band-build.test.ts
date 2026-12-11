@@ -635,12 +635,14 @@ describe("buildBandFlowSpec — readability warnings are the model's eyes", () =
       edges: [{ from: "n1", to: "n2", label: "Transfer" }],
     };
 
-    const wideTitle = buildBandFlowSpec({ ...headingBase, title: "W".repeat(80) }, { style: "handwritten" });
-    expect(wideTitle.ok, wideTitle.ok ? "" : JSON.stringify(wideTitle.diagnostics, null, 2)).toBe(true);
-    if (wideTitle.ok) {
-      const warning = wideTitle.diagnostics.find((d) => d.code === "LOW_READABILITY_SCALE");
-      expect(warning).toBeDefined();
-      expect(warning!.message).toContain("edge labels scale to");
+    // The SVG margins tip the 72- and 73-character examples just below the floor.
+    for (const length of [71, 72, 73, 80]) {
+      const result = buildBandFlowSpec({ ...headingBase, title: "W".repeat(length) }, { style: "handwritten" });
+      if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+      const fitted = 11 * 1280 / result.scene.renderHtml().artifact.pages[0].width;
+      const warning = result.diagnostics.find((d) => d.code === "LOW_READABILITY_SCALE");
+      expect(Boolean(warning)).toBe(fitted < 8);
+      if (warning) expect(warning.message).toContain(`edge labels scale to ${Number(fitted.toFixed(1))}px`);
     }
 
     const shortTitle = buildBandFlowSpec({ ...headingBase, title: "Example" }, { style: "handwritten" });

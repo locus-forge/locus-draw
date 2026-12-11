@@ -408,6 +408,40 @@ describe("renderBandEdges — grid-aware orthogonal routing (E6)", () => {
     expect(bindings.valid, JSON.stringify(bindings.issues)).toBe(true);
   });
 
+  it.each(["default", "handwritten"] as const)("keeps the %s retry label clear of an unlabeled approval path", (style) => {
+    const result = buildBandFlowSpec({
+      template: "flow.band",
+      title: "Release a package",
+      layout: { maxBandWidth: 1280 },
+      lanes: [{ id: "team", label: "Release team" }, { id: "ci", label: "Build service" }],
+      stages: [{ id: "prepare" }, { id: "verify" }, { id: "ship" }],
+      nodes: [
+        { id: "request", type: "actor", lane: "team", stage: "prepare", title: "Release owner" },
+        { id: "changes", type: "artifact", lane: "ci", stage: "prepare", title: "Release manifest" },
+        { id: "review", type: "decision", lane: "team", stage: "ship", title: "Approve build?" },
+        { id: "pack", type: "step", lane: "ci", stage: "verify", title: "Build archive", details: ["Bundle sources and assets"] },
+        { id: "check", type: "step", lane: "ci", stage: "verify", title: "Test archive", details: ["Install in a clean project"] },
+        { id: "notes", type: "step", lane: "team", stage: "ship", title: "Publish notes" },
+        { id: "publish", type: "artifact", lane: "ci", stage: "ship", title: "Published package" },
+      ],
+      edges: [
+        { from: "request", to: "changes" }, { from: "changes", to: "pack" },
+        { from: "pack", to: "check", label: "Archive" },
+        { from: "check", to: "pack", kind: "feedback", label: "Retry" },
+        { from: "check", to: "review" }, { from: "review", to: "notes", label: "Approve" },
+        { from: "notes", to: "publish" },
+      ],
+    }, { style, seed: 42 });
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    const retry = result.metadata.edges.find(e => e.from === "check" && e.to === "pack")!;
+    const box = retry.labelBounds!;
+    for (const edge of result.metadata.edges) {
+      expect(polylineIntersectsBounds(edge.points, box), edge.id).toBe(false);
+    }
+    expect(Math.min(Math.abs(box.right - retry.points[1][0]), Math.abs(box.left - retry.points[1][0]))).toBeLessThan(10);
+    expect(validateNativeBindings(result.scene.elements).valid).toBe(true);
+  });
+
   it("routes wrapped multi-band flows strictly orthogonally without cutting through endpoint cards or overlapping antiparallel pairs", () => {
     const wrapped = build(spec({
       layout: { maxBandWidth: 900 },

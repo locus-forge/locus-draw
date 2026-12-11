@@ -2,10 +2,10 @@
 title: DSL lexicon
 type: system-design
 status: active
-updated: "2026-11-26T22:14:07Z"
-source_commit: "8d6980f379bd"
+updated: "2026-12-11T22:36:07Z"
+source_commit: "83e9e7b9c72c"
 update_event: "sync"
-context: "changes=XL files=230 task=T-15"
+context: "changes=M files=5 task=T-23"
 description: "Checked model-facing field vocabulary."
 ---
 
