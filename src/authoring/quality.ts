@@ -7,6 +7,7 @@ import {
 } from "./htmlMeta.js";
 import type { Scene } from "./scene.js";
 import { resolveHtmlColor, type PaintChannel } from "../html/color.js";
+import { isClosedLine } from "../html/normalize.js";
 import { monospaceTextWidth, wrapMonospaceText } from "../card/text-fit.js";
 import { renderedTextWidth, wrapNativeText } from "../presentation/cards/text.js";
 
@@ -187,7 +188,10 @@ export function estimateFittedSvgFrame(
     if (shape && (!b.width || !b.height)) continue;
     const strokeRadius = (shape || el.type === "line" || el.type === "arrow") && hasPaint(el.strokeColor, "stroke")
       ? Math.max(0, Number(el.strokeWidth ?? 1)) / 2 : 0;
-    if (el.type !== "image" && !strokeRadius && !hasPaint(el.backgroundColor, "fill")) continue;
+    if (el.type !== "image" && !strokeRadius) {
+      if (!shape && !isClosedLine(el.type, el.points)) continue;
+      if (!hasPaint(el.backgroundColor, "fill")) continue;
+    }
     includeBox(
       b.left - strokeRadius,
       b.top - strokeRadius,

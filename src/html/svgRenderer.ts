@@ -10,7 +10,7 @@ import { renderedTextWidth, wrapNativeText } from "../presentation/cards/text.js
 import { resolveBindings } from "./bindings.js";
 import { resolveHtmlColor } from "./color.js";
 import {
-  normalizeScene, type NormalizedElement, type NormalizedImage, type NormalizedLine,
+  dedupePoints, isClosedLine, normalizeScene, type NormalizedElement, type NormalizedImage, type NormalizedLine,
   type NormalizedShape, type NormalizedText,
 } from "./normalize.js";
 import { computeFoldReflow, type PaintedBox } from "./reflow.js";
@@ -102,15 +102,6 @@ function pathExtents(paths: Path[], transform: Transform): Extents {
 
 const corners = (x: number, y: number, w: number, h: number): Point[] =>
   [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
-
-function dedupePoints(points: Point[]): Point[] {
-  return points.filter(([x, y], index, list) => !index || x !== list[index - 1][0] || y !== list[index - 1][1]);
-}
-
-function isClosedLinePoints(points: Point[]): boolean {
-  return points.length >= 4
-    && Math.hypot(points[0][0] - points.at(-1)![0], points[0][1] - points.at(-1)![1]) <= 1e-3;
-}
 
 function connectorPath(element: NormalizedLine, closedLine = false): Path {
   const points = dedupePoints(element.points);
@@ -237,7 +228,7 @@ function paintElement(
       break;
     case "line":
     case "arrow": {
-      const closedLine = element.type === "line" && isClosedLinePoints(dedupePoints(element.points));
+      const closedLine = isClosedLine(element.type, element.points);
       const path = connectorPath(element, closedLine);
       hitPath = pathData(path);
       const lineFill = closedLine ? fill : "none";

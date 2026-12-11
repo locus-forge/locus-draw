@@ -729,10 +729,17 @@ describe("sequence.interaction geometry", () => {
     const box = scene.rect(1800, 50, 100, 100, { color: "transparent" });
     scene.ellipse(2100, 50, 100, 100, { opacity: 0 });
     scene.line([[2400, 50], [2500, 50]], { color: "rgba(0, 0, 0, 0)" });
+    const fillOnly = { color: "transparent", backgroundColor: "#eef2ff" };
+    scene.line([[2800, 55], [2900, 75]], fillOnly);
+    scene.arrow([[3000, 30], [3100, 80], [3100, 20], [3000, 30]], fillOnly);
+    scene.line([[3200, 30], [3300, 80], [3300, 80], [3200, 30]], fillOnly);
     expect(width()).toBe(original);
     expect(size()).toBe(13);
     box.backgroundColor = "#eef2ff";
     expect(width()).toBeGreaterThan(1800);
+    expect(size()).toBe(Number((13 * 728 / width()).toFixed(1)));
+    scene.line([[2400, 30], [2500, 80], [2500, 20], [2400, 30]], fillOnly);
+    expect(width()).toBeGreaterThan(2400);
     expect(size()).toBe(Number((13 * 728 / width()).toFixed(1)));
   });
 
