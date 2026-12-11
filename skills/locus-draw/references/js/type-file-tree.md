@@ -41,12 +41,12 @@ Read [`draw-code.mjs`](../../assets/types/file-tree/draw-code.mjs) with these li
 | 10–67 | Declares the repository hierarchy with `layout.indentedTree(...)`, using `highlightStyle: "pill"` on the six annotated files and folders so each highlighted row exposes a bindable anchor pill. |
 | 69–71 | Adds aligned column headers above the tree frame and right-hand callout rail. |
 | 73–116 | Places the six numbered callout cards with `layout.calloutRail(...)`, binding horizontal dashed arrows natively to each row's `anchorBlock` and wrapping descriptions cleanly in handwritten Excalifont. |
-| 118–125 | Draws a compact top-right legend reusing `layout.folderGlyph`, `layout.fileGlyph`, and `layout.badge`. |
-| 127–128 | Verifies all native Excalidraw arrow bindings and writes the editable scene. |
+| 118–122 | Draws a measured top-right legend with `layout.legend(...)` reusing `layout.folderGlyph`, `layout.fileGlyph`, and `layout.badge`. |
+| 124–125 | Verifies all native Excalidraw arrow bindings and writes the editable scene. |
 
 ## Limits
 
-This type is authored on the JavaScript route using composable primitives (`indentedTree`, `calloutRail`, `folderGlyph`, `fileGlyph`, `badge`) with no PlantUML counterpart. Branch guides use soft rounded elbows (`branchRadius`, default `8`) rather than sharp 90° corners, every folder and file icon is native editable vector geometry rather than rasterized images, and dragging a callout card in Excalidraw pulls its bound dashed arrow along with it. When two adjacent rows both carry long notes or the tree grows beyond roughly 15–20 rows, prefer the arrow-free [windowed badges layout](../common-cases.md#windowed-walkthrough-with-numbered-badges) (`layout.windowFrame` + `layout.indentedTree({ highlightStyle: "band" })` + `layout.calloutRail({ connect: false })`).
+This type is authored on the JavaScript route using composable primitives (`indentedTree`, `calloutRail`, `legend`, `folderGlyph`, `fileGlyph`, `badge`) with no PlantUML counterpart. Branch guides use soft rounded elbows (`branchRadius`, default `8`) rather than sharp 90° corners, every folder and file icon is native editable vector geometry rather than rasterized images, and dragging a callout card in Excalidraw pulls its bound dashed arrow along with it. When two adjacent rows both carry long notes or the tree grows beyond roughly 15–20 rows, prefer the arrow-free [windowed badges layout](../common-cases.md#windowed-walkthrough-with-numbered-badges) (`layout.windowFrame` + `layout.indentedTree({ highlightStyle: "band" })` + `layout.calloutRail({ connect: false })`).
 
 ## Run the example
 

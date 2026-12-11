@@ -133,14 +133,17 @@ export function buildDrawLibraryTreeScene() {
     { x: railX, y: tree.block.bounds.top, width: 440, minGap: 14, bindings: true, showPathPill: false },
   );
 
-  const legendY = 86;
-  const legendX = railX + 215;
-  layout.folderGlyph(scene, legendX, legendY + 2, { size: 15 });
-  scene.text(legendX + 22, legendY, "Folder", { size: 12.5, color: muted });
-  layout.fileGlyph(scene, legendX + 86, legendY + 1, { size: 15 });
-  scene.text(legendX + 106, legendY, "File", { size: 12.5, color: muted });
-  layout.badge(scene, legendX + 148, legendY - 1, 1, { size: 18, fontSize: 10 });
-  scene.text(legendX + 172, legendY, "Callout", { size: 12.5, color: muted });
+  layout.legend(
+    scene,
+    railX + 440,
+    85,
+    [
+      { label: "Folder", glyph: (s, x, y) => layout.folderGlyph(s, x, y, { size: 15 }) },
+      { label: "File", glyph: (s, x, y) => layout.fileGlyph(s, x, y, { size: 15 }) },
+      { label: "Callout", glyph: (s, x, y) => layout.badge(s, x, y, 1, { size: 18, fontSize: 10 }) },
+    ],
+    { align: "right", fontSize: 12.5, labelColor: muted },
+  );
 
   assertNativeBindings(scene.elements);
   return scene;
