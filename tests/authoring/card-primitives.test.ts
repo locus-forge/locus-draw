@@ -214,7 +214,7 @@ describe("analytical card primitives (divider, insetPanel, keyValueRow, segmentB
 
     // Parent frame keeps "removed" (destructive), while the specific child "-1.84%" keeps "added" (success)
     expect(svg).toMatch(/data-locus-role="removed"[^>]*><rect[^>]*stroke="var\(--ld-destructive\)"/);
-    expect(svg).toMatch(/data-locus-role="added"[^>]*><text[^>]*data-locus-text-role="code"[^>]*fill="var\(--ld-success\)"[^>]*><tspan[^>]*>-1\.84%<\/tspan>/);
+    expect(svg).toMatch(/data-locus-role="added"[^>]*><text[^>]*data-locus-text-role="code"[^>]*fill="color-mix\(in oklab, var\(--ld-success\) 55%, var\(--ld-fg\)\)"[^>]*><tspan[^>]*>-1\.84%<\/tspan>/);
     expect(svg).toMatch(/data-locus-role="note"[^>]*><text[^>]*fill="var\(--ld-muted-fg\)"[^>]*><tspan[^>]*>Delta<\/tspan>/);
     // Empty 4th segment stays transparent fill + muted stroke instead of inheriting parent "removed"
     expect(svg).toMatch(/data-locus-role="note"[^>]*opacity="0\.6"><rect[^>]*fill="transparent" stroke="var\(--ld-muted-fg\)"/);

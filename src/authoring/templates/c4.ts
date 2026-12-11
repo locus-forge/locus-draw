@@ -1,4 +1,6 @@
 import { AssetRegistry } from "../../assets/registry.js";
+import type { ColorRole } from "../colors.js";
+import { applyCardRoleMeta, mergeElementMeta } from "../htmlMeta.js";
 import { Scene } from "../scene.js";
 import { measureText } from "../text.js";
 import { Bounds, PointTuple, elementBounds } from "../bounds.js";
@@ -313,14 +315,15 @@ function renderSystem(
   spec: NormalizedDiagramSpec,
   palette: SemanticPalette,
 ): RenderedSystem {
-  scene.text(SECTION_X, 40, spec.title, {
+  const diagramTitle = scene.text(SECTION_X, 40, spec.title, {
     size: 26,
     color: palette.c4.title,
     width: gridWidth(spec.system.containers.length),
     textRole: "title",
   });
-  const cards = spec.system.containers.map((container) =>
-    nodeCard(scene, {
+  mergeElementMeta(diagramTitle, { role: "default" });
+  const cards = spec.system.containers.map((container) => {
+    const card = nodeCard(scene, {
       id: container.id,
       title: container.name,
       bullets: [container.description],
@@ -334,8 +337,18 @@ function renderSystem(
         container.status,
         palette.c4.container,
       ),
-    })
-  );
+    });
+    const role: ColorRole = container.status ?? "default";
+    applyCardRoleMeta(card, role);
+    if (container.status) {
+      card.block.withSemanticId({
+        kind: "node",
+        id: container.id,
+        role: container.status,
+      });
+    }
+    return card;
+  });
   placeCards(cards, columnCount(cards.length));
 
   const cardElementIds = new Set(cards.flatMap((card) => elementIds(card.block.elements)));
@@ -350,6 +363,11 @@ function renderSystem(
     headerGap: SECTION_HEADER_GAP,
     children: cards.map((card) => card.block),
   });
+  for (const element of systemBlock.elements) {
+    if (!cardElementIds.has(String(element.id))) {
+      mergeElementMeta(element, { role: "default" });
+    }
+  }
   return {
     cards,
     bounds: systemBlock.bounds,
@@ -400,6 +418,11 @@ function renderRelationships(
       avoidRoutes: priorRoutes,
       avoidLabels: priorLabels,
     });
+    const edgeRole: ColorRole = relationship.status ?? "default";
+    mergeElementMeta(connection.arrow, { role: edgeRole });
+    if (connection.label) {
+      mergeElementMeta(connection.label, { role: edgeRole });
+    }
     const labelId = connection.label ? `${relationship.id}.label` : undefined;
     edges.push({
       id: relationship.id,

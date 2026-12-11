@@ -13,7 +13,10 @@ export type BandOnlyCode =
   | "aspect-ratio"
   | "edge-crossings"
   | "text-shrunk-to-min"
-  | "edge-through-node";
+  | "edge-through-node"
+  | "collinear-edge-overlap"
+  | "sparse-band-matrix"
+  | "low-readability-scale";
 
 export type BandGeometryCode = ValidationCode | BandOnlyCode;
 
@@ -81,6 +84,21 @@ export const BAND_DIAGNOSTIC_REGISTRY: Record<BandGeometryCode, DiagnosticPolicy
     rationale: "the text fits only because it was shrunk to the minimum size, silently",
     action: "fix-spec",
   },
+  "collinear-edge-overlap": {
+    severity: "warning",
+    rationale: "two edges drawn collinearly along the same segment merge visually and obscure direction or distinct relationships",
+    action: "fix-spec",
+  },
+  "sparse-band-matrix": {
+    severity: "warning",
+    rationale: "a sparse lane-by-stage grid leaves mostly empty cells and stretches the ribbon without adding parallel structure",
+    action: "fix-spec",
+  },
+  "low-readability-scale": {
+    severity: "warning",
+    rationale: "a very wide ribbon scales primary text or edge labels below readable size at standard display widths even when cards fit internally",
+    action: "split",
+  },
 };
 
 export function diagnosticPolicy(code: BandGeometryCode): DiagnosticPolicy {
@@ -108,6 +126,12 @@ export function diagnosticCodeFor(code: BandGeometryCode): DiagramDiagnosticCode
       return "EDGE_THROUGH_NODE";
     case "text-shrunk-to-min":
       return "TEXT_SHRUNK_TO_MIN";
+    case "collinear-edge-overlap":
+      return "COLLINEAR_EDGE_OVERLAP";
+    case "sparse-band-matrix":
+      return "SPARSE_BAND_MATRIX";
+    case "low-readability-scale":
+      return "LOW_READABILITY_SCALE";
     default:
       return "GEOMETRY_ERROR";
   }

@@ -2,12 +2,15 @@
 // every node by (lane, stage). Contract: docs/system-design/flow-band/flow-band.md
 // (revision 1.1) — B1-B3, B6, S3, S6, S8, S10, E1, E4, R2, R3.
 // Edges, legend and geometry post-validation are added by the later slices.
+import type { ColorRole } from "../../colors.js";
+import { applyCardRoleMeta, mergeElementMeta } from "../../htmlMeta.js";
 import { Scene } from "../../scene.js";
 import { Bounds, ElementLike, PlacedBlock, PointTuple, boundsFor, elementBounds } from "../../bounds.js";
-import { fitCard } from "../../../card/fit.js";
+import { ContentCardRow, fitCard } from "../../../card/fit.js";
 import { nodeCard } from "../../node.js";
-import { resolveSemanticPalette, semanticStatusColor } from "../../palette.js";
+import { resolveSemanticPalette, semanticStatusColor, semanticStatusTint } from "../../palette.js";
 import { DiagramDiagnostic, error } from "../../schema.js";
+import type { TextMetrics } from "../../text.js";
 import {
   BandLaneSpec,
   BandNodeSpec,
@@ -37,13 +40,21 @@ const CELL_GAP = 20;
 const LANE_GAP = 16;
 const BAND_GAP = 64;
 const LANE_MIN_HEIGHT = 96;
-/** An ellipse must be √2 larger than the box it contains; a diamond twice as large. */
 const TITLE_SIZE = 17;
 const TITLE_MIN_SIZE = 13;
 const DETAIL_SIZE = 13;
 const DETAIL_MIN_SIZE = 11;
-const ELLIPSE_FACTOR = Math.SQRT2;
-const DIAMOND_FACTOR = 2;
+const SHAPE_PADDING = 10;
+const SHAPE_ROW_GAP = 6;
+/** Small breathing margin so inscribed text corners stay strictly inside ellipse/diamond strokes. */
+const SHAPE_MARGIN = 0.94;
+const SHAPE_SWEEP_STEP = 4;
+const DIAMOND_WIDTH_MIN_RATIO = 0.46;
+const DIAMOND_WIDTH_MAX_RATIO = 0.74;
+const ELLIPSE_WIDTH_MIN_RATIO = 0.58;
+const ELLIPSE_WIDTH_MAX_RATIO = 0.84;
+const DOG_EAR_SIZE = 13;
+const DOG_EAR_FILL = "#f1f5f9";
 
 export interface BandInfo {
   index: number;
@@ -73,6 +84,40 @@ export interface BandDiagramBuildMetadata {
   title: { bounds: Bounds; elementIds: string[] };
 }
 
+export interface BandNodeGridPosition {
+  band: number;
+  laneIndex: number;
+  stageIndex: number;
+  cellIndex: number;
+  cellCount: number;
+}
+
+export interface BandGridGeometry {
+  band: number;
+  bounds: Bounds;
+  /** Stage column X intervals `[left, right]` in band order. */
+  stageColumns: Array<[number, number]>;
+  /**
+   * Vertical corridor center X positions in band order:
+   * index `0` is the left band margin corridor, indices `1..stageColumns.length-1`
+   * are midpoints of `STAGE_GAP`, and `stageColumns.length` is the right margin corridor.
+   */
+  stageGutters: number[];
+  /** Lane row Y intervals `[top, bottom]` in band order (drawn lanes only). */
+  laneRows: Array<[number, number]>;
+  /**
+   * Horizontal corridor center Y positions in band order:
+   * index `0` is the top band margin corridor, indices `1..laneRows.length-1`
+   * are midpoints of `LANE_GAP`, and `laneRows.length` is the bottom margin corridor.
+   */
+  laneGutters: number[];
+}
+
+export interface RenderedBandGrid {
+  nodes: Map<string, BandNodeGridPosition>;
+  bands: BandGridGeometry[];
+}
+
 export interface RenderedBandLayout {
   metadata: BandDiagramBuildMetadata;
   /** Node frames in spec order — obstacle set and binding targets for the edge slice. */
@@ -99,6 +144,8 @@ export interface RenderedBandLayout {
    * the picture would never learn the card became unreadably small.
    */
   shrunkNodes: Set<string>;
+  /** Structured grid coordinates and inter-stage / inter-lane routing corridors. */
+  grid: RenderedBandGrid;
 }
 
 export type BandLayoutResult =
@@ -160,7 +207,8 @@ export function renderBandLayout(
     return { ok: false, diagnostics: [bandPlanDiagnostic(plan, spec)] };
   }
 
-  const measured = spec.nodes.map((node, index) => measureNode(node, index));
+  const metrics = scene.textMetrics === "approximate" ? undefined : scene.textMetrics;
+  const measured = spec.nodes.map((node, index) => measureNode(node, index, metrics));
   const byCell = groupByCell(measured);
   const stageBand = new Map<string, number>();
   for (const [bandIndex, stageIds] of plan.bands.entries()) {
@@ -169,20 +217,22 @@ export function renderBandLayout(
     }
   }
 
-  const titleElements = [
-    scene.text(BOARD_X, TITLE_Y, spec.title, {
-      size: 28,
-      color: palette.swimlane.primary,
-      width: spec.layout.maxBandWidth - BOARD_X,
-      textRole: "title",
-    }),
-  ];
+  const titleElement = scene.text(BOARD_X, TITLE_Y, spec.title, {
+    size: 28,
+    color: palette.swimlane.primary,
+    width: spec.layout.maxBandWidth - BOARD_X,
+    textRole: "title",
+  });
+  mergeElementMeta(titleElement, { role: "default" });
+  const titleElements = [titleElement];
   if (spec.subtitle) {
-    titleElements.push(scene.text(BOARD_X, TITLE_Y + 40, spec.subtitle, {
+    const subtitleElement = scene.text(BOARD_X, TITLE_Y + 40, spec.subtitle, {
       size: 15,
       color: palette.swimlane.neutral,
       width: spec.layout.maxBandWidth - BOARD_X,
-    }));
+    });
+    mergeElementMeta(subtitleElement, { role: "note" });
+    titleElements.push(subtitleElement);
   }
 
   const metadata: BandDiagramBuildMetadata = {
@@ -204,15 +254,17 @@ export function renderBandLayout(
   const chromeBounds: Bounds[] = [];
   const textWarnings = new Map<string, string[]>();
   const shrunkNodes = new Set<string>();
+  const gridNodes = new Map<string, BandNodeGridPosition>();
+  const gridBands: BandGridGeometry[] = [];
 
   let bandTop = BAND_TOP;
   for (const [bandIndex, stageIds] of plan.bands.entries()) {
     const stageX = new Map<string, number>();
+    const stageColumns: Array<[number, number]> = [];
     for (const [localIndex, stageId] of stageIds.entries()) {
-      stageX.set(
-        stageId,
-        BOARD_X + LANE_HEADER_WIDTH + LANE_PADDING + localIndex * (NODE_WIDTH + STAGE_GAP),
-      );
+      const left = BOARD_X + LANE_HEADER_WIDTH + LANE_PADDING + localIndex * (NODE_WIDTH + STAGE_GAP);
+      stageX.set(stageId, left);
+      stageColumns.push([left, left + NODE_WIDTH]);
     }
 
     // S10: a lane with no nodes in this band is not drawn in this band.
@@ -230,21 +282,25 @@ export function renderBandLayout(
         width: NODE_WIDTH,
         align: "center",
       });
+      mergeElementMeta(stageLabel, { role: "note" });
       chromeBounds.push(elementBounds(stageLabel));
     }
 
+    const laneRows: Array<[number, number]> = [];
     let laneTop = labelsTop + STAGE_LABEL_HEIGHT;
-    for (const lane of bandLanes) {
+    for (const [laneIndex, lane] of bandLanes.entries()) {
       const cellHeights = stageIds.map((stageId) =>
         stackHeight(byCell.get(cellKey(lane.id, stageId)) ?? [])
       );
       const laneHeight = Math.max(LANE_MIN_HEIGHT, ...cellHeights) + LANE_PADDING;
+      laneRows.push([laneTop, laneTop + laneHeight]);
       const laneCaption = scene.text(BOARD_X, laneTop + LANE_PADDING / 2, lane.label, {
         size: 14,
         color: palette.swimlane.neutral,
         width: LANE_HEADER_WIDTH,
         textRole: "title",
       });
+      mergeElementMeta(laneCaption, { role: "note" });
       chromeBounds.push(elementBounds(laneCaption));
       const laneElements: ElementLike[] = [laneCaption];
       if (lane.sublabel) {
@@ -253,22 +309,25 @@ export function renderBandLayout(
           color: palette.swimlane.neutral,
           width: LANE_HEADER_WIDTH,
         });
+        mergeElementMeta(laneSubcaption, { role: "note" });
         chromeBounds.push(elementBounds(laneSubcaption));
         laneElements.push(laneSubcaption);
       }
-      laneElements.push(scene.line(
+      const laneDivider = scene.line(
         [
           [BOARD_X, laneTop],
           [BOARD_X + LANE_HEADER_WIDTH + LANE_PADDING * 2 + stageIds.length * NODE_WIDTH
             + (stageIds.length - 1) * STAGE_GAP, laneTop],
         ] as PointTuple[],
         { color: palette.swimlane.neutral, strokeWidth: 1, dashed: true },
-      ));
+      );
+      mergeElementMeta(laneDivider, { role: "note" });
+      laneElements.push(laneDivider);
 
-      for (const stageId of stageIds) {
+      for (const [stageIndex, stageId] of stageIds.entries()) {
         const cell = byCell.get(cellKey(lane.id, stageId)) ?? [];
         let nodeTop = laneTop + LANE_PADDING / 2;
-        for (const node of cell) {
+        for (const [cellIndex, node] of cell.entries()) {
           const placed = placeNode(scene, node, stageX.get(stageId)!, nodeTop, palette);
           nodeFrames.set(node.spec.id, placed.frame);
           nodeBounds.set(node.spec.id, placed.bounds);
@@ -278,6 +337,13 @@ export function renderBandLayout(
               .withBindingTarget(placed.frame),
           );
           nodeTextBounds.set(node.spec.id, placed.texts.map(elementBounds));
+          gridNodes.set(node.spec.id, {
+            band: bandIndex,
+            laneIndex,
+            stageIndex,
+            cellIndex,
+            cellCount: cell.length,
+          });
           if (node.warnings.length > 0) {
             textWarnings.set(node.spec.id, node.warnings);
           }
@@ -318,6 +384,30 @@ export function renderBandLayout(
         + (stageIds.length - 1) * STAGE_GAP,
       bandBottom - labelsTop,
     );
+    const stageGutters: number[] = [];
+    if (stageColumns.length > 0) {
+      stageGutters.push(stageColumns[0][0] - LANE_PADDING / 2);
+      for (let i = 1; i < stageColumns.length; i += 1) {
+        stageGutters.push((stageColumns[i - 1][1] + stageColumns[i][0]) / 2);
+      }
+      stageGutters.push(stageColumns[stageColumns.length - 1][1] + LANE_PADDING);
+    }
+    const laneGutters: number[] = [];
+    if (laneRows.length > 0) {
+      laneGutters.push(laneRows[0][0]);
+      for (let i = 1; i < laneRows.length; i += 1) {
+        laneGutters.push((laneRows[i - 1][1] + laneRows[i][0]) / 2);
+      }
+      laneGutters.push(laneRows[laneRows.length - 1][1] + LANE_GAP / 2);
+    }
+    gridBands.push({
+      band: bandIndex,
+      bounds: bandBounds,
+      stageColumns,
+      stageGutters,
+      laneRows,
+      laneGutters,
+    });
     metadata.bands.push({ index: bandIndex, bounds: bandBounds, stageIds: [...stageIds] });
     for (const stageId of stageIds) {
       const index = spec.stages.findIndex((stage) => stage.id === stageId);
@@ -346,6 +436,10 @@ export function renderBandLayout(
       chromeBounds,
       textWarnings,
       shrunkNodes,
+      grid: {
+        nodes: gridNodes,
+        bands: gridBands,
+      },
     },
   };
 }
@@ -370,15 +464,24 @@ function bandPlanDiagnostic(
   );
 }
 
-function measureNode(spec: BandNodeSpec, index: number): MeasuredNode {
-  const contentWidth = shapeContentWidth(spec.type);
+function measureNode(spec: BandNodeSpec, index: number, metrics: TextMetrics | undefined): MeasuredNode {
+  if (spec.type === "actor" || spec.type === "decision") {
+    return measureInscribedShape(spec, index, metrics);
+  }
   const fitted = fitCard({
+    metrics,
     id: spec.id,
     title: spec.title,
-    width: contentWidth,
+    width: NODE_WIDTH,
+    titleSize: TITLE_SIZE,
+    titleMinSize: TITLE_MIN_SIZE,
+    titleMaxLines: 2,
+    rowSize: DETAIL_SIZE,
+    rowMinSize: DETAIL_MIN_SIZE,
+    rowMaxLines: 2,
     rows: (spec.details ?? []).map((detail, detailIndex) => ({
-      id: `${spec.id}.details[${detailIndex}]`,
-      text: detail,
+      id: `${spec.id}.bullet[${detailIndex}]`,
+      text: `- ${detail}`,
       size: DETAIL_SIZE,
       minSize: DETAIL_MIN_SIZE,
       maxLines: 2,
@@ -389,33 +492,132 @@ function measureNode(spec: BandNodeSpec, index: number): MeasuredNode {
   const shrunkToMin = (fitted.title?.fitted.size ?? TITLE_SIZE) <= TITLE_MIN_SIZE
     || fitted.rows.some((row) => row.fitted.size <= DETAIL_MIN_SIZE);
   const contentHeight = fitted.height;
-  const factor = shapeFactor(spec.type);
   return {
     spec,
     index,
-    contentWidth,
+    contentWidth: NODE_WIDTH,
     contentHeight,
     width: NODE_WIDTH,
-    height: Math.ceil(contentHeight * factor),
+    height: Math.ceil(contentHeight),
     warnings: fitted.warnings,
     shrunkToMin,
   };
 }
 
-/** S6: the shape must contain its text box, so non-rectangular archetypes get less width. */
-function shapeContentWidth(type: BandNodeType): number {
-  return Math.floor(NODE_WIDTH / shapeFactor(type));
+interface ShapeCandidate {
+  contentWidth: number;
+  contentHeight: number;
+  outerHeight: number;
+  overflowed: boolean;
+  shrunkToMin: boolean;
+  shrinkPenalty: number;
+  warnings: string[];
 }
 
-function shapeFactor(type: BandNodeType): number {
-  switch (type) {
-    case "actor":
-      return ELLIPSE_FACTOR;
-    case "decision":
-      return DIAMOND_FACTOR;
-    default:
-      return 1;
+/**
+ * S6: size `actor` (ellipse) and `decision` (diamond) from their exact inscribed rectangle
+ * rather than naive constant scaling. Sweeps candidate inner widths `w` and selects the
+ * box `(w, h(w))` that keeps text readable while minimizing outer height `H` subject to:
+ *   - diamond:  w/W + h/H <= SHAPE_MARGIN
+ *   - ellipse:  (w/W)^2 + (h/H)^2 <= SHAPE_MARGIN^2
+ */
+function measureInscribedShape(
+  spec: BandNodeSpec,
+  index: number,
+  metrics: TextMetrics | undefined,
+): MeasuredNode {
+  const isDiamond = spec.type === "decision";
+  const minW = Math.round(NODE_WIDTH * (isDiamond ? DIAMOND_WIDTH_MIN_RATIO : ELLIPSE_WIDTH_MIN_RATIO));
+  const maxW = Math.round(NODE_WIDTH * (isDiamond ? DIAMOND_WIDTH_MAX_RATIO : ELLIPSE_WIDTH_MAX_RATIO));
+  const candidateWidths: number[] = [];
+  for (let w = minW; w <= maxW; w += SHAPE_SWEEP_STEP) {
+    candidateWidths.push(w);
   }
+  if (candidateWidths[candidateWidths.length - 1] !== maxW) {
+    candidateWidths.push(maxW);
+  }
+
+  const rows = shapeDetailRows(spec);
+  let best: ShapeCandidate | undefined;
+  for (const w of candidateWidths) {
+    const fitted = fitCard({
+      metrics,
+      id: spec.id,
+      title: spec.title,
+      width: w,
+      padding: SHAPE_PADDING,
+      titleSize: TITLE_SIZE,
+      titleMinSize: TITLE_MIN_SIZE,
+      titleMaxLines: 2,
+      rowSize: DETAIL_SIZE,
+      rowMinSize: DETAIL_MIN_SIZE,
+      rowMaxLines: 2,
+      rowGap: SHAPE_ROW_GAP,
+      rows,
+      iconId: spec.icon ?? null,
+      iconSize: 36,
+    });
+    const u = w / NODE_WIDTH;
+    const denom = isDiamond
+      ? SHAPE_MARGIN - u
+      : Math.sqrt(SHAPE_MARGIN * SHAPE_MARGIN - u * u);
+    const outerHeight = Math.ceil(fitted.height / denom);
+    const titleSize = fitted.title?.fitted.size ?? TITLE_SIZE;
+    const shrunkToMin = titleSize <= TITLE_MIN_SIZE
+      || fitted.rows.some((row) => row.fitted.size <= DETAIL_MIN_SIZE);
+    const shrinkPenalty = (TITLE_SIZE - titleSize)
+      + fitted.rows.reduce((sum, row) => sum + (DETAIL_SIZE - row.fitted.size), 0);
+    const candidate: ShapeCandidate = {
+      contentWidth: w,
+      contentHeight: fitted.height,
+      outerHeight,
+      overflowed: fitted.overflowed,
+      shrunkToMin,
+      shrinkPenalty,
+      warnings: fitted.warnings,
+    };
+    if (!best || isBetterShapeCandidate(candidate, best)) {
+      best = candidate;
+    }
+  }
+
+  const chosen = best!;
+  return {
+    spec,
+    index,
+    contentWidth: chosen.contentWidth,
+    contentHeight: chosen.contentHeight,
+    width: NODE_WIDTH,
+    height: chosen.outerHeight,
+    warnings: chosen.warnings,
+    shrunkToMin: chosen.shrunkToMin,
+  };
+}
+
+function isBetterShapeCandidate(candidate: ShapeCandidate, current: ShapeCandidate): boolean {
+  if (candidate.overflowed !== current.overflowed) {
+    return !candidate.overflowed;
+  }
+  if (candidate.shrunkToMin !== current.shrunkToMin) {
+    return !candidate.shrunkToMin;
+  }
+  if (candidate.shrinkPenalty !== current.shrinkPenalty) {
+    return candidate.shrinkPenalty < current.shrinkPenalty;
+  }
+  if (candidate.outerHeight !== current.outerHeight) {
+    return candidate.outerHeight < current.outerHeight;
+  }
+  return candidate.contentWidth > current.contentWidth;
+}
+
+function shapeDetailRows(spec: BandNodeSpec): ContentCardRow[] {
+  return (spec.details ?? []).map((detail, detailIndex) => ({
+    id: `${spec.id}.details[${detailIndex}]`,
+    text: detail,
+    size: DETAIL_SIZE,
+    minSize: DETAIL_MIN_SIZE,
+    maxLines: 2,
+  }));
 }
 
 function groupByCell(measured: MeasuredNode[]): Map<string, MeasuredNode[]> {
@@ -455,26 +657,47 @@ function placeNode(
   palette: ResolvedPalette,
 ): PlacedBandNode {
   const color = semanticStatusColor(palette, node.spec.status, archetypeColor(node.spec.type, palette));
+  const backgroundColor = semanticStatusTint(palette, node.spec.status, archetypeTint(node.spec.type, palette));
+  const nodeRole: ColorRole = node.spec.status
+    ?? (node.spec.type === "actor" || node.spec.type === "artifact" ? "note" : "default");
   if (node.spec.type === "actor" || node.spec.type === "decision") {
     // The card is measured at content size and centred inside the outer shape, so the
     // text never leaves the ellipse/diamond it belongs to.
     const insetX = x + (node.width - node.contentWidth) / 2;
     const insetY = y + (node.height - node.contentHeight) / 2;
     const shape = node.spec.type === "actor"
-      ? scene.ellipse(x, y, node.width, node.height, { color, strokeWidth: 2 })
-      : scene.diamond(x, y, node.width, node.height, { color, strokeWidth: 2 });
+      ? scene.ellipse(x, y, node.width, node.height, { color, strokeWidth: 2, backgroundColor, fillStyle: "solid" })
+      : scene.diamond(x, y, node.width, node.height, { color, strokeWidth: 2, backgroundColor, fillStyle: "solid" });
     const card = nodeCard(scene, {
       id: node.spec.id,
       title: node.spec.title,
-      bullets: node.spec.details ?? [],
+      rows: shapeDetailRows(node.spec),
       iconId: node.spec.icon,
       x: insetX,
       y: insetY,
       width: node.contentWidth,
+      padding: SHAPE_PADDING,
+      titleSize: TITLE_SIZE,
+      titleMinSize: TITLE_MIN_SIZE,
+      titleMaxLines: 2,
+      bulletSize: DETAIL_SIZE,
+      bulletMaxLines: 2,
+      bulletGap: SHAPE_ROW_GAP,
       color,
+      bodyColor: palette.bodyText,
+      align: "center",
     });
+    if (card.icon && card.texts.length > 0) {
+      const iconHeight = Number(card.icon.height) || 0;
+      const titleHeight = Number(card.texts[0].height) || 0;
+      if (iconHeight > titleHeight) {
+        card.texts[0].y = Number(card.icon.y) + (iconHeight - titleHeight) / 2;
+      }
+    }
     // The measured card frame would double the outline inside the shape.
     scene.elements = scene.elements.filter((element) => element !== card.frame);
+    applyCardRoleMeta(card, nodeRole);
+    mergeElementMeta(shape, { role: nodeRole });
     const elements = [shape, ...card.block.elements.filter((element) => element !== card.frame)];
     scene.group(elements);
     return {
@@ -494,23 +717,50 @@ function placeNode(
     y,
     width: node.width,
     color,
+    backgroundColor,
+    bodyColor: palette.bodyText,
   });
   // Measured card heights are fractional; a routed endpoint lands on the rounded edge
   // and would sit a floating-point hair outside its own binding target. Snapping the
   // frame outward to whole pixels keeps every endpoint inside the shape it binds to.
-  card.frame.width = Math.ceil(Number(card.frame.width));
-  card.frame.height = Math.ceil(Number(card.frame.height));
+  const frameWidth = Math.ceil(Number(card.frame.width));
+  const frameHeight = Math.ceil(Number(card.frame.height));
+  card.frame.width = frameWidth;
+  card.frame.height = frameHeight;
+  applyCardRoleMeta(card, nodeRole);
   const elements = [...card.block.elements];
   if (node.spec.type === "artifact") {
-    // Same dashed outer frame swimlane uses for artifacts.
-    elements.push(scene.rect(x - 6, y - 6, card.bounds.width + 12, card.bounds.height + 12, {
-      color,
-      strokeWidth: 1,
-      dashed: true,
-    }));
+    card.frame.strokeStyle = "dashed";
+    card.frame.roundness = null;
+    const fold = Math.min(DOG_EAR_SIZE, Math.floor(frameHeight / 4));
+    const inset = 1;
+    const top = y + inset;
+    const right = x + frameWidth - inset;
+    const dogEar = scene.line(
+      [
+        [right - fold, top],
+        [right - fold, top + fold],
+        [right, top + fold],
+        [right - fold, top],
+      ] as PointTuple[],
+      {
+        color,
+        strokeWidth: 1,
+        backgroundColor: DOG_EAR_FILL,
+        fillStyle: "solid",
+        roundness: null,
+      },
+    );
+    mergeElementMeta(dogEar, { role: nodeRole });
+    elements.push(dogEar);
   }
   scene.group(elements);
-  return { frame: card.frame, elements, texts: card.texts, bounds: card.bounds };
+  return {
+    frame: card.frame,
+    elements,
+    texts: card.texts,
+    bounds: new Bounds(x, y, frameWidth, frameHeight),
+  };
 }
 
 function archetypeColor(type: BandNodeType, palette: ResolvedPalette): string {
@@ -523,6 +773,21 @@ function archetypeColor(type: BandNodeType, palette: ResolvedPalette): string {
       return palette.swimlane.text;
     default:
       return palette.swimlane.primary;
+  }
+}
+
+function archetypeTint(type: BandNodeType, palette: ResolvedPalette): string {
+  switch (type) {
+    case "actor":
+      return palette.surface.actor;
+    case "decision":
+      return palette.surface.decision;
+    case "artifact":
+      return palette.surface.artifact;
+    case "agent":
+      return palette.surface.agent;
+    default:
+      return palette.surface.default;
   }
 }
 

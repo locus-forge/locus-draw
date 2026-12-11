@@ -502,4 +502,94 @@ describe("per-row monospace and handwritten font preservation", () => {
     expect(flow.notes.metrics.texts[1].fontFamily).toBe(EXCALIFONT);
     expect(flow.notes.metrics.texts[2].fontFamily).toBe(3);
   });
+
+  it("applies semantic soft tints, dark bodyColor, and align in nodeCard while keeping style:'default' P12-invariant", () => {
+    const handwritten = new Scene({ style: "handwritten", seed: 70 });
+    const roleExpected: Array<[import("../../src/index.js").ColorRole, string]> = [
+      ["default", "#eff6ff"],
+      ["added", "#f0fdf4"],
+      ["changed", "#f5f3ff"],
+      ["risk", "#fffbeb"],
+      ["removed", "#fef2f2"],
+      ["note", "#f8fafc"],
+      ["external", "#f8fafc"],
+    ];
+    for (const [role, expectedTint] of roleExpected) {
+      const card = nodeCard(handwritten, {
+        id: `hw_${role}`,
+        title: `Card ${role}`,
+        bullets: ["Readable body copy"],
+        color: role,
+        width: 240,
+      });
+      expect(card.frame.backgroundColor).toBe(expectedTint);
+      expect(card.frame.backgroundColor).not.toBe("#bfd5ed");
+      expect(card.frame.fillStyle).toBe("solid");
+      expect(card.texts[1].strokeColor).toBe("#1e293b");
+    }
+
+    // Explicit backgroundColor, bodyColor, align, and per-row overrides work cleanly.
+    const custom = nodeCard(handwritten, {
+      id: "hw_custom",
+      title: "Centered Gate",
+      width: 240,
+      color: "#0369a1",
+      backgroundColor: "#e0f2fe",
+      bodyColor: "#000000",
+      align: "center",
+      rows: [
+        { text: "Default body row", size: 13 },
+        { text: "Explicit role row", size: 13, role: "added" },
+      ],
+    });
+    expect(custom.frame.backgroundColor).toBe("#e0f2fe");
+    expect(custom.frame.fillStyle).toBe("solid");
+    expect(custom.texts[0].textAlign).toBe("center");
+    expect(custom.texts[1].textAlign).toBe("center");
+    expect(custom.texts[1].strokeColor).toBe("#000000");
+    expect(custom.texts[2].textAlign).toBe("center");
+    expect(custom.texts[2].strokeColor).toBe("#087f3f");
+
+    // Adaptive HTML keeps handwritten/bodyColor rows in var(--ld-fg) and respects explicit row hex colors
+    // instead of letting the card's status role override them.
+    const htmlCardScene = new Scene({ style: "handwritten", seed: 72 });
+    nodeCard(htmlCardScene, {
+      id: "hw_added_html",
+      title: "Added Service",
+      color: "added",
+      bodyColor: "#1e293b",
+      width: 240,
+      rows: [
+        { text: "Body copy stays neutral", size: 13 },
+        { text: "Custom hex accent", size: 13, color: "#af50cc" },
+        { text: "Explicit risk role", size: 13, role: "risk" },
+      ],
+    });
+    const renderedSvg = htmlCardScene.renderHtml({ theme: "t3-adaptive" }).artifact.pages[0].svg;
+    const textTagFor = (content: string) => {
+      const match = new RegExp(`<text\\b[^>]*>(?:<tspan[^>]*>[^<]*</tspan>)*<tspan[^>]*>${content}</tspan>`).exec(renderedSvg);
+      expect(match, `expected <text> containing '${content}'`).toBeTruthy();
+      return match![0];
+    };
+    expect(textTagFor("Added Service")).toContain('fill="color-mix(in oklab, var(--ld-success) 55%, var(--ld-fg))"');
+    expect(textTagFor("Body copy stays neutral")).toContain('fill="var(--ld-fg)"');
+    expect(textTagFor("Custom hex accent")).not.toContain("var(--ld-success)");
+    expect(textTagFor("Explicit risk role")).toContain('fill="color-mix(in oklab, var(--ld-warning) 55%, var(--ld-fg))"');
+
+    // P12 invariant: style:"default" with omitted backgroundColor/bodyColor/align keeps transparent fill,
+    // stroke-colored body rows, and left alignment.
+    const defaultScene = new Scene({ style: "default", seed: 71 });
+    const legacyCard = nodeCard(defaultScene, {
+      id: "legacy_default",
+      title: "Legacy Card",
+      bullets: ["Same stroke color"],
+      color: "risk",
+      width: 240,
+    });
+    expect(legacyCard.frame.backgroundColor).toBe("transparent");
+    expect(legacyCard.frame.strokeWidth).toBe(1);
+    expect(legacyCard.texts[0].textAlign).toBe("left");
+    expect(legacyCard.texts[1].textAlign).toBe("left");
+    expect(legacyCard.texts[1].strokeColor).toBe(legacyCard.frame.strokeColor);
+  });
 });
