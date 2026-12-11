@@ -42,6 +42,7 @@ export interface NormalizedText extends Primitive {
 export interface NormalizedLine extends Primitive {
   type: "line" | "arrow";
   points: PointTuple[];
+  closed: boolean;
   startArrowhead?: "arrow" | "triangle";
   endArrowhead?: "arrow" | "triangle";
   linkedElements: string[];
@@ -158,6 +159,8 @@ export function normalizeScene(scene: ExcalidrawSceneObject): NormalizedScene {
         }
         elements.push({
           ...base, type,
+          // Test in local coordinates so translating the shape cannot change its fill.
+          closed: isClosedLine(type, source.points),
           points: source.points.map(([px, py]) => [x + px, y + py]),
           startArrowhead: arrowhead(source.startArrowhead),
           endArrowhead: arrowhead(source.endArrowhead),

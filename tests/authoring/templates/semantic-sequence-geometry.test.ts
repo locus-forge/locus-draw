@@ -31,6 +31,7 @@ import {
   SequenceInteractionSpec,
   buildDiagramSpec,
   inspectSceneQuality,
+  translate,
   validateDiagramSpec,
 } from "../../../src/index.js";
 import { getElementMeta } from "../../../src/authoring/htmlMeta.js";
@@ -740,6 +741,11 @@ describe("sequence.interaction geometry", () => {
     expect(size()).toBe(Number((13 * 728 / width()).toFixed(1)));
     scene.line([[2400, 30], [2500, 80], [2500, 20], [2400, 30]], fillOnly);
     expect(width()).toBeGreaterThan(2400);
+    expect(size()).toBe(Number((13 * 728 / width()).toFixed(1)));
+    // Translating a fill-only line must not move its endpoints across the closure tolerance.
+    const outline = scene.line([[0, 50], [100, 100], [100, 20], [0.001, 50]], fillOnly);
+    translate(outline, 3000, 0);
+    expect(width()).toBeGreaterThan(3000);
     expect(size()).toBe(Number((13 * 728 / width()).toFixed(1)));
   });
 

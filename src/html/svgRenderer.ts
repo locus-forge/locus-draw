@@ -10,7 +10,7 @@ import { renderedTextWidth, wrapNativeText } from "../presentation/cards/text.js
 import { resolveBindings } from "./bindings.js";
 import { resolveHtmlColor } from "./color.js";
 import {
-  dedupePoints, isClosedLine, normalizeScene, type NormalizedElement, type NormalizedImage, type NormalizedLine,
+  dedupePoints, normalizeScene, type NormalizedElement, type NormalizedImage, type NormalizedLine,
   type NormalizedShape, type NormalizedText,
 } from "./normalize.js";
 import { computeFoldReflow, type PaintedBox } from "./reflow.js";
@@ -228,10 +228,9 @@ function paintElement(
       break;
     case "line":
     case "arrow": {
-      const closedLine = isClosedLine(element.type, element.points);
-      const path = connectorPath(element, closedLine);
+      const path = connectorPath(element, element.closed);
       hitPath = pathData(path);
-      const lineFill = closedLine ? fill : "none";
+      const lineFill = element.closed ? fill : "none";
       if (!strokeRadius && !visible(lineFill)) {
         content = "";
         break;
