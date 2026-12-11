@@ -6,6 +6,7 @@ import {
   type SceneTarget,
 } from "./htmlMeta.js";
 import type { Scene } from "./scene.js";
+import { resolveHtmlColor, type PaintChannel } from "../html/color.js";
 import { monospaceTextWidth, wrapMonospaceText } from "../card/text-fit.js";
 import { renderedTextWidth, wrapNativeText } from "../presentation/cards/text.js";
 
@@ -96,6 +97,12 @@ function formatOverflowPx(actual: number, limit: number): number {
   return cleaned > 0 ? cleaned : diff;
 }
 
+function hasPaint(value: unknown, channel: PaintChannel): boolean {
+  const fallback = channel === "fill" ? "transparent" : "#000000";
+  const paint = resolveHtmlColor(typeof value === "string" ? value : fallback, channel, "t3-adaptive");
+  return paint !== "none" && paint !== "transparent";
+}
+
 export function estimateFittedSvgFrame(
   elements: readonly ElementLike[],
   target?: SceneTarget,
@@ -114,9 +121,9 @@ export function estimateFittedSvgFrame(
   };
 
   for (const el of elements) {
+    if (el.isDeleted === true || Number(el.opacity ?? 100) <= 0) continue;
     if (el.type === "text" && typeof el.text === "string") {
-      const color = typeof el.strokeColor === "string" ? el.strokeColor : "#000000";
-      if (color === "none" || color === "transparent" || !el.text.trim()) {
+      if (!hasPaint(el.strokeColor, "text") || !el.text.trim()) {
         continue;
       }
       const fontFamily = Number(el.fontFamily ?? 5);
@@ -176,15 +183,11 @@ export function estimateFittedSvgFrame(
     }
 
     const b = elementBounds(el);
-    const strokeColor = typeof el.strokeColor === "string" ? el.strokeColor : "#000000";
-    const isStroked = (
-      el.type === "rectangle"
-      || el.type === "ellipse"
-      || el.type === "diamond"
-      || el.type === "line"
-      || el.type === "arrow"
-    ) && strokeColor !== "transparent" && strokeColor !== "none";
-    const strokeRadius = isStroked ? Number(el.strokeWidth ?? 1) / 2 : 0;
+    const shape = el.type === "rectangle" || el.type === "ellipse" || el.type === "diamond";
+    if (shape && (!b.width || !b.height)) continue;
+    const strokeRadius = (shape || el.type === "line" || el.type === "arrow") && hasPaint(el.strokeColor, "stroke")
+      ? Math.max(0, Number(el.strokeWidth ?? 1)) / 2 : 0;
+    if (el.type !== "image" && !strokeRadius && !hasPaint(el.backgroundColor, "fill")) continue;
     includeBox(
       b.left - strokeRadius,
       b.top - strokeRadius,
@@ -527,7 +530,11 @@ export function inspectSceneQuality(
       : effectiveSequenceMessageFont !== null
         ? `Sequence message labels (${effectiveSequenceMessageFont}px)`
         : `Sequence note text (${effectiveSequenceNoteFont}px)`;
-    if (effectiveFontAtTargetWidth < 9.5) {
+    // Grade the fitted sequence before display rounding. Keep legacy grading for generic scenes.
+    const gradeSize = isSequenceReadability && minPrimaryFontSize !== null
+      ? minPrimaryFontSize * scaleAtTarget
+      : effectiveFontAtTargetWidth;
+    if (gradeSize < 9.5) {
       penalty += 20;
       findings.push({
         code: "EFFECTIVE_READABILITY_FLOOR",
@@ -548,7 +555,7 @@ export function inspectSceneQuality(
             : "Reduce overall canvas width (use compact single-line nodes or fewer horizontal columns) or increase node font size.",
         details: readabilityDetails,
       });
-    } else if (effectiveFontAtTargetWidth < 11.5) {
+    } else if (gradeSize < 11.5) {
       penalty += 8;
       findings.push({
         code: "EFFECTIVE_READABILITY_FLOOR",

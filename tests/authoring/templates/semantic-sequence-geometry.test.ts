@@ -675,6 +675,67 @@ describe("sequence.interaction geometry", () => {
     expect(Number(f728?.details?.effectiveNoteFont)).toBeLessThan(6);
   });
 
+  it.each([
+    [1280, "Signal " + "W".repeat(57) + "a"],
+    [728, "Signal " + "W".repeat(26) + "i"],
+  ] as const)("grades message text before rounding at %i px", (targetDisplayWidth, label) => {
+    const result = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "Scene",
+      participants: [{ id: "a", name: "Service 0" }, { id: "b", name: "Service 1" }],
+      messages: [{ id: "m", from: "b", to: "b", label }],
+    });
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    const size = 13 * targetDisplayWidth / result.scene.renderHtml().artifact.pages[0].width;
+    expect(size).toBeLessThan(9.5);
+    expect(size.toFixed(1)).toBe("9.5");
+    const q = inspectSceneQuality(result.scene, { targetDisplayWidth });
+    expect(q.findings.find(f => f.code === "EFFECTIVE_READABILITY_FLOOR")?.severity).toBe("fail");
+    expect(result.diagnostics.some(d => d.code === "LOW_READABILITY_SCALE")).toBe(targetDisplayWidth === 1280);
+  });
+
+  it("grades notes below the floor even when the displayed size rounds up to 9.5 px", () => {
+    const result = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "W".repeat(73),
+      participants: [{ id: "a", name: "Service 0" }, { id: "b", name: "Service 1" }],
+      messages: [
+        { id: "m", from: "a", to: "b", label: "Y".repeat(45) },
+        { id: "s", from: "b", to: "b", label: "Signal " + "W".repeat(31) },
+      ],
+      notes: [{ id: "n", message: "m", text: "Note for this message." }],
+    });
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    const size = 12 * 1280 / result.scene.renderHtml().artifact.pages[0].width;
+    expect(size).toBeLessThan(9.5);
+    expect(size.toFixed(1)).toBe("9.5");
+    expect(result.diagnostics.some(d => d.code === "LOW_READABILITY_SCALE")).toBe(true);
+    const q = inspectSceneQuality(result.scene, { targetDisplayWidth: 1280 });
+    expect(q.findings.find(f => f.code === "EFFECTIVE_READABILITY_FLOOR")?.severity).toBe("fail");
+  });
+
+  it("excludes invisible shapes from the fitted sequence frame but includes visible fills", () => {
+    const result = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "Scene",
+      participants: [{ id: "a", name: "Service 0" }, { id: "b", name: "Service 1" }],
+      messages: [{ id: "m", from: "a", to: "b", label: "Ready" }],
+    });
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    const { scene } = result;
+    const width = () => scene.renderHtml().artifact.pages[0].width;
+    const size = () => inspectSceneQuality(scene, { targetDisplayWidth: 728 }).metrics.effectiveFontAtTargetWidth;
+    const original = width();
+    const box = scene.rect(1800, 50, 100, 100, { color: "transparent" });
+    scene.ellipse(2100, 50, 100, 100, { opacity: 0 });
+    scene.line([[2400, 50], [2500, 50]], { color: "rgba(0, 0, 0, 0)" });
+    expect(width()).toBe(original);
+    expect(size()).toBe(13);
+    box.backgroundColor = "#eef2ff";
+    expect(width()).toBeGreaterThan(1800);
+    expect(size()).toBe(Number((13 * 728 / width()).toFixed(1)));
+  });
+
   it("matches fitted HTML/SVG width across both sides of the 9.5px floor at 728px and 1280px", () => {
     // 1. Five-participant short call at 1280px: content width 1720px, fitted SVG width 1769px -> 9.4px (< 9.5px).
     const fiveShort = buildDiagramSpec({

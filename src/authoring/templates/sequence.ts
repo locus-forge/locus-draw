@@ -1543,8 +1543,8 @@ function sequenceReadabilityDiagnostics(
     ? Number((minNoteFont * scale).toFixed(1))
     : null;
 
-  const messageBelowFloor = effectiveMessageFont < READABILITY_FLOOR_PX;
-  const noteBelowFloor = effectiveNoteFont !== null && effectiveNoteFont < READABILITY_FLOOR_PX;
+  const messageBelowFloor = minMessageFont * scale < READABILITY_FLOOR_PX;
+  const noteBelowFloor = minNoteFont !== null && minNoteFont * scale < READABILITY_FLOOR_PX;
   if (!messageBelowFloor && !noteBelowFloor) {
     return [];
   }
