@@ -652,7 +652,7 @@
       "name": "Sequence",
       "family": "Work and time",
       "readerQuestion": "Who calls whom and which response returns first? Calls and responses between named participants.",
-      "whenToUse": "Give each participant a lifeline and place ordered calls and returns in successive time rows. Use `sequence.interaction` for a bounded trace.",
+      "whenToUse": "Give each participant a lifeline and place ordered calls, returns, self-messages, and optional phase dividers in successive time rows. Use `sequence.interaction` for bounded traces and ordered end-to-end handoffs without drawing a sparse grid.",
       "routes": [
         "plantuml",
         "js"
@@ -662,6 +662,7 @@
       "apiHints": [
         "@startuml",
         "buildDiagramSpec",
+        "inspectSceneQuality",
         "scene.write",
         "template: \"sequence.interaction\""
       ],
@@ -692,8 +693,8 @@
             "pngPath": "skills/locus-draw/assets/types/sequence/draw-code.png",
             "scenePath": "skills/locus-draw/assets/types/sequence/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/sequence/draw-code.mjs\" sequence-js.excalidraw",
-            "whenToUse": "Give each participant a lifeline and place ordered calls and returns in successive time rows. Use `sequence.interaction` for a bounded trace.",
-            "limits": "The template allows 2–6 participants and 1–12 messages. It arranges lifelines and line styles from participant order and `kind`. The message arrows are editable and unbound. Use the PlantUML route for richer sequence notation such as alternatives and loops, subject to transfer support."
+            "whenToUse": "Give each participant a lifeline and place ordered calls, returns, self-messages, and optional phase dividers in successive time rows. Use `sequence.interaction` for bounded traces and ordered end-to-end handoffs without drawing a sparse grid.",
+            "limits": "The template allows 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail notes, and 0–8 `phases` dividers. It arranges lifelines, phase bands, and line styles from participant order, message order, and `kind`. `buildDiagramSpec` emits a `LOW_READABILITY_SCALE` warning when authored `13 px` message labels or `12 px` notes scale below `9.5 px` at `1280 px` against the fitted HTML/SVG frame (including default export padding); call `inspectSceneQuality(result.scene, { targetDisplayWidth })` on the built scene (or its `toObject()` / `toSnapshot()` copy) to verify fitted message and note readability at any intended viewing width (such as `728 px` or `1280 px`). Raw reloaded `.excalidraw` JSON omits in-memory metadata and falls back to the generic content-bounds check. The message arrows are editable and unbound. Use the PlantUML route for richer sequence notation such as alternatives and loops, subject to transfer support."
           }
         }
       ]
@@ -1039,8 +1040,8 @@
             "pngPath": "skills/locus-draw/assets/types/staged-process/draw-code.png",
             "scenePath": "skills/locus-draw/assets/types/staged-process/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/staged-process/draw-code.mjs\" staged-process-js.excalidraw",
-            "whenToUse": "Show the owners acting at ordered stages and a feedback path to an earlier stage. Use `flow.band` when the stage and lane assignments are input data. Name the artifact passed to another owner in the edge label.",
-            "limits": "The template owns card widths, wrap placement, and ports. This example deliberately keeps all stages on one band, so the PNG is wide and reports `ASPECT_RATIO`. Inspect the image at full size. If it must fit a smaller surface, test the wrapped geometry or use manual composition. The PlantUML pair uses compact DOT cells and a bottom return while preserving the same stage order and owners."
+            "whenToUse": "Default end-to-end linear processes, handoffs, and quality gates to sequence (`sequence.interaction` or PlantUML `sequence`). Use `flow.band` only for a genuinely dense matrix where distinct concurrent owners act across ordered stages, stage and lane assignments are explicit input data, and a feedback path returns to an earlier stage. Name the artifact passed to another owner in the edge label. Hard stop conditions — do NOT choose `flow.band` when any of these applies: 1. Matrix cell occupancy is `< 45–50%` (sparse diagonal staircase). 2. `> 50%` of stages have only `1` active lane (sequential chain disguised as a matrix). 3. Lanes are internal subsystems or ADRs of a single service rather than genuinely distinct concurrent owners or actors.",
+            "limits": "The template owns card widths, wrap placement, and ports. The complete example above keeps fact parity with its PlantUML pair and deliberately retains one seven-stage band (so it is sparse as a matrix and reports `ASPECT_RATIO`); when authoring a similar single-lane-per-stage handoff from scratch without PlantUML parity constraints, choose sequence instead. Inspect wide images at full size, or use wrapped bands / manual composition for narrower surfaces."
           }
         }
       ]

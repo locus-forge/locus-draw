@@ -10,7 +10,7 @@ import { renderedTextWidth, wrapNativeText } from "../presentation/cards/text.js
 import { resolveBindings } from "./bindings.js";
 import { resolveHtmlColor } from "./color.js";
 import {
-  normalizeScene, type NormalizedElement, type NormalizedImage, type NormalizedLine,
+  dedupePoints, normalizeScene, type NormalizedElement, type NormalizedImage, type NormalizedLine,
   type NormalizedShape, type NormalizedText,
 } from "./normalize.js";
 import { computeFoldReflow, type PaintedBox } from "./reflow.js";
@@ -102,15 +102,6 @@ function pathExtents(paths: Path[], transform: Transform): Extents {
 
 const corners = (x: number, y: number, w: number, h: number): Point[] =>
   [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
-
-function dedupePoints(points: Point[]): Point[] {
-  return points.filter(([x, y], index, list) => !index || x !== list[index - 1][0] || y !== list[index - 1][1]);
-}
-
-function isClosedLinePoints(points: Point[]): boolean {
-  return points.length >= 4
-    && Math.hypot(points[0][0] - points.at(-1)![0], points[0][1] - points.at(-1)![1]) <= 1e-3;
-}
 
 function connectorPath(element: NormalizedLine, closedLine = false): Path {
   const points = dedupePoints(element.points);
@@ -237,10 +228,9 @@ function paintElement(
       break;
     case "line":
     case "arrow": {
-      const closedLine = element.type === "line" && isClosedLinePoints(dedupePoints(element.points));
-      const path = connectorPath(element, closedLine);
+      const path = connectorPath(element, element.closed);
       hitPath = pathData(path);
-      const lineFill = closedLine ? fill : "none";
+      const lineFill = element.closed ? fill : "none";
       if (!strokeRadius && !visible(lineFill)) {
         content = "";
         break;
@@ -479,20 +469,33 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
     bounds.top !== Infinity && bounds.bottom !== -Infinity ? `${r2(bounds.top)},${r2(bounds.bottom)}` : undefined;
 
   const paintedBounds = new Map<string, PaintedBox>();
+  let firstReadingBox: PaintedBox | undefined;
   const layerData = elements.map((element) => {
     const key = semantics.byElement.get(element.id);
     const binding = key !== undefined ? semantics.bindings.get(key) : undefined;
     const role = element.meta?.role ?? binding?.role;
-    const result = paintElement(element, context, role);
+    const paintRole = element.meta?.preserveColor ? undefined : role;
+    const result = paintElement(element, context, paintRole);
     painted.set(element.id, result);
     if (result.bounds.left !== Infinity) {
-      paintedBounds.set(element.id, {
+      const box: PaintedBox = {
         left: result.bounds.left,
         top: result.bounds.top,
         right: result.bounds.right,
         bottom: result.bounds.bottom,
-      });
+      };
+      paintedBounds.set(element.id, box);
       allBounds.include(result.bounds);
+      if (
+        element.meta?.sequenceText === "message"
+        && (
+          !firstReadingBox
+          || box.top < firstReadingBox.top
+          || (box.top === firstReadingBox.top && box.left < firstReadingBox.left)
+        )
+      ) {
+        firstReadingBox = box;
+      }
     }
     if (element.type === "text" && result.content !== "") minFontSize = Math.min(minFontSize, element.fontSize);
     return { key, binding, role, result };
@@ -582,6 +585,14 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
   const edgeEndpoints = Object.keys(semantics.edgeEndpoints).length > 0
     ? { ...semantics.edgeEndpoints }
     : undefined;
+  const readingStart: [number, number, number, number] | undefined = firstReadingBox
+    ? [
+        r2(firstReadingBox.left),
+        r2(firstReadingBox.top),
+        r2(Math.max(0, firstReadingBox.right - firstReadingBox.left)),
+        r2(Math.max(0, firstReadingBox.bottom - firstReadingBox.top)),
+      ]
+    : undefined;
   return {
     artifact: {
       format: "locus-draw-html", version: 1, id, title, theme, sketchPalette, resources: { ...context.resources },
@@ -590,6 +601,7 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
         objects: semantics.objects, roles: semantics.roles, adjacency: semantics.adjacency, branches: semantics.branches,
         ...(edgeEndpoints ? { edgeEndpoints } : {}),
         ...(reflow ? { reflow } : {}),
+        ...(readingStart ? { readingStart } : {}),
       }],
     },
     diagnostics,

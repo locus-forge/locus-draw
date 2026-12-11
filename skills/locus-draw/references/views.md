@@ -100,15 +100,17 @@ uses rectangular cards, so give the store an explicit role label there.
 
 ### Sequence
 
-Keep participants visible as ordered lifelines and place each message on its
-own time row. Distinguish calls from returns with the line style. Draw message
-text in crisp black (`#000000`), use balanced gray for arrows and dashed
-lifelines, keep `[tag]` phrases unbroken on their line, and leave enough
-horizontal column margin that handwritten labels stay clear of lifelines. Use
-the [PlantUML sequence example](plantuml/type-sequence.md) for native notation
-(or `!include <C4/C4_Sequence>` with `draw-style.iuml` for C4
-container/component lifelines) or the [JavaScript sequence example](js/type-sequence.md) for the
-Draw template. The legacy graph model has no lifelines.
+Keep participants visible as ordered lifelines and place each message,
+self-message, or phase divider on its own time row. Prefer a sequence over a
+sparse lane-by-stage grid for ordered end-to-end handoffs and gates. Distinguish
+calls from returns with the line style, and verify actual message and note label
+scale at the intended viewing width. Draw message text in crisp black (`#000000`),
+use balanced gray for arrows and dashed lifelines, keep `[tag]` phrases unbroken
+on their line, and leave enough horizontal column margin that handwritten labels
+stay clear of lifelines. Use the [PlantUML sequence example](plantuml/type-sequence.md)
+for native notation (or `!include <C4/C4_Sequence>` with `draw-style.iuml` for
+C4 container/component lifelines) or the [JavaScript sequence example](js/type-sequence.md)
+for the Draw template. The legacy graph model has no lifelines.
 
 ## Task cards: canonical work items and expected results
 

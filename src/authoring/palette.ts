@@ -46,12 +46,23 @@ interface RedrawPalette {
   readonly text: string;
 }
 
+interface SurfacePalette {
+  readonly default: string;
+  readonly actor: string;
+  readonly decision: string;
+  readonly artifact: string;
+  readonly agent: string;
+}
+
 interface ResolvedSemanticPalette {
   readonly c4: C4Palette;
   readonly sequence: SequencePalette;
   readonly swimlane: SwimlanePalette;
   readonly redraw: RedrawPalette;
   readonly status: Readonly<Record<SemanticStatus, string>>;
+  readonly statusTint: Readonly<Record<SemanticStatus, string>>;
+  readonly surface: SurfacePalette;
+  readonly bodyText: string;
 }
 
 const PALETTE_NAMES = new Set<SemanticPaletteName>(SEMANTIC_PALETTE_NAMES);
@@ -96,6 +107,20 @@ const LEGACY_PALETTE = palette({
     removed: "#b91c1c",
     risk: "#7e22ce",
   },
+  statusTint: {
+    added: "#f0fdf4",
+    changed: "#fffbeb",
+    removed: "#fef2f2",
+    risk: "#f5f3ff",
+  },
+  surface: {
+    default: "#eff6ff",
+    actor: "#f8fafc",
+    decision: "#f5f3ff",
+    artifact: "#f8fafc",
+    agent: "#eef2ff",
+  },
+  bodyText: "#1e293b",
 });
 
 const PALETTES: Readonly<Record<SemanticPaletteName, ResolvedSemanticPalette>> =
@@ -133,6 +158,20 @@ const PALETTES: Readonly<Record<SemanticPaletteName, ResolvedSemanticPalette>> =
         removed: "#1f2937",
         risk: "#111827",
       },
+      statusTint: {
+        added: "#f8fafc",
+        changed: "#f1f5f9",
+        removed: "#f3f4f6",
+        risk: "#e5e7eb",
+      },
+      surface: {
+        default: "#f9fafb",
+        actor: "#f8fafc",
+        decision: "#f3f4f6",
+        artifact: "#f8fafc",
+        agent: "#f3f4f6",
+      },
+      bodyText: "#1f2937",
     }),
     "change-diff": palette({
       c4: {
@@ -167,6 +206,20 @@ const PALETTES: Readonly<Record<SemanticPaletteName, ResolvedSemanticPalette>> =
         removed: "#b91c1c",
         risk: "#7e22ce",
       },
+      statusTint: {
+        added: "#f0fdf4",
+        changed: "#fffbeb",
+        removed: "#fef2f2",
+        risk: "#f5f3ff",
+      },
+      surface: {
+        default: "#eef2ff",
+        actor: "#f8fafc",
+        decision: "#f5f3ff",
+        artifact: "#f8fafc",
+        agent: "#eef2ff",
+      },
+      bodyText: "#1e293b",
     }),
     "high-contrast": palette({
       c4: {
@@ -201,6 +254,20 @@ const PALETTES: Readonly<Record<SemanticPaletteName, ResolvedSemanticPalette>> =
         removed: "#be123c",
         risk: "#6d28d9",
       },
+      statusTint: {
+        added: "#ecfdf5",
+        changed: "#fffbeb",
+        removed: "#fff1f2",
+        risk: "#f5f3ff",
+      },
+      surface: {
+        default: "#ffffff",
+        actor: "#f8fafc",
+        decision: "#fdf4ff",
+        artifact: "#f8fafc",
+        agent: "#ffffff",
+      },
+      bodyText: "#000000",
     }),
     "c4-blue": palette({
       c4: {
@@ -235,6 +302,20 @@ const PALETTES: Readonly<Record<SemanticPaletteName, ResolvedSemanticPalette>> =
         removed: "#be123c",
         risk: "#7e22ce",
       },
+      statusTint: {
+        added: "#f0fdf4",
+        changed: "#fffbeb",
+        removed: "#fff1f2",
+        risk: "#f5f3ff",
+      },
+      surface: {
+        default: "#f0f9ff",
+        actor: "#f8fafc",
+        decision: "#e0f2fe",
+        artifact: "#f8fafc",
+        agent: "#eff6ff",
+      },
+      bodyText: "#1e293b",
     }),
   });
 
@@ -282,6 +363,14 @@ export function semanticStatusColor(
   return status === undefined ? fallback : palette.status[status];
 }
 
+export function semanticStatusTint(
+  palette: ResolvedSemanticPalette,
+  status: SemanticStatus | undefined,
+  fallback: string,
+): string {
+  return status === undefined ? fallback : palette.statusTint[status];
+}
+
 export function withSemanticStatus(
   text: string | undefined,
   status: SemanticStatus | undefined,
@@ -319,5 +408,8 @@ function palette(value: ResolvedSemanticPalette): ResolvedSemanticPalette {
     swimlane: Object.freeze({ ...value.swimlane }),
     redraw: Object.freeze({ ...value.redraw }),
     status: Object.freeze({ ...value.status }),
+    statusTint: Object.freeze({ ...value.statusTint }),
+    surface: Object.freeze({ ...value.surface }),
+    bodyText: value.bodyText,
   });
 }

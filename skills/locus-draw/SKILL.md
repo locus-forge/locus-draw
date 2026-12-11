@@ -117,7 +117,11 @@ When the user wants to brainstorm or compare several visual styles before choosi
    `AssetRegistry.fromConfig()` (or `AssetRegistry.loadPack()`) and build cards
    with the library's `PlacedBlock` helpers before routing with Draw. Otherwise
    use [semantic templates](references/semantic-templates.md)
-   for bounded C4 containers, sequences, swimlanes, and banded processes.
+   for bounded C4 containers, sequences, swimlanes, and banded processes:
+   default end-to-end processes, handoffs, and quality gates to `sequence`
+   (`sequence.interaction` or PlantUML `sequence`), and reserve `flow.band`
+   strictly for genuinely dense multi-lane × multi-stage matrices with distinct
+   concurrent owners that pass its occupancy stop conditions.
    Use [JS composition and layout](references/javascript-layout.md) with
    `nodeCard` for content-sized cards, nested sections, vertical owner columns,
    or custom routes.

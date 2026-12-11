@@ -2,6 +2,7 @@
 // know which module owns the schema, the layout, the edges or the legend.
 export {
   BAND_EDGE_KINDS,
+  BAND_LOCALES,
   BAND_NODE_TYPES,
   DEFAULT_MAX_BAND_WIDTH,
   MAX_BANDS,
@@ -16,6 +17,7 @@ export type {
   BandLaneSpec,
   BandLayoutSpec,
   BandLegendMode,
+  BandLocale,
   BandNodeSpec,
   BandNodeType,
   BandStageSpec,

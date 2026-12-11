@@ -52,22 +52,85 @@ const VIEWER_SCRIPT = `(() => {
     return p.length === 4 && p.every(Number.isFinite) && p[2] > 0 && p[3] > 0 ? p : [0, 0, 800, 600];
   }
 
-  function bindThemes() {
-    const m = ["auto", "light", "dark"];
-    for (const b of qa(document, "[data-ld-theme-toggle]")) {
-      if (b.dataset.ldThemeBound === "1") continue;
-      b.dataset.ldThemeBound = "1";
-      on(b, "click", () => {
-        const d = document.documentElement.dataset;
-        const n = m[(m.indexOf(d.ldColorScheme || "auto") + 1) % 3];
-        if (n === "auto") delete d.ldColorScheme;
-        else d.ldColorScheme = n;
-        for (const x of qa(document, "[data-ld-theme-toggle]")) {
-          const t = loc(x.dataset.ldLocale || d.ldLocale);
-          x.textContent = t.theme[n];
-        }
-      });
+  const THEME_MODES = ["auto", "light", "dark"];
+  const SYNC = Symbol.for("locusDraw.syncLayout");
+
+  function notifyLayout(r) {
+    if (r && Array.isArray(r[SYNC])) {
+      for (const fn of r[SYNC]) fn();
     }
+  }
+
+  function applyScheme(el, mode) {
+    if (!el) return;
+    if (mode === "auto") {
+      if (el.dataset) delete el.dataset.ldColorScheme;
+      if (el.removeAttribute) el.removeAttribute("data-ld-color-scheme");
+    } else {
+      if (el.dataset) el.dataset.ldColorScheme = mode;
+      sa(el, "data-ld-color-scheme", mode);
+    }
+  }
+
+  function syncThemeBtn(btn, mode, fallbackLocale) {
+    const t = loc(btn.dataset?.ldLocale || fallbackLocale);
+    const label = t.theme[mode];
+    if (btn.classList?.contains?.("ld-tb-theme")) {
+      if (btn.dataset) btn.dataset.ldThemeState = mode;
+      sa(btn, "data-ld-theme-state", mode);
+      sa(btn, "title", label);
+      sa(btn, "aria-label", label);
+    } else {
+      btn.textContent = label;
+      sa(btn, "aria-label", label);
+    }
+  }
+
+  function themeScopeFor(btn, root) {
+    const page = (root || btn)?.closest?.(".ld-page");
+    if (page && q(page, ".ld-theme-toggle[data-ld-theme-toggle]")) {
+      return { scope: page, global: true };
+    }
+    if (!root) {
+      const hasStandalonePage = Boolean(q(document, ".ld-page"));
+      return { scope: hasStandalonePage ? (btn?.closest?.(".ld-page") || document) : document, global: true };
+    }
+    const orphanHeader = !q(document, ".ld-page") && Boolean(q(document, ".ld-theme-toggle[data-ld-theme-toggle]"));
+    if (orphanHeader) {
+      return { scope: document, global: true };
+    }
+    return { scope: root, global: false };
+  }
+
+  function bindThemeBtn(btn, root) {
+    if (!btn || btn.dataset.ldThemeBound === "1") return;
+    btn.dataset.ldThemeBound = "1";
+    on(btn, "click", () => {
+      const { scope, global } = themeScopeFor(btn, root);
+      const d = document.documentElement.dataset;
+      if (global) {
+        const next = THEME_MODES[(THEME_MODES.indexOf(d.ldColorScheme || "auto") + 1) % 3];
+        applyScheme(document.documentElement, next);
+        const roots = qa(scope, ".ld-root");
+        for (const r of roots) applyScheme(r, next);
+        for (const x of qa(scope, "[data-ld-theme-toggle]")) syncThemeBtn(x, next, d.ldLocale);
+        for (const r of roots) notifyLayout(r);
+        return;
+      }
+      const cur = root.dataset?.ldColorScheme || "auto";
+      const next = THEME_MODES[(THEME_MODES.indexOf(cur) + 1) % 3];
+      applyScheme(root, next);
+      const fallbackLocale = root.dataset?.ldLocale || d?.ldLocale;
+      for (const x of qa(root, "[data-ld-theme-toggle]")) syncThemeBtn(x, next, fallbackLocale);
+      notifyLayout(root);
+    });
+  }
+
+  function bindThemes() {
+    for (const r of qa(document, ".ld-root[data-ld-instance]")) {
+      for (const b of qa(r, "[data-ld-theme-toggle]")) bindThemeBtn(b, r);
+    }
+    for (const b of qa(document, "[data-ld-theme-toggle]")) bindThemeBtn(b, null);
   }
 
   function initPage(blk, root) {
@@ -90,9 +153,28 @@ const VIEWER_SCRIPT = `(() => {
     const origSvgH = ga(svg, "height");
     const origVbAttr = ga(svg, "viewBox");
     const cur = { x: bx, y: by, w: bw, h: bh };
+    const readStart = Array.isArray(data.readingStart) && data.readingStart.length === 4
+      && data.readingStart.every((n) => Number.isFinite(Number(n)))
+      && Number(data.readingStart[2]) >= 0 && Number(data.readingStart[3]) >= 0
+      ? data.readingStart.map(Number) : null;
+    let actualActive = false;
+    let actualPanned = false;
+    let lastSw = 0;
+    let syncingLayout = false;
     const fitB = q(st, '[data-ld-zoom="fit"]');
     const actB = q(st, '[data-ld-zoom="actual"]');
     const brB = q(st, "[data-ld-branches-toggle]");
+
+    function stageContentWidth() {
+      const cw = st.clientWidth || 0;
+      if (cw <= 0) return 0;
+      if (typeof window === "object" && window && typeof window.getComputedStyle === "function") {
+        const cs = window.getComputedStyle(st);
+        const pad = (parseFloat(cs?.paddingLeft || "0") || 0) + (parseFloat(cs?.paddingRight || "0") || 0);
+        return Math.max(1, cw - pad);
+      }
+      return cw;
+    }
 
     function applyVb() {
       cur.w = clamp(cur.w, Math.max(1, bw / 8), bw);
@@ -105,18 +187,75 @@ const VIEWER_SCRIPT = `(() => {
       st.dataset.ldZoomed = z > 1.01 ? "true" : "false";
       sa(fitB, "aria-pressed", String(z <= 1.01));
       if (actB) {
-        const tw = Math.min(bw, Math.max(1, st.clientWidth || bw));
+        const tw = Math.min(bw, Math.max(1, stageContentWidth() || bw));
         sa(actB, "aria-pressed", String(z > 1.01 && Math.abs(cur.w - tw) <= 2));
       }
     }
 
+    function applyActual(tw, keepCenter) {
+      const th = tw * (effBh / bw);
+      let nx;
+      let ny;
+      if (keepCenter) {
+        nx = cur.x + cur.w / 2 - tw / 2;
+        ny = cur.y + cur.h / 2 - th / 2;
+      } else if (readStart) {
+        const pad = 24;
+        const [rx, ry, rw, rh] = readStart;
+        nx = bx;
+        ny = by;
+        if (rx + rw + pad > nx + tw) {
+          nx = rw + pad * 2 <= tw ? Math.max(bx, rx + rw + pad - tw) : rx + rw / 2 - tw / 2;
+        }
+        if (rx - pad < nx) nx = Math.max(bx, rx - pad);
+        if (ry + rh + pad > ny + th) {
+          ny = rh + pad * 2 <= th ? Math.max(by, ry + rh + pad - th) : ry + rh / 2 - th / 2;
+        }
+        if (ry - pad < ny) ny = Math.max(by, ry - pad);
+      } else {
+        nx = bx + (bw - tw) / 2;
+        ny = by + (effBh - th) / 2;
+      }
+      Object.assign(cur, { x: nx, y: ny, w: tw, h: th });
+      applyVb();
+    }
+
     function checkRead() {
-      const sw = st.clientWidth || 0;
+      const sw = stageContentWidth();
       if (sw > 0 && minF > 0 && bw > 0) st.dataset.ldReadability = minF * Math.min(1, sw / bw) < 11 ? "dense" : "ok";
+    }
+
+    function syncLayout() {
+      if (syncingLayout) return;
+      const sw = stageContentWidth();
+      if (sw <= 0 || sw === lastSw) return;
+      syncingLayout = true;
+      try {
+        lastSw = sw;
+        checkRead();
+        if (actualActive) {
+          const tw = Math.min(bw, Math.max(1, sw));
+          if (bw / tw <= 1.01) {
+            actualActive = false;
+            actualPanned = false;
+            Object.assign(cur, { x: bx, y: by, w: bw, h: effBh });
+            applyVb();
+          } else if (Math.abs(cur.w - tw) > 0.5) {
+            applyActual(tw, actualPanned);
+          }
+        } else if (actB) {
+          const tw = Math.min(bw, Math.max(1, sw));
+          sa(actB, "aria-pressed", String(bw / cur.w > 1.01 && Math.abs(cur.w - tw) <= 2));
+        }
+      } finally {
+        syncingLayout = false;
+      }
     }
 
     function zoomBy(m) {
       savedZoomY = null;
+      actualActive = false;
+      actualPanned = false;
       const cx = cur.x + cur.w / 2;
       const cy = cur.y + cur.h / 2;
       cur.w = bw / clamp((bw / cur.w) * m, 1, 8);
@@ -132,12 +271,24 @@ const VIEWER_SCRIPT = `(() => {
         const a = b.dataset.ldZoom;
         if (a === "in") zoomBy(1.25);
         else if (a === "out") zoomBy(0.8);
-        else if (a === "fit") { Object.assign(cur, { x: bx, y: by, w: bw, h: effBh }); applyVb(); }
-        else if (a === "actual") {
-          const tw = Math.min(bw, Math.max(1, st.clientWidth || bw));
-          const th = tw * (effBh / bw);
-          Object.assign(cur, { x: bx + (bw - tw) / 2, y: by + (effBh - th) / 2, w: tw, h: th });
+        else if (a === "fit") {
+          actualActive = false;
+          actualPanned = false;
+          Object.assign(cur, { x: bx, y: by, w: bw, h: effBh });
           applyVb();
+        } else if (a === "actual") {
+          const sw = stageContentWidth();
+          if (sw > 0) lastSw = sw;
+          const tw = Math.min(bw, Math.max(1, sw || bw));
+          actualPanned = false;
+          if (bw / tw > 1.01) {
+            actualActive = true;
+            applyActual(tw, false);
+          } else {
+            actualActive = false;
+            Object.assign(cur, { x: bx, y: by, w: bw, h: effBh });
+            applyVb();
+          }
         }
       });
     }
@@ -159,6 +310,7 @@ const VIEWER_SCRIPT = `(() => {
       }
       if (drag.moved) {
         savedZoomY = null;
+        if (actualActive) actualPanned = true;
         const r = svg.getBoundingClientRect();
         cur.x = drag.ox - dx * (cur.w / (r.width || 1));
         cur.y = drag.oy - dy * (cur.h / (r.height || 1));
@@ -173,7 +325,12 @@ const VIEWER_SCRIPT = `(() => {
     };
     on(st, "pointerup", endDrag);
     on(st, "pointercancel", endDrag);
-    if (typeof ResizeObserver === "function") new ResizeObserver(checkRead).observe(st);
+    if (root) {
+      if (!Array.isArray(root[SYNC])) root[SYNC] = [];
+      root[SYNC].push(syncLayout);
+    }
+    if (typeof ResizeObserver === "function") new ResizeObserver(syncLayout).observe(st);
+    lastSw = stageContentWidth();
     checkRead();
 
     const objEls = qa(svg, "[data-locus-object]");

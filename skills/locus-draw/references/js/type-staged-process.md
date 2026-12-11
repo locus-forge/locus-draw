@@ -2,15 +2,26 @@
 
 ## When to use it
 
-Show the owners acting at ordered stages and a feedback path to an earlier
-stage. Use `flow.band` when the stage and lane assignments are input data.
-Name the artifact passed to another owner in the edge label.
+Default end-to-end linear processes, handoffs, and quality gates to
+[sequence](type-sequence.md) (`sequence.interaction` or PlantUML `sequence`).
+Use `flow.band` only for a genuinely dense matrix where distinct concurrent
+owners act across ordered stages, stage and lane assignments are explicit input
+data, and a feedback path returns to an earlier stage. Name the artifact passed
+to another owner in the edge label.
+
+**Hard stop conditions — do NOT choose `flow.band` when any of these applies:**
+
+1. Matrix cell occupancy is `< 45–50%` (sparse diagonal staircase).
+2. `> 50%` of stages have only `1` active lane (sequential chain disguised as a matrix).
+3. Lanes are internal subsystems or ADRs of a single service rather than genuinely
+   distinct concurrent owners or actors.
 
 ## Related types
 
-Use a [swimlane](type-swimlane.md) for bounded owner handoffs when transition
-order alone determines the timeline. Use [sequence](type-sequence.md) when
-the axis expresses message order.
+Default to [sequence](type-sequence.md) for end-to-end processes, handoffs, and
+quality gates where interaction order is the main axis. Use a
+[swimlane](type-swimlane.md) for bounded acyclic owner handoffs when transition
+order alone determines the timeline.
 
 ## Minimal source
 
@@ -21,12 +32,19 @@ const result = buildDiagramSpec({
   template: "flow.band",
   title: "Return repair",
   lanes: [{ id: "intake", label: "Intake" }, { id: "team", label: "Repair" }],
-  stages: [{ id: "first", label: "1" }, { id: "second", label: "2" }],
+  stages: [{ id: "triage", label: "1. Triage" }, { id: "resolve", label: "2. Resolve" }],
   nodes: [
-    { id: "receive", lane: "intake", stage: "first", type: "step", title: "Receive" },
-    { id: "diagnose", lane: "team", stage: "second", type: "step", title: "Diagnose" },
+    { id: "receive", lane: "intake", stage: "triage", type: "step", title: "Receive item" },
+    { id: "precheck", lane: "team", stage: "triage", type: "decision", title: "Parts check" },
+    { id: "notify", lane: "intake", stage: "resolve", type: "step", title: "Update customer" },
+    { id: "repair", lane: "team", stage: "resolve", type: "step", title: "Repair & test" },
   ],
-  edges: [{ from: "receive", to: "diagnose", label: "Return ticket" }],
+  edges: [
+    { from: "receive", to: "precheck", label: "Return ticket" },
+    { from: "precheck", to: "repair", label: "In stock" },
+    { from: "precheck", to: "notify", label: "ETA" },
+    { from: "repair", to: "precheck", kind: "feedback", label: "Re-check" },
+  ],
 });
 if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
 result.scene.write("staged.excalidraw");
@@ -56,12 +74,14 @@ Read [`draw-code.mjs`](../../assets/types/staged-process/draw-code.mjs) with the
 ## Limits
 
 The [template](../semantic-templates.md#flowband-banded-process-ribbon)
-owns card widths, wrap placement, and ports. This example deliberately
-keeps all stages on one band, so the PNG is wide and reports `ASPECT_RATIO`.
-Inspect the image at full size. If it must fit a smaller surface, test the
-wrapped geometry or use [manual composition](../javascript-layout.md).
-The [PlantUML pair](../plantuml/type-staged-process.md) uses compact DOT cells
-and a bottom return while preserving the same stage order and owners.
+owns card widths, wrap placement, and ports. The complete example above keeps
+fact parity with its [PlantUML pair](../plantuml/type-staged-process.md) and
+deliberately retains one seven-stage band (so it is sparse as a matrix and
+reports `ASPECT_RATIO`); when authoring a similar single-lane-per-stage handoff
+from scratch without PlantUML parity constraints, choose
+[sequence](type-sequence.md) instead. Inspect wide images at full size, or use
+wrapped bands / [manual composition](../javascript-layout.md) for narrower
+surfaces.
 
 ## Run the example
 
