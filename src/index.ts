@@ -256,6 +256,7 @@ export type {
 } from "./authoring/validate.js";
 export { inspectSceneQuality } from "./authoring/quality.js";
 export type {
+  FrameBudget,
   QualityCheckOptions,
   QualityFinding,
   QualityFindingCode,

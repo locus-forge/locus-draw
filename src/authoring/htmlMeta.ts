@@ -32,9 +32,15 @@ export interface PlacedBlockSemanticMeta {
   statusLabel?: string;
 }
 
+export interface ElementFitOverflowMeta {
+  id: string;
+  warnings: string[];
+}
+
 const elementMetaMap = new WeakMap<ElementLike, ElementSemanticMeta>();
 const assetProvenanceMap = new WeakMap<ElementLike, AssetProvenanceMeta>();
 const blockSemanticMetaMap = new WeakMap<object, PlacedBlockSemanticMeta>();
+const elementFitOverflowMap = new WeakMap<ElementLike, ElementFitOverflowMeta>();
 
 export function setElementMeta(element: ElementLike, meta: ElementSemanticMeta): void {
   elementMetaMap.set(element, { ...meta });
@@ -63,4 +69,12 @@ export function setBlockSemanticMeta(block: object, meta: PlacedBlockSemanticMet
 
 export function getBlockSemanticMeta(block: object): PlacedBlockSemanticMeta | undefined {
   return blockSemanticMetaMap.get(block);
+}
+
+export function setElementFitOverflow(element: ElementLike, meta: ElementFitOverflowMeta): void {
+  elementFitOverflowMap.set(element, { id: meta.id, warnings: [...meta.warnings] });
+}
+
+export function getElementFitOverflow(element: ElementLike): ElementFitOverflowMeta | undefined {
+  return elementFitOverflowMap.get(element);
 }

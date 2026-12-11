@@ -2,6 +2,10 @@ import { setBlockSemanticMeta, type PlacedBlockSemanticMeta } from "./htmlMeta.j
 
 const semanticBlocksByElement = new WeakMap<ElementLike, Set<PlacedBlock>>();
 
+/** Internal dispatch symbols that cannot be shadowed by named children on `GroupBlock`. */
+export const TRANSLATE_BLOCK = Symbol("locus-draw.translateBlock");
+export const REFRESH_BLOCK_BOUNDS = Symbol("locus-draw.refreshBlockBounds");
+
 export function semanticBlocksFor(element: ElementLike): Iterable<PlacedBlock> {
   return semanticBlocksByElement.get(element) ?? [];
 }
@@ -94,6 +98,19 @@ export class PlacedBlock {
     translate(this.elements, dx, dy);
     this.bounds = new Bounds(this.bounds.x + dx, this.bounds.y + dy, this.bounds.width, this.bounds.height);
     return this;
+  }
+
+  [TRANSLATE_BLOCK](dx: number, dy: number): PlacedBlock {
+    if (typeof this.translated === "function") {
+      return this.translated(dx, dy);
+    }
+    translate(this.elements, dx, dy);
+    this.bounds = new Bounds(this.bounds.x + dx, this.bounds.y + dy, this.bounds.width, this.bounds.height);
+    return this;
+  }
+
+  [REFRESH_BLOCK_BOUNDS](): void {
+    this.bounds = boundsFor(this.elements);
   }
 }
 
@@ -206,60 +223,67 @@ export function asElements(value: ElementLike | PlacedBlock | ElementLike[]): El
 }
 
 export function translate(value: ElementLike | PlacedBlock | ElementLike[], dx: number, dy: number): void {
+  if (value instanceof PlacedBlock) {
+    value[TRANSLATE_BLOCK](dx, dy);
+    return;
+  }
   for (const element of asElements(value)) {
     element.x = Number(element.x ?? 0) + dx;
     element.y = Number(element.y ?? 0) + dy;
   }
-  if (value instanceof PlacedBlock) {
-    value.bounds = new Bounds(value.bounds.x + dx, value.bounds.y + dy, value.bounds.width, value.bounds.height);
-  }
 }
 
+export function centerIn<T extends PlacedBlock>(
+  value: T,
+  box: Bounds | [number, number, number, number],
+): T;
+export function centerIn(
+  value: ElementLike | PlacedBlock | ElementLike[],
+  box: Bounds | [number, number, number, number],
+): PlacedBlock;
 export function centerIn(
   value: ElementLike | PlacedBlock | ElementLike[],
   box: Bounds | [number, number, number, number],
 ): PlacedBlock {
   const target = boundsFromBox(box);
-  const elements = asElements(value);
-  const current = boundsFor(elements);
-  translate(elements, target.centerX - current.centerX, target.centerY - current.centerY);
-  return replacementBlock(value, elements);
+  const current = currentBoundsFor(value);
+  return applyAlignment(value, target.centerX - current.centerX, target.centerY - current.centerY);
 }
 
+export function alignLeft<T extends PlacedBlock>(value: T, x: number): T;
+export function alignLeft(value: ElementLike | PlacedBlock | ElementLike[], x: number): PlacedBlock;
 export function alignLeft(value: ElementLike | PlacedBlock | ElementLike[], x: number): PlacedBlock {
-  const elements = asElements(value);
-  translate(elements, x - boundsFor(elements).left, 0);
-  return replacementBlock(value, elements);
+  return applyAlignment(value, x - currentBoundsFor(value).left, 0);
 }
 
+export function alignRight<T extends PlacedBlock>(value: T, x: number): T;
+export function alignRight(value: ElementLike | PlacedBlock | ElementLike[], x: number): PlacedBlock;
 export function alignRight(value: ElementLike | PlacedBlock | ElementLike[], x: number): PlacedBlock {
-  const elements = asElements(value);
-  translate(elements, x - boundsFor(elements).right, 0);
-  return replacementBlock(value, elements);
+  return applyAlignment(value, x - currentBoundsFor(value).right, 0);
 }
 
+export function alignCenter<T extends PlacedBlock>(value: T, x: number): T;
+export function alignCenter(value: ElementLike | PlacedBlock | ElementLike[], x: number): PlacedBlock;
 export function alignCenter(value: ElementLike | PlacedBlock | ElementLike[], x: number): PlacedBlock {
-  const elements = asElements(value);
-  translate(elements, x - boundsFor(elements).centerX, 0);
-  return replacementBlock(value, elements);
+  return applyAlignment(value, x - currentBoundsFor(value).centerX, 0);
 }
 
+export function alignTop<T extends PlacedBlock>(value: T, y: number): T;
+export function alignTop(value: ElementLike | PlacedBlock | ElementLike[], y: number): PlacedBlock;
 export function alignTop(value: ElementLike | PlacedBlock | ElementLike[], y: number): PlacedBlock {
-  const elements = asElements(value);
-  translate(elements, 0, y - boundsFor(elements).top);
-  return replacementBlock(value, elements);
+  return applyAlignment(value, 0, y - currentBoundsFor(value).top);
 }
 
+export function alignBottom<T extends PlacedBlock>(value: T, y: number): T;
+export function alignBottom(value: ElementLike | PlacedBlock | ElementLike[], y: number): PlacedBlock;
 export function alignBottom(value: ElementLike | PlacedBlock | ElementLike[], y: number): PlacedBlock {
-  const elements = asElements(value);
-  translate(elements, 0, y - boundsFor(elements).bottom);
-  return replacementBlock(value, elements);
+  return applyAlignment(value, 0, y - currentBoundsFor(value).bottom);
 }
 
+export function alignMiddle<T extends PlacedBlock>(value: T, y: number): T;
+export function alignMiddle(value: ElementLike | PlacedBlock | ElementLike[], y: number): PlacedBlock;
 export function alignMiddle(value: ElementLike | PlacedBlock | ElementLike[], y: number): PlacedBlock {
-  const elements = asElements(value);
-  translate(elements, 0, y - boundsFor(elements).centerY);
-  return replacementBlock(value, elements);
+  return applyAlignment(value, 0, y - currentBoundsFor(value).centerY);
 }
 
 export const bounds_for = boundsFor;
@@ -282,19 +306,28 @@ function boundsFromBox(box: Bounds | [number, number, number, number]): Bounds {
   return new Bounds(x, y, width, height);
 }
 
-function replacementBlock(
-  value: ElementLike | PlacedBlock | ElementLike[],
-  elements: ElementLike[],
-): PlacedBlock {
-  const replacement = new PlacedBlock(elements, boundsFor(elements));
-  if (
-    value instanceof PlacedBlock
-    && value.bindingTarget
-    && elements.includes(value.bindingTarget)
-  ) {
-    replacement.withBindingTarget(value.bindingTarget);
+function currentBoundsFor(value: ElementLike | PlacedBlock | ElementLike[]): Bounds {
+  if (value instanceof PlacedBlock) {
+    return value.bounds;
   }
-  return replacement;
+  return boundsFor(asElements(value));
+}
+
+function applyAlignment(
+  value: ElementLike | PlacedBlock | ElementLike[],
+  dx: number,
+  dy: number,
+): PlacedBlock {
+  if (value instanceof PlacedBlock) {
+    value[TRANSLATE_BLOCK](dx, dy);
+    if (value.bindingTarget && !value.elements.includes(value.bindingTarget)) {
+      value.bindingTarget = undefined;
+    }
+    return value;
+  }
+  const elements = asElements(value);
+  translate(elements, dx, dy);
+  return new PlacedBlock(elements, boundsFor(elements));
 }
 
 function pointInsideBounds(point: PointTuple, bounds: Bounds): boolean {

@@ -1,7 +1,7 @@
 import type { Scene } from "./scene.js";
 import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
 import type { ColorRole } from "./colors.js";
-import type { ElementTextRole } from "./htmlMeta.js";
+import { setElementFitOverflow, type ElementTextRole } from "./htmlMeta.js";
 import { fitText, FitTextOptions, FittedText, isMonospaceFamily, TextMetrics, textWidth } from "../card/text-fit.js";
 export * from "../card/text-fit.js";
 
@@ -70,6 +70,9 @@ export function textBox(scene: Scene, x: number, y: number, content: string, opt
     textRole: options.textRole,
     role: options.role,
   });
+  if (fitted.overflowed) {
+    setElementFitOverflow(element, { id: options.id ?? "textBox", warnings: fitted.warnings });
+  }
   const block = new PlacedBlock([element], boundsFor([element]));
   return { element, block, bounds: block.bounds, fitted, overflowed: fitted.overflowed, warnings: fitted.warnings };
 }

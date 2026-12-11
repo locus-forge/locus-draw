@@ -1,5 +1,5 @@
 import { fitText, isMonospaceFamily, textWidth, type TextMetrics, type TextOverflow } from "../card/text-fit.js";
-import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
+import { Bounds, ElementLike, PlacedBlock, REFRESH_BLOCK_BOUNDS, TRANSLATE_BLOCK, boundsFor, translate } from "./bounds.js";
 import { isColorRole, resolveColor, type ColorRole } from "./colors.js";
 import { mergeElementMeta, type ElementTextRole } from "./htmlMeta.js";
 import type { Scene } from "./scene.js";
@@ -313,15 +313,28 @@ class IndentedTreeBlock extends PlacedBlock {
     super(elements, bounds);
   }
 
-  translated(dx: number, dy: number): this {
+  [TRANSLATE_BLOCK](dx: number, dy: number): this {
     super.translated(dx, dy);
+    this.refreshRowGeometry();
+    return this;
+  }
+
+  translated(dx: number, dy: number): this {
+    return this[TRANSLATE_BLOCK](dx, dy);
+  }
+
+  [REFRESH_BLOCK_BOUNDS](): void {
+    super[REFRESH_BLOCK_BOUNDS]();
+    this.refreshRowGeometry();
+  }
+
+  private refreshRowGeometry(): void {
     for (const row of this.rowList) {
       row.block.bounds = boundsFor(row.block.elements);
       row.anchorBlock.bounds = boundsFor(row.anchorBlock.elements);
       row.bounds = row.block.bounds;
       row.centerY = row.anchorBlock.bounds.centerY;
     }
-    return this;
   }
 }
 
@@ -1017,7 +1030,33 @@ export function windowFrame(
   if (options.groupChrome !== false) scene.group(chromeEls);
 
   const allElements = [...chromeEls, ...content.elements];
-  return new PlacedBlock(allElements, boundsFor([outerRect])).withBindingTarget(outerRect);
+  return new WindowFrameBlock(allElements, outerRect, content).withBindingTarget(outerRect);
+}
+
+class WindowFrameBlock extends PlacedBlock {
+  constructor(
+    elements: ElementLike[],
+    private readonly outerRect: ElementLike,
+    private readonly content: PlacedBlock,
+  ) {
+    super(elements, boundsFor([outerRect]));
+  }
+
+  [TRANSLATE_BLOCK](dx: number, dy: number): this {
+    translate(this.elements, dx, dy);
+    this.bounds = boundsFor([this.outerRect]);
+    this.content[REFRESH_BLOCK_BOUNDS]();
+    return this;
+  }
+
+  translated(dx: number, dy: number): this {
+    return this[TRANSLATE_BLOCK](dx, dy);
+  }
+
+  [REFRESH_BLOCK_BOUNDS](): void {
+    this.bounds = boundsFor([this.outerRect]);
+    this.content[REFRESH_BLOCK_BOUNDS]();
+  }
 }
 
 // ---------------------------------------------------------------------------
