@@ -246,4 +246,49 @@ describe("inspectSceneQuality fixed-frame budget and fit overflow", () => {
     expect(String(overflowFinding?.details?.ids)).toContain("capped-note");
     expect(String(overflowFinding?.details?.firstWarning)).toContain("maxHeight");
   });
+
+  it("does not trigger sequence readability on non-sequence diagrams with vertical dashed guides or 18px entry headers", () => {
+    // Vertical dashed guides + arrow + 10px caption must match solid guides identically.
+    const buildGuided = (dashed: boolean) => {
+      const scene = new Scene({ seed: 1, now: SCENE_EPOCH });
+      scene.rect(0, 0, 160, 70);
+      scene.text(18, 24, "Intake", { size: 16 });
+      scene.rect(740, 0, 160, 70);
+      scene.text(755, 24, "Archive", { size: 16 });
+      scene.line([[80, 90], [80, 500]], { dashed });
+      scene.line([[820, 90], [820, 500]], { dashed });
+      scene.arrow([[80, 160], [820, 160]]);
+      scene.text(300, 180, "Optional guide annotation", { size: 10 });
+      return inspectSceneQuality(scene, { targetDisplayWidth: 728, nodeCount: 8 });
+    };
+    const solidReport = buildGuided(false);
+    const dashedReport = buildGuided(true);
+    expect(dashedReport).toEqual(solidReport);
+    expect(dashedReport.metrics.minPrimaryFontSize).toBe(16);
+    expect(dashedReport.findings.some((f) => f.code === "EFFECTIVE_READABILITY_FLOOR")).toBe(false);
+
+    // Cross-zone diagram with vertical dashed zone dividers and an 11px edge label preserves base score & primary font.
+    const crossZone = new Scene({ seed: 42, now: SCENE_EPOCH });
+    crossZone.rect(20, 20, 120, 54);
+    crossZone.rect(340, 245, 120, 54);
+    crossZone.text(35, 41, "Component A", { size: 16 });
+    crossZone.text(352, 262, "Component B", { size: 16 });
+    crossZone.line([[160, 40], [160, 300]], { dashed: true });
+    crossZone.line([[320, 40], [320, 300]], { dashed: true });
+    crossZone.arrow([[140, 70], [340, 245]]);
+    crossZone.text(188, 140, "Cross-zone edge", { size: 11 });
+    const crossZoneReport = inspectSceneQuality(crossZone.toObject(), { targetDisplayWidth: 400 });
+    expect(crossZoneReport.metrics.minPrimaryFontSize).toBe(16);
+    expect(crossZoneReport.score).toBe(90);
+    expect(crossZoneReport.findings.some((f) => f.code === "EFFECTIVE_READABILITY_FLOOR")).toBe(false);
+
+    // Unboxed 18px entry stage at the top of an ordinary diagram retains its primary-font warning.
+    const entryStage = new Scene({ seed: 2, now: SCENE_EPOCH });
+    entryStage.text(20, 20, "Entry stage", { size: 18 });
+    entryStage.rect(20, 100, 1180, 300);
+    entryStage.text(40, 140, "Core step", { size: 22 });
+    const entryReport = inspectSceneQuality(entryStage, { targetDisplayWidth: 728, nodeCount: 4 });
+    expect(entryReport.metrics.minPrimaryFontSize).toBe(18);
+    expect(entryReport.findings.find((f) => f.code === "EFFECTIVE_READABILITY_FLOOR")?.severity).toBe("warn");
+  });
 });

@@ -13,6 +13,7 @@ export type DiagramDiagnosticCode =
   | "INVALID_PARTICIPANT_COUNT"
   | "INVALID_MESSAGE_COUNT"
   | "INVALID_NOTE_COUNT"
+  | "INVALID_PHASE_COUNT"
   | "INVALID_LANE_COUNT"
   | "INVALID_ACTIVITY_COUNT"
   | "INVALID_TRANSITION_COUNT"
@@ -28,6 +29,8 @@ export type DiagramDiagnosticCode =
   | "INVALID_MESSAGE_KIND"
   | "UNKNOWN_NOTE_MESSAGE"
   | "DUPLICATE_NOTE_MESSAGE"
+  | "UNKNOWN_PHASE_MESSAGE"
+  | "DUPLICATE_PHASE_MESSAGE"
   | "UNKNOWN_ACTIVITY_LANE"
   | "EMPTY_LANE"
   // flow.band (contract docs/system-design/flow-band/flow-band.md §6 D3-D15)

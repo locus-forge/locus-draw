@@ -163,6 +163,7 @@ export type {
   SequenceMessageSpec,
   SequenceNoteSpec,
   SequenceParticipantSpec,
+  SequencePhaseSpec,
   SwimlaneActivitySpec,
   SwimlaneActivityType,
   SwimlaneDiagramBuildMetadata,
