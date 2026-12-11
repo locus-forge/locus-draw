@@ -652,7 +652,7 @@
       "name": "Sequence",
       "family": "Work and time",
       "readerQuestion": "Who calls whom and which response returns first? Calls and responses between named participants.",
-      "whenToUse": "Give each participant a lifeline and place ordered calls and returns in successive time rows. Use `sequence.interaction` for a bounded trace.",
+      "whenToUse": "Give each participant a lifeline and place ordered calls, returns, self-messages, and optional phase dividers in successive time rows. Use `sequence.interaction` for bounded traces and ordered end-to-end handoffs without drawing a sparse grid.",
       "routes": [
         "plantuml",
         "js"
@@ -662,6 +662,7 @@
       "apiHints": [
         "@startuml",
         "buildDiagramSpec",
+        "inspectSceneQuality",
         "scene.write",
         "template: \"sequence.interaction\""
       ],
@@ -692,8 +693,8 @@
             "pngPath": "skills/locus-draw/assets/types/sequence/draw-code.png",
             "scenePath": "skills/locus-draw/assets/types/sequence/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/sequence/draw-code.mjs\" sequence-js.excalidraw",
-            "whenToUse": "Give each participant a lifeline and place ordered calls and returns in successive time rows. Use `sequence.interaction` for a bounded trace.",
-            "limits": "The template allows 2–6 participants and 1–12 messages. It arranges lifelines and line styles from participant order and `kind`. The message arrows are editable and unbound. Use the PlantUML route for richer sequence notation such as alternatives and loops, subject to transfer support."
+            "whenToUse": "Give each participant a lifeline and place ordered calls, returns, self-messages, and optional phase dividers in successive time rows. Use `sequence.interaction` for bounded traces and ordered end-to-end handoffs without drawing a sparse grid.",
+            "limits": "The template allows 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail notes, and 0–8 `phases` dividers. It arranges lifelines, phase bands, and line styles from participant order, message order, and `kind`. `buildDiagramSpec` emits a `LOW_READABILITY_SCALE` warning when rendered `13 px` message labels or `12 px` notes scale below `9.5 px` at `1280 px`; call `inspectSceneQuality(result.scene, { targetDisplayWidth })` to verify message and note readability at any intended viewing width (such as `728 px` or `1280 px`). The message arrows are editable and unbound. Use the PlantUML route for richer sequence notation such as alternatives and loops, subject to transfer support."
           }
         }
       ]

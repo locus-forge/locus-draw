@@ -9,7 +9,7 @@ dimensions, styling, routing, text fitting, geometry checks, and scene output.
 | Question | Use the strict template when | Use the custom path when |
 | --- | --- | --- |
 | Which internal containers and dependencies exist? | Authoring a new fact-based internal Container view with 2-6 containers and at most 8 relationships: `c4.container`. | Converting existing C4/PlantUML, preserving external actors or custom breadth, or exceeding the strict schema: semantic redraw with `layout.*`. |
-| What calls or returns happen, and in what order? | Input order plus `call`, `return`, and one optional note per message fully describe the interaction: `sequence.interaction`. | Concurrency, alternatives, loops, activation bars, or richer protocol semantics are load-bearing: custom layout or a more capable source format. |
+| What calls, handoffs, gates, or returns happen, and in what order? | Input order plus `call`, `return`, self-messages, optional `phases`, and one optional note per message describe the interaction or end-to-end handoff trace (prefer `sequence.interaction` over a sparse grid): `sequence.interaction`. | Concurrency, alternatives, loops, activation bars, or richer protocol semantics are load-bearing: custom layout or a more capable source format. |
 | Who owns each activity and handoff? | Use `flow.swimlane` for horizontal owner rows in a bounded acyclic workflow with 2–5 owners. | For top-down handoffs in owner columns, follow the [worked JS swimlane](js/type-swimlane.md). Use custom composition or split views for shapes and graphs outside the template limits. |
 | Which lanes act at which stage of the process? | The process reads as a ribbon: lanes crossed by ordered stages, optionally with cycles/retries, explicit phase bands, or more activities than `flow.swimlane` accepts: `flow.band`. | The flow needs more than 3 bands, 6 lanes, 12 stages, or 28 nodes: split it into views. |
 | Which combinations have high, low or missing measurements? | `chart.heatmap` lays out a rectangular numeric matrix and its scale. | For a matrix of roles and permissions, use the [access matrix](plantuml/type-dp-security-matrix.md). |
@@ -129,19 +129,30 @@ exposes a partial scene.
 
 ## `sequence.interaction`: ordered calls and returns
 
+Use `sequence.interaction` for ordered end-to-end handoffs, quality gates,
+self-checks, and phased interaction traces rather than stretching a sequential
+chain across a sparse lane-by-stage grid.
+
 Allowed fields and limits:
 
-- Root: `template`, `title`, `participants`, `messages`, optional `notes`, `palette`.
+- Root: `template`, `title`, `participants`, `messages`, optional `notes`,
+  `phases`, `palette`.
 - `title`: single-line, at most 80 characters.
 - Participants: 2-6; fields `id`, `name` (single-line, 60), optional `status`.
-- Messages: 1-12 in top-to-bottom semantic order; fields `id`, `from`, `to`,
+- Messages: 1-18 in top-to-bottom semantic order; fields `id`, `from`, `to`,
   `label` (single-line, 100), and optional `kind`, `status`.
 - `kind` is `call` or `return`; omitted `kind` defaults to `call`.
-- Notes: 0-8; fields `id`, `message`, `text` (single-line, 160). A message can
-  own at most one note.
-- Message endpoints reference participant IDs. Self-messages are invalid.
-  Repeated and reverse participant pairs are valid because message order is
-  semantic.
+- Self-messages (`from === to`) are valid and render as a compact right-side
+  U-loop beside the participant's lifeline.
+- Notes: 0-12; fields `id`, `message`, `text` (single-line, 160). A message can
+  own at most one note. Notes render in a measured right-hand rail connected by
+  dashed leaders.
+- Phases: 0-8; fields `id`, `beforeMessage`, `label` (single-line, 60). Each
+  phase renders a labeled dashed divider across the lifeline band immediately
+  before `beforeMessage`. A message can host at most one phase divider, and
+  phase IDs share the document's single ID namespace.
+- Message endpoints reference participant IDs. Repeated, reverse, and self
+  participant pairs are valid because message order is semantic.
 
 Minimal valid object for your JS/TS source:
 
@@ -179,15 +190,24 @@ const spec = {
 ```
 
 This v1 view structurally supports participant endpoints, message array order,
-and call/return kind. A note may mention concurrency, an alternative, or a
-loop, but that is annotation only: never claim native concurrency, `alt`, or
-`loop` semantics from this template.
+call/return kind, self-messages, and phase dividers. A note may mention
+concurrency, an alternative, or a loop, but that is annotation only:
+never claim native concurrency, `alt`, or `loop` semantics from this template.
 
-The compiler owns participant spacing, lifeline length, event rows, label
-fitting, colors, and arrow geometry. Participant order is left to right; message
-order is top to bottom. A `return` uses a dashed arrow, so direction is not
-encoded by color alone. Sequence specs never acquire or inspect an asset
-registry.
+The compiler owns participant spacing, lifeline length, event rows, phase
+dividers, right-rail notes, label fitting, colors, and arrow geometry.
+Participant order is left to right; message order is top to bottom. A `return`
+uses a dashed arrow, so direction is not encoded by color alone. Sequence specs
+never acquire or inspect an asset registry.
+
+`buildDiagramSpec` emits a `LOW_READABILITY_SCALE` warning (without failing
+`ok`) when actual message labels (`11–13 px`) or right-rail notes (`11–12 px`)
+scale below `9.5 px` at a `1280 px` display width. Run
+`inspectSceneQuality(result.scene, { targetDisplayWidth })` to check actual
+message and note sizes at the reader's intended viewing width (for example
+`728 px` in narrow panes or `1280 px` on desktop). When a wide trace warns,
+shorten participant or message labels, trim side-rail notes, or split the trace
+into focused views.
 
 ## `flow.swimlane`: bounded owner-handoff DAG
 
