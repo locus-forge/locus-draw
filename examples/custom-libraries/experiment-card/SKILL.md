@@ -15,11 +15,15 @@ responsible for layout, arrow routing, export, and visual verification.
 Run `npx --no-install locus-draw library show experiment-card --json` to inspect
 exact resolved module paths and component props:
 
-- Import tokens from `themes/research.mjs`: `RESEARCH_THEME`
+- Import tokens from `themes/research.mjs`: `RESEARCH_THEME` (and `STATUS_ALIASES`)
 - Import card builder from `components/experimentCard.mjs`:
   - `experimentCard(scene, x, y, props)` — returns a grouped `PlacedBlock` with
     `.withBindingTarget(frame)` and optional semantic HTML metadata (`id`,
-    `breadcrumb`, `kindLabel`, `statusLabel`).
+    `breadcrumb`, `kindLabel`, `statusLabel`, `labelWidth`).
+- Import data-driven comparison composite from `components/experimentComparison.mjs`:
+  - `experimentComparison(scene, spec, options)` — builds ordered cards and
+    directed lineage relations from one canonical spec, returning
+    `{ block, cards, edges, details, validation, renderHtml, toHtml }`.
 
 ## ADR-015 visual contract
 
@@ -29,7 +33,10 @@ exact resolved module paths and component props:
 2. **Equal-prominence statuses:** Render `development_candidate` (accepted),
    `no_candidate` (rejected), `economic_result_indeterminate` (indeterminate),
    `diagnostic` (`0-fit`), and `failed` at identical card scale and visibility.
-   Never hide or shrink negative or indeterminate outcomes.
+   Never hide or shrink negative or indeterminate outcomes. Accepted
+   `STATUS_ALIASES` are: `accepted` (`development_candidate`), `rejected`
+   (`no_candidate`), `indeterminate` (`economic_result_indeterminate`),
+   `0-fit` (`diagnostic`), `descriptive` (`diagnostic`), and `invalid` (`failed`).
 3. **Structured setup:** Populate `setup` with `hypothesis`, `baseline`,
    `horizon`, and pre-registered `decisionRule`.
 4. **Exact vector math:** Put target `y`, feature delta, model update, and
@@ -39,8 +46,11 @@ exact resolved module paths and component props:
    block-stability `gate` segments in `forecast`, and keep after-cost account
    replay metrics plus data/event `caveat` flags in `account`. Never merge both
    planes into a single composite score or leaderboard rank.
-6. **Interactive delivery:** Connect experiment lineage with
-   `layout.connectRouted(scene, parent, child, { bindings: true })`, verify with
-   `assertNativeBindings(scene.elements)`, and render interactive HTML via
-   `scene.toHtml({ layout: "split-right", initialSelection, headerMeta })` with
-   full protocol Markdown and source links attached in `details`.
+6. **Interactive delivery & offline evidence:** Prefer `experimentComparison(scene, spec, options)`
+   for 2-column grid or 1-column experiment lineages (use `diagram.flow` /
+   `@locus-forge/locus-draw/graph-layout` for dense or non-planar lineages).
+   Inline protocol Markdown (`protocolMarkdown` or `protocolRootDir` +
+   `protocolPath`) into `details` so offline HTML reports stay self-contained,
+   keep relative paths in `detail.sources` pills, and pass an optional pinned
+   revision `protocolBaseUrl` (`http(s)://...`) only when clickable external
+   links are desired.

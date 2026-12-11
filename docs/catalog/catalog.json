@@ -2608,7 +2608,7 @@
       "name": "experiment-card",
       "version": "1.0.0",
       "schemaVersion": 1,
-      "description": "ADR-015 structured ML experiment cards with 3-second idea header, setup rows, monospace math block, and separated RMSE vs account planes.",
+      "description": "ADR-015 structured ML experiment cards and data-driven comparison composite with setup rows, monospace math, and separated RMSE vs account planes.",
       "manifestPath": "examples/custom-libraries/experiment-card/library.json",
       "readmePath": "examples/custom-libraries/experiment-card/README.md",
       "guidancePath": "examples/custom-libraries/experiment-card/SKILL.md",
@@ -2658,7 +2658,31 @@
               "name": "status",
               "type": "\"development_candidate\" | \"no_candidate\" | \"economic_result_indeterminate\" | \"diagnostic\" | \"failed\"",
               "required": true,
-              "description": "Equal-prominence ADR-015 verdict status"
+              "description": "Equal-prominence ADR-015 verdict status (also accepts STATUS_ALIASES: accepted, rejected, indeterminate, 0-fit, descriptive, invalid)"
+            },
+            {
+              "name": "statusLabel",
+              "type": "string",
+              "required": false,
+              "description": "Single-line badge text override (defaults to the status palette label)"
+            },
+            {
+              "name": "breadcrumb",
+              "type": "string[]",
+              "required": false,
+              "description": "Semantic inspector breadcrumb segments when id is set"
+            },
+            {
+              "name": "kindLabel",
+              "type": "string",
+              "required": false,
+              "description": "Semantic inspector kind label when id is set"
+            },
+            {
+              "name": "labelWidth",
+              "type": "number",
+              "required": false,
+              "description": "Setup key-value label column width in px (capped to 42% of inner width)"
             },
             {
               "name": "setup",
@@ -2697,24 +2721,48 @@
               "description": ""
             }
           ]
+        },
+        {
+          "name": "experimentComparison",
+          "kind": "composite",
+          "module": "examples/custom-libraries/experiment-card/components/experimentComparison.mjs",
+          "export": "experimentComparison",
+          "summary": "Signature: experimentComparison(scene, spec, options). Data-driven ADR-015 comparison composite with local 2-column grid or 1-column placement, obstacle-aware bound routing, fixed-frame renderBounds validation, and self-contained offline HTML details.",
+          "returns": "ExperimentComparisonResult",
+          "props": [
+            {
+              "name": "spec",
+              "type": "ExperimentComparisonSpec",
+              "required": true,
+              "description": "Header metadata, ordered experiment cards (each with stable semantic id separate from displayed experimentId), and directed lineage relations"
+            },
+            {
+              "name": "options",
+              "type": "{ x?, y?, layoutMode?, availableWidth?, cardWidth?, colGap?, rowGap?, outerGapBase?, outerGapStep?, renderBounds?, strictBounds?, protocolRootDir?, protocolBaseUrl?, validateBindings?, theme? }",
+              "required": false,
+              "description": "Optional placement origin, layoutMode (\"grid\" | \"column\"), width/spacing, fixed-frame renderBounds diagnostic check, contained protocolRootDir or pinned http(s) protocolBaseUrl, binding validation, and RESEARCH_THEME overrides"
+            }
+          ]
         }
       ],
       "examples": [
         {
           "name": "Ablation Comparison (ADR-015)",
           "path": "examples/custom-libraries/experiment-card/examples/ablation-comparison.mjs",
-          "summary": "Four-card ML ablation study (accepted, rejected, indeterminate, 0-fit diagnostic) producing editable .excalidraw and interactive split-right HTML/SVG."
+          "summary": "Four-card ML ablation study (accepted, rejected, indeterminate, 0-fit diagnostic) built with experimentComparison producing editable .excalidraw and self-contained split-right HTML/SVG."
         }
       ],
       "apiHints": [
         "AssetRegistry.fromConfig",
         "experimentCard",
+        "experimentComparison",
         "locus-draw library list",
         "locus-draw library show",
         "RESEARCH_THEME"
       ],
       "tags": [
         "card",
+        "composite",
         "custom-library",
         "experiment-card",
         "library",
@@ -2801,7 +2849,7 @@
           "kind": "frame",
           "module": "examples/custom-libraries/football-tactics/components/cards.mjs",
           "export": "drawPitch",
-          "summary": "Editable football pitch with markings, optional pressing zone, goal/corner SVGs, and club crest PNG.",
+          "summary": "Signature: drawPitch(scene, x, y, w, h, options). Editable football pitch with markings, optional pressing zone, goal/corner SVGs, and club crest PNG.",
           "returns": "PlacedBlock",
           "props": [
             {
@@ -2823,8 +2871,32 @@
               "description": ""
             },
             {
+              "name": "showCrest",
+              "type": "boolean",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "showGoals",
+              "type": "boolean",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "showCorners",
+              "type": "boolean",
+              "required": false,
+              "description": ""
+            },
+            {
               "name": "registry",
               "type": "AssetRegistry",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "theme",
+              "type": "typeof PITCH_THEME",
               "required": false,
               "description": ""
             }
@@ -2863,6 +2935,12 @@
               "description": ""
             },
             {
+              "name": "icon",
+              "type": "string",
+              "required": false,
+              "description": "Pack icon ID (e.g. player_jersey or goalkeeper_gloves)"
+            },
+            {
               "name": "hasBall",
               "type": "boolean",
               "required": false,
@@ -2871,6 +2949,36 @@
             {
               "name": "isCaptain",
               "type": "boolean",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "width",
+              "type": "number",
+              "required": false,
+              "description": "Card width in px (defaults to 148 with badge, 134 otherwise)"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "required": false,
+              "description": "Stroke and icon tint override"
+            },
+            {
+              "name": "registry",
+              "type": "AssetRegistry",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "theme",
+              "type": "typeof PITCH_THEME",
               "required": false,
               "description": ""
             }
@@ -2884,6 +2992,12 @@
           "summary": "Measured sidebar coaching note card built on fitCard with icon header and auto-wrapping bullets.",
           "returns": "PlacedBlock",
           "props": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
             {
               "name": "title",
               "type": "string",
@@ -2905,6 +3019,30 @@
             {
               "name": "width",
               "type": "number",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "accentColor",
+              "type": "string",
+              "required": false,
+              "description": "Frame stroke and header icon tint override"
+            },
+            {
+              "name": "fillColor",
+              "type": "string",
+              "required": false,
+              "description": "Card surface fill override"
+            },
+            {
+              "name": "registry",
+              "type": "AssetRegistry",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "theme",
+              "type": "typeof PITCH_THEME",
               "required": false,
               "description": ""
             }
@@ -2939,6 +3077,36 @@
             {
               "name": "to",
               "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "color",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "dashed",
+              "type": "boolean",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "strokeWidth",
+              "type": "number",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "labelOffset",
+              "type": "{ dx?, dy? }",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "theme",
+              "type": "typeof PITCH_THEME",
               "required": false,
               "description": ""
             }
@@ -3014,6 +3182,12 @@
               "description": ""
             },
             {
+              "name": "height",
+              "type": "number",
+              "required": false,
+              "description": ""
+            },
+            {
               "name": "done",
               "type": "number",
               "required": false,
@@ -3032,6 +3206,12 @@
               "description": "Fractional progress 0..1 when done/total are omitted"
             },
             {
+              "name": "progressLabel",
+              "type": "string",
+              "required": false,
+              "description": "Explicit completion label override (defaults to done/total or percentage)"
+            },
+            {
               "name": "priority",
               "type": "\"P0\" | \"P1\" | \"P2\"",
               "required": false,
@@ -3044,6 +3224,12 @@
               "description": ""
             },
             {
+              "name": "statusLabel",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
               "name": "id",
               "type": "string",
               "required": false,
@@ -3052,6 +3238,12 @@
             {
               "name": "parentId",
               "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "theme",
+              "type": "typeof GANTT_THEME",
               "required": false,
               "description": ""
             }
@@ -3094,6 +3286,18 @@
               "type": "string",
               "required": false,
               "description": ""
+            },
+            {
+              "name": "statusLabel",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "theme",
+              "type": "typeof GANTT_THEME",
+              "required": false,
+              "description": ""
             }
           ]
         },
@@ -3130,8 +3334,50 @@
               "description": ""
             },
             {
+              "name": "path",
+              "type": "\"orthogonal\" | \"straight\" | \"outer\"",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "obstacles",
+              "type": "PlacedBlock[]",
+              "required": false,
+              "description": ""
+            },
+            {
               "name": "id",
               "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "fromId",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "toId",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "parentId",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "statusLabel",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "theme",
+              "type": "typeof GANTT_THEME",
               "required": false,
               "description": ""
             }
@@ -3180,6 +3426,12 @@
               "type": "string[]",
               "required": false,
               "description": ""
+            },
+            {
+              "name": "theme",
+              "type": "typeof GANTT_THEME",
+              "required": false,
+              "description": ""
             }
           ]
         },
@@ -3188,7 +3440,7 @@
           "kind": "composite",
           "module": "examples/custom-libraries/prioritized-gantt/components/gantt.mjs",
           "export": "prioritizedGantt",
-          "summary": "High-level Prioritized Gantt roadmap builder emitting editable Excalidraw scenes and split-right interactive HTML.",
+          "summary": "Signature: prioritizedGantt(scene, spec, options). High-level Prioritized Gantt roadmap builder emitting editable Excalidraw scenes and split-right interactive HTML.",
           "returns": "PrioritizedGanttResult",
           "props": [
             {
@@ -3198,10 +3450,10 @@
               "description": "Columns, P0/P1/P2 lanes, tasks, milestones, and dependencies"
             },
             {
-              "name": "theme",
-              "type": "typeof GANTT_THEME",
+              "name": "options",
+              "type": "{ x?, y?, gutterWidth?, columnWidth?, trackHeight?, barHeight?, laneBodyPaddingY?, laneGap?, validateBindings?, theme? }",
               "required": false,
-              "description": ""
+              "description": "Optional placement origin, lane/bar spacing, binding validation toggle, and GANTT_THEME overrides"
             }
           ]
         }
