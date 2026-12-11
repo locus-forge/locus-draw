@@ -201,13 +201,18 @@ uses a dashed arrow, so direction is not encoded by color alone. Sequence specs
 never acquire or inspect an asset registry.
 
 `buildDiagramSpec` emits a `LOW_READABILITY_SCALE` warning (without failing
-`ok`) when actual message labels (`11–13 px`) or right-rail notes (`11–12 px`)
-scale below `9.5 px` at a `1280 px` display width. Run
-`inspectSceneQuality(result.scene, { targetDisplayWidth })` to check actual
-message and note sizes at the reader's intended viewing width (for example
-`728 px` in narrow panes or `1280 px` on desktop). When a wide trace warns,
-shorten participant or message labels, trim side-rail notes, or split the trace
-into focused views.
+`ok`) when authored message labels (`11–13 px`) or right-rail notes (`11–12 px`)
+scale below `9.5 px` at a `1280 px` display width against the fitted HTML/SVG
+frame (including stroke extents and default padding: `24 px`, or `20 px` for
+`t3-html`). Run `inspectSceneQuality(result.scene, { targetDisplayWidth })`
+(also preserved through `toObject()` and `toSnapshot()`) to verify those same
+fitted message and note sizes at the reader's intended viewing width (for
+example `728 px` in narrow panes or `1280 px` on desktop). General scenes and
+reloaded raw `.excalidraw` JSON—which drops in-memory `sequenceText` metadata to
+keep the Excalidraw file format byte-compatible—use `inspectSceneQuality`'s
+content-bounds primary-font check instead. When a wide trace warns, shorten
+participant or message labels, trim side-rail notes, or split the trace into
+focused views.
 
 ## `flow.swimlane`: bounded owner-handoff DAG
 

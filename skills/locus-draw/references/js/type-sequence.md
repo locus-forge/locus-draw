@@ -57,12 +57,15 @@ The [template](../semantic-templates.md#sequenceinteraction-ordered-calls-and-re
 allows 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail
 notes, and 0–8 `phases` dividers. It arranges lifelines, phase bands, and line
 styles from participant order, message order, and `kind`. `buildDiagramSpec`
-emits a `LOW_READABILITY_SCALE` warning when rendered `13 px` message labels or
-`12 px` notes scale below `9.5 px` at `1280 px`; call
-`inspectSceneQuality(result.scene, { targetDisplayWidth })` to verify message
-and note readability at any intended viewing width (such as `728 px` or
-`1280 px`). The message arrows are editable and unbound. Use the
-[PlantUML route](../plantuml/type-sequence.md) for richer sequence notation
+emits a `LOW_READABILITY_SCALE` warning when authored `13 px` message labels or
+`12 px` notes scale below `9.5 px` at `1280 px` against the fitted HTML/SVG
+frame (including default export padding); call
+`inspectSceneQuality(result.scene, { targetDisplayWidth })` on the built scene
+(or its `toObject()` / `toSnapshot()` copy) to verify fitted message and note
+readability at any intended viewing width (such as `728 px` or `1280 px`). Raw
+reloaded `.excalidraw` JSON omits in-memory metadata and falls back to the
+generic content-bounds check. The message arrows are editable and unbound. Use
+the [PlantUML route](../plantuml/type-sequence.md) for richer sequence notation
 such as alternatives and loops, subject to transfer support.
 
 ## Run the example
