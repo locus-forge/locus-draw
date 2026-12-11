@@ -9,9 +9,9 @@ dimensions, styling, routing, text fitting, geometry checks, and scene output.
 | Question | Use the strict template when | Use the custom path when |
 | --- | --- | --- |
 | Which internal containers and dependencies exist? | Authoring a new fact-based internal Container view with 2-6 containers and at most 8 relationships: `c4.container`. | Converting existing C4/PlantUML, preserving external actors or custom breadth, or exceeding the strict schema: semantic redraw with `layout.*`. |
-| What calls or returns happen, and in what order? | Input order plus `call`, `return`, and one optional note per message fully describe the interaction: `sequence.interaction`. | Concurrency, alternatives, loops, activation bars, or richer protocol semantics are load-bearing: custom layout or a more capable source format. |
-| Who owns each activity and handoff? | Use `flow.swimlane` for horizontal owner rows in a bounded acyclic workflow with 2–5 owners. | For top-down handoffs in owner columns, follow the [worked JS swimlane](js/type-swimlane.md). Use custom composition or split views for shapes and graphs outside the template limits. |
-| Which lanes act at which stage of the process? | The process reads as a ribbon: lanes crossed by ordered stages, optionally with cycles/retries, explicit phase bands, or more activities than `flow.swimlane` accepts: `flow.band`. | The flow needs more than 3 bands, 6 lanes, 12 stages, or 28 nodes: split it into views. |
+| What calls, handoffs, gates, or returns happen, and in what order? | Default choice for end-to-end processes, handoffs, and quality gates when ordered `call`, `return`, and optional notes describe the flow: `sequence.interaction` (or PlantUML `sequence` for alternatives, loops, or richer protocol syntax). | Concurrency, alternatives, loops, activation bars, or richer protocol semantics in JS: custom layout or PlantUML `sequence`. |
+| Who owns each activity and handoff? | Use `flow.swimlane` for horizontal owner rows in a bounded acyclic workflow with 2–5 owners when owner columns matter more than message order. | Default end-to-end handoffs and quality gates to `sequence` (`sequence.interaction` or PlantUML `sequence`). For top-down handoffs in owner columns, follow the [worked JS swimlane](js/type-swimlane.md). Use custom composition or split views for shapes and graphs outside the template limits. |
+| Which distinct owners act concurrently across ordered process stages? | Only when the process is a genuinely dense lane × stage matrix (passing the hard stop conditions below) with cycles/retries, explicit phase bands, or more activities than `flow.swimlane` accepts: `flow.band`. | End-to-end processes, handoffs, and quality gates default to `sequence` (`sequence.interaction` or PlantUML `sequence`). Do not use `flow.band` if any hard stop condition below triggers; split views above 3 bands, 6 lanes, 12 stages, or 28 nodes. |
 | Which combinations have high, low or missing measurements? | `chart.heatmap` lays out a rectangular numeric matrix and its scale. | For a matrix of roles and permissions, use the [access matrix](plantuml/type-dp-security-matrix.md). |
 
 Use a strict template when it preserves the meaning and its built-in layout
@@ -256,14 +256,29 @@ cannot pass a flag that disables them, and failures are reported as
 
 ## `flow.band`: banded process ribbon
 
-Use this template when the flow is lanes crossed by ordered stages — the shape
-that used to force hand-placed coordinates and a manually offset second row.
+Use this template **only** when the flow is a genuinely dense matrix of distinct
+concurrent owners crossed by ordered stages. End-to-end processes, linear
+handoffs, and quality gates default to **`sequence`** (`sequence.interaction` or
+PlantUML `sequence`), not `flow.band`.
+
+**Hard stop conditions — do NOT use `flow.band` when any of these holds:**
+
+1. Matrix cell occupancy is `< 45–50%` (a sparse diagonal staircase).
+2. `> 50%` of stages have only `1` active lane (a sequential chain disguised as a matrix).
+3. Lanes are internal subsystems or ADRs of a single service rather than genuinely
+   distinct concurrent owners or actors.
+
+When any stop condition triggers, switch to `sequence` (`sequence.interaction`
+or PlantUML `sequence`) or custom JS composition instead of forcing the flow
+into a sparse band matrix.
 
 Allowed fields and limits:
 
-- Root: `template`, `title`, optional `subtitle`, `palette`, `legend`, `layout`,
-  plus `lanes`, `stages`, `nodes`, `transitions` are not used here — connections
-  are `edges`.
+- Root: `template`, `title`, optional `subtitle`, `palette`, `legend`, `locale`,
+  `layout`, plus `lanes`, `stages`, `nodes`, and `edges` (`transitions` are not
+  used here).
+- `locale`: `"en"` (default) or `"ru"`. Localizes the generated legend heading
+  and entries deterministically without reading host `Intl` settings.
 - `title`: single-line, at most 80 characters; `subtitle` at most 120.
 - Lanes: 2-6; fields `id`, `label` (48), optional `sublabel` (48).
 - Stages: 1-12; fields `id`, optional `label` (32). Stage order is the array
@@ -399,8 +414,10 @@ agent authoring workflow.
 4. If the same semantic limit remains, use the honest fallback: split the case
    or switch to the path named in the selection table. A concurrency /
    alternative / loop requirement or an over-cap case is a view-selection
-   failure, not geometry to patch. A cycle or explicit phase structure in a
-   `flow.swimlane` spec is not a fallback case at all — it is `flow.band`.
+   failure, not geometry to patch. Default end-to-end processes, handoffs, and
+   quality gates to `sequence` (`sequence.interaction` or PlantUML `sequence`),
+   and only reach for `flow.band` when the flow satisfies its dense-matrix stop
+   conditions.
 
 After success, inspect the rendered image for readable scale, clear reading
 order, clipped text, arrow-through-card collisions, and whether the visual
