@@ -4,7 +4,7 @@ import { ColorRole, Colors, isColorRole, resolveColor } from "./colors.js";
 import { Bounds, ElementLike, LONG_EDGE_COLOR, LONG_EDGE_LENGTH, PlacedBlock, PointTuple, boundsFor, polylineLength, translate } from "./bounds.js";
 import { NodeCardSpec, NodeSide, PlacedNodeCard, nodeCard } from "./node.js";
 import { TextBoxOptions, fitText, textBox } from "./text.js";
-import { mergeElementMeta } from "./htmlMeta.js";
+import { mergeElementMeta, setElementFitOverflow } from "./htmlMeta.js";
 import { ContentCardRow, FitCardOptions, fitCard } from "../card/fit.js";
 import {
   DiagramEdge,
@@ -812,6 +812,9 @@ function annotationCard(
   const elements: ElementLike[] = [];
   const texts: ElementLike[] = [];
   const frame = scene.rect(spec.x, spec.y, cardFit.width, cardFit.height, { color, strokeWidth: 1 });
+  if (cardFit.overflowed) {
+    setElementFitOverflow(frame, { id: spec.id, warnings: cardFit.warnings });
+  }
   elements.push(frame);
 
   let icon: ElementLike | null = null;
