@@ -89,6 +89,16 @@ function formatOverflowPx(actual: number, limit: number): number {
   return cleaned > 0 ? cleaned : diff;
 }
 
+function isTextInsideRect(text: ElementLike, rect: ElementLike): boolean {
+  const rx = Number(rect.x ?? 0);
+  const ry = Number(rect.y ?? 0);
+  const rw = Number(rect.width ?? 0);
+  const rh = Number(rect.height ?? 0);
+  const tx = Number(text.x ?? 0);
+  const ty = Number(text.y ?? 0);
+  return tx >= rx - 2 && tx <= rx + rw + 2 && ty >= ry - 2 && ty <= ry + rh + 2;
+}
+
 const STOPWORDS = new Set([
   "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "in", "into",
   "is", "it", "of", "on", "or", "that", "the", "to", "with", "all", "each", "via",
@@ -204,10 +214,24 @@ export function inspectSceneQuality(
 
   // Identify likely header texts (top 12% of scene & large title or subtitle)
   const headerCutoff = sceneBounds.top + Math.min(90, height * 0.14);
+  const minCardTop = cardRects.length > 0
+    ? Math.min(...cardRects.map((r) => Number(r.y ?? 0)))
+    : Number.POSITIVE_INFINITY;
   const bodyTexts = texts.filter((t) => {
     const ty = Number(t.y ?? 0);
+    const th = Number(t.height ?? 0);
     const fs = Number(t.fontSize ?? 16);
     if (ty <= headerCutoff && fs >= 20) return false;
+    // Exclude shrunk diagram titles (e.g. long sequence titles shrunk to 18px) sitting above all cards.
+    if (
+      ty <= headerCutoff
+      && fs >= 18
+      && cardRects.length > 0
+      && ty + th <= minCardTop + 2
+      && !cardRects.some((r) => isTextInsideRect(t, r))
+    ) {
+      return false;
+    }
     return true;
   });
 
@@ -220,12 +244,77 @@ export function inspectSceneQuality(
     return txt.length > 0;
   });
 
+  // Sequence diagrams render message labels at 11-13px and note text at 11-12px below vertical
+  // dashed lifelines; measure those actual labels instead of only 14-17px participant headers.
+  const arrows = elements.filter((e) => e.type === "arrow");
+  const dashedLines = elements.filter(
+    (e) => e.type === "line" && e.strokeStyle === "dashed",
+  );
+  const verticalLifelineBounds = dashedLines
+    .map((line) => boundsFor([line]))
+    .filter((b) => b.width <= 2 && b.height >= 40);
+  const horizontalDashedBounds = dashedLines
+    .map((line) => boundsFor([line]))
+    .filter((b) => b.width >= 40 && b.height <= 2);
+  const isSequenceScene = verticalLifelineBounds.length >= 2 && arrows.length >= 1;
+
+  let sequenceMinMessageFont: number | null = null;
+  let sequenceMinNoteFont: number | null = null;
+  if (isSequenceScene) {
+    const lifelineTop = Math.min(...verticalLifelineBounds.map((b) => b.top));
+    const maxLifelineX = Math.max(...verticalLifelineBounds.map((b) => b.right));
+    const isPhaseBannerRect = (rect: ElementLike): boolean => {
+      const rx = Number(rect.x ?? 0);
+      const ry = Number(rect.y ?? 0);
+      const rw = Number(rect.width ?? 0);
+      const rh = Number(rect.height ?? 0);
+      return rx < maxLifelineX && horizontalDashedBounds.some(
+        (lb) => lb.top >= ry && lb.top <= ry + rh && lb.left <= rx + 2 && lb.right >= rx + rw - 2,
+      );
+    };
+    const sequenceMessageTexts = bodyTexts.filter((t) => {
+      const ty = Number(t.y ?? 0);
+      const fs = Number(t.fontSize ?? 13);
+      const txt = String(t.text ?? "").trim();
+      if (ty < lifelineTop - 2) return false;
+      if (fs < 10 || txt.length === 0 || /^\d+\/\d+/.test(txt)) return false;
+      return !cardRects.some((r) => isTextInsideRect(t, r));
+    });
+    const sequenceNoteTexts = bodyTexts.filter((t) => {
+      const ty = Number(t.y ?? 0);
+      const fs = Number(t.fontSize ?? 12);
+      const txt = String(t.text ?? "").trim();
+      if (ty < lifelineTop - 2) return false;
+      if (fs < 10 || txt.length === 0 || /^\d+\/\d+/.test(txt)) return false;
+      const hostRect = cardRects.find((r) => isTextInsideRect(t, r));
+      if (!hostRect || isPhaseBannerRect(hostRect)) return false;
+      const hasLargerTitleInside = texts.some(
+        (other) => isTextInsideRect(other, hostRect) && Number(other.fontSize ?? 14) >= 13.5,
+      );
+      return !hasLargerTitleInside;
+    });
+    if (sequenceMessageTexts.length > 0) {
+      sequenceMinMessageFont = Math.min(
+        ...sequenceMessageTexts.map((t) => Number(t.fontSize ?? 13)),
+      );
+    }
+    if (sequenceNoteTexts.length > 0) {
+      sequenceMinNoteFont = Math.min(
+        ...sequenceNoteTexts.map((t) => Number(t.fontSize ?? 12)),
+      );
+    }
+  }
+
   const estimatedNodeCount = options.nodeCount ?? Math.max(1, cardRects.length > 0 ? Math.max(cardRects.length, primaryTexts.length) : primaryTexts.length);
   const areaPerNodePx2 = Math.round(areaPx2 / estimatedNodeCount);
 
-  const minPrimaryFontSize = primaryTexts.length > 0
-    ? Math.min(...primaryTexts.map((t) => Number(t.fontSize ?? 14)))
-    : null;
+  const sequenceContentFonts = [sequenceMinMessageFont, sequenceMinNoteFont]
+    .filter((v): v is number => v !== null);
+  const minPrimaryFontSize = sequenceContentFonts.length > 0
+    ? Math.min(...sequenceContentFonts)
+    : primaryTexts.length > 0
+      ? Math.min(...primaryTexts.map((t) => Number(t.fontSize ?? 14)))
+      : null;
   const scaleWidth = targetHeight !== undefined ? Math.max(1, sceneBounds.width) : width;
   const scaleHeight = Math.max(1, sceneBounds.height);
   const widthScale = targetWidth / scaleWidth;
@@ -234,6 +323,12 @@ export function inspectSceneQuality(
   const heightLimited = targetHeight !== undefined && heightScale < widthScale;
   const effectiveFontAtTargetWidth = minPrimaryFontSize !== null
     ? Number((minPrimaryFontSize * scaleAtTarget).toFixed(1))
+    : null;
+  const effectiveSequenceMessageFont = sequenceMinMessageFont !== null
+    ? Number((sequenceMinMessageFont * scaleAtTarget).toFixed(1))
+    : null;
+  const effectiveSequenceNoteFont = sequenceMinNoteFont !== null
+    ? Number((sequenceMinNoteFont * scaleAtTarget).toFixed(1))
     : null;
 
   const wordCounts = primaryTexts.map((t) =>
@@ -348,17 +443,37 @@ export function inspectSceneQuality(
           limitingAxis: heightLimited ? "height" : "width",
         }
       : { effectiveFontAtTargetWidth, targetWidth, width };
+    if (effectiveSequenceMessageFont !== null) {
+      readabilityDetails.effectiveMessageFont = effectiveSequenceMessageFont;
+    }
+    if (effectiveSequenceNoteFont !== null) {
+      readabilityDetails.effectiveNoteFont = effectiveSequenceNoteFont;
+    }
+    const isSequenceReadability = sequenceContentFonts.length > 0;
+    const sequenceSubject = effectiveSequenceMessageFont !== null && effectiveSequenceNoteFont !== null
+      ? `Sequence message labels (${effectiveSequenceMessageFont}px) and notes (${effectiveSequenceNoteFont}px)`
+      : effectiveSequenceMessageFont !== null
+        ? `Sequence message labels (${effectiveSequenceMessageFont}px)`
+        : `Sequence note text (${effectiveSequenceNoteFont}px)`;
     if (effectiveFontAtTargetWidth < 9.5) {
       penalty += 20;
       findings.push({
         code: "EFFECTIVE_READABILITY_FLOOR",
         severity: "fail",
-        message: heightLimited
-          ? `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
-          : `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width (canvas width ${width}px).`,
-        suggestion: heightLimited
-          ? "Reduce overall canvas height (compact vertical rows, wrap into columns, or tighten vertical gaps) or increase node font size."
-          : "Reduce overall canvas width (use compact single-line nodes or fewer horizontal columns) or increase node font size.",
+        message: isSequenceReadability
+          ? heightLimited
+            ? `${sequenceSubject} shrink below readable floor at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
+            : `${sequenceSubject} shrink below readable floor at ${targetWidth}px display width (canvas width ${width}px).`
+          : heightLimited
+            ? `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
+            : `Primary node font shrinks to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width (canvas width ${width}px).`,
+        suggestion: isSequenceReadability
+          ? heightLimited
+            ? "Split the sequence into focused views or fewer message rows so message and note labels remain readable inside the target frame."
+            : "Shorten participant or message labels, reduce participants or side-rail notes, or split the trace into focused views."
+          : heightLimited
+            ? "Reduce overall canvas height (compact vertical rows, wrap into columns, or tighten vertical gaps) or increase node font size."
+            : "Reduce overall canvas width (use compact single-line nodes or fewer horizontal columns) or increase node font size.",
         details: readabilityDetails,
       });
     } else if (effectiveFontAtTargetWidth < 11.5) {
@@ -366,12 +481,20 @@ export function inspectSceneQuality(
       findings.push({
         code: "EFFECTIVE_READABILITY_FLOOR",
         severity: "warn",
-        message: heightLimited
-          ? `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
-          : `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width.`,
-        suggestion: heightLimited
-          ? "Tighten vertical height or bump leaf font size slightly for crisp reading inside the target frame."
-          : "Tighten horizontal width or bump leaf font size slightly for crisp reading in docs/chat.",
+        message: isSequenceReadability
+          ? heightLimited
+            ? `${sequenceSubject} scale down at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
+            : `${sequenceSubject} scale down at ${targetWidth}px display width.`
+          : heightLimited
+            ? `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}×${targetHeight}px display frame (height-limited; canvas ${width}×${height}px).`
+            : `Primary node font scales to ${effectiveFontAtTargetWidth}px at ${targetWidth}px display width.`,
+        suggestion: isSequenceReadability
+          ? heightLimited
+            ? "Tighten the trace or split into focused views for crisp message and note reading inside the target frame."
+            : "Shorten participant or message labels, or split the trace for crisp message and note reading at the intended display width."
+          : heightLimited
+            ? "Tighten vertical height or bump leaf font size slightly for crisp reading inside the target frame."
+            : "Tighten horizontal width or bump leaf font size slightly for crisp reading in docs/chat.",
         details: readabilityDetails,
       });
     }

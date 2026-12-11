@@ -7,6 +7,8 @@ export type ElementTextRole = "title" | "body" | "note" | "code";
 
 export interface ElementSemanticMeta {
   role?: ColorRole;
+  /** When true, adaptive HTML adapts the element's authored paint instead of inheriting the binding role color. */
+  preserveColor?: boolean;
   semanticId?: string;
   kind?: "node" | "edge" | "area";
   title?: string;
@@ -77,4 +79,36 @@ export function setElementFitOverflow(element: ElementLike, meta: ElementFitOver
 
 export function getElementFitOverflow(element: ElementLike): ElementFitOverflowMeta | undefined {
   return elementFitOverflowMap.get(element);
+}
+
+export interface NodeCardRoleTarget {
+  frame: ElementLike;
+  texts: ElementLike[];
+  icon: ElementLike | null;
+  badge?: { frame: ElementLike; text: ElementLike } | null;
+}
+
+export function applyCardRoleMeta(card: NodeCardRoleTarget, role: ColorRole): void {
+  mergeElementMeta(card.frame, { role });
+  if (card.icon) {
+    mergeElementMeta(card.icon, { role });
+    const provenance = getAssetProvenance(card.icon);
+    if (provenance) {
+      setAssetProvenance(card.icon, { ...provenance, tintRole: role });
+    }
+  }
+  if (card.badge) {
+    mergeElementMeta(card.badge.frame, { role });
+    mergeElementMeta(card.badge.text, { role });
+  }
+  for (const textElement of card.texts) {
+    if (textElement === card.badge?.text) {
+      continue;
+    }
+    if (getElementMeta(textElement)?.textRole === "title") {
+      mergeElementMeta(textElement, { role });
+    } else {
+      mergeElementMeta(textElement, { role: "default", textRole: "body" });
+    }
+  }
 }

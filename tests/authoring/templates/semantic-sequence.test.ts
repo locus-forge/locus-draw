@@ -79,6 +79,7 @@ describe("sequence.interaction validation contract", () => {
       }],
       notes: [],
     });
+    expect("phases" in result.value).toBe(false);
     expect(result.diagnostics).toEqual([]);
   });
 
@@ -113,6 +114,19 @@ describe("sequence.interaction validation contract", () => {
       }),
       "$.notes[0].invented",
     ],
+    [
+      "phase",
+      (value: SequenceInteractionSpec) => ({
+        ...value,
+        phases: [{
+          id: "phase-1",
+          beforeMessage: value.messages[0].id,
+          label: "Setup",
+          invented: true,
+        }],
+      }),
+      "$.phases[0].invented",
+    ],
   ])("rejects unknown fields at the %s level", (_level, mutate, path) => {
     expectDiagnostic(mutate(spec(2, 1)), "UNKNOWN_FIELD", path);
   });
@@ -130,15 +144,40 @@ describe("sequence.interaction validation contract", () => {
 
     expectDiagnostic(spec(1, 1), "INVALID_PARTICIPANT_COUNT", "$.participants");
     expectDiagnostic(spec(6, 0), "INVALID_MESSAGE_COUNT", "$.messages");
-    expectDiagnostic(spec(6, 13), "INVALID_MESSAGE_COUNT", "$.messages");
+    expect(validateDiagramSpec(spec(6, 18)).ok).toBe(true);
+    expectDiagnostic(spec(6, 19), "INVALID_MESSAGE_COUNT", "$.messages");
 
-    const tooManyNotes = spec(2, 9);
-    tooManyNotes.notes = tooManyNotes.messages.slice(0, 9).map((message, index) => ({
+    const maxNotes = spec(2, 13);
+    maxNotes.notes = maxNotes.messages.slice(0, 12).map((message, index) => ({
+      id: `note-${index}`,
+      message: message.id,
+      text: `note ${index}`,
+    }));
+    expect(validateDiagramSpec(maxNotes).ok).toBe(true);
+
+    const tooManyNotes = spec(2, 13);
+    tooManyNotes.notes = tooManyNotes.messages.slice(0, 13).map((message, index) => ({
       id: `note-${index}`,
       message: message.id,
       text: `note ${index}`,
     }));
     expectDiagnostic(tooManyNotes, "INVALID_NOTE_COUNT", "$.notes");
+
+    const maxPhases = spec(2, 9);
+    maxPhases.phases = maxPhases.messages.slice(0, 8).map((message, index) => ({
+      id: `phase-${index}`,
+      beforeMessage: message.id,
+      label: `Phase ${index + 1}`,
+    }));
+    expect(validateDiagramSpec(maxPhases).ok).toBe(true);
+
+    const tooManyPhases = spec(2, 9);
+    tooManyPhases.phases = tooManyPhases.messages.slice(0, 9).map((message, index) => ({
+      id: `phase-${index}`,
+      beforeMessage: message.id,
+      label: `Phase ${index + 1}`,
+    }));
+    expectDiagnostic(tooManyPhases, "INVALID_PHASE_COUNT", "$.phases");
 
     const invalidId = spec(2, 1);
     invalidId.messages[0].id = "1-invalid";
@@ -163,6 +202,14 @@ describe("sequence.interaction validation contract", () => {
       text: "x".repeat(161),
     }];
     expectDiagnostic(longNote, "STRING_TOO_LONG", "$.notes[0].text");
+
+    const longPhase = spec(2, 1);
+    longPhase.phases = [{
+      id: "phase-1",
+      beforeMessage: longPhase.messages[0].id,
+      label: "x".repeat(61),
+    }];
+    expectDiagnostic(longPhase, "STRING_TOO_LONG", "$.phases[0].label");
 
     const invalidSeed = validateDiagramSpec(spec(2, 1), { seed: 1.5 });
     expect(invalidSeed.diagnostics).toContainEqual(
@@ -207,11 +254,23 @@ describe("sequence.interaction validation contract", () => {
       }),
       "$.notes[0].text",
     ],
+    [
+      "phase label",
+      (value: SequenceInteractionSpec) => ({
+        ...value,
+        phases: [{
+          id: "phase-1",
+          beforeMessage: value.messages[0].id,
+          label: "First\nSecond",
+        }],
+      }),
+      "$.phases[0].label",
+    ],
   ])("rejects line breaks in %s before rendering", (_field, mutate, path) => {
     expectDiagnostic(mutate(spec(2, 1)), "INVALID_STRING", path);
   });
 
-  it("uses one id namespace across participants, messages, and notes", () => {
+  it("uses one id namespace across participants, messages, notes, and phases", () => {
     const duplicateMessage = spec(2, 1);
     duplicateMessage.messages[0].id = duplicateMessage.participants[0].id;
     expectDiagnostic(duplicateMessage, "DUPLICATE_ID", "$.messages[0].id");
@@ -223,9 +282,22 @@ describe("sequence.interaction validation contract", () => {
       text: "Important",
     }];
     expectDiagnostic(duplicateNote, "DUPLICATE_ID", "$.notes[0].id");
+
+    const duplicatePhase = spec(2, 1);
+    duplicatePhase.notes = [{
+      id: "note-1",
+      message: duplicatePhase.messages[0].id,
+      text: "Important",
+    }];
+    duplicatePhase.phases = [{
+      id: "note-1",
+      beforeMessage: duplicatePhase.messages[0].id,
+      label: "Phase 1",
+    }];
+    expectDiagnostic(duplicatePhase, "DUPLICATE_ID", "$.phases[0].id");
   });
 
-  it("rejects dangling endpoints, self messages, and invalid kinds", () => {
+  it("rejects dangling endpoints and invalid kinds while accepting self-messages", () => {
     const unknownFrom = spec(2, 1);
     unknownFrom.messages[0].from = "missing";
     expectDiagnostic(
@@ -244,7 +316,8 @@ describe("sequence.interaction validation contract", () => {
 
     const self = spec(2, 1);
     self.messages[0].to = self.messages[0].from;
-    expectDiagnostic(self, "SELF_MESSAGE", "$.messages[0].to");
+    const selfValidation = validateDiagramSpec(self);
+    expect(selfValidation.ok).toBe(true);
 
     const invalidKind = spec(2, 1);
     (invalidKind.messages[0] as { kind: string }).kind = "async";
@@ -252,6 +325,29 @@ describe("sequence.interaction validation contract", () => {
       invalidKind,
       "INVALID_MESSAGE_KIND",
       "$.messages[0].kind",
+    );
+  });
+
+  it("rejects dangling and duplicate phase targets and invalid phase containers", () => {
+    const notArray = { ...spec(2, 1), phases: "bad" };
+    expectDiagnostic(notArray, "INVALID_DOCUMENT", "$.phases");
+
+    const notObject = { ...spec(2, 1), phases: ["bad"] };
+    expectDiagnostic(notObject, "INVALID_DOCUMENT", "$.phases[0]");
+
+    const unknown = spec(2, 1);
+    unknown.phases = [{ id: "phase-1", beforeMessage: "missing", label: "Setup" }];
+    expectDiagnostic(unknown, "UNKNOWN_PHASE_MESSAGE", "$.phases[0].beforeMessage");
+
+    const duplicate = spec(2, 1);
+    duplicate.phases = [
+      { id: "phase-1", beforeMessage: duplicate.messages[0].id, label: "First" },
+      { id: "phase-2", beforeMessage: duplicate.messages[0].id, label: "Second" },
+    ];
+    expectDiagnostic(
+      duplicate,
+      "DUPLICATE_PHASE_MESSAGE",
+      "$.phases[1].beforeMessage",
     );
   });
 
@@ -308,13 +404,18 @@ describe("sequence.interaction validation contract", () => {
     }
   });
 
-  it("accepts the maximum participant, message, and note counts", () => {
-    const value = spec(6, 12);
-    const notedMessages = [...value.messages.slice(0, 7), value.messages.at(-1)!];
+  it("accepts the maximum participant, message, note, and phase counts", () => {
+    const value = spec(6, 18);
+    const notedMessages = [...value.messages.slice(0, 11), value.messages.at(-1)!];
     value.notes = notedMessages.map((message, index) => ({
       id: `note-${index + 1}`,
       message: message.id,
       text: `Constraint ${index + 1}`,
+    }));
+    value.phases = [0, 2, 5, 7, 10, 12, 15, 17].map((messageIndex, index) => ({
+      id: `phase-${index + 1}`,
+      beforeMessage: value.messages[messageIndex].id,
+      label: `Phase ${index + 1}`,
     }));
 
     const result = buildDiagramSpec(value, { seed: 91 });
@@ -322,11 +423,17 @@ describe("sequence.interaction validation contract", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.metadata.participants).toHaveLength(6);
-      expect(result.metadata.messages).toHaveLength(12);
-      expect(result.metadata.notes).toHaveLength(8);
+      expect(result.metadata.messages).toHaveLength(18);
+      expect(result.metadata.notes).toHaveLength(12);
+      expect(result.metadata.phases).toHaveLength(8);
       expect(result.metadata.notes[0].message).toBe(value.messages[0].id);
       expect(result.metadata.notes.at(-1)?.message).toBe(value.messages.at(-1)?.id);
       expect(result.geometry.ok).toBe(true);
+      expect(result.diagnostics).toContainEqual(expect.objectContaining({
+        severity: "warning",
+        code: "LOW_READABILITY_SCALE",
+        path: "$",
+      }));
     }
   });
 

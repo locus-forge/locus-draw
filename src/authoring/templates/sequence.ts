@@ -1,9 +1,13 @@
-import { Scene } from "../scene.js";
+import type { ColorRole } from "../colors.js";
+import { applyCardRoleMeta, mergeElementMeta } from "../htmlMeta.js";
+import { EXCALIFONT, Scene } from "../scene.js";
 import { measureText } from "../text.js";
+import { renderedTextWidth } from "../../presentation/cards/text.js";
 import {
   Bounds,
   ElementLike,
   PointTuple,
+  boundsFor,
   elementBounds,
 } from "../bounds.js";
 import { PlacedNodeCard, nodeCard } from "../node.js";
@@ -68,6 +72,12 @@ export interface SequenceNoteSpec {
   text: string;
 }
 
+export interface SequencePhaseSpec {
+  id: string;
+  beforeMessage: string;
+  label: string;
+}
+
 export interface SequenceInteractionSpec {
   template: "sequence.interaction";
   title: string;
@@ -75,6 +85,7 @@ export interface SequenceInteractionSpec {
   participants: SequenceParticipantSpec[];
   messages: SequenceMessageSpec[];
   notes?: SequenceNoteSpec[];
+  phases?: SequencePhaseSpec[];
 }
 
 export interface NormalizedSequenceMessageSpec {
@@ -93,6 +104,7 @@ export interface NormalizedSequenceInteractionSpec {
   participants: SequenceParticipantSpec[];
   messages: NormalizedSequenceMessageSpec[];
   notes: SequenceNoteSpec[];
+  phases?: SequencePhaseSpec[];
 }
 
 export type SequenceDiagramValidationResult =
@@ -139,6 +151,15 @@ export interface SequenceDiagramBuildMetadata {
     bounds: Bounds;
     leaderPoints: PointTuple[];
   }>;
+  phases?: Array<{
+    id: string;
+    beforeMessage: string;
+    label: string;
+    path: string;
+    elementIds: string[];
+    bounds: Bounds;
+    dividerPoints: PointTuple[];
+  }>;
 }
 
 export type SequenceDiagramBuildResult =
@@ -155,13 +176,25 @@ export type SequenceDiagramBuildResult =
       geometry?: ValidationResult;
     };
 
+interface PhasePlan {
+  fitted: FittedText;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  textWidth: number;
+  dividerPoints: PointTuple[];
+}
+
 interface MessagePlan {
   label: FittedText;
   labelX: number;
   labelY: number;
   labelWidth: number;
+  labelAlign: "center" | "left";
   arrowY: number;
   points: PointTuple[];
+  phase?: PhasePlan;
   note?: NotePlan;
   rowBottom: number;
 }
@@ -183,22 +216,35 @@ interface TitlePlan {
 interface RenderedSequence {
   participantBlocks: DiagramBlock[];
   noteBlocks: DiagramBlock[];
+  phaseBlocks: DiagramBlock[];
   edges: DiagramEdge[];
+  messageLabelElements: ElementLike[];
+  noteTextElements: ElementLike[];
   metadata: SequenceDiagramBuildMetadata;
 }
 
 type SemanticPalette = ReturnType<typeof resolveSemanticPalette>;
 
-const ROOT_FIELDS = ["template", "title", "palette", "participants", "messages", "notes"] as const;
+const ROOT_FIELDS = ["template", "title", "palette", "participants", "messages", "notes", "phases"] as const;
 const PARTICIPANT_FIELDS = ["id", "name", "status"] as const;
 const MESSAGE_FIELDS = ["id", "from", "to", "label", "kind", "status"] as const;
 const NOTE_FIELDS = ["id", "message", "text"] as const;
+const PHASE_FIELDS = ["id", "beforeMessage", "label"] as const;
+
+const MAX_MESSAGES = 18;
+const MAX_NOTES = 12;
+const MAX_PHASES = 8;
+/** Standard desktop display width for evaluating sequence message/note readability. */
+const READABILITY_TARGET_DISPLAY_WIDTH = 1280;
+/** Minimum effective px size for message/note text before warning on readability scale. */
+const READABILITY_FLOOR_PX = 9.5;
 
 const STRING_LIMITS = {
   title: 80,
   participantName: 60,
   messageLabel: 100,
   noteText: 160,
+  phaseLabel: 60,
 } as const;
 
 const TITLE_X = 64;
@@ -220,6 +266,15 @@ const LABEL_SIZE = 13;
 const LABEL_MIN_SIZE = 11;
 const LABEL_ARROW_GAP = 10;
 const EVENT_GAP = 44;
+const SELF_LOOP_WIDTH = 56;
+const SELF_LOOP_HEIGHT = 28;
+const SELF_LABEL_LEFT_INSET = 12;
+const SELF_NOTE_RAIL_GAP = 40;
+const PHASE_LABEL_SIZE = 12;
+const PHASE_LABEL_MIN_SIZE = 10;
+const PHASE_PILL_PADDING_X = 12;
+const PHASE_PILL_PADDING_Y = 5;
+const PHASE_DIVIDER_GAP = 22;
 const NOTE_WIDTH = 320;
 const NOTE_PADDING = 14;
 const NOTE_RAIL_GAP = 96;
@@ -258,6 +313,7 @@ export function validateSequenceDiagramSpec(
   const participants = validateParticipants(value, ids, diagnostics);
   const messages = validateMessages(value, participants ?? [], ids, diagnostics);
   const notes = validateNotes(value, messages ?? [], ids, diagnostics);
+  const phases = validatePhases(value, messages ?? [], ids, diagnostics);
   rejectUnknownFields(value, ROOT_FIELDS, "$", diagnostics);
   validateSeed(options.seed, diagnostics);
 
@@ -267,6 +323,7 @@ export function validateSequenceDiagramSpec(
     || !participants
     || !messages
     || !notes
+    || phases === null
   ) {
     return { ok: false, diagnostics };
   }
@@ -280,6 +337,7 @@ export function validateSequenceDiagramSpec(
       participants,
       messages,
       notes,
+      ...(phases !== undefined ? { phases } : {}),
     },
     diagnostics,
   };
@@ -302,7 +360,11 @@ export function buildSequenceDiagramSpec(
   const palette = resolveSemanticPalette(validation.value.palette);
   const rendered = renderSequence(scene, validation.value, palette);
   const geometry = validateDiagram({
-    blocks: [...rendered.participantBlocks, ...rendered.noteBlocks],
+    blocks: [
+      ...rendered.participantBlocks,
+      ...rendered.noteBlocks,
+      ...rendered.phaseBlocks,
+    ],
     edges: rendered.edges,
     gap: 20,
     tolerateEdgeLabelOverlap: true,
@@ -314,6 +376,13 @@ export function buildSequenceDiagramSpec(
   if (!geometry.ok) {
     return { ok: false, diagnostics, geometry };
   }
+  diagnostics.push(
+    ...sequenceReadabilityDiagnostics(
+      scene,
+      rendered.messageLabelElements,
+      rendered.noteTextElements,
+    ),
+  );
 
   return {
     ok: true,
@@ -405,11 +474,11 @@ function validateMessages(
     diagnostics.push(error("INVALID_DOCUMENT", path, "messages must be an array"));
     return null;
   }
-  if (root.messages.length < 1 || root.messages.length > 12) {
+  if (root.messages.length < 1 || root.messages.length > MAX_MESSAGES) {
     diagnostics.push(error(
       "INVALID_MESSAGE_COUNT",
       path,
-      "messages must contain between 1 and 12 entries",
+      `messages must contain between 1 and ${MAX_MESSAGES} entries`,
     ));
   }
 
@@ -456,9 +525,6 @@ function validateMessages(
         `${messagePath}.to`,
         `message endpoint '${to}' is not a participant id`,
       ));
-    }
-    if (from && to && from === to) {
-      diagnostics.push(error("SELF_MESSAGE", `${messagePath}.to`, "message cannot target itself"));
     }
     rejectUnknownFields(rawMessage, MESSAGE_FIELDS, messagePath, diagnostics);
 
@@ -536,11 +602,11 @@ function validateNotes(
     diagnostics.push(error("INVALID_DOCUMENT", path, "notes must be an array"));
     return null;
   }
-  if (root.notes.length > 8) {
+  if (root.notes.length > MAX_NOTES) {
     diagnostics.push(error(
       "INVALID_NOTE_COUNT",
       path,
-      "notes must contain at most 8 entries",
+      `notes must contain at most ${MAX_NOTES} entries`,
     ));
   }
 
@@ -595,6 +661,84 @@ function validateNotes(
   return complete ? notes : null;
 }
 
+function validatePhases(
+  root: Record<string, unknown>,
+  messages: NormalizedSequenceMessageSpec[],
+  ids: Map<string, string>,
+  diagnostics: DiagramDiagnostic[],
+): SequencePhaseSpec[] | undefined | null {
+  if (!hasOwn(root, "phases")) {
+    return undefined;
+  }
+  const path = "$.phases";
+  if (!Array.isArray(root.phases)) {
+    diagnostics.push(error("INVALID_DOCUMENT", path, "phases must be an array"));
+    return null;
+  }
+  if (root.phases.length > MAX_PHASES) {
+    diagnostics.push(error(
+      "INVALID_PHASE_COUNT",
+      path,
+      `phases must contain at most ${MAX_PHASES} entries`,
+    ));
+  }
+
+  const messageIds = new Set(messages.map((message) => message.id));
+  const targetedMessages = new Set<string>();
+  const phases: SequencePhaseSpec[] = [];
+  let complete = true;
+  for (const [index, rawPhase] of root.phases.entries()) {
+    const phasePath = `${path}[${index}]`;
+    if (!isPlainObject(rawPhase)) {
+      diagnostics.push(error("INVALID_DOCUMENT", phasePath, "phase must be a plain object"));
+      complete = false;
+      continue;
+    }
+    const id = requiredId(rawPhase, "id", `${phasePath}.id`, diagnostics);
+    if (id) {
+      registerId(id, `${phasePath}.id`, ids, diagnostics);
+    }
+    const beforeMessage = requiredId(
+      rawPhase,
+      "beforeMessage",
+      `${phasePath}.beforeMessage`,
+      diagnostics,
+    );
+    const label = requiredSingleLineString(
+      rawPhase,
+      "label",
+      `${phasePath}.label`,
+      STRING_LIMITS.phaseLabel,
+      diagnostics,
+    );
+    if (beforeMessage && !messageIds.has(beforeMessage)) {
+      diagnostics.push(error(
+        "UNKNOWN_PHASE_MESSAGE",
+        `${phasePath}.beforeMessage`,
+        `phase beforeMessage '${beforeMessage}' is not a message id`,
+      ));
+    }
+    if (beforeMessage) {
+      if (targetedMessages.has(beforeMessage)) {
+        diagnostics.push(error(
+          "DUPLICATE_PHASE_MESSAGE",
+          `${phasePath}.beforeMessage`,
+          `message '${beforeMessage}' already has a phase divider`,
+        ));
+      } else {
+        targetedMessages.add(beforeMessage);
+      }
+    }
+    rejectUnknownFields(rawPhase, PHASE_FIELDS, phasePath, diagnostics);
+    if (!id || !beforeMessage || !label) {
+      complete = false;
+      continue;
+    }
+    phases.push({ id, beforeMessage, label });
+  }
+  return complete ? phases : null;
+}
+
 function renderSequence(
   scene: Scene,
   spec: NormalizedSequenceInteractionSpec,
@@ -605,20 +749,32 @@ function renderSequence(
   const participantCenters = spec.participants.map(
     (_participant, index) => TITLE_X + headerWidth / 2 + index * interval,
   );
-  const noteRailX = participantCenters[participantCenters.length - 1]
-    + headerWidth / 2
-    + NOTE_RAIL_GAP;
+  const lifelineBandLeft = participantCenters[0] - headerWidth / 2;
+  const defaultBandRight = participantCenters[participantCenters.length - 1] + headerWidth / 2;
+  const maxLastSelfRight = measureLastParticipantSelfMessageRight(
+    spec,
+    participantCenters[participantCenters.length - 1],
+    interval,
+  );
+  const lifelineBandRight = maxLastSelfRight !== undefined
+    ? Math.max(defaultBandRight, maxLastSelfRight)
+    : defaultBandRight;
+  const defaultNoteRailX = defaultBandRight + NOTE_RAIL_GAP;
+  const noteRailX = maxLastSelfRight !== undefined
+    ? Math.max(defaultNoteRailX, maxLastSelfRight + SELF_NOTE_RAIL_GAP)
+    : defaultNoteRailX;
   const sceneRight = spec.notes.length > 0
     ? noteRailX + NOTE_WIDTH
-    : participantCenters[participantCenters.length - 1] + headerWidth / 2;
+    : lifelineBandRight;
   const title = planTitle(spec.title, sceneRight - TITLE_X);
-  scene.text(TITLE_X, TITLE_Y, title.fitted.text, {
+  const titleElement = scene.text(TITLE_X, TITLE_Y, title.fitted.text, {
     size: title.fitted.size,
     color: palette.sequence.primary,
     width: title.width,
     lineHeight: title.fitted.lineHeight,
     textRole: "title",
   });
+  mergeElementMeta(titleElement, { role: "default" });
 
   const legendEntries = sequenceLegendEntries(
     spec.palette,
@@ -626,8 +782,8 @@ function renderSequence(
   );
   const legendBandHeight = renderSequenceLegend(scene, legendEntries, palette);
   const headerTop = HEADER_TOP + legendBandHeight;
-  const participantCards = spec.participants.map((participant, index) =>
-    nodeCard(scene, {
+  const participantCards = spec.participants.map((participant, index) => {
+    const card = nodeCard(scene, {
       id: participant.id,
       title: participant.name,
       badge: withSemanticStatus(undefined, participant.status),
@@ -643,8 +799,18 @@ function renderSequence(
         participant.status,
         palette.sequence.primary,
       ),
-    })
-  );
+    });
+    const role: ColorRole = participant.status ?? "default";
+    applyCardRoleMeta(card, role);
+    if (participant.status) {
+      card.block.withSemanticId({
+        kind: "node",
+        id: participant.id,
+        role: participant.status,
+      });
+    }
+    return card;
+  });
   const headerBottom = Math.max(...participantCards.map((card) => card.bounds.bottom));
   bottomAlignCards(participantCards, headerBottom);
 
@@ -652,18 +818,23 @@ function renderSequence(
   const messagePlans = planMessages(
     spec,
     participantCenters,
+    interval,
+    lifelineBandLeft,
+    lifelineBandRight,
     noteRailX,
     lifelineStart + 28,
   );
   const lifelineEnd = messagePlans[messagePlans.length - 1].rowBottom
     + LIFELINE_END_GAP;
-  const lifelines = participantCenters.map((centerX) =>
-    scene.line([[centerX, lifelineStart], [centerX, lifelineEnd]], {
+  const lifelines = participantCenters.map((centerX) => {
+    const lifeline = scene.line([[centerX, lifelineStart], [centerX, lifelineEnd]], {
       color: palette.sequence.neutral,
       strokeWidth: 1,
       dashed: true,
-    })
-  );
+    });
+    mergeElementMeta(lifeline, { role: "note" });
+    return lifeline;
+  });
 
   const participantBlocks = participantCards.map((card) => ({
     id: card.id,
@@ -674,16 +845,76 @@ function renderSequence(
     padding: 0,
   }));
   const noteBlocks: DiagramBlock[] = [];
+  const phaseBlocks: DiagramBlock[] = [];
   const edges: DiagramEdge[] = [];
+  const messageLabelElements: ElementLike[] = [];
+  const noteTextElements: ElementLike[] = [];
   const messagesMetadata: SequenceDiagramBuildMetadata["messages"] = [];
   const notesMetadata: SequenceDiagramBuildMetadata["notes"] = [];
+  const phasesMetadata: NonNullable<SequenceDiagramBuildMetadata["phases"]> = [];
   const noteByMessage = new Map(spec.notes.map((note, index) => [
     note.message,
     { note, index },
   ]));
+  const phaseByMessage = new Map((spec.phases ?? []).map((phase, index) => [
+    phase.beforeMessage,
+    { phase, index },
+  ]));
 
   for (const [index, message] of spec.messages.entries()) {
     const plan = messagePlans[index];
+    const phaseEntry = phaseByMessage.get(message.id);
+    if (phaseEntry && plan.phase) {
+      const dividerLine = scene.line(plan.phase.dividerPoints, {
+        color: palette.sequence.neutral,
+        strokeWidth: 1,
+        dashed: true,
+      });
+      const phaseFrame = scene.rect(
+        plan.phase.x,
+        plan.phase.y,
+        plan.phase.width,
+        plan.phase.height,
+        {
+          color: palette.sequence.neutral,
+          backgroundColor: "#f8fafc",
+          fillStyle: "solid",
+          strokeWidth: 1,
+        },
+      );
+      const phaseText = scene.text(
+        plan.phase.x + PHASE_PILL_PADDING_X,
+        plan.phase.y + PHASE_PILL_PADDING_Y,
+        plan.phase.fitted.text,
+        {
+          size: plan.phase.fitted.size,
+          color: palette.sequence.primary,
+          width: plan.phase.textWidth,
+          lineHeight: plan.phase.fitted.lineHeight,
+          textRole: "title",
+        },
+      );
+      mergeElementMeta(dividerLine, { role: "note" });
+      mergeElementMeta(phaseFrame, { role: "note" });
+      mergeElementMeta(phaseText, { role: "default", textRole: "title" });
+      scene.group([phaseFrame, phaseText]);
+      phaseBlocks.push({
+        id: phaseEntry.phase.id,
+        bounds: elementBounds(phaseFrame),
+        kind: "note",
+        overflowed: plan.phase.fitted.overflowed,
+        texts: [phaseText],
+        padding: PHASE_PILL_PADDING_Y,
+      });
+      phasesMetadata.push({
+        ...phaseEntry.phase,
+        path: `$.phases[${phaseEntry.index}]`,
+        elementIds: elementIds([dividerLine, phaseFrame, phaseText]),
+        bounds: elementBounds(phaseFrame),
+        dividerPoints: copyPoints(plan.phase.dividerPoints),
+      });
+    }
+
     const messageColor = semanticStatusColor(
       palette,
       message.status,
@@ -696,6 +927,9 @@ function renderSequence(
       strokeWidth: 2,
       dashed: message.kind === "return",
     });
+    const arrowRole: ColorRole = message.status
+      ?? (message.kind === "return" ? "note" : "default");
+    mergeElementMeta(arrow, { role: arrowRole });
     const label = scene.text(
       plan.labelX,
       plan.labelY,
@@ -705,9 +939,11 @@ function renderSequence(
         color: message.status ? messageColor : palette.sequence.text,
         width: plan.labelWidth,
         lineHeight: plan.label.lineHeight,
-        align: "center",
+        align: plan.labelAlign,
       },
     );
+    mergeElementMeta(label, { role: message.status ?? "default" });
+    messageLabelElements.push(label);
     edges.push({
       id: message.id,
       from: message.from,
@@ -751,6 +987,10 @@ function renderSequence(
         strokeWidth: 1,
         dashed: true,
       });
+      mergeElementMeta(noteFrame, { role: "note" });
+      mergeElementMeta(noteText, { role: "default", textRole: "note" });
+      mergeElementMeta(leader, { role: "note" });
+      noteTextElements.push(noteText);
       scene.group([noteFrame, noteText]);
       noteBlocks.push({
         id: noteEntry.note.id,
@@ -773,7 +1013,10 @@ function renderSequence(
   return {
     participantBlocks,
     noteBlocks,
+    phaseBlocks,
     edges,
+    messageLabelElements,
+    noteTextElements,
     metadata: {
       template: "sequence.interaction",
       ...(spec.palette ? { palette: spec.palette } : {}),
@@ -797,6 +1040,13 @@ function renderSequence(
       notes: spec.notes.map((note) =>
         notesMetadata.find((metadata) => metadata.id === note.id)!
       ),
+      ...(spec.phases !== undefined
+        ? {
+          phases: spec.phases.map((phase) =>
+            phasesMetadata.find((metadata) => metadata.id === phase.id)!
+          ),
+        }
+        : {}),
     },
   };
 }
@@ -817,15 +1067,18 @@ function renderSequenceLegend(
   let x = TITLE_X;
   for (const entry of entries) {
     const color = palette.sequence[entry.color];
-    scene.line([[x, lineY], [x + LEGEND_LINE_WIDTH, lineY]], {
+    const legendLine = scene.line([[x, lineY], [x + LEGEND_LINE_WIDTH, lineY]], {
       color,
       strokeWidth: 2,
       dashed: entry.dashed,
     });
+    mergeElementMeta(legendLine, {
+      role: entry.color === "primary" ? "default" : "note",
+    });
     const labelWidth = measureText(entry.label, {
       size: LEGEND_TEXT_SIZE,
     }).width;
-    scene.text(
+    const legendText = scene.text(
       x + LEGEND_LINE_WIDTH + LEGEND_LABEL_GAP,
       top,
       entry.label,
@@ -835,6 +1088,7 @@ function renderSequenceLegend(
         width: labelWidth,
       },
     );
+    mergeElementMeta(legendText, { role: "default" });
     x += LEGEND_LINE_WIDTH
       + LEGEND_LABEL_GAP
       + labelWidth
@@ -899,6 +1153,55 @@ function planTitle(
   }
 }
 
+function renderedMaxLineWidth(text: string, size: number, weightFactor = 1): number {
+  return Math.max(
+    0,
+    ...text.split("\n").map((line) => Math.max(
+      renderedTextWidth(line, size, EXCALIFONT),
+      renderedTextWidth(line, size, 2),
+    ) * weightFactor),
+  );
+}
+
+function selfMessageMaxLabelWidth(interval: number): number {
+  return interval - SELF_LABEL_LEFT_INSET - LABEL_SIDE_INSET;
+}
+
+function measureSelfMessageLabelBoxWidth(
+  fitted: FittedText,
+  maxWidth: number,
+): number {
+  const renderedWidth = renderedMaxLineWidth(fitted.text, fitted.size, 1.04);
+  return Math.min(
+    maxWidth,
+    Math.max(SELF_LOOP_WIDTH, Math.ceil(Math.max(fitted.width * 1.15, renderedWidth)) + 16),
+  );
+}
+
+function measureLastParticipantSelfMessageRight(
+  spec: NormalizedSequenceInteractionSpec,
+  lastCenterX: number,
+  interval: number,
+): number | undefined {
+  const lastParticipantId = spec.participants[spec.participants.length - 1].id;
+  const maxWidth = selfMessageMaxLabelWidth(interval);
+  let maxRight: number | undefined;
+  for (const [index, message] of spec.messages.entries()) {
+    if (message.from !== lastParticipantId || message.to !== lastParticipantId) {
+      continue;
+    }
+    const fitted = fitMessageLabel(
+      withSemanticStatus(message.label, message.status)!,
+      index,
+      maxWidth,
+    );
+    const boxWidth = measureSelfMessageLabelBoxWidth(fitted, maxWidth);
+    const right = lastCenterX + Math.max(SELF_LOOP_WIDTH, SELF_LABEL_LEFT_INSET + boxWidth);
+    maxRight = maxRight === undefined ? right : Math.max(maxRight, right);
+  }
+  return maxRight;
+}
+
 function measureLifelineInterval(
   spec: NormalizedSequenceInteractionSpec,
   headerWidth: number,
@@ -911,14 +1214,24 @@ function measureLifelineInterval(
     const allLabelsFit = spec.messages.every((message, index) => {
       const fromIndex = participantIndex.get(message.from)!;
       const toIndex = participantIndex.get(message.to)!;
-      const distance = Math.abs(toIndex - fromIndex);
-      const width = distance * interval - LABEL_SIDE_INSET * 2;
-      return !fitMessageLabel(
+      const width = fromIndex === toIndex
+        ? selfMessageMaxLabelWidth(interval)
+        : Math.abs(toIndex - fromIndex) * interval - LABEL_SIDE_INSET * 2;
+      const fitted = fitMessageLabel(
         withSemanticStatus(message.label, message.status)!,
         index,
         width,
         "shrink",
-      ).overflowed;
+      );
+      if (fitted.overflowed) {
+        return false;
+      }
+      if (fromIndex === toIndex) {
+        // Ensure wide glyphs in HTML SVG (e.g. 60 'W's) never wrap past the planned box onto the self-loop.
+        const requiredBoxWidth = Math.ceil(renderedMaxLineWidth(fitted.text, fitted.size, 1.04)) + 16;
+        return requiredBoxWidth <= width;
+      }
+      return true;
     });
     if (allLabelsFit) {
       return interval;
@@ -930,6 +1243,9 @@ function measureLifelineInterval(
 function planMessages(
   spec: NormalizedSequenceInteractionSpec,
   participantCenters: number[],
+  interval: number,
+  lifelineBandLeft: number,
+  lifelineBandRight: number,
   noteRailX: number,
   firstRowY: number,
 ): MessagePlan[] {
@@ -937,12 +1253,73 @@ function planMessages(
     spec.participants.map((participant, index) => [participant.id, index]),
   );
   const noteByMessage = new Map(spec.notes.map((note) => [note.message, note]));
+  const phaseByMessage = new Map(
+    (spec.phases ?? []).map((phase) => [phase.beforeMessage, phase]),
+  );
+  const selfMaxWidth = selfMessageMaxLabelWidth(interval);
   const plans: MessagePlan[] = [];
   let rowY = firstRowY;
 
   for (const [index, message] of spec.messages.entries()) {
+    const phaseSpec = phaseByMessage.get(message.id);
+    const phase = phaseSpec
+      ? planPhase(phaseSpec, lifelineBandLeft, lifelineBandRight, rowY)
+      : undefined;
+    const messageLabelY = phase
+      ? phase.y + phase.height + PHASE_DIVIDER_GAP
+      : rowY;
+
     const fromX = participantCenters[participantIndex.get(message.from)!];
     const toX = participantCenters[participantIndex.get(message.to)!];
+    const isSelf = message.from === message.to;
+
+    if (isSelf) {
+      const label = fitMessageLabel(
+        withSemanticStatus(message.label, message.status)!,
+        index,
+        selfMaxWidth,
+      );
+      const labelWidth = measureSelfMessageLabelBoxWidth(label, selfMaxWidth);
+      const labelX = fromX + SELF_LABEL_LEFT_INSET;
+      const loopTopY = messageLabelY + label.height + LABEL_ARROW_GAP;
+      const loopBottomY = loopTopY + SELF_LOOP_HEIGHT;
+      const loopMidY = (loopTopY + loopBottomY) / 2;
+      const noteSpec = noteByMessage.get(message.id);
+      const note = noteSpec
+        ? planNote(
+          noteSpec,
+          index,
+          noteRailX,
+          loopMidY,
+          participantCenters,
+          fromX + SELF_LOOP_WIDTH,
+        )
+        : undefined;
+      const rowBottom = Math.max(
+        loopBottomY + 2,
+        note ? note.y + note.height : loopBottomY + 2,
+      );
+      plans.push({
+        label,
+        labelX,
+        labelY: messageLabelY,
+        labelWidth,
+        labelAlign: "left",
+        arrowY: loopMidY,
+        points: [
+          [fromX, loopTopY],
+          [fromX + SELF_LOOP_WIDTH, loopTopY],
+          [fromX + SELF_LOOP_WIDTH, loopBottomY],
+          [fromX, loopBottomY],
+        ],
+        phase,
+        note,
+        rowBottom,
+      });
+      rowY = rowBottom + EVENT_GAP;
+      continue;
+    }
+
     const labelX = Math.min(fromX, toX) + LABEL_SIDE_INSET;
     const labelWidth = Math.abs(toX - fromX) - LABEL_SIDE_INSET * 2;
     const label = fitMessageLabel(
@@ -950,7 +1327,7 @@ function planMessages(
       index,
       labelWidth,
     );
-    const arrowY = rowY + label.height + LABEL_ARROW_GAP;
+    const arrowY = messageLabelY + label.height + LABEL_ARROW_GAP;
     const noteSpec = noteByMessage.get(message.id);
     const note = noteSpec
       ? planNote(noteSpec, index, noteRailX, arrowY, participantCenters)
@@ -962,16 +1339,77 @@ function planMessages(
     plans.push({
       label,
       labelX,
-      labelY: rowY,
+      labelY: messageLabelY,
       labelWidth,
+      labelAlign: "center",
       arrowY,
       points: [[fromX, arrowY], [toX, arrowY]],
+      phase,
       note,
       rowBottom,
     });
     rowY = rowBottom + EVENT_GAP;
   }
   return plans;
+}
+
+function planPhase(
+  phase: SequencePhaseSpec,
+  lifelineBandLeft: number,
+  lifelineBandRight: number,
+  topY: number,
+): PhasePlan {
+  const maxTextWidth = Math.max(
+    120,
+    lifelineBandRight - lifelineBandLeft - PHASE_PILL_PADDING_X * 2,
+  );
+  // Title weight (600) and wide glyphs in HTML SVG can exceed approximate metrics; pick the
+  // largest font size in [PHASE_LABEL_MIN_SIZE..PHASE_LABEL_SIZE] whose rendered title-weight
+  // width stays on one line inside maxTextWidth, otherwise allow clean 2-line wrapping.
+  const TITLE_WEIGHT_FACTOR = 1.08;
+  let chosenSize = PHASE_LABEL_MIN_SIZE;
+  let singleLineFits = false;
+  for (let size = PHASE_LABEL_SIZE; size >= PHASE_LABEL_MIN_SIZE; size -= 0.5) {
+    const renderedWidth = Math.ceil(renderedMaxLineWidth(phase.label, size, TITLE_WEIGHT_FACTOR)) + 10;
+    const probe = fitText(phase.label, {
+      id: phase.id,
+      width: maxTextWidth,
+      size,
+      minSize: size,
+      maxLines: 1,
+      overflow: "shrink",
+    });
+    if (!probe.overflowed && renderedWidth <= maxTextWidth) {
+      chosenSize = size;
+      singleLineFits = true;
+      break;
+    }
+  }
+  const fitted = fitText(phase.label, {
+    id: phase.id,
+    width: singleLineFits ? maxTextWidth : Math.floor(maxTextWidth / 1.2),
+    size: chosenSize,
+    minSize: PHASE_LABEL_MIN_SIZE,
+    maxLines: singleLineFits ? 1 : 2,
+    overflow: "shrink",
+  });
+  const renderedWidth = Math.ceil(renderedMaxLineWidth(fitted.text, fitted.size, TITLE_WEIGHT_FACTOR)) + 10;
+  const textWidth = Math.min(maxTextWidth, Math.max(Math.ceil(fitted.width * 1.12) + 10, renderedWidth));
+  const width = textWidth + PHASE_PILL_PADDING_X * 2;
+  const height = Math.ceil(fitted.height) + PHASE_PILL_PADDING_Y * 2;
+  const dividerY = topY + height / 2;
+  return {
+    fitted,
+    x: lifelineBandLeft,
+    y: topY,
+    width,
+    height,
+    textWidth,
+    dividerPoints: [
+      [lifelineBandLeft, dividerY],
+      [lifelineBandRight, dividerY],
+    ],
+  };
 }
 
 function fitMessageLabel(
@@ -996,6 +1434,7 @@ function planNote(
   noteRailX: number,
   arrowY: number,
   participantCenters: number[],
+  leaderStartX?: number,
 ): NotePlan {
   const fitted = fitText(`${messageIndex + 1}. Note\n${note.text}`, {
     id: note.id,
@@ -1013,7 +1452,7 @@ function planNote(
     width: NOTE_WIDTH,
     height,
     leaderPoints: [
-      [participantCenters[participantCenters.length - 1] + 24, arrowY],
+      [leaderStartX ?? participantCenters[participantCenters.length - 1] + 24, arrowY],
       [noteRailX, arrowY],
     ],
   };
@@ -1052,6 +1491,11 @@ function geometryIssuePath(
       return `$.notes[${index}]`;
     }
   }
+  for (const [index, phase] of (spec.phases ?? []).entries()) {
+    if (issue.ids.includes(phase.id)) {
+      return `$.phases[${index}]`;
+    }
+  }
   for (const [index, participant] of spec.participants.entries()) {
     if (issue.ids.includes(participant.id)) {
       return `$.participants[${index}]`;
@@ -1068,4 +1512,49 @@ function elementIds(elements: ElementLike[]): string[] {
 
 function copyPoints(points: PointTuple[]): PointTuple[] {
   return points.map(([x, y]) => [x, y]);
+}
+
+function sequenceReadabilityDiagnostics(
+  scene: Scene,
+  messageLabelElements: ElementLike[],
+  noteTextElements: ElementLike[],
+): DiagramDiagnostic[] {
+  if (scene.elements.length === 0 || messageLabelElements.length === 0) {
+    return [];
+  }
+  const sceneWidth = Math.max(1, Math.round(boundsFor(scene.elements).width));
+  const scale = Math.min(1, READABILITY_TARGET_DISPLAY_WIDTH / sceneWidth);
+  const minMessageFont = Math.min(
+    ...messageLabelElements.map((element) => Number(element.fontSize ?? LABEL_SIZE)),
+  );
+  const effectiveMessageFont = Number((minMessageFont * scale).toFixed(1));
+  const minNoteFont = noteTextElements.length > 0
+    ? Math.min(...noteTextElements.map((element) => Number(element.fontSize ?? 12)))
+    : null;
+  const effectiveNoteFont = minNoteFont !== null
+    ? Number((minNoteFont * scale).toFixed(1))
+    : null;
+
+  const messageBelowFloor = effectiveMessageFont < READABILITY_FLOOR_PX;
+  const noteBelowFloor = effectiveNoteFont !== null && effectiveNoteFont < READABILITY_FLOOR_PX;
+  if (!messageBelowFloor && !noteBelowFloor) {
+    return [];
+  }
+
+  let message: string;
+  if (effectiveNoteFont !== null) {
+    message = messageBelowFloor
+      ? `message labels scale to ${effectiveMessageFont}px and note text scales to ${effectiveNoteFont}px at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (scene width ${sceneWidth}px)`
+      : `note text scales to ${effectiveNoteFont}px (message labels ${effectiveMessageFont}px) at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (scene width ${sceneWidth}px)`;
+  } else {
+    message = `message labels scale to ${effectiveMessageFont}px at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (scene width ${sceneWidth}px)`;
+  }
+
+  return [{
+    severity: "warning",
+    code: "LOW_READABILITY_SCALE",
+    path: "$",
+    message,
+    hint: "Shorten participant or message labels, reduce participants or side-rail notes, or split the trace into focused views so message and note text remain readable at the intended display width.",
+  }];
 }

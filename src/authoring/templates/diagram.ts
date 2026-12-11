@@ -42,6 +42,7 @@ import type {
   SequenceMessageSpec,
   SequenceNoteSpec,
   SequenceParticipantSpec,
+  SequencePhaseSpec,
 } from "./sequence.js";
 import { buildHeatmap, validateHeatmap, type HeatmapSpec, type NormalizedHeatmapSpec } from "./heatmap.js";
 import { isPlainObject } from "../schema.js";
@@ -82,6 +83,7 @@ export type {
   SequenceMessageSpec,
   SequenceNoteSpec,
   SequenceParticipantSpec,
+  SequencePhaseSpec,
   NormalizedSwimlaneActivitySpec,
   NormalizedSwimlaneFlowSpec,
   SwimlaneActivitySpec,
