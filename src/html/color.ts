@@ -21,12 +21,18 @@ const foreground = "var(--ld-fg)";
 const muted = "var(--ld-muted-fg)";
 const primary = roles.default;
 const canonical = new Map([
-  ["#ffffff", card], ["#f8fafc", card], ["#f4f6f8", card],
-  ["#f1f5f9", "var(--ld-secondary)"],
-  ["#0f172a", foreground], ["#203244", foreground], ["#1e293b", foreground], ["#000000", foreground],
+  ["#ffffff", card], ["#f8fafc", card], ["#f4f6f8", card], ["#f9fafb", card],
+  ["#f1f5f9", "var(--ld-secondary)"], ["#f3f4f6", "var(--ld-secondary)"],
+  ["#e5e7eb", mix(muted, 14, card)],
+  ["#0f172a", foreground], ["#203244", foreground], ["#1e293b", foreground], ["#1f2937", foreground], ["#000000", foreground],
   ["#475569", muted], ["#64748b", muted], ["#475b6d", muted],
   ["#cbd5e1", "var(--ld-border)"], ["#94a3b8", "var(--ld-border)"], ["#718293", "var(--ld-border)"],
   ["#eff6ff", mix(primary, 15, card)], ["#e7f1fc", mix(primary, 15, card)], ["#bfd5ed", mix(primary, 15, card)],
+  ["#f0f9ff", mix(roles.default, 14, card)], ["#e0f2fe", mix(roles.default, 14, card)], ["#eef2ff", mix(roles.default, 14, card)],
+  ["#f0fdf4", mix(roles.added, 14, card)], ["#ecfdf5", mix(roles.added, 14, card)],
+  ["#f5f3ff", mix(roles.changed, 14, card)], ["#fdf4ff", mix(roles.changed, 14, card)],
+  ["#fffbeb", mix(roles.risk, 14, card)],
+  ["#fef2f2", mix(roles.removed, 14, card)], ["#fff1f2", mix(roles.removed, 14, card)],
   ["#0b1fb3", primary], ["#245c96", primary], ["#2563eb", primary],
 ]);
 

@@ -192,6 +192,24 @@ describe("themes and scene compatibility", () => {
     expect(resolveHtmlColor("#af50cc", "fill", "t3-adaptive")).toMatch(/^color-mix\(in oklab, hsl\(.+var\(--ld-card\)\)$/);
   });
 
+  it("maps canonical soft semantic surface tints to theme role tokens without falling back to generic hue math", () => {
+    expect(resolveHtmlColor("#f0f9ff", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-primary) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#e0f2fe", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-primary) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#eef2ff", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-primary) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#f0fdf4", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-success) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#ecfdf5", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-success) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#f5f3ff", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-accent) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#fdf4ff", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-accent) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#fffbeb", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-warning) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#fef2f2", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-destructive) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#fff1f2", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-destructive) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#f9fafb", "fill", "t3-adaptive")).toBe("var(--ld-card)");
+    expect(resolveHtmlColor("#f3f4f6", "fill", "t3-adaptive")).toBe("var(--ld-secondary)");
+    expect(resolveHtmlColor("#e5e7eb", "fill", "t3-adaptive")).toBe("color-mix(in oklab, var(--ld-muted-fg) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#f5f3ff", "fill", "sketch", "adaptive")).toBe("color-mix(in oklab, var(--ld-accent) 14%, var(--ld-card))");
+    expect(resolveHtmlColor("#f5f3ff", "fill", "sketch", "paper")).toBe("#f5f3ff");
+  });
+
   it("uses the T3 profile for authoring and keeps default exports free of HTML metadata", () => {
     const t3 = new Scene({ target: "t3-html" });
     expect(t3.widthBudget).toBe(712);
