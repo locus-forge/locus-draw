@@ -8,6 +8,7 @@ import { validateNativeBindings } from "../../../src/authoring/bindings.js";
 import { BandFlowSpec, validateBandFlowSpec } from "../../../src/authoring/templates/band/schema.js";
 import { renderBandLayout } from "../../../src/authoring/templates/band/render.js";
 import { isStrictlyOrthogonal, renderBandEdges } from "../../../src/authoring/templates/band/edges.js";
+import { buildBandFlowSpec, collinearEdgeOverlaps } from "../../../src/authoring/templates/band/build.js";
 
 function spec(overrides: Partial<BandFlowSpec> = {}): BandFlowSpec {
   return {
@@ -442,6 +443,119 @@ describe("renderBandEdges — grid-aware orthogonal routing (E6)", () => {
       ).toBe(false);
     }
     const bindings = validateNativeBindings(wrapped.scene.elements);
+    expect(bindings.valid, JSON.stringify(bindings.issues)).toBe(true);
+    expect(collinearEdgeOverlaps(wrapped.edges.edges)).toEqual([]);
+  });
+
+  it("separates antiparallel vertical corridor runs on the 900px four-step wrapped retry flow", () => {
+    const fourStepWrapped: BandFlowSpec = {
+      template: "flow.band",
+      title: "Stage handoffs across bands",
+      layout: { maxBandWidth: 900 },
+      lanes: [{ id: "ops", label: "Operations" }, { id: "team", label: "Team" }],
+      stages: Array.from({ length: 4 }, (_, index) => ({ id: `s${index}`, label: `Stage ${index}` })),
+      nodes: Array.from({ length: 4 }, (_, index) => ({
+        id: `n${index}`,
+        lane: index % 2 === 0 ? "ops" : "team",
+        stage: `s${index}`,
+        type: "step",
+        title: `Work ${index}`,
+      })),
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n1", to: "n2", label: "Forward" },
+        { from: "n2", to: "n1", kind: "feedback", label: "Retry" },
+        { from: "n2", to: "n3" },
+      ],
+    };
+
+    const result = buildBandFlowSpec(fourStepWrapped);
+    expect(result.ok, result.ok ? "" : JSON.stringify(result.diagnostics, null, 2)).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.metadata.bands.map((band) => band.stageIds)).toEqual([["s0", "s1"], ["s2", "s3"]]);
+    expect(result.diagnostics.some((d) => d.code === "COLLINEAR_EDGE_OVERLAP")).toBe(false);
+    expect(result.diagnostics.some((d) => d.code === "EDGE_CROSSINGS")).toBe(false);
+    expect(collinearEdgeOverlaps(result.metadata.edges)).toEqual([]);
+
+    const forward = result.metadata.edges.find((e) => e.from === "n1" && e.to === "n2")!;
+    const retry = result.metadata.edges.find((e) => e.from === "n2" && e.to === "n1")!;
+    expect(forward.bound).toBe(true);
+    expect(retry.bound).toBe(true);
+    expect(isStrictlyOrthogonal(forward.points)).toBe(true);
+    expect(isStrictlyOrthogonal(retry.points)).toBe(true);
+
+    // Every edge preserves endpoint departure/arrival clearance and valid native bindings.
+    const nodeBoundsById = new Map(result.metadata.nodes.map((node) => [node.id, node.bounds]));
+    for (const edge of result.metadata.edges) {
+      expect(isStrictlyOrthogonal(edge.points), edge.id).toBe(true);
+      const fromBounds = nodeBoundsById.get(edge.from)!;
+      const toBounds = nodeBoundsById.get(edge.to)!;
+      const fromInner = new Bounds(fromBounds.x + 2, fromBounds.y + 2, fromBounds.width - 4, fromBounds.height - 4);
+      const toInner = new Bounds(toBounds.x + 2, toBounds.y + 2, toBounds.width - 4, toBounds.height - 4);
+      expect(polylineIntersectsBounds([edge.points[0], edge.points[1]], fromInner), edge.id).toBe(false);
+      expect(
+        polylineIntersectsBounds([edge.points[edge.points.length - 2], edge.points[edge.points.length - 1]], toInner),
+        edge.id,
+      ).toBe(false);
+    }
+    const bindings = validateNativeBindings(result.scene.elements);
+    expect(bindings.valid, JSON.stringify(bindings.issues)).toBe(true);
+  });
+
+  it("separates cross-band fan-in and antiparallel feedback vertical runs across three 800px bands", () => {
+    const threeBandFanIn: BandFlowSpec = {
+      template: "flow.band",
+      title: "Three-band fan-in with retries",
+      layout: { maxBandWidth: 800 },
+      lanes: [
+        { id: "la", label: "Lane A" },
+        { id: "lb", label: "Lane B" },
+        { id: "lc", label: "Lane C" },
+      ],
+      stages: [
+        { id: "s0", label: "Stage 0" },
+        { id: "s1", label: "Stage 1" },
+        { id: "s2", label: "Stage 2" },
+      ],
+      nodes: [
+        { id: "A", lane: "la", stage: "s0", type: "step", title: "Step A" },
+        { id: "B", lane: "lb", stage: "s1", type: "step", title: "Step B" },
+        { id: "C", lane: "lc", stage: "s2", type: "step", title: "Step C" },
+      ],
+      edges: [
+        { from: "A", to: "C", label: "from A" },
+        { from: "B", to: "C", label: "from B" },
+        { from: "C", to: "A", kind: "feedback", label: "retry A" },
+        { from: "C", to: "B", kind: "feedback", label: "retry B" },
+      ],
+    };
+
+    const result = buildBandFlowSpec(threeBandFanIn);
+    expect(result.ok, result.ok ? "" : JSON.stringify(result.diagnostics, null, 2)).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.metadata.bands.map((band) => band.stageIds)).toEqual([["s0"], ["s1"], ["s2"]]);
+    expect(result.diagnostics.some((d) => d.code === "COLLINEAR_EDGE_OVERLAP")).toBe(false);
+    expect(result.diagnostics.some((d) => d.code === "EDGE_CROSSINGS")).toBe(false);
+    expect(result.diagnostics.some((d) => d.code === "EDGE_THROUGH_NODE")).toBe(false);
+    expect(collinearEdgeOverlaps(result.metadata.edges)).toEqual([]);
+
+    const nodeBoundsById = new Map(result.metadata.nodes.map((node) => [node.id, node.bounds]));
+    for (const edge of result.metadata.edges) {
+      expect(edge.bound, edge.id).toBe(true);
+      expect(isStrictlyOrthogonal(edge.points), edge.id).toBe(true);
+      const fromBounds = nodeBoundsById.get(edge.from)!;
+      const toBounds = nodeBoundsById.get(edge.to)!;
+      const fromInner = new Bounds(fromBounds.x + 2, fromBounds.y + 2, fromBounds.width - 4, fromBounds.height - 4);
+      const toInner = new Bounds(toBounds.x + 2, toBounds.y + 2, toBounds.width - 4, toBounds.height - 4);
+      expect(polylineIntersectsBounds([edge.points[0], edge.points[1]], fromInner), edge.id).toBe(false);
+      expect(
+        polylineIntersectsBounds([edge.points[edge.points.length - 2], edge.points[edge.points.length - 1]], toInner),
+        edge.id,
+      ).toBe(false);
+    }
+    const bindings = validateNativeBindings(result.scene.elements);
     expect(bindings.valid, JSON.stringify(bindings.issues)).toBe(true);
   });
 });

@@ -57,6 +57,8 @@ const MIN_LOOP_STUB_Y = 20;
 
 /** Track offsets (px) tried inside a corridor so parallel segments never overlap collinearly. */
 const VERTICAL_TRACK_OFFSETS = [0, -12, 12, -24, 24] as const;
+const CROSS_BAND_RIGHT_TRACK_OFFSETS = [0, 14, 28, 42, 56] as const;
+const CROSS_BAND_LEFT_TRACK_OFFSETS = [0, -8, -16] as const;
 const LOOP_TRACK_OFFSETS_RIGHT = [-12, 0, 12, 24] as const;
 const LOOP_TRACK_OFFSETS_LEFT = [12, 0, -12, -24] as const;
 const HORIZONTAL_TRACK_OFFSETS = [0, -10, 10, -20, 20] as const;
@@ -410,6 +412,15 @@ export function allocatePortSlots(
       }
       if (a.oppositeId !== b.oppositeId) {
         return a.oppositeId < b.oppositeId ? -1 : 1;
+      }
+      // Antiparallel pair on a vertical side: nest the outer (reverse/later) track on the
+      // upper slot when the partner is below so its horizontal stub never crosses the inner track.
+      if (a.side === "left" || a.side === "right") {
+        const selfBounds = nodeBounds.get(a.nodeId);
+        const oppBounds = nodeBounds.get(a.oppositeId);
+        if (selfBounds && oppBounds && oppBounds.centerY > selfBounds.centerY + EPS) {
+          return b.edgeIndex - a.edgeIndex;
+        }
       }
       return a.edgeIndex - b.edgeIndex;
     });
@@ -856,8 +867,14 @@ function routeSingleEdge(params: {
     }
   }
 
-  // Stage C: fallback `connectRouted` ladder only if grid corridors still cross an obstacle.
-  if (state.best === null || state.best.score.obstacleCrossings > 0 || state.best.score.selfBodyCrossings > 0) {
+  // Stage C: fallback `connectRouted` ladder when grid corridors still cross an obstacle,
+  // cut through an endpoint body, or overlap an earlier route collinearly.
+  if (
+    state.best === null
+    || state.best.score.obstacleCrossings > 0
+    || state.best.score.selfBodyCrossings > 0
+    || state.best.score.collinearOverlaps > 0
+  ) {
     for (const step of FALLBACK_LADDER) {
       const scratch = new Scene({ seed: SCRATCH_SEED, now: SCENE_EPOCH, assetRegistry: null });
       let points: PointTuple[];
@@ -963,40 +980,70 @@ function buildGridCandidates(
     const bandA = grid.bands[fromPos.band];
     const bandB = grid.bands[toPos.band];
     if (bandA && bandB) {
-      const lowerBand = fromPos.band < toPos.band ? bandA : bandB;
-      const upperBand = fromPos.band < toPos.band ? bandB : bandA;
-      const interBandBaseY = (lowerBand.bounds.bottom + upperBand.bounds.top) / 2;
-      const fromGuttersX = preferredVerticalGutters(fromPos.stageIndex, fromSide, bandA);
-      const toGuttersX = preferredVerticalGutters(toPos.stageIndex, toSide, bandB);
+      const minBandIdx = Math.min(fromPos.band, toPos.band);
+      const maxBandIdx = Math.max(fromPos.band, toPos.band);
+      const interBandBaseYs: number[] = [];
+      for (let b = minBandIdx; b < maxBandIdx; b += 1) {
+        const upper = grid.bands[b];
+        const lower = grid.bands[b + 1];
+        if (upper && lower) {
+          interBandBaseYs.push((upper.bounds.bottom + lower.bounds.top) / 2);
+        }
+      }
+      const fromTracksX = crossBandVerticalTracks(fromPos.stageIndex, fromSide, bandA);
+      const toTracksX = crossBandVerticalTracks(toPos.stageIndex, toSide, bandB);
 
-      for (const yOff of HORIZONTAL_TRACK_OFFSETS) {
-        const midY = interBandBaseY + yOff;
-        if (!fromHorizontal && !toHorizontal) {
-          const p1: PointTuple = [start[0], midY];
-          const p2: PointTuple = [end[0], midY];
+      // Direct single-vertical-corridor cross-band tracks (e.g. right->right or left->left),
+      // offset across bounded parallel tracks so antiparallel/fan-in runs never share one X.
+      if (fromHorizontal && toHorizontal) {
+        const sharedTracksX = uniqueNumbers([...fromTracksX, ...toTracksX]);
+        for (const gx of sharedTracksX) {
+          const p1: PointTuple = [gx, start[1]];
+          const p2: PointTuple = [gx, end[1]];
           if (isOutwardStep(start, p1, fromSide) && isInwardStep(p2, end, toSide)) {
             candidates.push([start, p1, p2, end]);
           }
         }
-        for (const gx1 of fromGuttersX.slice(0, 2)) {
-          for (const gx2 of toGuttersX.slice(0, 2)) {
-            if (fromHorizontal && toHorizontal) {
-              const p1: PointTuple = [gx1, start[1]];
-              const p4: PointTuple = [gx2, end[1]];
-              if (isOutwardStep(start, p1, fromSide) && isInwardStep(p4, end, toSide)) {
-                candidates.push([start, p1, [gx1, midY], [gx2, midY], p4, end]);
-              }
-            } else if (fromHorizontal && !toHorizontal) {
+      }
+
+      const fromPairTracks = fromTracksX.slice(0, 5);
+      const toPairTracks = toTracksX.slice(0, 5);
+      for (const interBandBaseY of interBandBaseYs) {
+        for (const yOff of HORIZONTAL_TRACK_OFFSETS) {
+          const midY = interBandBaseY + yOff;
+          if (!fromHorizontal && !toHorizontal) {
+            const p1: PointTuple = [start[0], midY];
+            const p2: PointTuple = [end[0], midY];
+            if (isOutwardStep(start, p1, fromSide) && isInwardStep(p2, end, toSide)) {
+              candidates.push([start, p1, p2, end]);
+            }
+          } else if (fromHorizontal && !toHorizontal) {
+            for (const gx1 of fromPairTracks) {
               const p1: PointTuple = [gx1, start[1]];
               const p3: PointTuple = [end[0], midY];
               if (isOutwardStep(start, p1, fromSide) && isInwardStep(p3, end, toSide)) {
                 candidates.push([start, p1, [gx1, midY], p3, end]);
               }
-            } else if (!fromHorizontal && toHorizontal) {
+            }
+          } else if (!fromHorizontal && toHorizontal) {
+            for (const gx2 of toPairTracks) {
               const p1: PointTuple = [start[0], midY];
               const p3: PointTuple = [gx2, end[1]];
               if (isOutwardStep(start, p1, fromSide) && isInwardStep(p3, end, toSide)) {
                 candidates.push([start, p1, [gx2, midY], p3, end]);
+              }
+            }
+          } else {
+            for (const gx1 of fromPairTracks) {
+              for (const gx2 of toPairTracks) {
+                if (Math.abs(gx1 - gx2) < EPS) {
+                  continue;
+                }
+                const p1: PointTuple = [gx1, start[1]];
+                const p4: PointTuple = [gx2, end[1]];
+                if (isOutwardStep(start, p1, fromSide) && isInwardStep(p4, end, toSide)) {
+                  candidates.push([start, p1, [gx1, midY], [gx2, midY], p4, end]);
+                }
               }
             }
           }
@@ -1206,7 +1253,33 @@ function alternativeSidePairs(
   sides: SelectedGridSides,
 ): Array<[ConnectionSide, ConnectionSide]> {
   const raw: Array<[ConnectionSide, ConnectionSide]> = [];
-  if (sides.isSideLoop) {
+  if (fromPos && toPos && fromPos.band !== toPos.band) {
+    if (toPos.band > fromPos.band) {
+      raw.push(
+        ["right", "left"],
+        ["left", "left"],
+        ["right", "right"],
+        ["left", "right"],
+        ["bottom", "left"],
+        ["bottom", "right"],
+        ["bottom", "top"],
+        ["right", "top"],
+        ["left", "top"],
+      );
+    } else {
+      raw.push(
+        ["right", "right"],
+        ["left", "left"],
+        ["left", "right"],
+        ["right", "left"],
+        ["top", "right"],
+        ["top", "left"],
+        ["top", "bottom"],
+        ["right", "bottom"],
+        ["left", "bottom"],
+      );
+    }
+  } else if (sides.isSideLoop) {
     if (prefFrom === "right" && prefTo === "right") {
       raw.push(["left", "left"], ["bottom", "bottom"], ["top", "top"]);
     } else if (prefFrom === "left" && prefTo === "left") {
@@ -1216,15 +1289,6 @@ function alternativeSidePairs(
     } else {
       raw.push(["bottom", "bottom"], ["left", "top"], ["right", "top"], ["left", "right"]);
     }
-  } else if (fromPos && toPos && fromPos.band !== toPos.band) {
-    raw.push(
-      ["bottom", "left"],
-      ["right", "left"],
-      ["left", "left"],
-      ["right", "right"],
-      ["bottom", "right"],
-      ["bottom", "top"],
-    );
   } else if (fromPos && toPos && fromPos.stageIndex === toPos.stageIndex) {
     raw.push(["right", "right"], ["left", "left"], ["bottom", "top"], ["top", "bottom"]);
   } else {
@@ -1720,12 +1784,26 @@ function chooseHorizontalLoopSide(
 function portOrderKey(self: Bounds, opp: Bounds, side: ConnectionSide): number {
   switch (side) {
     case "right": {
+      const dy = opp.centerY - self.centerY;
+      if (opp.centerX <= self.right + EPS && Math.abs(dy) > EPS) {
+        // Vertical corridor nesting: closer targets take outermost slots beyond ±π/2
+        // so farther outer tracks wrap cleanly around them while staying ordered relative to horizontal neighbors.
+        return dy < 0
+          ? -Math.PI / 2 - 1 / (1 + Math.abs(dy))
+          : Math.PI / 2 + 1 / (1 + Math.abs(dy));
+      }
       const outward = Math.max(24, opp.centerX - self.right);
-      return Math.atan2(opp.centerY - self.centerY, outward);
+      return Math.atan2(dy, outward);
     }
     case "left": {
+      const dy = opp.centerY - self.centerY;
+      if (opp.centerX >= self.left - EPS && Math.abs(dy) > EPS) {
+        return dy < 0
+          ? -Math.PI / 2 - 1 / (1 + Math.abs(dy))
+          : Math.PI / 2 + 1 / (1 + Math.abs(dy));
+      }
       const outward = Math.max(24, self.left - opp.centerX);
-      return Math.atan2(opp.centerY - self.centerY, outward);
+      return Math.atan2(dy, outward);
     }
     case "bottom": {
       const outward = Math.max(24, opp.centerY - self.bottom);
@@ -1776,6 +1854,46 @@ function preferredVerticalGutters(
   for (let delta = 1; delta < gutters.length; delta += 1) {
     if (clamped + delta < gutters.length) result.push(gutters[clamped + delta]);
     if (clamped - delta >= 0) result.push(gutters[clamped - delta]);
+  }
+  return result;
+}
+
+/**
+ * Expand preferred cross-band vertical gutters into bounded parallel X tracks so
+ * multiple cross-band and antiparallel runs never collapse onto the same vertical line.
+ */
+function crossBandVerticalTracks(
+  stageIndex: number,
+  side: ConnectionSide,
+  bandGrid: BandGridGeometry,
+): number[] {
+  const gutters = bandGrid.stageGutters;
+  if (gutters.length === 0) {
+    return [];
+  }
+  const baseGutters = preferredVerticalGutters(stageIndex, side, bandGrid).slice(0, 2);
+  const lastIdx = gutters.length - 1;
+  const tracks: number[] = [];
+  for (const baseX of baseGutters) {
+    const idx = gutters.indexOf(baseX);
+    const offsets: readonly number[] = idx === lastIdx
+      ? CROSS_BAND_RIGHT_TRACK_OFFSETS
+      : idx === 0
+        ? CROSS_BAND_LEFT_TRACK_OFFSETS
+        : VERTICAL_TRACK_OFFSETS;
+    for (const offset of offsets) {
+      tracks.push(baseX + offset);
+    }
+  }
+  return uniqueNumbers(tracks);
+}
+
+function uniqueNumbers(values: number[]): number[] {
+  const result: number[] = [];
+  for (const value of values) {
+    if (!result.some((existing) => Math.abs(existing - value) < EPS)) {
+      result.push(value);
+    }
   }
   return result;
 }
