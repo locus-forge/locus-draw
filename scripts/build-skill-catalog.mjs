@@ -21,7 +21,7 @@ export {
 const USAGE = `Usage: node scripts/build-skill-catalog.mjs [options] [output.html]
 
 Modes:
-  --docs                      Generate lightweight docs/catalog/catalog.json and docs/catalog/index.html (pure Node, no PlantUML).
+  --docs                      Generate README.md, catalog.json and index.html under docs/catalog (pure Node, no PlantUML).
   --check                     Verify docs/catalog/ is up to date with shipped categories, common cases, and custom packs.
   --standalone                Build an offline single-file HTML comparison bundle (embedded PNGs & scenes).
   (default, no mode flag)     Backward-compatible alias for --standalone --with-plantuml (writes .reports/catalog.html or [output.html]).

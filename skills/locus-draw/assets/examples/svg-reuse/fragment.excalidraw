@@ -235,10 +235,10 @@
       "angle": 0,
       "strokeColor": "#181818",
       "backgroundColor": "#E2E2F0",
-      "fillStyle": "hachure",
-      "strokeWidth": 2,
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
       "strokeStyle": "solid",
-      "roughness": 1,
+      "roughness": 0,
       "opacity": 100,
       "groupIds": [
         "group:participant:Client"
@@ -321,10 +321,10 @@
       "angle": 0,
       "strokeColor": "#181818",
       "backgroundColor": "#E2E2F0",
-      "fillStyle": "hachure",
-      "strokeWidth": 2,
+      "fillStyle": "solid",
+      "strokeWidth": 0.5,
       "strokeStyle": "solid",
-      "roughness": 1,
+      "roughness": 0,
       "opacity": 100,
       "groupIds": [
         "group:participant:API"

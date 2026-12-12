@@ -2,73 +2,51 @@
 title: Bundled icon packs
 type: overview
 status: active
-updated: "2026-12-04T18:31:16Z"
-source_commit: "4af2d4deb3eb"
-update_event: "sync"
-context: "changes=M files=5"
-description: "Describes core and trading SVGs, discovery commands and registry integration."
+updated: "2026-12-12T00:41:44Z"
+source_commit: "5689a0ba4576"
+update_event: "user_request"
+context: "changes=XL files=381 task=T-26"
+description: "Find icons by meaning and move from search results to the matching registry."
 ---
 
-# Bundled icon packs
+# Find and reuse icons
 
-Bundled SVG assets ship as npm package data in four physical packs (268 icons total), with direct 1:1 `pack === folder === CLI --pack` naming:
+[Browse all ten packs](../../assets/README.md) for sample artwork and optional pack setup. The CLI searches built-in and configured packs. A JavaScript scene uses its own registry.
 
-- `core` (default, 76 icons) — AI agents, data pipelines, and 24-unit architecture outlines (`arch_*`).
-- `trading` (64 icons) — markets, order books, positions, derivatives, and risk.
-- `general` (64 icons) — monochrome `currentColor` icons across `people-roles` (16), `study-knowledge` (16), `process-decisions` (16), and `time-status-tools` (16).
-- `tech` (64 icons) — monochrome `currentColor` icons across `hardware-os` (16), `data-structures-algo` (16), `backend-cloud-net` (16), and `devtools-security` (16).
+## Start with a known role
 
-Optional domain packs (`science`, `humanities`, `business`, `health`, `travel`, and `football`) live under `examples/custom-libraries/` and load through `assetPacks` without bloating the core npm package.
+Keep C4 silhouettes and database cylinders when they already communicate the role.
+For a regular JS card using `AssetRegistry.bundled("tech")`, place `database-sql`
+or `api-plug` directly. [Common architecture IDs](../../skills/locus-draw/references/icon-catalog.md#use-a-known-icon-first)
+cover other frequent roles. Only search for concepts that still need a match.
 
-After the package is installed, do not guess the physical path. Use the CLI or the TypeScript registry.
+## Search by role or group
 
-## Progressive-disclosure CLI workflow
+Run in the project with Draw installed. Use short English concepts regardless of the language of your drawing.
 
-For humans and AI agents, discover icons in small, bounded batches instead of dumping entire catalogs:
-
-```bash
-# 1. Inspect available packs (1-line summary: pack, count, source, purpose)
-locus-draw assets packs
-
-# 2. Inspect groups inside one pack
-locus-draw assets --pack general groups
-locus-draw assets --pack tech groups
-
-# 3. Browse one group or page through a pack with --limit / --offset
-locus-draw assets --pack general list --group people-roles --limit 16 --offset 0
-locus-draw assets --pack tech list --group backend-cloud-net --limit 16 --offset 0
-
-# 4. Search across packs or narrow by --pack and --group (compact 1-line hits)
-locus-draw assets search "human approval step" --limit 5
-locus-draw assets search "database" --pack tech --group backend-cloud-net --limit 5
-locus-draw assets search "order book" --pack trading --lang ru --explain
-
-# 5. Inspect full metadata or export a bundled pack
-locus-draw assets show robot_agent
-locus-draw assets --pack tech show cpu-chip
-locus-draw assets export ./asset-catalog
-locus-draw assets --pack general export ./general-catalog
+```sh
+npx --no-install locus-draw assets packs
+npx --no-install locus-draw assets --pack tech groups
+npx --no-install locus-draw assets --pack tech list --group backend-cloud-net --limit 4 --offset 0
+npx --no-install locus-draw assets --pack tech list --group backend-cloud-net --limit 4 --offset 4
+npx --no-install locus-draw assets search "relational data" --pack tech --limit 3
+npx --no-install locus-draw assets search-many "load balancer" "database sql" "message queue" --limit 3 --json
+npx --no-install locus-draw assets --pack tech show load-balancer
 ```
 
-`export` copies:
+`search` joins the query words. Its JSON contains `{result, descriptor}` pairs and `--explain` shows ranking details. `search-many` keeps each argument separate, including repeated phrases and misses. The default limit is three **per query**. Each JSON group contains `query` and `matches`. A match contains `pack`, `id`, `qualifiedId`, `group`, `label` and `description`. Search summaries shorten descriptions longer than 180 characters. A miss has an empty array.
 
-- canonical v2 `manifest.json`
-- compatible-prefix extended `manifest.csv`
-- `PROVENANCE.md`
-- `svg/*.svg`
+Repeat `--pack` to restrict the search or use `all` alone. Use `--group` for one group and `--project` to select a project. Quote multiword descriptions and use positive integer limits. A blank concept fails the whole command. Always specify a page size for JSON lists.
 
-Use export when a human or agent needs to inspect the actual SVG files.
-The raw manifest is the v2 descriptor envelope. JavaScript callers that need
-the normalized legacy item array should use `bundledManifest()`.
+Never place rank 1 automatically. Check the description, then use the bare ID with `show` to verify the group and filename. Try a synonym or omit the icon if it is ambiguous. For mixed packs and strict C4, follow the [identifier rules](../../skills/locus-draw/references/icon-catalog.md#choose-the-right-identifier).
 
-`search` is discovery, not placement. With no `--pack`, it searches all bundled
-and configured packs; repeat `--pack` or pass `--group` to constrain discovery.
-Human output defaults to compact English lines (`<pack>:<id> [<group>] — Label: description`).
-Pass `--lang ru` for Russian labels/descriptions and `--explain` to print per-token
-scoring witnesses. `--json` returns `{result, descriptor}` pairs. `list` defaults to
-16 items per page in human mode (`--limit` / `--offset` paginate both human and JSON output),
-and group matching normalizes kebab-case and snake_case (`people-roles` and `people_roles`
-match identically). Existing exact commands keep their single-pack `core` default.
+## Migrate search consumers
+
+The canonical v3 `manifest.json` uses English `label` and `description` strings. `keywords`, `synonyms` and `negative_keywords` are arrays of strings. Replace reads of `labels.en` and `descriptions.en` and remove the `.en` suffix from term arrays and reason paths. The CSV retains its identity columns and uses the same flat search fields. Remove `--lang` from scripts. Keep language settings for diagram labels unchanged.
+
+`parseAssetManifest` accepts v2 input and normalizes the English fields in memory to v3. Supply the English values before migrating localized records. Reject mixed canonical schemas. Legacy v1 arrays and `bundledManifest()` preserve the identity projection. Lightweight [custom packs](custom-libraries.md) continue to accept simple strings, term arrays and legacy English fields. For lightweight v1 only, existing `labels.en` and `descriptions.en` take precedence over flat values. Keep a flat English fallback when only a different translation is present. Draw leaves external files unchanged. Back up your source before updating it with your own tooling.
+
+`assets --pack tech export ./tech-catalog` writes the canonical manifest, CSV, `PROVENANCE.md` and SVGs. Export is optional for local inspection.
 
 ## TypeScript
 
@@ -101,38 +79,7 @@ const descriptor = getAssetDescriptor(selected.pack, selected.id);
 
 All bundled SVGs authored with `currentColor` (the 12 `arch_*` outlines plus all 64 `general` and 64 `tech` monochrome icons) support monochrome tinting via `scene.placeAsset(id, x, y, size, { tint: "#1d4ed8" })` and browser `loadIconFile(id, "#1d4ed8")`.
 
-## Description-driven selection
-
-For weak/local models, keep selection explicit:
-
-1. Describe the intended visual in English or Russian and request top-k
-   candidates. Search is deterministic, lexical, local, and network-free; it
-   does not detect language or transliterate.
-2. Inspect each candidate's bilingual labels, description, score reasons, and
-   pack-qualified id. A high rank is a suggestion, not validation.
-3. Choose one exact canonical `{pack, id}` whose descriptor matches the intended
-   meaning. Never place rank 1 automatically.
-4. Resolve that exact id through `AssetRegistry.bundled(pack)` and place it.
-   Validate the finished diagram after placement.
-
-```ts
-const candidates = searchAssets("audit log", {
-  packs: ["core"],
-  limit: 5,
-});
-const chosen = candidates.find(
-  ({ id }) => id === "agents_audit_log_01-27",
-);
-if (!chosen) {
-  throw new Error("Required audit-log asset was not suggested.");
-}
-
-const chosenDescriptor = getAssetDescriptor(chosen.pack, chosen.id);
-const chosenRegistry = AssetRegistry.bundled(chosen.pack);
-const chosenAsset = chosenRegistry.resolve(chosen.id);
-```
-
-Search via `searchAssets()` covers all four bundled catalogs (`core`, `trading`, `general`, `tech`); the CLI `locus-draw assets search` also searches configured `assetPacks`. It never reads SVG bytes, acquires an asset, places an icon, or changes the throwing, case-sensitive exact lookup contract.
+The JS search API covers built-ins. A default scene includes only core. Load the pack that supplied the result and resolve the exact ID before placement.
 
 ## Groups
 
@@ -198,4 +145,4 @@ Numeric codes (`GG-II`) are pack-local: `01-01` in `core` is `robot_agent`; `01-
 
 ## Custom and external asset packs
 
-Optional specialist packs ship under `examples/custom-libraries/` (`science-pack`, `humanities-pack`, `business-pack`, `health-pack`, `travel-pack`, and `football-tactics/packs/football`). To add these or your own project-local/personal SVG/PNG icon packs alongside `core`, `trading`, `general`, and `tech`, declare `assetPacks` or register a Locus Draw Library in `.locus/locus.draw.json` or `~/.locus-draw/settings.json` and load them with `AssetRegistry.loadPack()` or `AssetRegistry.fromConfig()`. See [Custom asset packs and domain libraries](custom-libraries.md).
+The source checkout provides optional packs under `examples/custom-libraries/` (`science-pack`, `humanities-pack`, `business-pack`, `health-pack`, `travel-pack`, and `football-tactics/packs/football`). To add these or your own project-local/personal SVG/PNG icon packs alongside `core`, `trading`, `general`, and `tech`, declare `assetPacks` or register a Locus Draw Library in `.locus/locus.draw.json` or `~/.locus-draw/settings.json` and load them with `AssetRegistry.loadPack()` or `AssetRegistry.fromConfig()`. See [Custom asset packs and domain libraries](custom-libraries.md).

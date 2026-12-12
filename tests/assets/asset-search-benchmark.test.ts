@@ -30,7 +30,7 @@ function evidenceLedger(label = "Independent label") {
         index === 0
           ? label
           : index === 1
-            ? "Независимая метка"
+            ? "Historical label"
             : `Other ${index}`,
       grounded_fields: [
         "labels",
@@ -59,17 +59,9 @@ describe("frozen asset-search benchmark", () => {
     );
 
     const loaded = loadFrozenCorpus(CORPUS_PATH);
-    expect(loaded.corpus.queries).toHaveLength(48);
-    expect(
-      loaded.corpus.queries.filter(
-        (query: { language: string }) => query.language === "en",
-      ),
-    ).toHaveLength(24);
-    expect(
-      loaded.corpus.queries.filter(
-        (query: { pack: string }) => query.pack === "trading",
-      ),
-    ).toHaveLength(24);
+    expect(loaded.corpus.queries).toHaveLength(24);
+    expect(loaded.corpus.queries.every((query: { id: string }) => query.id.includes("-en-"))).toBe(true);
+    expect(loaded.corpus.queries.filter((query: { pack: string }) => query.pack === "trading")).toHaveLength(12);
   });
 
   it("keeps catalog generation independent from benchmark inputs", () => {
@@ -89,31 +81,28 @@ describe("frozen asset-search benchmark", () => {
   });
 
   it("uses exact integer MRR and conjunctive subset gates", () => {
-    const rows = ["core", "trading"].flatMap((pack) =>
-      ["en", "ru"].flatMap((language) =>
-        Array.from({ length: 12 }, (_, index) => ({
-          pack,
-          language,
-          rank: index < 9 ? 1 : index < 11 ? 2 : null,
-        })),
-      ),
+    const rows = ["core", "trading"].flatMap(pack =>
+      Array.from({ length: 12 }, (_, index) => ({
+        pack,
+        rank: index < 9 ? 1 : index < 11 ? 2 : null,
+      })),
     );
     const metrics = summarizeRanks(rows);
 
     expect(metrics.overall).toMatchObject({
-      rank_1: 36,
-      rank_3: 44,
-      mrr_units: 2400,
-      mrr_max_units: 2880,
+      rank_1: 18,
+      rank_3: 22,
+      mrr_units: 1200,
+      mrr_max_units: 1440,
     });
     expect(
       acceptanceFailures(metrics, { p95_ms: 10, p99_ms: 20 }),
     ).toEqual([]);
 
-    metrics.language.ru.rank_3 = 19;
+    metrics.pack.core.rank_3 = 9;
     expect(
       acceptanceFailures(metrics, { p95_ms: 10, p99_ms: 20 }),
-    ).toContain("language ru rank-3 19/24 is below 20/24");
+    ).toContain("pack core rank-3 9/12 is below 10/12");
   });
 
   it("rejects benchmark text outside independently grounded labels", () => {
@@ -128,8 +117,8 @@ describe("frozen asset-search benchmark", () => {
     };
     const labelDescriptor = {
       id: "asset",
-      labels: { en: "Independent label", ru: "Независимая метка" },
-      synonyms: { en: ["separate term"], ru: [] },
+      label: "Independent label",
+      synonyms: ["separate term"],
     };
     expect(() =>
       validateAntiGaming(
@@ -144,8 +133,8 @@ describe("frozen asset-search benchmark", () => {
         [
           {
             ...labelDescriptor,
-            labels: { en: "Asset", ru: "Ресурс" },
-            synonyms: { en: ["Independent label"], ru: [] },
+            label: "Asset",
+            synonyms: ["Independent label"],
           },
         ],
         corpus,
@@ -168,10 +157,9 @@ describe("frozen asset-search benchmark", () => {
       id: "asset",
       name: "monitoring_dashboard",
       aliases: ["monitoring_dashboard"],
-      labels: { en: "Monitoring", ru: "Мониторинг" },
+      label: "Monitoring",
     };
     const ledger = evidenceLedger("Monitoring");
-    ledger.records[1].label = "Мониторинг";
     const legacyIdentity = new Map([
       [
         "asset",
@@ -216,8 +204,8 @@ describe("frozen asset-search benchmark", () => {
           pack: "core",
           descriptor: {
             id: "asset",
-            labels: { en: "Before", ru: "До" },
-            keywords: { en: [], ru: [] },
+            label: "Before",
+            keywords: [],
           },
         },
       ],
@@ -229,8 +217,8 @@ describe("frozen asset-search benchmark", () => {
           pack: "core",
           descriptor: {
             id: "asset",
-            labels: { en: "After", ru: "После" },
-            keywords: { en: ["changed"], ru: [] },
+            label: "After",
+            keywords: ["changed"],
           },
         },
       ],
@@ -239,7 +227,7 @@ describe("frozen asset-search benchmark", () => {
     expect(diffCatalogSnapshots(before, after).changes).toEqual([
       {
         qualified_id: "core:asset",
-        fields: ["keywords", "labels"],
+        fields: ["keywords", "label"],
       },
     ]);
   });

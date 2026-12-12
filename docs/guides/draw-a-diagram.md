@@ -2,10 +2,10 @@
 title: Getting started
 type: guide
 status: active
-updated: "2026-12-05T01:07:00Z"
-source_commit: "de955b9"
+updated: "2026-12-12T00:22:24Z"
+source_commit: "6e8809319cca"
 update_event: "sync"
-context: "changes=M files=7"
+context: "changes=XL files=371 task=T-26"
 description: "Install and build a diagram with release 0.4.0."
 ---
 
@@ -186,7 +186,7 @@ refusal. PlantUML does not display Draw's grid or exact routing.
 
 - [How the agent skill works](author-with-an-agent/author-with-an-agent.md) follows two requests from
   purpose to handover.
-- The [diagram type catalog](../../skills/locus-draw/SKILL.md#choose-the-diagram-type) links available sources, scenes and images.
+- The [diagram type catalog](../../docs/catalog/README.md) links available sources, scenes and images.
 - The [language contract](../../skills/locus-draw/references/plantuml.md) owns
   syntax, IDs, C4 compatibility, `LM_*`, tags and printing; the
   [source schema](../../skills/locus-draw/references/source-schema.md) owns JSON

@@ -68,6 +68,7 @@ export type {
   AssetLocalizedText,
   AssetManifestItem,
   AssetManifestV2,
+  AssetManifestV3,
   AssetProvenance,
   AssetSearchMatch,
   AssetSearchOptions,
@@ -680,11 +681,7 @@ export function getAssetDescriptor(
   id: string,
 ): AssetDescriptor {
   assertPack(pack);
-  const descriptor = bundledCatalog().byPack[pack].get(id);
-  if (!descriptor) {
-    throw new Error(`Unknown asset descriptor '${pack}:${id}'.`);
-  }
-  return structuredClone(descriptor);
+  return structuredClone(lookupBundledDescriptor(bundledCatalog(), pack, id));
 }
 
 export function exportBundledAssets(target: string, pack: BundledPack = "core"): string {
@@ -789,18 +786,48 @@ const BUNDLED_PACK_PURPOSE: Readonly<Record<BundledPack, string>> = {
 };
 
 const DEFAULT_LIST_LIMIT = 16;
+const DEFAULT_SEARCH_LIMIT = 5;
+const DEFAULT_SEARCH_MANY_LIMIT = 3;
+const REMOVED_LANG_ERROR =
+  "--lang has been removed because icon discovery and output are now English-only. Remove --lang and query with short English concepts.";
+
+export interface GroupedAssetSearchMatch {
+  pack: string;
+  id: string;
+  qualifiedId: string;
+  group: string;
+  label: string;
+  description: string;
+}
+
+export interface GroupedAssetSearchResult {
+  query: string;
+  matches: GroupedAssetSearchMatch[];
+}
 
 export interface AssetsCliContext {
   start?: string;
   project?: string;
   home?: string;
+  stdout?: (text: string) => void;
+  stderr?: (text: string) => void;
 }
 
 export function assetsMain(argv = process.argv.slice(2), context: AssetsCliContext = {}): number {
+  const emitStdout = context.stdout ?? ((text: string) => {
+    writeFileSync(1, text);
+  });
+  const emitStderr = context.stderr ?? ((text: string) => {
+    console.error(text);
+  });
+  const printLine = (value: string): void => {
+    emitStdout(`${value}\n`);
+  };
+
   try {
     const preArgs = parseAssetsArgs(argv);
     if (preArgs.help || !preArgs.command) {
-      printAssetsUsage();
+      printAssetsUsage(emitStdout);
       return preArgs.command ? 0 : 2;
     }
 
@@ -815,7 +842,7 @@ export function assetsMain(argv = process.argv.slice(2), context: AssetsCliConte
 
     if (preArgs.command === "packs") {
       if (preArgs.json) {
-        print(JSON.stringify(allPacks));
+        printLine(JSON.stringify(allPacks));
       } else {
         const lines: string[] = [];
         for (const pack of BUNDLED_PACKS) {
@@ -830,104 +857,49 @@ export function assetsMain(argv = process.argv.slice(2), context: AssetsCliConte
             lines.push(`${pack.name}\t0\t${pack.source}\tCustom asset pack (unreadable path)`);
           }
         }
-        print(lines.join("\n"));
+        printLine(lines.join("\n"));
       }
       return 0;
     }
 
     if (preArgs.command === "search") {
-      const selectedPacks = resolveSearchPackNames(preArgs.rawPacks, allPacks);
-      const selectedBundled = selectedPacks.filter(isBundledPack);
-      const selectedCustom = selectedPacks
-        .map((name) => configuredByName.get(name))
-        .filter((pack): pack is ResolvedAssetPack => Boolean(pack));
-
-      // Fast path when only bundled packs are searched: preserve exact bundled behavior.
-      if (selectedCustom.length === 0) {
-        const bundledPacksArg: readonly BundledPack[] | "all" =
-          selectedBundled.length === BUNDLED_PACKS.length ? "all" : selectedBundled;
-        const results = searchAssets(preArgs.query ?? "", {
-          packs: bundledPacksArg,
-          group: preArgs.group ?? undefined,
-          limit: preArgs.limit,
-        });
-        const projected = results.map((result) => ({
-          result,
-          descriptor: getAssetDescriptor(result.pack, result.id),
-        }));
-        if (preArgs.json) {
-          print(JSON.stringify(projected, null, 2));
-        } else if (projected.length === 0) {
-          print("No matching assets.");
-        } else {
-          print(formatSearchResults(projected, preArgs.language, preArgs.explain));
-        }
-        return 0;
-      }
-
-      const limit = preArgs.limit ?? 5;
-      const mergedHits: Array<{
-        result: AssetSearchResult | CustomAssetSearchResult;
-        descriptor: AssetDescriptor | CustomAssetDescriptor;
-        exactClass: number;
-        matchedTokenCount: number;
-      }> = [];
-
-      if (selectedBundled.length > 0) {
-        const bundledPacksArg: readonly BundledPack[] | "all" =
-          selectedBundled.length === BUNDLED_PACKS.length ? "all" : selectedBundled;
-        const bundledResults = searchAssets(preArgs.query ?? "", {
-          packs: bundledPacksArg,
-          group: preArgs.group ?? undefined,
-          limit: Math.max(limit * 4, 100),
-        });
-        for (const result of bundledResults) {
-          const hasExactId = result.reasons.some((r) => r.field === "id" && r.match === "exact");
-          const hasExactAlias = result.reasons.some((r) => r.field === "alias" && r.match === "exact" && r.delta >= 10_000);
-          const hasExactToken = result.reasons.some((r) => r.match === "exact");
-          const exactClass = hasExactId ? 3 : hasExactAlias ? 2 : hasExactToken ? 1 : 0;
-          const matchedTokenCount = new Set(
-            result.reasons
-              .filter((r) => r.match !== "negative" && r.match !== "phrase" && r.delta < 10_000)
-              .map((r) => r.query_term),
-          ).size;
-          mergedHits.push({
-            result,
-            descriptor: getAssetDescriptor(result.pack, result.id),
-            exactClass,
-            matchedTokenCount,
-          });
-        }
-      }
-
-      for (const customPack of selectedCustom) {
-        const loaded = loadCustomPack(customPack.dir, customPack.name);
-        const hits: RankedCustomSearchHit[] = searchCustomPack(preArgs.query ?? "", loaded, {
-          group: preArgs.group ?? undefined,
-        });
-        for (const hit of hits) {
-          mergedHits.push(hit);
-        }
-      }
-
-      mergedHits.sort((left, right) => (
-        right.result.score - left.result.score
-        || right.exactClass - left.exactClass
-        || right.matchedTokenCount - left.matchedTokenCount
-        || codeUnitCompare(left.result.id, right.result.id)
-      ));
-
-      const projected = mergedHits.slice(0, limit).map(({ result, descriptor }) => ({
-        result,
-        descriptor,
-      }));
-
+      const searchContext = prepareAssetSearchContext(preArgs.rawPacks, configuredByName, allPacks);
+      const limit = preArgs.limit ?? DEFAULT_SEARCH_LIMIT;
+      const projected = executePreparedSearch(
+        searchContext,
+        preArgs.query ?? "",
+        preArgs.group ?? undefined,
+        limit,
+      );
       if (preArgs.json) {
-        print(JSON.stringify(projected, null, 2));
+        printLine(JSON.stringify(projected, null, 2));
       } else if (projected.length === 0) {
-        print("No matching assets.");
+        printLine("No matching assets.");
       } else {
-        print(formatSearchResults(projected, preArgs.language, preArgs.explain));
+        printLine(formatSearchResults(projected, preArgs.explain));
+      }
+      return 0;
+    }
+
+    if (preArgs.command === "search-many") {
+      const searchContext = prepareAssetSearchContext(preArgs.rawPacks, configuredByName, allPacks);
+      const limit = preArgs.limit ?? DEFAULT_SEARCH_MANY_LIMIT;
+      const groups: GroupedAssetSearchResult[] = preArgs.queries.map((query) => {
+        const hits = executePreparedSearch(
+          searchContext,
+          query,
+          preArgs.group ?? undefined,
+          limit,
+        );
+        return {
+          query,
+          matches: hits.map(({ result, descriptor }) => projectGroupedSearchMatch(result, descriptor)),
+        };
+      });
+      if (preArgs.json) {
+        printLine(JSON.stringify(groups));
+      } else {
+        printLine(formatGroupedSearchResults(groups));
       }
       return 0;
     }
@@ -938,7 +910,7 @@ export function assetsMain(argv = process.argv.slice(2), context: AssetsCliConte
     if (isBundledPack(selectedPackName)) {
       registry = AssetRegistry.bundled(selectedPackName);
       for (const [id, descriptor] of bundledCatalog().byPack[selectedPackName].entries()) {
-        labelsById.set(id, descriptor.labels.en);
+        labelsById.set(id, descriptor.label);
       }
     } else {
       const configured = configuredByName.get(selectedPackName);
@@ -948,16 +920,16 @@ export function assetsMain(argv = process.argv.slice(2), context: AssetsCliConte
       const loaded = loadCustomPack(configured.dir, configured.name);
       registry = registryFromLoadedCustomPack(loaded);
       for (const item of loaded.assets) {
-        labelsById.set(item.id, item.descriptor.labels.en);
+        labelsById.set(item.id, item.descriptor.label);
       }
     }
 
     if (preArgs.command === "groups") {
       const groups = registry.groups();
       if (preArgs.json) {
-        print(JSON.stringify(groups, null, 2));
+        printLine(JSON.stringify(groups));
       } else {
-        print(Object.entries(groups).map(([group, ids]) => `${group}: ${ids.length}`).join("\n"));
+        printLine(Object.entries(groups).map(([group, ids]) => `${group}: ${ids.length}`).join("\n"));
       }
       return 0;
     }
@@ -974,13 +946,13 @@ export function assetsMain(argv = process.argv.slice(2), context: AssetsCliConte
         const page = preArgs.limit !== undefined || preArgs.offset !== undefined
           ? assets.slice(offset, preArgs.limit !== undefined ? offset + preArgs.limit : undefined)
           : assets;
-        print(JSON.stringify(page.map(assetDict), null, 2));
+        printLine(JSON.stringify(page.map(assetDict), null, 2));
         return 0;
       }
       const limit = preArgs.limit ?? DEFAULT_LIST_LIMIT;
       const page = assets.slice(offset, offset + limit);
       if (page.length === 0) {
-        print(total === 0 ? "No matching assets." : `No assets at offset ${offset} (${total} total).`);
+        printLine(total === 0 ? "No matching assets." : `No assets at offset ${offset} (${total} total).`);
         return 0;
       }
       const lines = page.map((asset) => {
@@ -993,7 +965,7 @@ export function assetsMain(argv = process.argv.slice(2), context: AssetsCliConte
         const nextHint = end < total ? `; next: --offset ${end}` : "";
         lines.push(`Showing ${start}-${end} of ${total}${nextHint}`);
       }
-      print(lines.join("\n"));
+      printLine(lines.join("\n"));
       return 0;
     }
 
@@ -1001,7 +973,7 @@ export function assetsMain(argv = process.argv.slice(2), context: AssetsCliConte
       if (!preArgs.assetId) {
         throw new Error("show requires an asset id");
       }
-      print(JSON.stringify(registry.describe(preArgs.assetId), null, 2));
+      printLine(JSON.stringify(registry.describe(preArgs.assetId), null, 2));
       return 0;
     }
 
@@ -1015,16 +987,157 @@ export function assetsMain(argv = process.argv.slice(2), context: AssetsCliConte
           `export is only supported for bundled packs (${BUNDLED_PACKS.join(", ")}). Custom pack '${selectedPackName}' already lives at '${configured?.dir ?? ""}'.`,
         );
       }
-      print(exportBundledAssets(preArgs.target, selectedPackName));
+      printLine(exportBundledAssets(preArgs.target, selectedPackName));
       return 0;
     }
 
-    printAssetsUsage();
+    printAssetsUsage(emitStdout);
     return 2;
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+    emitStderr(error instanceof Error ? error.message : String(error));
     return 1;
   }
+}
+
+interface PreparedAssetSearchContext {
+  bundledPacksArg: readonly BundledPack[] | "all" | null;
+  bundledCatalog: LoadedBundledCatalog | null;
+  loadedCustomPacks: LoadedCustomPack[];
+}
+
+interface SearchHitProjection {
+  result: AssetSearchResult | CustomAssetSearchResult;
+  descriptor: AssetDescriptor | CustomAssetDescriptor;
+}
+
+function prepareAssetSearchContext(
+  rawPacks: readonly string[],
+  configuredByName: ReadonlyMap<string, ResolvedAssetPack>,
+  allPacks: readonly string[],
+): PreparedAssetSearchContext {
+  const selectedPacks = resolveSearchPackNames(rawPacks, allPacks);
+  const selectedBundled = selectedPacks.filter(isBundledPack);
+  const selectedCustom = selectedPacks
+    .map((name) => configuredByName.get(name))
+    .filter((pack): pack is ResolvedAssetPack => Boolean(pack));
+
+  const bundledPacksArg: readonly BundledPack[] | "all" | null = selectedBundled.length === 0
+    ? null
+    : selectedBundled.length === BUNDLED_PACKS.length
+      ? "all"
+      : selectedBundled;
+  const resolvedBundledCatalog = bundledPacksArg !== null ? bundledCatalog() : null;
+  const loadedCustomPacks = selectedCustom.map((pack) => loadCustomPack(pack.dir, pack.name));
+
+  return {
+    bundledPacksArg,
+    bundledCatalog: resolvedBundledCatalog,
+    loadedCustomPacks,
+  };
+}
+
+function lookupBundledDescriptor(
+  catalog: LoadedBundledCatalog,
+  pack: BundledPack,
+  id: string,
+): AssetDescriptor {
+  const descriptor = catalog.byPack[pack].get(id);
+  if (!descriptor) {
+    throw new Error(`Unknown asset descriptor '${pack}:${id}'.`);
+  }
+  return descriptor;
+}
+
+function executePreparedSearch(
+  searchContext: PreparedAssetSearchContext,
+  query: string,
+  group: string | undefined,
+  limit: number,
+): SearchHitProjection[] {
+  // Fast path when only bundled packs are searched: preserve exact bundled behavior.
+  if (searchContext.loadedCustomPacks.length === 0) {
+    if (!searchContext.bundledCatalog || !searchContext.bundledPacksArg) {
+      return [];
+    }
+    const results = searchAssetCatalog(
+      query,
+      searchContext.bundledCatalog.entries,
+      searchContext.bundledCatalog.digest,
+      {
+        packs: searchContext.bundledPacksArg,
+        group,
+        limit,
+      },
+    );
+    return results.map((result) => ({
+      result,
+      descriptor: lookupBundledDescriptor(
+        searchContext.bundledCatalog!,
+        result.pack,
+        result.id,
+      ),
+    }));
+  }
+
+  const mergedHits: Array<{
+    result: AssetSearchResult | CustomAssetSearchResult;
+    descriptor: AssetDescriptor | CustomAssetDescriptor;
+    exactClass: number;
+    matchedTokenCount: number;
+  }> = [];
+
+  if (searchContext.bundledCatalog && searchContext.bundledPacksArg) {
+    const bundledResults = searchAssetCatalog(
+      query,
+      searchContext.bundledCatalog.entries,
+      searchContext.bundledCatalog.digest,
+      {
+        packs: searchContext.bundledPacksArg,
+        group,
+        limit: Math.max(limit * 4, 100),
+      },
+    );
+    for (const result of bundledResults) {
+      const hasExactId = result.reasons.some((r) => r.field === "id" && r.match === "exact");
+      const hasExactAlias = result.reasons.some((r) => r.field === "alias" && r.match === "exact" && r.delta >= 10_000);
+      const hasExactToken = result.reasons.some((r) => r.match === "exact");
+      const exactClass = hasExactId ? 3 : hasExactAlias ? 2 : hasExactToken ? 1 : 0;
+      const matchedTokenCount = new Set(
+        result.reasons
+          .filter((r) => r.match !== "negative" && r.match !== "phrase" && r.delta < 10_000)
+          .map((r) => r.query_term),
+      ).size;
+      mergedHits.push({
+        result,
+        descriptor: lookupBundledDescriptor(
+          searchContext.bundledCatalog,
+          result.pack,
+          result.id,
+        ),
+        exactClass,
+        matchedTokenCount,
+      });
+    }
+  }
+
+  for (const loaded of searchContext.loadedCustomPacks) {
+    const hits: RankedCustomSearchHit[] = searchCustomPack(query, loaded, { group });
+    for (const hit of hits) {
+      mergedHits.push(hit);
+    }
+  }
+
+  mergedHits.sort((left, right) => (
+    right.result.score - left.result.score
+    || right.exactClass - left.exactClass
+    || right.matchedTokenCount - left.matchedTokenCount
+    || codeUnitCompare(left.result.id, right.result.id)
+  ));
+
+  return mergedHits.slice(0, limit).map(({ result, descriptor }) => ({
+    result,
+    descriptor,
+  }));
 }
 
 interface ParsedAssetsArgs {
@@ -1036,9 +1149,9 @@ interface ParsedAssetsArgs {
   assetId: string | null;
   target: string | null;
   query: string | null;
+  queries: string[];
   limit: number | undefined;
   offset: number | undefined;
-  language: "en" | "ru";
   explain: boolean;
   help: boolean;
 }
@@ -1050,7 +1163,6 @@ function parseAssetsArgs(argv: string[]): ParsedAssetsArgs {
   let help = false;
   let limit: number | undefined;
   let offset: number | undefined;
-  let language: "en" | "ru" = "en";
   let explain = false;
   const packValues: string[] = [];
   const positional: string[] = [];
@@ -1060,29 +1172,39 @@ function parseAssetsArgs(argv: string[]): ParsedAssetsArgs {
     if (arg === "--pack") {
       packValues.push(requiredOptionValue(argv, ++index, "--pack"));
     } else if (arg === "--project") {
-      project = requiredOptionValue(argv, ++index, "--project");
+      const nextProject = requiredOptionValue(argv, ++index, "--project");
+      if (project !== undefined && resolve(project) !== resolve(nextProject)) {
+        throw new Error(`Conflicting --project values '${project}' and '${nextProject}'`);
+      }
+      project = nextProject;
     } else if (arg === "--json") {
       json = true;
     } else if (arg === "--group") {
-      group = requiredOptionValue(argv, ++index, "--group");
+      const nextGroup = requiredOptionValue(argv, ++index, "--group");
+      const normalizedNextGroup = normalizeGroupSlug(nextGroup);
+      if (!normalizedNextGroup) {
+        throw new Error("--group requires a non-empty group name");
+      }
+      if (group !== null && normalizeGroupSlug(group) !== normalizedNextGroup) {
+        throw new Error(`Conflicting --group values '${group}' and '${nextGroup}'`);
+      }
+      group = nextGroup;
     } else if (arg === "--limit") {
       const raw = requiredNumberOptionValue(argv, ++index, "--limit");
-      limit = Number(raw);
-      if (!Number.isInteger(limit) || limit <= 0) {
-        throw new Error("--limit must be a positive integer");
+      const nextLimit = parsePositiveIntegerOption(raw, "--limit");
+      if (limit !== undefined && limit !== nextLimit) {
+        throw new Error(`Conflicting --limit values '${limit}' and '${nextLimit}'`);
       }
+      limit = nextLimit;
     } else if (arg === "--offset") {
       const raw = requiredNumberOptionValue(argv, ++index, "--offset");
-      offset = Number(raw);
-      if (!Number.isInteger(offset) || offset < 0) {
-        throw new Error("--offset must be a non-negative integer");
+      const nextOffset = parseNonNegativeIntegerOption(raw, "--offset");
+      if (offset !== undefined && offset !== nextOffset) {
+        throw new Error(`Conflicting --offset values '${offset}' and '${nextOffset}'`);
       }
-    } else if (arg === "--lang") {
-      const raw = requiredOptionValue(argv, ++index, "--lang");
-      if (raw !== "en" && raw !== "ru") {
-        throw new Error("--lang must be 'en' or 'ru'");
-      }
-      language = raw;
+      offset = nextOffset;
+    } else if (arg === "--lang" || arg.startsWith("--lang=")) {
+      throw new Error(REMOVED_LANG_ERROR);
     } else if (arg === "--explain") {
       explain = true;
     } else if (arg === "--help" || arg === "-h") {
@@ -1108,16 +1230,48 @@ function parseAssetsArgs(argv: string[]): ParsedAssetsArgs {
       assetId: null,
       target: null,
       query: positional.slice(1).join(" "),
+      queries: [],
       limit,
       offset: undefined,
-      language,
       explain,
       help,
     };
   }
+  if (command === "search-many") {
+    if (offset !== undefined) {
+      throw new Error("--offset is not valid for search-many");
+    }
+    if (explain) {
+      throw new Error("--explain is not valid for search-many");
+    }
+    const queries = positional.slice(1);
+    if (!help) {
+      if (queries.length === 0) {
+        throw new Error("search-many requires at least one non-empty query");
+      }
+      if (queries.some((query) => query.trim().length === 0)) {
+        throw new Error("search-many queries must be non-empty");
+      }
+    }
+    return {
+      rawPacks: packValues,
+      project,
+      json,
+      group,
+      command,
+      assetId: null,
+      target: null,
+      query: null,
+      queries,
+      limit,
+      offset: undefined,
+      explain: false,
+      help,
+    };
+  }
   if (command === "list") {
-    if (language !== "en" || explain) {
-      throw new Error("--lang and --explain are valid only for search");
+    if (explain) {
+      throw new Error("--explain is valid only for search");
     }
     if (packValues.length > 1) {
       throw new Error("Existing asset commands accept exactly one --pack");
@@ -1131,15 +1285,15 @@ function parseAssetsArgs(argv: string[]): ParsedAssetsArgs {
       assetId: null,
       target: null,
       query: null,
+      queries: [],
       limit,
       offset,
-      language,
       explain: false,
       help,
     };
   }
-  if (limit !== undefined || offset !== undefined || language !== "en" || explain) {
-    throw new Error("--limit, --offset, --lang, and --explain are not valid for this command");
+  if (limit !== undefined || offset !== undefined || explain) {
+    throw new Error("--limit, --offset, and --explain are not valid for this command");
   }
   if (packValues.length > 1) {
     throw new Error("Existing asset commands accept exactly one --pack");
@@ -1153,12 +1307,34 @@ function parseAssetsArgs(argv: string[]): ParsedAssetsArgs {
     assetId: command === "show" ? positional[1] ?? null : null,
     target: command === "export" ? positional[1] ?? null : null,
     query: null,
+    queries: [],
     limit: undefined,
     offset: undefined,
-    language,
     explain: false,
     help,
   };
+}
+
+function parsePositiveIntegerOption(raw: string, option: string): number {
+  if (!/^[1-9]\d*$/.test(raw)) {
+    throw new Error(`${option} must be a positive integer`);
+  }
+  const parsed = Number(raw);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+    throw new Error(`${option} must be a positive integer`);
+  }
+  return parsed;
+}
+
+function parseNonNegativeIntegerOption(raw: string, option: string): number {
+  if (!/^(?:0|[1-9]\d*)$/.test(raw)) {
+    throw new Error(`${option} must be a non-negative integer`);
+  }
+  const parsed = Number(raw);
+  if (!Number.isSafeInteger(parsed) || parsed < 0) {
+    throw new Error(`${option} must be a non-negative integer`);
+  }
+  return parsed;
 }
 
 function requiredOptionValue(
@@ -1281,36 +1457,47 @@ function assetDict(asset: Asset): Record<string, unknown> {
   };
 }
 
+function descriptorLabel(
+  descriptor: AssetDescriptor | CustomAssetDescriptor,
+  fallbackId: string,
+): string {
+  return (descriptor.label ?? "").trim() || (descriptor.name ?? "").trim() || fallbackId;
+}
+
+function descriptorDescription(
+  descriptor: AssetDescriptor | CustomAssetDescriptor,
+): string {
+  const full = (descriptor.description ?? "").trim().replace(/\s+/gu, " ");
+  const characters = Array.from(full);
+  return characters.length <= 180 ? full : characters.slice(0, 179).join("") + "…";
+}
+
+function projectGroupedSearchMatch(
+  result: AssetSearchResult | CustomAssetSearchResult,
+  descriptor: AssetDescriptor | CustomAssetDescriptor,
+): GroupedAssetSearchMatch {
+  return {
+    pack: result.pack,
+    id: result.id,
+    qualifiedId: `${result.pack}:${result.id}`,
+    group: descriptor.group || "",
+    label: descriptorLabel(descriptor, result.id),
+    description: descriptorDescription(descriptor),
+  };
+}
+
 function formatSearchResults(
-  items: ReadonlyArray<{
-    result: AssetSearchResult | CustomAssetSearchResult;
-    descriptor: AssetDescriptor | CustomAssetDescriptor;
-  }>,
-  language: "en" | "ru",
+  items: ReadonlyArray<SearchHitProjection>,
   explain: boolean,
 ): string {
   return items.flatMap(({ result, descriptor }, index) => {
     const scoreTag = explain ? ` (score ${result.score})` : "";
-    let lines: string[];
-    if (language === "ru") {
-      lines = [
-        `${index + 1}. ${result.pack}:${result.id} [${descriptor.group}]${scoreTag}`,
-        `   EN: ${descriptor.labels.en}`,
-      ];
-      if (descriptor.labels.ru) {
-        lines.push(`   RU: ${descriptor.labels.ru}`);
-      }
-      const description = descriptor.descriptions.ru || descriptor.descriptions.en;
-      if (description) {
-        lines.push(`   RU: ${description}`);
-      }
-    } else {
-      const description = descriptor.descriptions.en;
-      const descSuffix = description ? `: ${description}` : "";
-      lines = [
-        `${index + 1}. ${result.pack}:${result.id} [${descriptor.group}] — ${descriptor.labels.en}${descSuffix}${scoreTag}`,
-      ];
-    }
+    const label = descriptorLabel(descriptor, result.id);
+    const description = descriptorDescription(descriptor);
+    const descSuffix = description ? `: ${description}` : "";
+    const lines = [
+      `${index + 1}. ${result.pack}:${result.id} [${descriptor.group || ""}] — ${label}${descSuffix}${scoreTag}`,
+    ];
     if (explain) {
       for (const item of result.reasons) {
         const delta = item.delta >= 0 ? `+${item.delta}` : String(item.delta);
@@ -1323,7 +1510,26 @@ function formatSearchResults(
   }).join("\n");
 }
 
-function printAssetsUsage(): void {
+function formatGroupedSearchResults(
+  groups: readonly GroupedAssetSearchResult[],
+): string {
+  return groups.map(({ query, matches }) => {
+    const lines = [`Query: ${query}`];
+    if (matches.length === 0) {
+      lines.push("No matching assets.");
+    } else {
+      matches.forEach((match, index) => {
+        const descSuffix = match.description ? `: ${match.description}` : "";
+        lines.push(
+          `${index + 1}. ${match.qualifiedId} [${match.group}] — ${match.label}${descSuffix}`,
+        );
+      });
+    }
+    return lines.join("\n");
+  }).join("\n\n");
+}
+
+function printAssetsUsage(emitStdout: (text: string) => void): void {
   const text = `Usage: locus-draw assets [--pack PACK|all] [--project DIR] <command> [options]
 
 Commands:
@@ -1331,12 +1537,12 @@ Commands:
   groups [--json]
   list [--group GROUP] [--limit N] [--offset M] [--json]
   show ASSET_ID
-  search QUERY... [--pack PACK|all] [--group GROUP] [--limit N] [--lang en|ru] [--explain] [--json]
+  search QUERY... [--pack PACK|all] [--group GROUP] [--limit N] [--explain] [--json]
+  search-many QUERY... [--pack PACK|all] [--group GROUP] [--limit N] [--json]
   export TARGET
-`;
-  writeFileSync(1, text);
-}
 
-function print(value: string): void {
-  writeFileSync(1, `${value}\n`);
+Search in English. Quote each search-many concept separately (default: 3 matches each).
+Use show with --pack PACK and a bare ID to inspect the file before placement.
+`;
+  emitStdout(text);
 }

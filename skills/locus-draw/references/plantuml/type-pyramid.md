@@ -28,32 +28,6 @@ digraph Priorities {
 @enddot
 ```
 
-## Walk through the complete example
-
-The line numbers refer to [plantuml.puml](../../assets/types/pyramid/plantuml.puml).
-
-| Lines | What they do |
-| --- | --- |
-| 1–4 | Opens a top-to-bottom DOT graph, places the title and controls the gap between tiers. |
-| 5–6 | Sets a common 0.625-inch height and trapezium shape for all tiers. |
-| 7–10 | Names the four tiers and increases their widths toward the base. The first tier uses a distinct fill. |
-| 11 | Orders the ranks with invisible edges. |
-| 12–13 | Closes the graph and PlantUML block. |
-
 ## Limits
 
 Width expresses rank. The tiers have deliberate gaps. The verified dimensions transfer as four closed, editable outlines. Rebuild after changing widths or heights. An earlier set of DOT dimensions caused the installed Draw to reject a resize during Excalidraw restore.
-
-## Run the example
-
-From a project with [Draw and the transfer tools installed](../transfer.md#run-a-build), choose a fresh output directory and set `CHROMIUM_PATH`.
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/pyramid/plantuml.puml" \
-  --out-dir out/pyramid-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-[Source](../../assets/types/pyramid/plantuml.puml) · [Editable scene](../../assets/types/pyramid/plantuml.excalidraw)
-
-![Four widening tiers from Recovery at the top to Prevention at the base](../../assets/types/pyramid/plantuml.png)

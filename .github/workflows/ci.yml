@@ -117,6 +117,8 @@ jobs:
           node skill-probe.mjs
           cp "$GITHUB_WORKSPACE/tests/installed/assets/browser.mjs" browser-icons.mjs
           node browser-icons.mjs
+          cp "$GITHUB_WORKSPACE/tests/installed/assets/discovery.mjs" .
+          node discovery.mjs "$GITHUB_WORKSPACE/examples/custom-libraries"
           node_modules/.bin/locus-draw compile --source "node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.puml" --out source.map.json
           node_modules/.bin/locus-draw build --source "node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.puml" --out-dir out --chromium "$CHROMIUM_PATH" --mode legacy
       - name: Scan the actual unpacked archive

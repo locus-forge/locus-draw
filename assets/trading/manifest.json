@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "taxonomy_version": 1,
   "pack": "trading",
   "assets": [
@@ -18,14 +18,8 @@
       "aliases": [
         "tech_chart_up"
       ],
-      "labels": {
-        "en": "Tech Chart Up",
-        "ru": "Растущий технический график"
-      },
-      "descriptions": {
-        "en": "Technical price chart rising from left to right.",
-        "ru": "Технический ценовой график, растущий слева направо."
-      },
+      "label": "Tech Chart Up",
+      "description": "Technical price chart rising from left to right.",
       "categories": [
         "chart"
       ],
@@ -33,36 +27,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "tech",
-          "chart",
-          "up",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "растущий",
-          "технический",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "rising market chart",
-          "uptrend chart"
-        ],
-        "ru": [
-          "график роста рынка",
-          "график восходящего тренда"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "tech",
+        "chart",
+        "up",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "rising market chart",
+        "uptrend chart"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -89,14 +65,8 @@
       "aliases": [
         "trader_person"
       ],
-      "labels": {
-        "en": "Trader Person",
-        "ru": "Трейдер"
-      },
-      "descriptions": {
-        "en": "Person representing a market trader or trading operator.",
-        "ru": "Человек, обозначающий рыночного трейдера или торгового оператора."
-      },
+      "label": "Trader Person",
+      "description": "Person representing a market trader or trading operator.",
       "categories": [
         "actor"
       ],
@@ -104,35 +74,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "trader",
-          "person",
-          "actor",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "трейдер",
-          "участник",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "market participant",
-          "trading operator"
-        ],
-        "ru": [
-          "участник рынка",
-          "торговый оператор"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "trader",
+        "person",
+        "actor",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "market participant",
+        "trading operator"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -159,14 +112,8 @@
       "aliases": [
         "bull"
       ],
-      "labels": {
-        "en": "Bull",
-        "ru": "Бык"
-      },
-      "descriptions": {
-        "en": "Bull representing bullish market expectations.",
-        "ru": "Бык, обозначающий ожидание роста рынка."
-      },
+      "label": "Bull",
+      "description": "Bull representing bullish market expectations.",
       "categories": [
         "actor"
       ],
@@ -174,34 +121,17 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "bull",
-          "actor",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "бык",
-          "участник",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "bullish market",
-          "market bull"
-        ],
-        "ru": [
-          "ожидание роста рынка",
-          "рост рынка"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "bull",
+        "actor",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "bullish market",
+        "market bull"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -228,14 +158,8 @@
       "aliases": [
         "bear"
       ],
-      "labels": {
-        "en": "Bear",
-        "ru": "Медведь"
-      },
-      "descriptions": {
-        "en": "Bear representing bearish market expectations.",
-        "ru": "Медведь, обозначающий ожидание снижения рынка."
-      },
+      "label": "Bear",
+      "description": "Bear representing bearish market expectations.",
       "categories": [
         "actor"
       ],
@@ -243,34 +167,17 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "bear",
-          "actor",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "медведь",
-          "участник",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "bearish market",
-          "market bear"
-        ],
-        "ru": [
-          "ожидание снижения рынка",
-          "падение рынка"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "bear",
+        "actor",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "bearish market",
+        "market bear"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -298,14 +205,8 @@
       "aliases": [
         "green_bull_trend"
       ],
-      "labels": {
-        "en": "Green Bull Trend",
-        "ru": "Зелёный бычий тренд"
-      },
-      "descriptions": {
-        "en": "Bull paired with a green upward trend arrow.",
-        "ru": "Бык с зелёной стрелкой восходящего тренда."
-      },
+      "label": "Green Bull Trend",
+      "description": "Bull paired with a green upward trend arrow.",
       "categories": [
         "actor"
       ],
@@ -313,38 +214,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "green",
-          "bull",
-          "trend",
-          "actor",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "зелёный",
-          "бычий",
-          "тренд",
-          "участник",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "bullish uptrend",
-          "rising bull market"
-        ],
-        "ru": [
-          "бычий восходящий тренд",
-          "растущий бычий рынок"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "green",
+        "bull",
+        "trend",
+        "actor",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "bullish uptrend",
+        "rising bull market"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -371,14 +253,8 @@
       "aliases": [
         "red_bear_trend"
       ],
-      "labels": {
-        "en": "Red Bear Trend",
-        "ru": "Красный медвежий тренд"
-      },
-      "descriptions": {
-        "en": "Bear paired with a red downward trend arrow.",
-        "ru": "Медведь с красной стрелкой нисходящего тренда."
-      },
+      "label": "Red Bear Trend",
+      "description": "Bear paired with a red downward trend arrow.",
       "categories": [
         "actor"
       ],
@@ -386,38 +262,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "red",
-          "bear",
-          "trend",
-          "actor",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "красный",
-          "медвежий",
-          "тренд",
-          "участник",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "bearish downtrend",
-          "falling bear market"
-        ],
-        "ru": [
-          "медвежий нисходящий тренд",
-          "падающий медвежий рынок"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "red",
+        "bear",
+        "trend",
+        "actor",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "bearish downtrend",
+        "falling bear market"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -444,14 +301,8 @@
       "aliases": [
         "candles_price"
       ],
-      "labels": {
-        "en": "Candles Price",
-        "ru": "Ценовые свечи"
-      },
-      "descriptions": {
-        "en": "Candlestick price chart with rising and falling candle bodies.",
-        "ru": "Ценовой график с растущими и падающими свечами."
-      },
+      "label": "Candles Price",
+      "description": "Candlestick price chart with rising and falling candle bodies.",
       "categories": [
         "chart"
       ],
@@ -459,36 +310,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "candles",
-          "price",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "ценовые",
-          "свечи",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "price candlesticks",
-          "candlestick chart"
-        ],
-        "ru": [
-          "японские свечи",
-          "свечной график цены"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "candles",
+        "price",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "price candlesticks",
+        "candlestick chart"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -515,14 +348,8 @@
       "aliases": [
         "candles_ohlc"
       ],
-      "labels": {
-        "en": "Candles OHLC",
-        "ru": "Свечи OHLC"
-      },
-      "descriptions": {
-        "en": "OHLC candlesticks emphasizing open, high, low, and close values.",
-        "ru": "Свечи, подчёркивающие цены открытия, максимума, минимума и закрытия."
-      },
+      "label": "Candles OHLC",
+      "description": "OHLC candlesticks emphasizing open, high, low, and close values.",
       "categories": [
         "chart"
       ],
@@ -530,36 +357,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "candles",
-          "ohlc",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "свечи",
-          "ohlc",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "open high low close",
-          "OHLC chart"
-        ],
-        "ru": [
-          "открытие максимум минимум закрытие",
-          "график OHLC"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "candles",
+        "ohlc",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "open high low close",
+        "OHLC chart"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -586,14 +395,8 @@
       "aliases": [
         "volume_bars"
       ],
-      "labels": {
-        "en": "Volume Bars",
-        "ru": "Столбцы объёма"
-      },
-      "descriptions": {
-        "en": "Vertical bars comparing traded volume over time.",
-        "ru": "Вертикальные столбцы, сравнивающие торговый объём во времени."
-      },
+      "label": "Volume Bars",
+      "description": "Vertical bars comparing traded volume over time.",
       "categories": [
         "chart"
       ],
@@ -601,36 +404,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "volume",
-          "bars",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "столбцы",
-          "объёма",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "trading volume chart",
-          "market volume"
-        ],
-        "ru": [
-          "график объёма торгов",
-          "рыночный объём"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "volume",
+        "bars",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "trading volume chart",
+        "market volume"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -657,14 +442,8 @@
       "aliases": [
         "indicator_line"
       ],
-      "labels": {
-        "en": "Indicator Line",
-        "ru": "Линия индикатора"
-      },
-      "descriptions": {
-        "en": "Line overlay representing a technical market indicator.",
-        "ru": "Линия, обозначающая технический рыночный индикатор."
-      },
+      "label": "Indicator Line",
+      "description": "Line overlay representing a technical market indicator.",
       "categories": [
         "chart"
       ],
@@ -672,36 +451,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "indicator",
-          "line",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "линия",
-          "индикатора",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "technical indicator",
-          "indicator curve"
-        ],
-        "ru": [
-          "технический индикатор",
-          "кривая индикатора"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "indicator",
+        "line",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "technical indicator",
+        "indicator curve"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -728,14 +489,8 @@
       "aliases": [
         "forecast_nodes"
       ],
-      "labels": {
-        "en": "Forecast Nodes",
-        "ru": "Узлы прогноза"
-      },
-      "descriptions": {
-        "en": "Connected future nodes branching into forecast outcomes.",
-        "ru": "Связанные будущие узлы, расходящиеся на прогнозные исходы."
-      },
+      "label": "Forecast Nodes",
+      "description": "Connected future nodes branching into forecast outcomes.",
       "categories": [
         "chart"
       ],
@@ -743,36 +498,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "forecast",
-          "nodes",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "узлы",
-          "прогноза",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "prediction graph",
-          "forecast path"
-        ],
-        "ru": [
-          "граф прогноза",
-          "траектория прогноза"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "forecast",
+        "nodes",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "prediction graph",
+        "forecast path"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -799,14 +536,8 @@
       "aliases": [
         "market_regime_pie"
       ],
-      "labels": {
-        "en": "Market Regime Pie",
-        "ru": "Круговая диаграмма режима рынка"
-      },
-      "descriptions": {
-        "en": "Pie chart dividing the market into distinct regime segments.",
-        "ru": "Круговая диаграмма, разделяющая рынок на сегменты режимов."
-      },
+      "label": "Market Regime Pie",
+      "description": "Pie chart dividing the market into distinct regime segments.",
       "categories": [
         "chart"
       ],
@@ -814,39 +545,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "market",
-          "regime",
-          "pie",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "круговая",
-          "диаграмма",
-          "режима",
-          "рынка",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "market state allocation",
-          "regime distribution"
-        ],
-        "ru": [
-          "распределение состояний рынка",
-          "доли рыночных режимов"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "market",
+        "regime",
+        "pie",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "market state allocation",
+        "regime distribution"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -873,14 +584,8 @@
       "aliases": [
         "sentiment_smile"
       ],
-      "labels": {
-        "en": "Sentiment Smile",
-        "ru": "Индикатор настроения"
-      },
-      "descriptions": {
-        "en": "Face indicator expressing positive or negative market sentiment.",
-        "ru": "Индикатор-лицо, выражающий положительное или отрицательное настроение рынка."
-      },
+      "label": "Sentiment Smile",
+      "description": "Face indicator expressing positive or negative market sentiment.",
       "categories": [
         "chart"
       ],
@@ -888,36 +593,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "sentiment",
-          "smile",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "индикатор",
-          "настроения",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "market mood",
-          "sentiment indicator"
-        ],
-        "ru": [
-          "настроение рынка",
-          "индикатор сентимента"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "sentiment",
+        "smile",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "market mood",
+        "sentiment indicator"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -944,14 +631,8 @@
       "aliases": [
         "globe_market"
       ],
-      "labels": {
-        "en": "Globe Market",
-        "ru": "Глобальный рынок"
-      },
-      "descriptions": {
-        "en": "Globe representing worldwide markets or international trading.",
-        "ru": "Глобус, обозначающий мировые рынки или международную торговлю."
-      },
+      "label": "Globe Market",
+      "description": "Globe representing worldwide markets or international trading.",
       "categories": [
         "market"
       ],
@@ -959,34 +640,17 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "globe",
-          "market",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "глобальный",
-          "рынок",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "global finance",
-          "international market"
-        ],
-        "ru": [
-          "мировые финансы",
-          "международный рынок"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "globe",
+        "market",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "global finance",
+        "international market"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -1013,14 +677,8 @@
       "aliases": [
         "order_book"
       ],
-      "labels": {
-        "en": "Order Book",
-        "ru": "Книга заявок"
-      },
-      "descriptions": {
-        "en": "Order book represented as a book containing market orders.",
-        "ru": "Книга заявок, изображённая как книга с рыночными ордерами."
-      },
+      "label": "Order Book",
+      "description": "Order book represented as a book containing market orders.",
       "categories": [
         "execution"
       ],
@@ -1028,36 +686,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "order",
-          "book",
-          "execution",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "книга",
-          "заявок",
-          "исполнение",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "market orders",
-          "order ledger"
-        ],
-        "ru": [
-          "рыночные заявки",
-          "реестр ордеров"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "order",
+        "book",
+        "execution",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "market orders",
+        "order ledger"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -1086,14 +726,8 @@
       "aliases": [
         "bid_ask_ladder"
       ],
-      "labels": {
-        "en": "Bid Ask Ladder",
-        "ru": "Лестница цен покупки и продажи"
-      },
-      "descriptions": {
-        "en": "Two-column bid and ask price ladder resembling market depth.",
-        "ru": "Двухколоночная лестница цен покупки и продажи, похожая на глубину рынка."
-      },
+      "label": "Bid Ask Ladder",
+      "description": "Two-column bid and ask price ladder resembling market depth.",
       "categories": [
         "execution"
       ],
@@ -1101,40 +735,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "bid",
-          "ask",
-          "ladder",
-          "execution",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "лестница",
-          "цен",
-          "покупки",
-          "и",
-          "продажи",
-          "исполнение",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "market depth",
-          "bid ask quotes"
-        ],
-        "ru": [
-          "глубина рынка",
-          "котировки покупки и продажи"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "bid",
+        "ask",
+        "ladder",
+        "execution",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "market depth",
+        "bid ask quotes"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -1161,14 +774,8 @@
       "aliases": [
         "exchange_building"
       ],
-      "labels": {
-        "en": "Exchange Building",
-        "ru": "Здание биржи"
-      },
-      "descriptions": {
-        "en": "Institutional building representing a securities exchange.",
-        "ru": "Институциональное здание, обозначающее фондовую биржу."
-      },
+      "label": "Exchange Building",
+      "description": "Institutional building representing a securities exchange.",
       "categories": [
         "execution"
       ],
@@ -1176,36 +783,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "exchange",
-          "building",
-          "execution",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "здание",
-          "биржи",
-          "исполнение",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "stock exchange",
-          "trading venue"
-        ],
-        "ru": [
-          "фондовая биржа",
-          "торговая площадка"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "exchange",
+        "building",
+        "execution",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "stock exchange",
+        "trading venue"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -1232,14 +821,8 @@
       "aliases": [
         "liquidity_drops"
       ],
-      "labels": {
-        "en": "Liquidity Drops",
-        "ru": "Капли ликвидности"
-      },
-      "descriptions": {
-        "en": "Liquid drops representing available market liquidity.",
-        "ru": "Капли жидкости, обозначающие доступную рыночную ликвидность."
-      },
+      "label": "Liquidity Drops",
+      "description": "Liquid drops representing available market liquidity.",
       "categories": [
         "execution"
       ],
@@ -1247,36 +830,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "liquidity",
-          "drops",
-          "execution",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "капли",
-          "ликвидности",
-          "исполнение",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "liquid trading conditions",
-          "liquid market"
-        ],
-        "ru": [
-          "ликвидность рынка",
-          "ликвидный рынок"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "liquidity",
+        "drops",
+        "execution",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "liquid trading conditions",
+        "liquid market"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -1303,14 +868,8 @@
       "aliases": [
         "volatility_wave"
       ],
-      "labels": {
-        "en": "Volatility Wave",
-        "ru": "Волна волатильности"
-      },
-      "descriptions": {
-        "en": "Oscillating wave representing changing market volatility.",
-        "ru": "Колеблющаяся волна, обозначающая изменение рыночной волатильности."
-      },
+      "label": "Volatility Wave",
+      "description": "Oscillating wave representing changing market volatility.",
       "categories": [
         "chart"
       ],
@@ -1318,36 +877,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "volatility",
-          "wave",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "волна",
-          "волатильности",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "market variability",
-          "volatility signal"
-        ],
-        "ru": [
-          "изменчивость рынка",
-          "сигнал волатильности"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "volatility",
+        "wave",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "market variability",
+        "volatility signal"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -1375,14 +916,8 @@
       "aliases": [
         "volatility_smile"
       ],
-      "labels": {
-        "en": "Volatility Smile",
-        "ru": "Улыбка волатильности"
-      },
-      "descriptions": {
-        "en": "U-shaped curve of implied volatility across option strikes.",
-        "ru": "U-образная кривая подразумеваемой волатильности по страйкам опционов."
-      },
+      "label": "Volatility Smile",
+      "description": "U-shaped curve of implied volatility across option strikes.",
       "categories": [
         "chart"
       ],
@@ -1390,36 +925,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "volatility",
-          "smile",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "улыбка",
-          "волатильности",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "implied volatility curve",
-          "option smile"
-        ],
-        "ru": [
-          "кривая подразумеваемой волатильности",
-          "опционная улыбка"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "volatility",
+        "smile",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "implied volatility curve",
+        "option smile"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -1448,14 +965,8 @@
       "aliases": [
         "mean_reversion_band"
       ],
-      "labels": {
-        "en": "Mean Reversion Band",
-        "ru": "Полоса возврата к среднему"
-      },
-      "descriptions": {
-        "en": "Price path returning toward a mean line inside bands.",
-        "ru": "Ценовая траектория возвращается к средней линии внутри полос."
-      },
+      "label": "Mean Reversion Band",
+      "description": "Price path returning toward a mean line inside bands.",
       "categories": [
         "chart"
       ],
@@ -1463,39 +974,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "mean",
-          "reversion",
-          "band",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "полоса",
-          "возврата",
-          "к",
-          "среднему",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "return to mean",
-          "mean reversion channel"
-        ],
-        "ru": [
-          "возврат к среднему",
-          "канал средней цены"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "mean",
+        "reversion",
+        "band",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "return to mean",
+        "mean reversion channel"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -1523,14 +1014,8 @@
       "aliases": [
         "arbitrage_triangle"
       ],
-      "labels": {
-        "en": "Arbitrage Triangle",
-        "ru": "Арбитражный треугольник"
-      },
-      "descriptions": {
-        "en": "Three assets connected in a directed triangular arbitrage cycle.",
-        "ru": "Три актива соединены в направленный треугольный арбитражный цикл."
-      },
+      "label": "Arbitrage Triangle",
+      "description": "Three assets connected in a directed triangular arbitrage cycle.",
       "categories": [
         "strategy"
       ],
@@ -1538,36 +1023,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "arbitrage",
-          "triangle",
-          "strategy",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "арбитражный",
-          "треугольник",
-          "стратегия",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "triangular arbitrage",
-          "three-market cycle"
-        ],
-        "ru": [
-          "треугольный арбитраж",
-          "цикл трёх рынков"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "arbitrage",
+        "triangle",
+        "strategy",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "triangular arbitrage",
+        "three-market cycle"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -1594,14 +1061,8 @@
       "aliases": [
         "target_signal"
       ],
-      "labels": {
-        "en": "Target Signal",
-        "ru": "Целевой сигнал"
-      },
-      "descriptions": {
-        "en": "Market signal aligned with a target or bullseye.",
-        "ru": "Рыночный сигнал, совмещённый с целью или мишенью."
-      },
+      "label": "Target Signal",
+      "description": "Market signal aligned with a target or bullseye.",
       "categories": [
         "strategy"
       ],
@@ -1609,36 +1070,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "target",
-          "signal",
-          "strategy",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "целевой",
-          "сигнал",
-          "стратегия",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "trade target",
-          "entry signal"
-        ],
-        "ru": [
-          "торговая цель",
-          "сигнал входа"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "target",
+        "signal",
+        "strategy",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "trade target",
+        "entry signal"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -1665,14 +1108,8 @@
       "aliases": [
         "spread_arrows"
       ],
-      "labels": {
-        "en": "Spread Arrows",
-        "ru": "Стрелки спреда"
-      },
-      "descriptions": {
-        "en": "Opposing arrows showing the gap between two market prices.",
-        "ru": "Встречные стрелки показывают разницу между двумя рыночными ценами."
-      },
+      "label": "Spread Arrows",
+      "description": "Opposing arrows showing the gap between two market prices.",
       "categories": [
         "strategy"
       ],
@@ -1680,36 +1117,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "spread",
-          "arrows",
-          "strategy",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "стрелки",
-          "спреда",
-          "стратегия",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "price spread",
-          "quote difference"
-        ],
-        "ru": [
-          "ценовой спред",
-          "разница котировок"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "spread",
+        "arrows",
+        "strategy",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "price spread",
+        "quote difference"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -1737,14 +1156,8 @@
       "aliases": [
         "long_position"
       ],
-      "labels": {
-        "en": "Long Position",
-        "ru": "Длинная позиция"
-      },
-      "descriptions": {
-        "en": "Upward position marker representing a long market exposure.",
-        "ru": "Восходящий маркер позиции, обозначающий длинную рыночную экспозицию."
-      },
+      "label": "Long Position",
+      "description": "Upward position marker representing a long market exposure.",
       "categories": [
         "position"
       ],
@@ -1752,34 +1165,17 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "long",
-          "position",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "длинная",
-          "позиция",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "buy position",
-          "long exposure"
-        ],
-        "ru": [
-          "позиция на рост",
-          "длинная экспозиция"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "long",
+        "position",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "buy position",
+        "long exposure"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -1806,14 +1202,8 @@
       "aliases": [
         "short_position"
       ],
-      "labels": {
-        "en": "Short Position",
-        "ru": "Короткая позиция"
-      },
-      "descriptions": {
-        "en": "Downward position marker representing a short market exposure.",
-        "ru": "Нисходящий маркер позиции, обозначающий короткую рыночную экспозицию."
-      },
+      "label": "Short Position",
+      "description": "Downward position marker representing a short market exposure.",
       "categories": [
         "position"
       ],
@@ -1821,34 +1211,17 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "short",
-          "position",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "короткая",
-          "позиция",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "sell position",
-          "short exposure"
-        ],
-        "ru": [
-          "позиция на падение",
-          "короткая экспозиция"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "short",
+        "position",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "sell position",
+        "short exposure"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -1875,14 +1248,8 @@
       "aliases": [
         "position_size"
       ],
-      "labels": {
-        "en": "Position Size",
-        "ru": "Размер позиции"
-      },
-      "descriptions": {
-        "en": "Scaled position marker representing trade quantity or exposure size.",
-        "ru": "Масштабированный маркер позиции, обозначающий объём сделки или экспозиции."
-      },
+      "label": "Position Size",
+      "description": "Scaled position marker representing trade quantity or exposure size.",
       "categories": [
         "position"
       ],
@@ -1890,35 +1257,17 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "position",
-          "size",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "размер",
-          "позиции",
-          "позиция",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "trade quantity",
-          "exposure amount"
-        ],
-        "ru": [
-          "объём сделки",
-          "величина экспозиции"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "position",
+        "size",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "trade quantity",
+        "exposure amount"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -1945,14 +1294,8 @@
       "aliases": [
         "position_pie"
       ],
-      "labels": {
-        "en": "Position Pie",
-        "ru": "Круговая диаграмма позиции"
-      },
-      "descriptions": {
-        "en": "Pie chart showing the composition of one trading position.",
-        "ru": "Круговая диаграмма состава одной торговой позиции."
-      },
+      "label": "Position Pie",
+      "description": "Pie chart showing the composition of one trading position.",
       "categories": [
         "position"
       ],
@@ -1960,36 +1303,17 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "position",
-          "pie",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "круговая",
-          "диаграмма",
-          "позиции",
-          "позиция",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "position allocation",
-          "trade composition"
-        ],
-        "ru": [
-          "распределение позиции",
-          "состав сделки"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "position",
+        "pie",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "position allocation",
+        "trade composition"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -2016,14 +1340,8 @@
       "aliases": [
         "portfolio_briefcase"
       ],
-      "labels": {
-        "en": "Portfolio Briefcase",
-        "ru": "Портфель активов"
-      },
-      "descriptions": {
-        "en": "Briefcase representing a managed collection of investments.",
-        "ru": "Портфель, обозначающий управляемый набор инвестиций."
-      },
+      "label": "Portfolio Briefcase",
+      "description": "Briefcase representing a managed collection of investments.",
       "categories": [
         "position"
       ],
@@ -2031,36 +1349,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "portfolio",
-          "briefcase",
-          "position",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "портфель",
-          "активов",
-          "позиция",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "investment portfolio",
-          "asset collection"
-        ],
-        "ru": [
-          "инвестиционный портфель",
-          "набор активов"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "portfolio",
+        "briefcase",
+        "position",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "investment portfolio",
+        "asset collection"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -2088,14 +1388,8 @@
       "aliases": [
         "portfolio_rebalance"
       ],
-      "labels": {
-        "en": "Portfolio Rebalance",
-        "ru": "Ребалансировка портфеля"
-      },
-      "descriptions": {
-        "en": "Portfolio allocation chart surrounded by circular rebalance arrows.",
-        "ru": "Диаграмма распределения портфеля с круговыми стрелками ребалансировки."
-      },
+      "label": "Portfolio Rebalance",
+      "description": "Portfolio allocation chart surrounded by circular rebalance arrows.",
       "categories": [
         "position"
       ],
@@ -2103,36 +1397,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "portfolio",
-          "rebalance",
-          "position",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "ребалансировка",
-          "портфеля",
-          "позиция",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "asset reallocation",
-          "portfolio adjustment"
-        ],
-        "ru": [
-          "перераспределение активов",
-          "корректировка портфеля"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "portfolio",
+        "rebalance",
+        "position",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "asset reallocation",
+        "portfolio adjustment"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -2160,14 +1436,8 @@
       "aliases": [
         "leverage_multiplier"
       ],
-      "labels": {
-        "en": "Leverage Multiplier",
-        "ru": "Множитель кредитного плеча"
-      },
-      "descriptions": {
-        "en": "Lever or multiplier showing amplified trading exposure.",
-        "ru": "Рычаг или множитель, показывающий усиленную торговую экспозицию."
-      },
+      "label": "Leverage Multiplier",
+      "description": "Lever or multiplier showing amplified trading exposure.",
       "categories": [
         "position"
       ],
@@ -2175,37 +1445,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "leverage",
-          "multiplier",
-          "position",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "множитель",
-          "кредитного",
-          "плеча",
-          "позиция",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "margin leverage",
-          "exposure multiplier"
-        ],
-        "ru": [
-          "финансовый рычаг",
-          "множитель экспозиции"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "leverage",
+        "multiplier",
+        "position",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "margin leverage",
+        "exposure multiplier"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -2234,14 +1485,8 @@
       "aliases": [
         "margin_call_warning"
       ],
-      "labels": {
-        "en": "Margin Call Warning",
-        "ru": "Предупреждение о маржин-колле"
-      },
-      "descriptions": {
-        "en": "Account or wallet with an alert for insufficient margin.",
-        "ru": "Счёт или кошелёк с предупреждением о недостаточной марже."
-      },
+      "label": "Margin Call Warning",
+      "description": "Account or wallet with an alert for insufficient margin.",
       "categories": [
         "risk"
       ],
@@ -2249,39 +1494,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "margin",
-          "call",
-          "warning",
-          "risk",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "предупреждение",
-          "о",
-          "маржин",
-          "колле",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "margin alert",
-          "collateral warning"
-        ],
-        "ru": [
-          "сигнал маржи",
-          "предупреждение о залоге"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "margin",
+        "call",
+        "warning",
+        "risk",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "margin alert",
+        "collateral warning"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -2309,14 +1534,8 @@
       "aliases": [
         "correlation_matrix"
       ],
-      "labels": {
-        "en": "Correlation Matrix",
-        "ru": "Матрица корреляций"
-      },
-      "descriptions": {
-        "en": "Square grid comparing pairwise correlations between assets.",
-        "ru": "Квадратная сетка, сравнивающая попарные корреляции активов."
-      },
+      "label": "Correlation Matrix",
+      "description": "Square grid comparing pairwise correlations between assets.",
       "categories": [
         "chart"
       ],
@@ -2324,36 +1543,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "correlation",
-          "matrix",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "матрица",
-          "корреляций",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "asset correlation heatmap",
-          "correlation grid"
-        ],
-        "ru": [
-          "тепловая карта корреляций",
-          "сетка корреляций"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "correlation",
+        "matrix",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "asset correlation heatmap",
+        "correlation grid"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -2381,14 +1582,8 @@
       "aliases": [
         "beta_exposure"
       ],
-      "labels": {
-        "en": "Beta Exposure",
-        "ru": "Экспозиция к бете"
-      },
-      "descriptions": {
-        "en": "Beta symbol beside a market line representing systematic exposure.",
-        "ru": "Символ беты рядом с рыночной линией, обозначающий систематическую экспозицию."
-      },
+      "label": "Beta Exposure",
+      "description": "Beta symbol beside a market line representing systematic exposure.",
       "categories": [
         "market"
       ],
@@ -2396,37 +1591,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "beta",
-          "exposure",
-          "market",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "экспозиция",
-          "к",
-          "бете",
-          "рынок",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "market beta",
-          "systematic risk exposure"
-        ],
-        "ru": [
-          "рыночная бета",
-          "экспозиция к систематическому риску"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "beta",
+        "exposure",
+        "market",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "market beta",
+        "systematic risk exposure"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -2454,14 +1630,8 @@
       "aliases": [
         "hedging_umbrella"
       ],
-      "labels": {
-        "en": "Hedging Umbrella",
-        "ru": "Зонт хеджирования"
-      },
-      "descriptions": {
-        "en": "Umbrella protecting a portfolio or chart from adverse movement.",
-        "ru": "Зонт защищает портфель или график от неблагоприятного движения."
-      },
+      "label": "Hedging Umbrella",
+      "description": "Umbrella protecting a portfolio or chart from adverse movement.",
       "categories": [
         "risk"
       ],
@@ -2469,36 +1639,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "hedging",
-          "umbrella",
-          "risk",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "зонт",
-          "хеджирования",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "portfolio hedge",
-          "risk protection"
-        ],
-        "ru": [
-          "хедж портфеля",
-          "защита от риска"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "hedging",
+        "umbrella",
+        "risk",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "portfolio hedge",
+        "risk protection"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -2525,14 +1677,8 @@
       "aliases": [
         "stop_loss"
       ],
-      "labels": {
-        "en": "Stop Loss",
-        "ru": "Стоп-лосс"
-      },
-      "descriptions": {
-        "en": "Downside threshold that closes a trade to limit loss.",
-        "ru": "Нижний порог, закрывающий сделку для ограничения убытка."
-      },
+      "label": "Stop Loss",
+      "description": "Downside threshold that closes a trade to limit loss.",
       "categories": [
         "risk"
       ],
@@ -2540,36 +1686,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "stop",
-          "loss",
-          "risk",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "стоп",
-          "лосс",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "loss limit order",
-          "protective exit"
-        ],
-        "ru": [
-          "приказ ограничения убытка",
-          "защитный выход"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "stop",
+        "loss",
+        "risk",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "loss limit order",
+        "protective exit"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -2596,14 +1724,8 @@
       "aliases": [
         "take_profit"
       ],
-      "labels": {
-        "en": "Take Profit",
-        "ru": "Тейк-профит"
-      },
-      "descriptions": {
-        "en": "Upside target that closes a trade to realize profit.",
-        "ru": "Верхняя цель, закрывающая сделку для фиксации прибыли."
-      },
+      "label": "Take Profit",
+      "description": "Upside target that closes a trade to realize profit.",
       "categories": [
         "execution"
       ],
@@ -2611,36 +1733,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "take",
-          "profit",
-          "execution",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "тейк",
-          "профит",
-          "исполнение",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "profit target order",
-          "profitable exit"
-        ],
-        "ru": [
-          "приказ фиксации прибыли",
-          "выход с прибылью"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "take",
+        "profit",
+        "execution",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "profit target order",
+        "profitable exit"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -2669,14 +1773,8 @@
       "aliases": [
         "slippage_gap"
       ],
-      "labels": {
-        "en": "Slippage Gap",
-        "ru": "Разрыв проскальзывания"
-      },
-      "descriptions": {
-        "en": "Order arrow crossing a gap between expected and executed prices.",
-        "ru": "Стрелка ордера пересекает разрыв между ожидаемой и исполненной ценой."
-      },
+      "label": "Slippage Gap",
+      "description": "Order arrow crossing a gap between expected and executed prices.",
       "categories": [
         "execution"
       ],
@@ -2684,36 +1782,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "slippage",
-          "gap",
-          "execution",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "разрыв",
-          "проскальзывания",
-          "исполнение",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "execution slippage",
-          "fill price gap"
-        ],
-        "ru": [
-          "проскальзывание исполнения",
-          "разрыв цены сделки"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "slippage",
+        "gap",
+        "execution",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "execution slippage",
+        "fill price gap"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -2741,14 +1821,8 @@
       "aliases": [
         "fees_commission"
       ],
-      "labels": {
-        "en": "Fees Commission",
-        "ru": "Комиссии и сборы"
-      },
-      "descriptions": {
-        "en": "Coin, percentage, or receipt representing trading costs.",
-        "ru": "Монета, процент или чек, обозначающий торговые издержки."
-      },
+      "label": "Fees Commission",
+      "description": "Coin, percentage, or receipt representing trading costs.",
       "categories": [
         "execution"
       ],
@@ -2756,37 +1830,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "fees",
-          "commission",
-          "execution",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "комиссии",
-          "и",
-          "сборы",
-          "исполнение",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "trading costs",
-          "broker commission"
-        ],
-        "ru": [
-          "торговые издержки",
-          "комиссия брокера"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "fees",
+        "commission",
+        "execution",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "trading costs",
+        "broker commission"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -2813,14 +1868,8 @@
       "aliases": [
         "block_trade"
       ],
-      "labels": {
-        "en": "Block Trade",
-        "ru": "Блочная сделка"
-      },
-      "descriptions": {
-        "en": "Large grouped transaction representing a high-volume block trade.",
-        "ru": "Крупная сгруппированная операция, обозначающая блочную сделку большого объёма."
-      },
+      "label": "Block Trade",
+      "description": "Large grouped transaction representing a high-volume block trade.",
       "categories": [
         "execution"
       ],
@@ -2828,36 +1877,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "block",
-          "trade",
-          "execution",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "блочная",
-          "сделка",
-          "исполнение",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "large transaction",
-          "institutional trade"
-        ],
-        "ru": [
-          "крупная сделка",
-          "институциональная сделка"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "block",
+        "trade",
+        "execution",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "large transaction",
+        "institutional trade"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -2884,14 +1915,8 @@
       "aliases": [
         "deal_handshake"
       ],
-      "labels": {
-        "en": "Deal Handshake",
-        "ru": "Рукопожатие сделки"
-      },
-      "descriptions": {
-        "en": "Handshake representing an agreed or completed financial deal.",
-        "ru": "Рукопожатие, обозначающее согласованную или завершённую финансовую сделку."
-      },
+      "label": "Deal Handshake",
+      "description": "Handshake representing an agreed or completed financial deal.",
       "categories": [
         "execution"
       ],
@@ -2899,36 +1924,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "deal",
-          "handshake",
-          "execution",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "рукопожатие",
-          "сделки",
-          "исполнение",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "trade agreement",
-          "completed deal"
-        ],
-        "ru": [
-          "торговое соглашение",
-          "заключённая сделка"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "deal",
+        "handshake",
+        "execution",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "trade agreement",
+        "completed deal"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -2955,14 +1962,8 @@
       "aliases": [
         "trade_command_plane"
       ],
-      "labels": {
-        "en": "Trade Command Plane",
-        "ru": "Центр управления торговлей"
-      },
-      "descriptions": {
-        "en": "Central control surface coordinating trading actions and services.",
-        "ru": "Центральный контур управления, координирующий торговые действия и сервисы."
-      },
+      "label": "Trade Command Plane",
+      "description": "Central control surface coordinating trading actions and services.",
       "categories": [
         "execution"
       ],
@@ -2970,38 +1971,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "trade",
-          "command",
-          "plane",
-          "execution",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "центр",
-          "управления",
-          "торговлей",
-          "исполнение",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "trading control center",
-          "execution coordinator"
-        ],
-        "ru": [
-          "центр управления торговлей",
-          "координатор исполнения"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "trade",
+        "command",
+        "plane",
+        "execution",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "trading control center",
+        "execution coordinator"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -3028,14 +2010,8 @@
       "aliases": [
         "risk_shield_star"
       ],
-      "labels": {
-        "en": "Risk Shield Star",
-        "ru": "Щит оценки риска"
-      },
-      "descriptions": {
-        "en": "Risk shield marked with a star for assessed or preferred risk.",
-        "ru": "Щит риска со звездой для обозначения оценённого или предпочтительного риска."
-      },
+      "label": "Risk Shield Star",
+      "description": "Risk shield marked with a star for assessed or preferred risk.",
       "categories": [
         "risk"
       ],
@@ -3043,37 +2019,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "risk",
-          "shield",
-          "star",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "щит",
-          "оценки",
-          "риска",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "risk rating",
-          "approved risk"
-        ],
-        "ru": [
-          "оценка риска",
-          "одобренный риск"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "risk",
+        "shield",
+        "star",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "risk rating",
+        "approved risk"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3100,14 +2057,8 @@
       "aliases": [
         "risk_gate_shield_lock"
       ],
-      "labels": {
-        "en": "Risk Gate Shield Lock",
-        "ru": "Шлюз риска с замком"
-      },
-      "descriptions": {
-        "en": "Locked shield representing a risk gate that can block trading.",
-        "ru": "Щит с замком, обозначающий шлюз риска, способный остановить торговлю."
-      },
+      "label": "Risk Gate Shield Lock",
+      "description": "Locked shield representing a risk gate that can block trading.",
       "categories": [
         "risk"
       ],
@@ -3115,39 +2066,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "risk",
-          "gate",
-          "shield",
-          "lock",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "шлюз",
-          "риска",
-          "с",
-          "замком",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "risk lock",
-          "trading gate"
-        ],
-        "ru": [
-          "блокировка риска",
-          "торговый шлюз"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "risk",
+        "gate",
+        "shield",
+        "lock",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "risk lock",
+        "trading gate"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3174,14 +2105,8 @@
       "aliases": [
         "risk_control_shield_plus"
       ],
-      "labels": {
-        "en": "Risk Control Shield Plus",
-        "ru": "Щит контроля риска"
-      },
-      "descriptions": {
-        "en": "Shield with a plus sign representing protective risk controls.",
-        "ru": "Щит со знаком плюс, обозначающий защитные меры контроля риска."
-      },
+      "label": "Risk Control Shield Plus",
+      "description": "Shield with a plus sign representing protective risk controls.",
       "categories": [
         "risk"
       ],
@@ -3189,38 +2114,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "risk",
-          "control",
-          "shield",
-          "plus",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "щит",
-          "контроля",
-          "риска",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "risk safeguard",
-          "protective control"
-        ],
-        "ru": [
-          "защитная мера риска",
-          "контроль защиты"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "risk",
+        "control",
+        "shield",
+        "plus",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "risk safeguard",
+        "protective control"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3247,14 +2153,8 @@
       "aliases": [
         "drawdown_arrow_down"
       ],
-      "labels": {
-        "en": "Drawdown Arrow Down",
-        "ru": "Стрелка просадки вниз"
-      },
-      "descriptions": {
-        "en": "Descending arrow showing a decline from a portfolio peak.",
-        "ru": "Нисходящая стрелка показывает падение от пика портфеля."
-      },
+      "label": "Drawdown Arrow Down",
+      "description": "Descending arrow showing a decline from a portfolio peak.",
       "categories": [
         "risk"
       ],
@@ -3262,38 +2162,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "drawdown",
-          "arrow",
-          "down",
-          "risk",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "стрелка",
-          "просадки",
-          "вниз",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "portfolio decline",
-          "peak to trough loss"
-        ],
-        "ru": [
-          "снижение портфеля",
-          "падение от пика"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "drawdown",
+        "arrow",
+        "down",
+        "risk",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "portfolio decline",
+        "peak to trough loss"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3322,14 +2203,8 @@
       "aliases": [
         "anomaly_detection"
       ],
-      "labels": {
-        "en": "Anomaly Detection",
-        "ru": "Обнаружение аномалий"
-      },
-      "descriptions": {
-        "en": "Series of observations with one anomalous point highlighted.",
-        "ru": "Ряд наблюдений с одной выделенной аномальной точкой."
-      },
+      "label": "Anomaly Detection",
+      "description": "Series of observations with one anomalous point highlighted.",
       "categories": [
         "risk"
       ],
@@ -3337,36 +2212,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "anomaly",
-          "detection",
-          "risk",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "обнаружение",
-          "аномалий",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "unusual pattern detection",
-          "anomaly alert"
-        ],
-        "ru": [
-          "поиск необычного паттерна",
-          "сигнал аномалии"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "anomaly",
+        "detection",
+        "risk",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "unusual pattern detection",
+        "anomaly alert"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3395,14 +2252,8 @@
       "aliases": [
         "outlier_magnifier"
       ],
-      "labels": {
-        "en": "Outlier Magnifier",
-        "ru": "Выброс под лупой"
-      },
-      "descriptions": {
-        "en": "Magnifying glass inspecting one outlier among data points.",
-        "ru": "Лупа, исследующая один выброс среди точек данных."
-      },
+      "label": "Outlier Magnifier",
+      "description": "Magnifying glass inspecting one outlier among data points.",
       "categories": [
         "risk"
       ],
@@ -3410,37 +2261,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "outlier",
-          "magnifier",
-          "risk",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "выброс",
-          "под",
-          "лупой",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "outlier inspection",
-          "extreme observation"
-        ],
-        "ru": [
-          "проверка выброса",
-          "экстремальное наблюдение"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "outlier",
+        "magnifier",
+        "risk",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "outlier inspection",
+        "extreme observation"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3469,14 +2301,8 @@
       "aliases": [
         "value_at_risk"
       ],
-      "labels": {
-        "en": "Value At Risk",
-        "ru": "Стоимость под риском"
-      },
-      "descriptions": {
-        "en": "Loss distribution with its risky tail highlighted as value at risk.",
-        "ru": "Распределение убытков с выделенным рискованным хвостом стоимости под риском."
-      },
+      "label": "Value At Risk",
+      "description": "Loss distribution with its risky tail highlighted as value at risk.",
       "categories": [
         "risk"
       ],
@@ -3484,37 +2310,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "value",
-          "at",
-          "risk",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "стоимость",
-          "под",
-          "риском",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "VaR",
-          "loss tail estimate"
-        ],
-        "ru": [
-          "VaR",
-          "оценка хвоста убытков"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "value",
+        "at",
+        "risk",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "VaR",
+        "loss tail estimate"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3542,14 +2349,8 @@
       "aliases": [
         "stress_test"
       ],
-      "labels": {
-        "en": "Stress Test",
-        "ru": "Стресс-тест"
-      },
-      "descriptions": {
-        "en": "Portfolio or chart exposed to a severe adverse scenario.",
-        "ru": "Портфель или график подвергается тяжёлому неблагоприятному сценарию."
-      },
+      "label": "Stress Test",
+      "description": "Portfolio or chart exposed to a severe adverse scenario.",
       "categories": [
         "risk"
       ],
@@ -3557,36 +2358,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "stress",
-          "test",
-          "risk",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "стресс",
-          "тест",
-          "риск",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "adverse scenario test",
-          "portfolio resilience"
-        ],
-        "ru": [
-          "тест неблагоприятного сценария",
-          "устойчивость портфеля"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "stress",
+        "test",
+        "risk",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "adverse scenario test",
+        "portfolio resilience"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3614,14 +2397,8 @@
       "aliases": [
         "scenario_tree"
       ],
-      "labels": {
-        "en": "Scenario Tree",
-        "ru": "Дерево сценариев"
-      },
-      "descriptions": {
-        "en": "Branching tree of alternative future market outcomes.",
-        "ru": "Ветвящееся дерево альтернативных будущих рыночных исходов."
-      },
+      "label": "Scenario Tree",
+      "description": "Branching tree of alternative future market outcomes.",
       "categories": [
         "market"
       ],
@@ -3629,36 +2406,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "scenario",
-          "tree",
-          "market",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "дерево",
-          "сценариев",
-          "рынок",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "outcome tree",
-          "future scenarios"
-        ],
-        "ru": [
-          "дерево исходов",
-          "будущие сценарии"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "scenario",
+        "tree",
+        "market",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "outcome tree",
+        "future scenarios"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -3689,14 +2448,8 @@
       "aliases": [
         "options_chain"
       ],
-      "labels": {
-        "en": "Options Chain",
-        "ru": "Цепочка опционов"
-      },
-      "descriptions": {
-        "en": "Table of call and put contracts across strikes and expirations.",
-        "ru": "Таблица контрактов колл и пут по страйкам и срокам экспирации."
-      },
+      "label": "Options Chain",
+      "description": "Table of call and put contracts across strikes and expirations.",
       "categories": [
         "derivative"
       ],
@@ -3704,36 +2457,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "options",
-          "chain",
-          "derivative",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "цепочка",
-          "опционов",
-          "дериватив",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "option quotes table",
-          "calls and puts"
-        ],
-        "ru": [
-          "таблица котировок опционов",
-          "коллы и путы"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "options",
+        "chain",
+        "derivative",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "option quotes table",
+        "calls and puts"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -3761,14 +2496,8 @@
       "aliases": [
         "call_option"
       ],
-      "labels": {
-        "en": "Call Option",
-        "ru": "Опцион колл"
-      },
-      "descriptions": {
-        "en": "Call contract with an upward arrow representing the right to buy.",
-        "ru": "Контракт колл со стрелкой вверх, обозначающий право купить."
-      },
+      "label": "Call Option",
+      "description": "Call contract with an upward arrow representing the right to buy.",
       "categories": [
         "derivative"
       ],
@@ -3776,36 +2505,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "call",
-          "option",
-          "derivative",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "опцион",
-          "колл",
-          "дериватив",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "buy option",
-          "upside option"
-        ],
-        "ru": [
-          "опцион на покупку",
-          "опцион на рост"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "call",
+        "option",
+        "derivative",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "buy option",
+        "upside option"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -3832,14 +2543,8 @@
       "aliases": [
         "put_option"
       ],
-      "labels": {
-        "en": "Put Option",
-        "ru": "Опцион пут"
-      },
-      "descriptions": {
-        "en": "Put contract with a downward arrow representing the right to sell.",
-        "ru": "Контракт пут со стрелкой вниз, обозначающий право продать."
-      },
+      "label": "Put Option",
+      "description": "Put contract with a downward arrow representing the right to sell.",
       "categories": [
         "derivative"
       ],
@@ -3847,36 +2552,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "put",
-          "option",
-          "derivative",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "опцион",
-          "пут",
-          "дериватив",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "sell option",
-          "downside option"
-        ],
-        "ru": [
-          "опцион на продажу",
-          "опцион на падение"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "put",
+        "option",
+        "derivative",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "sell option",
+        "downside option"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -3904,14 +2591,8 @@
       "aliases": [
         "greeks_delta_gamma"
       ],
-      "labels": {
-        "en": "Greeks Delta Gamma",
-        "ru": "Опционные греки дельта и гамма"
-      },
-      "descriptions": {
-        "en": "Greek letters representing option sensitivities such as delta and gamma.",
-        "ru": "Греческие буквы обозначают чувствительности опциона, включая дельту и гамму."
-      },
+      "label": "Greeks Delta Gamma",
+      "description": "Greek letters representing option sensitivities such as delta and gamma.",
       "categories": [
         "derivative"
       ],
@@ -3919,40 +2600,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "greeks",
-          "delta",
-          "gamma",
-          "derivative",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "опционные",
-          "греки",
-          "дельта",
-          "и",
-          "гамма",
-          "дериватив",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "option sensitivities",
-          "delta gamma"
-        ],
-        "ru": [
-          "чувствительности опциона",
-          "дельта гамма"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "greeks",
+        "delta",
+        "gamma",
+        "derivative",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "option sensitivities",
+        "delta gamma"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -3980,14 +2640,8 @@
       "aliases": [
         "futures_contract"
       ],
-      "labels": {
-        "en": "Futures Contract",
-        "ru": "Фьючерсный контракт"
-      },
-      "descriptions": {
-        "en": "Dated contract document representing a futures agreement.",
-        "ru": "Документ с датой, обозначающий фьючерсное соглашение."
-      },
+      "label": "Futures Contract",
+      "description": "Dated contract document representing a futures agreement.",
       "categories": [
         "derivative"
       ],
@@ -3995,36 +2649,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "futures",
-          "contract",
-          "derivative",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "фьючерсный",
-          "контракт",
-          "дериватив",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "forward market contract",
-          "dated derivative"
-        ],
-        "ru": [
-          "срочный биржевой контракт",
-          "дериватив с датой"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "futures",
+        "contract",
+        "derivative",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "forward market contract",
+        "dated derivative"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -4052,14 +2688,8 @@
       "aliases": [
         "rollover_contract"
       ],
-      "labels": {
-        "en": "Rollover Contract",
-        "ru": "Перенос контракта"
-      },
-      "descriptions": {
-        "en": "Arrow moving exposure from one expiring contract to the next.",
-        "ru": "Стрелка переносит экспозицию с истекающего контракта на следующий."
-      },
+      "label": "Rollover Contract",
+      "description": "Arrow moving exposure from one expiring contract to the next.",
       "categories": [
         "derivative"
       ],
@@ -4067,36 +2697,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "rollover",
-          "contract",
-          "derivative",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "перенос",
-          "контракта",
-          "дериватив",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "contract roll",
-          "futures rollover"
-        ],
-        "ru": [
-          "роллирование контракта",
-          "перенос фьючерса"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "rollover",
+        "contract",
+        "derivative",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "contract roll",
+        "futures rollover"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -4124,14 +2736,8 @@
       "aliases": [
         "expiration_calendar"
       ],
-      "labels": {
-        "en": "Expiration Calendar",
-        "ru": "Календарь экспирации"
-      },
-      "descriptions": {
-        "en": "Calendar marking the expiration date of a financial contract.",
-        "ru": "Календарь с отмеченной датой экспирации финансового контракта."
-      },
+      "label": "Expiration Calendar",
+      "description": "Calendar marking the expiration date of a financial contract.",
       "categories": [
         "derivative"
       ],
@@ -4139,36 +2745,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "expiration",
-          "calendar",
-          "derivative",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "календарь",
-          "экспирации",
-          "дериватив",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "expiry date",
-          "contract maturity calendar"
-        ],
-        "ru": [
-          "дата экспирации",
-          "календарь погашения контракта"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "expiration",
+        "calendar",
+        "derivative",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "expiry date",
+        "contract maturity calendar"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -4195,14 +2783,8 @@
       "aliases": [
         "pnl_line_chart"
       ],
-      "labels": {
-        "en": "PnL Line Chart",
-        "ru": "Линейный график прибыли и убытка"
-      },
-      "descriptions": {
-        "en": "Line chart tracking profit and loss through time.",
-        "ru": "Линейный график, отслеживающий прибыль и убыток во времени."
-      },
+      "label": "PnL Line Chart",
+      "description": "Line chart tracking profit and loss through time.",
       "categories": [
         "chart"
       ],
@@ -4210,38 +2792,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "pnl",
-          "line",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "линейный",
-          "график",
-          "прибыли",
-          "и",
-          "убытка",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "profit loss curve",
-          "equity line"
-        ],
-        "ru": [
-          "кривая прибыли и убытка",
-          "линия капитала"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "pnl",
+        "line",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "profit loss curve",
+        "equity line"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -4268,14 +2830,8 @@
       "aliases": [
         "pnl_bars"
       ],
-      "labels": {
-        "en": "PnL Bars",
-        "ru": "Столбцы прибыли и убытка"
-      },
-      "descriptions": {
-        "en": "Bars comparing profit and loss across periods or trades.",
-        "ru": "Столбцы, сравнивающие прибыль и убыток по периодам или сделкам."
-      },
+      "label": "PnL Bars",
+      "description": "Bars comparing profit and loss across periods or trades.",
       "categories": [
         "chart"
       ],
@@ -4283,38 +2839,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "pnl",
-          "bars",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "столбцы",
-          "прибыли",
-          "и",
-          "убытка",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "profit loss bars",
-          "trade returns chart"
-        ],
-        "ru": [
-          "столбцы прибыли и убытка",
-          "график доходности сделок"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "pnl",
+        "bars",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "profit loss bars",
+        "trade returns chart"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -4342,14 +2878,8 @@
       "aliases": [
         "realtime_stream_bolt"
       ],
-      "labels": {
-        "en": "Realtime Stream Bolt",
-        "ru": "Поток реального времени"
-      },
-      "descriptions": {
-        "en": "Live data stream marked with a bolt for low-latency updates.",
-        "ru": "Живой поток данных с молнией, обозначающей быстрые обновления."
-      },
+      "label": "Realtime Stream Bolt",
+      "description": "Live data stream marked with a bolt for low-latency updates.",
       "categories": [
         "market"
       ],
@@ -4357,38 +2887,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "realtime",
-          "stream",
-          "bolt",
-          "market",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "поток",
-          "реального",
-          "времени",
-          "рынок",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "live market feed",
-          "low latency stream"
-        ],
-        "ru": [
-          "живой рыночный поток",
-          "быстрый поток данных"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "realtime",
+        "stream",
+        "bolt",
+        "market",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "live market feed",
+        "low latency stream"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -4416,14 +2927,8 @@
       "aliases": [
         "batch_job_clock"
       ],
-      "labels": {
-        "en": "Batch Job Clock",
-        "ru": "Пакетная задача по расписанию"
-      },
-      "descriptions": {
-        "en": "Batch of records paired with a clock for scheduled processing.",
-        "ru": "Пакет записей рядом с часами, обозначающий обработку по расписанию."
-      },
+      "label": "Batch Job Clock",
+      "description": "Batch of records paired with a clock for scheduled processing.",
       "categories": [
         "market"
       ],
@@ -4431,39 +2936,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "batch",
-          "job",
-          "clock",
-          "market",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "пакетная",
-          "задача",
-          "по",
-          "расписанию",
-          "рынок",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "scheduled batch",
-          "periodic processing"
-        ],
-        "ru": [
-          "пакет по расписанию",
-          "периодическая обработка"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "batch",
+        "job",
+        "clock",
+        "market",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "scheduled batch",
+        "periodic processing"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",
@@ -4493,14 +2978,8 @@
       "aliases": [
         "backtest_timeline"
       ],
-      "labels": {
-        "en": "Backtest Timeline",
-        "ru": "Временная шкала бэктеста"
-      },
-      "descriptions": {
-        "en": "Historical trading timeline used to evaluate a strategy on past data.",
-        "ru": "Историческая торговая шкала для оценки стратегии на прошлых данных."
-      },
+      "label": "Backtest Timeline",
+      "description": "Historical trading timeline used to evaluate a strategy on past data.",
       "categories": [
         "chart"
       ],
@@ -4508,37 +2987,18 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "backtest",
-          "timeline",
-          "chart",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "временная",
-          "шкала",
-          "бэктеста",
-          "график",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "historical strategy test",
-          "past-data simulation"
-        ],
-        "ru": [
-          "исторический тест стратегии",
-          "симуляция на прошлых данных"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "backtest",
+        "timeline",
+        "chart",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "historical strategy test",
+        "past-data simulation"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -4566,14 +3026,8 @@
       "aliases": [
         "walk_forward_validation"
       ],
-      "labels": {
-        "en": "Walk Forward Validation",
-        "ru": "Скользящая валидация"
-      },
-      "descriptions": {
-        "en": "Sequential sliding train and test windows moving forward through time.",
-        "ru": "Последовательные скользящие окна обучения и теста, движущиеся по времени."
-      },
+      "label": "Walk Forward Validation",
+      "description": "Sequential sliding train and test windows moving forward through time.",
       "categories": [
         "strategy"
       ],
@@ -4581,37 +3035,19 @@
         "trading",
         "finance"
       ],
-      "keywords": {
-        "en": [
-          "walk",
-          "forward",
-          "validation",
-          "strategy",
-          "trading",
-          "finance"
-        ],
-        "ru": [
-          "скользящая",
-          "валидация",
-          "стратегия",
-          "торговля",
-          "финансы"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "rolling validation",
-          "forward window test"
-        ],
-        "ru": [
-          "валидация скользящим окном",
-          "последовательный тест"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "walk",
+        "forward",
+        "validation",
+        "strategy",
+        "trading",
+        "finance"
+      ],
+      "synonyms": [
+        "rolling validation",
+        "forward window test"
+      ],
+      "negative_keywords": [],
       "visual_kind": "trade",
       "provenance": {
         "source_kind": "project-authored",

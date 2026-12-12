@@ -71,11 +71,10 @@ Read the returned `SKILL.md` filesystem path as Markdown.
 ## Legacy source commands
 
 Use the previous dialect for Locus Map or existing `LM_*` or schema-v1 JSON
-sources. Choose an input from the [bundled examples](../SKILL.md#bundled-examples).
+sources.
 When copying a source that uses `LM_*` or closed tags, also copy
 [the compatibility stub](../assets/locus-map.puml) and point the source's
 `!include` at its relative path. Keep the basename `locus-map.puml`.
-Treat the examples' citations as illustrative.
 
 ### Export a PlantUML-compatible preview
 

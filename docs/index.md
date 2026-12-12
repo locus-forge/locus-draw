@@ -2,10 +2,10 @@
 title: Locus Draw documentation
 type: index
 status: active
-updated: "2026-12-06T01:41:25Z"
-source_commit: "3c51f6851c43"
-update_event: "user_request"
-context: "changes=L files=12"
+updated: "2026-12-12T00:22:24Z"
+source_commit: "6e8809319cca"
+update_event: "sync"
+context: "changes=XL files=371 task=T-26"
 description: "Directs readers to authoring guides, interface contracts and system design."
 ---
 
@@ -19,10 +19,10 @@ can also export an authored scene and a PNG with `Scene.export()`.
 - [Draw from PlantUML](guides/draw-a-diagram.md) — install the package, write a source and open the result.
 - [Author in JavaScript or TypeScript](guides/javascript-authoring.md) — pick a template, compose a diagram or set the appearance.
 - [Draw with an agent](guides/author-with-an-agent/author-with-an-agent.md) — follow the skill from the reader's purpose to the handover.
-- [Use the bundled icons](guides/icon-packs.md) — inspect, search and place the core and trading SVGs.
+- [Use the bundled icons](guides/icon-packs.md) — inspect, search and place the four built-in packs and configured icons.
 - [Build custom asset packs and libraries](guides/custom-libraries.md) — combine local SVG/PNG packs, JS card helpers, and companion domain skills.
-- [Searchable diagram catalog](catalog/index.html) ([JSON index](catalog/catalog.json)) — auto-generated English browser for all diagram categories, common-case patterns, HTML/SVG output, and Library v1 custom packs.
-- [Diagram type catalog](../skills/locus-draw/SKILL.md#choose-the-diagram-type) — available sources, editable scenes and PNGs.
+- [Diagram examples](catalog/README.md) — compare outputs, inspect sources and rebuild editable scenes.
+- [Agent skill](../skills/locus-draw/SKILL.md) — choose a route and check the result.
 
 ## Look up a contract
 

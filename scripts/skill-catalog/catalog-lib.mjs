@@ -7,19 +7,13 @@ import { fileURLToPath } from "node:url";
 
 export const REPO_ROOT = resolve(fileURLToPath(new URL("../../", import.meta.url)));
 export const GENERATED_DOCS_CATALOG_PATHS = Object.freeze([
+  "docs/catalog/README.md",
   "docs/catalog/catalog.json",
   "docs/catalog/index.html",
 ]);
 
 const PNG_HEADER = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const ASSET_NAME = Object.freeze({ plantuml: "plantuml.puml", js: "draw-code.mjs" });
-const REFERENCE_PRIORITY = [
-  "tree-authoring.md",
-  "common-cases.md",
-  "javascript-layout.md",
-  "javascript-authoring.md",
-];
-
 function toPosix(filePath) {
   return filePath.replaceAll("\\", "/");
 }
@@ -30,10 +24,6 @@ function normalizeLf(value) {
 
 async function readUtf8Lf(filePath) {
   return normalizeLf(await readFile(filePath, "utf8"));
-}
-
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function cleanTrailingColon(text) {
@@ -167,191 +157,196 @@ function extractPlantumlApiHints(sourceText) {
   return uniqueSorted([...hints]);
 }
 
-function parseMarkdownSections(markdown) {
-  const lines = markdown.split("\n");
-  const sections = [];
-  let current = { level: 1, heading: "", anchor: "", lines: [] };
-  for (const line of lines) {
-    const match = /^(#{1,4})\s+(.+)$/.exec(line);
-    if (match) {
-      if (current.heading || current.lines.length) sections.push(current);
-      const heading = match[2].trim();
-      current = {
-        level: match[1].length,
-        heading,
-        anchor: slugifyHeading(heading),
-        lines: [],
-      };
-    } else {
-      current.lines.push(line);
-    }
-  }
-  if (current.heading || current.lines.length) sections.push(current);
-  return sections.map((sec) => ({
-    ...sec,
-    body: sec.lines.join("\n").trim(),
-  }));
+function requireOne(text, token, path) {
+  if (text.split(token).length !== 2) throw new Error(`Expected exactly one ${token} in ${path}`);
 }
 
-function parseTreeArchetypeRows(treeAuthoringMarkdown) {
-  const rows = [];
-  const tableSection = readSection(treeAuthoringMarkdown, "Choose the tree archetype");
-  for (const line of tableSection.split("\n")) {
-    if (!line.startsWith("| ") || line.startsWith("| Reader") || line.startsWith("| ---")) continue;
-    const cells = line.split(" | ").map((cell) => cell.replace(/^\| /, "").replace(/ \|$/, "").trim());
-    if (cells.length === 3) {
-      rows.push({
-        situation: normalizeInlineMarkdown(cells[0]),
-        api: cells[1],
-        why: normalizeInlineMarkdown(cells[2]),
+function walkSource(section, source, path) {
+  const lines = source.trimEnd().split("\n");
+  let last = 0;
+  for (const row of section.matchAll(/^\| (\d+)(?:[–-](\d+))? \| (.+) \|$/gm)) {
+    const start = Number(row[1]);
+    const end = Number(row[2] ?? row[1]);
+    if (last >= start || start > end || end > lines.length || !row[3].trim() ||
+        lines.slice(last, start - 1).some(line => line.trim())) {
+      throw new Error(`Invalid or incomplete walkthrough in ${path}: ${row[0]}`);
+    }
+    last = end;
+  }
+  if (last !== lines.length) throw new Error(`Unexplained source lines in ${path} after ${last}`);
+}
+
+function commandFor(section, source, path) {
+  const commands = [...section.matchAll(/^```sh\n([\s\S]*?)\n```/gm)];
+  if (commands.length !== 1 || !commands[0][1].includes(`$skill_dir/${source}"`)) {
+    throw new Error(`Missing or ambiguous build command for ${source} in ${path}`);
+  }
+  return commands[0][1];
+}
+
+async function readReaderPage(root, path) {
+  const page = await readUtf8Lf(join(root, path));
+  for (const [, href] of page.matchAll(/\]\(([^)\n]+)\)/g)) {
+    if (/^https?:\/\//.test(href) || href.startsWith("#")) continue;
+    const target = join(dirname(path), href.split("#")[0]);
+    if (target === join("docs", "catalog", "README.md")) continue;
+    resolveContainedPath(root, target, path);
+  }
+  if (/data:image\//.test(page)) throw new Error(`Embedded image in ${path}`);
+  return page;
+}
+
+function checkLinks(page, path, asset, source, { column, reference, hasScene = true }) {
+  const link = value => toPosix(relative(dirname(path), `skills/locus-draw/${value}`));
+  const rows = page.split("\n");
+  const labels = row => row.slice(2, -2).split(" | ");
+  const tables = rows.filter((row, i) => row.startsWith("| ") && labels(row).includes(column)
+    && rows[i + 1]?.startsWith("| ---"));
+  if (tables.length !== 1) throw new Error(`Missing or duplicate ${column} table in ${path}`);
+  const headers = labels(tables[0]);
+  const index = headers.indexOf(column);
+  const row = rows.indexOf(tables[0]);
+  const previews = labels(rows[row + 2] ?? "");
+  const downloads = labels(rows[row + 3] ?? "");
+  if (new Set(headers).size !== headers.length || previews.length !== headers.length
+      || downloads.length !== headers.length || !previews[index]?.startsWith("![")) {
+    throw new Error(`Invalid ${column} comparison in ${path}`);
+  }
+  requireOne(previews[index], `](${link(asset)}.png)`, path);
+  const required = [`[Source](${link(source)})`, `[PNG](${link(asset)}.png)`];
+  if (hasScene) required.push(`[Scene](${link(asset)}.excalidraw)`);
+  if (reference) required.push(`[Reference](../../../${reference})`);
+  if (asset.startsWith("assets/examples/svg-reuse/")) required.push(`[SVG](${link(asset)}.svg)`);
+  for (const token of required) {
+    requireOne(downloads[index], token, path);
+    requireOne(page, token, path);
+  }
+}
+
+async function readType(root, route, slug, source, sourceText, reference) {
+  const pagePath = `docs/catalog/types/${slug}.md`;
+  const page = await readReaderPage(root, pagePath);
+  const name = route === "js" ? "JavaScript" : "PlantUML";
+  requireOne(page, `\n## ${name}\n`, pagePath);
+  const section = readSection(page, name);
+  requireOne(section, `[Syntax and limits](../../../${reference})`, pagePath);
+  walkSource(readSection(section, "Walk through the source", 3), sourceText, pagePath);
+  const stems = [basename(source).split(".")[0]];
+  if (route === "js" && slug === "pyramid") stems.push("funnel");
+  const builds = [...section.matchAll(/^### (.+) build$/gm)];
+  if (builds.length !== stems.length) throw new Error(`Wrong variant count in ${pagePath}`);
+  return stems.map((stem, i) => {
+    const label = builds[i][1];
+    const command = commandFor(readSection(section, label + " build", 3), source, pagePath);
+    if (command.includes("--funnel") !== (stem === "funnel")) throw new Error(`Wrong command in ${pagePath}`);
+    const table = (i ? section : page.split("\n## ")[0]);
+    checkLinks(table, pagePath, `assets/types/${slug}/${stem}`, source, { column: i ? label : name, reference });
+    return { stem, label, pagePath, command, section };
+  });
+}
+
+async function readPatterns(root, skillRoot, sources, images, scenes) {
+  const patterns = [];
+  const topics = [
+    ["common-cases", null, "Common cases"],
+    ["examples", "starters", "Compatibility starters"],
+    ["examples/presentation-profiles", "profiles", "Card presentations"],
+    ["examples/svg-reuse", "svg-reuse", "SVG reuse"],
+  ];
+  for (const [folder, topic, group] of topics) {
+    const dir = `assets/${folder}`;
+    const files = await readdir(join(skillRoot, dir));
+    for (const file of files.filter(f => f.endsWith(".png")).sort()) {
+      const key = basename(file, ".png");
+      const guidePath = `docs/catalog/${topic ?? `common-cases/${key}`}.md`;
+      const page = await readReaderPage(root, guidePath);
+      const parts = topic ? page.split(/^## /m).slice(1) : [page.slice(page.indexOf("\n# ") + 3)];
+      const asset = `${dir}/${key}`;
+      const linked = parts.filter(section => section.includes(`/${asset}.png)`));
+      if (linked.length !== 1) throw new Error(`Missing or duplicate preview for ${asset}`);
+      const section = linked[0];
+      const name = section.split("\n")[0].trim();
+      const description = section.split("\n\n")[topic ? 1 : 2]?.trim();
+      const filename = key === "minimal-js" ? "minimal.mjs"
+        : key === "minimal" && topic === "starters" ? "minimal.puml"
+        : files.includes(`${key}.mjs`) ? `${key}.mjs` : `${key}.puml`;
+      const sourceSkillPath = `${dir}/${filename}`;
+      const pngSkillPath = `${asset}.png`;
+      const sceneSkillPath = topic === "starters" ? undefined : `${asset}.excalidraw`;
+      checkLinks(section, guidePath, asset, sourceSkillPath, {
+        column: filename.endsWith(".mjs") ? "JavaScript" : "PlantUML", hasScene: Boolean(sceneSkillPath),
+      });
+      const command = commandFor(section, sourceSkillPath, guidePath);
+      const source = await readUtf8Lf(join(skillRoot, sourceSkillPath));
+      sources.set(sourceSkillPath, source);
+      images.set(pngSkillPath, assertPng(await readFile(join(skillRoot, pngSkillPath)), pngSkillPath));
+      if (sceneSkillPath) {
+        const scene = await readUtf8Lf(join(skillRoot, sceneSkillPath));
+        parseExcalidrawScene(scene, sceneSkillPath);
+        scenes.set(sceneSkillPath, scene);
+      }
+      const js = filename.endsWith(".mjs");
+      const apiHints = js ? extractJsApiHints(source) : extractPlantumlApiHints(source);
+      const tags = [slugifyHeading(group), js ? "js" : "plantuml", key];
+      if (patterns.some(item => item.key === key)) throw new Error(`Duplicate pattern ${key}`);
+      patterns.push({
+        key, name, group, description, guidePath, guideAnchor: topic ? slugifyHeading(name) : "",
+        guideMarkdown: "# " + section, filename, sourceSkillPath, pngSkillPath, sceneSkillPath,
+        sourcePath: `skills/locus-draw/${sourceSkillPath}`, pngPath: `skills/locus-draw/${pngSkillPath}`,
+        scenePath: sceneSkillPath && `skills/locus-draw/${sceneSkillPath}`,
+        command, writesPng: !js || /scene\.export\(/.test(source), supportsHtmlExport: js,
+        apiHints, tags, searchText: [key, name, group, description, ...apiHints, ...tags].join(" ").toLowerCase(),
       });
     }
   }
-  return rows;
-}
-
-function matchTreeArchetype(rows, apiHints) {
-  for (const row of rows) {
-    if (apiHints.includes('nodeStyle: "open-leaf"') && row.api.includes('"open-leaf"') && !row.api.includes("leafStyle")) {
-      return row;
-    }
-    if (apiHints.includes('nodeStyle: "slim-card"') && row.api.includes('"slim-card"')) {
-      return row;
-    }
-    if (apiHints.includes("layout.wbsTree") && row.api.includes("layout.wbsTree")) {
-      return row;
-    }
-    if (apiHints.includes("layout.indentedTaskTree") && row.api.includes("layout.indentedTaskTree")) {
-      return row;
+  for (const file of await readdir(join(skillRoot, "assets"), { recursive: true })) {
+    const path = `assets/${toPosix(file)}`;
+    if (/\.(?:png|excalidraw|puml|mjs)$/.test(path) &&
+        !["assets/locus-map.puml", "assets/common-cases/measure.mjs"].includes(path) &&
+        !sources.has(path) && !images.has(path) && !scenes.has(path)) {
+      throw new Error(`Unassociated skill asset ${path}`);
     }
   }
-  return null;
+  return patterns;
 }
 
-function extractLeadingProse(body, stem) {
-  const lines = body.split("\n");
-  const imageIndex = lines.findIndex((line) => line.includes(`common-cases/${stem}.png`));
-  if (imageIndex > 0) {
-    const above = [];
-    for (let i = imageIndex - 1; i >= 0; i -= 1) {
-      const trimmed = lines[i].trim();
-      if (!trimmed) {
-        if (above.length) break;
-        continue;
+function renderIndex(data) {
+  const lines = [
+    "---",
+    "title: Diagram examples",
+    "type: index",
+    "status: active",
+    "updated: \"2026-12-12T00:22:24Z\"",
+    "source_commit: \"6e8809319cca\"",
+    "update_event: \"sync\"",
+    "context: \"changes=XL files=371 task=T-26\"",
+    "description: \"Find paired sources, editable scenes, previews and commands by reader question.\"",
+    "---",
+    "",
+    "# Diagram examples", "",
+    "Choose a question to compare editable Draw outputs. Each page links to its source, preview, technical guidance and rebuild commands.", "",
+    "[Common cases](#common-cases) · [Card presentations](profiles.md) · [Compatibility starters](starters.md) · [SVG reuse](svg-reuse.md) · [Documentation](../index.md)", "",
+  ];
+  for (const family of data.families) {
+    lines.push(`## ${family}`, "", "| Diagram | What to look for |", "| --- | --- |");
+    for (const cat of data.categories.filter(c => c.family === family)) {
+      const names = new Map();
+      for (const ex of cat.examples) {
+        const label = ex.slug.startsWith("c4-") ? `C4 ${ex.label}` : ex.label;
+        if (!names.has(ex.slug)) names.set(ex.slug, `[${label}](types/${ex.slug}.md)`);
       }
-      if (trimmed.startsWith("![") || trimmed.startsWith("[")) break;
-      above.unshift(trimmed);
-      if (trimmed.startsWith("- ")) break;
+      lines.push(`| ${[...names.values()].join(" · ")} | ${cat.readerQuestion} |`);
     }
-    if (above.length) {
-      return normalizeInlineMarkdown(above.join(" ").replace(/^-\s+/, ""));
-    }
+    lines.push("");
   }
-  const paragraphs = body
-    .split(/\n\n+/)
-    .map((p) => p.trim())
-    .filter((p) => p && !p.startsWith("![") && !p.startsWith("```") && !p.startsWith("[") && !p.startsWith("|"));
-  return paragraphs.length ? normalizeInlineMarkdown(paragraphs[0]) : "";
+  lines.push("## Common cases", "");
+  for (const item of data.commonCases.filter(item => item.group === "Common cases")) {
+    lines.push(`- [${item.name}](common-cases/${item.key}.md) — ${item.description}`);
+  }
+  lines.push("", "For offline filtering, download the checkout and open [the HTML catalog](index.html). The [JSON index](catalog.json) lists the same outputs.", "");
+  return lines.join("\n");
 }
 
-function extractSceneTitleSubtitle(sourceText) {
-  const texts = [...sourceText.matchAll(/scene\.text\([^,]+,\s*[^,]+,\s*"([^"]+)"/g)].map((m) => m[1]);
-  return {
-    title: texts[0] ?? "",
-    subtitle: texts[1] ?? "",
-  };
-}
-
-function findCommonCaseMetadata(stem, sourceText, apiHints, referenceDocs) {
-  const token = `common-cases/${stem}.mjs`;
-  const imageToken = `common-cases/${stem}.png`;
-  const candidates = [];
-
-  for (const ref of referenceDocs) {
-    for (const sec of ref.sections) {
-      if (!sec.body.includes(token) && !sec.body.includes(imageToken)) continue;
-      const hasImage = sec.body.includes(`![`) && sec.body.includes(imageToken);
-      const firstPara = sec.body.split(/\n\n+/)[0] ?? "";
-      const inFirstPara = firstPara.includes(token) || firstPara.includes(imageToken);
-      const priorityIndex = REFERENCE_PRIORITY.indexOf(ref.filename);
-      const score =
-        (hasImage ? 100 : 0) +
-        (inFirstPara ? 40 : 0) +
-        (sec.level === 3 ? 20 : 10) +
-        (priorityIndex >= 0 ? 10 - priorityIndex : 0);
-      candidates.push({ ref, sec, score });
-    }
-  }
-
-  candidates.sort((a, b) => b.score - a.score || a.ref.filename.localeCompare(b.ref.filename, "en"));
-  const best = candidates[0];
-  const { title: canvasTitle, subtitle: canvasSubtitle } = extractSceneTitleSubtitle(sourceText);
-
-  let name = titleFromStem(stem);
-  let group = "Authoring patterns";
-  let description = "";
-  let guidePath = "skills/locus-draw/references/common-cases.md";
-  let guideAnchor = "";
-  let guideMarkdown = "";
-
-  if (best) {
-    const { ref, sec } = best;
-    guidePath = `skills/locus-draw/references/${ref.filename}`;
-    guideAnchor = sec.anchor;
-    guideMarkdown = `# ${sec.heading}\n\n${sec.body}`;
-
-    const cleanHeading = sec.heading.replace(/^\d+\.\s*/, "").trim();
-    const altMatch = new RegExp(`!\\[([^\\]]+)\\]\\([^)]*common-cases/${escapeRegExp(stem)}\\.png\\)`).exec(sec.body);
-    const altText = altMatch?.[1]?.trim() ?? "";
-
-    if (ref.filename === "tree-authoring.md") {
-      group = "Tree authoring";
-      name = cleanHeading || titleFromStem(stem);
-      const archetype = matchTreeArchetype(ref.treeArchetypes ?? [], apiHints);
-      const parts = [];
-      if (canvasSubtitle) parts.push(canvasSubtitle.endsWith(".") ? canvasSubtitle : `${canvasSubtitle}.`);
-      if (archetype) parts.push(`${archetype.situation}: ${archetype.why}`);
-      description = parts.join(" ") || altText;
-      if (archetype) {
-        guideMarkdown = `# ${cleanHeading}\n\n${archetype.situation}\n\n${archetype.why}\n\n${sec.body}`;
-      }
-    } else if (ref.filename === "common-cases.md") {
-      group = "Connections & walkthroughs";
-      name = cleanHeading || titleFromStem(stem);
-      description = cleanTrailingColon(extractLeadingProse(sec.body, stem) || canvasSubtitle || altText);
-    } else if (ref.filename === "javascript-layout.md") {
-      group = "Tree authoring";
-      name = titleFromStem(stem);
-      const prose = cleanTrailingColon(extractLeadingProse(sec.body, stem));
-      const subtitleSentence = canvasSubtitle
-        ? canvasSubtitle.endsWith(".")
-          ? canvasSubtitle
-          : `${canvasSubtitle}.`
-        : "";
-      description = [subtitleSentence, prose].filter(Boolean).join(" ") || altText;
-    } else if (ref.filename === "javascript-authoring.md") {
-      group = "Export & lifecycle";
-      name = cleanHeading || titleFromStem(stem);
-      description = cleanTrailingColon(extractLeadingProse(sec.body, stem) || canvasSubtitle || altText);
-    } else {
-      name = cleanHeading || canvasTitle || titleFromStem(stem);
-      description = cleanTrailingColon(extractLeadingProse(sec.body, stem) || canvasSubtitle || altText);
-    }
-  } else {
-    name = canvasTitle || titleFromStem(stem);
-    description = canvasSubtitle || `JavaScript common-case pattern (${stem}).`;
-    guideMarkdown = `# ${name}\n\n${description}`;
-  }
-
-  return {
-    name,
-    group,
-    description: description.trim(),
-    guidePath,
-    guideAnchor,
-    guideMarkdown,
-  };
-}
 
 function buildRenderers({ javascriptAuthoring, transferGuide, packageContract }) {
   const htmlSection = readSection(javascriptAuthoring, "Export self-contained HTML");
@@ -747,10 +742,6 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
 
         const limitsRaw = readSection(doc, "Limits");
         const limits = normalizeInlineMarkdown(limitsRaw);
-        const runSection = readSection(doc, "Run the example");
-        const shell = /```sh\n([\s\S]*?)\n```/.exec(runSection)?.[1];
-        if (!shell) throw new Error(`Missing runnable command in ${guideRepoPath}`);
-
         const assetDir = join(skillRoot, "assets/types", slug);
         const filename = ASSET_NAME[route];
         const sourceSkillPath = `assets/types/${slug}/${filename}`;
@@ -764,46 +755,16 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
             : extractPlantumlApiHints(sourceText);
         for (const hint of routeApiHints) categoryApiHints.add(hint);
 
-        const sceneLinks = [
-          ...runSection.matchAll(/\[([^\]]+)\]\(\.\.\/\.\.\/assets\/types\/([a-z0-9-]+)\/([a-z0-9-]+)\.excalidraw\)/g),
-        ];
-        if (!sceneLinks.length) throw new Error(`Missing scene link in ${guideRepoPath}`);
-
-        const nodeCommands = shell.split("\n").filter((cmdLine) => /^node\s/.test(cmdLine));
-        if (route === "js" && sceneLinks.length > 1 && nodeCommands.length !== sceneLinks.length) {
-          throw new Error(`Each JS variant in ${guideRepoPath} needs its own documented command.`);
-        }
-
-        for (const [index, [, sceneLinkLabel, linkedSlug, stem]] of sceneLinks.entries()) {
-          if (linkedSlug !== slug) throw new Error(`Unexpected asset folder in ${guideRepoPath}`);
-          const caseKey = index === 0 ? slug : `${slug}/${stem}`;
-          const derivedLabel =
-            index === 0
-              ? linkLabel === "PlantUML" || linkLabel === "JavaScript"
-                ? name
-                : linkLabel
-              : sceneLinkLabel.replace(/\s+scene$/i, "").trim() || titleFromStem(stem);
-
+        const versions = await readType(resolvedRoot, route, slug, sourceSkillPath, sourceText, guideRepoPath);
+        routeGuidesMarkdown.set(relRefPath, doc + "\n" + versions[0].section);
+        for (const { stem, label, command, pagePath } of versions) {
+          const caseKey = stem === "funnel" ? slug + "/funnel" : slug;
           if (!cases.has(caseKey)) {
-            cases.set(caseKey, {
-              slug,
-              stem,
-              label: derivedLabel,
-            });
-          } else if (index === 0 && sceneLinks.length > 1) {
-            cases.get(caseKey).label =
-              sceneLinkLabel.replace(/\s+scene$/i, "").trim() || cases.get(caseKey).label;
+            const display = ["PlantUML", "JavaScript"].includes(linkLabel) ? name : linkLabel;
+            cases.set(caseKey, { slug, stem, label: slug === "pyramid" ? label : display });
           }
-
           const example = cases.get(caseKey);
-          const command =
-            route === "js" && nodeCommands.length > 1
-              ? shell
-                  .split("\n")
-                  .filter((cmdLine) => !nodeCommands.includes(cmdLine) || cmdLine === nodeCommands[index])
-                  .join("\n")
-              : shell;
-
+          if (example[route]) throw new Error(`Duplicate route for ${slug}/${route}`);
           const pngSkillPath = `assets/types/${slug}/${stem}.png`;
           const sceneSkillPath = `assets/types/${slug}/${stem}.excalidraw`;
           const pngRepoPath = `skills/locus-draw/${pngSkillPath}`;
@@ -822,6 +783,7 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
             filename,
             guideRelPath: relRefPath,
             guidePath: guideRepoPath,
+            pagePath,
             sourceSkillPath,
             sourcePath: sourceRepoPath,
             pngSkillPath,
@@ -911,108 +873,7 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
     }
   }
 
-  // Load reference guides to enrich auto-discovered JS common-case examples.
-  const referenceFilenames = (await readdir(refsRoot))
-    .filter((file) => file.endsWith(".md"))
-    .sort((a, b) => a.localeCompare(b, "en"));
-  const referenceDocs = [];
-  for (const filename of referenceFilenames) {
-    const markdown = await readUtf8(join(refsRoot, filename));
-    const entry = {
-      filename,
-      markdown,
-      sections: parseMarkdownSections(markdown),
-    };
-    if (filename === "tree-authoring.md") {
-      entry.treeArchetypes = parseTreeArchetypeRows(markdown);
-    }
-    referenceDocs.push(entry);
-  }
-
-  // Auto-discover every JS common-case pattern in skills/locus-draw/assets/common-cases/*.mjs
-  // that ships a companion .png and .excalidraw scene.
-  const commonCasesDir = join(skillRoot, "assets/common-cases");
-  const commonCaseStems = (await readdir(commonCasesDir))
-    .filter((file) => file.endsWith(".mjs"))
-    .map((file) => file.slice(0, -4))
-    .filter(
-      (stem) =>
-        existsSync(join(commonCasesDir, `${stem}.png`)) &&
-        existsSync(join(commonCasesDir, `${stem}.excalidraw`)),
-    )
-    .sort((a, b) => a.localeCompare(b, "en"));
-
-  const commonCases = [];
-  for (const stem of commonCaseStems) {
-    const filename = `${stem}.mjs`;
-    const sourceSkillPath = `assets/common-cases/${filename}`;
-    const pngSkillPath = `assets/common-cases/${stem}.png`;
-    const sceneSkillPath = `assets/common-cases/${stem}.excalidraw`;
-    const sourceRepoPath = `skills/locus-draw/${sourceSkillPath}`;
-    const pngRepoPath = `skills/locus-draw/${pngSkillPath}`;
-    const sceneRepoPath = `skills/locus-draw/${sceneSkillPath}`;
-
-    const sourceText = await readUtf8(join(commonCasesDir, filename));
-    const pngBytes = assertPng(await readFile(join(commonCasesDir, `${stem}.png`)), pngRepoPath);
-    const sceneText = await readUtf8(join(commonCasesDir, `${stem}.excalidraw`));
-    parseExcalidrawScene(sceneText, sceneRepoPath);
-
-    sourcesByPath.set(sourceSkillPath, sourceText);
-    pngBytesByPath.set(pngSkillPath, pngBytes);
-    sceneTextByPath.set(sceneSkillPath, sceneText);
-
-    const preliminaryHints = extractJsApiHints(sourceText);
-    const meta = findCommonCaseMetadata(stem, sourceText, preliminaryHints, referenceDocs);
-    const apiHints = extractJsApiHints(sourceText, meta.description);
-    const writesPng = /\bscene\.export\s*\(/.test(sourceText);
-    const command = [
-      'skill_dir="$(dirname "$(node -p \'require.resolve("@locus-forge/locus-draw/skill")\')")"',
-      writesPng
-        ? `node "$skill_dir/${sourceSkillPath}" out/${stem}`
-        : `node "$skill_dir/${sourceSkillPath}" out/${stem}.excalidraw`,
-    ].join("\n");
-
-    const tags = uniqueSorted([
-      "common-case",
-      "pattern",
-      "js",
-      "html-svg",
-      slugifyHeading(meta.group),
-      stem,
-    ]);
-
-    commonCases.push({
-      key: stem,
-      name: meta.name,
-      group: meta.group,
-      description: meta.description,
-      guidePath: meta.guidePath,
-      guideAnchor: meta.guideAnchor,
-      guideMarkdown: meta.guideMarkdown,
-      sourceSkillPath,
-      sourcePath: sourceRepoPath,
-      pngSkillPath,
-      pngPath: pngRepoPath,
-      sceneSkillPath,
-      scenePath: sceneRepoPath,
-      filename,
-      command,
-      writesPng,
-      supportsHtmlExport: true,
-      apiHints,
-      tags,
-      searchText: [
-        stem,
-        meta.name,
-        meta.group,
-        meta.description,
-        ...apiHints,
-        ...tags,
-      ]
-        .join(" ")
-        .toLowerCase(),
-    });
-  }
+  const commonCases = await readPatterns(resolvedRoot, skillRoot, sourcesByPath, pngBytesByPath, sceneTextByPath);
 
   const renderers = buildRenderers({ javascriptAuthoring, transferGuide, packageContract });
   const { libraries, customPacks } = await discoverLibrariesAndPacks(resolvedRoot);
@@ -1068,6 +929,7 @@ export function buildDocsCatalogPayload(data) {
           ? {
               plantuml: {
                 guidePath: ex.plantuml.guidePath,
+                pagePath: ex.plantuml.pagePath,
                 sourcePath: ex.plantuml.sourcePath,
                 pngPath: ex.plantuml.pngPath,
                 scenePath: ex.plantuml.scenePath,
@@ -1081,6 +943,7 @@ export function buildDocsCatalogPayload(data) {
           ? {
               js: {
                 guidePath: ex.js.guidePath,
+                pagePath: ex.js.pagePath,
                 sourcePath: ex.js.sourcePath,
                 pngPath: ex.js.pngPath,
                 scenePath: ex.js.scenePath,
@@ -1150,6 +1013,7 @@ export async function generateDocsCatalog({
   const { payload, catalogJson, indexHtml } = await renderDocsCatalog(data, { root: resolvedRoot });
 
   const outputs = [
+    ["README.md", renderIndex(data)],
     ["catalog.json", catalogJson],
     ["index.html", indexHtml],
   ];
@@ -1226,7 +1090,7 @@ export async function generateStandaloneCatalog({
   const sources = Object.fromEntries(sourcesByPath.entries());
 
   const categories = [];
-  // Include all auto-discovered JS common-case patterns first under "Authoring patterns".
+  // Keep compatibility starters available without inventing a saved scene.
   for (const item of data.commonCases) {
     const guideKey = `common-cases/${item.key}`;
     guides[guideKey] = renderGuide(item.guideMarkdown);
@@ -1240,7 +1104,7 @@ export async function generateStandaloneCatalog({
       examples: [
         {
           label: item.name,
-          js: {
+          [item.filename.endsWith(".mjs") ? "js" : "draw"]: {
             sourcePath: item.sourceSkillPath,
             guide: guideKey,
             guideDisplayPath: item.guidePath + (item.guideAnchor ? `#${item.guideAnchor}` : ""),

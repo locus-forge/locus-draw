@@ -58,7 +58,7 @@ describe("diagram catalog generation", () => {
 
     expect(first.counts.categories).toBe(53);
     expect(first.counts.plantumlRoutes).toBe(48);
-    expect(first.counts.jsRoutes).toBe(23);
+    expect(first.counts.jsRoutes).toBe(56);
     expect(first.counts.commonCases).toBeGreaterThanOrEqual(8);
     expect(first.counts.renderers).toBe(3);
     expect(first.counts.libraries).toBeGreaterThanOrEqual(1);
@@ -125,7 +125,8 @@ describe("diagram catalog generation", () => {
       expect(existsSync(join(REPO_ROOT, cc.guidePath)), `${cc.key} guidePath`).toBe(true);
       expect(existsSync(join(REPO_ROOT, cc.sourcePath)), `${cc.key} sourcePath`).toBe(true);
       expect(existsSync(join(REPO_ROOT, cc.pngPath)), `${cc.key} pngPath`).toBe(true);
-      expect(existsSync(join(REPO_ROOT, cc.scenePath)), `${cc.key} scenePath`).toBe(true);
+      if (cc.group === "Compatibility starters") expect(cc.scenePath).toBeUndefined();
+      else expect(existsSync(join(REPO_ROOT, cc.scenePath)), `${cc.key} scenePath`).toBe(true);
       expect(cc.description.endsWith(":")).toBe(false);
     }
 
@@ -246,7 +247,7 @@ describe("diagram catalog generation", () => {
     cpSync(join(casesDir, "offset-routing.excalidraw"), join(casesDir, "new-demo-pattern.excalidraw"));
     await expect(
       generateDocsCatalog({ root: commonCaseFixture, check: true }),
-    ).rejects.toThrow(/generated content is stale/i);
+    ).rejects.toThrow(/new-demo-pattern/i);
 
     // 4. Modified Library v1 manifest triggers drift failure
     const libFixture = createFixtureCheckout();
@@ -278,6 +279,24 @@ describe("diagram catalog generation", () => {
     expect(html).toContain("compact-tree-open-leaf");
     expect(html).toContain("football-tactics");
     expect(html).toContain("scene.writeHtml");
+  });
+
+  it("rejects ambiguous commands, unlinked scenes and unexplained source lines", async () => {
+    const root = createFixtureCheckout();
+    const path = join(root, "docs/catalog/types/c4-context.md");
+    const original = readFileSync(path, "utf8");
+    for (const broken of [
+      original.replace("### JavaScript build", "### JavaScript build\n\n### Duplicate build"),
+      original.replace("[Scene]", "[Missing]"),
+      original.replace(/^\| 1 (?:.*)$/m, ""),
+      original.replace("draw-code.png", "missing.png"),
+      original.replace(/(\!\[[^\n]+?plantuml\.png\)) \| (\!\[[^\n]+?draw-code\.png\))/, "$2 | $1"),
+      original.replace("plantuml/type-c4-context.md", "js/type-c4-context.md"),
+    ]) {
+      expect(broken).not.toEqual(original);
+      writeFileSync(path, broken);
+      await expect(collectCatalogData({ root })).rejects.toThrow();
+    }
   });
 
   it("parses CLI modes and runs --check cleanly via subprocess", async () => {

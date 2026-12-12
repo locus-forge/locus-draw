@@ -8,9 +8,22 @@ when running `.mjs` scripts against a global installation.
 
 ## Choose the API by meaning
 
+For a familiar C4 view, follow the [role colors, boundaries and store shape](views.md#c4-composition-and-ownership).
+The strict container template below has its own grid and palette. On a regular
+JS card, a known icon can go directly into the matching registry without discovery.
+
+```js
+import { AssetRegistry, Scene } from "@locus-forge/locus-draw";
+
+const scene = new Scene({ assetRegistry: AssetRegistry.bundled("tech") });
+scene.placeAsset("database-sql", 16, 16, 48);
+scene.text(80, 28, "Orders · PostgreSQL");
+scene.write("orders.excalidraw");
+```
+
 | What the reader needs | API | Limits & boundaries | Excalidraw arrows | HTML inspector bindings |
 | --- | --- | --- | --- | --- |
-| Internal containers and dependencies | `buildDiagramSpec({ template: "c4.container", ... })` | 1 system, 2–6 containers, ≤8 relationships (unique unordered pairs). Fixed left-aligned cards and label placement. | Editable, **unbound** | Auto-registered (system, containers, relationships) + `bindingsFromC4` |
+| Strict internal container grid | `buildDiagramSpec({ template: "c4.container", ... })` | 1 system, 2–6 containers, ≤8 relationships (unique unordered pairs). Fixed left-aligned cards and label placement. | Editable, **unbound** | Auto-registered (system, containers, relationships) + `bindingsFromC4` |
 | Ordered calls, handoffs, and returns | `buildDiagramSpec({ template: "sequence.interaction", ... })` | 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail notes, 0–8 `phases` dividers; warns (`LOW_READABILITY_SCALE`) when authored 13 px message or 12 px note labels scale below 9.5 px at 1280 px against the fitted HTML/SVG frame (live scene / `toObject()` / `toSnapshot()`; reloaded raw JSON uses the generic content-bounds check); no native concurrency, alternatives, or loops. | Editable, **unbound** | No dedicated adapter (participants auto-bind via `nodeCard`; no message/note/phase bindings) |
 | Horizontal owner-handoff DAG | `buildDiagramSpec({ template: "flow.swimlane", ... })` | Acyclic, 2–5 horizontal owner rows, 2–16 activities, 1–24 transitions. | Native **bound** | No dedicated adapter (activities auto-bind via `nodeCard`; no transition/lane bindings) |
 | Lanes across ordered stages, wrapping or feedback | `buildDiagramSpec({ template: "flow.band", ... })` | 2–6 lanes, 1–12 stages, 1–28 nodes, ≤40 edges, ≤3 bands; `primary` edges acyclic (`feedback` for cycles); engine owns sizing/wrapping. | Native **bound** | No dedicated adapter (automatic bindings for rectangular cards only; no edge/lane bindings) |
@@ -18,7 +31,7 @@ when running `.mjs` scripts against a global installation.
 | A small named graph outside these templates | `diagram.flow(scene, ...)` (alias `graphFlow`) | Measured rows (explicit or auto-split), not a general graph solver. | Editable, **unbound** | Auto-registered (nodes, notes, edges) + `bindingsFromFlow` |
 | A hierarchy or a long wrapped process | `layout.tree`, `layout.processFlow` | Same tree data; choose reading direction and whether to wrap (`layout.processFlow` requires `iconId` on every node). | Soft connectors | Icon cards auto-bind via `nodeCard` (iconless `layout.tree` pills need explicit bindings); enrich via `withSemanticId`, `bindings`, or `details` |
 | An annotated repository or directory tree | [File tree](js/type-file-tree.md) (`layout.indentedTree` + `layout.calloutRail`) | Native folder/file glyphs, collapsible `parentId` reflow, and callout cards; use [windowed badges](common-cases.md#windowed-walkthrough-with-numbered-badges) for dense trees. | Bound callout leaders by default when anchor has a binding target | Auto-registered (rows + callout areas) + `bindingsFromTree` (`IndentedTreeResult` only) |
-| Domain-specific cards or reusable visual grammars | Explicit JS/TS imports from a `library.json` library + `Scene` + `layout.*` | Portable `PlacedBlock` components, frozen themes, and icon packs (checkout examples: `examples/custom-libraries/experiment-card/`, `examples/custom-libraries/prioritized-gantt/`). | Native **bound** via `connectRouted(..., { bindings: true })` on valid endpoint frames | `block.withSemanticId(...)` (blocks) or `scene.registerBinding(...)` (new targets) for `parentId`, `breadcrumb`, `kindLabel`, `statusLabel` |
+| Domain-specific cards or reusable visual grammars | Explicit JS/TS imports from a `library.json` library + `Scene` + `layout.*` | Portable `PlacedBlock` components, frozen themes, and icon packs. | Native **bound** via `connectRouted(..., { bindings: true })` on valid endpoint frames | `block.withSemanticId(...)` (blocks) or `scene.registerBinding(...)` (new targets) for `parentId`, `breadcrumb`, `kindLabel`, `statusLabel` |
 | Vertical owner columns, nested sections, or editable redraw | `Scene` + `nodeCard` + `layout.*` (e.g. [vertical owner columns](js/type-swimlane.md)) | Explicit composition; full control over card widths, sections, and typography; some advanced geometry remains caller-controlled. | Native **bound** via `connectRouted(..., { bindings: true })` on valid endpoint frames | `nodeCard` auto-bindings (enrich via `withSemanticId` / `bindings` / `details`); `scene.registerBinding(...)` for new targets |
 | Larger graphs needing automatic placement or routing | `@locus-forge/locus-draw/graph-layout` (`layoutGraph`, `layoutComponent`, `layoutSequence`) | Returns renderer-independent geometry keyed by ID plus diagnostics (no `Scene`). `layoutGraph` takes measured nodes and needs an initialized runtime (optional Graphviz/libavoid peers) unless positions/routes are complete; `layoutComponent` and `layoutSequence` are engine-free. | Caller draws arrows in target `Scene` or renderer | Caller attaches bindings in the receiving `Scene` |
 
@@ -45,8 +58,7 @@ when running `.mjs` scripts against a global installation.
   `HTML_DUPLICATE_BINDING`), or use custom composition when full edge, lane,
   message, or non-rectangular node inspector metadata is required.
 - **When a graph outgrows `c4.container` or `diagram.flow`:** For a small named
-  graph, start with the [shop starter](../assets/examples/minimal.mjs) and the
-  declarations below. Because `diagram.flow` (`graphFlow`) lays out explicit or
+  graph, start with the declarations below. Because `diagram.flow` (`graphFlow`) lays out explicit or
   auto-split rows without a general graph solver, split larger graphs into
   focused views or compute renderer-independent geometry via
   `@locus-forge/locus-draw/graph-layout` (`layoutGraph` with
@@ -128,18 +140,7 @@ For a complete Locus Draw Library built from these primitives, see
 
 ## Export a scene and PNG
 
-Copy [review-build.mjs](../assets/common-cases/review-build.mjs) into a project
-with Draw installed to see the minimal export and bound-connector lifecycle
-(use `nodeCard` above for text-heavy cards). Set `CHROMIUM_PATH` to a local
-Chrome or Chromium executable.
-
-```sh
-node review-build.mjs out/review-build
-```
-
-The script ends with `await scene.export(outDir)`. The new directory contains
-[scene.excalidraw](../assets/common-cases/review-build.excalidraw),
-[scene.png](../assets/common-cases/review-build.png) and `diagnostics.json`.
+Set `CHROMIUM_PATH` to a Chrome or Chromium executable. Call `await scene.export(outDir)` to write `scene.excalidraw`, `scene.png` and `diagnostics.json`.
 The package supplies the official Excalidraw renderer and fonts. Relative
 output paths resolve from the working directory. Choose a fresh directory
 for each build. You can pass `{ chromiumPath, timeoutMs }` as the second
@@ -272,25 +273,12 @@ scene.writeHtml(resolve(here, "roadmap.html"), {
 
 ## Reuse an SVG diagram
 
-Copy [fragment.puml](../assets/examples/svg-reuse/fragment.puml) and
-[reuse.mjs](../assets/examples/svg-reuse/reuse.mjs) into your project.
-With Draw and PlantUML installed and `CHROMIUM_PATH` set, run:
-
-```sh
-npx --no-install locus-draw build --source fragment.puml --style handwritten --out-dir out/fragment --svg
-node reuse.mjs out/fragment/fragment.svg out/reuse
-```
+Build with `--svg` or call `await scene.export(outDir, { svg: true })` to obtain the fragment.
 
 `scene.embedSvg(path, x, y, width, height)` stores the SVG bytes in the
 receiving scene and places an image at `(x, y)`. Match the dimensions' ratio
-to the SVG's `viewBox`. The script places the same SVG twice. Each image can
-be moved or resized independently. To change the fragment's shapes, arrows,
+to the SVG's `viewBox`. Repeated placements can each be moved or resized independently. To change the fragment's shapes, arrows,
 or text, edit its source or scene, export it again, and rebuild the receiving scene.
-
-| Diagram | Files |
-| --- | --- |
-| Request flow | [SVG](../assets/examples/svg-reuse/fragment.svg) · [Editable scene](../assets/examples/svg-reuse/fragment.excalidraw) · [PNG](../assets/examples/svg-reuse/fragment.png) |
-| Two placements | [SVG](../assets/examples/svg-reuse/reuse.svg) · [Editable scene](../assets/examples/svg-reuse/reuse.excalidraw) · [PNG](../assets/examples/svg-reuse/reuse.png) |
 
 ## Choose the appearance
 
@@ -304,8 +292,7 @@ const scene = new Scene({ style: "handwritten" });
 ```
 
 For a template, pass `buildDiagramSpec(spec, { style: "handwritten" })`.
-Apply the selected style when adapting a starter or catalog example, even if
-its original constructor omits it. The preset uses Excalifont and preserves
+Pass the selected style to the constructor. The preset uses Excalifont and preserves
 the drawing's fills. Constructors do not read
 profiles. `style: "default"` disables the preset but does not select a plain
 font: `scene.text()` still defaults to Excalifont. For a configured or requested
@@ -327,7 +314,7 @@ elements where their role calls for it. Keep the node IDs and edge directions.
 
 **Readable scale.** For fixed document images, 950–1400 px width with
 26–34 px titles, 18–22 px card titles, 15–18 px body text and 14–15 px edge labels
-is a starting point (see [C4 component](../assets/types/c4-component/draw-code.mjs)).
+is a starting point.
 Check the actual display size; change spacing/type or stack sections only when
 that preserves the request, and agree a required split. For a pannable canvas,
 keep text readable at working zoom and let the canvas grow in both dimensions
@@ -346,22 +333,7 @@ required.
 
 ## Declare nodes and relationships
 
-Copy the [shop starter](../assets/examples/minimal.mjs) into a project with Draw
-installed. Keep the source name `diagram.mjs` or use `diagram.ts` if the project
-uses TypeScript. The argument sets the output path.
-
-```sh
-# JavaScript ES module
-node diagram.mjs out/shop-context.excalidraw
-
-# TypeScript in a project with tsx installed
-npx --no-install tsx diagram.ts out/shop-context.excalidraw
-```
-
-The starter declares two named nodes in one row and connects the customer to
-the shop. The [PNG](../assets/examples/minimal-js.png) shows
-the scene after export. Its [legacy PlantUML counterpart](../assets/examples/minimal.puml)
-uses the same nodes and relation and carries element details and citations.
+Declare the nodes before connecting them with `graph.edge`. Call `graph.layout()` and `graph.assertHealthy()` before writing the scene.
 
 IDs connect declarations; labels explain them to the reader. Change a visible
 title without changing its ID when identity is unchanged. Declare meaningful edge

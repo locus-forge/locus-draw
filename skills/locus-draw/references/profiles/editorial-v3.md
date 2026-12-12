@@ -12,4 +12,4 @@ LM_Decision(verify)
 
 An external role has an explicit label and a dashed border. Proposed claims also have a dashed border and carry a status label. Unknown claims have a dotted border. Use an author accent on one internal card, or a tone on individual cards. Use `size: "extra-wide"` for longer text.
 
-See the [runnable comparison](../presentation-profiles.md#compare-the-same-diagram) and the [per-node fields](../node-appearance.md).
+See the [profile selection](../presentation-profiles.md) and the [per-node fields](../node-appearance.md).

@@ -12,8 +12,8 @@ describe("asset-search distribution proof", () => {
         schema_version: 1,
         network: { attempt_count: 0 },
         consumer: {
-          english_top: { id: "agents_robot_agent_01-01" },
-          russian_top: { id: "trading_order_book_01-15" },
+          core_top: { id: "agents_robot_agent_01-01" },
+          trading_top: { id: "trading_order_book_01-15" },
           scene_files: 1,
         },
       }),
@@ -24,8 +24,8 @@ describe("asset-search distribution proof", () => {
         schema_version: 1,
         network: { attempt_count: 1 },
         consumer: {
-          english_top: { id: "agents_robot_agent_01-01" },
-          russian_top: { id: "trading_order_book_01-15" },
+          core_top: { id: "agents_robot_agent_01-01" },
+          trading_top: { id: "trading_order_book_01-15" },
           scene_files: 1,
         },
       }),
@@ -52,7 +52,7 @@ describe("asset-search distribution proof", () => {
       "distribution:asset-search",
     );
     expect(docs).toMatch(/Never place rank 1 automatically/);
-    expect(docs).toMatch(/canonical v2 `manifest\.json`/);
+    expect(docs).toMatch(/canonical v3 `manifest\.json`/);
     expect(docs).toMatch(/`PROVENANCE\.md`/);
   });
 });

@@ -34,6 +34,16 @@ for a part within one container. The `Db` variants represent stores. The legacy 
   inside; a separately running database or payment service stays outside that process.
 - Do not turn folders into boundaries or every class into a container.
 
+For a C4-PlantUML appearance in JS, use manual placement with clean strokes and
+square corners. Preserve the original palette when given. Otherwise use dark blue
+people with a centered silhouette, blue systems and containers, light blue
+components and slate external systems. Keep stores cylindrical. Avoid adding
+a second symbol for a role already expressed by shape. Enclose ownership in
+dashed rectangles, center each boundary name and put its scope on the next line.
+Connect the actual entities across boundaries. The strict JS `c4.container`
+template uses its own card grid. Choose it when that grid is requested or
+appropriate for the data. Schema-v1 profiles keep their own rendering rules.
+
 Center the card text. Show a type tag, a plain name, the known technology in
 square brackets, and one responsibility phrase.
 `LM_Tag(node, "")` suppresses a redundant tag; do not suppress distinctions the
