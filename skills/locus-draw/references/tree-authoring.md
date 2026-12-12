@@ -63,32 +63,3 @@ and distinct metadata; use a richer card when needed rather than deleting them:
 | `Handle checkout errors` | `Guard duplicate charges` | Names the concrete risk instead of a vague verb. |
 | `BILL-412 fix_tax_reconcile` | `Reconcile tax rates` | Plain language readable in one second. |
 | Title + bullet `"- Reconcile tax rate calculations"` | Single line `Reconcile tax rates` *(or add distinct `note: "EU VAT + US state rules"`)* | Zero repetition between title and note. |
-
-## Packaged examples
-
-All four examples render the same 13-task hierarchy directly from the public JS
-API with zero `TEXT_WIDTH_OVERFLOW` warnings.
-
-### 1. Open-leaf horizontal tree (default)
-
-![Compact open-leaf horizontal tree](../assets/common-cases/compact-tree-open-leaf.png)
-
-[Source](../assets/common-cases/compact-tree-open-leaf.mjs) · [Editable scene](../assets/common-cases/compact-tree-open-leaf.excalidraw) · [PNG](../assets/common-cases/compact-tree-open-leaf.png)
-
-### 2. Top-down WBS hybrid with cross-branch prerequisite
-
-![Top-down WBS task tree](../assets/common-cases/wbs-task-tree.png)
-
-[Source](../assets/common-cases/wbs-task-tree.mjs) · [Editable scene](../assets/common-cases/wbs-task-tree.excalidraw) · [PNG](../assets/common-cases/wbs-task-tree.png)
-
-### 3. Narrow indented task checklist
-
-![Compact indented task tree](../assets/common-cases/indented-task-tree.png)
-
-[Source](../assets/common-cases/indented-task-tree.mjs) · [Editable scene](../assets/common-cases/indented-task-tree.excalidraw) · [PNG](../assets/common-cases/indented-task-tree.png)
-
-### 4. Slim annotated cards (when nodes carry distinct metadata)
-
-![Slim annotated tree cards](../assets/common-cases/slim-annotated-tree.png)
-
-[Source](../assets/common-cases/slim-annotated-tree.mjs) · [Editable scene](../assets/common-cases/slim-annotated-tree.excalidraw) · [PNG](../assets/common-cases/slim-annotated-tree.png)

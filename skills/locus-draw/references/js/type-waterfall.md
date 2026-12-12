@@ -40,25 +40,6 @@ for (const [index, change] of [opening, ...changes, null].entries()) {
 scene.write("waterfall.excalidraw");
 ```
 
-## Walk through the complete example
-
-Read [draw-code.mjs](../../assets/types/waterfall/draw-code.mjs) alongside this table.
-
-| Lines | What they do |
-| --- | --- |
-| 1 | Imports Draw's editable scene builder. |
-| 3–7 | Declares the opening balance and the ordered, signed contributions. |
-| 9–13 | Requires a positive opening balance and anchors the first bar at zero. |
-| 14–23 | Checks integer arithmetic, skips zero changes, records each before and after level, and anchors the calculated closing bar at zero. |
-| 25–30 | Derives the tick interval and extends the shared domain to include zero and every running level. |
-| 31–38 | Sets the scene seed, bar spacing, plot extent, and linear mapping from a value to a vertical coordinate. |
-| 40–47 | Centers text using its measured width and constructs horizontal rules. |
-| 49–55 | Adds the title, unit, grid, zero line, and right-aligned tick labels. |
-| 57–67 | Draws each bar at its two levels. A zero closing balance gets a line. Totals have the strongest fill and decreases are hollow. |
-| 68–71 | Connects each bar to the next at the running balance carried across the gap. |
-| 72–75 | Prints each signed change or total and centers the category name beneath it. |
-| 77 | Writes the scene to the supplied path or the default filename. |
-
 ## Limits
 
 The script composes rectangles, rules, and text manually. It takes a positive
@@ -69,18 +50,3 @@ when the source runs. Editing a bar in Excalidraw leaves adjacent rules in place
 The PlantUML stacked-chart probe failed on a zero-height segment. A hand-drawn
 DOT bridge transferred, and changing a contribution required recalculating its
 geometry by hand. Use JavaScript for the data-driven route.
-
-## Run the example
-
-From a project with [Draw installed](../runtime.md#install-draw), run:
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-node "$skill_dir/assets/types/waterfall/draw-code.mjs" waterfall.excalidraw
-```
-
-Open `waterfall.excalidraw` in Excalidraw and export it as PNG.
-
-[Source](../../assets/types/waterfall/draw-code.mjs) · [Excalidraw scene](../../assets/types/waterfall/draw-code.excalidraw)
-
-![Waterfall example](../../assets/types/waterfall/draw-code.png)

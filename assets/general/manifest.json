@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "taxonomy_version": 1,
   "pack": "general",
   "assets": [
@@ -16,40 +16,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Person",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Standing silhouette of a single person facing forward.",
-        "ru": ""
-      },
+      "label": "Person",
+      "description": "Standing silhouette of a single person facing forward.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "person",
-          "human",
-          "individual",
-          "actor"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "user",
-          "someone"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "person",
+        "human",
+        "individual",
+        "actor"
+      ],
+      "synonyms": [
+        "user",
+        "someone"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -74,40 +59,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Student",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Learner silhouette wearing a graduation cap with a book.",
-        "ru": ""
-      },
+      "label": "Student",
+      "description": "Learner silhouette wearing a graduation cap with a book.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "student",
-          "learner",
-          "pupil",
-          "education"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "scholar",
-          "trainee"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "student",
+        "learner",
+        "pupil",
+        "education"
+      ],
+      "synonyms": [
+        "scholar",
+        "trainee"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -132,40 +102,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Teacher",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Instructor standing beside a presentation board with a pointer.",
-        "ru": ""
-      },
+      "label": "Teacher",
+      "description": "Instructor standing beside a presentation board with a pointer.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "teacher",
-          "instructor",
-          "educator",
-          "lecturer"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "professor",
-          "trainer"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "teacher",
+        "instructor",
+        "educator",
+        "lecturer"
+      ],
+      "synonyms": [
+        "professor",
+        "trainer"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -190,40 +145,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Team",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Group of three person silhouettes standing shoulder to shoulder.",
-        "ru": ""
-      },
+      "label": "Team",
+      "description": "Group of three person silhouettes standing shoulder to shoulder.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "team",
-          "group",
-          "crew",
-          "squad"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "members",
-          "staff"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "team",
+        "group",
+        "crew",
+        "squad"
+      ],
+      "synonyms": [
+        "members",
+        "staff"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -248,40 +188,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Speaker",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Presenter bust speaking with outward sound waves.",
-        "ru": ""
-      },
+      "label": "Speaker",
+      "description": "Presenter bust speaking with outward sound waves.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "speaker",
-          "presenter",
-          "orator",
-          "voice"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "talk",
-          "announcer"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "speaker",
+        "presenter",
+        "orator",
+        "voice"
+      ],
+      "synonyms": [
+        "talk",
+        "announcer"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -306,40 +231,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Mentor",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Guiding figure standing beside and coaching a learner.",
-        "ru": ""
-      },
+      "label": "Mentor",
+      "description": "Guiding figure standing beside and coaching a learner.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "mentor",
-          "coach",
-          "advisor",
-          "guide"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "tutor",
-          "counselor"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "mentor",
+        "coach",
+        "advisor",
+        "guide"
+      ],
+      "synonyms": [
+        "tutor",
+        "counselor"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -364,40 +274,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Audience",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Row of seated spectators facing a stage or presenter.",
-        "ru": ""
-      },
+      "label": "Audience",
+      "description": "Row of seated spectators facing a stage or presenter.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "audience",
-          "crowd",
-          "viewers",
-          "attendees"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "listeners",
-          "spectators"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "audience",
+        "crowd",
+        "viewers",
+        "attendees"
+      ],
+      "synonyms": [
+        "listeners",
+        "spectators"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -422,40 +317,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Handshake",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Two clasped hands symbolizing agreement and partnership.",
-        "ru": ""
-      },
+      "label": "Handshake",
+      "description": "Two clasped hands symbolizing agreement and partnership.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "handshake",
-          "agreement",
-          "partnership",
-          "deal"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "trust",
-          "cooperation"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "handshake",
+        "agreement",
+        "partnership",
+        "deal"
+      ],
+      "synonyms": [
+        "trust",
+        "cooperation"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -482,14 +362,8 @@
       "aliases": [
         "user_profile"
       ],
-      "labels": {
-        "en": "User profile",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Circular badge framing a head-and-shoulders user avatar.",
-        "ru": ""
-      },
+      "label": "User profile",
+      "description": "Circular badge framing a head-and-shoulders user avatar.",
       "categories": [
         "actor",
         "interface"
@@ -497,26 +371,17 @@
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "user",
-          "profile",
-          "account",
-          "avatar"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "identity",
-          "member"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "user",
+        "profile",
+        "account",
+        "avatar"
+      ],
+      "synonyms": [
+        "identity",
+        "member"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -543,40 +408,25 @@
       "aliases": [
         "leader_crown"
       ],
-      "labels": {
-        "en": "Leader crown",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Person silhouette topped with a three-point leadership crown.",
-        "ru": ""
-      },
+      "label": "Leader crown",
+      "description": "Person silhouette topped with a three-point leadership crown.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "leader",
-          "crown",
-          "owner",
-          "lead"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "captain",
-          "chief"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "leader",
+        "crown",
+        "owner",
+        "lead"
+      ],
+      "synonyms": [
+        "captain",
+        "chief"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -603,40 +453,25 @@
       "aliases": [
         "collaborator_pair"
       ],
-      "labels": {
-        "en": "Collaborator pair",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Two person busts connected side by side for pair work.",
-        "ru": ""
-      },
+      "label": "Collaborator pair",
+      "description": "Two person busts connected side by side for pair work.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "collaborator",
-          "pair",
-          "partner",
-          "duo"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "coworkers",
-          "teamwork"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "collaborator",
+        "pair",
+        "partner",
+        "duo"
+      ],
+      "synonyms": [
+        "coworkers",
+        "teamwork"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -663,40 +498,25 @@
       "aliases": [
         "thinking_person"
       ],
-      "labels": {
-        "en": "Thinking person",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Person silhouette with a thought bubble floating above.",
-        "ru": ""
-      },
+      "label": "Thinking person",
+      "description": "Person silhouette with a thought bubble floating above.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "thinking",
-          "pondering",
-          "reflection",
-          "ideation"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "thinker",
-          "curious"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "thinking",
+        "pondering",
+        "reflection",
+        "ideation"
+      ],
+      "synonyms": [
+        "thinker",
+        "curious"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -723,40 +543,25 @@
       "aliases": [
         "runner_action"
       ],
-      "labels": {
-        "en": "Runner action",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Dynamic sprinting figure depicting motion and execution.",
-        "ru": ""
-      },
+      "label": "Runner action",
+      "description": "Dynamic sprinting figure depicting motion and execution.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "runner",
-          "action",
-          "sprint",
-          "fast"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "execute",
-          "active"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "runner",
+        "action",
+        "sprint",
+        "fast"
+      ],
+      "synonyms": [
+        "execute",
+        "active"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -783,40 +588,25 @@
       "aliases": [
         "family_group"
       ],
-      "labels": {
-        "en": "Family group",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Two taller figures beside a smaller figure representing a family.",
-        "ru": ""
-      },
+      "label": "Family group",
+      "description": "Two taller figures beside a smaller figure representing a family.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "family",
-          "household",
-          "parents",
-          "group"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "relatives",
-          "dependents"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "family",
+        "household",
+        "parents",
+        "group"
+      ],
+      "synonyms": [
+        "relatives",
+        "dependents"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -843,40 +633,25 @@
       "aliases": [
         "expert_badge"
       ],
-      "labels": {
-        "en": "Expert badge",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Person bust paired with a star-stamped authority ribbon.",
-        "ru": ""
-      },
+      "label": "Expert badge",
+      "description": "Person bust paired with a star-stamped authority ribbon.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "expert",
-          "specialist",
-          "certified",
-          "authority"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "pro",
-          "verified"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "expert",
+        "specialist",
+        "certified",
+        "authority"
+      ],
+      "synonyms": [
+        "pro",
+        "verified"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -903,40 +678,25 @@
       "aliases": [
         "community_circle"
       ],
-      "labels": {
-        "en": "Community circle",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Ring of figures arranged around a shared center.",
-        "ru": ""
-      },
+      "label": "Community circle",
+      "description": "Ring of figures arranged around a shared center.",
       "categories": [
         "actor"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "community",
-          "network",
-          "circle",
-          "society"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "ecosystem",
-          "collective"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "community",
+        "network",
+        "circle",
+        "society"
+      ],
+      "synonyms": [
+        "ecosystem",
+        "collective"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -963,40 +723,25 @@
       "aliases": [
         "open_book"
       ],
-      "labels": {
-        "en": "Open book",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Open hardcover book with facing pages spread flat.",
-        "ru": ""
-      },
+      "label": "Open book",
+      "description": "Open hardcover book with facing pages spread flat.",
       "categories": [
         "data"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "book",
-          "reading",
-          "documentation",
-          "manual"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "guide",
-          "textbook"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "book",
+        "reading",
+        "documentation",
+        "manual"
+      ],
+      "synonyms": [
+        "guide",
+        "textbook"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1021,40 +766,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Bookshelf",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Shelf holding upright and leaning volumes in a row.",
-        "ru": ""
-      },
+      "label": "Bookshelf",
+      "description": "Shelf holding upright and leaning volumes in a row.",
       "categories": [
         "data"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "bookshelf",
-          "library",
-          "volumes",
-          "archive"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "collection",
-          "books"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "bookshelf",
+        "library",
+        "volumes",
+        "archive"
+      ],
+      "synonyms": [
+        "collection",
+        "books"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1079,40 +809,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Notebook",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Spiral-bound notebook with ruled lines on the cover.",
-        "ru": ""
-      },
+      "label": "Notebook",
+      "description": "Spiral-bound notebook with ruled lines on the cover.",
       "categories": [
         "data"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "notebook",
-          "notes",
-          "journal",
-          "pad"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "diary",
-          "ledger"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "notebook",
+        "notes",
+        "journal",
+        "pad"
+      ],
+      "synonyms": [
+        "diary",
+        "ledger"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1137,40 +852,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Checklist",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Clipboard page with checked boxes and task lines.",
-        "ru": ""
-      },
+      "label": "Checklist",
+      "description": "Clipboard page with checked boxes and task lines.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "checklist",
-          "tasks",
-          "todo",
-          "audit"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "verification",
-          "list"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "checklist",
+        "tasks",
+        "todo",
+        "audit"
+      ],
+      "synonyms": [
+        "verification",
+        "list"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1197,40 +897,25 @@
       "aliases": [
         "graduation_cap"
       ],
-      "labels": {
-        "en": "Graduation cap",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Academic mortarboard cap with a hanging side tassel.",
-        "ru": ""
-      },
+      "label": "Graduation cap",
+      "description": "Academic mortarboard cap with a hanging side tassel.",
       "categories": [
         "other"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "graduation",
-          "academic",
-          "degree",
-          "learning"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "university",
-          "study"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "graduation",
+        "academic",
+        "degree",
+        "learning"
+      ],
+      "synonyms": [
+        "university",
+        "study"
+      ],
+      "negative_keywords": [],
       "visual_kind": "other",
       "provenance": {
         "source_kind": "project-authored",
@@ -1257,40 +942,25 @@
       "aliases": [
         "certificate_diploma"
       ],
-      "labels": {
-        "en": "Certificate diploma",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Framed diploma document with a ribbon seal at the corner.",
-        "ru": ""
-      },
+      "label": "Certificate diploma",
+      "description": "Framed diploma document with a ribbon seal at the corner.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "certificate",
-          "diploma",
-          "award",
-          "credential"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "license",
-          "qualification"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "certificate",
+        "diploma",
+        "award",
+        "credential"
+      ],
+      "synonyms": [
+        "license",
+        "qualification"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1315,40 +985,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Encyclopedia",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Thick stacked reference volumes representing comprehensive knowledge.",
-        "ru": ""
-      },
+      "label": "Encyclopedia",
+      "description": "Thick stacked reference volumes representing comprehensive knowledge.",
       "categories": [
         "data"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "encyclopedia",
-          "reference",
-          "knowledge",
-          "compendium"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "wiki",
-          "handbook"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "encyclopedia",
+        "reference",
+        "knowledge",
+        "compendium"
+      ],
+      "synonyms": [
+        "wiki",
+        "handbook"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1373,40 +1028,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Bookmark",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Notched vertical ribbon marker for saving a reference.",
-        "ru": ""
-      },
+      "label": "Bookmark",
+      "description": "Notched vertical ribbon marker for saving a reference.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "bookmark",
-          "save",
-          "pin",
-          "favorite"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "tag",
-          "marker"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "bookmark",
+        "save",
+        "pin",
+        "favorite"
+      ],
+      "synonyms": [
+        "tag",
+        "marker"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1431,40 +1071,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Highlighter",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Chisel-tip highlighter pen angled over a marked stroke.",
-        "ru": ""
-      },
+      "label": "Highlighter",
+      "description": "Chisel-tip highlighter pen angled over a marked stroke.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "highlighter",
-          "emphasis",
-          "annotate",
-          "marker"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "highlight",
-          "note"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "highlighter",
+        "emphasis",
+        "annotate",
+        "marker"
+      ],
+      "synonyms": [
+        "highlight",
+        "note"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1491,40 +1116,25 @@
       "aliases": [
         "sticky_note"
       ],
-      "labels": {
-        "en": "Sticky note",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Square memo note with a folded bottom-right corner.",
-        "ru": ""
-      },
+      "label": "Sticky note",
+      "description": "Square memo note with a folded bottom-right corner.",
       "categories": [
         "data"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "sticky",
-          "note",
-          "memo",
-          "postit"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "reminder",
-          "card"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "sticky",
+        "note",
+        "memo",
+        "postit"
+      ],
+      "synonyms": [
+        "reminder",
+        "card"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1549,40 +1159,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Flashcards",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Overlapping study cards fanned slightly for recall drills.",
-        "ru": ""
-      },
+      "label": "Flashcards",
+      "description": "Overlapping study cards fanned slightly for recall drills.",
       "categories": [
         "data"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "flashcards",
-          "cards",
-          "study",
-          "recall"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "deck",
-          "memory"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "flashcards",
+        "cards",
+        "study",
+        "recall"
+      ],
+      "synonyms": [
+        "deck",
+        "memory"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1609,40 +1204,25 @@
       "aliases": [
         "lecture_board"
       ],
-      "labels": {
-        "en": "Lecture board",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Presentation easel stand holding a diagrammed whiteboard.",
-        "ru": ""
-      },
+      "label": "Lecture board",
+      "description": "Presentation easel stand holding a diagrammed whiteboard.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "lecture",
-          "board",
-          "whiteboard",
-          "easel"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "presentation",
-          "chalkboard"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "lecture",
+        "board",
+        "whiteboard",
+        "easel"
+      ],
+      "synonyms": [
+        "presentation",
+        "chalkboard"
+      ],
+      "negative_keywords": [],
       "visual_kind": "other",
       "provenance": {
         "source_kind": "project-authored",
@@ -1669,40 +1249,25 @@
       "aliases": [
         "library_building"
       ],
-      "labels": {
-        "en": "Library building",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Classical columned facade with a triangular pediment roof.",
-        "ru": ""
-      },
+      "label": "Library building",
+      "description": "Classical columned facade with a triangular pediment roof.",
       "categories": [
         "service"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "library",
-          "building",
-          "institution",
-          "archive"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "museum",
-          "academy"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "library",
+        "building",
+        "institution",
+        "archive"
+      ],
+      "synonyms": [
+        "museum",
+        "academy"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -1729,40 +1294,25 @@
       "aliases": [
         "quiz_paper"
       ],
-      "labels": {
-        "en": "Quiz paper",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Exam sheet with question marks and choice lines.",
-        "ru": ""
-      },
+      "label": "Quiz paper",
+      "description": "Exam sheet with question marks and choice lines.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "quiz",
-          "exam",
-          "test",
-          "assessment"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "questionnaire",
-          "survey"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "quiz",
+        "exam",
+        "test",
+        "assessment"
+      ],
+      "synonyms": [
+        "questionnaire",
+        "survey"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1789,40 +1339,25 @@
       "aliases": [
         "research_magnifier"
       ],
-      "labels": {
-        "en": "Research magnifier",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Hand lens inspecting a detailed document page.",
-        "ru": ""
-      },
+      "label": "Research magnifier",
+      "description": "Hand lens inspecting a detailed document page.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "research",
-          "magnifier",
-          "search",
-          "inspect"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "investigate",
-          "discovery"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "research",
+        "magnifier",
+        "search",
+        "inspect"
+      ],
+      "synonyms": [
+        "investigate",
+        "discovery"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1849,40 +1384,25 @@
       "aliases": [
         "lightbulb_idea"
       ],
-      "labels": {
-        "en": "Lightbulb idea",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Radiating incandescent bulb symbolizing an insight or idea.",
-        "ru": ""
-      },
+      "label": "Lightbulb idea",
+      "description": "Radiating incandescent bulb symbolizing an insight or idea.",
       "categories": [
         "other"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "lightbulb",
-          "idea",
-          "insight",
-          "innovation"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "brainstorm",
-          "concept"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "lightbulb",
+        "idea",
+        "insight",
+        "innovation"
+      ],
+      "synonyms": [
+        "brainstorm",
+        "concept"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -1909,40 +1429,25 @@
       "aliases": [
         "start_play"
       ],
-      "labels": {
-        "en": "Start play",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Bold right-pointing triangle marking a workflow start or play action.",
-        "ru": ""
-      },
+      "label": "Start play",
+      "description": "Bold right-pointing triangle marking a workflow start or play action.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "start",
-          "play",
-          "begin",
-          "launch"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "run",
-          "trigger"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "start",
+        "play",
+        "begin",
+        "launch"
+      ],
+      "synonyms": [
+        "run",
+        "trigger"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1969,40 +1474,25 @@
       "aliases": [
         "finish_flag"
       ],
-      "labels": {
-        "en": "Finish flag",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Checkered flag mounted on an angled pole marking completion.",
-        "ru": ""
-      },
+      "label": "Finish flag",
+      "description": "Checkered flag mounted on an angled pole marking completion.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "finish",
-          "flag",
-          "complete",
-          "goal"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "done",
-          "end"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "finish",
+        "flag",
+        "complete",
+        "goal"
+      ],
+      "synonyms": [
+        "done",
+        "end"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -2027,40 +1517,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Milestone",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Flagged marker planted on a checkpoint mound along a path.",
-        "ru": ""
-      },
+      "label": "Milestone",
+      "description": "Flagged marker planted on a checkpoint mound along a path.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "milestone",
-          "checkpoint",
-          "phase",
-          "marker"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "deliverable",
-          "stage"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "milestone",
+        "checkpoint",
+        "phase",
+        "marker"
+      ],
+      "synonyms": [
+        "deliverable",
+        "stage"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -2087,40 +1562,25 @@
       "aliases": [
         "fork_branch"
       ],
-      "labels": {
-        "en": "Fork branch",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Single incoming stem splitting into two diverging arrow paths.",
-        "ru": ""
-      },
+      "label": "Fork branch",
+      "description": "Single incoming stem splitting into two diverging arrow paths.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "fork",
-          "branch",
-          "split",
-          "diverge"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "routing",
-          "decision"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "fork",
+        "branch",
+        "split",
+        "diverge"
+      ],
+      "synonyms": [
+        "routing",
+        "decision"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2147,40 +1607,25 @@
       "aliases": [
         "merge_arrows"
       ],
-      "labels": {
-        "en": "Merge arrows",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Two incoming paths converging into a single forward arrow.",
-        "ru": ""
-      },
+      "label": "Merge arrows",
+      "description": "Two incoming paths converging into a single forward arrow.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "merge",
-          "converge",
-          "join",
-          "combine"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "unify",
-          "integrate"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "merge",
+        "converge",
+        "join",
+        "combine"
+      ],
+      "synonyms": [
+        "unify",
+        "integrate"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2207,40 +1652,25 @@
       "aliases": [
         "cycle_loop"
       ],
-      "labels": {
-        "en": "Cycle loop",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Two curved arrows forming a continuous circular feedback loop.",
-        "ru": ""
-      },
+      "label": "Cycle loop",
+      "description": "Two curved arrows forming a continuous circular feedback loop.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "cycle",
-          "loop",
-          "repeat",
-          "iteration"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "refresh",
-          "recurring"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "cycle",
+        "loop",
+        "repeat",
+        "iteration"
+      ],
+      "synonyms": [
+        "refresh",
+        "recurring"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2267,40 +1697,25 @@
       "aliases": [
         "feedback_return"
       ],
-      "labels": {
-        "en": "Feedback return",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Curved return arrow looping back to an earlier stage.",
-        "ru": ""
-      },
+      "label": "Feedback return",
+      "description": "Curved return arrow looping back to an earlier stage.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "feedback",
-          "return",
-          "retry",
-          "back"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "reply",
-          "rework"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "feedback",
+        "return",
+        "retry",
+        "back"
+      ],
+      "synonyms": [
+        "reply",
+        "rework"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2327,40 +1742,25 @@
       "aliases": [
         "funnel_filter"
       ],
-      "labels": {
-        "en": "Funnel filter",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Wide-mouth conical funnel narrowing to a filtered spout.",
-        "ru": ""
-      },
+      "label": "Funnel filter",
+      "description": "Wide-mouth conical funnel narrowing to a filtered spout.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "funnel",
-          "filter",
-          "sieve",
-          "narrow"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "triage",
-          "refine"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "funnel",
+        "filter",
+        "sieve",
+        "narrow"
+      ],
+      "synonyms": [
+        "triage",
+        "refine"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2387,40 +1787,25 @@
       "aliases": [
         "pipeline_steps"
       ],
-      "labels": {
-        "en": "Pipeline steps",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Three sequential stage boxes linked by rightward arrows.",
-        "ru": ""
-      },
+      "label": "Pipeline steps",
+      "description": "Three sequential stage boxes linked by rightward arrows.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "pipeline",
-          "steps",
-          "stages",
-          "workflow"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "sequence",
-          "chain"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "pipeline",
+        "steps",
+        "stages",
+        "workflow"
+      ],
+      "synonyms": [
+        "sequence",
+        "chain"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2447,40 +1832,25 @@
       "aliases": [
         "timeline_nodes"
       ],
-      "labels": {
-        "en": "Timeline nodes",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Horizontal track punctuated by ordered milestone circles.",
-        "ru": ""
-      },
+      "label": "Timeline nodes",
+      "description": "Horizontal track punctuated by ordered milestone circles.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "timeline",
-          "nodes",
-          "schedule",
-          "roadmap"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "history",
-          "chronology"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "timeline",
+        "nodes",
+        "schedule",
+        "roadmap"
+      ],
+      "synonyms": [
+        "history",
+        "chronology"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -2507,40 +1877,25 @@
       "aliases": [
         "priority_stars"
       ],
-      "labels": {
-        "en": "Priority stars",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Three five-point stars highlighting top priority or rating.",
-        "ru": ""
-      },
+      "label": "Priority stars",
+      "description": "Three five-point stars highlighting top priority or rating.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "priority",
-          "stars",
-          "rating",
-          "rank"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "important",
-          "featured"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "priority",
+        "stars",
+        "rating",
+        "rank"
+      ],
+      "synonyms": [
+        "important",
+        "featured"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2567,40 +1922,25 @@
       "aliases": [
         "scales_compare"
       ],
-      "labels": {
-        "en": "Scales compare",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Balanced two-pan beam scale for comparing trade-offs.",
-        "ru": ""
-      },
+      "label": "Scales compare",
+      "description": "Balanced two-pan beam scale for comparing trade-offs.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "scales",
-          "compare",
-          "balance",
-          "tradeoff"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "weigh",
-          "fairness"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "scales",
+        "compare",
+        "balance",
+        "tradeoff"
+      ],
+      "synonyms": [
+        "weigh",
+        "fairness"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2627,40 +1967,25 @@
       "aliases": [
         "pros_cons_split"
       ],
-      "labels": {
-        "en": "Pros and cons split",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Split circle pairing a plus sign on one side and minus on the other.",
-        "ru": ""
-      },
+      "label": "Pros and cons split",
+      "description": "Split circle pairing a plus sign on one side and minus on the other.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "pros",
-          "cons",
-          "split",
-          "tradeoff"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "plus-minus",
-          "comparison"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "pros",
+        "cons",
+        "split",
+        "tradeoff"
+      ],
+      "synonyms": [
+        "plus-minus",
+        "comparison"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2687,40 +2012,25 @@
       "aliases": [
         "decision_diamond"
       ],
-      "labels": {
-        "en": "Decision diamond",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Flowchart diamond enclosing a bold question mark.",
-        "ru": ""
-      },
+      "label": "Decision diamond",
+      "description": "Flowchart diamond enclosing a bold question mark.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "decision",
-          "diamond",
-          "condition",
-          "branch"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "gateway",
-          "choice"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "decision",
+        "diamond",
+        "condition",
+        "branch"
+      ],
+      "synonyms": [
+        "gateway",
+        "choice"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2747,40 +2057,25 @@
       "aliases": [
         "target_bullseye"
       ],
-      "labels": {
-        "en": "Target bullseye",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Concentric target rings struck in the center by a feathered arrow.",
-        "ru": ""
-      },
+      "label": "Target bullseye",
+      "description": "Concentric target rings struck in the center by a feathered arrow.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "target",
-          "bullseye",
-          "goal",
-          "objective"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "aim",
-          "okr"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "target",
+        "bullseye",
+        "goal",
+        "objective"
+      ],
+      "synonyms": [
+        "aim",
+        "okr"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -2807,40 +2102,25 @@
       "aliases": [
         "stairs_progress"
       ],
-      "labels": {
-        "en": "Stairs progress",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Ascending staircase steps topped with a rising growth arrow.",
-        "ru": ""
-      },
+      "label": "Stairs progress",
+      "description": "Ascending staircase steps topped with a rising growth arrow.",
       "categories": [
         "chart"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "stairs",
-          "progress",
-          "growth",
-          "climb"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "step-up",
-          "advancement"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "stairs",
+        "progress",
+        "growth",
+        "climb"
+      ],
+      "synonyms": [
+        "step-up",
+        "advancement"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -2865,40 +2145,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Clock",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Round analog clock face with hour and minute hands.",
-        "ru": ""
-      },
+      "label": "Clock",
+      "description": "Round analog clock face with hour and minute hands.",
       "categories": [
         "observability"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "clock",
-          "time",
-          "schedule",
-          "hours"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "watch",
-          "duration"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "clock",
+        "time",
+        "schedule",
+        "hours"
+      ],
+      "synonyms": [
+        "watch",
+        "duration"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -2923,40 +2188,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Stopwatch",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Round chronometer with top crown button and elapsed hand.",
-        "ru": ""
-      },
+      "label": "Stopwatch",
+      "description": "Round chronometer with top crown button and elapsed hand.",
       "categories": [
         "observability"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "stopwatch",
-          "timer",
-          "latency",
-          "speed"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "countdown",
-          "pace"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "stopwatch",
+        "timer",
+        "latency",
+        "speed"
+      ],
+      "synonyms": [
+        "countdown",
+        "pace"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -2981,40 +2231,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Calendar",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Ring-bound monthly calendar grid marking scheduled dates.",
-        "ru": ""
-      },
+      "label": "Calendar",
+      "description": "Ring-bound monthly calendar grid marking scheduled dates.",
       "categories": [
         "observability"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "calendar",
-          "date",
-          "schedule",
-          "event"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "planner",
-          "deadline"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "calendar",
+        "date",
+        "schedule",
+        "event"
+      ],
+      "synonyms": [
+        "planner",
+        "deadline"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -3039,40 +2274,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Hourglass",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Sandglass timer with upper and lower glass bulbs.",
-        "ru": ""
-      },
+      "label": "Hourglass",
+      "description": "Sandglass timer with upper and lower glass bulbs.",
       "categories": [
         "observability"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "hourglass",
-          "waiting",
-          "timeout",
-          "elapsed"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "sandglass",
-          "pending"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "hourglass",
+        "waiting",
+        "timeout",
+        "elapsed"
+      ],
+      "synonyms": [
+        "sandglass",
+        "pending"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -3099,40 +2319,25 @@
       "aliases": [
         "alarm_bell"
       ],
-      "labels": {
-        "en": "Alarm bell",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Ringing notification bell with motion lines at the sides.",
-        "ru": ""
-      },
+      "label": "Alarm bell",
+      "description": "Ringing notification bell with motion lines at the sides.",
       "categories": [
         "observability"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "alarm",
-          "bell",
-          "alert",
-          "notification"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "reminder",
-          "ping"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "alarm",
+        "bell",
+        "alert",
+        "notification"
+      ],
+      "synonyms": [
+        "reminder",
+        "ping"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -3159,40 +2364,25 @@
       "aliases": [
         "checkmark_circle"
       ],
-      "labels": {
-        "en": "Checkmark circle",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Circle enclosing a bold approval or success checkmark.",
-        "ru": ""
-      },
+      "label": "Checkmark circle",
+      "description": "Circle enclosing a bold approval or success checkmark.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "checkmark",
-          "success",
-          "ok",
-          "approved"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "pass",
-          "done"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "checkmark",
+        "success",
+        "ok",
+        "approved"
+      ],
+      "synonyms": [
+        "pass",
+        "done"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -3219,40 +2409,25 @@
       "aliases": [
         "warning_triangle"
       ],
-      "labels": {
-        "en": "Warning triangle",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Rounded triangle enclosing an exclamation mark caution sign.",
-        "ru": ""
-      },
+      "label": "Warning triangle",
+      "description": "Rounded triangle enclosing an exclamation mark caution sign.",
       "categories": [
         "risk"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "warning",
-          "caution",
-          "alert",
-          "risk"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "attention",
-          "hazard"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "warning",
+        "caution",
+        "alert",
+        "risk"
+      ],
+      "synonyms": [
+        "attention",
+        "hazard"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3279,40 +2454,25 @@
       "aliases": [
         "error_cross"
       ],
-      "labels": {
-        "en": "Error cross",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Heavy diagonal X mark denoting failure, block, or error.",
-        "ru": ""
-      },
+      "label": "Error cross",
+      "description": "Heavy diagonal X mark denoting failure, block, or error.",
       "categories": [
         "risk"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "error",
-          "cross",
-          "fail",
-          "cancel"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "reject",
-          "invalid"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "error",
+        "cross",
+        "fail",
+        "cancel"
+      ],
+      "synonyms": [
+        "reject",
+        "invalid"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3339,40 +2499,25 @@
       "aliases": [
         "info_circle"
       ],
-      "labels": {
-        "en": "Info circle",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Circle enclosing a lowercase information letter i.",
-        "ru": ""
-      },
+      "label": "Info circle",
+      "description": "Circle enclosing a lowercase information letter i.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "info",
-          "information",
-          "details",
-          "help"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "about",
-          "notice"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "info",
+        "information",
+        "details",
+        "help"
+      ],
+      "synonyms": [
+        "about",
+        "notice"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -3399,40 +2544,25 @@
       "aliases": [
         "question_circle"
       ],
-      "labels": {
-        "en": "Question circle",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Circle enclosing a question mark for unknown or help states.",
-        "ru": ""
-      },
+      "label": "Question circle",
+      "description": "Circle enclosing a question mark for unknown or help states.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "question",
-          "help",
-          "unknown",
-          "faq"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "query",
-          "support"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "question",
+        "help",
+        "unknown",
+        "faq"
+      ],
+      "synonyms": [
+        "query",
+        "support"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -3457,40 +2587,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Lock",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Closed padlock body with a curved shackle for access control.",
-        "ru": ""
-      },
+      "label": "Lock",
+      "description": "Closed padlock body with a curved shackle for access control.",
       "categories": [
         "security"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "lock",
-          "security",
-          "private",
-          "protected"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "padlock",
-          "locked"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "lock",
+        "security",
+        "private",
+        "protected"
+      ],
+      "synonyms": [
+        "padlock",
+        "locked"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3515,40 +2630,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Key",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Diagonal skeleton key with circular bow and notched teeth.",
-        "ru": ""
-      },
+      "label": "Key",
+      "description": "Diagonal skeleton key with circular bow and notched teeth.",
       "categories": [
         "security"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "key",
-          "access",
-          "unlock",
-          "credential"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "secret",
-          "passkey"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "key",
+        "access",
+        "unlock",
+        "credential"
+      ],
+      "synonyms": [
+        "secret",
+        "passkey"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3575,40 +2675,25 @@
       "aliases": [
         "gear_settings"
       ],
-      "labels": {
-        "en": "Gear settings",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Eight-tooth mechanical cog representing configuration and settings.",
-        "ru": ""
-      },
+      "label": "Gear settings",
+      "description": "Eight-tooth mechanical cog representing configuration and settings.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "gear",
-          "settings",
-          "config",
-          "preferences"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "cog",
-          "options"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "gear",
+        "settings",
+        "config",
+        "preferences"
+      ],
+      "synonyms": [
+        "cog",
+        "options"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3635,40 +2720,25 @@
       "aliases": [
         "wrench_tool"
       ],
-      "labels": {
-        "en": "Wrench tool",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Diagonal open-end wrench representing maintenance or repair.",
-        "ru": ""
-      },
+      "label": "Wrench tool",
+      "description": "Diagonal open-end wrench representing maintenance or repair.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "wrench",
-          "tool",
-          "repair",
-          "fix"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "maintenance",
-          "build"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "wrench",
+        "tool",
+        "repair",
+        "fix"
+      ],
+      "synonyms": [
+        "maintenance",
+        "build"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3695,40 +2765,25 @@
       "aliases": [
         "map_compass"
       ],
-      "labels": {
-        "en": "Map compass",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Directional compass rose dial with a pointed needle.",
-        "ru": ""
-      },
+      "label": "Map compass",
+      "description": "Directional compass rose dial with a pointed needle.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "compass",
-          "navigation",
-          "direction",
-          "explore"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "guide",
-          "bearing"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "compass",
+        "navigation",
+        "direction",
+        "explore"
+      ],
+      "synonyms": [
+        "guide",
+        "bearing"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3755,40 +2810,25 @@
       "aliases": [
         "battery_energy"
       ],
-      "labels": {
-        "en": "Battery energy",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Horizontal battery cell with charged capacity bars.",
-        "ru": ""
-      },
+      "label": "Battery energy",
+      "description": "Horizontal battery cell with charged capacity bars.",
       "categories": [
         "observability"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "battery",
-          "energy",
-          "power",
-          "capacity"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "charge",
-          "level"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "battery",
+        "energy",
+        "power",
+        "capacity"
+      ],
+      "synonyms": [
+        "charge",
+        "level"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",

@@ -44,6 +44,7 @@ export type {
   AssetLocalizedText,
   AssetManifestItem,
   AssetManifestV2,
+  AssetManifestV3,
   AssetProvenance,
   AssetSearchMatch,
   AssetSearchOptions,

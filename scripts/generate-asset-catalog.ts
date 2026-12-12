@@ -9,7 +9,7 @@ import {
 } from "../src/assets/catalog.js";
 import type {
   AssetDescriptor,
-  AssetManifestV2,
+  AssetManifestV3,
   BundledAssetPack,
   ParsedAssetManifest,
 } from "../src/assets/catalog.js";
@@ -54,18 +54,13 @@ const CSV_COLUMNS = [
   "schema_version",
   "taxonomy_version",
   "pack",
-  "labels.en",
-  "labels.ru",
-  "descriptions.en",
-  "descriptions.ru",
+  "label",
+  "description",
   "categories",
   "domains",
-  "keywords.en",
-  "keywords.ru",
-  "synonyms.en",
-  "synonyms.ru",
-  "negative_keywords.en",
-  "negative_keywords.ru",
+  "keywords",
+  "synonyms",
+  "negative_keywords",
   "visual_kind",
   "provenance.source_kind",
   "provenance.source_url",
@@ -144,9 +139,9 @@ function canonicalJson(value: unknown): string {
 function manifestEnvelope(
   pack: BundledAssetPack,
   assets: AssetDescriptor[],
-): AssetManifestV2 {
+): AssetManifestV3 {
   return {
-    schema_version: 2,
+    schema_version: 3,
     taxonomy_version: 1,
     pack,
     assets,
@@ -193,21 +188,16 @@ function descriptorCsvRow(pack: BundledAssetPack, descriptor: AssetDescriptor): 
     descriptor.viewBox,
     joinValues(descriptor.aliases),
     joinValues(descriptor.colors),
-    "2",
+    "3",
     "1",
     pack,
-    descriptor.labels.en,
-    descriptor.labels.ru,
-    descriptor.descriptions.en,
-    descriptor.descriptions.ru,
+    descriptor.label,
+    descriptor.description,
     joinValues(descriptor.categories),
     joinValues(descriptor.domains),
-    joinValues(descriptor.keywords.en),
-    joinValues(descriptor.keywords.ru),
-    joinValues(descriptor.synonyms.en),
-    joinValues(descriptor.synonyms.ru),
-    joinValues(descriptor.negative_keywords.en),
-    joinValues(descriptor.negative_keywords.ru),
+    joinValues(descriptor.keywords),
+    joinValues(descriptor.synonyms),
+    joinValues(descriptor.negative_keywords),
     descriptor.visual_kind,
     descriptor.provenance.source_kind,
     descriptor.provenance.source_url ?? "",
@@ -238,12 +228,10 @@ function escapeHtml(value: string): string {
 function renderContactSheet(
   pack: BundledAssetPack,
   descriptors: readonly AssetDescriptor[],
-  digest?: string,
 ): string {
   const cards = descriptors.map((descriptor) => `      <article class="asset" data-asset-id="${escapeHtml(descriptor.id)}">
         <img src="../../../../assets/${pack}/svg/${escapeHtml(descriptor.filename)}" alt="" width="160" height="160">
-        <h2>${escapeHtml(descriptor.labels.en)}</h2>
-        <p class="ru" lang="ru">${escapeHtml(descriptor.labels.ru)}</p>
+        <h2>${escapeHtml(descriptor.label)}</h2>
         <code>${escapeHtml(descriptor.id)}</code>
       </article>`).join("\n");
 
@@ -263,7 +251,6 @@ function renderContactSheet(
     .asset { min-width: 0; padding: 16px; border: 1px solid #ccd2df; border-radius: 8px; background: white; }
     img { display: block; width: 100%; height: 160px; object-fit: contain; }
     h2 { margin: 12px 0 4px; font-size: 16px; }
-    .ru { min-height: 40px; margin: 0 0 8px; color: #39445c; }
     code { display: block; font-size: 11px; overflow-wrap: anywhere; }
     @media (max-width: 900px) { .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .catalog { grid-template-columns: 1fr; } }
@@ -272,7 +259,7 @@ function renderContactSheet(
 <body>
   <header>
     <h1>${pack} asset catalog</h1>
-    <p class="meta">${descriptors.length} assets${digest ? " · catalog SHA-256 " + digest : ""}</p>
+    <p class="meta">${descriptors.length} assets</p>
   </header>
   <main class="catalog">
 ${cards}
@@ -314,27 +301,24 @@ export function validateDescriptorEvidence(
     throw new Error(`${path}: unsupported evidence envelope`);
   }
 
-  const expectedRecords = descriptors.flatMap((descriptor) => {
-    const languages = descriptor.labels.ru ? (["en", "ru"] as const) : (["en"] as const);
-    return languages.map((language) => ({ descriptor, language }));
-  });
-  if (evidence.records.length !== expectedRecords.length) {
-    throw new Error(`${path}: expected ${expectedRecords.length} records`);
+  // The historic ledger also covers translations. Only English records describe v3.
+  const records = evidence.records.filter(record => record.language === "en");
+  if (records.length !== descriptors.length) {
+    throw new Error(`${path}: expected ${descriptors.length} English records`);
   }
 
   const seen = new Set<string>();
-  evidence.records.forEach((record, index) => {
+  records.forEach((record, index) => {
     if (!record || typeof record !== "object" || Array.isArray(record)) {
       throw new Error(`${path}: record ${index} must be an object`);
     }
-    const expected = expectedRecords[index];
+    const expected = descriptors[index];
     const key = `${record.id}\0${record.language}`;
     if (seen.has(key)) throw new Error(`${path}: duplicate evidence ${record.id}/${record.language}`);
     seen.add(key);
     if (
-      record.id !== expected.descriptor.id
-      || record.language !== expected.language
-      || record.label !== expected.descriptor.labels[expected.language]
+      record.id !== expected.id
+      || record.label !== expected.label
     ) {
       throw new Error(`${path}: record ${index} does not match catalog order and label`);
     }
@@ -394,8 +378,7 @@ function validateCatalogReleasePolicy(
       throw new Error(`${descriptor.id}: provenance does not bind the project attestation`);
     }
     if (
-      descriptor.negative_keywords.en.length !== 0
-      || descriptor.negative_keywords.ru.length !== 0
+      descriptor.negative_keywords.length !== 0
     ) {
       throw new Error(`${descriptor.id}: baseline negative_keywords must be empty`);
     }
@@ -496,11 +479,6 @@ export function generateAssetCatalog(
     offset += packAssetCount;
   }
 
-  const legacy = [
-    ...(packDescriptors.get("core") ?? []).filter(asset => !asset.id.startsWith("arch_")),
-    ...(packDescriptors.get("trading") ?? []),
-  ];
-  const legacyDigest = catalogSha256(legacy);
   const outputs = new Map<string, string>();
   const tintableIds: string[] = [];
   for (const pack of PACKS) {
@@ -520,12 +498,9 @@ export function generateAssetCatalog(
     const sheetAssets = pack === "core"
       ? envelope.assets.filter(asset => !asset.id.startsWith("arch_"))
       : envelope.assets;
-    const sheetDigest = pack === "core" || pack === "trading"
-      ? legacyDigest
-      : catalogSha256(envelope.assets);
     outputs.set(
       `catalog-review/assets/v1/${pack}/index.html`,
-      renderContactSheet(pack, sheetAssets, sheetDigest),
+      renderContactSheet(pack, sheetAssets),
     );
   }
   outputs.set("catalog-review/assets/v1/architecture/index.html",

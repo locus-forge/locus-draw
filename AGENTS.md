@@ -102,22 +102,9 @@ Use a clean consumer for installed-package checks. Follow
 ## Type references in the installed skill
 
 Use one reference page for each supported authoring route. For a type with two routes, use the same slug under `skills/locus-draw/references/plantuml/` and
-`skills/locus-draw/references/js/`. Each `type-<slug>.md` page uses these
-sections in order:
+`skills/locus-draw/references/js/`. Keep four sections in each `type-<slug>.md` in order. Use **When to use it**, **Related types**, **Minimal source** and **Limits**. Identify manual composition. Link only to technical guidance and the two runtime includes from the installed skill.
 
-1. **When to use it** — the reader's question and the visual grammar.
-2. **Related types** — when a nearby type better answers the question.
-3. **Minimal source** — a complete small source for the route.
-4. **Walk through the complete example** — explain every substantive line
-   or tight line range of the linked, runnable source.
-5. **Limits** — route-specific behavior and significant differences from its pair.
-6. **Run the example** — the command and links to source, scene, and exported PNG.
-
-When both routes are supported, keep the same facts in their examples. Store outputs beside the
-sources in `skills/locus-draw/assets/types/<slug>/`. Say when the JS route
-composes shapes manually. Rebuild the PNGs and scenes with the current package
-and verify the installed resource links and section order with
-`tests/installed/skill/probe.mjs`.
+Use one authored page per topic in [Diagram examples](docs/catalog/README.md). Place the full walkthrough and build commands there. Link each variant to its exact technical reference, source, scene and preview. Keep paired facts aligned. Store each output only beside its source under `skills/locus-draw/assets/`. The checkout checks reader pages and the installed probe validates the technical path separately from packaged files.
 
 After updating the shipped type catalog, examples or guides, regenerate the
 tracked English catalog (`docs/catalog/`) with `npm run catalog:generate` and

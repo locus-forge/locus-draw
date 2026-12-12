@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "taxonomy_version": 1,
   "pack": "tech",
   "assets": [
@@ -18,14 +18,8 @@
       "aliases": [
         "cpu_chip"
       ],
-      "labels": {
-        "en": "CPU chip",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Square processor die surrounded by evenly spaced connector pins.",
-        "ru": ""
-      },
+      "label": "CPU chip",
+      "description": "Square processor die surrounded by evenly spaced connector pins.",
       "categories": [
         "service"
       ],
@@ -33,26 +27,17 @@
         "operations",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "cpu",
-          "processor",
-          "chip",
-          "compute"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "microprocessor",
-          "core"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "cpu",
+        "processor",
+        "chip",
+        "compute"
+      ],
+      "synonyms": [
+        "microprocessor",
+        "core"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -79,14 +64,8 @@
       "aliases": [
         "gpu_card"
       ],
-      "labels": {
-        "en": "GPU card",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Dual-fan graphics accelerator card with PCIe edge connector.",
-        "ru": ""
-      },
+      "label": "GPU card",
+      "description": "Dual-fan graphics accelerator card with PCIe edge connector.",
       "categories": [
         "service"
       ],
@@ -94,26 +73,17 @@
         "machine-learning",
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "gpu",
-          "graphics",
-          "accelerator",
-          "cuda"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "video-card",
-          "tensor"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "gpu",
+        "graphics",
+        "accelerator",
+        "cuda"
+      ],
+      "synonyms": [
+        "video-card",
+        "tensor"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -140,14 +110,8 @@
       "aliases": [
         "ram_stick"
       ],
-      "labels": {
-        "en": "RAM stick",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Horizontal memory module showing rectangular DRAM chips and gold contacts.",
-        "ru": ""
-      },
+      "label": "RAM stick",
+      "description": "Horizontal memory module showing rectangular DRAM chips and gold contacts.",
       "categories": [
         "data"
       ],
@@ -155,26 +119,17 @@
         "operations",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "ram",
-          "memory",
-          "dimm",
-          "volatile"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "dram",
-          "buffer"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "ram",
+        "memory",
+        "dimm",
+        "volatile"
+      ],
+      "synonyms": [
+        "dram",
+        "buffer"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -201,14 +156,8 @@
       "aliases": [
         "ssd_drive"
       ],
-      "labels": {
-        "en": "SSD drive",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Solid-state storage drive enclosure with mounting holes and status slot.",
-        "ru": ""
-      },
+      "label": "SSD drive",
+      "description": "Solid-state storage drive enclosure with mounting holes and status slot.",
       "categories": [
         "data"
       ],
@@ -216,26 +165,17 @@
         "data",
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "ssd",
-          "storage",
-          "disk",
-          "nvme"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "drive",
-          "flash"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "ssd",
+        "storage",
+        "disk",
+        "nvme"
+      ],
+      "synonyms": [
+        "drive",
+        "flash"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -262,40 +202,25 @@
       "aliases": [
         "server_rack"
       ],
-      "labels": {
-        "en": "Server rack",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Vertical cabinet housing three stacked rackmount server blades.",
-        "ru": ""
-      },
+      "label": "Server rack",
+      "description": "Vertical cabinet housing three stacked rackmount server blades.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "server",
-          "rack",
-          "datacenter",
-          "host"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "blade",
-          "hardware"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "server",
+        "rack",
+        "datacenter",
+        "host"
+      ],
+      "synonyms": [
+        "blade",
+        "hardware"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -320,40 +245,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Motherboard",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Printed circuit board showing CPU socket, expansion slots, and traces.",
-        "ru": ""
-      },
+      "label": "Motherboard",
+      "description": "Printed circuit board showing CPU socket, expansion slots, and traces.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "motherboard",
-          "pcb",
-          "board",
-          "system"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "mainboard",
-          "chassis"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "motherboard",
+        "pcb",
+        "board",
+        "system"
+      ],
+      "synonyms": [
+        "mainboard",
+        "chassis"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -380,14 +290,8 @@
       "aliases": [
         "usb_port"
       ],
-      "labels": {
-        "en": "USB port",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Branching trident USB connector symbol for peripheral links.",
-        "ru": ""
-      },
+      "label": "USB port",
+      "description": "Branching trident USB connector symbol for peripheral links.",
       "categories": [
         "interface"
       ],
@@ -395,26 +299,17 @@
         "operations",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "usb",
-          "port",
-          "connector",
-          "peripheral"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "interface",
-          "bus"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "usb",
+        "port",
+        "connector",
+        "peripheral"
+      ],
+      "synonyms": [
+        "interface",
+        "bus"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -441,14 +336,8 @@
       "aliases": [
         "terminal_cli"
       ],
-      "labels": {
-        "en": "Terminal CLI",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Command-line window displaying a prompt chevron and cursor underscore.",
-        "ru": ""
-      },
+      "label": "Terminal CLI",
+      "description": "Command-line window displaying a prompt chevron and cursor underscore.",
       "categories": [
         "interface"
       ],
@@ -456,26 +345,17 @@
         "operations",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "terminal",
-          "cli",
-          "shell",
-          "console"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "bash",
-          "prompt"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "terminal",
+        "cli",
+        "shell",
+        "console"
+      ],
+      "synonyms": [
+        "bash",
+        "prompt"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -502,40 +382,25 @@
       "aliases": [
         "kernel_layers"
       ],
-      "labels": {
-        "en": "Kernel layers",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Stacked concentric operating-system layers separating hardware and user space.",
-        "ru": ""
-      },
+      "label": "Kernel layers",
+      "description": "Stacked concentric operating-system layers separating hardware and user space.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "kernel",
-          "os",
-          "layers",
-          "ring"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "system",
-          "architecture"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "kernel",
+        "os",
+        "layers",
+        "ring"
+      ],
+      "synonyms": [
+        "system",
+        "architecture"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -562,40 +427,25 @@
       "aliases": [
         "process_thread"
       ],
-      "labels": {
-        "en": "Process thread",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Parallel wavy execution threads advancing through a task frame.",
-        "ru": ""
-      },
+      "label": "Process thread",
+      "description": "Parallel wavy execution threads advancing through a task frame.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "process",
-          "thread",
-          "concurrency",
-          "worker"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "multithreading",
-          "execution"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "process",
+        "thread",
+        "concurrency",
+        "worker"
+      ],
+      "synonyms": [
+        "multithreading",
+        "execution"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -622,40 +472,25 @@
       "aliases": [
         "memory_heap"
       ],
-      "labels": {
-        "en": "Memory heap",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Stacked allocated memory blocks representing heap storage.",
-        "ru": ""
-      },
+      "label": "Memory heap",
+      "description": "Stacked allocated memory blocks representing heap storage.",
       "categories": [
         "data"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "heap",
-          "memory",
-          "allocation",
-          "blocks"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "pool",
-          "ram"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "heap",
+        "memory",
+        "allocation",
+        "blocks"
+      ],
+      "synonyms": [
+        "pool",
+        "ram"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -682,14 +517,8 @@
       "aliases": [
         "cache_bolt"
       ],
-      "labels": {
-        "en": "Cache bolt",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Lightning bolt inside a speed ring representing low-latency cache.",
-        "ru": ""
-      },
+      "label": "Cache bolt",
+      "description": "Lightning bolt inside a speed ring representing low-latency cache.",
       "categories": [
         "data"
       ],
@@ -697,26 +526,17 @@
         "data",
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "cache",
-          "fast",
-          "redis",
-          "memcached"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "bolt",
-          "hot-path"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "cache",
+        "fast",
+        "redis",
+        "memcached"
+      ],
+      "synonyms": [
+        "bolt",
+        "hot-path"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -743,40 +563,25 @@
       "aliases": [
         "clock_cycle"
       ],
-      "labels": {
-        "en": "Clock cycle",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Circular refresh ring enclosing a square digital clock pulse.",
-        "ru": ""
-      },
+      "label": "Clock cycle",
+      "description": "Circular refresh ring enclosing a square digital clock pulse.",
       "categories": [
         "observability"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "clock",
-          "cycle",
-          "tick",
-          "frequency"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "heartbeat",
-          "timing"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "clock",
+        "cycle",
+        "tick",
+        "frequency"
+      ],
+      "synonyms": [
+        "heartbeat",
+        "timing"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -803,40 +608,25 @@
       "aliases": [
         "power_switch"
       ],
-      "labels": {
-        "en": "Power switch",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "IEC power standby emblem with an open circle and vertical stem.",
-        "ru": ""
-      },
+      "label": "Power switch",
+      "description": "IEC power standby emblem with an open circle and vertical stem.",
       "categories": [
         "interface"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "power",
-          "switch",
-          "toggle",
-          "shutdown"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "boot",
-          "standby"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "power",
+        "switch",
+        "toggle",
+        "shutdown"
+      ],
+      "synonyms": [
+        "boot",
+        "standby"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -861,40 +651,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Laptop",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Open notebook computer with screen bezel and base deck.",
-        "ru": ""
-      },
+      "label": "Laptop",
+      "description": "Open notebook computer with screen bezel and base deck.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "laptop",
-          "client",
-          "workstation",
-          "computer"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "notebook",
-          "desktop"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "laptop",
+        "client",
+        "workstation",
+        "computer"
+      ],
+      "synonyms": [
+        "notebook",
+        "desktop"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -919,40 +694,25 @@
         "currentColor"
       ],
       "aliases": [],
-      "labels": {
-        "en": "Smartphone",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Handheld mobile phone outline with top speaker notch and screen.",
-        "ru": ""
-      },
+      "label": "Smartphone",
+      "description": "Handheld mobile phone outline with top speaker notch and screen.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "smartphone",
-          "mobile",
-          "device",
-          "app"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "phone",
-          "handheld"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "smartphone",
+        "mobile",
+        "device",
+        "app"
+      ],
+      "synonyms": [
+        "phone",
+        "handheld"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -979,14 +739,8 @@
       "aliases": [
         "array_cells"
       ],
-      "labels": {
-        "en": "Array cells",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Row of contiguous indexed rectangular array elements.",
-        "ru": ""
-      },
+      "label": "Array cells",
+      "description": "Row of contiguous indexed rectangular array elements.",
       "categories": [
         "data"
       ],
@@ -994,26 +748,17 @@
         "data",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "array",
-          "cells",
-          "list",
-          "vector"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "buffer",
-          "slice"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "array",
+        "cells",
+        "list",
+        "vector"
+      ],
+      "synonyms": [
+        "buffer",
+        "slice"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1040,14 +785,8 @@
       "aliases": [
         "linked_list"
       ],
-      "labels": {
-        "en": "Linked list",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Three node boxes chained together by rightward pointer arrows.",
-        "ru": ""
-      },
+      "label": "Linked list",
+      "description": "Three node boxes chained together by rightward pointer arrows.",
       "categories": [
         "data"
       ],
@@ -1055,26 +794,17 @@
         "data",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "linked",
-          "list",
-          "nodes",
-          "pointers"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "chain",
-          "sequence"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "linked",
+        "list",
+        "nodes",
+        "pointers"
+      ],
+      "synonyms": [
+        "chain",
+        "sequence"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1101,14 +831,8 @@
       "aliases": [
         "stack_layers"
       ],
-      "labels": {
-        "en": "Stack layers",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Vertically stacked horizontal plates representing LIFO structure.",
-        "ru": ""
-      },
+      "label": "Stack layers",
+      "description": "Vertically stacked horizontal plates representing LIFO structure.",
       "categories": [
         "data"
       ],
@@ -1116,26 +840,17 @@
         "data",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "stack",
-          "lifo",
-          "layers",
-          "frames"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "pile",
-          "call-stack"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "stack",
+        "lifo",
+        "layers",
+        "frames"
+      ],
+      "synonyms": [
+        "pile",
+        "call-stack"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1162,14 +877,8 @@
       "aliases": [
         "queue_fifo"
       ],
-      "labels": {
-        "en": "Queue FIFO",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Open horizontal queue channel with queued items flowing left to right.",
-        "ru": ""
-      },
+      "label": "Queue FIFO",
+      "description": "Open horizontal queue channel with queued items flowing left to right.",
       "categories": [
         "pipeline"
       ],
@@ -1177,26 +886,17 @@
         "data",
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "queue",
-          "fifo",
-          "buffer",
-          "line"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "stream",
-          "channel"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "queue",
+        "fifo",
+        "buffer",
+        "line"
+      ],
+      "synonyms": [
+        "stream",
+        "channel"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1223,40 +923,25 @@
       "aliases": [
         "hash_table"
       ],
-      "labels": {
-        "en": "Hash table",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Key-value lookup grid paired with a bold hash symbol.",
-        "ru": ""
-      },
+      "label": "Hash table",
+      "description": "Key-value lookup grid paired with a bold hash symbol.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "hash",
-          "table",
-          "map",
-          "dictionary"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "hashmap",
-          "index"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "hash",
+        "table",
+        "map",
+        "dictionary"
+      ],
+      "synonyms": [
+        "hashmap",
+        "index"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1283,14 +968,8 @@
       "aliases": [
         "binary_tree"
       ],
-      "labels": {
-        "en": "Binary tree",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Root node branching down into two levels of child circles.",
-        "ru": ""
-      },
+      "label": "Binary tree",
+      "description": "Root node branching down into two levels of child circles.",
       "categories": [
         "data"
       ],
@@ -1298,26 +977,17 @@
         "data",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "binary",
-          "tree",
-          "hierarchy",
-          "nodes"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "bst",
-          "trie"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "binary",
+        "tree",
+        "hierarchy",
+        "nodes"
+      ],
+      "synonyms": [
+        "bst",
+        "trie"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1344,14 +1014,8 @@
       "aliases": [
         "graph_network"
       ],
-      "labels": {
-        "en": "Graph network",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Connected mesh of circular vertices linked by undirected edges.",
-        "ru": ""
-      },
+      "label": "Graph network",
+      "description": "Connected mesh of circular vertices linked by undirected edges.",
       "categories": [
         "data"
       ],
@@ -1359,26 +1023,17 @@
         "data",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "graph",
-          "network",
-          "mesh",
-          "nodes"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "topology",
-          "edges"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "graph",
+        "network",
+        "mesh",
+        "nodes"
+      ],
+      "synonyms": [
+        "topology",
+        "edges"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1405,40 +1060,25 @@
       "aliases": [
         "priority_heap"
       ],
-      "labels": {
-        "en": "Priority heap",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Hierarchical tree with a filled top root representing a max or min heap.",
-        "ru": ""
-      },
+      "label": "Priority heap",
+      "description": "Hierarchical tree with a filled top root representing a max or min heap.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "priority",
-          "heap",
-          "tree",
-          "scheduler"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "priority-queue",
-          "binary-heap"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "priority",
+        "heap",
+        "tree",
+        "scheduler"
+      ],
+      "synonyms": [
+        "priority-queue",
+        "binary-heap"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1465,14 +1105,8 @@
       "aliases": [
         "sorting_bars"
       ],
-      "labels": {
-        "en": "Sorting bars",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Ascending vertical bars topped with a curved ordering arrow.",
-        "ru": ""
-      },
+      "label": "Sorting bars",
+      "description": "Ascending vertical bars topped with a curved ordering arrow.",
       "categories": [
         "chart"
       ],
@@ -1480,26 +1114,17 @@
         "data",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "sorting",
-          "bars",
-          "order",
-          "rank"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "algorithm",
-          "sort"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "sorting",
+        "bars",
+        "order",
+        "rank"
+      ],
+      "synonyms": [
+        "algorithm",
+        "sort"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -1526,40 +1151,25 @@
       "aliases": [
         "recursion_spiral"
       ],
-      "labels": {
-        "en": "Recursion spiral",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Inward-coiling spiral arrow representing self-referential recursion.",
-        "ru": ""
-      },
+      "label": "Recursion spiral",
+      "description": "Inward-coiling spiral arrow representing self-referential recursion.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "recursion",
-          "spiral",
-          "self-call",
-          "loop"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "fractal",
-          "nested"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "recursion",
+        "spiral",
+        "self-call",
+        "loop"
+      ],
+      "synonyms": [
+        "fractal",
+        "nested"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1586,14 +1196,8 @@
       "aliases": [
         "big_o_curve"
       ],
-      "labels": {
-        "en": "Big-O curve",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Coordinate axes plotting a steep asymptotic complexity growth curve.",
-        "ru": ""
-      },
+      "label": "Big-O curve",
+      "description": "Coordinate axes plotting a steep asymptotic complexity growth curve.",
       "categories": [
         "chart"
       ],
@@ -1601,26 +1205,17 @@
         "data",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "big-o",
-          "complexity",
-          "asymptotic",
-          "scaling"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "performance",
-          "runtime"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "big-o",
+        "complexity",
+        "asymptotic",
+        "scaling"
+      ],
+      "synonyms": [
+        "performance",
+        "runtime"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -1647,40 +1242,25 @@
       "aliases": [
         "bit_binary"
       ],
-      "labels": {
-        "en": "Bit binary",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Framed digital block displaying crisp 0101 binary bits.",
-        "ru": ""
-      },
+      "label": "Bit binary",
+      "description": "Framed digital block displaying crisp 0101 binary bits.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "binary",
-          "bits",
-          "bytes",
-          "encoding"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "digital",
-          "0101"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "binary",
+        "bits",
+        "bytes",
+        "encoding"
+      ],
+      "synonyms": [
+        "digital",
+        "0101"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1707,14 +1287,8 @@
       "aliases": [
         "regex_pattern"
       ],
-      "labels": {
-        "en": "Regex pattern",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Pattern badge displaying slash-delimited wildcard regex notation.",
-        "ru": ""
-      },
+      "label": "Regex pattern",
+      "description": "Pattern badge displaying slash-delimited wildcard regex notation.",
       "categories": [
         "data"
       ],
@@ -1722,26 +1296,17 @@
         "data",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "regex",
-          "pattern",
-          "match",
-          "parsing"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "regexp",
-          "glob"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "regex",
+        "pattern",
+        "match",
+        "parsing"
+      ],
+      "synonyms": [
+        "regexp",
+        "glob"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1768,14 +1333,8 @@
       "aliases": [
         "state_machine"
       ],
-      "labels": {
-        "en": "State machine",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Circular states connected by directed transition arrows.",
-        "ru": ""
-      },
+      "label": "State machine",
+      "description": "Circular states connected by directed transition arrows.",
       "categories": [
         "pipeline"
       ],
@@ -1783,26 +1342,17 @@
         "operations",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "state",
-          "machine",
-          "fsm",
-          "automaton"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "workflow",
-          "transitions"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "state",
+        "machine",
+        "fsm",
+        "automaton"
+      ],
+      "synonyms": [
+        "workflow",
+        "transitions"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1829,40 +1379,25 @@
       "aliases": [
         "parser_ast"
       ],
-      "labels": {
-        "en": "Parser AST",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Abstract syntax tree branching from code angle brackets.",
-        "ru": ""
-      },
+      "label": "Parser AST",
+      "description": "Abstract syntax tree branching from code angle brackets.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "parser",
-          "ast",
-          "syntax",
-          "tree"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "lexer",
-          "grammar"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "parser",
+        "ast",
+        "syntax",
+        "tree"
+      ],
+      "synonyms": [
+        "lexer",
+        "grammar"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1889,40 +1424,25 @@
       "aliases": [
         "compiler_gears"
       ],
-      "labels": {
-        "en": "Compiler gears",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Mechanical gear enclosing code brackets for build and compilation.",
-        "ru": ""
-      },
+      "label": "Compiler gears",
+      "description": "Mechanical gear enclosing code brackets for build and compilation.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "compiler",
-          "build",
-          "transpile",
-          "codegen"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "toolchain",
-          "assembler"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "compiler",
+        "build",
+        "transpile",
+        "codegen"
+      ],
+      "synonyms": [
+        "toolchain",
+        "assembler"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -1949,14 +1469,8 @@
       "aliases": [
         "api_plug"
       ],
-      "labels": {
-        "en": "API plug",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Mating plug and socket connectors with energy sparks at the join.",
-        "ru": ""
-      },
+      "label": "API plug",
+      "description": "Mating plug and socket connectors with energy sparks at the join.",
       "categories": [
         "interface",
         "service"
@@ -1965,26 +1479,17 @@
         "operations",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "api",
-          "plug",
-          "endpoint",
-          "integration"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "connector",
-          "rest"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "api",
+        "plug",
+        "endpoint",
+        "integration"
+      ],
+      "synonyms": [
+        "connector",
+        "rest"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2011,14 +1516,8 @@
       "aliases": [
         "webhook_hook"
       ],
-      "labels": {
-        "en": "Webhook hook",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Curved grappling hook linked to three connected event circles.",
-        "ru": ""
-      },
+      "label": "Webhook hook",
+      "description": "Curved grappling hook linked to three connected event circles.",
       "categories": [
         "interface",
         "service"
@@ -2026,26 +1525,17 @@
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "webhook",
-          "callback",
-          "event",
-          "push"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "hook",
-          "listener"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "webhook",
+        "callback",
+        "event",
+        "push"
+      ],
+      "synonyms": [
+        "hook",
+        "listener"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -2072,40 +1562,25 @@
       "aliases": [
         "microservice_hex"
       ],
-      "labels": {
-        "en": "Microservice hex",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Cluster of interlocking hexagons representing modular microservices.",
-        "ru": ""
-      },
+      "label": "Microservice hex",
+      "description": "Cluster of interlocking hexagons representing modular microservices.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "microservice",
-          "hex",
-          "service",
-          "modular"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "mesh",
-          "component"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "microservice",
+        "hex",
+        "service",
+        "modular"
+      ],
+      "synonyms": [
+        "mesh",
+        "component"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2132,40 +1607,25 @@
       "aliases": [
         "load_balancer"
       ],
-      "labels": {
-        "en": "Load balancer",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Incoming traffic arrow distributing evenly across three target nodes.",
-        "ru": ""
-      },
+      "label": "Load balancer",
+      "description": "Incoming traffic arrow distributing evenly across three target nodes.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "load-balancer",
-          "traffic",
-          "routing",
-          "ingress"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "balancer",
-          "lb"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "load-balancer",
+        "traffic",
+        "routing",
+        "ingress"
+      ],
+      "synonyms": [
+        "balancer",
+        "lb"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2192,14 +1652,8 @@
       "aliases": [
         "message_broker"
       ],
-      "labels": {
-        "en": "Message broker",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Central envelope hub forwarding queued messages to subscribers.",
-        "ru": ""
-      },
+      "label": "Message broker",
+      "description": "Central envelope hub forwarding queued messages to subscribers.",
       "categories": [
         "service",
         "pipeline"
@@ -2208,26 +1662,17 @@
         "operations",
         "data"
       ],
-      "keywords": {
-        "en": [
-          "message",
-          "broker",
-          "kafka",
-          "pubsub"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "bus",
-          "rabbitmq"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "message",
+        "broker",
+        "kafka",
+        "pubsub"
+      ],
+      "synonyms": [
+        "bus",
+        "rabbitmq"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2254,14 +1699,8 @@
       "aliases": [
         "database_sql"
       ],
-      "labels": {
-        "en": "Database SQL",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Stacked cylindrical database storage drums for relational data.",
-        "ru": ""
-      },
+      "label": "Database SQL",
+      "description": "Stacked cylindrical database storage drums for relational data.",
       "categories": [
         "data"
       ],
@@ -2269,26 +1708,17 @@
         "data",
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "database",
-          "sql",
-          "postgres",
-          "storage"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "rdbms",
-          "db"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "database",
+        "sql",
+        "postgres",
+        "storage"
+      ],
+      "synonyms": [
+        "rdbms",
+        "db"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -2315,14 +1745,8 @@
       "aliases": [
         "key_value_store"
       ],
-      "labels": {
-        "en": "Key-value store",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Key icon paired beside structured value rows in a fast store.",
-        "ru": ""
-      },
+      "label": "Key-value store",
+      "description": "Key icon paired beside structured value rows in a fast store.",
       "categories": [
         "data"
       ],
@@ -2330,26 +1754,17 @@
         "data",
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "key-value",
-          "kv",
-          "nosql",
-          "store"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "redis",
-          "dynamodb"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "key-value",
+        "kv",
+        "nosql",
+        "store"
+      ],
+      "synonyms": [
+        "redis",
+        "dynamodb"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -2376,40 +1791,25 @@
       "aliases": [
         "cloud_cluster"
       ],
-      "labels": {
-        "en": "Cloud cluster",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Cloud outline connected to three distributed compute nodes beneath.",
-        "ru": ""
-      },
+      "label": "Cloud cluster",
+      "description": "Cloud outline connected to three distributed compute nodes beneath.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "cloud",
-          "cluster",
-          "infrastructure",
-          "aws"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "saas",
-          "hosting"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "cloud",
+        "cluster",
+        "infrastructure",
+        "aws"
+      ],
+      "synonyms": [
+        "saas",
+        "hosting"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2436,40 +1836,25 @@
       "aliases": [
         "container_box"
       ],
-      "labels": {
-        "en": "Container box",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Isometric shipping container cube representing packaged runtime units.",
-        "ru": ""
-      },
+      "label": "Container box",
+      "description": "Isometric shipping container cube representing packaged runtime units.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "container",
-          "docker",
-          "image",
-          "oci"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "box",
-          "runtime"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "container",
+        "docker",
+        "image",
+        "oci"
+      ],
+      "synonyms": [
+        "box",
+        "runtime"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2496,40 +1881,25 @@
       "aliases": [
         "kubernetes_helm"
       ],
-      "labels": {
-        "en": "Kubernetes helm",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Seven-spoke nautical helm wheel symbolizing cluster orchestration.",
-        "ru": ""
-      },
+      "label": "Kubernetes helm",
+      "description": "Seven-spoke nautical helm wheel symbolizing cluster orchestration.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "kubernetes",
-          "k8s",
-          "helm",
-          "orchestration"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "cluster",
-          "pods"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "kubernetes",
+        "k8s",
+        "helm",
+        "orchestration"
+      ],
+      "synonyms": [
+        "cluster",
+        "pods"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2556,40 +1926,25 @@
       "aliases": [
         "cdn_globe"
       ],
-      "labels": {
-        "en": "CDN globe",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Meridian globe ringed by edge delivery nodes worldwide.",
-        "ru": ""
-      },
+      "label": "CDN globe",
+      "description": "Meridian globe ringed by edge delivery nodes worldwide.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "cdn",
-          "globe",
-          "edge",
-          "global"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "delivery",
-          "network"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "cdn",
+        "globe",
+        "edge",
+        "global"
+      ],
+      "synonyms": [
+        "delivery",
+        "network"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2616,40 +1971,25 @@
       "aliases": [
         "network_router"
       ],
-      "labels": {
-        "en": "Network router",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Box chassis with twin wireless antennas and bidirectional routing arrows.",
-        "ru": ""
-      },
+      "label": "Network router",
+      "description": "Box chassis with twin wireless antennas and bidirectional routing arrows.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "router",
-          "network",
-          "switch",
-          "gateway"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "wifi",
-          "lan"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "router",
+        "network",
+        "switch",
+        "gateway"
+      ],
+      "synonyms": [
+        "wifi",
+        "lan"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2676,40 +2016,25 @@
       "aliases": [
         "packet_envelope"
       ],
-      "labels": {
-        "en": "Packet envelope",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Sealed message envelope with horizontal motion lines in transit.",
-        "ru": ""
-      },
+      "label": "Packet envelope",
+      "description": "Sealed message envelope with horizontal motion lines in transit.",
       "categories": [
         "data"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "packet",
-          "envelope",
-          "payload",
-          "datagram"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "frame",
-          "message"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "packet",
+        "envelope",
+        "payload",
+        "datagram"
+      ],
+      "synonyms": [
+        "frame",
+        "message"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -2736,40 +2061,25 @@
       "aliases": [
         "dns_signpost"
       ],
-      "labels": {
-        "en": "DNS signpost",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Directional street signpost resolving hostnames to routes.",
-        "ru": ""
-      },
+      "label": "DNS signpost",
+      "description": "Directional street signpost resolving hostnames to routes.",
       "categories": [
         "service"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "dns",
-          "signpost",
-          "domain",
-          "resolver"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "nameserver",
-          "routing"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "dns",
+        "signpost",
+        "domain",
+        "resolver"
+      ],
+      "synonyms": [
+        "nameserver",
+        "routing"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2796,14 +2106,8 @@
       "aliases": [
         "firewall_wall"
       ],
-      "labels": {
-        "en": "Firewall wall",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Staggered brick barrier wall blocking unauthorized network traffic.",
-        "ru": ""
-      },
+      "label": "Firewall wall",
+      "description": "Staggered brick barrier wall blocking unauthorized network traffic.",
       "categories": [
         "security"
       ],
@@ -2811,26 +2115,17 @@
         "security",
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "firewall",
-          "wall",
-          "waf",
-          "filter"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "barrier",
-          "perimeter"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "firewall",
+        "wall",
+        "waf",
+        "filter"
+      ],
+      "synonyms": [
+        "barrier",
+        "perimeter"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2857,14 +2152,8 @@
       "aliases": [
         "proxy_gate"
       ],
-      "labels": {
-        "en": "Proxy gate",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Arched gateway framed by directional relay arrows.",
-        "ru": ""
-      },
+      "label": "Proxy gate",
+      "description": "Arched gateway framed by directional relay arrows.",
       "categories": [
         "service",
         "security"
@@ -2873,26 +2162,17 @@
         "operations",
         "security"
       ],
-      "keywords": {
-        "en": [
-          "proxy",
-          "gate",
-          "reverse-proxy",
-          "relay"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "envoy",
-          "nginx"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "proxy",
+        "gate",
+        "reverse-proxy",
+        "relay"
+      ],
+      "synonyms": [
+        "envoy",
+        "nginx"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2919,14 +2199,8 @@
       "aliases": [
         "git_branch"
       ],
-      "labels": {
-        "en": "Git branch",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Commit stem forking cleanly into a parallel feature branch node.",
-        "ru": ""
-      },
+      "label": "Git branch",
+      "description": "Commit stem forking cleanly into a parallel feature branch node.",
       "categories": [
         "pipeline"
       ],
@@ -2934,26 +2208,17 @@
         "operations",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "git",
-          "branch",
-          "vcs",
-          "fork"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "version-control",
-          "feature"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "git",
+        "branch",
+        "vcs",
+        "fork"
+      ],
+      "synonyms": [
+        "version-control",
+        "feature"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2980,14 +2245,8 @@
       "aliases": [
         "git_merge"
       ],
-      "labels": {
-        "en": "Git merge",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Side branch node merging back into the main commit trunk.",
-        "ru": ""
-      },
+      "label": "Git merge",
+      "description": "Side branch node merging back into the main commit trunk.",
       "categories": [
         "pipeline"
       ],
@@ -2995,26 +2254,17 @@
         "operations",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "git",
-          "merge",
-          "integrate",
-          "vcs"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "rebase",
-          "combine"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "git",
+        "merge",
+        "integrate",
+        "vcs"
+      ],
+      "synonyms": [
+        "rebase",
+        "combine"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3041,14 +2291,8 @@
       "aliases": [
         "pull_request"
       ],
-      "labels": {
-        "en": "Pull request",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Branch commit node with a curved review arrow pointing to main.",
-        "ru": ""
-      },
+      "label": "Pull request",
+      "description": "Branch commit node with a curved review arrow pointing to main.",
       "categories": [
         "pipeline"
       ],
@@ -3056,26 +2300,17 @@
         "operations",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "pull-request",
-          "pr",
-          "review",
-          "diff"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "merge-request",
-          "code-review"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "pull-request",
+        "pr",
+        "review",
+        "diff"
+      ],
+      "synonyms": [
+        "merge-request",
+        "code-review"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -3102,40 +2337,25 @@
       "aliases": [
         "code_brackets"
       ],
-      "labels": {
-        "en": "Code brackets",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Bold angle brackets with a forward slash representing source code.",
-        "ru": ""
-      },
+      "label": "Code brackets",
+      "description": "Bold angle brackets with a forward slash representing source code.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "code",
-          "brackets",
-          "source",
-          "programming"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "html",
-          "markup"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "code",
+        "brackets",
+        "source",
+        "programming"
+      ],
+      "synonyms": [
+        "html",
+        "markup"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3162,14 +2382,8 @@
       "aliases": [
         "bug_beetle"
       ],
-      "labels": {
-        "en": "Bug beetle",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Segmented beetle silhouette representing a software defect or bug.",
-        "ru": ""
-      },
+      "label": "Bug beetle",
+      "description": "Segmented beetle silhouette representing a software defect or bug.",
       "categories": [
         "risk"
       ],
@@ -3177,26 +2391,17 @@
         "operations",
         "general"
       ],
-      "keywords": {
-        "en": [
-          "bug",
-          "defect",
-          "issue",
-          "error"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "glitch",
-          "fault"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "bug",
+        "defect",
+        "issue",
+        "error"
+      ],
+      "synonyms": [
+        "glitch",
+        "fault"
+      ],
+      "negative_keywords": [],
       "visual_kind": "risk",
       "provenance": {
         "source_kind": "project-authored",
@@ -3223,40 +2428,25 @@
       "aliases": [
         "debugger_magnifier"
       ],
-      "labels": {
-        "en": "Debugger magnifier",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Magnifying glass hovering over a small bug silhouette.",
-        "ru": ""
-      },
+      "label": "Debugger magnifier",
+      "description": "Magnifying glass hovering over a small bug silhouette.",
       "categories": [
         "observability"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "debugger",
-          "inspect",
-          "troubleshoot",
-          "trace"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "diagnose",
-          "breakpoint"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "debugger",
+        "inspect",
+        "troubleshoot",
+        "trace"
+      ],
+      "synonyms": [
+        "diagnose",
+        "breakpoint"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3283,40 +2473,25 @@
       "aliases": [
         "unit_test_flask"
       ],
-      "labels": {
-        "en": "Unit test flask",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Erlenmeyer test flask with liquid level for automated test suites.",
-        "ru": ""
-      },
+      "label": "Unit test flask",
+      "description": "Erlenmeyer test flask with liquid level for automated test suites.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "test",
-          "flask",
-          "unit-test",
-          "qa"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "spec",
-          "verify"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "test",
+        "flask",
+        "unit-test",
+        "qa"
+      ],
+      "synonyms": [
+        "spec",
+        "verify"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3343,40 +2518,25 @@
       "aliases": [
         "ci_pipeline"
       ],
-      "labels": {
-        "en": "CI pipeline",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Connected build, test, and deploy stages in a continuous pipeline.",
-        "ru": ""
-      },
+      "label": "CI pipeline",
+      "description": "Connected build, test, and deploy stages in a continuous pipeline.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "ci",
-          "cd",
-          "pipeline",
-          "automation"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "workflow",
-          "github-actions"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "ci",
+        "cd",
+        "pipeline",
+        "automation"
+      ],
+      "synonyms": [
+        "workflow",
+        "github-actions"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -3403,40 +2563,25 @@
       "aliases": [
         "package_cube"
       ],
-      "labels": {
-        "en": "Package cube",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Isometric sealed parcel cube representing a software package.",
-        "ru": ""
-      },
+      "label": "Package cube",
+      "description": "Isometric sealed parcel cube representing a software package.",
       "categories": [
         "data"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "package",
-          "npm",
-          "artifact",
-          "module"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "bundle",
-          "library"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "package",
+        "npm",
+        "artifact",
+        "module"
+      ],
+      "synonyms": [
+        "bundle",
+        "library"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3463,40 +2608,25 @@
       "aliases": [
         "dependency_tree"
       ],
-      "labels": {
-        "en": "Dependency tree",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Root package node branching into dependent child modules.",
-        "ru": ""
-      },
+      "label": "Dependency tree",
+      "description": "Root package node branching into dependent child modules.",
       "categories": [
         "data"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "dependency",
-          "tree",
-          "packages",
-          "graph"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "deps",
-          "lockfile"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "dependency",
+        "tree",
+        "packages",
+        "graph"
+      ],
+      "synonyms": [
+        "deps",
+        "lockfile"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3523,40 +2653,25 @@
       "aliases": [
         "log_scroll"
       ],
-      "labels": {
-        "en": "Log scroll",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Unrolled parchment scroll displaying structured log lines.",
-        "ru": ""
-      },
+      "label": "Log scroll",
+      "description": "Unrolled parchment scroll displaying structured log lines.",
       "categories": [
         "observability"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "log",
-          "scroll",
-          "audit",
-          "events"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "stdout",
-          "journal"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "log",
+        "scroll",
+        "audit",
+        "events"
+      ],
+      "synonyms": [
+        "stdout",
+        "journal"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3583,40 +2698,25 @@
       "aliases": [
         "metrics_gauge"
       ],
-      "labels": {
-        "en": "Metrics gauge",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Semicircular speedometer dial with an angled telemetry needle.",
-        "ru": ""
-      },
+      "label": "Metrics gauge",
+      "description": "Semicircular speedometer dial with an angled telemetry needle.",
       "categories": [
         "observability"
       ],
       "domains": [
         "operations"
       ],
-      "keywords": {
-        "en": [
-          "metrics",
-          "gauge",
-          "telemetry",
-          "sla"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "kpi",
-          "monitor"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "metrics",
+        "gauge",
+        "telemetry",
+        "sla"
+      ],
+      "synonyms": [
+        "kpi",
+        "monitor"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -3643,40 +2743,25 @@
       "aliases": [
         "encryption_lock"
       ],
-      "labels": {
-        "en": "Encryption lock",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Padlock icon securing encrypted data and protected secrets.",
-        "ru": ""
-      },
+      "label": "Encryption lock",
+      "description": "Padlock icon securing encrypted data and protected secrets.",
       "categories": [
         "security"
       ],
       "domains": [
         "security"
       ],
-      "keywords": {
-        "en": [
-          "encryption",
-          "lock",
-          "tls",
-          "crypto"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "cipher",
-          "kms"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "encryption",
+        "lock",
+        "tls",
+        "crypto"
+      ],
+      "synonyms": [
+        "cipher",
+        "kms"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3703,40 +2788,25 @@
       "aliases": [
         "key_pair"
       ],
-      "labels": {
-        "en": "Key pair",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Two crossed keys representing public and private asymmetric keys.",
-        "ru": ""
-      },
+      "label": "Key pair",
+      "description": "Two crossed keys representing public and private asymmetric keys.",
       "categories": [
         "security"
       ],
       "domains": [
         "security"
       ],
-      "keywords": {
-        "en": [
-          "key-pair",
-          "ssh",
-          "asymmetric",
-          "pgp"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "keys",
-          "credentials"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "key-pair",
+        "ssh",
+        "asymmetric",
+        "pgp"
+      ],
+      "synonyms": [
+        "keys",
+        "credentials"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3763,40 +2833,25 @@
       "aliases": [
         "shield_auth"
       ],
-      "labels": {
-        "en": "Shield auth",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Protective shield stamped with a checkmark for verified authentication.",
-        "ru": ""
-      },
+      "label": "Shield auth",
+      "description": "Protective shield stamped with a checkmark for verified authentication.",
       "categories": [
         "security"
       ],
       "domains": [
         "security"
       ],
-      "keywords": {
-        "en": [
-          "shield",
-          "auth",
-          "oauth",
-          "rbac"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "guard",
-          "authorize"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "shield",
+        "auth",
+        "oauth",
+        "rbac"
+      ],
+      "synonyms": [
+        "guard",
+        "authorize"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -3823,40 +2878,25 @@
       "aliases": [
         "certificate_seal"
       ],
-      "labels": {
-        "en": "Certificate seal",
-        "ru": ""
-      },
-      "descriptions": {
-        "en": "Scalloped rosette seal with twin ribbons representing TLS certificates.",
-        "ru": ""
-      },
+      "label": "Certificate seal",
+      "description": "Scalloped rosette seal with twin ribbons representing TLS certificates.",
       "categories": [
         "security"
       ],
       "domains": [
         "security"
       ],
-      "keywords": {
-        "en": [
-          "certificate",
-          "seal",
-          "tls",
-          "x509"
-        ],
-        "ru": []
-      },
-      "synonyms": {
-        "en": [
-          "ca",
-          "signed"
-        ],
-        "ru": []
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "certificate",
+        "seal",
+        "tls",
+        "x509"
+      ],
+      "synonyms": [
+        "ca",
+        "signed"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",

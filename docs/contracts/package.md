@@ -2,10 +2,10 @@
 title: Package surface and distribution
 type: overview
 status: active
-updated: "2026-12-05T21:36:01Z"
-source_commit: "9650c7e7ec46"
-update_event: "user_request"
-context: "changes=XL files=44"
+updated: "2026-12-12T00:22:24Z"
+source_commit: "6e8809319cca"
+update_event: "sync"
+context: "changes=XL files=371 task=T-26"
 description: "Release 0.4.0 package identity and distribution."
 ---
 
@@ -77,7 +77,7 @@ Locus Map; see [shared scene and geometry](scene.md).
 
 The `files` allowlist includes `dist`, `assets`, `skills`, `docs`,
 `locus-draw.png`, `README.md`, `SECURITY.md` and `CONTRIBUTING.md`.
-npm also includes the MIT license.
+npm also includes the MIT license. The archive excludes `docs/catalog/` and `examples/custom-libraries/`. Links to these resources point to the matching GitHub version. The installed skill keeps the sources, scenes and previews offline.
 
 ## Commands
 
@@ -351,6 +351,8 @@ A record is refused with its file and line, and nothing is written:
 | `locus-draw library list [--project directory] [--json]` | Active configured and conventional libraries parsed statically from `library.json`; writes nothing |
 | `locus-draw library show <name> [--project directory] [--json]` | Full resolved guidance, packs, themes, components, and examples for one library; writes nothing |
 
+Bundled asset descriptors use `AssetManifestV3` with English `label`, `description` and flat term arrays. The v2 reader converts English fields on input. [Migrate CLI and API consumers](../guides/icon-packs.md#migrate-search-consumers).
+
 The Draw style file is `skills/locus-draw/assets/draw-style.iuml`, plain
 PlantUML: a `<style>` block for every diagram type and, when the C4 library is
 included before it, the library's `UpdateElementStyle`, `UpdateBoundaryStyle`
@@ -410,7 +412,9 @@ for a migration example.
 }
 ```
 
-Both keys are optional. The file name of an own style must work as a literal
+The profile also accepts optional `assetPacks` and `libraries` for [custom icons and components](../guides/custom-libraries.md). Resolve their relative paths from the directory containing the profile.
+
+All keys are optional. The file name of an own style must work as a literal
 include line in both PlantUML and `build`: no control characters, surrounding
 spaces or quotes, `$`, `%` or `!`, and no URL or `<library>` form. A space
 inside the name is fine. Each printed value carries its `source` (`project`,
@@ -433,7 +437,7 @@ that is a link to a missing file is unreadable, not absent.
 | `locus-draw example architecture-semantic-redraw [--out-dir DIR]` | The [semantic redraw](semantic-redraw.md) reference scene |
 | `locus-draw tree-spec spec.json --out output.excalidraw [--layout auto\|tree\|wide-tree\|process-flow\|horizontal-tree]` | A tree or process scene from a data-only spec; see [tree specifications](../guides/javascript-authoring.md#tree-layout-and-data-only-specs) |
 | `locus-draw semantic-redraw-spec spec.json --out output.excalidraw [--strict-edge-directions]` | A redraw scene from an older data-only spec; see [semantic redraw](semantic-redraw.md) |
-| `locus-draw assets [--pack core\|trading\|all] <command>` | Asset discovery: `packs`, `groups`, `list`, `show`, `search`, `export`; see [assets](../guides/icon-packs.md) |
+| `locus-draw assets [--pack PACK] <command>` | Asset discovery: `packs`, `groups`, `list`, `show`, `search`, `search-many`, `export`; see [assets](../guides/icon-packs.md) |
 
 Without `--out-dir`, `example` writes under `examples/out/baseline/` or
 `examples/out/architecture-semantic-redraw/` in the current directory. These commands write editable scenes only; open them in Excalidraw to

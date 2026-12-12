@@ -1,88 +1,67 @@
-import { Scene, assertDiagramHealthy, assertNativeBindings, layout, nodeCard } from "@locus-forge/locus-draw";
+import { Scene, assertDiagramHealthy, assertNativeBindings, layout } from "@locus-forge/locus-draw";
 
-const output = process.argv[2] ?? "draw-code.excalidraw";
 const scene = new Scene({ seed: 103 });
-const ink = "#203244";
-const muted = "#475b6d";
-const blue = "#245c96";
-const columnStep = 332;
-const rowY = 270;
-
-scene.text(-7, 19, "SMS notification delivery", { size: 32, family: 2, color: ink });
-
-function card(id, title, description, column, width, external = false) {
-  const placed = nodeCard(scene, {
-    id,
-    title,
-    rows: [{ id: `${id}-responsibility`, text: description, maxLines: 1, size: 16, minSize: 15 }],
-    x: 136 + column * columnStep - width / 2,
-    width,
-    padding: 16,
-    titleSize: 22,
-    titleMinSize: 20,
-    titleMaxLines: 1,
-    strict: true,
-    color: ink,
-  });
-  placed.block.translated(0, rowY - placed.bounds.centerY);
-  placed.bounds = placed.block.bounds;
-  placed.frame.strokeColor = external ? "#718293" : blue;
-  placed.frame.backgroundColor = external ? "#f4f6f8" : "#e7f1fc";
-  placed.frame.roughness = 0;
-  for (const text of placed.texts) text.fontFamily = 2;
-  placed.texts[1].strokeColor = muted;
-  return placed;
+const line = { color: "#52647A", strokeWidth: 1.4, roughness: 0 };
+function text(x, y, width, value, size, color = "#141B22") {
+  return scene.text(x, y, value, { width, size, color, align: "center", family: 2 });
 }
 
-const job = card("job-input", "Job Input", "Receives messages", 0, 204);
-const formatter = card("message-formatter", "Message Formatter", "Prepares content", 1, 250);
-const adapter = card("delivery-adapter", "Delivery Adapter", "Sends content", 2, 232);
-const gateway = card("sms-gateway", "SMS Gateway", "External system", 3.1, 184, true);
+text(0, 0, 1506, "SMS notification delivery", 18);
+function boundary(name, role, x, y, width, height) {
+  scene.rect(x, y, width, height, {
+    color: "#444444", dashed: true, roughness: 0, roundness: null, strokeWidth: 1.4,
+    backgroundColor: "transparent",
+  });
+  text(x, y + 18, width, name, 18);
+  text(x, y + 41, width, "[" + role + "]", 13);
+}
+boundary("Notification Service", "system", 0, 42, 1120, 300);
+boundary("Notification Worker", "container", 26, 126, 1068, 190);
 
-const section = layout.fitPanel(scene, [job.block, formatter.block, adapter.block].flatMap((card) => card.elements), {
-  title: "Notification Worker · process boundary",
-  padding: 18,
-  titleSize: 16,
-  color: muted,
-  group: false,
-});
-section.elements[0].strokeStyle = "dashed";
-section.elements[0].roughness = 0;
-section.elements[1].fontFamily = 2;
+function component(id, name, summary, x, width) {
+  const external = !summary;
+  const height = external ? 62 : 96;
+  const y = 248 - height / 2;
+  const frame = scene.rect(x, y, width, height, {
+    color: external ? "#8A8A8A" : "#78A8D8", backgroundColor: external ? "#576B7D" : "#85BBF0",
+    roughness: 0, strokeWidth: 1, roundness: null,
+  });
+  frame.id = id;
+  const ink = external ? "#FFFFFF" : "#111111";
+  const texts = [
+    text(x, y + 10, width, external ? "«external_system»" : "«component»", 13, ink),
+    text(x, y + 28, width, name, 18, ink),
+  ];
+  if (summary) texts.push(text(x, y + 63, width, summary, 15, ink));
+  const block = scene.group([frame, ...texts]).withBindingTarget(frame);
+  return { id, block, bounds: block.bounds, texts };
+}
 
-const system = layout.fitPanel(scene, section, {
-  title: "Notification Service · system boundary",
-  padding: 23,
-  titleSize: 16,
-  color: muted,
-  group: false,
-});
-system.elements[0].roughness = 0;
-system.elements[1].fontFamily = 2;
+const job = component("job-input", "Job Input", "Receives the message", 46, 192);
+const formatter = component("message-formatter", "Message Formatter", "Prepares message content", 420, 224);
+const adapter = component("delivery-adapter", "Delivery Adapter", "Sends prepared content", 862, 212);
+const gateway = component("sms-gateway", "SMS Gateway", null, 1348, 158);
+const blocks = [job, formatter, adapter, gateway];
 
-function connection(id, source, target, label, dx = 0) {
-  const { arrow, points, label: text } = layout.connectRouted(scene, source.block, target.block, {
-    from: "right",
-    to: "left",
-    path: "straight",
-    color: muted,
-    label,
-    labelSize: 15,
-    labelWidth: 75,
-    labelGap: 6,
-    labelOffset: { dx },
-    bindings: true,
+function link(id, source, target, caption, offset = 0) {
+  const { arrow, points } = layout.connectRouted(scene, source.block, target.block, {
+    from: "right", to: "left", path: "straight", bindings: true, color: line.color, strokeWidth: line.strokeWidth,
   });
   arrow.roughness = 0;
-  text.fontFamily = 2;
-  return { id, from: source.id, to: target.id, points, label: { id: text.id, bounds: scene.bounds([text]) } };
+  arrow.endArrowhead = "triangle";
+  const x = source.bounds.right + offset;
+  const width = target.bounds.left - x;
+  const y = source.bounds.centerY - (caption.includes("\n") ? 39 : 23);
+  const label = text(x + 14, y, width - 28, caption, 13);
+  return { id, from: source.id, to: target.id, points, label: { id: label.id, bounds: scene.bounds([label]) } };
 }
 
 const edges = [
-  connection("pass-message", job, formatter, "Message"),
-  connection("pass-content", formatter, adapter, "Prepared\ncontent"),
-  connection("send-to-gateway", adapter, gateway, "Sends via\nHTTPS", 10),
+  link("pass-message", job, formatter, "Passes message"),
+  link("pass-content", formatter, adapter, "Passes prepared content"),
+  link("send-to-gateway", adapter, gateway, "Sends prepared content\n[HTTPS]", 48),
 ];
-assertDiagramHealthy({ cards: [job, formatter, adapter, gateway], edges });
+
+assertDiagramHealthy({ blocks, edges });
 assertNativeBindings(scene.elements);
-scene.write(output);
+scene.write(process.argv[2] ?? "draw-code.excalidraw");

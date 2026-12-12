@@ -43,8 +43,7 @@ canonical source printing preserves them. PlantUML ignores most `LM_*` metadata
 and cannot verify Draw layout, rendering or claims.
 
 Runtime, installation, the preview stub and command outputs belong to
-[runtime](runtime.md). See [descriptions](descriptions.md) for element copy and
-[bundled examples](../SKILL.md#bundled-examples) for complete sources and PNGs.
+[runtime](runtime.md). See [descriptions](descriptions.md) for element text and citations.
 
 ## File shape
 

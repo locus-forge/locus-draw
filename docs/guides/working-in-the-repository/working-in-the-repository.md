@@ -2,10 +2,10 @@
 title: Working in the Locus Draw repository
 type: guide
 status: active
-updated: "2026-12-04T23:15:00Z"
-source_commit: "806afb18c2fd"
+updated: "2026-12-12T00:22:24Z"
+source_commit: "6e8809319cca"
 update_event: "sync"
-context: "changes=M files=6"
+context: "changes=XL files=371 task=T-26"
 description: "Illustrated map and workflows for the Locus Draw source checkout."
 ---
 
@@ -62,7 +62,7 @@ See [Contributing](../../../CONTRIBUTING.md) for branch and integration rules.
 For a documentation change, edit the owning guide or the
 [packaged skill](../../../skills/locus-draw/SKILL.md). If its source diagram
 changes, rebuild the scene and PNG and verify the guide's links.
-The [diagram type catalog](../../../skills/locus-draw/SKILL.md#choose-the-diagram-type)
+The [diagram type catalog](../../../docs/catalog/README.md)
 links to the source and build command for each shipped skill example.
 
 ## Rebuild these figures

@@ -59,6 +59,8 @@ track the file in Git. If the repository ignores the entire `.locus/`
 directory, use a contents rule such as `**/.locus/*` and add the exception
 `!/.locus/locus.draw.json`.
 
+For [icon lookup](icon-catalog.md), resolve pack and library paths from the profile directory. Only configure local folders you have installed. Discovery does not import components or themes.
+
 Use strict JSON with the optional keys `method`, `style`, `assetPacks`, and
 `libraries`. Remove a key to inherit its value from the next level.
 
@@ -66,10 +68,11 @@ Use strict JSON with the optional keys `method`, `style`, `assetPacks`, and
 {
   "method": "js",
   "style": "handwritten",
+  "assetPacks": [{ "name": "science", "path": "../packs/science-pack" }],
   "libraries": [
     {
       "name": "football-tactics",
-      "path": "../examples/custom-libraries/football-tactics"
+      "path": "../libraries/football-tactics"
     }
   ]
 }

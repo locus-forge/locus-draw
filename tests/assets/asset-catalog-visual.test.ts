@@ -9,7 +9,6 @@ const PACKS = ["core", "trading"] as const;
 
 interface CaptureRecord {
   html: string;
-  html_sha256: string;
   png: string;
   png_sha256: string;
   pixel_width: number;
@@ -58,7 +57,24 @@ describe("asset catalog visual evidence", () => {
     }
   });
 
-  it("pins reviewed PNG bytes and dimensions to renderer provenance", () => {
+  it("matches current English cards to the artwork and label in all four packs", () => {
+    for (const pack of ["core", "trading", "general", "tech"]) {
+      const pages = pack === "core" ? ["core", "architecture"] : [pack];
+      const html = pages.map(dir => readFileSync(join(REVIEW_ROOT, dir, "index.html"), "utf8")).join("\n");
+      const cards = [...html.matchAll(/<article [^>]*data-asset-id="([^"]+)">([\s\S]*?)<\/article>/gu)];
+      const { assets } = JSON.parse(readFileSync(join(ROOT, "assets", pack, "manifest.json"), "utf8"));
+      expect(cards).toHaveLength(assets.length);
+      expect(html).not.toMatch(/lang="ru"|[\p{Script=Cyrillic}]/u);
+      for (const item of assets) {
+        const matches = cards.filter(([, id]) => id === item.id);
+        expect(matches).toHaveLength(1);
+        expect(matches[0][2]).toContain("/assets/" + pack + "/svg/" + item.filename + '"');
+        expect(matches[0][2]).toContain("<h2>" + item.label.replaceAll("&", "&amp;") + "</h2>");
+      }
+    }
+  });
+
+  it("preserves the two historical PNG captures independently of current English HTML", () => {
     expect(provenance.schema_version).toBe(1);
     expect(provenance.catalog_sha256).toMatch(/^[0-9a-f]{64}$/u);
     expect(provenance.direct_review).toEqual(expect.objectContaining({
@@ -68,10 +84,8 @@ describe("asset catalog visual evidence", () => {
 
     for (const pack of PACKS) {
       const capture = provenance.captures[pack];
-      const html = readFileSync(join(REVIEW_ROOT, capture.html));
       const png = readFileSync(join(REVIEW_ROOT, capture.png));
 
-      expect(sha256(html)).toBe(capture.html_sha256);
       expect(sha256(png)).toBe(capture.png_sha256);
       expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
       expect(png.readUInt32BE(16)).toBe(capture.pixel_width);

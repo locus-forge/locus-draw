@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "taxonomy_version": 1,
   "pack": "core",
   "assets": [
@@ -18,48 +18,25 @@
       "aliases": [
         "robot_agent"
       ],
-      "labels": {
-        "en": "Robot Agent",
-        "ru": "Робот-агент"
-      },
-      "descriptions": {
-        "en": "Robot head representing an autonomous software agent.",
-        "ru": "Голова робота, обозначающая автономного программного агента."
-      },
+      "label": "Robot Agent",
+      "description": "Robot head representing an autonomous software agent.",
       "categories": [
         "actor"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "robot",
-          "agent",
-          "actor",
-          "ai-agents"
-        ],
-        "ru": [
-          "робот",
-          "агент",
-          "участник",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "autonomous agent",
-          "software robot"
-        ],
-        "ru": [
-          "автономный агент",
-          "программный робот"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "robot",
+        "agent",
+        "actor",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "autonomous agent",
+        "software robot"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -86,50 +63,25 @@
       "aliases": [
         "llm_chat"
       ],
-      "labels": {
-        "en": "LLM Chat",
-        "ru": "Чат с языковой моделью"
-      },
-      "descriptions": {
-        "en": "Chat interface for a conversation with a large language model.",
-        "ru": "Интерфейс диалога с большой языковой моделью."
-      },
+      "label": "LLM Chat",
+      "description": "Chat interface for a conversation with a large language model.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "llm",
-          "chat",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "чат",
-          "с",
-          "языковой",
-          "моделью",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "AI conversation",
-          "language model chat"
-        ],
-        "ru": [
-          "диалог с ИИ",
-          "переписка с языковой моделью"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "llm",
+        "chat",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "AI conversation",
+        "language model chat"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -157,47 +109,24 @@
       "aliases": [
         "agent_planner"
       ],
-      "labels": {
-        "en": "Agent Planner",
-        "ru": "Планировщик агента"
-      },
-      "descriptions": {
-        "en": "Agent paired with a checklist of planned steps.",
-        "ru": "Агент рядом с контрольным списком запланированных шагов."
-      },
+      "label": "Agent Planner",
+      "description": "Agent paired with a checklist of planned steps.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "agent",
-          "planner",
-          "ai-agents"
-        ],
-        "ru": [
-          "планировщик",
-          "агента",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "task planning agent",
-          "agent plan"
-        ],
-        "ru": [
-          "агент-планировщик",
-          "план действий агента"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "agent",
+        "planner",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "task planning agent",
+        "agent plan"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -225,48 +154,25 @@
       "aliases": [
         "tool_call"
       ],
-      "labels": {
-        "en": "Tool Call",
-        "ru": "Вызов инструмента"
-      },
-      "descriptions": {
-        "en": "Tool or wrench invoked by an agent action.",
-        "ru": "Инструмент или ключ, вызываемый действием агента."
-      },
+      "label": "Tool Call",
+      "description": "Tool or wrench invoked by an agent action.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "tool",
-          "call",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "вызов",
-          "инструмента",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "tool invocation",
-          "agent action"
-        ],
-        "ru": [
-          "вызов функции",
-          "действие инструмента"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "tool",
+        "call",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "tool invocation",
+        "agent action"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -294,48 +200,25 @@
       "aliases": [
         "function_router"
       ],
-      "labels": {
-        "en": "Function Router",
-        "ru": "Маршрутизатор функций"
-      },
-      "descriptions": {
-        "en": "Central router branching toward multiple callable functions.",
-        "ru": "Центральный маршрутизатор с ветвями к нескольким вызываемым функциям."
-      },
+      "label": "Function Router",
+      "description": "Central router branching toward multiple callable functions.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "function",
-          "router",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "маршрутизатор",
-          "функций",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "function dispatch",
-          "tool router"
-        ],
-        "ru": [
-          "диспетчер функций",
-          "маршрутизация инструментов"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "function",
+        "router",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "function dispatch",
+        "tool router"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -363,49 +246,25 @@
       "aliases": [
         "rag_retriever"
       ],
-      "labels": {
-        "en": "RAG Retriever",
-        "ru": "Поиск контекста RAG"
-      },
-      "descriptions": {
-        "en": "Documents being retrieved as context for a language model.",
-        "ru": "Документы, извлекаемые как контекст для языковой модели."
-      },
+      "label": "RAG Retriever",
+      "description": "Documents being retrieved as context for a language model.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "rag",
-          "retriever",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "поиск",
-          "контекста",
-          "rag",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "context retrieval",
-          "document retriever"
-        ],
-        "ru": [
-          "поиск документов",
-          "извлечение контекста"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "rag",
+        "retriever",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "context retrieval",
+        "document retriever"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -433,48 +292,25 @@
       "aliases": [
         "prompt_template"
       ],
-      "labels": {
-        "en": "Prompt Template",
-        "ru": "Шаблон промпта"
-      },
-      "descriptions": {
-        "en": "Prompt card containing reusable variable placeholders.",
-        "ru": "Карточка промпта с повторно используемыми переменными."
-      },
+      "label": "Prompt Template",
+      "description": "Prompt card containing reusable variable placeholders.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "prompt",
-          "template",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "шаблон",
-          "промпта",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "prompt pattern",
-          "instruction template"
-        ],
-        "ru": [
-          "шаблон инструкции",
-          "промпт с переменными"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "prompt",
+        "template",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "prompt pattern",
+        "instruction template"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -502,48 +338,25 @@
       "aliases": [
         "context_window"
       ],
-      "labels": {
-        "en": "Context Window",
-        "ru": "Контекстное окно"
-      },
-      "descriptions": {
-        "en": "Bounded stack of messages or documents available to a model.",
-        "ru": "Ограниченная стопка сообщений или документов, доступных модели."
-      },
+      "label": "Context Window",
+      "description": "Bounded stack of messages or documents available to a model.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "context",
-          "window",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "контекстное",
-          "окно",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "model context",
-          "token window"
-        ],
-        "ru": [
-          "контекст модели",
-          "окно токенов"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "context",
+        "window",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "model context",
+        "token window"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -571,49 +384,25 @@
       "aliases": [
         "multi_agent_orchestrator"
       ],
-      "labels": {
-        "en": "Multi Agent Orchestrator",
-        "ru": "Оркестратор нескольких агентов"
-      },
-      "descriptions": {
-        "en": "Central coordinator connected to several collaborating agents.",
-        "ru": "Центральный координатор, соединённый с несколькими совместно работающими агентами."
-      },
+      "label": "Multi Agent Orchestrator",
+      "description": "Central coordinator connected to several collaborating agents.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "multi",
-          "agent",
-          "orchestrator",
-          "ai-agents"
-        ],
-        "ru": [
-          "оркестратор",
-          "нескольких",
-          "агентов",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "agent coordinator",
-          "agent swarm controller"
-        ],
-        "ru": [
-          "координатор агентов",
-          "управление группой агентов"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "multi",
+        "agent",
+        "orchestrator",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "agent coordinator",
+        "agent swarm controller"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -640,47 +429,24 @@
       "aliases": [
         "agent_debate"
       ],
-      "labels": {
-        "en": "Agent Debate",
-        "ru": "Дискуссия агентов"
-      },
-      "descriptions": {
-        "en": "Multiple agents exchanging competing arguments or proposals.",
-        "ru": "Несколько агентов обмениваются конкурирующими аргументами или предложениями."
-      },
+      "label": "Agent Debate",
+      "description": "Multiple agents exchanging competing arguments or proposals.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "agent",
-          "debate",
-          "ai-agents"
-        ],
-        "ru": [
-          "дискуссия",
-          "агентов",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "multi-agent discussion",
-          "agent deliberation"
-        ],
-        "ru": [
-          "обсуждение агентов",
-          "совещание агентов"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "agent",
+        "debate",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "multi-agent discussion",
+        "agent deliberation"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -708,14 +474,8 @@
       "aliases": [
         "monitoring_dashboard"
       ],
-      "labels": {
-        "en": "Monitoring Dashboard",
-        "ru": "Панель мониторинга"
-      },
-      "descriptions": {
-        "en": "Dashboard screen combining several model and system metrics.",
-        "ru": "Экран панели, объединяющий несколько метрик модели и системы."
-      },
+      "label": "Monitoring Dashboard",
+      "description": "Dashboard screen combining several model and system metrics.",
       "categories": [
         "observability"
       ],
@@ -723,36 +483,18 @@
         "operations",
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "monitoring",
-          "dashboard",
-          "observability",
-          "operations",
-          "machine-learning"
-        ],
-        "ru": [
-          "панель",
-          "мониторинга",
-          "наблюдаемость",
-          "операции",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "metrics dashboard",
-          "system monitoring"
-        ],
-        "ru": [
-          "панель метрик",
-          "мониторинг системы"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "monitoring",
+        "dashboard",
+        "observability",
+        "operations",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "metrics dashboard",
+        "system monitoring"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -780,47 +522,24 @@
       "aliases": [
         "model_deployment"
       ],
-      "labels": {
-        "en": "Model Deployment",
-        "ru": "Развёртывание модели"
-      },
-      "descriptions": {
-        "en": "Model or chip launched into a serving environment.",
-        "ru": "Модель или чип, запускаемый в среду обслуживания."
-      },
+      "label": "Model Deployment",
+      "description": "Model or chip launched into a serving environment.",
       "categories": [
         "model"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "model",
-          "deployment",
-          "machine-learning"
-        ],
-        "ru": [
-          "развёртывание",
-          "модели",
-          "модель",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "model release",
-          "serving deployment"
-        ],
-        "ru": [
-          "публикация модели",
-          "запуск модели в продакшен"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "model",
+        "deployment",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "model release",
+        "serving deployment"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -848,48 +567,25 @@
       "aliases": [
         "rollback_version"
       ],
-      "labels": {
-        "en": "Rollback Version",
-        "ru": "Откат версии"
-      },
-      "descriptions": {
-        "en": "Backward arrow returning software or a model to an earlier version.",
-        "ru": "Стрелка назад, возвращающая программу или модель к предыдущей версии."
-      },
+      "label": "Rollback Version",
+      "description": "Backward arrow returning software or a model to an earlier version.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "rollback",
-          "version",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "откат",
-          "версии",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "version revert",
-          "restore previous version"
-        ],
-        "ru": [
-          "возврат версии",
-          "восстановление предыдущей версии"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "rollback",
+        "version",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "version revert",
+        "restore previous version"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -917,48 +613,25 @@
       "aliases": [
         "confusion_matrix"
       ],
-      "labels": {
-        "en": "Confusion Matrix",
-        "ru": "Матрица ошибок"
-      },
-      "descriptions": {
-        "en": "Two-by-two classification matrix of predicted and actual outcomes.",
-        "ru": "Матрица классификации два на два для предсказанных и фактических исходов."
-      },
+      "label": "Confusion Matrix",
+      "description": "Two-by-two classification matrix of predicted and actual outcomes.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "confusion",
-          "matrix",
-          "evaluation",
-          "machine-learning"
-        ],
-        "ru": [
-          "матрица",
-          "ошибок",
-          "оценка",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "classification matrix",
-          "prediction error table"
-        ],
-        "ru": [
-          "матрица классификации",
-          "таблица ошибок предсказания"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "confusion",
+        "matrix",
+        "evaluation",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "classification matrix",
+        "prediction error table"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -986,48 +659,25 @@
       "aliases": [
         "roc_curve"
       ],
-      "labels": {
-        "en": "ROC Curve",
-        "ru": "ROC-кривая"
-      },
-      "descriptions": {
-        "en": "Receiver operating characteristic curve plotted against a diagonal baseline.",
-        "ru": "ROC-кривая, построенная относительно диагональной базовой линии."
-      },
+      "label": "ROC Curve",
+      "description": "Receiver operating characteristic curve plotted against a diagonal baseline.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "roc",
-          "curve",
-          "evaluation",
-          "machine-learning"
-        ],
-        "ru": [
-          "roc",
-          "кривая",
-          "оценка",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "classifier ROC",
-          "true false positive curve"
-        ],
-        "ru": [
-          "график качества классификатора",
-          "кривая истинных и ложных срабатываний"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "roc",
+        "curve",
+        "evaluation",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "classifier ROC",
+        "true false positive curve"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -1055,51 +705,26 @@
       "aliases": [
         "precision_recall_balance"
       ],
-      "labels": {
-        "en": "Precision Recall Balance",
-        "ru": "Баланс точности и полноты"
-      },
-      "descriptions": {
-        "en": "Balance scale comparing precision with recall.",
-        "ru": "Весы, сравнивающие точность с полнотой."
-      },
+      "label": "Precision Recall Balance",
+      "description": "Balance scale comparing precision with recall.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "precision",
-          "recall",
-          "balance",
-          "evaluation",
-          "machine-learning"
-        ],
-        "ru": [
-          "баланс",
-          "точности",
-          "и",
-          "полноты",
-          "оценка",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "precision recall tradeoff",
-          "classification balance"
-        ],
-        "ru": [
-          "компромисс точности и полноты",
-          "баланс классификации"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "precision",
+        "recall",
+        "balance",
+        "evaluation",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "precision recall tradeoff",
+        "classification balance"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -1126,48 +751,25 @@
       "aliases": [
         "model_training"
       ],
-      "labels": {
-        "en": "Model Training",
-        "ru": "Обучение модели"
-      },
-      "descriptions": {
-        "en": "Model learning process driven by data and optimization.",
-        "ru": "Процесс обучения модели на данных с помощью оптимизации."
-      },
+      "label": "Model Training",
+      "description": "Model learning process driven by data and optimization.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "model",
-          "training",
-          "evaluation",
-          "machine-learning"
-        ],
-        "ru": [
-          "обучение",
-          "модели",
-          "оценка",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "machine learning training",
-          "fit model"
-        ],
-        "ru": [
-          "обучение машинной модели",
-          "подгонка модели"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "model",
+        "training",
+        "evaluation",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "machine learning training",
+        "fit model"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -1194,48 +796,25 @@
       "aliases": [
         "model_validation"
       ],
-      "labels": {
-        "en": "Model Validation",
-        "ru": "Валидация модели"
-      },
-      "descriptions": {
-        "en": "Model checked against acceptance or evaluation criteria.",
-        "ru": "Модель, проверяемая по критериям приёмки или оценки."
-      },
+      "label": "Model Validation",
+      "description": "Model checked against acceptance or evaluation criteria.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "model",
-          "validation",
-          "evaluation",
-          "machine-learning"
-        ],
-        "ru": [
-          "валидация",
-          "модели",
-          "оценка",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "model evaluation",
-          "validation check"
-        ],
-        "ru": [
-          "оценка модели",
-          "проверка модели"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "model",
+        "validation",
+        "evaluation",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "model evaluation",
+        "validation check"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -1262,48 +841,25 @@
       "aliases": [
         "experiment_flask"
       ],
-      "labels": {
-        "en": "Experiment Flask",
-        "ru": "Колба эксперимента"
-      },
-      "descriptions": {
-        "en": "Laboratory flask representing a controlled experiment.",
-        "ru": "Лабораторная колба, обозначающая контролируемый эксперимент."
-      },
+      "label": "Experiment Flask",
+      "description": "Laboratory flask representing a controlled experiment.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "experiment",
-          "flask",
-          "evaluation",
-          "machine-learning"
-        ],
-        "ru": [
-          "колба",
-          "эксперимента",
-          "оценка",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "experiment trial",
-          "research test"
-        ],
-        "ru": [
-          "экспериментальный запуск",
-          "исследовательский тест"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "experiment",
+        "flask",
+        "evaluation",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "experiment trial",
+        "research test"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -1330,48 +886,25 @@
       "aliases": [
         "hypothesis_lightbulb"
       ],
-      "labels": {
-        "en": "Hypothesis Lightbulb",
-        "ru": "Лампочка гипотезы"
-      },
-      "descriptions": {
-        "en": "Lightbulb representing a proposed hypothesis or new idea.",
-        "ru": "Лампочка, обозначающая предложенную гипотезу или новую идею."
-      },
+      "label": "Hypothesis Lightbulb",
+      "description": "Lightbulb representing a proposed hypothesis or new idea.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "hypothesis",
-          "lightbulb",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "лампочка",
-          "гипотезы",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "research hypothesis",
-          "testable idea"
-        ],
-        "ru": [
-          "исследовательская гипотеза",
-          "проверяемая идея"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "hypothesis",
+        "lightbulb",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "research hypothesis",
+        "testable idea"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -1398,48 +931,25 @@
       "aliases": [
         "optimization_sliders"
       ],
-      "labels": {
-        "en": "Optimization Sliders",
-        "ru": "Ползунки оптимизации"
-      },
-      "descriptions": {
-        "en": "Adjustable sliders representing parameter optimization.",
-        "ru": "Регулируемые ползунки, обозначающие оптимизацию параметров."
-      },
+      "label": "Optimization Sliders",
+      "description": "Adjustable sliders representing parameter optimization.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "optimization",
-          "sliders",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "ползунки",
-          "оптимизации",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "parameter tuning",
-          "optimization controls"
-        ],
-        "ru": [
-          "настройка параметров",
-          "управление оптимизацией"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "optimization",
+        "sliders",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "parameter tuning",
+        "optimization controls"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -1466,14 +976,8 @@
       "aliases": [
         "signal_quality_magnifier"
       ],
-      "labels": {
-        "en": "Signal Quality Magnifier",
-        "ru": "Проверка качества сигнала"
-      },
-      "descriptions": {
-        "en": "Magnifying glass inspecting the quality of a measured signal.",
-        "ru": "Лупа, исследующая качество измеренного сигнала."
-      },
+      "label": "Signal Quality Magnifier",
+      "description": "Magnifying glass inspecting the quality of a measured signal.",
       "categories": [
         "observability"
       ],
@@ -1481,38 +985,19 @@
         "operations",
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "signal",
-          "quality",
-          "magnifier",
-          "observability",
-          "operations",
-          "machine-learning"
-        ],
-        "ru": [
-          "проверка",
-          "качества",
-          "сигнала",
-          "наблюдаемость",
-          "операции",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "signal inspection",
-          "quality analysis"
-        ],
-        "ru": [
-          "проверка сигнала",
-          "анализ качества"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "signal",
+        "quality",
+        "magnifier",
+        "observability",
+        "operations",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "signal inspection",
+        "quality analysis"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -1539,47 +1024,24 @@
       "aliases": [
         "model_refresh"
       ],
-      "labels": {
-        "en": "Model Refresh",
-        "ru": "Обновление модели"
-      },
-      "descriptions": {
-        "en": "Circular refresh action updating a deployed or stored model.",
-        "ru": "Круговое действие обновления развёрнутой или сохранённой модели."
-      },
+      "label": "Model Refresh",
+      "description": "Circular refresh action updating a deployed or stored model.",
       "categories": [
         "model"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "model",
-          "refresh",
-          "machine-learning"
-        ],
-        "ru": [
-          "обновление",
-          "модели",
-          "модель",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "model update",
-          "retrain refresh"
-        ],
-        "ru": [
-          "обновление модели",
-          "переобучение модели"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "model",
+        "refresh",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "model update",
+        "retrain refresh"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -1607,14 +1069,8 @@
       "aliases": [
         "guardrails"
       ],
-      "labels": {
-        "en": "Guardrails",
-        "ru": "Защитные ограничения"
-      },
-      "descriptions": {
-        "en": "Protective rails constraining an AI response or action.",
-        "ru": "Защитные ограждения, ограничивающие ответ или действие ИИ."
-      },
+      "label": "Guardrails",
+      "description": "Protective rails constraining an AI response or action.",
       "categories": [
         "security"
       ],
@@ -1622,33 +1078,16 @@
         "security",
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "guardrails",
-          "security",
-          "ai-agents"
-        ],
-        "ru": [
-          "защитные",
-          "ограничения",
-          "безопасность",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "AI safety constraints",
-          "response boundaries"
-        ],
-        "ru": [
-          "ограничения безопасности ИИ",
-          "границы ответа"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "guardrails",
+        "security",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "AI safety constraints",
+        "response boundaries"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1675,48 +1114,25 @@
       "aliases": [
         "human_review"
       ],
-      "labels": {
-        "en": "Human Review",
-        "ru": "Проверка человеком"
-      },
-      "descriptions": {
-        "en": "Person checking and approving an automated result.",
-        "ru": "Человек проверяет и утверждает автоматический результат."
-      },
+      "label": "Human Review",
+      "description": "Person checking and approving an automated result.",
       "categories": [
         "actor"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "human",
-          "review",
-          "actor",
-          "ai-agents"
-        ],
-        "ru": [
-          "проверка",
-          "человеком",
-          "участник",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "human approval",
-          "manual verification"
-        ],
-        "ru": [
-          "ручное согласование",
-          "проверка оператором"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "human",
+        "review",
+        "actor",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "human approval",
+        "manual verification"
+      ],
+      "negative_keywords": [],
       "visual_kind": "actor",
       "provenance": {
         "source_kind": "project-authored",
@@ -1743,14 +1159,8 @@
       "aliases": [
         "compliance_scale"
       ],
-      "labels": {
-        "en": "Compliance Scale",
-        "ru": "Весы соответствия"
-      },
-      "descriptions": {
-        "en": "Balance scale representing policy or regulatory compliance.",
-        "ru": "Весы, обозначающие соответствие политике или требованиям регулятора."
-      },
+      "label": "Compliance Scale",
+      "description": "Balance scale representing policy or regulatory compliance.",
       "categories": [
         "security"
       ],
@@ -1758,34 +1168,17 @@
         "security",
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "compliance",
-          "scale",
-          "security",
-          "ai-agents"
-        ],
-        "ru": [
-          "весы",
-          "соответствия",
-          "безопасность",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "policy compliance",
-          "regulatory check"
-        ],
-        "ru": [
-          "соответствие политике",
-          "регуляторная проверка"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "compliance",
+        "scale",
+        "security",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "policy compliance",
+        "regulatory check"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1812,14 +1205,8 @@
       "aliases": [
         "audit_log"
       ],
-      "labels": {
-        "en": "Audit Log",
-        "ru": "Журнал аудита"
-      },
-      "descriptions": {
-        "en": "Ordered record of actions available for audit and traceability.",
-        "ru": "Упорядоченная запись действий для аудита и отслеживания."
-      },
+      "label": "Audit Log",
+      "description": "Ordered record of actions available for audit and traceability.",
       "categories": [
         "observability"
       ],
@@ -1827,36 +1214,18 @@
         "operations",
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "audit",
-          "log",
-          "observability",
-          "operations",
-          "machine-learning"
-        ],
-        "ru": [
-          "журнал",
-          "аудита",
-          "наблюдаемость",
-          "операции",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "activity history",
-          "audit trail"
-        ],
-        "ru": [
-          "история действий",
-          "аудиторский след"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "audit",
+        "log",
+        "observability",
+        "operations",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "activity history",
+        "audit trail"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -1883,14 +1252,8 @@
       "aliases": [
         "kill_switch"
       ],
-      "labels": {
-        "en": "Kill Switch",
-        "ru": "Аварийный выключатель"
-      },
-      "descriptions": {
-        "en": "Emergency control that immediately stops an automated system.",
-        "ru": "Аварийный элемент управления, немедленно останавливающий автоматическую систему."
-      },
+      "label": "Kill Switch",
+      "description": "Emergency control that immediately stops an automated system.",
       "categories": [
         "security"
       ],
@@ -1898,34 +1261,17 @@
         "security",
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "kill",
-          "switch",
-          "security",
-          "ai-agents"
-        ],
-        "ru": [
-          "аварийный",
-          "выключатель",
-          "безопасность",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "emergency stop",
-          "shutdown control"
-        ],
-        "ru": [
-          "аварийная остановка",
-          "экстренное отключение"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "kill",
+        "switch",
+        "security",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "emergency stop",
+        "shutdown control"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -1954,14 +1300,8 @@
       "aliases": [
         "pii_masking"
       ],
-      "labels": {
-        "en": "PII Masking",
-        "ru": "Маскирование персональных данных"
-      },
-      "descriptions": {
-        "en": "Identity card or personal fields obscured to protect private data.",
-        "ru": "Удостоверение или персональные поля скрыты для защиты личных данных."
-      },
+      "label": "PII Masking",
+      "description": "Identity card or personal fields obscured to protect private data.",
       "categories": [
         "security"
       ],
@@ -1969,35 +1309,17 @@
         "security",
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "pii",
-          "masking",
-          "security",
-          "ai-agents"
-        ],
-        "ru": [
-          "маскирование",
-          "персональных",
-          "данных",
-          "безопасность",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "personal data redaction",
-          "privacy masking"
-        ],
-        "ru": [
-          "скрытие персональных данных",
-          "обезличивание"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "pii",
+        "masking",
+        "security",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "personal data redaction",
+        "privacy masking"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2025,14 +1347,8 @@
       "aliases": [
         "sandbox_executor"
       ],
-      "labels": {
-        "en": "Sandbox Executor",
-        "ru": "Исполнитель в песочнице"
-      },
-      "descriptions": {
-        "en": "Code or command executing inside an isolated protected container.",
-        "ru": "Код или команда выполняется внутри изолированного защищённого контейнера."
-      },
+      "label": "Sandbox Executor",
+      "description": "Code or command executing inside an isolated protected container.",
       "categories": [
         "security"
       ],
@@ -2040,35 +1356,17 @@
         "security",
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "sandbox",
-          "executor",
-          "security",
-          "ai-agents"
-        ],
-        "ru": [
-          "исполнитель",
-          "в",
-          "песочнице",
-          "безопасность",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "isolated execution",
-          "secure code runner"
-        ],
-        "ru": [
-          "изолированное выполнение",
-          "защищённый запуск кода"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "sandbox",
+        "executor",
+        "security",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "isolated execution",
+        "secure code runner"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -2095,48 +1393,25 @@
       "aliases": [
         "confidence_meter"
       ],
-      "labels": {
-        "en": "Confidence Meter",
-        "ru": "Индикатор уверенности"
-      },
-      "descriptions": {
-        "en": "Gauge displaying a model or prediction confidence level.",
-        "ru": "Шкала, показывающая уровень уверенности модели или прогноза."
-      },
+      "label": "Confidence Meter",
+      "description": "Gauge displaying a model or prediction confidence level.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "confidence",
-          "meter",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "индикатор",
-          "уверенности",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "confidence score",
-          "certainty gauge"
-        ],
-        "ru": [
-          "оценка уверенности",
-          "шкала достоверности"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "confidence",
+        "meter",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "confidence score",
+        "certainty gauge"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -2163,49 +1438,25 @@
       "aliases": [
         "brain_ai"
       ],
-      "labels": {
-        "en": "Brain AI",
-        "ru": "Мозг искусственного интеллекта"
-      },
-      "descriptions": {
-        "en": "Brain motif representing artificial intelligence and reasoning.",
-        "ru": "Образ мозга, обозначающий искусственный интеллект и рассуждение."
-      },
+      "label": "Brain AI",
+      "description": "Brain motif representing artificial intelligence and reasoning.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "brain",
-          "ai",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "мозг",
-          "искусственного",
-          "интеллекта",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "artificial intelligence",
-          "machine reasoning"
-        ],
-        "ru": [
-          "искусственный интеллект",
-          "машинное рассуждение"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "brain",
+        "ai",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "artificial intelligence",
+        "machine reasoning"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2232,48 +1483,25 @@
       "aliases": [
         "chat_message"
       ],
-      "labels": {
-        "en": "Chat Message",
-        "ru": "Сообщение чата"
-      },
-      "descriptions": {
-        "en": "Single speech bubble representing a chat message.",
-        "ru": "Одиночное речевое облако, обозначающее сообщение чата."
-      },
+      "label": "Chat Message",
+      "description": "Single speech bubble representing a chat message.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "chat",
-          "message",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "сообщение",
-          "чата",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "conversation message",
-          "speech bubble"
-        ],
-        "ru": [
-          "сообщение диалога",
-          "реплика чата"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "chat",
+        "message",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "conversation message",
+        "speech bubble"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -2300,48 +1528,25 @@
       "aliases": [
         "api_connector"
       ],
-      "labels": {
-        "en": "API Connector",
-        "ru": "Коннектор API"
-      },
-      "descriptions": {
-        "en": "Connector linking a system to an application programming interface.",
-        "ru": "Коннектор, связывающий систему с программным интерфейсом."
-      },
+      "label": "API Connector",
+      "description": "Connector linking a system to an application programming interface.",
       "categories": [
         "service"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "api",
-          "connector",
-          "service",
-          "data"
-        ],
-        "ru": [
-          "коннектор",
-          "api",
-          "сервис",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "API integration",
-          "service connector"
-        ],
-        "ru": [
-          "интеграция API",
-          "подключение сервиса"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "api",
+        "connector",
+        "service",
+        "data"
+      ],
+      "synonyms": [
+        "API integration",
+        "service connector"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2368,48 +1573,25 @@
       "aliases": [
         "server_stack"
       ],
-      "labels": {
-        "en": "Server Stack",
-        "ru": "Стек серверов"
-      },
-      "descriptions": {
-        "en": "Stack of server units representing compute infrastructure.",
-        "ru": "Стопка серверных блоков, обозначающая вычислительную инфраструктуру."
-      },
+      "label": "Server Stack",
+      "description": "Stack of server units representing compute infrastructure.",
       "categories": [
         "service"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "server",
-          "stack",
-          "service",
-          "data"
-        ],
-        "ru": [
-          "стек",
-          "серверов",
-          "сервис",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "server infrastructure",
-          "compute stack"
-        ],
-        "ru": [
-          "серверная инфраструктура",
-          "вычислительный стек"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "server",
+        "stack",
+        "service",
+        "data"
+      ],
+      "synonyms": [
+        "server infrastructure",
+        "compute stack"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2436,46 +1618,24 @@
       "aliases": [
         "cloud_data"
       ],
-      "labels": {
-        "en": "Cloud Data",
-        "ru": "Облачные данные"
-      },
-      "descriptions": {
-        "en": "Cloud containing or exchanging stored data.",
-        "ru": "Облако, содержащее или передающее сохранённые данные."
-      },
+      "label": "Cloud Data",
+      "description": "Cloud containing or exchanging stored data.",
       "categories": [
         "service"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "cloud",
-          "data",
-          "service"
-        ],
-        "ru": [
-          "облачные",
-          "данные",
-          "сервис"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "cloud storage",
-          "hosted data"
-        ],
-        "ru": [
-          "облачное хранилище",
-          "данные в облаке"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "cloud",
+        "data",
+        "service"
+      ],
+      "synonyms": [
+        "cloud storage",
+        "hosted data"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -2502,46 +1662,24 @@
       "aliases": [
         "streaming_data"
       ],
-      "labels": {
-        "en": "Streaming Data",
-        "ru": "Потоковые данные"
-      },
-      "descriptions": {
-        "en": "Continuous sequence of data records moving through a system.",
-        "ru": "Непрерывная последовательность записей данных, проходящая через систему."
-      },
+      "label": "Streaming Data",
+      "description": "Continuous sequence of data records moving through a system.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "streaming",
-          "data",
-          "pipeline"
-        ],
-        "ru": [
-          "потоковые",
-          "данные",
-          "конвейер"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "data stream",
-          "real-time data"
-        ],
-        "ru": [
-          "поток данных",
-          "данные реального времени"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "streaming",
+        "data",
+        "pipeline"
+      ],
+      "synonyms": [
+        "data stream",
+        "real-time data"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -2569,45 +1707,23 @@
       "aliases": [
         "data_lake"
       ],
-      "labels": {
-        "en": "Data Lake",
-        "ru": "Озеро данных"
-      },
-      "descriptions": {
-        "en": "Lake-like data repository containing raw data blocks.",
-        "ru": "Похожее на озеро хранилище с блоками необработанных данных."
-      },
+      "label": "Data Lake",
+      "description": "Lake-like data repository containing raw data blocks.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "data",
-          "lake"
-        ],
-        "ru": [
-          "озеро",
-          "данных",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "raw data repository",
-          "lake storage"
-        ],
-        "ru": [
-          "хранилище сырых данных",
-          "озёрное хранилище"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "data",
+        "lake"
+      ],
+      "synonyms": [
+        "raw data repository",
+        "lake storage"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -2635,45 +1751,23 @@
       "aliases": [
         "data_warehouse"
       ],
-      "labels": {
-        "en": "Data Warehouse",
-        "ru": "Хранилище данных"
-      },
-      "descriptions": {
-        "en": "Warehouse structure holding organized analytical data.",
-        "ru": "Складская структура, содержащая организованные аналитические данные."
-      },
+      "label": "Data Warehouse",
+      "description": "Warehouse structure holding organized analytical data.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "data",
-          "warehouse"
-        ],
-        "ru": [
-          "хранилище",
-          "данных",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "analytical warehouse",
-          "enterprise data store"
-        ],
-        "ru": [
-          "аналитическое хранилище",
-          "корпоративное хранилище данных"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "data",
+        "warehouse"
+      ],
+      "synonyms": [
+        "analytical warehouse",
+        "enterprise data store"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -2701,49 +1795,25 @@
       "aliases": [
         "etl_pipeline_dag"
       ],
-      "labels": {
-        "en": "ETL Pipeline DAG",
-        "ru": "Граф ETL-конвейера"
-      },
-      "descriptions": {
-        "en": "Directed pipeline of extract, transform, and load stages.",
-        "ru": "Направленный конвейер этапов извлечения, преобразования и загрузки."
-      },
+      "label": "ETL Pipeline DAG",
+      "description": "Directed pipeline of extract, transform, and load stages.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "etl",
-          "pipeline",
-          "dag",
-          "data"
-        ],
-        "ru": [
-          "граф",
-          "etl",
-          "конвейера",
-          "конвейер",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "data transformation pipeline",
-          "ETL workflow"
-        ],
-        "ru": [
-          "конвейер преобразования данных",
-          "процесс ETL"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "etl",
+        "pipeline",
+        "dag",
+        "data"
+      ],
+      "synonyms": [
+        "data transformation pipeline",
+        "ETL workflow"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -2771,49 +1841,25 @@
       "aliases": [
         "change_data_capture"
       ],
-      "labels": {
-        "en": "Change Data Capture",
-        "ru": "Захват изменений данных"
-      },
-      "descriptions": {
-        "en": "Before-and-after data states connected by a change event.",
-        "ru": "Состояния данных до и после, соединённые событием изменения."
-      },
+      "label": "Change Data Capture",
+      "description": "Before-and-after data states connected by a change event.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "change",
-          "data",
-          "capture",
-          "pipeline"
-        ],
-        "ru": [
-          "захват",
-          "изменений",
-          "данных",
-          "конвейер",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "database change stream",
-          "CDC"
-        ],
-        "ru": [
-          "поток изменений базы",
-          "отслеживание изменений"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "change",
+        "data",
+        "capture",
+        "pipeline"
+      ],
+      "synonyms": [
+        "database change stream",
+        "CDC"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -2842,46 +1888,24 @@
       "aliases": [
         "schema_registry"
       ],
-      "labels": {
-        "en": "Schema Registry",
-        "ru": "Реестр схем"
-      },
-      "descriptions": {
-        "en": "Registry document holding validated data schema definitions.",
-        "ru": "Документ реестра с проверенными определениями схем данных."
-      },
+      "label": "Schema Registry",
+      "description": "Registry document holding validated data schema definitions.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "schema",
-          "registry",
-          "data"
-        ],
-        "ru": [
-          "реестр",
-          "схем",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "schema catalog",
-          "data contract registry"
-        ],
-        "ru": [
-          "каталог схем",
-          "реестр контрактов данных"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "schema",
+        "registry",
+        "data"
+      ],
+      "synonyms": [
+        "schema catalog",
+        "data contract registry"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -2909,45 +1933,23 @@
       "aliases": [
         "data_catalog"
       ],
-      "labels": {
-        "en": "Data Catalog",
-        "ru": "Каталог данных"
-      },
-      "descriptions": {
-        "en": "Catalog or book organizing discoverable data sets.",
-        "ru": "Каталог или книга, организующая доступные для поиска наборы данных."
-      },
+      "label": "Data Catalog",
+      "description": "Catalog or book organizing discoverable data sets.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "data",
-          "catalog"
-        ],
-        "ru": [
-          "каталог",
-          "данных",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "dataset inventory",
-          "metadata catalog"
-        ],
-        "ru": [
-          "реестр наборов данных",
-          "каталог метаданных"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "data",
+        "catalog"
+      ],
+      "synonyms": [
+        "dataset inventory",
+        "metadata catalog"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -2976,47 +1978,24 @@
       "aliases": [
         "data_quality_check"
       ],
-      "labels": {
-        "en": "Data Quality Check",
-        "ru": "Проверка качества данных"
-      },
-      "descriptions": {
-        "en": "Data table with a check mark indicating validation.",
-        "ru": "Таблица данных с галочкой, обозначающей проверку."
-      },
+      "label": "Data Quality Check",
+      "description": "Data table with a check mark indicating validation.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "data",
-          "quality",
-          "check"
-        ],
-        "ru": [
-          "проверка",
-          "качества",
-          "данных",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "data validation",
-          "quality test"
-        ],
-        "ru": [
-          "валидация данных",
-          "контроль качества"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "data",
+        "quality",
+        "check"
+      ],
+      "synonyms": [
+        "data validation",
+        "quality test"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3044,47 +2023,24 @@
       "aliases": [
         "data_lineage"
       ],
-      "labels": {
-        "en": "Data Lineage",
-        "ru": "Происхождение данных"
-      },
-      "descriptions": {
-        "en": "Chain from source through transformation to data output.",
-        "ru": "Цепочка от источника через преобразование к результату данных."
-      },
+      "label": "Data Lineage",
+      "description": "Chain from source through transformation to data output.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "data",
-          "lineage",
-          "pipeline"
-        ],
-        "ru": [
-          "происхождение",
-          "данных",
-          "конвейер",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "data provenance",
-          "source transformation chain"
-        ],
-        "ru": [
-          "трассировка данных",
-          "цепочка преобразований"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "data",
+        "lineage",
+        "pipeline"
+      ],
+      "synonyms": [
+        "data provenance",
+        "source transformation chain"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3112,46 +2068,24 @@
       "aliases": [
         "feature_store"
       ],
-      "labels": {
-        "en": "Feature Store",
-        "ru": "Хранилище признаков"
-      },
-      "descriptions": {
-        "en": "Repository organizing reusable machine-learning features.",
-        "ru": "Хранилище, организующее повторно используемые признаки машинного обучения."
-      },
+      "label": "Feature Store",
+      "description": "Repository organizing reusable machine-learning features.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "feature",
-          "store",
-          "data"
-        ],
-        "ru": [
-          "хранилище",
-          "признаков",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "ML feature repository",
-          "feature platform"
-        ],
-        "ru": [
-          "репозиторий признаков",
-          "платформа признаков"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "feature",
+        "store",
+        "data"
+      ],
+      "synonyms": [
+        "ML feature repository",
+        "feature platform"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3179,47 +2113,24 @@
       "aliases": [
         "labeled_dataset"
       ],
-      "labels": {
-        "en": "Labeled Dataset",
-        "ru": "Размеченный набор данных"
-      },
-      "descriptions": {
-        "en": "Dataset records paired with training labels or tags.",
-        "ru": "Записи набора данных, снабжённые обучающими метками или тегами."
-      },
+      "label": "Labeled Dataset",
+      "description": "Dataset records paired with training labels or tags.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "labeled",
-          "dataset",
-          "data"
-        ],
-        "ru": [
-          "размеченный",
-          "набор",
-          "данных",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "annotated data",
-          "training dataset"
-        ],
-        "ru": [
-          "аннотированные данные",
-          "обучающая выборка"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "labeled",
+        "dataset",
+        "data"
+      ],
+      "synonyms": [
+        "annotated data",
+        "training dataset"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3247,48 +2158,25 @@
       "aliases": [
         "feature_engineering"
       ],
-      "labels": {
-        "en": "Feature Engineering",
-        "ru": "Конструирование признаков"
-      },
-      "descriptions": {
-        "en": "Gears transforming raw columns into model features.",
-        "ru": "Шестерёнки, преобразующие исходные столбцы в признаки модели."
-      },
+      "label": "Feature Engineering",
+      "description": "Gears transforming raw columns into model features.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "feature",
-          "engineering",
-          "pipeline",
-          "data"
-        ],
-        "ru": [
-          "конструирование",
-          "признаков",
-          "конвейер",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "feature transformation",
-          "feature creation"
-        ],
-        "ru": [
-          "преобразование признаков",
-          "создание признаков"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "feature",
+        "engineering",
+        "pipeline",
+        "data"
+      ],
+      "synonyms": [
+        "feature transformation",
+        "feature creation"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3316,52 +2204,26 @@
       "aliases": [
         "train_test_split"
       ],
-      "labels": {
-        "en": "Train Test Split",
-        "ru": "Разделение на обучение и тест"
-      },
-      "descriptions": {
-        "en": "One dataset divided into separate training and test portions.",
-        "ru": "Один набор данных разделён на обучающую и тестовую части."
-      },
+      "label": "Train Test Split",
+      "description": "One dataset divided into separate training and test portions.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "train",
-          "test",
-          "split",
-          "pipeline",
-          "data"
-        ],
-        "ru": [
-          "разделение",
-          "на",
-          "обучение",
-          "и",
-          "тест",
-          "конвейер",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "dataset partition",
-          "training test division"
-        ],
-        "ru": [
-          "разбиение выборки",
-          "обучающая и тестовая части"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "train",
+        "test",
+        "split",
+        "pipeline",
+        "data"
+      ],
+      "synonyms": [
+        "dataset partition",
+        "training test division"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3389,48 +2251,25 @@
       "aliases": [
         "hyperparameter_search"
       ],
-      "labels": {
-        "en": "Hyperparameter Search",
-        "ru": "Поиск гиперпараметров"
-      },
-      "descriptions": {
-        "en": "Parameter grid inspected to find a strong model configuration.",
-        "ru": "Сетка параметров исследуется для поиска удачной конфигурации модели."
-      },
+      "label": "Hyperparameter Search",
+      "description": "Parameter grid inspected to find a strong model configuration.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "hyperparameter",
-          "search",
-          "evaluation",
-          "machine-learning"
-        ],
-        "ru": [
-          "поиск",
-          "гиперпараметров",
-          "оценка",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "parameter search",
-          "model tuning"
-        ],
-        "ru": [
-          "поиск параметров",
-          "настройка модели"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "hyperparameter",
+        "search",
+        "evaluation",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "parameter search",
+        "model tuning"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -3458,47 +2297,24 @@
       "aliases": [
         "model_registry"
       ],
-      "labels": {
-        "en": "Model Registry",
-        "ru": "Реестр моделей"
-      },
-      "descriptions": {
-        "en": "Versioned model entries organized in a central registry.",
-        "ru": "Версионированные модели, организованные в центральном реестре."
-      },
+      "label": "Model Registry",
+      "description": "Versioned model entries organized in a central registry.",
       "categories": [
         "model"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "model",
-          "registry",
-          "machine-learning"
-        ],
-        "ru": [
-          "реестр",
-          "моделей",
-          "модель",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "model catalog",
-          "model version store"
-        ],
-        "ru": [
-          "каталог моделей",
-          "хранилище версий моделей"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "model",
+        "registry",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "model catalog",
+        "model version store"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3526,48 +2342,25 @@
       "aliases": [
         "feature_importance"
       ],
-      "labels": {
-        "en": "Feature Importance",
-        "ru": "Важность признаков"
-      },
-      "descriptions": {
-        "en": "Ranked bars showing how strongly features affect a model.",
-        "ru": "Ранжированные столбцы показывают влияние признаков на модель."
-      },
+      "label": "Feature Importance",
+      "description": "Ranked bars showing how strongly features affect a model.",
       "categories": [
         "evaluation"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "feature",
-          "importance",
-          "evaluation",
-          "machine-learning"
-        ],
-        "ru": [
-          "важность",
-          "признаков",
-          "оценка",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "feature ranking",
-          "variable importance"
-        ],
-        "ru": [
-          "ранжирование признаков",
-          "значимость переменных"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "feature",
+        "importance",
+        "evaluation",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "feature ranking",
+        "variable importance"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -3596,14 +2389,8 @@
       "aliases": [
         "model_drift_alarm"
       ],
-      "labels": {
-        "en": "Model Drift Alarm",
-        "ru": "Сигнал дрейфа модели"
-      },
-      "descriptions": {
-        "en": "Diverging distributions paired with an alert for model drift.",
-        "ru": "Расходящиеся распределения с предупреждением о дрейфе модели."
-      },
+      "label": "Model Drift Alarm",
+      "description": "Diverging distributions paired with an alert for model drift.",
       "categories": [
         "observability"
       ],
@@ -3611,38 +2398,19 @@
         "operations",
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "model",
-          "drift",
-          "alarm",
-          "observability",
-          "operations",
-          "machine-learning"
-        ],
-        "ru": [
-          "сигнал",
-          "дрейфа",
-          "модели",
-          "наблюдаемость",
-          "операции",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "drift detection",
-          "model change alert"
-        ],
-        "ru": [
-          "обнаружение дрейфа",
-          "предупреждение об изменении модели"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "model",
+        "drift",
+        "alarm",
+        "observability",
+        "operations",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "drift detection",
+        "model change alert"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -3669,48 +2437,25 @@
       "aliases": [
         "embedding_vector"
       ],
-      "labels": {
-        "en": "Embedding Vector",
-        "ru": "Вектор эмбеддинга"
-      },
-      "descriptions": {
-        "en": "Ordered numeric vector representing an embedded item.",
-        "ru": "Упорядоченный числовой вектор, представляющий объект в пространстве признаков."
-      },
+      "label": "Embedding Vector",
+      "description": "Ordered numeric vector representing an embedded item.",
       "categories": [
         "model"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "embedding",
-          "vector",
-          "model",
-          "machine-learning"
-        ],
-        "ru": [
-          "вектор",
-          "эмбеддинга",
-          "модель",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "vector embedding",
-          "semantic vector"
-        ],
-        "ru": [
-          "векторное представление",
-          "семантический вектор"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "embedding",
+        "vector",
+        "model",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "vector embedding",
+        "semantic vector"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3737,49 +2482,25 @@
       "aliases": [
         "vector_database"
       ],
-      "labels": {
-        "en": "Vector Database",
-        "ru": "Векторная база данных"
-      },
-      "descriptions": {
-        "en": "Database cylinder containing stored numeric vectors.",
-        "ru": "Цилиндр базы данных с сохранёнными числовыми векторами."
-      },
+      "label": "Vector Database",
+      "description": "Database cylinder containing stored numeric vectors.",
       "categories": [
         "model"
       ],
       "domains": [
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "vector",
-          "database",
-          "model",
-          "machine-learning"
-        ],
-        "ru": [
-          "векторная",
-          "база",
-          "данных",
-          "модель",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "vector store",
-          "embedding database"
-        ],
-        "ru": [
-          "векторное хранилище",
-          "база эмбеддингов"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "vector",
+        "database",
+        "model",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "vector store",
+        "embedding database"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -3806,46 +2527,24 @@
       "aliases": [
         "knowledge_graph"
       ],
-      "labels": {
-        "en": "Knowledge Graph",
-        "ru": "Граф знаний"
-      },
-      "descriptions": {
-        "en": "Connected entities representing facts in a knowledge graph.",
-        "ru": "Связанные сущности, представляющие факты в графе знаний."
-      },
+      "label": "Knowledge Graph",
+      "description": "Connected entities representing facts in a knowledge graph.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "knowledge",
-          "graph",
-          "data"
-        ],
-        "ru": [
-          "граф",
-          "знаний",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "entity relationship graph",
-          "fact graph"
-        ],
-        "ru": [
-          "граф сущностей",
-          "граф фактов"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "knowledge",
+        "graph",
+        "data"
+      ],
+      "synonyms": [
+        "entity relationship graph",
+        "fact graph"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -3872,46 +2571,24 @@
       "aliases": [
         "semantic_graph"
       ],
-      "labels": {
-        "en": "Semantic Graph",
-        "ru": "Семантический граф"
-      },
-      "descriptions": {
-        "en": "Connected concepts and relations in a semantic graph.",
-        "ru": "Связанные понятия и отношения в семантическом графе."
-      },
+      "label": "Semantic Graph",
+      "description": "Connected concepts and relations in a semantic graph.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "semantic",
-          "graph",
-          "data"
-        ],
-        "ru": [
-          "семантический",
-          "граф",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "concept graph",
-          "meaning network"
-        ],
-        "ru": [
-          "граф понятий",
-          "сеть смыслов"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "semantic",
+        "graph",
+        "data"
+      ],
+      "synonyms": [
+        "concept graph",
+        "meaning network"
+      ],
+      "negative_keywords": [],
       "visual_kind": "chart",
       "provenance": {
         "source_kind": "project-authored",
@@ -3938,47 +2615,24 @@
       "aliases": [
         "memory_database"
       ],
-      "labels": {
-        "en": "Memory Database",
-        "ru": "База данных памяти"
-      },
-      "descriptions": {
-        "en": "Persistent database used as application or agent memory.",
-        "ru": "Постоянная база данных, используемая как память приложения или агента."
-      },
+      "label": "Memory Database",
+      "description": "Persistent database used as application or agent memory.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "memory",
-          "database",
-          "data"
-        ],
-        "ru": [
-          "база",
-          "данных",
-          "памяти",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "memory store",
-          "persistent context"
-        ],
-        "ru": [
-          "хранилище памяти",
-          "постоянный контекст"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "memory",
+        "database",
+        "data"
+      ],
+      "synonyms": [
+        "memory store",
+        "persistent context"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -4005,48 +2659,25 @@
       "aliases": [
         "filter_funnel"
       ],
-      "labels": {
-        "en": "Filter Funnel",
-        "ru": "Воронка фильтра"
-      },
-      "descriptions": {
-        "en": "Funnel narrowing a larger data set into selected records.",
-        "ru": "Воронка сужает большой набор данных до выбранных записей."
-      },
+      "label": "Filter Funnel",
+      "description": "Funnel narrowing a larger data set into selected records.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "filter",
-          "funnel",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "воронка",
-          "фильтра",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "data filter",
-          "record selection"
-        ],
-        "ru": [
-          "фильтр данных",
-          "отбор записей"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "filter",
+        "funnel",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "data filter",
+        "record selection"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -4073,48 +2704,25 @@
       "aliases": [
         "aggregation_puzzle"
       ],
-      "labels": {
-        "en": "Aggregation Puzzle",
-        "ru": "Агрегация данных"
-      },
-      "descriptions": {
-        "en": "Separate data pieces combined into an aggregated whole.",
-        "ru": "Отдельные части данных объединяются в агрегированное целое."
-      },
+      "label": "Aggregation Puzzle",
+      "description": "Separate data pieces combined into an aggregated whole.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "aggregation",
-          "puzzle",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "агрегация",
-          "данных",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "data aggregation",
-          "combine records"
-        ],
-        "ru": [
-          "агрегация данных",
-          "объединение записей"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "aggregation",
+        "puzzle",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "data aggregation",
+        "combine records"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -4141,46 +2749,24 @@
       "aliases": [
         "news_document"
       ],
-      "labels": {
-        "en": "News Document",
-        "ru": "Новостной документ"
-      },
-      "descriptions": {
-        "en": "Document page containing a news or information item.",
-        "ru": "Страница документа с новостью или информационным материалом."
-      },
+      "label": "News Document",
+      "description": "Document page containing a news or information item.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "news",
-          "document",
-          "data"
-        ],
-        "ru": [
-          "новостной",
-          "документ",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "news article",
-          "information document"
-        ],
-        "ru": [
-          "новостная статья",
-          "информационный документ"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "news",
+        "document",
+        "data"
+      ],
+      "synonyms": [
+        "news article",
+        "information document"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -4207,46 +2793,24 @@
       "aliases": [
         "calendar_event"
       ],
-      "labels": {
-        "en": "Calendar Event",
-        "ru": "Событие календаря"
-      },
-      "descriptions": {
-        "en": "Calendar page marking a scheduled event or date.",
-        "ru": "Страница календаря с отмеченным событием или датой."
-      },
+      "label": "Calendar Event",
+      "description": "Calendar page marking a scheduled event or date.",
       "categories": [
         "data"
       ],
       "domains": [
         "data"
       ],
-      "keywords": {
-        "en": [
-          "calendar",
-          "event",
-          "data"
-        ],
-        "ru": [
-          "событие",
-          "календаря",
-          "данные"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "scheduled event",
-          "date marker"
-        ],
-        "ru": [
-          "запланированное событие",
-          "отметка даты"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "calendar",
+        "event",
+        "data"
+      ],
+      "synonyms": [
+        "scheduled event",
+        "date marker"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -4273,49 +2837,25 @@
       "aliases": [
         "historical_database"
       ],
-      "labels": {
-        "en": "Historical Database",
-        "ru": "Историческая база данных"
-      },
-      "descriptions": {
-        "en": "Database paired with time history or archived records.",
-        "ru": "База данных с временной историей или архивными записями."
-      },
+      "label": "Historical Database",
+      "description": "Database paired with time history or archived records.",
       "categories": [
         "agent"
       ],
       "domains": [
         "ai-agents"
       ],
-      "keywords": {
-        "en": [
-          "historical",
-          "database",
-          "agent",
-          "ai-agents"
-        ],
-        "ru": [
-          "историческая",
-          "база",
-          "данных",
-          "агент",
-          "ИИ-агенты"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "history store",
-          "archive database"
-        ],
-        "ru": [
-          "хранилище истории",
-          "архивная база"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "historical",
+        "database",
+        "agent",
+        "ai-agents"
+      ],
+      "synonyms": [
+        "history store",
+        "archive database"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -4342,14 +2882,8 @@
       "aliases": [
         "heartbeat_signal"
       ],
-      "labels": {
-        "en": "Heartbeat Signal",
-        "ru": "Сигнал сердцебиения"
-      },
-      "descriptions": {
-        "en": "Pulse line indicating system health or liveness.",
-        "ru": "Линия пульса, показывающая работоспособность или доступность системы."
-      },
+      "label": "Heartbeat Signal",
+      "description": "Pulse line indicating system health or liveness.",
       "categories": [
         "observability"
       ],
@@ -4357,36 +2891,18 @@
         "operations",
         "machine-learning"
       ],
-      "keywords": {
-        "en": [
-          "heartbeat",
-          "signal",
-          "observability",
-          "operations",
-          "machine-learning"
-        ],
-        "ru": [
-          "сигнал",
-          "сердцебиения",
-          "наблюдаемость",
-          "операции",
-          "машинное обучение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "health signal",
-          "liveness pulse"
-        ],
-        "ru": [
-          "сигнал здоровья",
-          "импульс доступности"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "heartbeat",
+        "signal",
+        "observability",
+        "operations",
+        "machine-learning"
+      ],
+      "synonyms": [
+        "health signal",
+        "liveness pulse"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -4413,45 +2929,24 @@
       "aliases": [
         "terminal"
       ],
-      "labels": {
-        "en": "Terminal prompt",
-        "ru": "Командная строка"
-      },
-      "descriptions": {
-        "en": "Terminal window with a command prompt.",
-        "ru": "Окно терминала с приглашением к вводу команды."
-      },
+      "label": "Terminal prompt",
+      "description": "Terminal window with a command prompt.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "terminal",
-          "cli",
-          "shell",
-          "console"
-        ],
-        "ru": [
-          "терминал",
-          "консоль",
-          "команда"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "command line"
-        ],
-        "ru": [
-          "командный интерпретатор"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "terminal",
+        "cli",
+        "shell",
+        "console"
+      ],
+      "synonyms": [
+        "command line"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -4478,44 +2973,23 @@
       "aliases": [
         "browser"
       ],
-      "labels": {
-        "en": "Browser window",
-        "ru": "Окно браузера"
-      },
-      "descriptions": {
-        "en": "Browser window with an address bar.",
-        "ru": "Окно браузера с адресной строкой."
-      },
+      "label": "Browser window",
+      "description": "Browser window with an address bar.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "browser",
-          "viewer",
-          "client"
-        ],
-        "ru": [
-          "браузер",
-          "просмотр",
-          "клиент"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "web viewer"
-        ],
-        "ru": [
-          "веб-клиент"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "browser",
+        "viewer",
+        "client"
+      ],
+      "synonyms": [
+        "web viewer"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -4542,46 +3016,25 @@
       "aliases": [
         "config_file"
       ],
-      "labels": {
-        "en": "Configuration file",
-        "ru": "Файл конфигурации"
-      },
-      "descriptions": {
-        "en": "Curly braces on a folded configuration file.",
-        "ru": "Фигурные скобки на листе с загнутым углом."
-      },
+      "label": "Configuration file",
+      "description": "Curly braces on a folded configuration file.",
       "categories": [
         "data"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "config",
-          "configuration",
-          "settings",
-          "json",
-          "toml"
-        ],
-        "ru": [
-          "конфигурация",
-          "настройки",
-          "файл"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "configuration document"
-        ],
-        "ru": [
-          "параметры проекта"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "config",
+        "configuration",
+        "settings",
+        "json",
+        "toml"
+      ],
+      "synonyms": [
+        "configuration document"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -4608,46 +3061,25 @@
       "aliases": [
         "skill_booklet"
       ],
-      "labels": {
-        "en": "Instruction booklet",
-        "ru": "Сборник инструкций"
-      },
-      "descriptions": {
-        "en": "Open booklet for a skill or playbook.",
-        "ru": "Открытый сборник инструкций для выполнения процедуры."
-      },
+      "label": "Instruction booklet",
+      "description": "Open booklet for a skill or playbook.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "booklet",
-          "skill",
-          "playbook",
-          "guide",
-          "instructions"
-        ],
-        "ru": [
-          "инструкция",
-          "руководство",
-          "навык"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "instruction manual"
-        ],
-        "ru": [
-          "учебное пособие"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "booklet",
+        "skill",
+        "playbook",
+        "guide",
+        "instructions"
+      ],
+      "synonyms": [
+        "instruction manual"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -4674,45 +3106,24 @@
       "aliases": [
         "build_package"
       ],
-      "labels": {
-        "en": "Build package",
-        "ru": "Пакет сборки"
-      },
-      "descriptions": {
-        "en": "Sealed box representing a build artifact.",
-        "ru": "Закрытая коробка обозначает пакет сборки."
-      },
+      "label": "Build package",
+      "description": "Sealed box representing a build artifact.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "build",
-          "package",
-          "compiler",
-          "bundle"
-        ],
-        "ru": [
-          "сборка",
-          "пакет",
-          "компилятор"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "software package"
-        ],
-        "ru": [
-          "пакет поставки"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "build",
+        "package",
+        "compiler",
+        "bundle"
+      ],
+      "synonyms": [
+        "software package"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -4739,45 +3150,24 @@
       "aliases": [
         "adapter"
       ],
-      "labels": {
-        "en": "Protocol adapter",
-        "ru": "Адаптер протокола"
-      },
-      "descriptions": {
-        "en": "Adapter joining two different connectors.",
-        "ru": "Переходник соединяет разъёмы двух типов."
-      },
+      "label": "Protocol adapter",
+      "description": "Adapter joining two different connectors.",
       "categories": [
         "interface"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "adapter",
-          "bridge",
-          "connector",
-          "protocol"
-        ],
-        "ru": [
-          "адаптер",
-          "мост",
-          "протокол"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "protocol bridge"
-        ],
-        "ru": [
-          "преобразователь протоколов"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "adapter",
+        "bridge",
+        "connector",
+        "protocol"
+      ],
+      "synonyms": [
+        "protocol bridge"
+      ],
+      "negative_keywords": [],
       "visual_kind": "service",
       "provenance": {
         "source_kind": "project-authored",
@@ -4804,47 +3194,25 @@
       "aliases": [
         "message_queue"
       ],
-      "labels": {
-        "en": "Message queue",
-        "ru": "Очередь сообщений"
-      },
-      "descriptions": {
-        "en": "Three buffered messages and an outgoing arrow.",
-        "ru": "Три сообщения в очереди и стрелка выхода."
-      },
+      "label": "Message queue",
+      "description": "Three buffered messages and an outgoing arrow.",
       "categories": [
         "pipeline"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "queue",
-          "fifo",
-          "bus",
-          "buffer",
-          "message"
-        ],
-        "ru": [
-          "очередь",
-          "шина",
-          "буфер",
-          "сообщение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "message bus"
-        ],
-        "ru": [
-          "шина сообщений"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "queue",
+        "fifo",
+        "bus",
+        "buffer",
+        "message"
+      ],
+      "synonyms": [
+        "message bus"
+      ],
+      "negative_keywords": [],
       "visual_kind": "event",
       "provenance": {
         "source_kind": "project-authored",
@@ -4871,45 +3239,24 @@
       "aliases": [
         "git_repository"
       ],
-      "labels": {
-        "en": "Git repository",
-        "ru": "Репозиторий Git"
-      },
-      "descriptions": {
-        "en": "Connected branch and commit nodes in a Git repository.",
-        "ru": "Ветка и связанные коммиты в репозитории Git."
-      },
+      "label": "Git repository",
+      "description": "Connected branch and commit nodes in a Git repository.",
       "categories": [
         "data"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "git",
-          "repository",
-          "branch",
-          "checkout"
-        ],
-        "ru": [
-          "репозиторий",
-          "ветка",
-          "коммит"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "source checkout"
-        ],
-        "ru": [
-          "рабочая копия"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "git",
+        "repository",
+        "branch",
+        "checkout"
+      ],
+      "synonyms": [
+        "source checkout"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -4936,45 +3283,24 @@
       "aliases": [
         "folder"
       ],
-      "labels": {
-        "en": "Local folder",
-        "ru": "Локальная папка"
-      },
-      "descriptions": {
-        "en": "Tabbed folder for a local library.",
-        "ru": "Папка с выступом для локальной библиотеки."
-      },
+      "label": "Local folder",
+      "description": "Tabbed folder for a local library.",
       "categories": [
         "data"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "folder",
-          "directory",
-          "library",
-          "local"
-        ],
-        "ru": [
-          "папка",
-          "каталог",
-          "библиотека"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "local library"
-        ],
-        "ru": [
-          "локальная библиотека"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "folder",
+        "directory",
+        "library",
+        "local"
+      ],
+      "synonyms": [
+        "local library"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -5001,45 +3327,24 @@
       "aliases": [
         "markdown_document"
       ],
-      "labels": {
-        "en": "Markdown document",
-        "ru": "Документ Markdown"
-      },
-      "descriptions": {
-        "en": "Markdown mark on a task document.",
-        "ru": "Значок Markdown на документе задачи."
-      },
+      "label": "Markdown document",
+      "description": "Markdown mark on a task document.",
       "categories": [
         "data"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "markdown",
-          "task",
-          "document",
-          "md"
-        ],
-        "ru": [
-          "задача",
-          "документ",
-          "разметка"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "task file"
-        ],
-        "ru": [
-          "файл задачи"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "markdown",
+        "task",
+        "document",
+        "md"
+      ],
+      "synonyms": [
+        "task file"
+      ],
+      "negative_keywords": [],
       "visual_kind": "data",
       "provenance": {
         "source_kind": "project-authored",
@@ -5066,45 +3371,24 @@
       "aliases": [
         "inspector"
       ],
-      "labels": {
-        "en": "Inspector lens",
-        "ru": "Лупа инспектора"
-      },
-      "descriptions": {
-        "en": "Search lens for inspecting an object.",
-        "ru": "Лупа для поиска и проверки объекта."
-      },
+      "label": "Inspector lens",
+      "description": "Search lens for inspecting an object.",
       "categories": [
         "observability"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "inspector",
-          "search",
-          "lens",
-          "inspect"
-        ],
-        "ru": [
-          "инспектор",
-          "поиск",
-          "лупа"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "search tool"
-        ],
-        "ru": [
-          "инструмент поиска"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "inspector",
+        "search",
+        "lens",
+        "inspect"
+      ],
+      "synonyms": [
+        "search tool"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",
@@ -5131,45 +3415,24 @@
       "aliases": [
         "validation_shield"
       ],
-      "labels": {
-        "en": "Validation shield",
-        "ru": "Щит проверки"
-      },
-      "descriptions": {
-        "en": "Check inside a shield for a successful validation.",
-        "ru": "Галочка внутри щита обозначает успешную проверку."
-      },
+      "label": "Validation shield",
+      "description": "Check inside a shield for a successful validation.",
       "categories": [
         "security"
       ],
       "domains": [
         "general"
       ],
-      "keywords": {
-        "en": [
-          "validation",
-          "shield",
-          "check",
-          "verify"
-        ],
-        "ru": [
-          "проверка",
-          "щит",
-          "подтверждение"
-        ]
-      },
-      "synonyms": {
-        "en": [
-          "validation result"
-        ],
-        "ru": [
-          "результат проверки"
-        ]
-      },
-      "negative_keywords": {
-        "en": [],
-        "ru": []
-      },
+      "keywords": [
+        "validation",
+        "shield",
+        "check",
+        "verify"
+      ],
+      "synonyms": [
+        "validation result"
+      ],
+      "negative_keywords": [],
       "visual_kind": "control",
       "provenance": {
         "source_kind": "project-authored",

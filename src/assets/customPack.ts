@@ -39,6 +39,7 @@ export interface CustomAssetManifestItem {
   descriptions?: Partial<AssetLocalizedText>;
   keywords?: string[] | Partial<AssetLocalizedTerms>;
   synonyms?: string[] | Partial<AssetLocalizedTerms>;
+  negative_keywords?: string[] | Partial<AssetLocalizedTerms>;
   tags?: string[];
 }
 
@@ -58,10 +59,11 @@ export interface CustomAssetDescriptor {
   mimeType: string;
   group: string;
   aliases: string[];
-  labels: { en: string; ru: string };
-  descriptions: { en: string; ru: string };
-  keywords: { en: string[]; ru: string[] };
-  synonyms: { en: string[]; ru: string[] };
+  label: string;
+  description: string;
+  keywords: string[];
+  synonyms: string[];
+  negative_keywords: string[];
   custom: true;
 }
 
@@ -174,12 +176,12 @@ function loadCustomPackFromManifest(
     throw new Error(`Invalid custom asset pack manifest '${manifestPath}': ${error instanceof Error ? error.message : String(error)}`);
   }
 
-  // Canonical v2 manifest support.
+  // Canonical packs share version checking and the legacy input adapter.
   if (
     typeof raw === "object"
     && raw !== null
     && !Array.isArray(raw)
-    && (raw as Record<string, unknown>).schema_version === 2
+    && [2, 3].includes((raw as Record<string, unknown>).schema_version as number)
   ) {
     const parsed = parseAssetManifest(raw);
     const packName = packNameOverride ?? parsed.pack ?? fallbackPackName;
@@ -195,10 +197,11 @@ function loadCustomPackFromManifest(
         mimeType,
         group: item.group,
         aliases: [...item.aliases],
-        labels: { ...item.labels },
-        descriptions: { ...item.descriptions },
-        keywords: { en: [...item.keywords.en], ru: [...item.keywords.ru] },
-        synonyms: { en: [...item.synonyms.en], ru: [...item.synonyms.ru] },
+        label: item.label,
+        description: item.description,
+        keywords: [...item.keywords],
+        synonyms: [...item.synonyms],
+        negative_keywords: [...item.negative_keywords],
         custom: true,
       };
       return {
@@ -226,6 +229,9 @@ function loadCustomPackFromManifest(
     rawItems = raw;
   } else if (typeof raw === "object" && raw !== null) {
     const obj = raw as Record<string, unknown>;
+    if (obj.schema_version !== undefined && obj.schema_version !== 1) {
+      throw new Error(`Unsupported schema_version in ${manifestPath}. Use lightweight v1 or canonical v2/v3.`);
+    }
     if (!Array.isArray(obj.assets)) {
       throw new Error(`Invalid custom asset pack manifest '${manifestPath}': manifest.assets must be an array.`);
     }
@@ -268,18 +274,6 @@ function loadCustomPackFromManifest(
     const name = item.name ?? item.id;
     const group = item.group ?? packName;
     const aliases = [...(item.aliases ?? [])];
-    const enLabel = item.labels?.en ?? item.label ?? humanizeIdentifier(name);
-    const ruLabel = item.labels?.ru ?? "";
-    const enDescription = item.descriptions?.en ?? item.description ?? "";
-    const ruDescription = item.descriptions?.ru ?? "";
-    const kwEn = uniqueStrings([
-      ...extractLocalizedList(item.keywords, "en"),
-      ...(item.tags ?? []),
-    ]);
-    const kwRu = extractLocalizedList(item.keywords, "ru");
-    const synEn = extractLocalizedList(item.synonyms, "en");
-    const synRu = extractLocalizedList(item.synonyms, "ru");
-
     const descriptor: CustomAssetDescriptor = {
       id: item.id,
       pack: packName,
@@ -288,10 +282,11 @@ function loadCustomPackFromManifest(
       mimeType,
       group,
       aliases,
-      labels: { en: enLabel, ru: ruLabel },
-      descriptions: { en: enDescription, ru: ruDescription },
-      keywords: { en: kwEn, ru: kwRu },
-      synonyms: { en: synEn, ru: synRu },
+      label: item.label ?? humanizeIdentifier(name),
+      description: item.description ?? "",
+      keywords: uniqueStrings([...englishTerms(item.keywords), ...(item.tags ?? [])]),
+      synonyms: englishTerms(item.synonyms),
+      negative_keywords: englishTerms(item.negative_keywords),
       custom: true,
     };
 
@@ -392,10 +387,11 @@ function loadCustomPackFromDirectory(
       mimeType,
       group: candidate.group,
       aliases: [],
-      labels: { en: label, ru: "" },
-      descriptions: { en: `Custom ${mimeType === "image/svg+xml" ? "SVG" : mimeType.replace("image/", "").toUpperCase()} asset from pack '${packName}'.`, ru: "" },
-      keywords: { en: tokens, ru: [] },
-      synonyms: { en: [], ru: [] },
+      label,
+      description: `Custom ${mimeType === "image/svg+xml" ? "SVG" : mimeType.replace("image/", "").toUpperCase()} asset from pack '${packName}'.`,
+      keywords: tokens,
+      synonyms: [],
+      negative_keywords: [],
       custom: true,
     };
     byId.set(id, {
@@ -518,7 +514,6 @@ function scoreCustomDescriptor(
       matchedTerm: string;
       match: PositiveMatch;
       delta: number;
-      localeIndex: number;
       valueIndex: number;
     } | null = null;
 
@@ -533,7 +528,6 @@ function scoreCustomDescriptor(
           matchedTerm,
           match,
           delta: MATCH_WEIGHTS[fieldValue.field][match],
-          localeIndex: fieldValue.localeIndex,
           valueIndex: fieldValue.valueIndex,
         };
         if (
@@ -568,6 +562,11 @@ function scoreCustomDescriptor(
     }
   }
 
+  for (const term of new Set(descriptor.negative_keywords.map(normalizeAssetSearchText))) {
+    if (term && (" " + normalizedQuery + " ").includes(" " + term + " ")) {
+      reasons.push({ field: "negative_keywords", query_term: term, matched_term: term, match: "negative", delta: -100 });
+    }
+  }
   reasons.sort((left, right) => (
     right.delta - left.delta
     || codeUnitCompare(left.field, right.field)
@@ -599,7 +598,6 @@ function buildCustomSearchFields(descriptor: CustomAssetDescriptor) {
     path: string;
     normalized: string;
     tokens: string[];
-    localeIndex: number;
     valueIndex: number;
   }> = [];
 
@@ -607,7 +605,6 @@ function buildCustomSearchFields(descriptor: CustomAssetDescriptor) {
     field: CustomSearchField,
     path: string,
     values: readonly string[],
-    localeIndex = 0,
   ) => {
     values.forEach((value, valueIndex) => {
       if (!value) return;
@@ -618,22 +615,17 @@ function buildCustomSearchFields(descriptor: CustomAssetDescriptor) {
         path,
         normalized,
         tokens: normalized.split(" "),
-        localeIndex,
         valueIndex,
       });
     });
   };
 
-  add("label", "labels.en", [descriptor.labels.en], 0);
-  add("label", "labels.ru", [descriptor.labels.ru], 1);
+  add("label", "label", [descriptor.label]);
   add("name", "name", [descriptor.name, descriptor.id]);
   add("alias", "aliases", descriptor.aliases);
-  add("synonym", "synonyms.en", descriptor.synonyms.en, 0);
-  add("synonym", "synonyms.ru", descriptor.synonyms.ru, 1);
-  add("keyword", "keywords.en", descriptor.keywords.en, 0);
-  add("keyword", "keywords.ru", descriptor.keywords.ru, 1);
-  add("description", "descriptions.en", [descriptor.descriptions.en], 0);
-  add("description", "descriptions.ru", [descriptor.descriptions.ru], 1);
+  add("synonym", "synonyms", descriptor.synonyms);
+  add("keyword", "keywords", descriptor.keywords);
+  add("description", "description", [descriptor.description]);
   add("group", "group", [descriptor.group]);
   add("filename", "filename", [stripImageExtension(basename(descriptor.filename))]);
   return fields;
@@ -663,8 +655,7 @@ function positiveMatch(queryTerm: string, matchedTerm: string): PositiveMatch | 
 
 function sameSearchScript(left: string, right: string): boolean {
   const latin = /^\p{Script=Latin}+$/u;
-  const cyrillic = /^\p{Script=Cyrillic}+$/u;
-  return (latin.test(left) && latin.test(right)) || (cyrillic.test(left) && cyrillic.test(right));
+  return latin.test(left) && latin.test(right);
 }
 
 function levenshteinCodePoints(left: string, right: string): number {
@@ -711,10 +702,11 @@ function parseCustomManifestItem(raw: unknown, context: string): CustomAssetMani
   if (item.colors !== undefined) parsed.colors = requireStringArray(item.colors, `${context}.colors`);
   if (item.aliases !== undefined) parsed.aliases = requireStringArray(item.aliases, `${context}.aliases`);
   if (item.label !== undefined) parsed.label = requireString(item.label, `${context}.label`);
-  if (item.labels !== undefined) parsed.labels = parseOptionalLocalizedText(item.labels, `${context}.labels`);
+  if (item.labels !== undefined) parsed.label = legacyEnglishText(item.labels, `${context}.labels`, parsed.label);
   if (item.description !== undefined) parsed.description = requireString(item.description, `${context}.description`);
-  if (item.descriptions !== undefined) parsed.descriptions = parseOptionalLocalizedText(item.descriptions, `${context}.descriptions`);
+  if (item.descriptions !== undefined) parsed.description = legacyEnglishText(item.descriptions, `${context}.descriptions`, parsed.description);
   if (item.keywords !== undefined) parsed.keywords = parseOptionalTerms(item.keywords, `${context}.keywords`);
+  if (item.negative_keywords !== undefined) parsed.negative_keywords = parseOptionalTerms(item.negative_keywords, `${context}.negative_keywords`);
   if (item.synonyms !== undefined) parsed.synonyms = parseOptionalTerms(item.synonyms, `${context}.synonyms`);
   if (item.tags !== undefined) parsed.tags = requireStringArray(item.tags, `${context}.tags`);
   return parsed;
@@ -836,15 +828,15 @@ function requireStringArray(value: unknown, context: string): string[] {
   return value.map((item, index) => requireString(item, `${context}[${index}]`));
 }
 
-function parseOptionalLocalizedText(value: unknown, context: string): Partial<AssetLocalizedText> {
+// Lightweight v1 already preferred the localized English value over the flat fallback.
+function legacyEnglishText(value: unknown, context: string, fallback?: string): string | undefined {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new Error(`${context} must be an object.`);
   }
   const record = value as Record<string, unknown>;
-  const result: Partial<AssetLocalizedText> = {};
-  if (record.en !== undefined) result.en = requireString(record.en, `${context}.en`);
-  if (record.ru !== undefined) result.ru = requireString(record.ru, `${context}.ru`);
-  return result;
+  if (record.en !== undefined) return requireString(record.en, `${context}.en`);
+  if (fallback !== undefined || !Object.keys(record).length) return fallback;
+  throw new Error(`${context} needs an English value. Supply a plain string or the legacy .en field.`);
 }
 
 function parseOptionalTerms(value: unknown, context: string): string[] | Partial<AssetLocalizedTerms> {
@@ -853,23 +845,18 @@ function parseOptionalTerms(value: unknown, context: string): string[] | Partial
   }
   if (typeof value === "object" && value !== null) {
     const record = value as Record<string, unknown>;
+    if (record.en === undefined && Object.keys(record).length) {
+      throw new Error(`${context} needs English terms. Supply an array or the legacy .en field.`);
+    }
     const result: Partial<AssetLocalizedTerms> = {};
     if (record.en !== undefined) result.en = requireStringArray(record.en, `${context}.en`);
-    if (record.ru !== undefined) result.ru = requireStringArray(record.ru, `${context}.ru`);
     return result;
   }
-  throw new Error(`${context} must be an array of strings or an { en?, ru? } object.`);
+  throw new Error(`${context} must be an array of strings or a legacy object with English terms in .en.`);
 }
 
-function extractLocalizedList(
-  value: string[] | Partial<AssetLocalizedTerms> | undefined,
-  language: "en" | "ru",
-): string[] {
-  if (!value) return [];
-  if (Array.isArray(value)) {
-    return language === "en" ? [...value] : [];
-  }
-  return value[language] ? [...value[language]] : [];
+function englishTerms(value: CustomAssetManifestItem["keywords"]): string[] {
+  return Array.isArray(value) ? value : value?.en ?? [];
 }
 
 function uniqueStrings(values: readonly string[]): string[] {
