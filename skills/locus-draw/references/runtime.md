@@ -2,25 +2,19 @@
 
 ## Install Draw
 
-Use Node.js `^20.19.0 || >=22.12.0`. For a published version, install
-Draw in the project that will hold the diagrams. To test a release candidate,
-set `DRAW_ARCHIVE` to the tarball and use `npm install "$DRAW_ARCHIVE"`
-in place of the first command.
+1. Use Node.js `^20.19.0 || >=22.12.0` in the project that will hold the diagrams.
+2. If Draw is missing, install the published package. When testing a candidate, set `DRAW_ARCHIVE` to the supplied tarball and use `npm install "$DRAW_ARCHIVE"` instead.
+3. Add the optional engines only when the requested layout needs them.
 
 ```sh
-npm install @locus-forge/locus-draw@0.4.0
-# Add these optional engines for automatic graph layout.
+npm install @locus-forge/locus-draw
+# Optional engines for automatic graph layout
 npm install @hpcc-js/wasm-graphviz@1.29.2 libavoid-js@0.5.0-beta.5
 ```
 
-The package supplies a prebuilt export page with Excalidraw 0.18.1, local fonts
-and layout assets, and `playwright-core`; installing it adds no Vite or
-Excalidraw packages. Supply an installed Chromium executable
-through `--chromium` or `CHROMIUM_PATH`; `playwright-core` does not download one.
-Do not point to a running user's browser session or restart it to build a diagram.
-For ordinary PlantUML input, follow [transfer](transfer.md) for the PlantUML and
-Graphviz requirements. The legacy source commands below use neither PlantUML
-nor Java.
+- The package includes the Excalidraw 0.18.1 export page, local fonts, layout assets and `playwright-core`. No Vite or Excalidraw package installation is needed.
+- For image export, supply an installed Chromium executable with `--chromium` or `CHROMIUM_PATH`. The package does not download a browser. Never point it at a running user session or restart a user's browser.
+- For ordinary PlantUML, check [transfer requirements](transfer.md#run-a-build). The legacy source commands below need neither PlantUML nor Java.
 
 ### Projects without local `node_modules`
 
