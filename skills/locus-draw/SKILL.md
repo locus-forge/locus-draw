@@ -5,162 +5,111 @@ description: "Create editable Excalidraw scenes and PNG or SVG images from Plant
 
 # Locus Draw
 
-Choose the diagram that answers the reader's question. Keep the requested
-format and destination. Draw text uses PlantUML for layout and transfers its
-composition to Excalidraw. Draw code uses the public JS/TS API to compose
-scenes from data, templates, or explicit placement.
+## 1. Identify the requested result
 
-Before choosing a template, retain the requested spatial model: continuous canvas or separate pages,
-reading axes, grouping, order, adjacency, visible conclusions and click targets. Repeated units in a
-sketch illustrate a pattern, not a universal column or node limit. Defaults fill open choices only.
-A pannable canvas may grow in width and height; use Fit for orientation and reading zoom for detail.
-Fixed slides, print sizes and explicitly requested pages keep their own delivery constraints.
+1. Infer the reader's question, the decision it informs and the result the user expects.
+2. Preserve the requested language, notation, symbols, style, format and destination.
+3. Use the supplied context to resolve open choices. Ask one focused question only when the answer would change the result.
+4. For a new drawing, continue to step 2. For a preview, build and check only the requested sample. Label any placeholders. For a reusable form, leave instance values blank.
 
-For schema-v1 diagrams, [choose the card presentation](references/presentation-profiles.md) (defaulting standard C4 overviews to `c4-reference-v1`, workflows to `editorial-v5`, and task boards to `task-card-v1`), or customize a node.
+- For existing examples, find the relevant route in [diagram types](references/diagram-types.md). Use the `type-<slug>.md` name to locate matching previews and sources in [the installed skill](references/runtime.md#locate-the-installed-skill). Check **Diagram examples** in the matching README if available. Report gaps.
+- For code guidance, use the type page's **Minimal source** and **Limits** or the relevant [API template](references/semantic-templates.md).
+- Skip installation and rendering when retrieval or explanation completes the request.
 
-## First setup and route
+<a id="choose-the-diagram-type"></a>
 
-From the consuming project, install Draw if needed using [package setup](references/runtime.md#install-draw).
-Check the effective preferences for this project before drawing.
+## 2. Choose the view and visible facts
 
-```sh
-npx --no-install locus-draw settings
-```
+1. For a redraw, preserve the reference composition. For a style sample, carry over only the requested visual features.
+   - Keep reading axes, groups, order, adjacency, conclusions and click targets. Repetition in a sketch indicates a pattern unless the count is explicit.
+   - Let a pannable canvas grow on both axes. Respect fixed slides, print dimensions and requested page boundaries.
+2. Find the question in [diagram types](references/diagram-types.md). Use defaults only where the request leaves a choice.
+3. Decide what one item represents, what position means and which relationships are real.
+4. Choose the level of detail independently of the example. Keep required facts and anything that changes the reader's next action.
+   - Choose a clear title and distinct fields with known sources.
+   - Omit unknown optional fields. Flag missing required facts.
+   - When comparing alternatives, distinguish open fields, layout and appearance. Keep the shared facts and explicit constraints fixed.
 
-Resolve `method` and `style` independently: explicit request first, then a value
-whose settings `source` is `project` or `user`. For `source: defaults`, use this
-skill's recommendations: **JavaScript (`method: js`)** and **handwritten Excalifont
-(`style: handwritten`)**. The CLI's built-in `text` / `plantuml` values are
-compatibility fallbacks, not these authoring recommendations. Do not create or
-change a profile unless the user asks to save a preference.
-
-Apply the selected appearance explicitly. For handwritten, use
-`new Scene({ style: "handwritten" })` or `buildDiagramSpec(spec, { style: "handwritten" })`
-in JS/TS; for PlantUML transfer, use `build --style handwritten`. This preset uses
-Excalifont throughout and keeps solid card fills.
-Open [settings](references/settings.md) for precedence examples, custom
-`assetPacks` and `libraries`, or to save a preference.
-
-When `locus-draw settings` reports project or user `assetPacks` or `libraries`
-(including conventional `.locus/draw/library/` or `~/.locus-draw/library/`
-libraries), or when an active companion domain skill defines custom icons, JS
-card helpers, or visual conventions, inspect configured libraries statically
-before authoring:
-
-```sh
-npx --no-install locus-draw library list
-npx --no-install locus-draw library show <name> --json
-```
-
-`library list` and `library show` are strictly read-only and never execute
-library JavaScript. Importing a library's `.mjs` components or themes in Node
-executes module top-level code, so only import modules from libraries trusted
-for the current task (such as explicitly configured or user-approved libraries;
-do not blindly execute code auto-discovered inside an untrusted third-party
-checkout). For trusted active libraries, read `guidancePath` (`SKILL.md`),
-prefer their components, theme tokens, and `AssetRegistry.fromConfig()` packs
-over Draw's default card styles and bundled icons, and keep Draw responsible for
-layout, routing, export, and visual verification.
-
-Keep requested symbols and project conventions. In C4, keep the person, system, container, database cylinder and component notation across both routes. Follow [C4 visual conventions](references/views.md#c4-composition-and-ownership) when composing JS. Skip icon lookup for these roles.
-
-For ordinary JS cards, reuse a known ID directly. With `AssetRegistry.bundled("tech")`, use `database-sql`, `api-plug`, `load-balancer`, `cache-bolt` or `message-broker`. With default core, use `arch_message_queue_03-07` for a generic queue. Skip discovery when the label suffices. For other needs, check [common IDs and optional lookup](references/icon-catalog.md) first. Search only for missing concepts in English and keep the requested language on the canvas.
-
-| Need | Route |
+| Reader's question | Start here |
 | --- | --- |
-| Editable scene or image from PlantUML | **Draw text.** Open the type’s PlantUML page, then [transfer](references/transfer.md) for the scene, PNG, and optional SVG. |
-| Image rendered by PlantUML itself | **Native PlantUML.** Use the same PlantUML page and source. Choose [PNG](references/transfer.md#native-png) or [SVG](references/transfer.md#native-svg). |
-| Code, templates, or custom composition | **Draw code.** Open the type’s JavaScript page, then [JS/TS authoring](references/javascript-authoring.md) for the API, style, and export. |
-| Self-contained interactive HTML/SVG (no Chromium) | **Draw HTML.** Use `new Scene({ target: "t3-html" })` with `scene.toHtml()` or `scene.writeHtml()`; see [JS/TS HTML export](references/javascript-authoring.md#export-self-contained-html). |
+| Which software runs where, or where does data go? | [Systems and data](references/diagram-types.md#systems-and-data) and [view conventions](references/views.md) |
+| Who owns each step, what happens next, or when? | [Work and time](references/diagram-types.md#work-and-time) |
+| Who reports to whom, or what depends on what? | [Relationships and dependencies](references/diagram-types.md#relationships-and-dependencies) |
+| How do quantities or shares compare? | [Measurements and comparisons](references/diagram-types.md#measurements-and-comparisons) |
+| How do parts fit or overlap? | [Objects and spatial regions](references/diagram-types.md#objects-and-spatial-regions) |
 
-To place a finished fragment in another scene, follow [Reuse an SVG diagram](references/javascript-authoring.md#reuse-an-svg-diagram).
+- **Kanban capacity** — show the snapshot time and counts against known limits. Count blocked items toward the active limit.
+- **Unblocking work on that board** — add each blocked item, its blocker, known owner and next action.
+- **Ordered handoffs and quality gates** — default to `sequence` for message order. Use swimlanes for ownership or a branching process for decisions and retries.
+- **Task and capability trees** — start with [compact trees](references/tree-authoring.md) and borderless `open-leaf` nodes. Add secondary facts only when useful.
 
-## Choose the diagram type
+## 3. Select the route
 
-Find the question in [diagram types](references/diagram-types.md). Follow one route for its syntax and limits.
+- For native PlantUML, use the type's PlantUML page and skip Draw setup.
+  - For a comparison, [choose the variants](references/explore-variants.md) before rendering.
+  - Render each requested [PNG](references/transfer.md#native-png) or [SVG](references/transfer.md#native-svg) directly, then follow step 5.
+- If Draw is needed and missing, follow [package setup](references/runtime.md#install-draw) in the consuming project.
 
-| Reader’s question | Type family |
+1. Run `npx --no-install locus-draw settings` in the consuming project.
+2. Resolve `method` and `style` independently using [settings](references/settings.md). For each, follow the explicit request, then project and user preferences.
+   - For keys with `source: defaults`, use `js` for method and `handwritten` for style. The CLI reports `text` and `plantuml` for compatibility.
+   - Save preferences only on request.
+3. Check **Limits** on the selected route’s page. Use minimal examples for syntax. Preserve the required facts even if you need a different composition.
+
+| Source or goal | Route |
 | --- | --- |
-| Where does software run, who owns it, or where does data go? | [Systems and data](references/diagram-types.md#systems-and-data) |
-| What happens next, who acts, or when does something change? | [Work and time](references/diagram-types.md#work-and-time) |
-| What depends on, provides evidence for, or contributes to what? | [Relationships and dependencies](references/diagram-types.md#relationships-and-dependencies) |
-| How do quantities, shares or positions compare? | [Measurements and comparisons](references/diagram-types.md#measurements-and-comparisons) |
-| How do parts fit, occupy space or overlap? | [Objects and spatial regions](references/diagram-types.md#objects-and-spatial-regions) |
+| Existing `LM_*` macro calls or schema-v1 JSON | Use [legacy mode](#legacy-mode-for-locus-map-and-existing-sources). |
+| Ordinary PlantUML, including [details and sources](references/details.md) in comments | [Transfer](references/transfer.md) the composition as written. Comment-only `LM_Details` and `LM_Sources` stay on this route. |
+| Author or redraw in JS/TS | Follow [JS/TS authoring](references/javascript-authoring.md). Preserve roles, grouping and direction during conversion. |
+| Self-contained interactive HTML/SVG | Use `new Scene({ target: "t3-html" })` with `scene.toHtml()` or `scene.writeHtml()`. See [HTML export](references/javascript-authoring.md#export-self-contained-html). |
+| Place a finished SVG in another scene | Follow [SVG reuse](references/javascript-authoring.md#reuse-an-svg-diagram). |
 
-For an existing PlantUML source, start with [transfer](references/transfer.md).
-Use [view conventions](references/views.md) to refine the reader’s question.
-For task, capability, or breakdown trees, start with [compact trees and single-line labels](references/tree-authoring.md) (defaults to borderless `open-leaf` nodes with optional pills, inline icons, WBS hybrid columns, indented checklists, and slim annotated cards).
-When the user wants to brainstorm or compare several visual styles before choosing one, follow [explore diagram variants](references/explore-variants.md).
+- If `settings` reports libraries or packs, or a companion skill applies, inspect the relevant conventions. Otherwise skip library commands.
+  - The settings output includes conventional libraries. Inspect each relevant library with `npx --no-install locus-draw library show <name> --json`. Read `guidancePath` when present.
+  - Only import trusted modules. Discovery alone never authorizes executing code from an untrusted checkout.
+  - Prefer trusted library components, themes and `AssetRegistry.fromConfig()` packs. Keep Draw responsible for layout, routing, export and verification.
 
-## Write and build
+## 4. Compose and build
 
-1. **Preserve the meaning.** Keep roles, shapes with meaning, order, and arrow
-   directions. For a redraw, follow the supplied reference. Ask about purpose
-   only when the answer changes the view or route.
-2. **Choose the appearance.** Apply the selected style to the source.
-   Keep the source appearance for `style: plantuml`.
-   For `draw` or a custom style, follow [PlantUML styling](references/style.md)
-   to copy and include a style file.
-   JS/TS styling lives in the script. When project `assetPacks` or `libraries`
-   (or a companion domain skill) are active, load configured packs with
-   `AssetRegistry.fromConfig()` (or `AssetRegistry.loadPack()`) and build cards
-   with the library's `PlacedBlock` helpers before routing with Draw. Otherwise
-   follow the [C4 role and boundary rules](references/views.md#c4-composition-and-ownership)
-   for C4 views. Use [semantic templates](references/semantic-templates.md)
-   for a requested strict container grid, sequences, swimlanes and banded processes.
-   Default end-to-end processes, handoffs, and quality gates to `sequence`
-   (`sequence.interaction` or PlantUML `sequence`), and reserve `flow.band`
-   strictly for genuinely dense multi-lane × multi-stage matrices with distinct
-   concurrent owners that pass its occupancy stop conditions.
-   Use [JS composition and layout](references/javascript-layout.md) with
-   `nodeCard` for content-sized cards, nested sections, vertical owner columns,
-   or custom routes.
-3. **Place the flow.** Write the relationships before placing cards. Make the
-   entry visible and follow the links through to the outcome. Build PlantUML as
-   written first and use [grid placement](references/placement.md) where alignment
-   clarifies a link. In JS, place supporting cards near the step that uses them.
-   Use `layout.connect` and the layout primitives for soft connectors by default:
-   straight aligned links, shallow curves between clear offset ports, and
-   softly rounded bends on every multi-segment or tree turn (avoid sharp 90°
-   corners unless explicitly requested with `cornerRadius: 0`).
-4. **Attach supporting information.** Use [transfer details and sources](references/details.md)
-   to attach supporting Markdown and citations to named PlantUML elements.
-   Keep conditions, actions, and other facts needed to follow the diagram visible.
-5. **Separate data, rendering, and HTML chrome.** Keep editable diagram facts
-   separate from reusable layout helpers, CSS, and browser scripts: start with
-   built-in Draw primitives and `scene.toHtml(...)`, promote repeated components
-   to a Draw Library (`library.json`), and split living or oversized JS diagrams
-   into `<name>.data.json` + a thin `<name>.mjs` entrypoint (using `toHtmlFragment()`
-   instead of `html.replace(...)` if custom page chrome is required). Follow the
-   exact split rules and thresholds in
-   [separate data, rendering, and HTML chrome](references/javascript-authoring.md#separate-data-rendering-and-html-chrome).
+1. For a requested comparison, follow [Explore diagram variants](references/explore-variants.md). Otherwise build one suitable design.
+2. Select a representation that preserves the facts.
+   - Use [semantic templates](references/semantic-templates.md) for a fitting grid, sequence, swimlane or heatmap. Reserve `flow.band` for dense concurrent lane-by-stage work that passes its occupancy checks.
+   - For custom cards, owner columns, sections or routes, use [JS layout](references/javascript-layout.md) with `nodeCard` or trusted `PlacedBlock` helpers.
+   - Keep [C4 roles and boundaries](references/views.md#c4-composition-and-ownership) regardless of font. Compose people, systems, containers, store cylinders and components manually in JS for standard C4 notation.
+   - Use `c4.container` only for a grid of 2–6 internal containers without external actors or cylinders. Its arrows are editable and unbound.
+3. Apply the selected appearance before measuring.
+   - For handwritten Excalifont with solid fills, use `new Scene({ style: "handwritten" })`, `buildDiagramSpec(spec, { style: "handwritten" })` or `build --style handwritten`.
+   - For [plain JS text](references/javascript-authoring.md#choose-the-appearance), use `style: "default"` plus `family: 2` on text calls.
+   - For PlantUML, use `build --style default` to override saved handwriting. For `draw` or a custom style, [include the style file](references/style.md).
+   - Use shape for role and pair meaningful color with a label or another cue.
+4. Preserve requested symbols and project conventions. Skip lookup when a native C4 symbol or label suffices.
+   - Use known IDs directly on ordinary JS cards. With `AssetRegistry.bundled("tech")` use `database-sql`, `api-plug`, `load-balancer`, `cache-bolt` or `message-broker`. With core use `arch_message_queue_03-07` for a generic queue.
+   - Check [common IDs](references/icon-catalog.md) before a bounded English search for missing concepts. Keep the requested language on the canvas.
+5. For unfamiliar cards, measure one item with the chosen style and test the longest label. Continue with the full drawing unless the user requested a preview first.
+6. Define real links before placement. Keep the entry visible and trace the path to the outcome. Label actions, branch outcomes and payloads.
+   - In JS use `layout.connect` and soft connectors by default. Keep aligned links straight, curve offset links gently and round bends unless sharp corners are requested.
+   - For movable endpoints use `layout.connectRouted` with `bindings: true` and suitable targets.
+   - After the first PlantUML transfer, adjust [placement](references/placement.md) only where needed. Attach supporting details to named elements.
+7. Follow [the JS split rules](references/javascript-authoring.md#separate-data-rendering-and-html-chrome) for living data, shared components and scripts over 150 nonblank lines. Use `toHtmlFragment()` for custom HTML shells. Avoid `html.replace(...)`.
+8. Build the requested output. For JS, inspect the applicable build or HTML diagnostics before delivery.
 
-## Check and hand over
+## 5. Check and hand over
 
-First compare the actual composition with the request and reference, then inspect geometry.
-Pass the spatial requirements and any agreed deviations to the reviewer with the output.
-Open the exported image at its intended size; for a pannable scene inspect every reading region. Trace the path or message order, check
-endpoints, branch conditions and payload labels, and verify the text fits.
-Open the scene separately when editability matters. Use [checks](references/checks.md)
-for the appropriate evidence and [transfer diagnostics](references/transfer.md#diagnose-a-refusal)
-when an ordinary PlantUML build fails. Rebuild from the retained source after
-repairs.
-
-Hand over the source, requested outputs, and rebuild command. For a document
-illustration, keep them beside the document using its repository convention,
-such as a `resources/` directory.
+1. For a finished diagram, answer the original question from the visible canvas alone.
+   - Show required facts and guards even when the inspector is closed.
+   - Check totals, labels, language and legend against the source.
+2. For drafts, mark samples and unknowns. For blank forms, check that fields are clear and usable.
+3. Inspect every page or interactive view at its intended size. For a pannable canvas use Fit for orientation, then inspect each region at reading zoom.
+4. Trace required paths from entry to outcome. Verify endpoints, branch conditions, payloads and requested click targets.
+5. Follow [route checks](references/checks.md) for diagnostics, fit and editability. Inspect the scene separately when needed. Use [transfer diagnostics](references/transfer.md#diagnose-a-refusal) for PlantUML failures.
+   - Rebuild repairs from source. If a limit forces a split or loss of facts, explain the options and get agreement before changing scope.
+6. Report checks actually performed and any gaps. Deliver only the requested stage.
+   - Stop at a requested preview or comparison. If the user delegates the choice and asks for a final result, choose and finish.
+   - For finished diagrams include the source, outputs and rebuild command. Keep illustrations beside their document by project convention.
+   - Pass spatial requirements and agreed deviations to any reviewer.
 
 ## Legacy mode for Locus Map and existing sources
 
-Choose the previous Draw dialect explicitly for sources that use its
-`LM_*` calls or schema-v1 JSON. A normal PlantUML source uses transfer.
-
-| When continuing a legacy source | Read in order |
-| --- | --- |
-| C4-PlantUML subset with Draw extensions | [Legacy PlantUML](references/plantuml.md), then [legacy commands](references/runtime.md#legacy-source-commands) |
-| Schema-v1 JSON or a program that emits it | [Legacy schema](references/source-schema.md), then [legacy commands](references/runtime.md#legacy-source-commands) |
-| The legacy layout or details need repair | [Legacy layout](references/layout.md) for placement, [legacy descriptions](references/descriptions.md) for details and citations |
-
-Before placing a legacy process, check the longest title and body at the chosen profile width.
-For wide cards, half-step placement, straight handoffs, forks and return paths, open
-[Common Cases — choosing arrow ports](references/common-cases.md).
+- For the `locus-map.puml` dialect and `LM_*` macro calls, use [Legacy PlantUML](references/plantuml.md). For schema-v1 JSON use [Legacy schema](references/source-schema.md). Then follow [legacy commands](references/runtime.md#legacy-source-commands).
+- Choose [card presentation](references/presentation-profiles.md) for schema-v1. Standard C4 overviews use `c4-reference-v1`, workflows `editorial-v5` and task boards `task-card-v1` by default.
+- Check the longest title and body at the chosen width. Use [legacy layout](references/layout.md), [descriptions](references/descriptions.md) or [arrow ports](references/common-cases.md) for repairs.
