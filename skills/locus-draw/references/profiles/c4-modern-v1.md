@@ -14,4 +14,4 @@ LM_Condition("publish", "The quote passed the quality checks.")
 LM_Details("publish", "The quote passed the quality checks.")
 ```
 
-The short relation label is visible on the canvas. The condition and details retain the full statement. Choose handwritten style to remeasure the text in Excalifont. See the [source, scene and PNG](../presentation-profiles.md#compare-the-same-diagram).
+The short relation label is visible on the canvas. The condition and details retain the full statement. Choose handwritten style to remeasure the text in Excalifont. Check [profile selection](../presentation-profiles.md) before changing the card style.

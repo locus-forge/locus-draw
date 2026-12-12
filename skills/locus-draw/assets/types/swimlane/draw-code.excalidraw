@@ -51,9 +51,7 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "roundness": {
-        "type": 3
-      },
+      "roundness": null,
       "seed": 764789391,
       "version": 1,
       "versionNonce": 1532154388,
@@ -160,9 +158,7 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "roundness": {
-        "type": 3
-      },
+      "roundness": null,
       "seed": 138555978,
       "version": 1,
       "versionNonce": 360573355,
@@ -269,9 +265,7 @@
       "opacity": 100,
       "groupIds": [],
       "frameId": null,
-      "roundness": {
-        "type": 3
-      },
+      "roundness": null,
       "seed": 1287372050,
       "version": 1,
       "versionNonce": 1433455058,

@@ -1160,7 +1160,8 @@
 
             const links = el("div", "link-row");
             links.append(
-              link("Guide (.md)", route.guidePath),
+              link("Walkthrough", route.pagePath),
+              link("Reference", route.guidePath),
               link("Source", route.sourcePath),
               link("Scene (.excalidraw)", route.scenePath),
               link("PNG", route.pngPath),
@@ -1204,7 +1205,7 @@
         const left = el("div");
         left.append(el("p", "card-family", "Common-case pattern · " + pattern.group), el("h2", "", pattern.name));
         const badges = el("div", "chips");
-        badges.append(badge("JavaScript / TS", "b-js"), badge("HTML/SVG compatible", "b-html"));
+        badges.append(pattern.supportsHtmlExport ? badge("JavaScript / TS", "b-js") : badge("PlantUML", "b-plantuml"));
         head.append(left, badges);
 
         const meta = el("div", "detail-meta");
@@ -1218,7 +1219,7 @@
 
         const sec = el("section", "variant-section");
         const rc = el("section", "route-card");
-        rc.dataset.route = "js";
+        rc.dataset.route = pattern.supportsHtmlExport ? "js" : "plantuml";
         const pngUrl = repoHref(pattern.pngPath);
         const previewBtn = el("button", "preview-btn");
         previewBtn.type = "button";
@@ -1231,8 +1232,8 @@
         const links = el("div", "link-row");
         links.append(
           link("Guide section", pattern.guidePath, pattern.guideAnchor),
-          link("Source (.mjs)", pattern.sourcePath),
-          link("Scene (.excalidraw)", pattern.scenePath),
+          link("Source", pattern.sourcePath),
+          ...(pattern.scenePath ? [link("Scene (.excalidraw)", pattern.scenePath)] : []),
           link("PNG", pattern.pngPath),
         );
 

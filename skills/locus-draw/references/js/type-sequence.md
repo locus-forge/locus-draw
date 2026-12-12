@@ -32,25 +32,6 @@ if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
 result.scene.write("sequence.excalidraw");
 ```
 
-## Walk through the complete example
-
-Read [`draw-code.mjs`](../../assets/types/sequence/draw-code.mjs) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1 | Imports the strict template builder. |
-| 3–6 | Opens a sequence spec with its template, title, and participant list. |
-| 7–10 | Declares Client, Reservation API and Inventory in the required left-to-right order. |
-| 11–12 | Starts the chronological list with the client request to Reservation API. |
-| 13 | Adds the call from Reservation API to Inventory to hold a seat. |
-| 14 | Returns the hold token from Inventory to Reservation API. |
-| 15 | Calls Inventory again with the token to confirm the hold. |
-| 16 | Returns confirmation to Reservation API. |
-| 17 | Returns the reservation number to the original Client. |
-| 18–19 | Ends the ordered trace and closes the spec. |
-| 21–22 | Builds with a fixed seed and stops with the returned diagnostics if the spec fails. |
-| 23–24 | Prints any diagnostics from a successful build and saves the scene. |
-
 ## Limits
 
 The [template](../semantic-templates.md#sequenceinteraction-ordered-calls-and-returns)
@@ -67,18 +48,3 @@ reloaded `.excalidraw` JSON omits in-memory metadata and falls back to the
 generic content-bounds check. The message arrows are editable and unbound. Use
 the [PlantUML route](../plantuml/type-sequence.md) for richer sequence notation
 such as alternatives and loops, subject to transfer support.
-
-## Run the example
-
-From a project with [Draw installed](../runtime.md#install-draw), run the script.
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-node "$skill_dir/assets/types/sequence/draw-code.mjs" sequence-js.excalidraw
-```
-
-Open `sequence-js.excalidraw` in Excalidraw and export it as PNG.
-
-[Source](../../assets/types/sequence/draw-code.mjs) · [Excalidraw scene](../../assets/types/sequence/draw-code.excalidraw)
-
-![Sequence example](../../assets/types/sequence/draw-code.png)

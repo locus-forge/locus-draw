@@ -2,7 +2,7 @@
 import { execFile } from "node:child_process";
 import { copyFile, lstat, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, promisify } from "node:util";
 
@@ -49,6 +49,20 @@ async function main() {
     const packageUrl = `https://unpkg.com/${metadata.name}@${metadata.version}/`;
     await writeFile(readmePath, readme.replace(/^(\[package-[\w-]+\]: )([^\s]+)$/gm,
       (_, label, path) => label + new URL(path, packageUrl).href));
+    // The catalog and optional art stay in the matching release checkout.
+    for (const name of files.filter(file => file.endsWith(".md") && (file === "README.md" || file.startsWith("docs/") || file.startsWith("assets/")))) {
+      const path = join(stage, name);
+      const content = await readFile(path, "utf8");
+      const linked = content.replace(/(\]\(|(?:src|href)="|^\[[^\]]+\]: )([^\s)"]+)/gm, (all, prefix, target) => {
+        const repoPath = posix.normalize(posix.join(posix.dirname(name), target));
+        if (!/^(?:docs\/catalog|examples\/custom-libraries)\//.test(repoPath)) return all;
+        const raw = /\.(png|svg)(?:#|$)/i.test(repoPath);
+        const base = raw ? "https://raw.githubusercontent.com/locus-forge/locus-draw"
+          : "https://github.com/locus-forge/locus-draw/blob";
+        return prefix + base + "/v" + metadata.version + "/" + repoPath;
+      });
+      await writeFile(path, linked);
+    }
     metadata.private = false;
     delete metadata.scripts;
     delete metadata.devDependencies;

@@ -94,26 +94,40 @@ export interface AssetDescriptor extends AssetManifestItem {
   viewBox: string;
   colors: string[];
   aliases: string[];
-  labels: AssetLocalizedText;
-  descriptions: AssetLocalizedText;
+  label: string;
+  description: string;
   categories: AssetCategory[];
   domains: AssetDomain[];
-  keywords: AssetLocalizedTerms;
-  synonyms: AssetLocalizedTerms;
-  negative_keywords: AssetLocalizedTerms;
+  keywords: string[];
+  synonyms: string[];
+  negative_keywords: string[];
   visual_kind: AssetVisualKind;
   provenance: AssetProvenance;
 }
 
+/** @deprecated Accepted only by the v2 input adapter. New packs use AssetManifestV3. */
 export interface AssetManifestV2 {
   schema_version: 2;
+  taxonomy_version: 1;
+  pack: string;
+  assets: Array<Omit<AssetDescriptor, "label" | "description" | "keywords" | "synonyms" | "negative_keywords"> & {
+    labels: AssetLocalizedText;
+    descriptions: AssetLocalizedText;
+    keywords: AssetLocalizedTerms;
+    synonyms: AssetLocalizedTerms;
+    negative_keywords: AssetLocalizedTerms;
+  }>;
+}
+
+export interface AssetManifestV3 {
+  schema_version: 3;
   taxonomy_version: 1;
   pack: string;
   assets: AssetDescriptor[];
 }
 
 export interface ParsedAssetManifest {
-  schema_version: 1 | 2;
+  schema_version: 1 | 3;
   taxonomy_version: 1 | null;
   pack: string | null;
   assets: AssetManifestItem[] | AssetDescriptor[];
@@ -150,9 +164,9 @@ export interface AssetSearchResult {
   catalog_sha256: string;
 }
 
-const SEARCHABLE_TEXT = /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Nd}\s._/,:;!?()\[\]{}'"+&%#@–—-]+$/u;
+const SEARCHABLE_TEXT = /^[\p{Script=Latin}\p{Nd}\s._/,:;!?()\[\]{}'"+&%#@–—-]+$/u;
 const SEARCH_TOKEN = /[\p{L}\p{N}]+/gu;
-const MANIFEST_V2_KEYS = [
+const MANIFEST_KEYS = [
   "schema_version",
   "taxonomy_version",
   "pack",
@@ -172,8 +186,8 @@ const MANIFEST_ITEM_KEYS = [
 ] as const;
 const DESCRIPTOR_KEYS = [
   ...MANIFEST_ITEM_KEYS,
-  "labels",
-  "descriptions",
+  "label",
+  "description",
   "categories",
   "domains",
   "keywords",
@@ -234,7 +248,6 @@ interface SearchFieldValue {
   path: string;
   normalized: string;
   tokens: string[];
-  localeIndex: number;
   valueIndex: number;
 }
 
@@ -245,7 +258,6 @@ interface PositiveWitness {
   matchedTerm: string;
   match: PositiveMatch;
   delta: number;
-  localeIndex: number;
   valueIndex: number;
 }
 
@@ -388,7 +400,6 @@ function scoreDescriptor(
           matchedTerm,
           match,
           delta: MATCH_WEIGHTS[fieldValue.field][match],
-          localeIndex: fieldValue.localeIndex,
           valueIndex: fieldValue.valueIndex,
         };
         if (!best || comparePositiveWitness(witness, best) < 0) {
@@ -470,7 +481,6 @@ function descriptorSearchFields(
     field: SearchField,
     path: string,
     values: readonly string[],
-    localeIndex = 0,
   ): void => {
     values.forEach((value, valueIndex) => {
       if (!value) {
@@ -482,44 +492,28 @@ function descriptorSearchFields(
         path,
         normalized,
         tokens: normalized ? normalized.split(" ") : [],
-        localeIndex,
         valueIndex,
       });
     });
   };
-  add("label", "labels.en", [descriptor.labels.en], 0);
-  add("label", "labels.ru", [descriptor.labels.ru], 1);
+  add("label", "label", [descriptor.label]);
   add("name", "name", [descriptor.name]);
   add("alias", "aliases", aliases);
-  add("synonym", "synonyms.en", descriptor.synonyms.en, 0);
-  add("synonym", "synonyms.ru", descriptor.synonyms.ru, 1);
-  add("keyword", "keywords.en", descriptor.keywords.en, 0);
-  add("keyword", "keywords.ru", descriptor.keywords.ru, 1);
+  add("synonym", "synonyms", descriptor.synonyms);
+  add("keyword", "keywords", descriptor.keywords);
   add("category", "categories", descriptor.categories);
   add("domain", "domains", descriptor.domains);
-  add("description", "descriptions.en", [descriptor.descriptions.en], 0);
-  add("description", "descriptions.ru", [descriptor.descriptions.ru], 1);
+  add("description", "description", [descriptor.description]);
   add("group", "group", [descriptor.group]);
   add("visual_kind", "visual_kind", [descriptor.visual_kind]);
   return fields;
 }
 
 function negativeFieldValues(descriptor: AssetDescriptor): SearchFieldValue[] {
-  const values: SearchFieldValue[] = [];
-  for (const [localeIndex, language] of (["en", "ru"] as const).entries()) {
-    descriptor.negative_keywords[language].forEach((value, valueIndex) => {
-      const normalized = normalizeAssetSearchText(value);
-      values.push({
-        field: "keyword",
-        path: `negative_keywords.${language}`,
-        normalized,
-        tokens: normalized ? normalized.split(" ") : [],
-        localeIndex,
-        valueIndex,
-      });
-    });
-  }
-  return values;
+  return descriptor.negative_keywords.map((value, valueIndex) => {
+    const normalized = normalizeAssetSearchText(value);
+    return { field: "keyword", path: "negative_keywords", normalized, tokens: normalized.split(" "), valueIndex };
+  });
 }
 
 function positiveMatch(queryTerm: string, matchedTerm: string): PositiveMatch | null {
@@ -546,8 +540,7 @@ function positiveMatch(queryTerm: string, matchedTerm: string): PositiveMatch | 
 
 function sameSearchScript(left: string, right: string): boolean {
   const latin = /^\p{Script=Latin}+$/u;
-  const cyrillic = /^\p{Script=Cyrillic}+$/u;
-  return (latin.test(left) && latin.test(right)) || (cyrillic.test(left) && cyrillic.test(right));
+  return latin.test(left) && latin.test(right);
 }
 
 function levenshteinCodePoints(left: string, right: string): number {
@@ -586,7 +579,6 @@ function comparePositiveWitness(left: PositiveWitness, right: PositiveWitness): 
     || MATCH_PRIORITY[left.match] - MATCH_PRIORITY[right.match]
     || (FIELD_PRIORITY_INDEX.get(left.field) ?? Number.MAX_SAFE_INTEGER)
       - (FIELD_PRIORITY_INDEX.get(right.field) ?? Number.MAX_SAFE_INTEGER)
-    || left.localeIndex - right.localeIndex
     || left.valueIndex - right.valueIndex
     || codeUnitCompare(left.matchedTerm, right.matchedTerm)
   );
@@ -622,7 +614,7 @@ function reasonFieldPriority(path: string): number {
   if (path === "alias" || path === "aliases") {
     return FIELD_PRIORITY_INDEX.get("alias") ?? 2;
   }
-  if (path.startsWith("labels")) return FIELD_PRIORITY_INDEX.get("label") ?? 0;
+  if (path.startsWith("label")) return FIELD_PRIORITY_INDEX.get("label") ?? 0;
   if (path === "name") return FIELD_PRIORITY_INDEX.get("name") ?? 1;
   if (path.startsWith("synonyms")) return FIELD_PRIORITY_INDEX.get("synonym") ?? 3;
   if (path.startsWith("keywords") || path.startsWith("negative_keywords")) {
@@ -630,7 +622,7 @@ function reasonFieldPriority(path: string): number {
   }
   if (path === "categories") return FIELD_PRIORITY_INDEX.get("category") ?? 5;
   if (path === "domains") return FIELD_PRIORITY_INDEX.get("domain") ?? 6;
-  if (path.startsWith("descriptions")) return FIELD_PRIORITY_INDEX.get("description") ?? 7;
+  if (path.startsWith("description")) return FIELD_PRIORITY_INDEX.get("description") ?? 7;
   if (path === "group") return FIELD_PRIORITY_INDEX.get("group") ?? 8;
   if (path === "visual_kind") return FIELD_PRIORITY_INDEX.get("visual_kind") ?? 9;
   return Number.MAX_SAFE_INTEGER;
@@ -649,8 +641,9 @@ export function parseAssetManifest(raw: unknown, expectedPack?: string): ParsedA
   }
 
   const manifest = record(raw, "manifest");
-  knownKeys(manifest, MANIFEST_V2_KEYS, "manifest");
-  integerLiteral(manifest.schema_version, 2, "manifest.schema_version");
+  knownKeys(manifest, MANIFEST_KEYS, "manifest");
+  const legacy = manifest.schema_version === 2;
+  if (!legacy) integerLiteral(manifest.schema_version, 3, "manifest.schema_version");
   integerLiteral(manifest.taxonomy_version, 1, "manifest.taxonomy_version");
   const pack = nonEmptyString(manifest.pack, "manifest.pack");
   if (expectedPack !== undefined && pack !== expectedPack) {
@@ -661,10 +654,10 @@ export function parseAssetManifest(raw: unknown, expectedPack?: string): ParsedA
   }
 
   const parsed: ParsedAssetManifest = {
-    schema_version: 2,
+    schema_version: 3,
     taxonomy_version: 1,
     pack,
-    assets: manifest.assets.map((item, index) => parseDescriptor(item, `assets[${index}]`, pack)),
+    assets: manifest.assets.map((item, index) => parseDescriptor(legacy ? migrateDescriptor(item, `assets[${index}]`) : item, `assets[${index}]`, pack)),
   };
   validateAssetManifestItems(parsed.assets, pack);
   return parsed;
@@ -715,8 +708,8 @@ export function validateBundledCatalog(
 
   for (const pack of BUNDLED_ASSET_PACKS) {
     const manifest = manifests[pack];
-    if (!manifest || manifest.schema_version !== 2 || manifest.taxonomy_version !== 1) {
-      fail(`${pack} manifest must use schema_version 2 and taxonomy_version 1`);
+    if (!manifest || manifest.schema_version !== 3 || manifest.taxonomy_version !== 1) {
+      fail(`${pack} manifest must use schema_version 3 and taxonomy_version 1`);
     }
     if (manifest.pack !== pack) {
       fail(`${pack} manifest declares pack '${manifest.pack}'`);
@@ -804,13 +797,13 @@ function parseDescriptor(raw: unknown, path: string, pack?: string): AssetDescri
     viewBox: nonEmptyString(item.viewBox, `${path}.viewBox`),
     colors: stringArray(item.colors, `${path}.colors`, true),
     aliases: searchableArray(item.aliases, `${path}.aliases`, false),
-    labels: localizedText(item.labels, `${path}.labels`, isLegacyPack),
-    descriptions: localizedText(item.descriptions, `${path}.descriptions`, isLegacyPack),
+    label: searchableString(item.label, `${path}.label`),
+    description: searchableString(item.description, `${path}.description`),
     categories: enumArray(item.categories, ASSET_CATEGORIES, `${path}.categories`),
     domains: enumArray(item.domains, ASSET_DOMAINS, `${path}.domains`),
-    keywords: localizedTerms(item.keywords, `${path}.keywords`, true, isLegacyPack),
-    synonyms: localizedTerms(item.synonyms, `${path}.synonyms`, true, isLegacyPack),
-    negative_keywords: localizedTerms(item.negative_keywords, `${path}.negative_keywords`, false, false),
+    keywords: searchableArray(item.keywords, `${path}.keywords`, true),
+    synonyms: searchableArray(item.synonyms, `${path}.synonyms`, true),
+    negative_keywords: searchableArray(item.negative_keywords, `${path}.negative_keywords`, false),
     visual_kind: enumValue(item.visual_kind, ASSET_VISUAL_KINDS, `${path}.visual_kind`),
     provenance: provenance(item.provenance, `${path}.provenance`),
   };
@@ -858,13 +851,13 @@ function canonicalDescriptor(descriptor: AssetDescriptor): Record<string, unknow
     viewBox: descriptor.viewBox,
     colors: descriptor.colors,
     aliases: descriptor.aliases,
-    labels: { en: descriptor.labels.en, ru: descriptor.labels.ru },
-    descriptions: { en: descriptor.descriptions.en, ru: descriptor.descriptions.ru },
+    label: descriptor.label,
+    description: descriptor.description,
     categories: descriptor.categories,
     domains: descriptor.domains,
-    keywords: { en: descriptor.keywords.en, ru: descriptor.keywords.ru },
-    synonyms: { en: descriptor.synonyms.en, ru: descriptor.synonyms.ru },
-    negative_keywords: { en: descriptor.negative_keywords.en, ru: descriptor.negative_keywords.ru },
+    keywords: descriptor.keywords,
+    synonyms: descriptor.synonyms,
+    negative_keywords: descriptor.negative_keywords,
     visual_kind: descriptor.visual_kind,
     provenance: provenanceValue,
   };
@@ -891,26 +884,23 @@ function provenance(raw: unknown, path: string): AssetProvenance {
   return result;
 }
 
-function localizedText(raw: unknown, path: string, requireRu: boolean): AssetLocalizedText {
-  const value = record(raw, path);
-  knownKeys(value, LOCALIZED_KEYS, path);
+// Reject mixed schemas instead of silently choosing between two values.
+function migrateDescriptor(raw: unknown, path: string): Record<string, unknown> {
+  const item = record(raw, path);
+  const { labels, descriptions, keywords, synonyms, negative_keywords, ...rest } = item;
+  knownKeys(item, [...DESCRIPTOR_KEYS.filter(key => key !== "label" && key !== "description"), "labels", "descriptions"], path);
+  function english(value: unknown, key: string) {
+    const localized = record(value, `${path}.${key}`);
+    knownKeys(localized, LOCALIZED_KEYS, `${path}.${key}`);
+    return localized.en;
+  }
   return {
-    en: searchableString(value.en, `${path}.en`),
-    ru: !requireRu && value.ru === "" ? "" : searchableString(value.ru, `${path}.ru`),
-  };
-}
-
-function localizedTerms(
-  raw: unknown,
-  path: string,
-  nonEmptyEn: boolean,
-  nonEmptyRu: boolean,
-): AssetLocalizedTerms {
-  const value = record(raw, path);
-  knownKeys(value, LOCALIZED_KEYS, path);
-  return {
-    en: searchableArray(value.en, `${path}.en`, nonEmptyEn),
-    ru: searchableArray(value.ru, `${path}.ru`, nonEmptyRu),
+    ...rest,
+    label: english(labels, "labels"),
+    description: english(descriptions, "descriptions"),
+    keywords: english(keywords, "keywords"),
+    synonyms: english(synonyms, "synonyms"),
+    negative_keywords: english(negative_keywords, "negative_keywords"),
   };
 }
 
@@ -920,13 +910,13 @@ function searchableValues(descriptor: AssetDescriptor): Array<[string, readonly 
     ["code", [descriptor.code]],
     ["group", [descriptor.group]],
     ["aliases", descriptor.aliases],
-    ["labels", [descriptor.labels.en, descriptor.labels.ru]],
-    ["descriptions", [descriptor.descriptions.en, descriptor.descriptions.ru]],
+    ["label", [descriptor.label]],
+    ["description", [descriptor.description]],
     ["categories", descriptor.categories],
     ["domains", descriptor.domains],
-    ["keywords", [...descriptor.keywords.en, ...descriptor.keywords.ru]],
-    ["synonyms", [...descriptor.synonyms.en, ...descriptor.synonyms.ru]],
-    ["negative_keywords", [...descriptor.negative_keywords.en, ...descriptor.negative_keywords.ru]],
+    ["keywords", descriptor.keywords],
+    ["synonyms", descriptor.synonyms],
+    ["negative_keywords", descriptor.negative_keywords],
     ["visual_kind", [descriptor.visual_kind]],
   ];
 }

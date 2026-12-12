@@ -50,50 +50,10 @@ if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
 result.scene.write("staged.excalidraw");
 ```
 
-## Walk through the complete example
-
-Read [`draw-code.mjs`](../../assets/types/staged-process/draw-code.mjs) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1 | Imports the strict builder. |
-| 3–5 | Starts with Receive and Register in the Intake lane. Array order defines stage order. |
-| 6–7 | Assigns Diagnose and Repair to the repair team in the next two stages. |
-| 8 | Adds Inspect as a decision owned by Quality. |
-| 9–11 | Returns to the repair team for Pack, then to Quality for the final Release. |
-| 13–17 | Selects the band template and title, hides its legend, and supplies a width budget that retains one seven-stage band. |
-| 18–22 | Declares the three owner lanes. Their order governs the rows. |
-| 23 | Derives a numbered stage and stable stage ID from each array row. |
-| 24–26 | Gives each node its own ID, lane and stage. Uses `step` unless a node specifies another type. |
-| 27–31 | Connects the intake stages, hands the Return ticket to Repair, and sends the repaired item to inspection. |
-| 32 | Labels the forward path from Inspect to Pack with Pass. |
-| 33 | Sends the packed item to Release. |
-| 34–36 | Labels the failure path and marks it as `feedback` back to Diagnose. Closes the spec. |
-| 38–41 | Builds with a repeatable seed, refuses to write a failed result, reports diagnostics, and writes the scene. |
-
 ## Limits
 
 The [template](../semantic-templates.md#flowband-banded-process-ribbon)
-owns card widths, wrap placement, and ports. The complete example above keeps
-fact parity with its [PlantUML pair](../plantuml/type-staged-process.md) and
-deliberately retains one seven-stage band (so it is sparse as a matrix and
-reports `ASPECT_RATIO`); when authoring a similar single-lane-per-stage handoff
-from scratch without PlantUML parity constraints, choose
+owns card widths, wrap placement, and ports. A single seven-stage band can trigger `ASPECT_RATIO` and leave sparse rows. For a handoff with one lane per stage, choose
 [sequence](type-sequence.md) instead. Inspect wide images at full size, or use
 wrapped bands / [manual composition](../javascript-layout.md) for narrower
 surfaces.
-
-## Run the example
-
-From a project with [Draw installed](../runtime.md#install-draw), run the script.
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-node "$skill_dir/assets/types/staged-process/draw-code.mjs" staged-process-js.excalidraw
-```
-
-Open `staged-process-js.excalidraw` in Excalidraw and export it as PNG.
-
-[Source](../../assets/types/staged-process/draw-code.mjs) · [Excalidraw scene](../../assets/types/staged-process/draw-code.excalidraw)
-
-![Staged process example](../../assets/types/staged-process/draw-code.png)
