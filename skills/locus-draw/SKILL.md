@@ -43,6 +43,22 @@ description: "Create editable Excalidraw scenes and PNG or SVG images from Plant
 - **Ordered handoffs and quality gates** — default to `sequence` for message order. Use swimlanes for ownership or a branching process for decisions and retries.
 - **Task and capability trees** — start with [compact trees](references/tree-authoring.md) and borderless `open-leaf` nodes. Add secondary facts only when useful.
 
+### Ordinary workflow cards
+
+Start with the reader and the question. Use a matching example or library pattern when it fits.
+Keep the conventions of a requested notation such as C4. For a plain process, start simple.
+
+- Identify the input and the outcome. Give each step a title with an action and its object in the reader's language.
+- Use one or two short bullets for what matters at that step. Put the actor once above the group when ownership matters.
+- Label an arrow with the result passed on or the condition for taking that path. Make the two outcomes of a decision distinct.
+- Omit extra headers, repeated roles, technical parameters, methods, commands and code references unless requested.
+- Prefer wide rectangular cards. Measure the longest bullet in its actual font. Keep it on one line when possible.
+  Check readability with several adjacent steps visible. Adjust spacing and scale before narrowing cards or shrinking text.
+
+For example, **Check the delivery package** tells the reader what to do.
+“Confirm that the model and settings are present” and “Stop if a file is missing” explain the check.
+The success arrow carries “Complete package” to **Publish the package**.
+
 ## 3. Select the route
 
 - For native PlantUML, use the type's PlantUML page and skip Draw setup.
