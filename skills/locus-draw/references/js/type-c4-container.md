@@ -3,8 +3,7 @@
 ## When to use it
 
 Show the runtime units and persistent stores inside one system, with
-responsibilities on cards and protocols on links. The internal-only case
-fits the `c4.container` template.
+responsibilities on cards and protocols on links. Use [C4 role shapes](../views.md#c4-composition-and-ownership) for standard notation. Keep the native database cylinder when the role is storage.
 
 ## Related types
 
@@ -15,68 +14,23 @@ one running unit.
 ## Minimal source
 
 ```js
-import { buildDiagramSpec } from "@locus-forge/locus-draw";
+import { Scene } from "@locus-forge/locus-draw";
 
-const result = buildDiagramSpec({
-  template: "c4.container",
-  title: "Library Loans",
-  system: {
-    id: "library",
-    name: "Library Loans",
-    description: "Processes library loan requests",
-    containers: [
-      { id: "web", name: "Reader Web", technology: "React", description: "Provides the interface" },
-      { id: "api", name: "Loan API", technology: "Node.js", description: "Handles loan requests" },
-    ],
-  },
-  relationships: [
-    { id: "request", from: "web", to: "api", description: "Requests a loan", technology: "HTTPS" },
-  ],
-});
-if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
-result.scene.write("containers.excalidraw");
+const scene = new Scene();
+const ink = { color: "#FFFFFF", family: 2, width: 186, align: "center", size: 15 };
+scene.rect(0, 0, 620, 218, { dashed: true, roughness: 0, roundness: null });
+scene.text(217, 12, "Library Loans\n[system]", { ...ink, color: "#444444" });
+for (const [x, name, tech] of [[24, "Reader Web", "React"], [410, "Loan API", "Node.js"]]) {
+  scene.rect(x, 78, 186, 112, { backgroundColor: "#2D6BA2", roughness: 0, roundness: null });
+  scene.text(x, 104, "«container»\n" + name + "\n[" + tech + "]", ink);
+}
+scene.arrow([[210, 134], [410, 134]], { color: "#52647A", endArrowhead: "triangle" });
+scene.text(217, 90, "Requests a loan\n[HTTPS]", { ...ink, color: "#111111" });
+scene.write("containers.excalidraw");
 ```
-
-## Walk through the complete example
-
-Read [`draw-code.mjs`](../../assets/types/c4-container/draw-code.mjs) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1 | Imports the public strict template builder. |
-| 3–7 | Accepts a destination and selects the internal C4 template, its blue palette, and the deployment title. |
-| 8–12 | Declares one named system boundary with the internal container array. |
-| 13–18 | Adds Reader Web as the React interface where readers request loans. |
-| 19–24 | Adds Loan API as the independently running Node.js request handler. |
-| 25–30 | Adds the PostgreSQL Loan Store. Its description communicates persistence. |
-| 31–33 | Closes the boundary declarations and starts the relationship list. |
-| 34–40 | Sends a loan request from Reader Web to Loan API. The action and HTTPS protocol occupy separate fields. |
-| 41–47 | Sends a loan write from Loan API to Loan Store via SQL. |
-| 48–49 | Closes the list and builds with a fixed seed. |
-| 51–53 | Prints every template diagnostic with its code, source path, and message. |
-| 54–55 | Exits on rejection and saves the editable scene on success. |
 
 ## Limits
 
-This [template](../semantic-templates.md#c4container-internal-structure)
-supports one system, two to six internal containers, and up to eight
-relationships under its topology rules. Cards have template styling and
-arrows are editable and unbound. The
-[PlantUML pair](../plantuml/type-c4-container.md) uses a cylindrical store,
-centered text, and near-line protocol labels. If those shapes or placement
-are important, use [manual composition](../javascript-layout.md).
+Manual composition keeps the boundary, role text and store silhouette under your control. For a cylinder, group a closed body, curved rim and centered text with an invisible rectangular binding target. Check the label clearance after changing the text. The [PlantUML route](../plantuml/type-c4-container.md) lays out the boundary automatically.
 
-## Run the example
-
-From a project with [Draw installed](../runtime.md#install-draw), run the script.
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-node "$skill_dir/assets/types/c4-container/draw-code.mjs" c4-container-js.excalidraw
-```
-
-Open `c4-container-js.excalidraw` in Excalidraw and export it as PNG.
-
-[Source](../../assets/types/c4-container/draw-code.mjs) · [Excalidraw scene](../../assets/types/c4-container/draw-code.excalidraw)
-
-![C4 container example](../../assets/types/c4-container/draw-code.png)
+For a [strict container grid](../semantic-templates.md#c4container-internal-structure), use two to six internal containers. Its editable arrows are unbound and its cards have template styling. When an icon is explicitly needed on those cards, pass `AssetRegistry.bundled("tech")` and the exact bare ID `database-sql` for SQL storage. No lookup is needed.

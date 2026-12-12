@@ -51,16 +51,13 @@ function descriptor(
     viewBox: "0 0 32 32",
     colors: ["#000000"],
     aliases: ["base-alias"],
-    labels: { en: "Base glyph", ru: "Базовый знак" },
-    descriptions: {
-      en: "Default catalog description",
-      ru: "Стандартное описание каталога",
-    },
+    label: "Base glyph",
+    description: "Default catalog description",
     categories: ["other"],
     domains: ["general"],
-    keywords: { en: ["baseline"], ru: ["база"] },
-    synonyms: { en: ["ordinary"], ru: ["обычный"] },
-    negative_keywords: { en: [], ru: [] },
+    keywords: ["baseline"],
+    synonyms: ["ordinary"],
+    negative_keywords: [],
     visual_kind: "other",
     provenance: {
       source_kind: "project-authored",
@@ -106,25 +103,25 @@ function manifests(
 ): Record<BundledAssetPack, ParsedAssetManifest> {
   return {
     core: {
-      schema_version: 2,
+      schema_version: 3,
       taxonomy_version: 1,
       pack: "core",
       assets: [...core],
     },
     trading: {
-      schema_version: 2,
+      schema_version: 3,
       taxonomy_version: 1,
       pack: "trading",
       assets: [...trading],
     },
     general: {
-      schema_version: 2,
+      schema_version: 3,
       taxonomy_version: 1,
       pack: "general",
       assets: [...general],
     },
     tech: {
-      schema_version: 2,
+      schema_version: 3,
       taxonomy_version: 1,
       pack: "tech",
       assets: [...tech],
@@ -149,10 +146,10 @@ function packDescriptors(
       code,
       aliases: [],
       ...(isLegacy ? {} : {
-        labels: { en: `Item ${index + 1}`, ru: "" },
-        descriptions: { en: `Sample item ${index + 1}`, ru: "" },
-        keywords: { en: ["sample"], ru: [] },
-        synonyms: { en: ["example"], ru: [] },
+        label: `Item ${index + 1}`,
+        description: `Sample item ${index + 1}`,
+        keywords: ["sample"],
+        synonyms: ["example"],
       }),
     });
   });
@@ -192,10 +189,29 @@ describe("asset manifest compatibility", () => {
     });
   });
 
-  it("parses v2 envelopes and rejects incompatible pack and identity metadata", () => {
+  it("normalizes legacy English descriptors without mutating the input", () => {
+    const item = descriptor();
+    const { label, description, keywords, synonyms, negative_keywords, ...identity } = item;
+    const legacy = {
+      ...identity,
+      labels: { en: label, ru: "Old translation" },
+      descriptions: { en: description },
+      keywords: { en: keywords, ru: ["old-keyword"] },
+      synonyms: { en: synonyms },
+      negative_keywords: { en: negative_keywords },
+    };
+    const manifest = { pack: "core", schema_version: 2, taxonomy_version: 1, assets: [legacy] };
+    const copy = structuredClone(manifest);
+    expect(parseAssetManifest(manifest)).toEqual({ ...manifest, schema_version: 3, assets: [item] });
+    expect(manifest).toEqual(copy);
+    expect(() => parseAssetManifest({ ...manifest, assets: [{ ...legacy, label }] })).toThrow(/unknown key/);
+    expect(() => parseAssetManifest({ ...manifest, assets: [{ ...legacy, labels: {} }] })).toThrow(/label/);
+  });
+
+  it("parses v3 envelopes and rejects incompatible pack and identity metadata", () => {
     const item = descriptor();
     const raw = {
-      schema_version: 2,
+      schema_version: 3,
       taxonomy_version: 1,
       pack: "core",
       assets: [item],
@@ -215,10 +231,10 @@ describe("asset manifest compatibility", () => {
     }, "core")).toThrow(/safe relative SVG filename/);
   });
 
-  it("rejects unknown v2 envelope, descriptor, localized, and provenance keys", () => {
+  it("rejects unknown v3 envelope, descriptor, localized, and provenance keys", () => {
     const item = descriptor();
     const raw = {
-      schema_version: 2,
+      schema_version: 3,
       taxonomy_version: 1,
       pack: "core",
       assets: [item],
@@ -230,7 +246,7 @@ describe("asset manifest compatibility", () => {
         ...raw,
         assets: [{
           ...item,
-          labels: { ...item.labels, unexpected: "value" },
+          labels: { en: item.label },
         }],
       },
       {
@@ -247,14 +263,14 @@ describe("asset manifest compatibility", () => {
     }
   });
 
-  it("loads both v1 and v2 manifests through the exact registry path", () => {
+  it("loads both v1 and v3 manifests through the exact registry path", () => {
     const root = mkdtempSync(join(tmpdir(), "asset-search-manifests-"));
     const svgPath = join(root, "fixtures_alpha_99-01.svg");
     writeFileSync(svgPath, "<svg xmlns='http://www.w3.org/2000/svg'/>", "utf8");
 
     const item = descriptor();
     const legacyPath = join(root, "manifest-v1.json");
-    const v2Path = join(root, "manifest-v2.json");
+    const v3Path = join(root, "manifest-v3.json");
     writeFileSync(legacyPath, JSON.stringify([{
       id: item.id,
       name: item.name,
@@ -267,15 +283,15 @@ describe("asset manifest compatibility", () => {
       colors: item.colors,
       aliases: item.aliases,
     }]), "utf8");
-    writeFileSync(v2Path, JSON.stringify({
-      schema_version: 2,
+    writeFileSync(v3Path, JSON.stringify({
+      schema_version: 3,
       taxonomy_version: 1,
       pack: "core",
       assets: [item],
     }), "utf8");
 
     const legacy = AssetRegistry.fromManifest(legacyPath, root);
-    const current = AssetRegistry.fromManifest(v2Path, root);
+    const current = AssetRegistry.fromManifest(v3Path, root);
     expect(legacy.ids()).toEqual([item.id]);
     expect(current.ids()).toEqual(legacy.ids());
     expect(current.resolve("base-alias").id).toBe(item.id);
@@ -308,7 +324,7 @@ describe("asset manifest compatibility", () => {
     )).toThrow(/resolver alias 'shared'/);
   });
 
-  it("rejects cross-item resolver collisions through v2 fromManifest", () => {
+  it("rejects cross-item resolver collisions through v3 fromManifest", () => {
     const root = mkdtempSync(join(tmpdir(), "asset-search-collision-"));
     const first = descriptor({
       group: "fixtures",
@@ -328,7 +344,7 @@ describe("asset manifest compatibility", () => {
     });
     const path = join(root, "manifest.json");
     writeFileSync(path, JSON.stringify({
-      schema_version: 2,
+      schema_version: 3,
       taxonomy_version: 1,
       pack: "core",
       assets: [first, second],
@@ -357,12 +373,12 @@ describe("asset search normalization and scoring", () => {
     overrides: Partial<AssetDescriptor>;
   }> = [
     {
-      field: "labels.en",
+      field: "label",
       exact: 80,
       prefix: 40,
       edit1: 20,
       matched: "needle",
-      overrides: { labels: { en: "needle", ru: "Базовый знак" } },
+      overrides: { label: "needle" },
     },
     {
       field: "name",
@@ -381,20 +397,20 @@ describe("asset search normalization and scoring", () => {
       overrides: { aliases: ["needle"] },
     },
     {
-      field: "synonyms.en",
+      field: "synonyms",
       exact: 70,
       prefix: 35,
       edit1: 18,
       matched: "needle",
-      overrides: { synonyms: { en: ["needle"], ru: ["обычный"] } },
+      overrides: { synonyms: ["needle"] },
     },
     {
-      field: "keywords.en",
+      field: "keywords",
       exact: 50,
       prefix: 25,
       edit1: 12,
       matched: "needle",
-      overrides: { keywords: { en: ["needle"], ru: ["база"] } },
+      overrides: { keywords: ["needle"] },
     },
     {
       field: "categories",
@@ -413,16 +429,13 @@ describe("asset search normalization and scoring", () => {
       overrides: { domains: ["operations"] },
     },
     {
-      field: "descriptions.en",
+      field: "description",
       exact: 15,
       prefix: 8,
       edit1: 4,
       matched: "needle",
       overrides: {
-        descriptions: {
-          en: "needle",
-          ru: "Стандартное описание каталога",
-        },
+        description: "needle",
       },
     },
     {
@@ -499,12 +512,12 @@ describe("asset search normalization and scoring", () => {
     ]);
 
     const phraseAsset = entry("phrase-target", {
-      labels: { en: "Human Approval", ru: "Одобрение человеком" },
+      label: "Human Approval",
     });
     const phraseResult = searchOne("HUMAN-APPROVAL", phraseAsset);
     expect(phraseResult.reasons.filter(({ match }) => match === "phrase")).toEqual([
       expect.objectContaining({
-        field: "labels.en",
+        field: "label",
         query_term: "human approval",
         matched_term: "human approval",
         delta: 100,
@@ -514,12 +527,12 @@ describe("asset search normalization and scoring", () => {
 
   it("uses symmetric prefix matching with a four-code-point lower bound", () => {
     const asset = entry("prefix-bounds", {
-      keywords: { en: ["vector"], ru: ["база"] },
+      keywords: ["vector"],
     });
 
     expect(searchOne("vectors unmatched", asset).reasons).toEqual([
       expect.objectContaining({
-        field: "keywords.en",
+        field: "keywords",
         query_term: "vectors",
         matched_term: "vector",
         match: "prefix",
@@ -528,7 +541,7 @@ describe("asset search normalization and scoring", () => {
     ]);
     expect(searchOne("vect unmatched", asset).reasons).toEqual([
       expect.objectContaining({
-        field: "keywords.en",
+        field: "keywords",
         query_term: "vect",
         matched_term: "vector",
         match: "prefix",
@@ -544,26 +557,13 @@ describe("asset search normalization and scoring", () => {
 
   it("limits edit1 to same-script non-numeric tokens of at least five code points", () => {
     const latin = entry("edit-latin", {
-      keywords: { en: ["vector"], ru: ["база"] },
+      keywords: ["vector"],
     });
     expect(searchOne("vectxr unmatched", latin).reasons).toEqual([
       expect.objectContaining({
-        field: "keywords.en",
+        field: "keywords",
         query_term: "vectxr",
         matched_term: "vector",
-        match: "edit1",
-        delta: 12,
-      }),
-    ]);
-
-    const cyrillic = entry("edit-cyrillic", {
-      keywords: { en: ["baseline"], ru: ["модель"] },
-    });
-    expect(searchOne("моделъ unmatched", cyrillic).reasons).toEqual([
-      expect.objectContaining({
-        field: "keywords.ru",
-        query_term: "моделъ",
-        matched_term: "модель",
         match: "edit1",
         delta: 12,
       }),
@@ -577,13 +577,13 @@ describe("asset search normalization and scoring", () => {
       {
         query: "12346 unmatched",
         asset: entry("edit-numeric", {
-          keywords: { en: ["12345"], ru: ["база"] },
+          keywords: ["12345"],
         }),
       },
       {
         query: "abcx unmatched",
         asset: entry("edit-short", {
-          keywords: { en: ["abcd"], ru: ["база"] },
+          keywords: ["abcd"],
         }),
       },
     ];
@@ -598,18 +598,15 @@ describe("asset search normalization and scoring", () => {
 
   it("chooses only the best field witness for each distinct query token", () => {
     const result = searchOne("needle needle", entry("best-witness", {
-      labels: { en: "needle", ru: "Базовый знак" },
-      synonyms: { en: ["needle"], ru: ["обычный"] },
-      keywords: { en: ["needle"], ru: ["база"] },
-      descriptions: {
-        en: "needle",
-        ru: "Стандартное описание каталога",
-      },
+      label: "needle",
+      synonyms: ["needle"],
+      keywords: ["needle"],
+      description: "needle",
     }));
 
     expect(result.score).toBe(80);
     expect(result.reasons).toEqual([expect.objectContaining({
-      field: "labels.en",
+      field: "label",
       query_term: "needle",
       delta: 80,
     })]);
@@ -617,11 +614,8 @@ describe("asset search normalization and scoring", () => {
 
   it("applies de-duplicated exact single and contiguous multi-token negatives", () => {
     const result = searchOne("danger zone needle", entry("negative", {
-      labels: { en: "danger zone needle", ru: "Базовый знак" },
-      negative_keywords: {
-        en: ["danger zone", "danger zone"],
-        ru: ["danger zone"],
-      },
+      label: "danger zone needle",
+      negative_keywords: ["danger zone", "danger zone"],
     }));
     expect(result.score).toBe(240);
     expect(result.reasons.filter(({ match }) => match === "negative")).toEqual([
@@ -633,16 +627,16 @@ describe("asset search normalization and scoring", () => {
     ]);
 
     const prefixOnly = searchOne("dangers needle", entry("negative-prefix", {
-      labels: { en: "needle", ru: "Базовый знак" },
-      negative_keywords: { en: ["danger"], ru: [] },
+      label: "needle",
+      negative_keywords: ["danger"],
     }));
     expect(prefixOnly.reasons.some(({ match }) => match === "negative")).toBe(false);
 
     const nonContiguous = searchOne(
       "danger needle zone",
       entry("negative-non-contiguous", {
-        labels: { en: "needle", ru: "Базовый знак" },
-        negative_keywords: { en: ["danger zone"], ru: [] },
+        label: "needle",
+        negative_keywords: ["danger zone"],
       }),
     );
     expect(nonContiguous.reasons.some(({ match }) => match === "negative")).toBe(
@@ -652,8 +646,8 @@ describe("asset search normalization and scoring", () => {
 
   it("filters candidates whose positive and negative total is not positive", () => {
     const results = searchAssetCatalog("needle", [entry("cancelled", {
-      labels: { en: "needle", ru: "Базовый знак" },
-      negative_keywords: { en: ["needle"], ru: [] },
+      label: "needle",
+      negative_keywords: ["needle"],
     })], CATALOG_DIGEST);
     expect(results).toEqual([]);
   });
@@ -662,7 +656,7 @@ describe("asset search normalization and scoring", () => {
     const exactId = entry("shared", {
       name: "unrelated",
       aliases: [],
-      labels: { en: "shared", ru: "Базовый знак" },
+      label: "shared",
     });
     const exactAlias = entry("alias-candidate", {
       name: "unrelated",
@@ -675,10 +669,10 @@ describe("asset search normalization and scoring", () => {
     ).map(({ id }) => id)).toEqual(["shared", "alias-candidate"]);
 
     const oneMatched = entry("one-matched", {
-      labels: { en: "alpha", ru: "Базовый знак" },
+      label: "alpha",
     });
     const twoMatched = entry("two-matched", {
-      labels: { en: "alphaz", ru: "Базовый знак" },
+      label: "alphaz",
       name: "betaz",
     });
     expect(searchAssetCatalog(
@@ -688,8 +682,8 @@ describe("asset search normalization and scoring", () => {
     ).map(({ id }) => id)).toEqual(["two-matched", "one-matched"]);
 
     const idTie = [
-      entry("z-last", { labels: { en: "needle", ru: "Базовый знак" } }),
-      entry("a-first", { labels: { en: "needle", ru: "Базовый знак" } }),
+      entry("z-last", { label: "needle" }),
+      entry("a-first", { label: "needle" }),
     ];
     expect(searchAssetCatalog(
       "needle",
@@ -700,9 +694,9 @@ describe("asset search normalization and scoring", () => {
 
   it("sorts reasons deterministically by delta, field, and terms", () => {
     const result = searchOne("beta alpha synonym keyword", entry("reasons", {
-      labels: { en: "beta alpha", ru: "Базовый знак" },
-      synonyms: { en: ["synonym"], ru: ["обычный"] },
-      keywords: { en: ["keyword"], ru: ["база"] },
+      label: "beta alpha",
+      synonyms: ["synonym"],
+      keywords: ["keyword"],
     }));
 
     expect(result.reasons.map((item) => [
@@ -710,10 +704,10 @@ describe("asset search normalization and scoring", () => {
       item.field,
       item.query_term,
     ])).toEqual([
-      [80, "labels.en", "alpha"],
-      [80, "labels.en", "beta"],
-      [70, "synonyms.en", "synonym"],
-      [50, "keywords.en", "keyword"],
+      [80, "label", "alpha"],
+      [80, "label", "beta"],
+      [70, "synonyms", "synonym"],
+      [50, "keywords", "keyword"],
     ]);
     expect(result.score).toBe(
       result.reasons.reduce((sum, reason) => sum + reason.delta, 0),
@@ -723,7 +717,7 @@ describe("asset search normalization and scoring", () => {
   it("handles pack filters, defaults, limits, and invalid options explicitly", () => {
     const entries = Array.from({ length: 7 }, (_, index) => entry(
       `asset-${index}`,
-      { labels: { en: "needle", ru: "Базовый знак" } },
+      { label: "needle" },
       index % 2 === 0 ? "core" : "trading",
     ));
 
@@ -756,10 +750,10 @@ describe("asset search normalization and scoring", () => {
   it("produces byte-identical output and avoids locale-sensitive APIs", () => {
     const entries = [
       entry("deterministic-b", {
-        labels: { en: "needle", ru: "Базовый знак" },
+        label: "needle",
       }),
       entry("deterministic-a", {
-        labels: { en: "needle", ru: "Базовый знак" },
+        label: "needle",
       }),
     ];
     const outputs = Array.from({ length: 10 }, () => JSON.stringify(
@@ -792,10 +786,7 @@ describe("asset search normalization and scoring", () => {
       alpha,
       {
         ...beta,
-        descriptions: {
-          ...beta.descriptions,
-          en: "Changed truthful description",
-        },
+        description: "Changed truthful description",
       },
     ]);
 
@@ -836,8 +827,8 @@ describe("bundled and public asset search", () => {
       "core",
       "agents_human_review_01-25",
     );
-    expect(descriptorValue.labels.en).toBe("Human Review");
-    expect(descriptorValue.labels.ru).toBeTruthy();
+    expect(descriptorValue.label).toBe("Human Review");
+    expect(descriptorValue).not.toHaveProperty("labels");
 
     const allResults = searchAssets("human approval", { limit: 3 });
     const coreResults = searchAssets("human approval", {
@@ -864,12 +855,12 @@ describe("bundled and public asset search", () => {
     const id = "agents_human_review_01-25";
     const probe = "zzqxwvutprm";
     const descriptorValue = getAssetDescriptor("core", id);
-    descriptorValue.labels.en = "Mutated label";
-    descriptorValue.synonyms.en.push(probe);
+    descriptorValue.label = "Mutated label";
+    descriptorValue.synonyms.push(probe);
 
     const fresh = getAssetDescriptor("core", id);
-    expect(fresh.labels.en).toBe("Human Review");
-    expect(fresh.synonyms.en).not.toContain(probe);
+    expect(fresh.label).toBe("Human Review");
+    expect(fresh.synonyms).not.toContain(probe);
     expect(searchAssets(probe, { packs: ["core"] })).toEqual([]);
   });
 
@@ -904,29 +895,21 @@ describe("assets CLI search", () => {
       pack: "core",
     }));
     expect(payload[0].descriptor.id).toBe(payload[0].result.id);
-    expect(payload[0].descriptor.labels).toEqual(expect.objectContaining({
-      en: expect.any(String),
-      ru: expect.any(String),
-    }));
+    expect(payload[0].descriptor.label).toEqual(expect.any(String));
+    expect(payload[0].descriptor.description).toEqual(expect.any(String));
+    expect(payload[0].descriptor).not.toHaveProperty("labels");
   });
 
-  it("prints both labels and selects the requested description language", () => {
-    const run = runAssetsCli([
-      "search",
-      "стакан",
-      "заявок",
-      "--pack",
-      "trading",
-      "--limit",
-      "1",
-      "--lang",
-      "ru",
-    ]);
+  it("prints English descriptions and diagnoses the retired language switch", () => {
+    const run = runAssetsCli(["search", "order book", "--pack", "trading", "--limit", "1"]);
     expect(run.status, run.stderr).toBe(0);
     expect(run.stdout).toContain("trading:trading_order_book_01-15");
-    expect(run.stdout).toContain("EN: Order Book");
-    expect(run.stdout).toContain("RU: Книга заявок");
-    expect(run.stdout).toMatch(/\n   RU: .+\n/);
+    expect(run.stdout).toContain("Order Book");
+    for (const lang of ["en", "ru"]) {
+      const old = runAssetsCli(["search", "order book", "--lang", lang]);
+      expect(old.status).not.toBe(0);
+      expect(old.stderr).toMatch(/--lang.*English|English.*--lang/i);
+    }
   });
 
   it("accepts repeatable named packs and de-duplicates repeated packs", () => {
@@ -984,7 +967,7 @@ describe("assets CLI search", () => {
       },
       {
         args: ["search", "test", "--lang", "de"],
-        error: "--lang must be 'en' or 'ru'",
+        error: "--lang",
       },
       {
         args: ["list", "--pack", "core", "--pack", "trading"],

@@ -2,10 +2,10 @@
 title: How the Locus Draw skill works
 type: overview
 status: active
-updated: "2026-11-30T21:13:28Z"
-source_commit: "d1b9756b408f"
-update_event: "user_request"
-context: "Three ordered authoring inputs and the skill default"
+updated: "2026-12-12T00:22:24Z"
+source_commit: "6e8809319cca"
+update_event: "sync"
+context: "changes=XL files=371 task=T-26"
 description: "Separate three authoring inputs and identify the skill default."
 ---
 
@@ -60,7 +60,7 @@ details and citations in the source for Map to display.
 Request: “Show the web app, order API, and database in one shop so I can move
 the cards.”
 
-Start with the [C4 container example](../../../skills/locus-draw/references/plantuml/type-c4-container.md).
+Start with the [C4 container syntax](../../../skills/locus-draw/references/plantuml/type-c4-container.md).
 Write the shop's containers and relationships in `shop.puml`. Build the file
 with [PlantUML transfer](../../../skills/locus-draw/references/transfer.md).
 PlantUML places the containers, and Draw turns the resulting page into

@@ -47,30 +47,58 @@ const reached = new Set([fileURLToPath(skill)]), pending = [...reached];
 let localLinks = 0, images = 0, scenes = 0;
 while (pending.length) {
   const file = pending.pop();
-  if (await checkImage(file)) { images++; continue; }
   const text = await readFile(file, 'utf8');
-  if (file.endsWith('.excalidraw')) {
-    const scene = JSON.parse(text);
-    assert.equal(scene.type, 'excalidraw', file);
-    assert.ok(Array.isArray(scene.elements) && scene.elements.length > 0, file);
-    scenes++;
-    continue;
-  }
-  const targets = [...text.matchAll(/\[[^\]\n]+\]\(([^)\n]+)\)/g)].map(match => match[1]);
-  if (file.endsWith('.puml')) targets.push(...[...text.matchAll(/^!include ([^<\n][^\n]*)$/gm)].map(match => match[1]));
+  assert.doesNotMatch(text, /assets\/(?:examples|types|common-cases)\/|docs\/catalog\/|\b(?:copy|open|follow|see|start with|adapt)\b[^.\n]{0,65}\b(?:starter|gallery|bundled example|comparison page|example file|example source|source, scene and PNG|runnable source|exported scene)\b/i, file);
+  assert.doesNotMatch(text, /!\[[^\]]*\][(\[]|<img\s+[^>]*src\s*=/i, file);
+  const targets = [
+    ...text.matchAll(/!?\[[^\]\n]*\]\(<?([^\s)>]+)>?(?:\s+"[^"]*")?\)/g),
+    ...text.matchAll(/^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)/gm),
+    ...text.matchAll(/<a\s+[^>]*href=["']([^"']+)/gi),
+  ].map(match => decodeURIComponent(match[1]));
   assert.ok(text.endsWith('\n'), file);
   assert.equal((text.match(/^```/gm) ?? []).length % 2, 0, file);
   for (const target of targets) {
-    if (/^https?:\/\//.test(target) || target.startsWith('#')) continue;
-    const destination = resolve(dirname(file), target.split('#')[0]);
+    assert.doesNotMatch(target, /(?:docs\/catalog|assets\/(?:examples|types|common-cases))\/|\.(?:png|svg|excalidraw)(?:#|$)/i, file);
+    if (/^https?:\/\//.test(target)) continue;
+    const [resource, fragment] = target.split('#');
+    const destination = resource ? resolve(dirname(file), resource) : file;
     const path = relative(root, destination);
+    const portable = path.replaceAll('\\', '/');
+    assert.ok(/^(?:SKILL|references\/[a-z0-9/-]+)\.md$/.test(portable) ||
+      ['assets/draw-style.iuml', 'assets/locus-map.puml'].includes(portable), file + ' -> ' + target);
     assert.ok(path !== '..' && !path.startsWith('../') && !isAbsolute(path), target);
     assert.ok((await stat(destination)).isFile(), target);
+    if (fragment && destination.endsWith('.md')) {
+      const page = await readFile(destination, 'utf8');
+      const headings = [...page.matchAll(/^#{1,6} (.+)$/gm)].map(([, heading]) =>
+        heading.trim().toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replaceAll(' ', '-'));
+      assert.ok(headings.includes(fragment) || page.includes(`id="${fragment}"`),
+        `Missing technical anchor: ${file} -> ${target}`);
+    }
     localLinks++;
     if (!reached.has(destination)) { reached.add(destination); pending.push(destination); }
   }
 }
-assert.deepEqual([...reached].sort(), files.sort(), 'Every packaged resource must be reachable.');
+assert.ok(main.includes('(references/icon-catalog.md)'));
+for (const file of files) {
+  if (file.endsWith('.md')) assert.ok(reached.has(file), 'Orphan technical page ' + file);
+  if (await checkImage(file)) images++;
+  if (file.endsWith('.excalidraw')) {
+    const scene = JSON.parse(await readFile(file, 'utf8'));
+    assert.ok(scene.type === 'excalidraw' && scene.elements?.length, file);
+    scenes++;
+  }
+  if (file.endsWith('.puml')) {
+    const text = await readFile(file, 'utf8');
+    for (const [, include] of text.matchAll(/^!include ([^<\n][^\n]*)$/gm)) {
+      assert.ok(files.includes(resolve(dirname(file), include.trim())), file + ' -> ' + include);
+    }
+  }
+}
+for (const name of ['assets/locus-map.puml', 'assets/draw-style.iuml', 'assets/examples/c4.puml',
+  'assets/examples/minimal.mjs', 'assets/examples/minimal-js.png', 'assets/common-cases/measure.mjs']) {
+  assert.ok(files.includes(join(root, name)), name);
+}
 const profiles = new URL('./assets/examples/presentation-profiles/', skill);
 for (const stem of ['editorial-v2','editorial-v3','c4-modern-v1','node-appearance']) {
   const source = parsePlantumlSource(await readFile(new URL(stem + '.puml', profiles), 'utf8')).source;
@@ -99,24 +127,7 @@ for (const profile of ['c4-modern-v2', 'editorial-v4']) {
   if (profile === 'c4-modern-v2') assert.equal(buildRole.text, '[Component: Node.js]');
   else assert.equal(buildRole, undefined);
 }
-const sections = ['When to use it', 'Related types', 'Minimal source',
-  'Walk through the complete example', 'Limits', 'Run the example'];
-
-function checkWalkthrough(page, source, path) {
-  const walkthrough = page.split('## Walk through the complete example\n')[1].split('\n## ')[0];
-  const lines = source.trimEnd().split('\n');
-  let last = 0;
-  for (const row of walkthrough.matchAll(/^\| (\d+)(?:[–-](\d+))? \| (.+) \|$/gm)) {
-    const start = Number(row[1]);
-    const end = Number(row[2] ?? row[1]);
-    assert.ok(row[3].trim() && last < start && start <= end && end <= lines.length,
-      `${path}: invalid walkthrough row ${row[0]}`);
-    assert.ok(lines.slice(last, start - 1).every(line => !line.trim()),
-      `${path}: unexplained source lines before line ${start}`);
-    last = end;
-  }
-  assert.equal(last, lines.length, `${path}: walkthrough must explain the complete source`);
-}
+const sections = ['When to use it', 'Related types', 'Minimal source', 'Limits'];
 
 // Resource checks also run in consumers without PlantUML. Set LOCUS_DRAW_PLANTUML
 // to require the native catalog check with a particular installation.
@@ -211,14 +222,10 @@ for (const [route, source, fence] of [
     const asset = `assets/types/${slug}/${source.split('.')[0]}`;
     const artifacts = [`assets/types/${slug}/${source}`, `${asset}.png`, `${asset}.excalidraw`];
     expectedAssets.set(slug, [...(expectedAssets.get(slug) ?? []), ...artifacts]);
-    for (const linked of artifacts) {
-      assert.ok(page.includes(`(../../${linked})`), `${path} must link ${linked}`);
-    }
     const minimal = page.split('\n```' + fence + '\n')[1]?.split('\n```')[0];
     assert.ok(minimal?.trim(), `${path} needs a ${fence} example`);
     const full = new URL(`assets/types/${slug}/${source}`, skill);
     const fullText = await readFile(full, 'utf8');
-    checkWalkthrough(page, fullText, path);
     if (route === 'js') {
       const elements = await regenerateScript(full, new URL(`${asset}.excalidraw`, skill), { minimal });
       installedScripts++;
@@ -236,7 +243,6 @@ for (const [route, source, fence] of [
       }
       if (slug === 'pyramid') {
         const extra = ['funnel.excalidraw', 'funnel.png'].map(name => `assets/types/pyramid/${name}`);
-        for (const file of extra) assert.ok(page.includes(`(../../${file})`), `Missing funnel artifact: ${file}`);
         expectedAssets.get(slug).push(...extra);
         const funnel = await regenerateScript(full, new URL(extra[0], skill), { args: ['--funnel'] });
         const widths = funnel.filter(e => /^tier-\d+$/.test(e.id)).map(e => Math.abs(e.points[2][0] - e.points[3][0]));
@@ -270,8 +276,6 @@ for (const path of [
   'references/javascript-authoring.md',
   'references/javascript-layout.md',
   'references/semantic-templates.md',
-  'assets/examples/minimal.mjs',
-  'assets/examples/minimal-js.png',
 ]) {
   assert.ok(reached.has(fileURLToPath(new URL(path, skill))), `Missing linked JS/TS resource: ${path}`);
 }
@@ -283,7 +287,7 @@ for (const section of ['## Identity', '## Order', '## Closed tags', '## Extensio
 assert.ok(schema.includes('## Source diagnostics'));
 const examples = [];
 for (const name of ['c4', 'editorial', 'minimal', 'curved']) {
-  assert.ok(reached.has(fileURLToPath(new URL(`assets/examples/${name}.png`, skill))), `Missing linked PNG for ${name}`);
+  assert.ok(files.includes(fileURLToPath(new URL(`assets/examples/${name}.png`, skill))), `Missing linked PNG for ${name}`);
   const text = await readFile(new URL(`assets/examples/${name}.puml`, skill), 'utf8');
   const parsed = parsePlantumlSource(text, { sourcePath: `${name}.puml` });
   assert.deepEqual(parsed.diagnostics, [], name);

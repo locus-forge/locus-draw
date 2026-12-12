@@ -16,7 +16,7 @@ sketch illustrate a pattern, not a universal column or node limit. Defaults fill
 A pannable canvas may grow in width and height; use Fit for orientation and reading zoom for detail.
 Fixed slides, print sizes and explicitly requested pages keep their own delivery constraints.
 
-For schema-v1 diagrams, [choose the card presentation](references/presentation-profiles.md) (defaulting standard C4 overviews to `c4-reference-v1`, workflows to `editorial-v5`, and task boards to `task-card-v1`), select catalog icons, or customize a node.
+For schema-v1 diagrams, [choose the card presentation](references/presentation-profiles.md) (defaulting standard C4 overviews to `c4-reference-v1`, workflows to `editorial-v5`, and task boards to `task-card-v1`), or customize a node.
 
 ## First setup and route
 
@@ -62,34 +62,24 @@ prefer their components, theme tokens, and `AssetRegistry.fromConfig()` packs
 over Draw's default card styles and bundled icons, and keep Draw responsible for
 layout, routing, export, and visual verification.
 
-Draw bundles four icon packs (`core`, `trading`, `general`, `tech`) and supports
-optional external packs (such as `science`, `humanities`, and `football`) via
-`assetPacks`. Discover icons progressively in small batches rather than dumping
-full catalogs:
+Keep requested symbols and project conventions. In C4, keep the person, system, container, database cylinder and component notation across both routes. Follow [C4 visual conventions](references/views.md#c4-composition-and-ownership) when composing JS. Skip icon lookup for these roles.
 
-```sh
-npx --no-install locus-draw assets packs
-npx --no-install locus-draw assets --pack tech groups
-npx --no-install locus-draw assets --pack tech list --group backend-cloud-net --limit 16 --offset 0
-npx --no-install locus-draw assets search "load balancer" --pack tech --group backend-cloud-net --limit 5
-```
+For ordinary JS cards, reuse a known ID directly. With `AssetRegistry.bundled("tech")`, use `database-sql`, `api-plug`, `load-balancer`, `cache-bolt` or `message-broker`. With default core, use `arch_message_queue_03-07` for a generic queue. Skip discovery when the label suffices. For other needs, check [common IDs and optional lookup](references/icon-catalog.md) first. Search only for missing concepts in English and keep the requested language on the canvas.
 
 | Need | Route |
 | --- | --- |
-| Editable scene or image from PlantUML | **Draw text.** Open the catalog's PlantUML page, then [transfer](references/transfer.md) for the scene, PNG, and optional SVG. |
+| Editable scene or image from PlantUML | **Draw text.** Open the type’s PlantUML page, then [transfer](references/transfer.md) for the scene, PNG, and optional SVG. |
 | Image rendered by PlantUML itself | **Native PlantUML.** Use the same PlantUML page and source. Choose [PNG](references/transfer.md#native-png) or [SVG](references/transfer.md#native-svg). |
-| Code, templates, or custom composition | **Draw code.** Open the catalog's JavaScript page, then [JS/TS authoring](references/javascript-authoring.md) for the API, style, and export. |
+| Code, templates, or custom composition | **Draw code.** Open the type’s JavaScript page, then [JS/TS authoring](references/javascript-authoring.md) for the API, style, and export. |
 | Self-contained interactive HTML/SVG (no Chromium) | **Draw HTML.** Use `new Scene({ target: "t3-html" })` with `scene.toHtml()` or `scene.writeHtml()`; see [JS/TS HTML export](references/javascript-authoring.md#export-self-contained-html). |
 
 To place a finished fragment in another scene, follow [Reuse an SVG diagram](references/javascript-authoring.md#reuse-an-svg-diagram).
 
 ## Choose the diagram type
 
-Find the category in the [complete diagram type catalog](references/diagram-types.md).
-Choose one of its available source routes. Each linked page gives a small example,
-a complete source with line explanations, a scene and an exported PNG.
+Find the question in [diagram types](references/diagram-types.md). Follow one route for its syntax and limits.
 
-| Reader’s question | Catalog family |
+| Reader’s question | Type family |
 | --- | --- |
 | Where does software run, who owns it, or where does data go? | [Systems and data](references/diagram-types.md#systems-and-data) |
 | What happens next, who acts, or when does something change? | [Work and time](references/diagram-types.md#work-and-time) |
@@ -107,8 +97,7 @@ When the user wants to brainstorm or compare several visual styles before choosi
 1. **Preserve the meaning.** Keep roles, shapes with meaning, order, and arrow
    directions. For a redraw, follow the supplied reference. Ask about purpose
    only when the answer changes the view or route.
-2. **Choose the appearance.** Apply the style selected above when adapting a
-   catalog example or starter; its saved appearance is illustrative.
+2. **Choose the appearance.** Apply the selected style to the source.
    Keep the source appearance for `style: plantuml`.
    For `draw` or a custom style, follow [PlantUML styling](references/style.md)
    to copy and include a style file.
@@ -116,9 +105,10 @@ When the user wants to brainstorm or compare several visual styles before choosi
    (or a companion domain skill) are active, load configured packs with
    `AssetRegistry.fromConfig()` (or `AssetRegistry.loadPack()`) and build cards
    with the library's `PlacedBlock` helpers before routing with Draw. Otherwise
-   use [semantic templates](references/semantic-templates.md)
-   for bounded C4 containers, sequences, swimlanes, and banded processes:
-   default end-to-end processes, handoffs, and quality gates to `sequence`
+   follow the [C4 role and boundary rules](references/views.md#c4-composition-and-ownership)
+   for C4 views. Use [semantic templates](references/semantic-templates.md)
+   for a requested strict container grid, sequences, swimlanes and banded processes.
+   Default end-to-end processes, handoffs, and quality gates to `sequence`
    (`sequence.interaction` or PlantUML `sequence`), and reserve `flow.band`
    strictly for genuinely dense multi-lane × multi-stage matrices with distinct
    concurrent owners that pass its occupancy stop conditions.
@@ -173,25 +163,4 @@ Choose the previous Draw dialect explicitly for sources that use its
 
 Before placing a legacy process, check the longest title and body at the chosen profile width.
 For wide cards, half-step placement, straight handoffs, forks and return paths, open
-[Common Cases — choosing arrow ports](references/common-cases.md). Each case includes
-a Draw source, editable scene and PNG.
-
-### Bundled examples
-
-Locus Map resolves `assets/locus-map.puml` and `assets/examples/c4.puml` relative
-to this card. Use these examples for compatibility work. New Draw diagrams start in the
-[type catalog](#choose-the-diagram-type).
-
-| Legacy example | Source | PNG |
-| --- | --- | --- |
-| Shop backend components | [c4.puml](assets/examples/c4.puml) | [c4.png](assets/examples/c4.png) |
-| Editorial checkout story | [editorial.puml](assets/examples/editorial.puml) | [editorial.png](assets/examples/editorial.png) |
-| Minimal shop context | [minimal.puml](assets/examples/minimal.puml) | [minimal.png](assets/examples/minimal.png) |
-| Parcel transfer with a curved connector | [curved.puml](assets/examples/curved.puml) | [curved.png](assets/examples/curved.png) |
-
-For the same shop context in code, see the [JavaScript starter](assets/examples/minimal.mjs)
-and its [exported PNG](assets/examples/minimal-js.png).
-
-The package exports this card as `@locus-forge/locus-draw/skill`. Links resolve
-relative to the card. The type catalog and the conditional links above are
-the reading order.
+[Common Cases — choosing arrow ports](references/common-cases.md).

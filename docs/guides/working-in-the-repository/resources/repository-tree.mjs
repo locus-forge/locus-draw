@@ -66,7 +66,7 @@ const notes = [
   {
     path: "skills/locus-draw/references/js",
     title: "JavaScript type references",
-    body: "23 per-diagram JavaScript reference pages with authoring instructions (e.g. type-file-tree.md).",
+    body: "JavaScript syntax and limits by diagram type, including type-file-tree.md.",
   },
   {
     path: "skills/locus-draw/assets/types",

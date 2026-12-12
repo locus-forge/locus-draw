@@ -131,8 +131,7 @@ pass `reservedTopBand` to `layout.tree(...)`, `layout.processFlow(...)`, or
   links, prefer `secondaryEdges` with an outer lane or a `sidecar` note over a
   hand-drawn reverse arrow through the primary trunk.
 
-See the [JavaScript Common Cases example](common-cases.md#javascript-connections)
-for the runnable source and exported scene.
+Use [connection rules](common-cases.md#javascript-connections) to choose a straight path, a shallow curve or a reserved corridor.
 
 ## Grid with half-steps
 
@@ -193,11 +192,7 @@ separate from rendering scripts — see
 - `wide-tree` — deep vertical hierarchy with wider cards for context.
 - Card style (`nodeStyle: "card"`) — renders measured grouped `nodeCard` cards
   (`iconLayout: "left-column"`) when wide icon cards and right-hand `sidecars`
-  are explicitly needed:
-
-![Conceptual horizontal hierarchy built with layout.horizontalTree and aligned right-hand sidecars](../assets/common-cases/horizontal-tree.png)
-
-[Horizontal tree source](../assets/common-cases/horizontal-tree.mjs) · [Editable scene](../assets/common-cases/horizontal-tree.excalidraw) · [Full PNG](../assets/common-cases/horizontal-tree.png)
+  are explicitly needed.
 - `process-flow` — explicitly chosen rows alternating left-to-right and right-to-left.
   For a long chain, choose the reading direction and available space first.
 - a custom pipeline / swimlane — when phases, owners, or environments matter more than ancestry (draw it directly with `layout.section(...)` + `layout.row(...)`; see the foundational example in [custom composition](#custom-composition)).

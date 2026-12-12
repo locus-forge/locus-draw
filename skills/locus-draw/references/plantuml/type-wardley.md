@@ -47,34 +47,6 @@ $component("hosting", "Hosting", 425, 59)
 @enddot
 ```
 
-## Walk through the complete example
-
-The line numbers refer to [plantuml.puml](../../assets/types/wardley/plantuml.puml).
-
-| Lines | What they do |
-| --- | --- |
-| 1–5 | Opens a fixed-position DOT graph. The background draws the visibility axis, the evolution axis and three stage separators. |
-| 6–14 | Places the title, the two visibility labels, the four band names and the movement key. |
-| 16–17 | Sets the size and appearance of the editable component dots. |
-| 18–24 | Defines a helper that takes a component position in points and places its label 23 points above the dot. |
-| 25–28 | Places the four components in the chosen bands and in decreasing order of visibility. Ranking uses an accent. |
-| 29–32 | Adds the movement target and the three plain dependency lines. The dashed arrow marks the plan to move Ranking into Product. |
-| 33–34 | Closes the graph and PlantUML block. |
-
 ## Limits
 
 This example has four qualitative stages and an ordinal visibility axis. Choose coordinates for the component positions inside these stages. DOT routes the dependencies from the points. In Excalidraw the three dependency lines stay attached to both dots. The dashed movement arrow is bound to Ranking at its start. Its tip is free, and text labels are separate editable elements. Rebuild from source to recompute the label positions after moving a point.
-
-## Run the example
-
-From a project with [Draw and the transfer tools installed](../transfer.md#run-a-build), choose a fresh output directory and set `CHROMIUM_PATH`.
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/wardley/plantuml.puml" \
-  --out-dir out/wardley-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-[Source](../../assets/types/wardley/plantuml.puml) · [Editable scene](../../assets/types/wardley/plantuml.excalidraw)
-
-![Search value chain across four stages with a dashed movement arrow into Product](../../assets/types/wardley/plantuml.png)

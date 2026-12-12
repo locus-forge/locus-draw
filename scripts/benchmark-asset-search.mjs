@@ -20,7 +20,7 @@ const CORPUS_PATH = resolve(
 );
 const CORPUS_SHA256 =
   "c721577bdffc3062ac4f120409d1fbfabb4cb3374e37e56081aa182f76c01fd6";
-const DEFAULT_OUT_DIR = resolve(REPO_ROOT, ".local/asset-search/v1/current");
+const DEFAULT_OUT_DIR = resolve(REPO_ROOT, ".local/asset-search/v3/current");
 const DEFAULT_RUNTIME_MODULE = resolve(REPO_ROOT, "dist/assets/registry.js");
 export const DEFAULT_SCORER_FILE = resolve(
   REPO_ROOT,
@@ -34,7 +34,7 @@ const DEFAULT_LEGACY_BASELINE = resolve(
   REPO_ROOT,
   "catalog-review/assets/v1/baseline",
 );
-const SCORER_ID = "lexical-v1";
+const SCORER_ID = "english-lexical-v3";
 const MRR_UNITS = Object.freeze({ 1: 60, 2: 30, 3: 20, 4: 15, 5: 12 });
 const ALLOWED_SOURCE_KINDS = new Set([
   "id-name",
@@ -104,7 +104,13 @@ export function loadFrozenCorpus(path = CORPUS_PATH) {
       }
     }
   }
-  return { corpus, bytes, sha256: digest };
+  // Keep the accepted v1 input intact. Only its English intents apply to v3.
+  const queries = corpus.queries.filter(query => query.language === "en")
+    .map(({ language, ...query }) => query);
+  for (const pack of corpus.packs) {
+    if (queries.filter(query => query.pack === pack).length !== 12) throw new Error("Unbalanced English intents");
+  }
+  return { corpus: { packs: corpus.packs, queries }, bytes, sha256: digest };
 }
 
 function orderedObject(source, keys) {
@@ -129,8 +135,8 @@ function canonicalDescriptor(descriptor) {
     "viewBox",
     "colors",
     "aliases",
-    "labels",
-    "descriptions",
+    "label",
+    "description",
     "categories",
     "domains",
     "keywords",
@@ -139,17 +145,6 @@ function canonicalDescriptor(descriptor) {
     "visual_kind",
     "provenance",
   ]);
-  for (const key of [
-    "labels",
-    "descriptions",
-    "keywords",
-    "synonyms",
-    "negative_keywords",
-  ]) {
-    if (output[key] !== undefined) {
-      output[key] = orderedObject(output[key], ["en", "ru"]);
-    }
-  }
   if (output.provenance !== undefined) {
     output.provenance = orderedObject(output.provenance, [
       "source_kind",
@@ -264,8 +259,8 @@ export function validateAntiGaming(
 ) {
   validateLedger(ledger);
   const ledgerLabels = new Set(
-    ledger.records.map((record) =>
-      JSON.stringify([record.id, record.language, record.label]),
+    ledger.records.filter(record => record.language === "en").map((record) =>
+      JSON.stringify([record.id, record.label]),
     ),
   );
   const queryIds = corpus.queries.map((query) => ({
@@ -279,16 +274,8 @@ export function validateAntiGaming(
   const failures = [];
 
   for (const descriptor of descriptors) {
-    for (const language of ["en", "ru"]) {
-      const label = descriptor.labels?.[language];
-      if (
-        typeof label !== "string" ||
-        !ledgerLabels.has(JSON.stringify([descriptor.id, language, label]))
-      ) {
-        failures.push(
-          `${descriptor.id}:labels.${language} lacks an exact structured evidence record`,
-        );
-      }
+    if (!ledgerLabels.has(JSON.stringify([descriptor.id, descriptor.label]))) {
+      failures.push(`${descriptor.id}:label lacks an exact structured evidence record`);
     }
     for (const leaf of stringLeaves(descriptor)) {
       const normalized = normalizeBenchmarkText(leaf.value);
@@ -306,14 +293,9 @@ export function validateAntiGaming(
         if (!query.normalized || normalized !== query.normalized) {
           continue;
         }
-        const [root, language] = leaf.path;
-        const allowedLabel =
-          root === "labels" &&
-          language === query.language &&
-          leaf.value === descriptor.labels?.[query.language] &&
-          ledgerLabels.has(
-            JSON.stringify([descriptor.id, query.language, leaf.value]),
-          );
+        const [root] = leaf.path;
+        const allowedLabel = root === "label" && leaf.value === descriptor.label &&
+          ledgerLabels.has(JSON.stringify([descriptor.id, leaf.value]));
         const legacy = legacyIdentity.get(descriptor.id);
         const allowedLegacyIdentity =
           (root === "name" && normalized === legacy?.name) ||
@@ -414,12 +396,6 @@ function metricSlice(rows) {
 export function summarizeRanks(rows) {
   return {
     overall: metricSlice(rows),
-    language: Object.fromEntries(
-      ["en", "ru"].map((language) => [
-        language,
-        metricSlice(rows.filter((row) => row.language === language)),
-      ]),
-    ),
     pack: Object.fromEntries(
       ["core", "trading"].map((pack) => [
         pack,
@@ -431,28 +407,19 @@ export function summarizeRanks(rows) {
 
 export function acceptanceFailures(metrics, latency) {
   const failures = [];
-  if (metrics.overall.rank_1 < 36) {
-    failures.push(`rank-1 ${metrics.overall.rank_1}/48 is below 36/48`);
+  if (metrics.overall.rank_1 < 18) {
+    failures.push(`rank-1 ${metrics.overall.rank_1}/24 is below 18/24`);
   }
-  if (metrics.overall.rank_3 < 42) {
-    failures.push(`rank-3 ${metrics.overall.rank_3}/48 is below 42/48`);
+  if (metrics.overall.rank_3 < 21) {
+    failures.push(`rank-3 ${metrics.overall.rank_3}/24 is below 21/24`);
   }
-  if (metrics.overall.mrr_units < 2304) {
+  if (metrics.overall.mrr_units < 1152) {
     failures.push(
-      `MRR@5 units ${metrics.overall.mrr_units}/2880 is below 2304/2880`,
+      `MRR@5 units ${metrics.overall.mrr_units}/1440 is below 1152/1440`,
     );
   }
-  for (const [dimension, slices] of [
-    ["language", metrics.language],
-    ["pack", metrics.pack],
-  ]) {
-    for (const [name, slice] of Object.entries(slices)) {
-      if (slice.rank_3 < 20) {
-        failures.push(
-          `${dimension} ${name} rank-3 ${slice.rank_3}/24 is below 20/24`,
-        );
-      }
-    }
+  for (const [pack, slice] of Object.entries(metrics.pack)) {
+    if (slice.rank_3 < 10) failures.push(`pack ${pack} rank-3 ${slice.rank_3}/12 is below 10/12`);
   }
   if (latency.p95_ms > 10) {
     failures.push(`latency p95 ${latency.p95_ms} ms exceeds 10 ms`);
@@ -641,23 +608,19 @@ function markdownReport(report) {
     "",
     `Acceptance: **${report.acceptance.passed ? "PASS" : "FAIL"}**`,
     "",
-    "This report covers the frozen 48 accepted intents only. It does not establish general semantic-search, weak-model, or visual-quality performance.",
+    "This report covers the 24 frozen English intents only. It does not establish general semantic-search, weak-model, or visual-quality performance.",
     "",
     "## Retrieval",
     "",
     "| Slice | Queries | Rank 1 | Rank 3 | MRR@5 units |",
     "|---|---:|---:|---:|---:|",
-    `| Overall | 48 | ${report.metrics.overall.rank_1}/48 | ${report.metrics.overall.rank_3}/48 | ${report.metrics.overall.mrr_units}/2880 |`,
-    ...Object.entries(report.metrics.language).map(
-      ([name, metric]) =>
-        `| Language ${name} | 24 | ${metric.rank_1}/24 | ${metric.rank_3}/24 | ${metric.mrr_units}/1440 |`,
-    ),
+    `| Overall | 24 | ${report.metrics.overall.rank_1}/24 | ${report.metrics.overall.rank_3}/24 | ${report.metrics.overall.mrr_units}/1440 |`,
     ...Object.entries(report.metrics.pack).map(
       ([name, metric]) =>
-        `| Pack ${name} | 24 | ${metric.rank_1}/24 | ${metric.rank_3}/24 | ${metric.mrr_units}/1440 |`,
+        `| Pack ${name} | 12 | ${metric.rank_1}/12 | ${metric.rank_3}/12 | ${metric.mrr_units}/720 |`,
     ),
     "",
-    "Rank 1 = accepted pack-qualified id is first. Rank 3 = accepted id appears in first three. MRR@5 units use exact contributions 60/30/20/15/12/0 for rank 1/2/3/4/5/miss; overall acceptance requires at least 2304/2880.",
+    "Rank 1 = accepted pack-qualified id is first. Rank 3 = accepted id appears in first three. MRR@5 units use exact contributions 60/30/20/15/12/0 for rank 1/2/3/4/5/miss; overall acceptance requires at least 1152/1440.",
     "",
     "## Determinism and integrity",
     "",
@@ -750,9 +713,9 @@ export async function runBenchmark(options) {
 
   const snapshotEntries = [];
   const catalogByQualifiedId = new Map();
-  for (const pack of corpus.packs) {
+  for (const pack of runtime.BUNDLED_PACKS) {
     const ids = runtime.AssetRegistry.bundled(pack).ids();
-    if (ids.filter(id => !id.startsWith('arch_')).length !== 64) {
+    if (corpus.packs.includes(pack) && ids.filter(id => !id.startsWith("arch_")).length !== 64) {
       throw new Error(`Bundled pack '${pack}' must retain its 64 legacy IDs.`);
     }
     for (const id of ids) {
@@ -788,7 +751,6 @@ export async function runBenchmark(options) {
     assertCandidateIntegrity(query, results, catalogByQualifiedId, digest);
     return {
       id: query.id,
-      language: query.language,
       pack: query.pack,
       query: query.query,
       accepted_id: query.acceptedId,
@@ -839,7 +801,7 @@ export async function runBenchmark(options) {
     schema_version: 1,
     benchmark: "asset-search/v1",
     scope:
-      "48 frozen accepted intents across English/Russian and core/trading; not a general semantic-search, weak-model, or visual-quality benchmark",
+      "24 frozen English intents across and core/trading; not a general semantic-search, weak-model, or visual-quality benchmark",
     hashes: {
       corpus_sha256: corpusSha256,
       catalog_sha256: digest,
@@ -900,7 +862,7 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   const report = await runBenchmark(options);
   console.log(
-    `asset-search benchmark ${report.acceptance.passed ? "PASS" : "FAIL"}: ${report.metrics.overall.rank_1}/48 rank-1, ${report.metrics.overall.rank_3}/48 rank-3, ${report.metrics.overall.mrr_units}/2880 MRR@5 units`,
+    `asset-search benchmark ${report.acceptance.passed ? "PASS" : "FAIL"}: ${report.metrics.overall.rank_1}/24 rank-1, ${report.metrics.overall.rank_3}/24 rank-3, ${report.metrics.overall.mrr_units}/1440 MRR@5 units`,
   );
   if (!report.acceptance.passed) {
     for (const failure of report.acceptance.failures) {

@@ -21,4 +21,4 @@ Follow [card presentation](presentation-profiles.md) for icon selection, consist
 
 The component keeps its semantic kind. Its icon, badge, and outline move with the card, and arrows bind to its rectangular frame. The title-first profiles combine visible role and technology in one metadata row. Authored tags and claims have separate rows. Use the relation annotation `LM_Shape` for connector routing.
 
-The compiler emits the authored fields under `layout.presentation.nodeAppearance.checkout`. A standalone Excalidraw export embeds each selected SVG once per ink variant. Monoline keys append a lowercase six-digit ink to `draw-icon:v1:<canonical-id>`. See the [working example](../assets/examples/presentation-profiles/node-appearance.puml).
+The compiler emits the authored fields under `layout.presentation.nodeAppearance.checkout`. A standalone Excalidraw export embeds each selected SVG once per ink variant. Monoline keys append a lowercase six-digit ink to `draw-icon:v1:<canonical-id>`.

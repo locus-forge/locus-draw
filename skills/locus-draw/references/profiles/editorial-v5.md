@@ -21,4 +21,4 @@ Select `editorial-v5` in JSON (`"profile": "editorial-v5"`) or C4 PlantUML (`LM_
 - **Aggregated wrap diagnostic (`CARD_TITLE_WRAP`)**: When titles still wrap past their policy cap or tier, or wrap onto 3 or more lines, Draw emits at most one `CARD_TITLE_WRAP` warning listing affected node IDs, required single-line widths, active hexagon caps, affected grid columns, and exact total grid width increase.
 - **JSON-only representation**: Because `layout.cardWidthPolicy` and `node.width` have no `LM_*` PlantUML macro equivalents, `printPlantumlSource` refuses sources declaring them with `TEXT_NOT_REPRESENTABLE`, while `printPlantumlPreview` omits them.
 
-See [the profile comparison](../presentation-profiles.md), [the source schema](../source-schema.md), and [the icon selection guide](../icon-catalog.md).
+See [profile selection](../presentation-profiles.md), [the source schema](../source-schema.md), and [the icon selection guide](../icon-catalog.md).

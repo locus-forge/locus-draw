@@ -2,6 +2,9 @@
 
 Locus Draw turns JavaScript, TypeScript or PlantUML into editable
 [Excalidraw](https://excalidraw.com) scenes and ready-to-share PNGs.
+
+[**Diagram examples**](docs/catalog/README.md) · [Documentation][package-docs] · [SVG icons][package-icons-home] · [Agent skill][package-skill]
+
 Generate diagrams from data, reuse a PlantUML source, or let an agent choose
 the diagram and build it. Keep the source alongside your code and rebuild
 when the system changes.
@@ -29,11 +32,10 @@ when the system changes.
 
 ## Install
 
-Use Node.js `^20.19.0 || >=22.12.0`. To install version 0.4.0 once it is
-published to npm, run this in the project where you want to draw:
+Use Node.js `^20.19.0 || >=22.12.0`. To install the current release, run this in the project where you want to draw:
 
 ```sh
-npm install @locus-forge/locus-draw@0.4.0
+npm install @locus-forge/locus-draw
 ```
 
 Before the first release, you can install the verified candidate tarball in
@@ -67,7 +69,7 @@ and build into a new directory. [View the example PNG][package-reservation-image
 | Turn an existing PlantUML diagram into an editable scene | The [PlantUML guide][package-getting-started] builds and inspects a diagram step by step. |
 | Add placement, details or citations to a PlantUML diagram | Use the optional [Draw placement][package-placement] and [details][package-details] comment records. |
 | Generate a new diagram without a route preference, or work from data in JavaScript or TypeScript | The [JS/TS guide][package-js] covers the skill's default authoring route, templates, layout and exporting a scene with its PNG. |
-| Have an agent choose a diagram type, build it and check the result | The [Draw skill][package-skill] includes runnable examples and a diagram type catalog. It ships with the package as `@locus-forge/locus-draw/skill`. |
+| Have an agent choose a diagram type, build it and check the result | The [Draw skill][package-skill] guides selection, authoring and verification. It ships with the package as `@locus-forge/locus-draw/skill`. |
 
 ![Authoring a diagram with Locus Draw, from a PlantUML or JS/TS source through export, inspection, and revision][package-author-workflow]
 
@@ -120,3 +122,5 @@ renderer and its native libraries carry their own notices in the package.
 [package-repository-figure-rebuild]: docs/guides/working-in-the-repository/working-in-the-repository.md#rebuild-these-figures
 [package-license]: LICENSE
 [package-provenance]: assets/PROVENANCE.md
+
+[package-icons-home]: assets/README.md

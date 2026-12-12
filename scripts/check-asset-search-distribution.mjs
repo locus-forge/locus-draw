@@ -113,17 +113,17 @@ if (typeof assets.getAssetDescriptor !== "function") {
 }
 
 const english = root.searchAssets("autonomous AI worker", { packs: ["core"], limit: 5 });
-const russian = assets.searchAssets("стакан заявок", { packs: ["trading"], limit: 5 });
+const trading = assets.searchAssets("order book", { packs: ["trading"], limit: 5 });
 const englishReplay = root.searchAssets("autonomous AI worker", { packs: ["core"], limit: 5 });
-const russianReplay = assets.searchAssets("стакан заявок", { packs: ["trading"], limit: 5 });
-if (JSON.stringify(english) !== JSON.stringify(englishReplay) || JSON.stringify(russian) !== JSON.stringify(russianReplay)) {
+const tradingReplay = assets.searchAssets("order book", { packs: ["trading"], limit: 5 });
+if (JSON.stringify(english) !== JSON.stringify(englishReplay) || JSON.stringify(trading) !== JSON.stringify(tradingReplay)) {
   throw new Error("Installed-package ranking is not deterministic.");
 }
 if (english[0]?.id !== "agents_robot_agent_01-01" || english[0]?.pack !== "core") {
   throw new Error("Installed-package English search did not select the accepted canonical id.");
 }
-if (russian[0]?.id !== "trading_order_book_01-15" || russian[0]?.pack !== "trading") {
-  throw new Error("Installed-package Russian search did not select the accepted canonical id.");
+if (trading[0]?.id !== "trading_order_book_01-15" || trading[0]?.pack !== "trading") {
+  throw new Error("Installed-package trading search did not select the accepted canonical id.");
 }
 
 const chosen = english[0];
@@ -141,8 +141,8 @@ scene.write("consumer-scene.excalidraw");
 
 writeFileSync("consumer-proof.json", JSON.stringify({
   attempts,
-  english_top: { pack: english[0].pack, id: english[0].id },
-  russian_top: { pack: russian[0].pack, id: russian[0].id },
+  core_top: { pack: english[0].pack, id: english[0].id },
+  trading_top: { pack: trading[0].pack, id: trading[0].id },
   descriptor_id: descriptor.id,
   scene_files: Object.keys(scene.files).length,
 }, null, 2) + "\\n");
@@ -159,8 +159,8 @@ export function validateDistributionReport(report) {
     );
   }
   if (
-    report.consumer.english_top.id !== "agents_robot_agent_01-01" ||
-    report.consumer.russian_top.id !== "trading_order_book_01-15" ||
+    report.consumer.core_top.id !== "agents_robot_agent_01-01" ||
+    report.consumer.trading_top.id !== "trading_order_book_01-15" ||
     report.consumer.scene_files !== 1
   ) {
     throw new Error("Fresh consumer proof is incomplete.");
@@ -252,8 +252,8 @@ export function runDistributionCheck() {
         attempts: consumer.attempts,
       },
       consumer: {
-        english_top: consumer.english_top,
-        russian_top: consumer.russian_top,
+        core_top: consumer.core_top,
+        trading_top: consumer.trading_top,
         descriptor_id: consumer.descriptor_id,
         scene_files: consumer.scene_files,
         imported_entrypoints: [".", "./assets"],

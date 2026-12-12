@@ -4,7 +4,8 @@
 contract. Its SHA-256 is
 `c721577bdffc3062ac4f120409d1fbfabb4cb3374e37e56081aa182f76c01fd6`.
 
-The 48 queries are evenly split across English/Russian and core/trading. Passing
-this fixture supports discovery only for these accepted intents against the two
-current bundled packs. It is not a general semantic-search, weak-model, or
-visual-quality benchmark.
+The frozen input retains 48 historical queries. The current benchmark runs only
+the 24 English intents, twelve each for core and trading. It requires at least
+18 first choices, 21 top-three hits and ten top-three hits per pack. The
+reciprocal-rank threshold remains 80%. This measures retrieval on these
+specific inputs. Verify coverage and placement separately for all ten packs.

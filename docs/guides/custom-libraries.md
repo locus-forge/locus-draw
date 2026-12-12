@@ -2,10 +2,10 @@
 title: Custom asset packs and domain libraries
 type: guide
 status: active
-updated: "2026-12-05T21:36:01Z"
-source_commit: "9650c7e7ec46"
-update_event: "user_request"
-context: "changes=XL files=44"
+updated: "2026-12-12T00:22:24Z"
+source_commit: "6e8809319cca"
+update_event: "sync"
+context: "changes=XL files=371 task=T-26"
 description: "Shows how to combine custom SVG/PNG asset packs, plain JS card helpers, and thin companion skills with Locus Draw."
 ---
 
@@ -49,7 +49,7 @@ A custom pack is a directory containing SVG and/or raster assets (`svg`, `png`,
 - **With a lightweight `manifest.json`** (recommended for search and aliases):
   list each asset's `id`, relative `filename` (resolved against the pack root
   or its `svg/` subfolder), optional `group`, `aliases`, `label`,
-  `description`, and `keywords`.
+  `description`, `keywords`, `synonyms` and `negative_keywords`. Use English strings for discovery and arrays for the three term fields. See [migration guidance](icon-packs.md#migrate-search-consumers).
 - **Without a manifest** (directory fallback): drop `.svg` and `.png` files into
   the pack directory (or its `svg/` subfolder). Draw derives IDs, labels, and
   search tokens directly from filenames.

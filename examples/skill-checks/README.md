@@ -1,6 +1,6 @@
 # Locus Draw examples and skill checks
 
-Open the [diagram type catalog](../../skills/locus-draw/SKILL.md#choose-the-diagram-type)
+Open the [diagram type catalog](../../docs/catalog/README.md)
 to find the runnable PlantUML and JavaScript sources, editable scenes and PNGs.
 Each pair shows the same facts. Its type pages explain the source and show how
 to run it in a project with Draw installed.
@@ -22,20 +22,28 @@ npm ci --no-audit --no-fund
 sh scripts/rebuild-skill-examples.sh examples/out/skill-check
 ```
 
-Each type's output directory under `types/` contains the native PlantUML PNG,
-the Draw transfer scene, PNG and diagnostics under `transfer/`, and the
-JavaScript scene and PNG. Compare the three images and inspect diagnostics
-before copying the Draw scene and PNG pairs into `skills/locus-draw/assets/types/`.
-The `legacy/` output contains the compatibility builds and JavaScript starter.
+The output mirrors `skills/locus-draw/assets/`. Each PlantUML type includes
+`native.png` for comparison. Build details stay in the matching `.build`
+directory. To rebuild selected material and compare the corresponding files,
+pass paths relative to the asset root.
+
+```sh
+sh scripts/rebuild-skill-examples.sh examples/out/selected types/c4-context common-cases
+node scripts/check-skill-examples.mjs examples/out/selected types/c4-context common-cases
+node scripts/check-skill-examples.mjs examples/out/skill-check
+```
+
+The check compares decoded PNGs, SVGs and editable scene content. Inspect
+each difference before replacing only the affected original. Rebuild the SVG
+fragment before reusing it. The five compatibility starters produce scenes
+on demand. Keep those scenes in the output directory.
 
 ## Update the diagram catalog
 
-The tracked English diagram catalog lives in `docs/catalog/` (`docs/catalog/index.html`
-and `docs/catalog/catalog.json`). It is auto-generated in pure Node (no Java or PlantUML
-required) directly from the [shipped categories](../../skills/locus-draw/references/diagram-types.md),
-the `skills/locus-draw/references/{plantuml,js}/type-*.md` pages, auto-discovered
-`skills/locus-draw/assets/common-cases/*.mjs` patterns, HTML/SVG renderer documentation,
-and `examples/custom-libraries/*/` manifests.
+Edit comparison pages under `docs/catalog/` by hand. Use the type matrix
+to declare each route. Put commands, preview links and line explanations
+on the reader page. The generator updates only the Markdown index, HTML
+and JSON. It reads the same files for the offline comparison.
 
 ```sh
 npm run catalog:generate
