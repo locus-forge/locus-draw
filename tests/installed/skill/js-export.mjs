@@ -115,3 +115,17 @@ await htmlScene.writeHtml(join(root, "installed-html.html"), { target: "t3" });
 assert.ok((await readFile(join(root, "installed-html.html"), "utf8")).includes("<svg"));
 
 console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse and pure-Node HTML.");
+
+// Exercise the archive's own WASM and fonts, even on a CI runner with Chrome.
+const staticScene = new Scene({ seed: 1 });
+staticScene.text(0, 0, "Reservation — Бронирование", { family: 5 });
+const staticPath = join(root, "static");
+await staticScene.export(staticPath, { renderer: "resvg", svg: true });
+const staticChecks = JSON.parse(await readFile(join(staticPath, "diagnostics.json"))).checks;
+assert.equal(staticChecks.officialRestore, false);
+assert.equal(staticChecks.renderer, "resvg");
+const staticPng = await readFile(join(staticPath, "scene.png"));
+assert.deepEqual([...staticPng.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+assert.equal(staticPng.length, staticChecks.pngBytes);
+assert.match(await readFile(join(staticPath, "scene.svg"), "utf8"), /<path /);
+assert.equal(JSON.parse(await readFile(join(staticPath, "scene.excalidraw"))).elements[0].text, "Reservation — Бронирование");

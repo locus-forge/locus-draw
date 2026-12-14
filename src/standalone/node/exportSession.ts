@@ -1,6 +1,4 @@
-import { constants } from "node:fs";
-import { access } from "node:fs/promises";
-import { resolve } from "node:path";
+import { browserRequired, browserCandidates, launchBrowser, type BrowserLocation } from "./browsers.js";
 import type { Browser, Page } from "playwright-core";
 import { DrawSourceError, type SourceDiagnostic } from "../../source/index.js";
 import { startExportClient } from "./clientServer.js";
@@ -33,20 +31,14 @@ export function browserFailure({ code, message, diagnostics }: { code: unknown; 
 /**
  * Check the browser options before any other work, with the codes and
  * messages of `buildDrawing`: `BROWSER_REQUIRED` and `BROWSER_TIMEOUT`.
- * Returns the resolved executable path.
+ * Returns all configured candidates in priority order.
  */
 export async function checkBrowserOptions({ chromiumPath, timeoutMs }: BrowserOptions & { timeoutMs: number }) {
-  if (!chromiumPath)
-    throw fail("BROWSER_REQUIRED", "/chromium", "Pass --chromium or CHROMIUM_PATH to an installed Chromium executable.");
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 300000)
     throw fail("BROWSER_TIMEOUT", "/timeout", "Timeout must be a positive integer no greater than 300000 ms.");
-  const executablePath = resolve(chromiumPath);
-  try {
-    await access(executablePath, constants.X_OK);
-  } catch {
-    throw fail("BROWSER_REQUIRED", "/chromium", "Chromium executable is unavailable.");
-  }
-  return executablePath;
+  const candidates = await browserCandidates(chromiumPath);
+  if (!candidates.length) throw browserRequired();
+  return candidates;
 }
 
 /**
@@ -61,14 +53,14 @@ export async function checkBrowserOptions({ chromiumPath, timeoutMs }: BrowserOp
  */
 export async function withExportPage<K extends keyof Entries, T>(
   { chromiumPath, timeoutMs = 60000, entry }: BrowserOptions & { entry: K },
-  work: (call: EntryCall<K>) => Promise<T>,
+  work: (call: EntryCall<K>, location: BrowserLocation) => Promise<T>,
 ): Promise<T> {
-  const executablePath = await checkBrowserOptions({ chromiumPath, timeoutMs });
+  const candidates = await checkBrowserOptions({ chromiumPath, timeoutMs });
   const server = await startExportClient();
   let browser: Browser | undefined;
   try {
-    const { chromium } = await import("playwright-core");
-    const launched = browser = await chromium.launch({ executablePath, headless: true, timeout: timeoutMs });
+    const { session: launched, location } = await launchBrowser(candidates, timeoutMs);
+    browser = launched;
     const failures: string[] = [];
     const withinDeadline = async <R>(task: () => Promise<R>): Promise<R> => {
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -111,7 +103,7 @@ export async function withExportPage<K extends keyof Entries, T>(
       // Playwright serializes the selected entry’s resolved value at the page boundary.
       return result.result as EntryResults[K];
     });
-    return await work(call);
+    return await work(call, location);
   } finally {
     try {
       await browser?.close();

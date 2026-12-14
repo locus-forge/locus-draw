@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { Browser, Page } from "playwright-core";
 import { DrawSourceError, buildWithDefaultRouting, type DiagramSource, type SourceDiagnostic } from "../../source/index.js";
+import { launchBrowser } from "./browsers.js";
 import { startExportClient } from "./clientServer.js";
 import { browserFailure, checkBrowserOptions, type BrowserOptions } from "./exportSession.js";
 
@@ -14,17 +15,13 @@ export async function buildDrawing(
   source: Readonly<DiagramSource>,
   { chromiumPath, timeoutMs = 60000, style }: LegacyOptions = {},
 ) {
-  const executablePath = await checkBrowserOptions({ chromiumPath, timeoutMs });
+  const candidates = await checkBrowserOptions({ chromiumPath, timeoutMs });
   const server = await startExportClient();
   let browser: Browser | undefined;
   try {
     // The page, Excalidraw, fonts and layout WASM were bundled at package build time.
-    const { chromium } = await import("playwright-core");
-    const launched = browser = await chromium.launch({
-      executablePath,
-      headless: true,
-      timeout: timeoutMs,
-    });
+    const { session: launched } = await launchBrowser(candidates, timeoutMs);
+    browser = launched;
     // One deadline per routing attempt, as Map gives each browser build its own.
     const withinDeadline = async <T>(work: () => Promise<T>): Promise<T> => {
       let timer: ReturnType<typeof setTimeout> | undefined;
