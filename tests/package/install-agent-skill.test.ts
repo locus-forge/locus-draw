@@ -1,6 +1,6 @@
 import { cp, lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isDirectGlobalNpmInstall, syncBundledAgentSkill } from "../../src/package/install-agent-skill.js";
 
@@ -142,6 +142,29 @@ describe("Draw skill installation", () => {
     expect(await read("personal-notes.txt")).toBe("Saved during upgrade");
     expect(await read("SKILL.md")).toBe("Draw");
     expect(await readdir(skills)).toEqual(["locus-draw"]);
+  });
+
+  it("retains late writes through an open directory instead of deleting the backup recursively", async () => {
+    await install();
+    const move = vi.mocked(rename);
+    const realMove = move.getMockImplementation()!;
+    let backup = "";
+    move.mockImplementationOnce(realMove).mockImplementationOnce(async (from, to) => {
+      backup = join(dirname(String(from)), "previous");
+      await writeFile(join(backup, "notes.txt"), "Late notes");
+      await writeFile(join(backup, "SKILL.md"), "Local edits made after validation");
+      await realMove(from, to);
+    });
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(await install("0.9.3")).toBe("updated");
+      expect(await readFile(join(backup, "notes.txt"), "utf8")).toBe("Late notes");
+      expect(await readFile(join(backup, "SKILL.md"), "utf8")).toBe("Local edits made after validation");
+      expect(await read("SKILL.md")).toBe("Draw");
+      expect(warning).toHaveBeenCalledWith(expect.stringContaining(backup));
+    } finally {
+      warning.mockRestore();
+    }
   });
 
   it("retries a busy directory and restores the previous copy on a failed swap", async () => {

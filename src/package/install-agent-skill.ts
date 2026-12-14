@@ -1,4 +1,4 @@
-import { cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, rmdir, unlink, writeFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
@@ -35,10 +35,16 @@ async function ensureDirectory(path: string) {
   }
 }
 
+type Inventory = Record<string, number[]>;
+
+function fileState(entry: import("node:fs").Stats) {
+  return [entry.size, entry.mtimeMs, entry.ctimeMs];
+}
+
 // Keep a local record of the installed files. A new, deleted or changed file
 // makes this a user-maintained tree. Never descend into symbolic links.
 async function inventory(root: string) {
-  const files: Record<string, number[]> = Object.create(null);
+  const files: Inventory = Object.create(null);
   async function visit(relative: string) {
     for (const name of await readdir(join(root, relative))) {
       const path = join(relative, name);
@@ -48,7 +54,7 @@ async function inventory(root: string) {
         files[path] = [];
         await visit(path);
       } else if (entry.isFile()) {
-        files[path] = [entry.size, entry.mtimeMs, entry.ctimeMs];
+        files[path] = fileState(entry);
       } else {
         throw new Error(`Cannot replace a linked or special file at ${join(root, path)}`);
       }
@@ -58,7 +64,7 @@ async function inventory(root: string) {
   return { ...files };
 }
 
-async function matchesBundle(source: string, target: string, files: Awaited<ReturnType<typeof inventory>>) {
+async function matchesBundle(source: string, target: string, files: Inventory) {
   const bundled = await inventory(source);
   if (Object.keys(bundled).length !== Object.keys(files).length) return false;
   for (const [name, metadata] of Object.entries(bundled)) {
@@ -66,6 +72,33 @@ async function matchesBundle(source: string, target: string, files: Awaited<Retu
     if (metadata.length && !(await readFile(join(source, name))).equals(await readFile(join(target, name)))) return false;
   }
   return true;
+}
+
+// A process with an open directory can still write to the old tree after
+// the swap. Only unlink known, unchanged files. rmdir refuses any late additions.
+async function retireBackup(root: string, record: string) {
+  const expected: Inventory = JSON.parse(record).files;
+  async function remove(relative: string) {
+    const directory = join(root, relative);
+    if (!(await lstat(directory)).isDirectory()) throw new Error("Backup was replaced");
+    for (const name of await readdir(directory)) {
+      const path = join(relative, name);
+      if (!Object.hasOwn(expected, path)) continue;
+      if (expected[path].length === 0) {
+        await remove(path);
+      } else {
+        const file = join(root, path);
+        const entry = await lstat(file);
+        if (entry.isFile() && isDeepStrictEqual(fileState(entry), expected[path])) await unlink(file);
+      }
+    }
+    if (!relative) {
+      const path = join(root, marker);
+      if ((await lstat(path)).isFile() && await readFile(path, "utf8") === record) await unlink(path);
+    }
+    await rmdir(directory);
+  }
+  await remove("");
 }
 
 async function move(from: string, to: string) {
@@ -152,6 +185,13 @@ export async function syncBundledAgentSkill(source: string, home: string, versio
         throw new Error(`Could not restore the previous skill. Recover it from ${backup}`, { cause: error });
       }
     }
-    await rm(work, { recursive: true, force: true, maxRetries: 3 });
+    await rm(staging, { recursive: true, force: true, maxRetries: 3 });
+    try {
+      if (previousRecord && await inspect(backup)) await retireBackup(backup, previousRecord);
+      await rmdir(work);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.warn(`locus-draw: kept remaining files at ${backup}. ${reason}`);
+    }
   }
 }
