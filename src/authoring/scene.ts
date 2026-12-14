@@ -529,10 +529,10 @@ export class Scene {
   /** Export the scene, PNG, diagnostics and optional SVG to a new directory (or replace an existing one with `overwrite: true`). */
   async export(
     outDir: string,
-    options: { chromiumPath?: string; timeoutMs?: number; svg?: boolean; overwrite?: boolean } = {},
+    options: { renderer?: "auto" | "chromium" | "resvg"; chromiumPath?: string; timeoutMs?: number; svg?: boolean; overwrite?: boolean } = {},
   ): Promise<void> {
     const destination = resolve(outDir);
-    const chromiumPath = options.chromiumPath ?? process.env.CHROMIUM_PATH;
+    const chromiumPath = options.chromiumPath ?? (options.renderer === "resvg" ? undefined : process.env.CHROMIUM_PATH || undefined);
     const browser = { ...options, chromiumPath: chromiumPath && resolve(chromiumPath) };
     const snapshot = this.toSnapshot();
     const { exportDrawing } = await import("../standalone/node/exportDrawing.js");

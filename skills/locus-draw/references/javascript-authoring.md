@@ -140,8 +140,20 @@ For a complete Locus Draw Library built from these primitives, see
 
 ## Export a scene and PNG
 
-Set `CHROMIUM_PATH` to a Chrome or Chromium executable. Call `await scene.export(outDir)` to write `scene.excalidraw`, `scene.png` and `diagnostics.json`.
-The package supplies the official Excalidraw renderer and fonts. Relative
+Call `await scene.export(outDir)` to write `scene.excalidraw`, `scene.png` and `diagnostics.json`.
+The default `renderer: "auto"` uses Chrome or Chromium if available and resvg
+otherwise. For an explicit choice, pass `renderer: "chromium"` or
+`renderer: "resvg"`. Use `chromiumPath` or `CHROMIUM_PATH` to select a browser.
+An explicit resvg selection ignores the environment path. It cannot be paired
+with `chromiumPath`. Browser startup failure can trigger automatic resvg
+export with a warning. Explicit requests and failed scene checks never fall back.
+
+Read `checks.renderer` and `checks.officialRestore` in the diagnostics.
+Only Chromium performs official Excalidraw restore and text and binding checks.
+Static export preserves the authored scene and uses packaged Excalifont,
+Liberation Sans and Cascadia Code. Its SVG outlines text. Unsupported elements,
+arrowheads, WebP images, CJK text and emoji require the browser path.
+Use Chromium for other characters outside the packaged fonts. Relative
 output paths resolve from the working directory. Choose a fresh directory
 for each build. You can pass `{ chromiumPath, timeoutMs }` as the second
 argument (the browser timeout defaults to 60000 ms).
