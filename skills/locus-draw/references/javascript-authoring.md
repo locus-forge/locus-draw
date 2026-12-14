@@ -6,6 +6,12 @@ editable `.excalidraw` scene. Use [package setup](runtime.md#install-draw) to
 install Draw locally, or [projects without local `node_modules`](runtime.md#projects-without-local-node_modules)
 when running `.mjs` scripts against a global installation.
 
+Put the [source record](explanations.md#source-record) in four `//` lines after
+any required prologue. For related views, share names and IDs in local data.
+Keep dependencies separate from ordered messages and pass only supported
+fields to each API. Try [one dependency, two calls](explanations.md#one-dependency-two-calls)
+to see which views change after a rename or a different reply.
+
 ## Choose the API by meaning
 
 For a familiar C4 view, follow the [role colors, boundaries and store shape](views.md#c4-composition-and-ownership).

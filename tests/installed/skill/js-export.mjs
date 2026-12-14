@@ -18,6 +18,9 @@ async function run(name, module) {
   const dir = join(root, name);
   await writeFile(script, module);
   execFileSync(process.execPath, [script, dir], { stdio: "inherit" });
+  return readExport(dir);
+}
+async function readExport(dir) {
   const scene = JSON.parse(await readFile(join(dir, "scene.excalidraw")));
   const report = JSON.parse(await readFile(join(dir, "diagnostics.json")));
   const png = await readFile(join(dir, "scene.png"));
@@ -114,4 +117,60 @@ assert.ok(!t3Html.includes("No additional details available."));
 await htmlScene.writeHtml(join(root, "installed-html.html"), { target: "t3" });
 assert.ok((await readFile(join(root, "installed-html.html"), "utf8")).includes("<svg"));
 
-console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse and pure-Node HTML.");
+// Execute the exercise exactly as shipped. No checkout files or catalog assets.
+const guideUrl = new URL("references/explanations.md", import.meta.resolve("@locus-forge/locus-draw/skill"));
+const guide = (await readFile(guideUrl, "utf8")).replaceAll("\r\n", "\n");
+const exercise = guide.match(/^## One dependency, two calls\s[\s\S]*?^```js\n([\s\S]*?)\n```/m)?.[1];
+assert.ok(exercise, "Missing JavaScript in the reservation exercise");
+const script = join(root, "reservation.mjs");
+await writeFile(script, exercise);
+const { version } = JSON.parse(await readFile(new URL(import.meta.resolve("@locus-forge/locus-draw/package.json")), "utf8"));
+
+for (const [variant, inventory, action] of [
+  ["base"],
+  ["rename", "Seat Inventory"],
+  ["cancel", "Inventory", "cancel"],
+]) {
+  const out = join(root, variant);
+  const args = [inventory, action].filter(Boolean);
+  execFileSync(process.execPath, [script, out, ...args], { stdio: "inherit" });
+  const names = ["Client", "Reservation API", inventory ?? "Inventory"];
+  for (const view of ["structure", "sequence"]) {
+    const { scene, diagnostics } = await readExport(join(out, view));
+    assert.deepEqual(diagnostics, [], variant + "/" + view);
+    const { elements } = scene;
+    const caption = elements.find(e => e.text?.startsWith("Locus Draw " + version + " · "));
+    assert.ok(caption?.text.endsWith(" · " + view) && !caption.containerId);
+    const frames = names.map(name => {
+      const group = elements.find(e => e.text === name)?.groupIds[0];
+      assert.ok(group, "Missing participant: " + name);
+      return elements.find(e => e.type === "rectangle" && e.groupIds.includes(group));
+    });
+    const arrows = elements.filter(e => e.type === "arrow");
+    assert.ok(arrows.every(e => e.endArrowhead === "arrow"));
+    if (view === "structure") {
+      assert.deepEqual(arrows.map(e => [e.startBinding.elementId, e.endBinding.elementId]),
+        [[frames[0].id, frames[1].id], [frames[1].id, frames[2].id]]);
+      continue;
+    }
+    const centers = frames.map(e => e.x + e.width / 2);
+    const ending = action === "cancel"
+      ? ["Cancel hold", "Cancelled", "Reservation cancelled"]
+      : ["Confirm hold", "Confirmed", "Reservation number"];
+    const labels = ["Reserve seat", "Hold seat", "Hold token", ...ending];
+    const endpoints = [[0, 1], [1, 2], [2, 1], [1, 2], [2, 1], [1, 0]];
+    arrows.sort((a, b) => a.y - b.y);
+    assert.equal(arrows.length, labels.length);
+    for (const [index, arrow] of arrows.entries()) {
+      const [from, to] = endpoints[index];
+      assert.equal(arrow.startBinding, null);
+      assert.equal(arrow.endBinding, null);
+      assert.equal(arrow.x, centers[from]);
+      assert.equal(arrow.x + arrow.points.at(-1)[0], centers[to]);
+      assert.equal(arrow.strokeStyle, from > to ? "dashed" : "solid");
+      const label = elements.find(e => e.text === `${index + 1}. ${labels[index]}`);
+      assert.ok(label && label.y > (arrows[index - 1]?.y ?? 0) && label.y < arrow.y, labels[index]);
+    }
+  }
+}
+console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse, pure-Node HTML and reservation views.");
