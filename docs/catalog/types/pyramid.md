@@ -2,10 +2,10 @@
 title: "Pyramid / funnel"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Does tier width stand for rank or a measured drop in volume? PlantUML ranks tiers; JavaScript also computes the quantitative funnel."
 ---
 
@@ -18,13 +18,13 @@ Does tier width stand for rank or a measured drop in volume? PlantUML ranks tier
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Pyramid / funnel from PlantUML](../../../skills/locus-draw/assets/types/pyramid/plantuml.png) | ![Pyramid / funnel from JavaScript](../../../skills/locus-draw/assets/types/pyramid/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/pyramid/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/pyramid/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/pyramid/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-pyramid.md) | [Source](../../../skills/locus-draw/assets/types/pyramid/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/pyramid/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/pyramid/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-pyramid.md) |
+| [Source](../../../skills/locus-draw/assets/types/pyramid/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/pyramid/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/pyramid/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-pyramid.md) | [Source](../../../skills/locus-draw/assets/types/pyramid/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/pyramid/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/pyramid/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-pyramid.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-pyramid.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-pyramid.md)
 
 ### Ranked pyramid build
 
@@ -48,7 +48,7 @@ The line numbers refer to [plantuml.puml](../../../skills/locus-draw/assets/type
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-pyramid.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-pyramid.md)
 
 ### Ranked pyramid build
 
@@ -60,7 +60,7 @@ node "$skill_dir/assets/types/pyramid/draw-code.mjs" pyramid.excalidraw
 | Quantitative funnel |
 | --- |
 | ![Pyramid / funnel from Quantitative funnel](../../../skills/locus-draw/assets/types/pyramid/funnel.png) |
-| [Source](../../../skills/locus-draw/assets/types/pyramid/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/pyramid/funnel.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/pyramid/funnel.png) · [Reference](../../../skills/locus-draw/references/js/type-pyramid.md) |
+| [Source](../../../skills/locus-draw/assets/types/pyramid/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/pyramid/funnel.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/pyramid/funnel.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-pyramid.md) |
 
 ### Quantitative funnel build
 

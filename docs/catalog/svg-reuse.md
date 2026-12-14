@@ -2,10 +2,10 @@
 title: "Reuse an SVG"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Build the fragment first if you want to modify it. The second command uses the packaged fragment so it can also run independently."
 ---
 
@@ -22,9 +22,9 @@ Transfer one request from Client to API. Export the editable scene and a reusabl
 | PlantUML |
 | --- |
 | ![Create the request fragment from PlantUML](../../skills/locus-draw/assets/examples/svg-reuse/fragment.png) |
-| [Source](../../skills/locus-draw/assets/examples/svg-reuse/fragment.puml) · [Scene](../../skills/locus-draw/assets/examples/svg-reuse/fragment.excalidraw) · [PNG](../../skills/locus-draw/assets/examples/svg-reuse/fragment.png) · [SVG](../../skills/locus-draw/assets/examples/svg-reuse/fragment.svg) · [Reference](../../skills/locus-draw/references/javascript-authoring.md) |
+| [Source](../../skills/locus-draw/assets/examples/svg-reuse/fragment.puml) · [Scene](../../skills/locus-draw/assets/examples/svg-reuse/fragment.excalidraw) · [PNG](../../skills/locus-draw/assets/examples/svg-reuse/fragment.png) · [SVG](../../skills/locus-draw/assets/examples/svg-reuse/fragment.svg) · [Reference](../../skills/locus-draw/references/diagrams-js/authoring.md) |
 
-From a project with [Draw installed](../../skills/locus-draw/references/runtime.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
+From a project with [Draw installed](../../skills/locus-draw/references/setup/installation.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -38,9 +38,9 @@ Place the same SVG under Frontend and Mobile at 1.5 times its original size. Eac
 | JavaScript |
 | --- |
 | ![Place the fragment twice from JavaScript](../../skills/locus-draw/assets/examples/svg-reuse/reuse.png) |
-| [Source](../../skills/locus-draw/assets/examples/svg-reuse/reuse.mjs) · [Scene](../../skills/locus-draw/assets/examples/svg-reuse/reuse.excalidraw) · [PNG](../../skills/locus-draw/assets/examples/svg-reuse/reuse.png) · [SVG](../../skills/locus-draw/assets/examples/svg-reuse/reuse.svg) · [Reference](../../skills/locus-draw/references/javascript-authoring.md) |
+| [Source](../../skills/locus-draw/assets/examples/svg-reuse/reuse.mjs) · [Scene](../../skills/locus-draw/assets/examples/svg-reuse/reuse.excalidraw) · [PNG](../../skills/locus-draw/assets/examples/svg-reuse/reuse.png) · [SVG](../../skills/locus-draw/assets/examples/svg-reuse/reuse.svg) · [Reference](../../skills/locus-draw/references/diagrams-js/authoring.md) |
 
-From a project with [Draw installed](../../skills/locus-draw/references/runtime.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
+From a project with [Draw installed](../../skills/locus-draw/references/setup/installation.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"

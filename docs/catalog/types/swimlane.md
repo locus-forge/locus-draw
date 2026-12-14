@@ -2,10 +2,10 @@
 title: "Swimlane"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Who owns the next step after each decision? Owner columns with a cross-lane branch."
 ---
 
@@ -18,13 +18,13 @@ Who owns the next step after each decision? Owner columns with a cross-lane bran
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Swimlane from PlantUML](../../../skills/locus-draw/assets/types/swimlane/plantuml.png) | ![Swimlane from JavaScript](../../../skills/locus-draw/assets/types/swimlane/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/swimlane/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/swimlane/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/swimlane/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-swimlane.md) | [Source](../../../skills/locus-draw/assets/types/swimlane/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/swimlane/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/swimlane/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-swimlane.md) |
+| [Source](../../../skills/locus-draw/assets/types/swimlane/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/swimlane/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/swimlane/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-swimlane.md) | [Source](../../../skills/locus-draw/assets/types/swimlane/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/swimlane/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/swimlane/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-swimlane.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-swimlane.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-swimlane.md)
 
 ### PlantUML build
 
@@ -55,7 +55,7 @@ Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/swimlane/plantuml
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-swimlane.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-swimlane.md)
 
 ### JavaScript build
 

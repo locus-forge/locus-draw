@@ -2,10 +2,10 @@
 title: Source admission API
 type: overview
 status: active
-updated: "2026-12-06T00:21:42Z"
-source_commit: "56a640242adf"
-update_event: "user_request"
-context: "changes=L files=17"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
+update_event: "sync"
+context: "changes=XL files=243"
 description: "Defines source admission, validation and CommonMark consumers."
 ---
 
@@ -65,13 +65,13 @@ try {
 `printPlantumlPreview(source)` exports a PlantUML-compatible graph without details.
 Use it for a real PlantUML preview of a source with raw CommonMark; use canonical
 `printPlantumlSource` for lossless source meaning. The CLI `preview` command also
-supplies the stub; see [runtime commands](../../skills/locus-draw/references/runtime.md).
+supplies the stub; see [runtime commands](../../skills/locus-draw/references/legacy/build-and-preview.md).
 
 CommonMark lives in the separate `@locus-forge/locus-draw/markdown` entry. Source
 admission checks a `detailsFormat: "commonmark-v1"` body without loading that
 library. Unmarked details remain legacy. See the
-[language contract](../../skills/locus-draw/references/plantuml.md) for raw containers
-and the [schema](../../skills/locus-draw/references/source-schema.md) for limits.
+[language contract](../../skills/locus-draw/references/legacy/plantuml-macros.md) for raw containers
+and the [schema](../../skills/locus-draw/references/legacy/source-schema.md) for limits.
 
 The entry also exports `citationDiagnostics`, `parseRelationshipBody`, and the
 shared JSON/text/path hygiene primitives (`copyJson`, `duplicateJsonKeys`,
@@ -90,7 +90,7 @@ they do not promise that a downstream compiler is installed. Map retains
 for their shared source policy. Fresh editorial diagrams should explicitly select
 `editorial-v5` (or `editorial-v4` / `editorial-v2`); opening a saved v1 scene preserves its original template. Select `editorial-v3` for measured role headers, storage and decision silhouettes, and dashed external cards.
 `supportsNodeAppearance(profile)` identifies the profiles that accept
-[per-node icon, shape and badge fields](../../skills/locus-draw/references/node-appearance.md).
+[per-node icon, shape and badge fields](../../skills/locus-draw/references/legacy/node-appearance.md).
 `supportsCardWidthControl(profile)` identifies the title-first profiles (`c4-modern-v2`, `editorial-v4`, `editorial-v5`) and `task-card-v1` that admit `cardWidthPolicy` and `node.width` (`240..640`).
 `supportsCardTone(profile)` identifies profiles (`editorial-v2` through `editorial-v5` and `task-card-v1`) that admit semantic card tones.
 `supportsDecision(profile)` identifies profiles that accept a schema-v1 decision.
@@ -100,7 +100,7 @@ This extraction itself added no grammar or shape behavior. Later work added
 relation shapes: a source selects `orthogonal`, `rounded`, `straight` or `curved`
 globally with `LM_LineShape` (JSON `layout.routing`) and per relation with
 `LM_Shape`. Without a choice, a fresh build starts curved and falls back to
-orthogonal with a warning. See [the layout reference](../../skills/locus-draw/references/layout.md).
+orthogonal with a warning. See [the layout reference](../../skills/locus-draw/references/legacy/layout.md).
 `toDrawing(source)` validates and projects a source into the neutral `DrawSceneInput`;
 rendering and inspection are supplied by the [shared scene API](scene.md). It creates no Map model or chain.
 

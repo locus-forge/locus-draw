@@ -142,7 +142,7 @@ async function exerciseSource(page, heading) {
   return code;
 }
 
-const callout = await run("seat", await exerciseSource("common-cases.md", "Callouts and leader lines"));
+const callout = await run("seat", await exerciseSource("diagrams-js/callouts.md", "Callouts and leader lines"));
 assert.deepEqual(callout.diagnostics, []);
 const seatElements = callout.scene.elements;
 const seatLabel = seatElements.find(e => e.text === "A3");
@@ -161,7 +161,7 @@ const [dx, dy] = leader.points.at(-1);
 assert.ok(leader.x + dx > leader.x && leader.x + dx < note.x);
 assert.ok(leader.y + dy >= note.y && leader.y + dy <= note.y + note.height);
 
-const exercise = await exerciseSource("explanations.md", "One dependency, two calls");
+const exercise = await exerciseSource("diagrams-js/dependency-and-sequence.md", "One dependency, two calls");
 const script = join(root, "reservation.mjs");
 await writeFile(script, exercise);
 const { version } = JSON.parse(await readFile(new URL(import.meta.resolve("@locus-forge/locus-draw/package.json")), "utf8"));

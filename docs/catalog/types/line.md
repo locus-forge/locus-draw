@@ -2,10 +2,10 @@
 title: "Line chart"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "How did two queues change over unequal day intervals, including a missing reading? Uneven time intervals and a visible gap."
 ---
 
@@ -18,13 +18,13 @@ How did two queues change over unequal day intervals, including a missing readin
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Line chart from PlantUML](../../../skills/locus-draw/assets/types/line/plantuml.png) | ![Line chart from JavaScript](../../../skills/locus-draw/assets/types/line/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/line/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/line/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/line/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-line.md) | [Source](../../../skills/locus-draw/assets/types/line/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/line/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/line/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-line.md) |
+| [Source](../../../skills/locus-draw/assets/types/line/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/line/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/line/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-line.md) | [Source](../../../skills/locus-draw/assets/types/line/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/line/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/line/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-line.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-line.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-line.md)
 
 ### PlantUML build
 
@@ -49,7 +49,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/line/plantuml
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-line.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-line.md)
 
 ### JavaScript build
 

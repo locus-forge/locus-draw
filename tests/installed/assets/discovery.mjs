@@ -55,7 +55,7 @@ function checkPackageLinks() {
 }
 
 function checkKnownArchitectureIcons() {
-  const guide = readFileSync(join(packageRoot, "skills/locus-draw/references/icon-catalog.md"), "utf8");
+  const guide = readFileSync(join(packageRoot, "skills/locus-draw/references/setup/icon-catalog.md"), "utf8");
   const known = guide.split("## Search only for missing roles")[0];
   const rows = [...known.matchAll(/^\| [^|]+ \| (tech|core) \| `([a-z0-9_-]+)` \|$/gm)];
   const registries = { core: AssetRegistry.bundled(), tech: AssetRegistry.bundled("tech") };

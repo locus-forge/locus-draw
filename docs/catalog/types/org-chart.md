@@ -2,10 +2,10 @@
 title: "Org chart"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Who manages the support teams, and where should an incident be escalated? Direct reports and a separate escalation link."
 ---
 
@@ -18,13 +18,13 @@ Who manages the support teams, and where should an incident be escalated? Direct
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Org chart from PlantUML](../../../skills/locus-draw/assets/types/org-chart/plantuml.png) | ![Org chart from JavaScript](../../../skills/locus-draw/assets/types/org-chart/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/org-chart/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/org-chart/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/org-chart/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-org-chart.md) | [Source](../../../skills/locus-draw/assets/types/org-chart/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/org-chart/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/org-chart/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-org-chart.md) |
+| [Source](../../../skills/locus-draw/assets/types/org-chart/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/org-chart/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/org-chart/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-org-chart.md) | [Source](../../../skills/locus-draw/assets/types/org-chart/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/org-chart/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/org-chart/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-org-chart.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-org-chart.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-org-chart.md)
 
 ### PlantUML build
 
@@ -49,7 +49,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/org-chart/pla
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-org-chart.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-org-chart.md)
 
 ### JavaScript build
 

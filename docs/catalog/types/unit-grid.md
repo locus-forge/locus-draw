@@ -2,10 +2,10 @@
 title: "Unit Grid"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "How much of one hundred audited tickets met their response target? One hundred equally sized units."
 ---
 
@@ -18,13 +18,13 @@ How much of one hundred audited tickets met their response target? One hundred e
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Unit Grid from PlantUML](../../../skills/locus-draw/assets/types/unit-grid/plantuml.png) | ![Unit Grid from JavaScript](../../../skills/locus-draw/assets/types/unit-grid/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/unit-grid/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/unit-grid/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/unit-grid/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-unit-grid.md) | [Source](../../../skills/locus-draw/assets/types/unit-grid/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/unit-grid/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/unit-grid/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-unit-grid.md) |
+| [Source](../../../skills/locus-draw/assets/types/unit-grid/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/unit-grid/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/unit-grid/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-unit-grid.md) | [Source](../../../skills/locus-draw/assets/types/unit-grid/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/unit-grid/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/unit-grid/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-unit-grid.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-unit-grid.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-unit-grid.md)
 
 ### PlantUML build
 
@@ -50,7 +50,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/unit-grid/pla
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-unit-grid.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-unit-grid.md)
 
 ### JavaScript build
 

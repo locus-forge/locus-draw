@@ -58,7 +58,7 @@
           "slug": "c4-context",
           "label": "Context",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-c4-context.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-c4-context.md",
             "pagePath": "docs/catalog/types/c4-context.md",
             "sourcePath": "skills/locus-draw/assets/types/c4-context/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/c4-context/plantuml.png",
@@ -68,7 +68,7 @@
             "limits": "The C4 library owns the person glyph and card sizing. Check the grid for transferred aliases before moving a card. The JavaScript pair composes a centered person silhouette and uses separate ports for the two external calls."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-c4-context.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-c4-context.md",
             "pagePath": "docs/catalog/types/c4-context.md",
             "sourcePath": "skills/locus-draw/assets/types/c4-context/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/c4-context/draw-code.png",
@@ -82,7 +82,7 @@
           "slug": "c4-container",
           "label": "Container",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-c4-container.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-c4-container.md",
             "pagePath": "docs/catalog/types/c4-container.md",
             "sourcePath": "skills/locus-draw/assets/types/c4-container/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/c4-container/plantuml.png",
@@ -92,7 +92,7 @@
             "limits": "C4 determines the geometry of the boundary and its contents. Grid placement can address named cards but cannot move a populated boundary as a unit. The JavaScript pair manually composes the dashed boundary and the PostgreSQL cylinder. It binds the SQL connection to the grouped store."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-c4-container.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-c4-container.md",
             "pagePath": "docs/catalog/types/c4-container.md",
             "sourcePath": "skills/locus-draw/assets/types/c4-container/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/c4-container/draw-code.png",
@@ -106,7 +106,7 @@
           "slug": "c4-component",
           "label": "Component",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-c4-component.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-c4-component.md",
             "pagePath": "docs/catalog/types/c4-component.md",
             "sourcePath": "skills/locus-draw/assets/types/c4-component/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/c4-component/plantuml.png",
@@ -116,7 +116,7 @@
             "limits": "Only include technology you can name accurately. For placement, use the individual aliases from the grid sidecar. These are C4 responsibility boundaries. The JavaScript pair composes the nested dashed frames manually and keeps the same actions and protocol."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-c4-component.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-c4-component.md",
             "pagePath": "docs/catalog/types/c4-component.md",
             "sourcePath": "skills/locus-draw/assets/types/c4-component/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/c4-component/draw-code.png",
@@ -160,7 +160,7 @@
           "slug": "architecture-delta",
           "label": "Architecture delta",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-architecture-delta.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-architecture-delta.md",
             "pagePath": "docs/catalog/types/architecture-delta.md",
             "sourcePath": "skills/locus-draw/assets/types/architecture-delta/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/architecture-delta/plantuml.png",
@@ -170,7 +170,7 @@
             "limits": "The bracketed keys match logical services between snapshots. Scene elements in the two snapshots have distinct identities."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-architecture-delta.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-architecture-delta.md",
             "pagePath": "docs/catalog/types/architecture-delta.md",
             "sourcePath": "skills/locus-draw/assets/types/architecture-delta/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/architecture-delta/draw-code.png",
@@ -214,7 +214,7 @@
           "slug": "it-state",
           "label": "IT current-state",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-it-state.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-it-state.md",
             "pagePath": "docs/catalog/types/it-state.md",
             "sourcePath": "skills/locus-draw/assets/types/it-state/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/it-state/plantuml.png",
@@ -224,7 +224,7 @@
             "limits": "This is one current-state inventory. Ownership is stated in the boundary label. It does not imply a migration sequence."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-it-state.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-it-state.md",
             "pagePath": "docs/catalog/types/it-state.md",
             "sourcePath": "skills/locus-draw/assets/types/it-state/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/it-state/draw-code.png",
@@ -269,7 +269,7 @@
           "slug": "nested",
           "label": "Nested",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-nested.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-nested.md",
             "pagePath": "docs/catalog/types/nested.md",
             "sourcePath": "skills/locus-draw/assets/types/nested/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/nested/plantuml.png",
@@ -279,7 +279,7 @@
             "limits": "Containment is spatial. Move the enclosing shapes and their contents together when editing the scene."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-nested.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-nested.md",
             "pagePath": "docs/catalog/types/nested.md",
             "sourcePath": "skills/locus-draw/assets/types/nested/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/nested/draw-code.png",
@@ -323,7 +323,7 @@
           "slug": "layers",
           "label": "Layer stack",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-layers.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-layers.md",
             "pagePath": "docs/catalog/types/layers.md",
             "sourcePath": "skills/locus-draw/assets/types/layers/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/layers/plantuml.png",
@@ -333,7 +333,7 @@
             "limits": "The packages represent abstraction levels. Their vertical separation has no quantitative scale."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-layers.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-layers.md",
             "pagePath": "docs/catalog/types/layers.md",
             "sourcePath": "skills/locus-draw/assets/types/layers/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/layers/draw-code.png",
@@ -377,7 +377,7 @@
           "slug": "high-level",
           "label": "High-Level",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-high-level.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-high-level.md",
             "pagePath": "docs/catalog/types/high-level.md",
             "sourcePath": "skills/locus-draw/assets/types/high-level/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/high-level/plantuml.png",
@@ -387,7 +387,7 @@
             "limits": "This overview shows a single cluster boundary and one processing path. It does not enumerate replicas or physical hosts."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-high-level.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-high-level.md",
             "pagePath": "docs/catalog/types/high-level.md",
             "sourcePath": "skills/locus-draw/assets/types/high-level/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/high-level/draw-code.png",
@@ -431,7 +431,7 @@
           "slug": "medallion",
           "label": "Medallion",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-medallion.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-medallion.md",
             "pagePath": "docs/catalog/types/medallion.md",
             "sourcePath": "skills/locus-draw/assets/types/medallion/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/medallion/plantuml.png",
@@ -441,7 +441,7 @@
             "limits": "The transition labels state the quality gates. The diagram documents permissions but does not enforce them."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-medallion.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-medallion.md",
             "pagePath": "docs/catalog/types/medallion.md",
             "sourcePath": "skills/locus-draw/assets/types/medallion/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/medallion/draw-code.png",
@@ -487,7 +487,7 @@
           "slug": "data-flow",
           "label": "Data flow",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-data-flow.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-data-flow.md",
             "pagePath": "docs/catalog/types/data-flow.md",
             "sourcePath": "skills/locus-draw/assets/types/data-flow/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/data-flow/plantuml.png",
@@ -497,7 +497,7 @@
             "limits": "The direction hints influence PlantUML's layout. To move a named shape after transfer, use the grid sidecar. The JavaScript pair uses a labeled storage card and places the directly fed Alert Service below the chain."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-data-flow.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-data-flow.md",
             "pagePath": "docs/catalog/types/data-flow.md",
             "sourcePath": "skills/locus-draw/assets/types/data-flow/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/data-flow/draw-code.png",
@@ -541,7 +541,7 @@
           "slug": "dp-integration",
           "label": "DP integration",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-dp-integration.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-dp-integration.md",
             "pagePath": "docs/catalog/types/dp-integration.md",
             "sourcePath": "skills/locus-draw/assets/types/dp-integration/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/dp-integration/plantuml.png",
@@ -551,7 +551,7 @@
             "limits": "The arrows identify integration interfaces. Their widths do not encode throughput."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-dp-integration.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-dp-integration.md",
             "pagePath": "docs/catalog/types/dp-integration.md",
             "sourcePath": "skills/locus-draw/assets/types/dp-integration/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/dp-integration/draw-code.png",
@@ -593,7 +593,7 @@
           "slug": "dp-security-matrix",
           "label": "DP security matrix",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-dp-security-matrix.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-dp-security-matrix.md",
             "pagePath": "docs/catalog/types/dp-security-matrix.md",
             "sourcePath": "skills/locus-draw/assets/types/dp-security-matrix/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/dp-security-matrix/plantuml.png",
@@ -603,7 +603,7 @@
             "limits": "No rule means the policy has no entry for that pair. DENY is an explicit authorization decision."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-dp-security-matrix.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-dp-security-matrix.md",
             "pagePath": "docs/catalog/types/dp-security-matrix.md",
             "sourcePath": "skills/locus-draw/assets/types/dp-security-matrix/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/dp-security-matrix/draw-code.png",
@@ -647,7 +647,7 @@
           "slug": "deployment",
           "label": "Deployment",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-deployment.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-deployment.md",
             "pagePath": "docs/catalog/types/deployment.md",
             "sourcePath": "skills/locus-draw/assets/types/deployment/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/deployment/plantuml.png",
@@ -657,7 +657,7 @@
             "limits": "The example transfers two nested zone and host boundaries, two versioned artifacts, and a directed connection bound to both artifacts. Zone and host headings become regular editable text. Boundaries and contents are separate groups in Excalidraw. Select a boundary with its contents to move them together. The connection label is editable text beside the arrow. Reposition it if an endpoint move takes it too far from the arrow."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-deployment.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-deployment.md",
             "pagePath": "docs/catalog/types/deployment.md",
             "sourcePath": "skills/locus-draw/assets/types/deployment/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/deployment/draw-code.png",
@@ -702,7 +702,7 @@
           "slug": "uml-class",
           "label": "UML class",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-uml-class.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-uml-class.md",
             "pagePath": "docs/catalog/types/uml-class.md",
             "sourcePath": "skills/locus-draw/assets/types/uml-class/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/uml-class/plantuml.png",
@@ -712,7 +712,7 @@
             "limits": "With PlantUML 1.2026.6, the six relationships in this example stay distinguishable by endpoint and line style. Transfer uses filled arrowheads for this example's association and dependency. Italic interface text becomes regular editable text. The explicit `«interface»` label and dashed realization link retain the interface meaning. Class boxes, dividers, member text and connectors remain editable. Multiplicity labels are separate text elements grouped with their relationship. Check their placement after moving a class or changing the layout."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-uml-class.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-uml-class.md",
             "pagePath": "docs/catalog/types/uml-class.md",
             "sourcePath": "skills/locus-draw/assets/types/uml-class/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/uml-class/draw-code.png",
@@ -756,7 +756,7 @@
           "slug": "db-schema",
           "label": "Database schema",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-db-schema.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-db-schema.md",
             "pagePath": "docs/catalog/types/db-schema.md",
             "sourcePath": "skills/locus-draw/assets/types/db-schema/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/db-schema/plantuml.png",
@@ -766,7 +766,7 @@
             "limits": "Keys and indexes are diagram annotations. The example does not generate a database migration. The transferred crow’s-foot strokes remain separate from the connector when you move an endpoint."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-db-schema.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-db-schema.md",
             "pagePath": "docs/catalog/types/db-schema.md",
             "sourcePath": "skills/locus-draw/assets/types/db-schema/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/db-schema/draw-code.png",
@@ -812,7 +812,7 @@
           "slug": "branching-process",
           "label": "Flowchart",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-branching-process.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-branching-process.md",
             "pagePath": "docs/catalog/types/branching-process.md",
             "sourcePath": "skills/locus-draw/assets/types/branching-process/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/branching-process/plantuml.png",
@@ -822,7 +822,7 @@
             "limits": "These Activity steps have no transferable aliases for placement or details. PlantUML places the loop and uses an explicit join. The JavaScript pair represents the same retry with a separate correction card and a rounded return into the check."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-branching-process.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-branching-process.md",
             "pagePath": "docs/catalog/types/branching-process.md",
             "sourcePath": "skills/locus-draw/assets/types/branching-process/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/branching-process/draw-code.png",
@@ -866,7 +866,7 @@
           "slug": "sequence",
           "label": "Sequence",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-sequence.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-sequence.md",
             "pagePath": "docs/catalog/types/sequence.md",
             "sourcePath": "skills/locus-draw/assets/types/sequence/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/sequence/plantuml.png",
@@ -876,7 +876,7 @@
             "limits": "Sequence lifelines and message rows come from PlantUML. Participants can appear under `notOnGrid`; they cannot be moved with a placement record. In the exported scene, each participant's heading and lifeline share a group. The six message arrows bind to the lifelines, and their captions are separate text elements. Reposition those captions if you move the rows in Excalidraw. When using `!include <C4/C4_Sequence>`, C4-PlantUML defaults to `#666666` gray labels, narrow `150`px message wrapping, `1:` colons, and unnumbered `Rel_Back` arrows. Include `draw-style.iuml` after `!include <C4/C4_Sequence>` (or set `UpdateRelStyle(\"#000000\", \"#52647A\")`, `skinparam wrapWidth 185`, `skinparam maxMessageSize 185`, and horizontal participant margin `Margin 0 36`) so message text renders in crisp black, arrows and dashed lifelines stay balanced gray, `[techn]` stays on its own unbroken line without touching lifelines, and every `SHOW_INDEX()` step (including `Rel_Back`) uses circled step numbers (`①`, `②`, …). The JavaScript pair uses fixed template columns and unbound message arrows for the same six messages."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-sequence.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-sequence.md",
             "pagePath": "docs/catalog/types/sequence.md",
             "sourcePath": "skills/locus-draw/assets/types/sequence/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/sequence/draw-code.png",
@@ -924,7 +924,7 @@
           "slug": "state-machine",
           "label": "State machine",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-state-machine.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-state-machine.md",
             "pagePath": "docs/catalog/types/state-machine.md",
             "sourcePath": "skills/locus-draw/assets/types/state-machine/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/state-machine/plantuml.png",
@@ -934,7 +934,7 @@
             "limits": "Direction hints place the three states across one row. The tested transfer leaves transition ends at state boxes unbound. The transitions and labels remain editable, so move their ends when rearranging a state. The JavaScript pair binds arrows at both ends and places transition text separately."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-state-machine.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-state-machine.md",
             "pagePath": "docs/catalog/types/state-machine.md",
             "sourcePath": "skills/locus-draw/assets/types/state-machine/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/state-machine/draw-code.png",
@@ -978,7 +978,7 @@
           "slug": "steps",
           "label": "Steps",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-steps.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-steps.md",
             "pagePath": "docs/catalog/types/steps.md",
             "sourcePath": "skills/locus-draw/assets/types/steps/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/steps/plantuml.png",
@@ -988,7 +988,7 @@
             "limits": "Numbers encode order. The equal spacing carries no duration."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-steps.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-steps.md",
             "pagePath": "docs/catalog/types/steps.md",
             "sourcePath": "skills/locus-draw/assets/types/steps/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/steps/draw-code.png",
@@ -1030,7 +1030,7 @@
           "slug": "timeline",
           "label": "Timeline",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-timeline.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-timeline.md",
             "pagePath": "docs/catalog/types/timeline.md",
             "sourcePath": "skills/locus-draw/assets/types/timeline/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/timeline/plantuml.png",
@@ -1040,7 +1040,7 @@
             "limits": "Each milestone occupies its own row. Its horizontal location is proportional to calendar days."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-timeline.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-timeline.md",
             "pagePath": "docs/catalog/types/timeline.md",
             "sourcePath": "skills/locus-draw/assets/types/timeline/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/timeline/draw-code.png",
@@ -1085,7 +1085,7 @@
           "slug": "swimlane",
           "label": "Swimlane",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-swimlane.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-swimlane.md",
             "pagePath": "docs/catalog/types/swimlane.md",
             "sourcePath": "skills/locus-draw/assets/types/swimlane/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/swimlane/plantuml.png",
@@ -1095,7 +1095,7 @@
             "limits": "The lane and Activity nodes in this source have no editable position records. Keep geometry decisions in the PlantUML source. The JavaScript pair also uses vertical owner columns and shows end states as terminal activities."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-swimlane.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-swimlane.md",
             "pagePath": "docs/catalog/types/swimlane.md",
             "sourcePath": "skills/locus-draw/assets/types/swimlane/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/swimlane/draw-code.png",
@@ -1139,7 +1139,7 @@
           "slug": "loop",
           "label": "Loop",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-loop.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-loop.md",
             "pagePath": "docs/catalog/types/loop.md",
             "sourcePath": "skills/locus-draw/assets/types/loop/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/loop/plantuml.png",
@@ -1149,7 +1149,7 @@
             "limits": "The feedback arrow closes the loop. Dashed links explain the accumulating state and do not add stages."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-loop.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-loop.md",
             "pagePath": "docs/catalog/types/loop.md",
             "sourcePath": "skills/locus-draw/assets/types/loop/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/loop/draw-code.png",
@@ -1191,7 +1191,7 @@
           "slug": "gantt",
           "label": "Gantt",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-gantt.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-gantt.md",
             "pagePath": "docs/catalog/types/gantt.md",
             "sourcePath": "skills/locus-draw/assets/types/gantt/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/gantt/plantuml.png",
@@ -1201,7 +1201,7 @@
             "limits": "PlantUML calculates the bars from the source dates and dependency. The transferred scene contains editable drawing elements. Update and rebuild the source to recalculate the schedule. The JavaScript pair renders the same dates and durations from a fixed daily grid."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-gantt.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-gantt.md",
             "pagePath": "docs/catalog/types/gantt.md",
             "sourcePath": "skills/locus-draw/assets/types/gantt/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/gantt/draw-code.png",
@@ -1251,7 +1251,7 @@
           "slug": "linear-process",
           "label": "Linear",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-linear-process.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-linear-process.md",
             "pagePath": "docs/catalog/types/linear-process.md",
             "sourcePath": "skills/locus-draw/assets/types/linear-process/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/linear-process/plantuml.png",
@@ -1261,7 +1261,7 @@
             "limits": "The named rectangles can take placement and details records. Keep the links in source order even if you adjust a cell. The JavaScript pair uses an oval for the arrival event and explicit spacing between cards."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-linear-process.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-linear-process.md",
             "pagePath": "docs/catalog/types/linear-process.md",
             "sourcePath": "skills/locus-draw/assets/types/linear-process/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/linear-process/draw-code.png",
@@ -1275,7 +1275,7 @@
           "slug": "staged-process",
           "label": "Staged",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-staged-process.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-staged-process.md",
             "pagePath": "docs/catalog/types/staged-process.md",
             "sourcePath": "skills/locus-draw/assets/types/staged-process/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/staged-process/plantuml.png",
@@ -1285,7 +1285,7 @@
             "limits": "DOT needs Graphviz and uses DOT attributes for styling. A Draw PlantUML style include is invalid here. Transfer can use Graphviz node names for placement; a populated owner cluster cannot be moved as a unit. DOT uses implicit stage columns and a compact bottom return. The JavaScript pair uses numbered stages and template geometry."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-staged-process.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-staged-process.md",
             "pagePath": "docs/catalog/types/staged-process.md",
             "sourcePath": "skills/locus-draw/assets/types/staged-process/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/staged-process/draw-code.png",
@@ -1327,7 +1327,7 @@
           "slug": "kanban",
           "label": "Kanban",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-kanban.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-kanban.md",
             "pagePath": "docs/catalog/types/kanban.md",
             "sourcePath": "skills/locus-draw/assets/types/kanban/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/kanban/plantuml.png",
@@ -1337,7 +1337,7 @@
             "limits": "The board is a dated snapshot. WIP counts exclude the heading and the empty positions."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-kanban.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-kanban.md",
             "pagePath": "docs/catalog/types/kanban.md",
             "sourcePath": "skills/locus-draw/assets/types/kanban/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/kanban/draw-code.png",
@@ -1379,7 +1379,7 @@
           "slug": "journey",
           "label": "User journey",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-journey.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-journey.md",
             "pagePath": "docs/catalog/types/journey.md",
             "sourcePath": "skills/locus-draw/assets/types/journey/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/journey/plantuml.png",
@@ -1389,7 +1389,7 @@
             "limits": "The sentiment row is qualitative. Column widths do not measure time or feeling."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-journey.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-journey.md",
             "pagePath": "docs/catalog/types/journey.md",
             "sourcePath": "skills/locus-draw/assets/types/journey/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/journey/draw-code.png",
@@ -1431,7 +1431,7 @@
           "slug": "service-blueprint",
           "label": "Service blueprint",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-service-blueprint.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-service-blueprint.md",
             "pagePath": "docs/catalog/types/service-blueprint.md",
             "sourcePath": "skills/locus-draw/assets/types/service-blueprint/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/service-blueprint/plantuml.png",
@@ -1441,7 +1441,7 @@
             "limits": "The cross-boundary arrow follows the confirmation reference. Stage columns express sequence, not duration. The arrow is bound to the table object; moving an individual cell label does not reroute the handoff."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-service-blueprint.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-service-blueprint.md",
             "pagePath": "docs/catalog/types/service-blueprint.md",
             "sourcePath": "skills/locus-draw/assets/types/service-blueprint/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/service-blueprint/draw-code.png",
@@ -1483,7 +1483,7 @@
           "slug": "story-map",
           "label": "Story map",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-story-map.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-story-map.md",
             "pagePath": "docs/catalog/types/story-map.md",
             "sourcePath": "skills/locus-draw/assets/types/story-map/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/story-map/plantuml.png",
@@ -1493,7 +1493,7 @@
             "limits": "Rows describe release scope. Reading down a column changes release priority, not journey stage."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-story-map.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-story-map.md",
             "pagePath": "docs/catalog/types/story-map.md",
             "sourcePath": "skills/locus-draw/assets/types/story-map/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/story-map/draw-code.png",
@@ -1536,7 +1536,7 @@
           "slug": "event-modeling",
           "label": "Event modeling",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-event-modeling.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-event-modeling.md",
             "pagePath": "docs/catalog/types/event-modeling.md",
             "sourcePath": "skills/locus-draw/assets/types/event-modeling/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/event-modeling/plantuml.png",
@@ -1546,7 +1546,7 @@
             "limits": "This slice follows a single command through one event to one read model. Vertical order denotes causality, not elapsed time."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-event-modeling.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-event-modeling.md",
             "pagePath": "docs/catalog/types/event-modeling.md",
             "sourcePath": "skills/locus-draw/assets/types/event-modeling/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/event-modeling/draw-code.png",
@@ -1589,7 +1589,7 @@
           "slug": "entity-relationship",
           "label": "ER / data model",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-entity-relationship.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-entity-relationship.md",
             "pagePath": "docs/catalog/types/entity-relationship.md",
             "sourcePath": "skills/locus-draw/assets/types/entity-relationship/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/entity-relationship/plantuml.png",
@@ -1599,7 +1599,7 @@
             "limits": "The tested transfer keeps the cardinality visible. Some endpoint strokes are separate editable lines, so select them with the relationship when moving it. The JavaScript pair writes cardinalities as text."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-entity-relationship.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-entity-relationship.md",
             "pagePath": "docs/catalog/types/entity-relationship.md",
             "sourcePath": "skills/locus-draw/assets/types/entity-relationship/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/entity-relationship/draw-code.png",
@@ -1644,7 +1644,7 @@
           "slug": "git-graph",
           "label": "Git graph",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-git-graph.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-git-graph.md",
             "pagePath": "docs/catalog/types/git-graph.md",
             "sourcePath": "skills/locus-draw/assets/types/git-graph/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/git-graph/plantuml.png",
@@ -1654,7 +1654,7 @@
             "limits": "Solid arrows point from parent to child. The dashed cherry-pick identifies patch origin. It is not a second parent."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-git-graph.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-git-graph.md",
             "pagePath": "docs/catalog/types/git-graph.md",
             "sourcePath": "skills/locus-draw/assets/types/git-graph/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/git-graph/draw-code.png",
@@ -1704,7 +1704,7 @@
           "slug": "task-tree",
           "label": "Tree",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-task-tree.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-task-tree.md",
             "pagePath": "docs/catalog/types/task-tree.md",
             "sourcePath": "skills/locus-draw/assets/types/task-tree/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/task-tree/plantuml.png",
@@ -1714,7 +1714,7 @@
             "limits": "The PlantUML graph layout arranges the hierarchy from these links. Keep layout hints hidden and distinguish a required dependency from membership. The JavaScript pair uses explicit levels and orthogonal membership lines with the same independent prerequisite."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-task-tree.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-task-tree.md",
             "pagePath": "docs/catalog/types/task-tree.md",
             "sourcePath": "skills/locus-draw/assets/types/task-tree/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/task-tree/draw-code.png",
@@ -1762,7 +1762,7 @@
           "slug": "file-tree",
           "label": "File tree",
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-file-tree.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-file-tree.md",
             "pagePath": "docs/catalog/types/file-tree.md",
             "sourcePath": "skills/locus-draw/assets/types/file-tree/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/file-tree/draw-code.png",
@@ -1806,7 +1806,7 @@
           "slug": "org-chart",
           "label": "Org chart",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-org-chart.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-org-chart.md",
             "pagePath": "docs/catalog/types/org-chart.md",
             "sourcePath": "skills/locus-draw/assets/types/org-chart/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/org-chart/plantuml.png",
@@ -1816,7 +1816,7 @@
             "limits": "Lines describe direct reporting. The labeled dashed arrow is operational escalation and changes no reporting relationship."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-org-chart.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-org-chart.md",
             "pagePath": "docs/catalog/types/org-chart.md",
             "sourcePath": "skills/locus-draw/assets/types/org-chart/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/org-chart/draw-code.png",
@@ -1858,7 +1858,7 @@
           "slug": "fishbone",
           "label": "Fishbone",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-fishbone.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-fishbone.md",
             "pagePath": "docs/catalog/types/fishbone.md",
             "sourcePath": "skills/locus-draw/assets/types/fishbone/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/fishbone/plantuml.png",
@@ -1868,7 +1868,7 @@
             "limits": "Each rib carries its group and specific cause. The example records hypotheses; the geometry does not measure causal weight."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-fishbone.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-fishbone.md",
             "pagePath": "docs/catalog/types/fishbone.md",
             "sourcePath": "skills/locus-draw/assets/types/fishbone/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/fishbone/draw-code.png",
@@ -1913,7 +1913,7 @@
           "slug": "dependency",
           "label": "Dependency graph",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-dependency.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-dependency.md",
             "pagePath": "docs/catalog/types/dependency.md",
             "sourcePath": "skills/locus-draw/assets/types/dependency/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/dependency/plantuml.png",
@@ -1923,7 +1923,7 @@
             "limits": "This example covers a directed dependency graph with fan-in and a cycle. It does not implement the arc-diagram variant."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-dependency.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-dependency.md",
             "pagePath": "docs/catalog/types/dependency.md",
             "sourcePath": "skills/locus-draw/assets/types/dependency/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/dependency/draw-code.png",
@@ -1967,7 +1967,7 @@
           "slug": "sbgn",
           "label": "SBGN",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-sbgn.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-sbgn.md",
             "pagePath": "docs/catalog/types/sbgn.md",
             "sourcePath": "skills/locus-draw/assets/types/sbgn/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/sbgn/plantuml.png",
@@ -1977,7 +1977,7 @@
             "limits": "This teaching fragment covers a compartment, abstract species, one process and three arc roles. The open diamond transfers as an editable arrowhead bound to the process."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-sbgn.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-sbgn.md",
             "pagePath": "docs/catalog/types/sbgn.md",
             "sourcePath": "skills/locus-draw/assets/types/sbgn/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/sbgn/draw-code.png",
@@ -2021,7 +2021,7 @@
           "slug": "requirement-traceability",
           "label": "Requirement traceability",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-requirement-traceability.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-requirement-traceability.md",
             "pagePath": "docs/catalog/types/requirement-traceability.md",
             "sourcePath": "skills/locus-draw/assets/types/requirement-traceability/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/requirement-traceability/plantuml.png",
@@ -2031,7 +2031,7 @@
             "limits": "An explicit gap means evidence is absent in this snapshot. It is not a failing test."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-requirement-traceability.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-requirement-traceability.md",
             "pagePath": "docs/catalog/types/requirement-traceability.md",
             "sourcePath": "skills/locus-draw/assets/types/requirement-traceability/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/requirement-traceability/draw-code.png",
@@ -2075,7 +2075,7 @@
           "slug": "schedule-network",
           "label": "Schedule network",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-schedule-network.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-schedule-network.md",
             "pagePath": "docs/catalog/types/schedule-network.md",
             "sourcePath": "skills/locus-draw/assets/types/schedule-network/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/schedule-network/plantuml.png",
@@ -2085,7 +2085,7 @@
             "limits": "Durations and slack are stated in working days with a common start and no resource limits. Recalculate them after changing activities."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-schedule-network.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-schedule-network.md",
             "pagePath": "docs/catalog/types/schedule-network.md",
             "sourcePath": "skills/locus-draw/assets/types/schedule-network/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/schedule-network/draw-code.png",
@@ -2127,7 +2127,7 @@
           "slug": "quadrant",
           "label": "Quadrant",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-quadrant.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-quadrant.md",
             "pagePath": "docs/catalog/types/quadrant.md",
             "sourcePath": "skills/locus-draw/assets/types/quadrant/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/quadrant/plantuml.png",
@@ -2137,7 +2137,7 @@
             "limits": "Each point encodes two independent scores. A point on a threshold has no unique side unless you specify a tie rule."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-quadrant.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-quadrant.md",
             "pagePath": "docs/catalog/types/quadrant.md",
             "sourcePath": "skills/locus-draw/assets/types/quadrant/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/quadrant/draw-code.png",
@@ -2176,7 +2176,7 @@
           "slug": "radar",
           "label": "Radar / Spider",
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-radar.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-radar.md",
             "pagePath": "docs/catalog/types/radar.md",
             "sourcePath": "skills/locus-draw/assets/types/radar/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/radar/draw-code.png",
@@ -2215,7 +2215,7 @@
           "slug": "polar",
           "label": "Polar chart",
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-polar.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-polar.md",
             "pagePath": "docs/catalog/types/polar.md",
             "sourcePath": "skills/locus-draw/assets/types/polar/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/polar/draw-code.png",
@@ -2257,7 +2257,7 @@
           "slug": "pyramid",
           "label": "Ranked pyramid",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-pyramid.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-pyramid.md",
             "pagePath": "docs/catalog/types/pyramid.md",
             "sourcePath": "skills/locus-draw/assets/types/pyramid/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/pyramid/plantuml.png",
@@ -2267,7 +2267,7 @@
             "limits": "Width expresses rank. The tiers have deliberate gaps. The verified dimensions transfer as four closed, editable outlines. Rebuild after changing widths or heights. An earlier set of DOT dimensions caused the installed Draw to reject a resize during Excalidraw restore."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-pyramid.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-pyramid.md",
             "pagePath": "docs/catalog/types/pyramid.md",
             "sourcePath": "skills/locus-draw/assets/types/pyramid/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/pyramid/draw-code.png",
@@ -2281,7 +2281,7 @@
           "slug": "pyramid",
           "label": "Quantitative funnel",
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-pyramid.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-pyramid.md",
             "pagePath": "docs/catalog/types/pyramid.md",
             "sourcePath": "skills/locus-draw/assets/types/pyramid/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/pyramid/funnel.png",
@@ -2323,7 +2323,7 @@
           "slug": "bar",
           "label": "Bar chart",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-bar.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-bar.md",
             "pagePath": "docs/catalog/types/bar.md",
             "sourcePath": "skills/locus-draw/assets/types/bar/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/bar/plantuml.png",
@@ -2333,7 +2333,7 @@
             "limits": "This example uses nonnegative counts and a zero baseline. Bar length carries the value. Keep the count unit in a horizontal title. A rotated vertical-axis label is rejected by the transfer."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-bar.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-bar.md",
             "pagePath": "docs/catalog/types/bar.md",
             "sourcePath": "skills/locus-draw/assets/types/bar/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/bar/draw-code.png",
@@ -2372,7 +2372,7 @@
           "slug": "waterfall",
           "label": "Waterfall",
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-waterfall.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-waterfall.md",
             "pagePath": "docs/catalog/types/waterfall.md",
             "sourcePath": "skills/locus-draw/assets/types/waterfall/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/waterfall/draw-code.png",
@@ -2414,7 +2414,7 @@
           "slug": "treemap",
           "label": "Treemap",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-treemap.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-treemap.md",
             "pagePath": "docs/catalog/types/treemap.md",
             "sourcePath": "skills/locus-draw/assets/types/treemap/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/treemap/plantuml.png",
@@ -2424,7 +2424,7 @@
             "limits": "The checked example is a flat set of positive quantities with short labels. Keep each printed quantity in sync with its area weight. A small tile may only have room for an abbreviation. In the nested comparison, Graphviz drew the group boundary and omitted its caption. Check label placement if sizes change."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-treemap.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-treemap.md",
             "pagePath": "docs/catalog/types/treemap.md",
             "sourcePath": "skills/locus-draw/assets/types/treemap/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/treemap/draw-code.png",
@@ -2464,7 +2464,7 @@
           "slug": "heatmap",
           "label": "Heatmap",
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-heatmap.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-heatmap.md",
             "pagePath": "docs/catalog/types/heatmap.md",
             "sourcePath": "skills/locus-draw/assets/types/heatmap/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/heatmap/draw-code.png",
@@ -2506,7 +2506,7 @@
           "slug": "line",
           "label": "Line chart",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-line.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-line.md",
             "pagePath": "docs/catalog/types/line.md",
             "sourcePath": "skills/locus-draw/assets/types/line/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/line/plantuml.png",
@@ -2516,7 +2516,7 @@
             "limits": "The horizontal axis uses elapsed days. Do not connect across a missing reading. Slopegraphs, ridgelines and bump charts require different encodings."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-line.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-line.md",
             "pagePath": "docs/catalog/types/line.md",
             "sourcePath": "skills/locus-draw/assets/types/line/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/line/draw-code.png",
@@ -2558,7 +2558,7 @@
           "slug": "scatter",
           "label": "Scatter plot",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-scatter.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-scatter.md",
             "pagePath": "docs/catalog/types/scatter.md",
             "sourcePath": "skills/locus-draw/assets/types/scatter/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/scatter/plantuml.png",
@@ -2568,7 +2568,7 @@
             "limits": "A repeated point shares its position; the second series names it explicitly. Missing measurements have no coordinates. Bubble, beeswarm and box plot have different encodings. Put the vertical unit in the heading to keep it editable. Marker shapes distinguish the repeated coordinate at this PlantUML version."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-scatter.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-scatter.md",
             "pagePath": "docs/catalog/types/scatter.md",
             "sourcePath": "skills/locus-draw/assets/types/scatter/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/scatter/draw-code.png",
@@ -2607,7 +2607,7 @@
           "slug": "sankey",
           "label": "Sankey",
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-sankey.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-sankey.md",
             "pagePath": "docs/catalog/types/sankey.md",
             "sourcePath": "skills/locus-draw/assets/types/sankey/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/sankey/draw-code.png",
@@ -2649,7 +2649,7 @@
           "slug": "wardley",
           "label": "Wardley map",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-wardley.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-wardley.md",
             "pagePath": "docs/catalog/types/wardley.md",
             "sourcePath": "skills/locus-draw/assets/types/wardley/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/wardley/plantuml.png",
@@ -2659,7 +2659,7 @@
             "limits": "This example has four qualitative stages and an ordinal visibility axis. Choose coordinates for the component positions inside these stages. DOT routes the dependencies from the points. In Excalidraw the three dependency lines stay attached to both dots. The dashed movement arrow is bound to Ranking at its start. Its tip is free, and text labels are separate editable elements. Rebuild from source to recompute the label positions after moving a point."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-wardley.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-wardley.md",
             "pagePath": "docs/catalog/types/wardley.md",
             "sourcePath": "skills/locus-draw/assets/types/wardley/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/wardley/draw-code.png",
@@ -2701,7 +2701,7 @@
           "slug": "unit-grid",
           "label": "Unit Grid",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-unit-grid.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-unit-grid.md",
             "pagePath": "docs/catalog/types/unit-grid.md",
             "sourcePath": "skills/locus-draw/assets/types/unit-grid/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/unit-grid/plantuml.png",
@@ -2711,7 +2711,7 @@
             "limits": "Each of the 100 equally sized cells represents one percentage point. The input denominator must be positive. Change the counts in the source and rebuild to refresh the fill and title together."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-unit-grid.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-unit-grid.md",
             "pagePath": "docs/catalog/types/unit-grid.md",
             "sourcePath": "skills/locus-draw/assets/types/unit-grid/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/unit-grid/draw-code.png",
@@ -2750,7 +2750,7 @@
           "slug": "exploded",
           "label": "Exploded axonometric",
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-exploded.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-exploded.md",
             "pagePath": "docs/catalog/types/exploded.md",
             "sourcePath": "skills/locus-draw/assets/types/exploded/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/exploded/draw-code.png",
@@ -2789,7 +2789,7 @@
           "slug": "axonometric-plan",
           "label": "Axonometric plan",
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-axonometric-plan.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-axonometric-plan.md",
             "pagePath": "docs/catalog/types/axonometric-plan.md",
             "sourcePath": "skills/locus-draw/assets/types/axonometric-plan/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/axonometric-plan/draw-code.png",
@@ -2831,7 +2831,7 @@
           "slug": "venn",
           "label": "Venn",
           "plantuml": {
-            "guidePath": "skills/locus-draw/references/plantuml/type-venn.md",
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-venn.md",
             "pagePath": "docs/catalog/types/venn.md",
             "sourcePath": "skills/locus-draw/assets/types/venn/plantuml.puml",
             "pngPath": "skills/locus-draw/assets/types/venn/plantuml.png",
@@ -2841,7 +2841,7 @@
             "limits": "The example covers two circles and three labeled membership regions. The circle size and overlap are qualitative. When moving circles, move their separate labels as needed and check that each region label remains inside the intended region."
           },
           "js": {
-            "guidePath": "skills/locus-draw/references/js/type-venn.md",
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-venn.md",
             "pagePath": "docs/catalog/types/venn.md",
             "sourcePath": "skills/locus-draw/assets/types/venn/draw-code.mjs",
             "pngPath": "skills/locus-draw/assets/types/venn/draw-code.png",
@@ -3562,7 +3562,7 @@
       "name": "Self-contained HTML/SVG renderer",
       "kind": "Pure Node · no Chromium",
       "summary": "Use the pure-Node HTML renderer when delivering an interactive HTML/SVG diagram or rendering inline inside T3 chat without launching Chromium.",
-      "guidePath": "skills/locus-draw/references/javascript-authoring.md",
+      "guidePath": "skills/locus-draw/references/diagrams-js/authoring.md",
       "guideAnchor": "export-self-contained-html",
       "contractPath": "docs/contracts/package.md",
       "themes": [
@@ -3615,7 +3615,7 @@
       "name": "Editable Excalidraw & PNG/SVG export",
       "kind": "Official Excalidraw renderer",
       "summary": "Call `await scene.export(outDir)` to write `scene.excalidraw`, `scene.png` and `diagnostics.json`. The default `renderer: \"auto\"` uses Chrome or Chromium if available and resvg otherwise. For an explicit choice, pass `renderer: \"chromium\"` or `renderer: \"resvg\"`. Use `chromiumPath` or `CHROMIUM_PATH` to select a browser. An explicit resvg selection ignores the environment path. It cannot be paired with `chromiumPath`. Browser startup failure can trigger automatic resvg export with a warning. Explicit requests and failed scene checks never fall back. Supports scene.write() for editable .excalidraw scenes and scene.export(outDir, { svg: true }) or locus-draw build for verified PNG, SVG, and diagnostics.",
-      "guidePath": "skills/locus-draw/references/javascript-authoring.md",
+      "guidePath": "skills/locus-draw/references/diagrams-js/authoring.md",
       "guideAnchor": "export-a-scene-and-png",
       "contractPath": "docs/contracts/package.md",
       "themes": [
@@ -3649,7 +3649,7 @@
       "name": "Native PlantUML PNG/SVG",
       "kind": "PlantUML CLI",
       "summary": "Use the same source if the reader needs PlantUML's own rendering. PlantUML writes the image beside the source. Run it in a working copy of the diagram directory when keeping the packaged PNG intact.",
-      "guidePath": "skills/locus-draw/references/transfer.md",
+      "guidePath": "skills/locus-draw/references/diagrams-plantuml/authoring.md",
       "guideAnchor": "native-png",
       "contractPath": "docs/contracts/package.md",
       "themes": [

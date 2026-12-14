@@ -1,0 +1,61 @@
+# Style a JavaScript scene
+
+Resolve the style using [settings precedence](../setup/settings.md#apply-the-skill-recommendations).
+With no style preference or explicit override, use handwritten Excalifont:
+
+```js
+import { Scene } from "@locus-forge/locus-draw";
+
+const scene = new Scene({ style: "handwritten" });
+```
+
+For a template, pass `buildDiagramSpec(spec, { style: "handwritten" })`.
+Pass the selected style to the constructor. The preset uses Excalifont and preserves
+the drawing's fills. Constructors do not read
+profiles. `style: "default"` disables the preset but does not select a plain
+font: `scene.text()` still defaults to Excalifont. For a configured or requested
+plain appearance, use `style: "default"`, pass `family: 2` to every text call,
+and use clean shapes as described below. If a template fixes its own typography,
+use `Scene` composition to honor the font choice before measuring the layout.
+For other selected appearances, customize the script below. A PlantUML `.iuml`
+file cannot style a JS scene directly; reproduce the requested appearance in JS.
+
+With `Scene`, choose typography, card appearance and connector appearance
+independently. Use one set of settings for the diagram and override individual
+elements where their role calls for it. Keep the node IDs and edge directions.
+
+| What to style | How |
+| --- | --- |
+| Text | Pass `family: EXCALIFONT` to `scene.text()` for Excalidraw's hand-drawn typeface, `family: 2` for sans serif, or `family: 3` (`MONOSPACE`) for code, paths, IDs, and formulas (preserved even on `style: "handwritten"` scenes). Pass `textRole: "title"` for custom HTML/SVG headings (`font-weight: 600`). |
+| Card | Prefer `nodeCard()` for text cards and adjust `card.frame` (`backgroundColor`, `strokeColor`, `roughness`). For custom frames, pass `color`, `strokeWidth`, `dashed`, `backgroundColor`, `roughness`, and `cornerRadius` to `scene.rect()`. |
+| Connector | Pass `color`, `strokeWidth`, `dashed`, and the desired `path` to `layout.connectRouted()`. Set `roughness` on the returned `arrow`. Use dashes consistently where they indicate a different kind of relation. |
+
+**Readable scale.** For fixed document images, 950–1400 px width with
+26–34 px titles, 18–22 px card titles, 15–18 px body text and 14–15 px edge labels
+is a starting point.
+Check the actual display size; change spacing/type or stack sections only when
+that preserves the request, and agree a required split. For a pannable canvas,
+keep text readable at working zoom and let the canvas grow in both dimensions
+without stacking or splitting requested adjacent groups.
+
+For a PlantUML-like appearance, start with clean strokes (`roughness = 0`)
+and the [visual grammar of the view](../composition-types/view-conventions.md). Excalifont can change the
+typeface while preserving the shapes and layout. On custom C4 cards, use
+`scene.text()` with `align: "center"` and the measured inner card width.
+Use [the layout connectors](layout.md#connections-and-routing) for
+soft connectors by default: straight runs, shallow curves between clear offset
+ports, and softly rounded bends on orthogonal corridors and tree forks
+(`layout.tree`, `layout.horizontalTree`, `layout.indentedTree`). Use
+`scene.arrow()` with `roundness: { type: 2 }` only when explicit waypoints are
+required.
+
+## Standard C4 cards
+
+For a [C4 view](../composition-types/view-conventions.md#c4-composition-and-ownership),
+compose cards manually to control the roles, store cylinders and boundaries.
+Use clean strokes and square corners. Preserve a supplied palette. Otherwise use
+dark blue people with centered silhouettes, blue systems and containers, light
+blue components and slate external systems. Center each boundary name above
+its scope. Connect the actual entities across boundaries. The
+[strict container grid](semantic-templates.md#c4container-internal-structure)
+has its own palette and unbound arrows.

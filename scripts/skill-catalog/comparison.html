@@ -682,7 +682,7 @@
         const guide = element("div", "block file-block");
         const reference = item.guideDisplayPath || "references/" + item.guide;
         const paths =
-          key === "native" ? ["references/transfer.md#native-png", reference] : [reference];
+          key === "native" ? ["references/diagrams-plantuml/authoring.md#native-png", reference] : [reference];
         const docs = key === "native" ? [nativeGuide, guides[item.guide]] : [guides[item.guide]];
         const doc = docs.map((g) => g.markdown).join("\n\n");
         const body = element("div", "guide");
