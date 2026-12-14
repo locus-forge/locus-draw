@@ -5,6 +5,10 @@ transfers its SVG pages to editable Excalidraw shapes, text, and lines. Draw
 exports each image from the corresponding scene after Excalidraw restores it.
 For the previous C4 subset or schema-v1 JSON use the [legacy commands](runtime.md#legacy-source-commands).
 
+Put the [source record](explanations.md#source-record) on plain single-quote
+lines immediately after the opening directive, outside details and placement
+metadata. Omit Draw attribution for native-only work.
+
 ## Run a build
 
 Install [Draw](runtime.md#install-draw), a compatible browser and PlantUML

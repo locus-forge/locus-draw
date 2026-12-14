@@ -3,6 +3,10 @@
 This page covers the previous Draw dialect for Locus Map and existing sources
 (`--mode legacy` for `.puml`). For ordinary PlantUML, use [transfer](transfer.md).
 
+Put the [source record](explanations.md#source-record) on plain single-quote
+lines immediately after `@startuml`, outside macros and details. Check it
+after printing because ordinary comments can disappear. Keep JSON strict.
+
 Locus Forge Locus Draw (`@locus-forge/locus-draw`) owns this strict subset of
 C4-PlantUML, its `LM_*` extension, the [source schema](source-schema.md), import
 and canonical printing. This is the normative language reference; the skill
