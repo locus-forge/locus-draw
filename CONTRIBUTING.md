@@ -25,8 +25,9 @@ archive and consumer checks.
 Run `npm ci --no-audit --no-fund`, `npm run release:check` and
 `npm run public:check` on the final source before release. Test the actual archive in a clean
 production consumer when changing its dependencies, exports or resources.
-Keep the official renderer and the source/scene contracts. New rendering engines,
-server accounts and automatic architecture inference are outside this product.
+Preserve the official Excalidraw export and the source and scene contracts.
+Test static export separately with the installed fonts. A browserless image
+must never claim that Excalidraw restored the scene.
 
 Changes require independent review and appropriate QA before integration.
 Publishing npm packages and updating `main` require a separate release decision.
@@ -42,7 +43,7 @@ npm ci --no-audit --no-fund
 npm run typecheck
 npm run release:check
 npm run public:check
-npm run pack:npm -- --version 0.4.0 --out-dir build/release-candidate
+npm run pack:npm -- --version "$(node -p 'require("./package.json").version')" --out-dir build/release-candidate
 ```
 
 Install the resulting tarball in an empty consumer project and run the
@@ -51,3 +52,15 @@ also exercises the installed package on Linux and Windows. Gitleaks checks
 the Git history, current source and unpacked candidate. Its repository
 configuration allows one generated diagram label at its exact path.
 Release the verified tarball only after a maintainer approves publication.
+
+## Notify Locus Map after publication
+
+After each npm release, verify the exact published Draw version in a fresh
+consumer. Notify the Locus Map maintainers in their project and record the
+handoff link in the release notes or work log. Include the npm version and
+release URL, API and installation changes, compatibility checks and any
+untested cases. Check for an existing handoff before posting another one.
+
+Map owns its supported Draw version range. Flag exact pins and any installer
+that could downgrade a newer global Draw CLI or skill. Ask Map to check its
+imports, viewer build and package installation before widening the range.

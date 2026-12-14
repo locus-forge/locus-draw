@@ -27,6 +27,7 @@ async function readExport(dir) {
   assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
   assert.ok(png.readUInt32BE(16) > 0 && png.readUInt32BE(20) > 0);
   assert.equal(report.checks.pngBytes, png.length);
+  assert.equal(report.checks.renderer, "chromium");
   assert.equal(report.checks.officialRestore, true);
   assert.equal(report.checks.rendererVersion, "0.18.1");
   return { scene, diagnostics: report.diagnostics };
@@ -117,6 +118,20 @@ assert.ok(!t3Html.includes("No additional details available."));
 await htmlScene.writeHtml(join(root, "installed-html.html"), { target: "t3" });
 assert.ok((await readFile(join(root, "installed-html.html"), "utf8")).includes("<svg"));
 
+// Exercise the archive's own WASM and fonts, even on a CI runner with Chrome.
+const staticScene = new Scene({ seed: 1 });
+staticScene.text(0, 0, "Reservation — Бронирование", { family: 5 });
+const staticPath = join(root, "static");
+await staticScene.export(staticPath, { renderer: "resvg", svg: true });
+const staticChecks = JSON.parse(await readFile(join(staticPath, "diagnostics.json"))).checks;
+assert.equal(staticChecks.officialRestore, false);
+assert.equal(staticChecks.renderer, "resvg");
+const staticPng = await readFile(join(staticPath, "scene.png"));
+assert.deepEqual([...staticPng.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+assert.equal(staticPng.length, staticChecks.pngBytes);
+assert.match(await readFile(join(staticPath, "scene.svg"), "utf8"), /<path /);
+assert.equal(JSON.parse(await readFile(join(staticPath, "scene.excalidraw"))).elements[0].text, "Reservation — Бронирование");
+
 // Execute the exercise exactly as shipped. No checkout files or catalog assets.
 const guideUrl = new URL("references/explanations.md", import.meta.resolve("@locus-forge/locus-draw/skill"));
 const guide = (await readFile(guideUrl, "utf8")).replaceAll("\r\n", "\n");
@@ -173,4 +188,4 @@ for (const [variant, inventory, action] of [
     }
   }
 }
-console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse, pure-Node HTML and reservation views.");
+console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse, pure-Node HTML, resvg and reservation views.");

@@ -32,28 +32,98 @@ when the system changes.
 
 ## Install
 
-Use Node.js `^20.19.0 || >=22.12.0`. To install the current release, run this in the project where you want to draw:
+Install the CLI globally to run `locus-draw` across projects.
+
+Use Node.js 20.19 or later in the 20.x series, or Node.js 22.12 or newer.
+
+```sh
+npm install -g @locus-forge/locus-draw
+locus-draw --help
+```
+
+## What you need
+
+The standard install includes resvg and fonts. It looks for a compatible Chrome or Chromium first, then uses resvg for supported JS/TS scenes if no browser is available.
+
+| Capability | Draw (default) | resvg | Chromium | PlantUML | Graphviz |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **Default install** | ✅ | ✅ | ❌ (auto-detected) | ❌ | ❌ |
+| Scene or HTML (JS/TS) | ✅ | — | — | — | — |
+| PNG without a browser (JS/TS) | ✅ | ✅ | — | — | — |
+| Excalidraw PNG/SVG (JS/TS) | ✅ | — | ✅ | — | — |
+| PNG/SVG (PlantUML only) | — | — | — | ✅ | ✅¹ |
+| `.puml` → editable scene + PNG/SVG | ✅ | — | ✅ | ✅ | ✅¹ |
+
+¹ [Graphviz](https://plantuml.com/graphviz-dot) is required only for certain PlantUML diagram types, such as DOT graphs. Sequence diagrams work without it.
+
+[Java runs PlantUML](https://plantuml.com/starting). For an image alone, [PlantUML exports standard PNG or SVG](https://plantuml.com/command-line). For an editable diagram, Draw converts the SVG to Excalidraw shapes and uses Chromium to check the scene and export the image.
+
+## Manage optional tools
+
+| Global CLI command | Purpose |
+| --- | --- |
+| `locus-draw doctor` | Check available tools without downloading anything |
+| `locus-draw setup chromium` | Add Chromium if no compatible browser is available |
+| `locus-draw setup java` | Install Java with the system package manager |
+| `locus-draw setup plantuml` | Download the PlantUML JAR after Java is available |
+| `locus-draw setup graphviz` | Install Graphviz with the system package manager |
+| `locus-draw setup remove chromium` | Remove only the browser copy installed by Draw |
+| `npm uninstall -g @locus-forge/locus-draw` | Remove the global CLI |
+
+Only `setup` downloads tools. It reuses working installations. Draw keeps its
+Chromium and PlantUML downloads in a per-user cache shared by projects.
+Removing that Chromium copy affects every project using it. Uninstalling the CLI
+leaves the cache and system tools intact.
+
+Java and Graphviz setup uses Homebrew on macOS, APT on Debian-based Linux
+or WinGet on Windows. Run it with the permissions your package manager needs.
+On other systems, install those tools separately. [Runtime details][package-runtime]
+
+## Try once without a global install
+
+Run this in an empty directory to create `demo/locus-draw-architecture.excalidraw` without Chromium.
+
+```sh
+npx --yes @locus-forge/locus-draw example locus-draw-architecture --out-dir demo
+```
+
+[npx](https://docs.npmjs.com/cli/v10/commands/npx/) downloads Draw into the npm cache if needed. `--yes` skips npm’s confirmation prompt.
+
+## Import Draw in JS/TS
+
+Install Draw locally in the project that imports it.
 
 ```sh
 npm install @locus-forge/locus-draw
 ```
 
-Before the first release, you can install the verified candidate tarball in
-the same project using `npm install "$DRAW_ARCHIVE"`, with `DRAW_ARCHIVE` set
-to its file path. To build that tarball from a checkout, follow the
-[candidate instructions][package-candidate].
+For a renderer that stays the same across machines, choose one in your script.
+
+```js
+// From a JS or TS project with Draw installed locally
+import { Scene } from "@locus-forge/locus-draw";
+
+const scene = new Scene();
+scene.text(0, 0, "Reservation");
+await scene.export("out/seat", { renderer: "resvg", svg: true });
+```
+
+Omit `renderer` for automatic selection. Use `"chromium"` to require Excalidraw’s
+text and binding checks. The static renderer writes editable scene data and an
+outlined SVG when requested. It skips those checks and can change typography.
+[Export options][package-js-export]
 
 ## Build the reservation example
 
 The bundled sequence diagram shows a client reserving a seat. The API asks
-inventory to hold the seat, then confirms the reservation. To build it, make
-PlantUML available on your path and set `CHROMIUM_PATH` to an installed Chrome
-or Chromium executable. Some other diagram types also need Graphviz.
+inventory to hold the seat, then confirms the reservation. This example uses a local npm installation, Java, PlantUML and
+a compatible browser. Run `locus-draw doctor` with the global CLI to check
+available tools. Use `CHROMIUM_PATH` to choose a specific browser.
 [Runtime setup][package-transfer]
 
 ```sh
 cp node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/types/sequence/plantuml.puml reservation.puml
-npx --no-install locus-draw build --source reservation.puml --out-dir out/reservation
+./node_modules/.bin/locus-draw build --source reservation.puml --out-dir out/reservation
 ```
 
 Open `out/reservation/reservation.png` to see the result. Open
@@ -100,7 +170,13 @@ to export PNGs. Locus Draw is an independent project and is not affiliated with 
 Locus Draw is distributed under the [MIT license][package-license]. The
 bundled SVG icons have [documented provenance][package-provenance]. The
 renderer and its native libraries carry their own notices in the package.
+The separate [resvg WASM dependency](https://github.com/thx/resvg-js/tree/v2.6.2)
+is distributed under [MPL 2.0](https://www.mozilla.org/en-US/MPL/2.0/).
+Its [corresponding source](https://github.com/thx/resvg-js/tree/9ca058462ac529120c8cc84ddcd6fef644cc5406)
+is available from the upstream project.
 
+[package-runtime]: skills/locus-draw/references/runtime.md#install-draw
+[package-js-export]: skills/locus-draw/references/javascript-authoring.md#export-a-scene-and-png
 [package-overview]: locus-draw.png
 [package-overview-scene]: docs/guides/author-with-an-agent/resources/draw-overview.excalidraw
 [package-overview-source]: docs/guides/author-with-an-agent/resources/author-with-an-agent.mjs

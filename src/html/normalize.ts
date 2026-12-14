@@ -39,12 +39,15 @@ export interface NormalizedText extends Primitive {
   autoResize: boolean;
 }
 
+export type Arrowhead = "arrow" | "triangle" | "triangle_outline" | "diamond" | "diamond_outline"
+  | "crowfoot_one" | "crowfoot_many";
+
 export interface NormalizedLine extends Primitive {
   type: "line" | "arrow";
   points: PointTuple[];
   closed: boolean;
-  startArrowhead?: "arrow" | "triangle";
-  endArrowhead?: "arrow" | "triangle";
+  startArrowhead?: Arrowhead;
+  endArrowhead?: Arrowhead;
   linkedElements: string[];
 }
 
@@ -154,7 +157,9 @@ export function normalizeScene(scene: ExcalidrawSceneObject): NormalizedScene {
           break;
         }
         function arrowhead(value: unknown) {
-          if (value === "arrow" || value === "triangle") return value;
+          if (value === "arrow" || value === "triangle" || value === "triangle_outline"
+            || value === "diamond" || value === "diamond_outline"
+            || value === "crowfoot_one" || value === "crowfoot_many") return value;
           if (value != null) report("HTML_UNSUPPORTED_ARROWHEAD", `Unsupported arrowhead on '${id}': ${String(value)}.`);
         }
         elements.push({
