@@ -183,14 +183,18 @@ for (const [view, scene] of [["structure", structure], ["sequence", sequence.sce
 ```
 
 ```sh
-# Set CHROMIUM_PATH to a Chrome or Chromium executable. Use fresh output directories.
+# For official Excalidraw restore, set CHROMIUM_PATH to a working Chrome or Chromium executable.
+# Use fresh output directories.
 node reservation.mjs out/base
 node reservation.mjs out/rename "Seat Inventory"
 node reservation.mjs out/cancel Inventory cancel
 ```
 
 Inspect `scene.excalidraw`, `scene.png` and `diagnostics.json` in each
-`structure` and `sequence` directory under the chosen output.
+`structure` and `sequence` directory under the chosen output. Check
+`checks.renderer` and `checks.officialRestore` in each report. Only
+[Chromium export](javascript-authoring.md#export-a-scene-and-png) performs
+official Excalidraw restore. A static `resvg` image cannot verify it.
 
 - **Base** — Follow Client → Reservation API → Inventory. The two bound
   arrows describe dependencies. In the [sequence](js/type-sequence.md)

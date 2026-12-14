@@ -50,4 +50,18 @@ describe("choosing an explanation in the Draw skill", () => {
     expect(request).toContain("which system the detail expands");
     expect(request).not.toMatch(/\[|\b(?:event|timeline|message|scenario|trace|sequence)\b/i);
   });
+
+  it("links the same callout technique from slides, wireframes and anatomy", () => {
+    for (const [page, heading] of [
+      ["output-formats", "Annotated slide"],
+      ["visual-forms", "UI wireframe"],
+      ["reader-questions", "Object anatomy"],
+    ]) {
+      const section = read(`references/${page}.md`).split(`## ${heading}\n`)[1].split("\n## ")[0];
+      expect(section).toContain("(common-cases.md#callouts-and-leader-lines)");
+    }
+    const technique = read("references/common-cases.md").split("## Callouts and leader lines\n")[1].split("\n## ")[0];
+    expect(technique).toContain("(js/type-file-tree.md)");
+    expect(technique).toContain("(#windowed-walkthrough-with-numbered-badges)");
+  });
 });

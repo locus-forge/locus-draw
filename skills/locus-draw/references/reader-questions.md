@@ -81,7 +81,8 @@ Two outcomes without the cause establish only a difference.
 ## Object anatomy
 
 Use this to identify parts of one object and explain their functions.
-Attach labels to the actual parts and keep the whole recognizable.
+Attach [callouts and leader lines](common-cases.md#callouts-and-leader-lines)
+to the actual parts and keep the whole recognizable.
 
 **Title pattern** — How the Parts of [object] Support [purpose]
 

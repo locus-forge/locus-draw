@@ -132,11 +132,36 @@ assert.equal(staticPng.length, staticChecks.pngBytes);
 assert.match(await readFile(join(staticPath, "scene.svg"), "utf8"), /<path /);
 assert.equal(JSON.parse(await readFile(join(staticPath, "scene.excalidraw"))).elements[0].text, "Reservation — Бронирование");
 
-// Execute the exercise exactly as shipped. No checkout files or catalog assets.
-const guideUrl = new URL("references/explanations.md", import.meta.resolve("@locus-forge/locus-draw/skill"));
-const guide = (await readFile(guideUrl, "utf8")).replaceAll("\r\n", "\n");
-const exercise = guide.match(/^## One dependency, two calls\s[\s\S]*?^```js\n([\s\S]*?)\n```/m)?.[1];
-assert.ok(exercise, "Missing JavaScript in the reservation exercise");
+// Execute the exercises exactly as shipped. No checkout files or catalog assets.
+async function exerciseSource(page, heading) {
+  const url = new URL("references/" + page, import.meta.resolve("@locus-forge/locus-draw/skill"));
+  const guide = (await readFile(url, "utf8")).replaceAll("\r\n", "\n");
+  const section = guide.split("## " + heading + "\n")[1]?.split("\n## ")[0];
+  const code = section?.match(/^```js\n([\s\S]*?)\n```/m)?.[1];
+  assert.ok(code, "Missing JavaScript in " + heading);
+  return code;
+}
+
+const callout = await run("seat", await exerciseSource("common-cases.md", "Callouts and leader lines"));
+assert.deepEqual(callout.diagnostics, []);
+const seatElements = callout.scene.elements;
+const seatLabel = seatElements.find(e => e.text === "A3");
+const seat = seatElements.find(e => e.type === "rectangle" &&
+  seatLabel.x >= e.x && seatLabel.x + seatLabel.width <= e.x + e.width &&
+  seatLabel.y >= e.y && seatLabel.y + seatLabel.height <= e.y + e.height);
+const dot = seatElements.find(e => e.type === "ellipse");
+const leader = seatElements.find(e => e.type === "line");
+const note = seatElements.find(e => e.text?.includes("no hold yet"));
+assert.ok(!seatElements.some(e => e.type === "arrow"));
+assert.equal(leader.startArrowhead, null);
+assert.equal(leader.endArrowhead, null);
+assert.deepEqual([leader.x, leader.y], [seat.x + seat.width, seat.y + seat.height / 2]);
+assert.deepEqual([dot.x + dot.width / 2, dot.y + dot.height / 2], [leader.x, leader.y]);
+const [dx, dy] = leader.points.at(-1);
+assert.ok(leader.x + dx > leader.x && leader.x + dx < note.x);
+assert.ok(leader.y + dy >= note.y && leader.y + dy <= note.y + note.height);
+
+const exercise = await exerciseSource("explanations.md", "One dependency, two calls");
 const script = join(root, "reservation.mjs");
 await writeFile(script, exercise);
 const { version } = JSON.parse(await readFile(new URL(import.meta.resolve("@locus-forge/locus-draw/package.json")), "utf8"));
@@ -188,4 +213,4 @@ for (const [variant, inventory, action] of [
     }
   }
 }
-console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse, pure-Node HTML, resvg and reservation views.");
+console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse, pure-Node HTML, resvg, callout and reservation views.");

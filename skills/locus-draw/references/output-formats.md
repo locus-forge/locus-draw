@@ -33,8 +33,9 @@ A canvas that requires zooming cannot satisfy a fixed-page constraint.
 
 ## Annotated slide
 
-Use one fixed page for one claim supported by a central visual. Connect
-each short callout to the feature it explains.
+Use one fixed page for one claim supported by a central visual. Use
+[callouts and leader lines](common-cases.md#callouts-and-leader-lines)
+to connect each short explanation to its feature.
 
 **Title pattern** — Why [feature] Matters for [result]
 

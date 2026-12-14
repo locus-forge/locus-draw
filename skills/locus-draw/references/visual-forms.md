@@ -19,6 +19,8 @@ manually with [JS/TS](javascript-authoring.md). These prompts add no API types.
 
 Use this when screen layout and state matter. Show the hierarchy of
 controls, the active state, feedback and the next available action.
+Use [callouts and leader lines](common-cases.md#callouts-and-leader-lines)
+to explain a specific control or state without obscuring the screen.
 
 **Title pattern** — [screen] in the [state] State
 
