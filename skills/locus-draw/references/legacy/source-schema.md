@@ -40,7 +40,7 @@ Required fields:
 
 - `schemaVersion`: `1`.
 - `id`, `title`: document identity and reader-facing title, 1–256 characters.
-- `profile`: `c4-reference-v1`, `editorial-v1`, `editorial-v2`, `editorial-v3`, `editorial-v4`, `editorial-v5`, `c4-modern-v1`, `c4-modern-v2` or `task-card-v1`.
+- `profile` (required): `c4-reference-v1`, `editorial-v1`, `editorial-v2`, `editorial-v3`, `editorial-v4`, `editorial-v5`, `c4-modern-v1`, `c4-modern-v2` or `task-card-v1`.
 - `nodes`: one to 500 node records.
 - `layout`: placement and routing record.
 

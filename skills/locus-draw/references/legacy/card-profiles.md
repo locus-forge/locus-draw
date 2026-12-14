@@ -1,8 +1,8 @@
 # Card profiles for legacy sources
 
-Set `profile` in [schema-v1 JSON](source-schema.md#root) or use `LM_Profile("editorial-v5")`
-after including `locus-map.puml` in [C4 source](plantuml-macros.md#diagram-statements).
-Omitting the profile selects `c4-reference-v1`. Specify the workflow and task profiles explicitly.
+- [Schema-v1 JSON](source-schema.md#root) requires an explicit `profile`, including for `c4-reference-v1`.
+- [C4 PlantUML](plantuml-macros.md#diagram-statements) defaults to `c4-reference-v1` when `LM_Profile` is absent.
+  To change it, call `LM_Profile("editorial-v5")` or select another profile after including `locus-map.puml`.
 
 ## Current profiles
 
