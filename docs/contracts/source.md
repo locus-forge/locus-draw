@@ -2,10 +2,10 @@
 title: Source admission API
 type: overview
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
+updated: "2026-12-14T11:43:45Z"
+source_commit: "4089abfb8914"
 update_event: "sync"
-context: "changes=XL files=243"
+context: "changes=S files=2"
 description: "Defines source admission, validation and CommonMark consumers."
 ---
 
@@ -87,8 +87,9 @@ they do not promise that a downstream compiler is installed. Map retains
 `compileDiagramSource`, its model and chain contracts, and adapters that translate
 `DrawSourceError` into the existing `MapAuthoringError` contract.
 `isEditorialPresentationProfile(value)` recognizes the editorial markers
-for their shared source policy. Fresh editorial diagrams should explicitly select
-`editorial-v5` (or `editorial-v4` / `editorial-v2`); opening a saved v1 scene preserves its original template. Select `editorial-v3` for measured role headers, storage and decision silhouettes, and dashed external cards.
+for their shared source policy. For a new workflow, select `editorial-v5`.
+Keep the existing profile when reproducing saved diagrams. See
+[card profiles](../../skills/locus-draw/references/legacy/card-profiles.md) for current choices.
 `supportsNodeAppearance(profile)` identifies the profiles that accept
 [per-node icon, shape and badge fields](../../skills/locus-draw/references/legacy/node-appearance.md).
 `supportsCardWidthControl(profile)` identifies the title-first profiles (`c4-modern-v2`, `editorial-v4`, `editorial-v5`) and `task-card-v1` that admit `cardWidthPolicy` and `node.width` (`240..640`).
@@ -96,11 +97,12 @@ for their shared source policy. Fresh editorial diagrams should explicitly selec
 `supportsDecision(profile)` identifies profiles that accept a schema-v1 decision.
 `hasEditorialCardOptions(profile)` identifies profiles that accept tones and extra-wide cards.
 
-This extraction itself added no grammar or shape behavior. Later work added
-relation shapes: a source selects `orthogonal`, `rounded`, `straight` or `curved`
-globally with `LM_LineShape` (JSON `layout.routing`) and per relation with
-`LM_Shape`. Without a choice, a fresh build starts curved and falls back to
-orthogonal with a warning. See [the layout reference](../../skills/locus-draw/references/legacy/layout.md).
+Set the global relation shape with `LM_LineShape` (JSON `layout.routing`)
+or override one relation with `LM_Shape`. Without a global choice, Draw starts
+with `curved` and retries eligible failures with `rounded`. See
+[default routing and fallback](../../skills/locus-draw/references/legacy/layout.md#default-routing-and-fallback)
+for the retry conditions and warnings.
+
 `toDrawing(source)` validates and projects a source into the neutral `DrawSceneInput`;
 rendering and inspection are supplied by the [shared scene API](scene.md). It creates no Map model or chain.
 
