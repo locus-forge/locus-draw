@@ -7,8 +7,10 @@ description: "Create editable Excalidraw scenes and PNG or SVG images from Plant
 
 ## 1. Identify the requested result
 
-1. Infer the reader's question, the decision it informs and the result the user expects.
-2. Preserve the requested language, notation, symbols, style, format and destination.
+1. Keep the original question, audience, language, notation, symbols, style, format and destination.
+2. For an open request, [choose the explanation](references/explanations.md) before looking up a diagram type. Start with any specified question, output format or visual form.
+   - “How does this system work?” needs responsibilities, state and a change traced through a rule to its result. Reserve operating steps for “How do I do this?”
+   - For a named notation, go straight to its [type page](references/diagram-types.md). Keep the requested level. A free illustration needs no type.
 3. Use the supplied context to resolve open choices. Ask one focused question only when the answer would change the result.
 4. For a new drawing, continue to step 2. For a preview, build and check only the requested sample. Label any placeholders. For a reusable form, leave instance values blank.
 
@@ -23,10 +25,10 @@ description: "Create editable Excalidraw scenes and PNG or SVG images from Plant
 1. For a redraw, preserve the reference composition. For a style sample, carry over only the requested visual features.
    - Keep reading axes, groups, order, adjacency, conclusions and click targets. Repetition in a sketch indicates a pattern unless the count is explicit.
    - Let a pannable canvas grow on both axes. Respect fixed slides, print dimensions and requested page boundaries.
-2. Find the question in [diagram types](references/diagram-types.md). Use defaults only where the request leaves a choice.
+2. For each diagram, look up its notation in [diagram types](references/diagram-types.md). Use defaults only where the request leaves a choice.
 3. Decide what one item represents, what position means and which relationships are real.
 4. Choose the level of detail independently of the example. Keep required facts and anything that changes the reader's next action.
-   - Choose a clear title and distinct fields with known sources.
+   - Title a concept with the relationship it explains and a procedure with the reader's action. Use distinct fields with known sources.
    - Omit unknown optional fields. Flag missing required facts.
    - When comparing alternatives, distinguish open fields, layout and appearance. Keep the shared facts and explicit constraints fixed.
 
@@ -86,6 +88,8 @@ The success arrow carries “Complete package” to **Publish the package**.
   - Prefer trusted library components, themes and `AssetRegistry.fromConfig()` packs. Keep Draw responsible for layout, routing, export and verification.
 
 ## 4. Compose and build
+
+For new or substantially revised sources, [record the choice](references/explanations.md#source-record) in comments. Check the [build caption](references/explanations.md#build-caption) separately on new examples.
 
 1. For a requested comparison, follow [Explore diagram variants](references/explore-variants.md). Otherwise build one suitable design.
 2. Select a representation that preserves the facts.
