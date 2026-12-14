@@ -1,6 +1,6 @@
 {
   "name": "@locus-forge/locus-draw",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "Locus Forge Locus Draw: TypeScript engine for editable Excalidraw diagrams, layout, cards, and bundled SVG assets.",
   "type": "module",
   "license": "MIT",
@@ -190,6 +190,7 @@
   },
   "private": true,
   "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
     "commonmark": "0.31.2",
     "d3-color": "3.1.1",
     "playwright-core": "1.52.0",

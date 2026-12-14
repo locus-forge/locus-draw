@@ -2,16 +2,16 @@
 title: Package surface and distribution
 type: overview
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
-update_event: "sync"
-context: "changes=XL files=371 task=T-26"
-description: "Release 0.4.0 package identity and distribution."
+updated: "2026-12-14T00:55:16Z"
+source_commit: "ed62fa217e1b"
+update_event: "user_request"
+context: "changes=L files=25"
+description: "Package identity, export modes and distribution."
 ---
 
 # Package surface and distribution
 
-Locus Draw is the `@locus-forge/locus-draw` package. The release version is `0.4.0`.
+Locus Draw is the `@locus-forge/locus-draw` package.
 Its repository is [`locus-forge/locus-draw`](https://github.com/locus-forge/locus-draw).
 The repository metadata, issue URL, homepage, lockfile, CLI package identity and
 installed-package probes use that identity.
@@ -84,6 +84,14 @@ npm also includes the MIT license. The archive excludes `docs/catalog/` and `exa
 Run the commands from the consuming project. Pass `--help` after the command
 to see its options.
 
+### Runtime tools and image export
+
+See [optional tools](../../skills/locus-draw/references/runtime.md#optional-tools)
+for `doctor`, explicit downloads and removal. Draw never installs tools in
+an npm lifecycle hook. [JS/TS export](../../skills/locus-draw/references/javascript-authoring.md#export-a-scene-and-png)
+prefers the official renderer. The static resvg path uses the packaged fonts,
+records `officialRestore: false` and preserves the scene without editor repair.
+
 ### Source commands
 
 `build` transfers ordinary PlantUML by default. `compile`, `preview` and
@@ -106,7 +114,7 @@ SVG, and each page becomes an editable scene. Draw exports the PNG from that
 scene after the official `restore`. On a transfer build, `--svg` adds a
 `<stem>.svg` from the same scene for each page and includes its file name in
 the page results. `--plantuml` or `LOCUS_DRAW_PLANTUML` names
-the PlantUML executable; otherwise `plantuml` is taken from `PATH`.
+the PlantUML executable or JAR. Otherwise Draw checks `PATH` and then its cached JAR.
 
 Draw reads every local include itself: `!include`, `!include_many`,
 `!include_once` and `!includesub` of a file in the source directory, its

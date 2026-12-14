@@ -2,10 +2,10 @@
 title: Getting started
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
-update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+updated: "2026-12-14T00:55:16Z"
+source_commit: "ed62fa217e1b"
+update_event: "user_request"
+context: "changes=L files=25"
 description: "Install and build a diagram with release 0.4.0."
 ---
 
@@ -28,8 +28,8 @@ for some diagram types, Graphviz. See the [runtime requirements](../../skills/lo
 
 ```sh
 # in the project that will hold your diagrams
-npm install @locus-forge/locus-draw@0.4.0
-export CHROMIUM_PATH='<CHROMIUM_EXECUTABLE>'  # full path to the browser binary
+npm install @locus-forge/locus-draw
+npx --no -- locus-draw doctor
 ```
 
 Installation is an operator step. An agent drawing a diagram uses the installed
@@ -44,7 +44,7 @@ Copy the installed example to your project so you can edit it.
 
 ```sh
 cp node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/types/sequence/plantuml.puml reservation.puml
-npx --no-install locus-draw build --source reservation.puml --out-dir out/reservation --chromium "$CHROMIUM_PATH"
+npx --no-install locus-draw build --source reservation.puml --out-dir out/reservation
 ```
 
 Open `out/reservation/reservation.png` to read the exchange. Open
@@ -88,7 +88,7 @@ Run these from the folder that contains `shop.puml`:
 
 ```sh
 npx --no-install locus-draw compile --source shop.puml --out shop.map.json
-npx --no-install locus-draw build --source shop.puml --out-dir out/shop-1 --chromium "$CHROMIUM_PATH" --mode legacy
+npx --no-install locus-draw build --source shop.puml --out-dir out/shop-1 --mode legacy
 ```
 
 `compile` checks syntax and meaning and writes the admitted source as JSON; it is

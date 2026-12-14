@@ -1,3 +1,4 @@
+import { isExecutable, javaBinary, managedPlantuml } from "../standalone/node/tools.js";
 import { spawn } from 'node:child_process';
 import { constants } from 'node:fs';
 import { access, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -47,7 +48,13 @@ function failure(code: string, message: string, extra: Partial<SourceDiagnostic>
 
 interface Completed { code: number | null; stdout: string; stderr: string; timedOut: boolean }
 
-function run(command: string, args: readonly string[], options: { cwd: string; env: NodeJS.ProcessEnv; timeoutMs: number }): Promise<Completed> {
+async function run(command: string, args: readonly string[], options: { cwd: string; env: NodeJS.ProcessEnv; timeoutMs: number }): Promise<Completed> {
+  if (command.endsWith(".jar")) {
+    const java = await javaBinary(options.env);
+    if (!java) throw failure("JAVA_REQUIRED", "PlantUML needs Java. Run locus-draw setup java.");
+    args = ["-Djava.awt.headless=true", "-jar", command, ...args];
+    command = java;
+  }
   return new Promise((resolveRun, reject) => {
     const child = spawn(command, args, { cwd: options.cwd, env: options.env, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '', stderr = '', timedOut = false;
@@ -68,39 +75,44 @@ function run(command: string, args: readonly string[], options: { cwd: string; e
   });
 }
 
-async function executable(path: string): Promise<boolean> {
+async function readableJar(path: string) {
   try {
-    await access(path, constants.X_OK);
+    await access(path, constants.R_OK);
     return (await stat(path)).isFile();
-  } catch {
-    return false;
+  } catch { return false; }
+}
+
+export async function locatePlantuml(plantumlPath: string | undefined, env: NodeJS.ProcessEnv) {
+  const explicit = plantumlPath ?? env[PLANTUML_ENV];
+  let path: string | undefined;
+  if (explicit) {
+    path = resolve(explicit);
+    if (!(path.endsWith(".jar") ? await readableJar(path) : await isExecutable(path))) throw failure('PLANTUML_REQUIRED', `PlantUML is not an executable file at ${path}.`);
+  } else {
+    const names = process.platform === 'win32' ? ['plantuml.exe', 'plantuml.cmd', 'plantuml.bat'] : ['plantuml'];
+    for (const dir of (env.PATH ?? '').split(delimiter).filter(Boolean)) {
+      for (const name of names) if (!path && (await isExecutable(join(dir, name)))) path = join(dir, name);
+    }
+    if (!path && await readableJar(managedPlantuml())) path = managedPlantuml();
   }
+  return path;
 }
 
 /**
  * Find the installed PlantUML: the explicit path, then `LOCUS_DRAW_PLANTUML`,
- * then `plantuml` on `PATH`. Refuses with `PLANTUML_REQUIRED` when none runs
+ * then `plantuml` on `PATH`, then the managed JAR. Refuses with `PLANTUML_REQUIRED` when none runs
  * and reports PlantUML's version.
  */
 export async function findPlantuml({ plantumlPath, env = process.env, timeoutMs = 30000 }: {
   plantumlPath?: string; env?: NodeJS.ProcessEnv; timeoutMs?: number;
 } = {}): Promise<PlantumlExecutable> {
-  const explicit = plantumlPath ?? env[PLANTUML_ENV];
-  let path: string | undefined;
-  if (explicit) {
-    path = resolve(explicit);
-    if (!(await executable(path))) throw failure('PLANTUML_REQUIRED', `PlantUML is not an executable file at ${path}.`);
-  } else {
-    const names = process.platform === 'win32' ? ['plantuml.exe', 'plantuml.cmd', 'plantuml.bat'] : ['plantuml'];
-    for (const dir of (env.PATH ?? '').split(delimiter).filter(Boolean)) {
-      for (const name of names) if (!path && (await executable(join(dir, name)))) path = join(dir, name);
-    }
-    if (!path) throw failure('PLANTUML_REQUIRED', `PlantUML was not found. Install it, or pass its path with --plantuml or ${PLANTUML_ENV}.`);
-  }
+  const path = await locatePlantuml(plantumlPath, env);
+  if (!path) throw failure('PLANTUML_REQUIRED', `PlantUML was not found. Run locus-draw setup plantuml or pass its path with --plantuml or ${PLANTUML_ENV}.`);
   let completed: Completed;
   try {
     completed = await run(path, ['--version'], { cwd: dirname(path), env: plantumlEnvironment(env), timeoutMs });
   } catch (error) {
+    if (error instanceof DrawSourceError) throw error;
     throw failure('PLANTUML_REQUIRED', `PlantUML at ${path} did not start: ${(error as Error).message}`);
   }
   const version = /PlantUML version\s+(\S+)/.exec(completed.stdout + completed.stderr)?.[1];
@@ -217,12 +229,12 @@ function reasonOf(code: number | null): string {
 }
 
 /** The real Graphviz `dot`: `GRAPHVIZ_DOT`, then `dot` on `PATH`; '' when there is none. */
-async function findDot(env: NodeJS.ProcessEnv): Promise<string> {
-  if (env.GRAPHVIZ_DOT && (await executable(resolve(env.GRAPHVIZ_DOT)))) return resolve(env.GRAPHVIZ_DOT);
+export async function findDot(env: NodeJS.ProcessEnv): Promise<string> {
+  if (env.GRAPHVIZ_DOT && (await isExecutable(resolve(env.GRAPHVIZ_DOT)))) return resolve(env.GRAPHVIZ_DOT);
   const names = process.platform === 'win32' ? ['dot.exe'] : ['dot'];
   // Absolute, since PlantUML runs the guard from another directory and a PATH entry may be relative.
   for (const dir of (env.PATH ?? '').split(delimiter).filter(Boolean)) {
-    for (const name of names) if (await executable(resolve(dir, name))) return resolve(dir, name);
+    for (const name of names) if (await isExecutable(resolve(dir, name))) return resolve(dir, name);
   }
   return '';
 }
