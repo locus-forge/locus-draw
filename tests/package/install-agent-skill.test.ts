@@ -167,6 +167,32 @@ describe("Draw skill installation", () => {
     }
   });
 
+  it("does not unlink a replacement saved under the same name during cleanup", async () => {
+    await install();
+    const move = vi.mocked(rename);
+    const realMove = move.getMockImplementation()!;
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    let recovery = "";
+    move.mockImplementation(async (from, to) => {
+      if (String(from).endsWith(join("previous", "SKILL.md"))) {
+        await writeFile(from + ".tmp", "My draft");
+        await realMove(from + ".tmp", from);
+        recovery = String(to);
+      }
+      await realMove(from, to);
+    });
+    try {
+      expect(await install("0.9.3")).toBe("updated");
+      expect(recovery).not.toBe("");
+      expect(await readFile(recovery, "utf8")).toBe("My draft");
+      expect(warning).toHaveBeenCalledWith(expect.stringContaining(recovery));
+      expect(await read("SKILL.md")).toBe("Draw");
+    } finally {
+      move.mockImplementation(realMove);
+      warning.mockRestore();
+    }
+  });
+
   it("retries a busy directory and restores the previous copy on a failed swap", async () => {
     vi.mocked(rename).mockRejectedValueOnce(Object.assign(new Error("busy"), { code: "EBUSY" }));
     expect(await install()).toBe("installed");

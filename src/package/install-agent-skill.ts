@@ -1,3 +1,4 @@
+import type { Stats } from "node:fs";
 import { cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, rmdir, unlink, writeFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -37,7 +38,7 @@ async function ensureDirectory(path: string) {
 
 type Inventory = Record<string, number[]>;
 
-function fileState(entry: import("node:fs").Stats) {
+function fileState(entry: Stats) {
   return [entry.size, entry.mtimeMs, entry.ctimeMs];
 }
 
@@ -89,7 +90,17 @@ async function retireBackup(root: string, record: string) {
       } else {
         const file = join(root, path);
         const entry = await lstat(file);
-        if (entry.isFile() && isDeepStrictEqual(fileState(entry), expected[path])) await unlink(file);
+        if (!entry.isFile() || !isDeepStrictEqual(fileState(entry), expected[path])) continue;
+        // An editor can replace the old name between lstat and deletion. Isolate
+        // the entry first, then verify the file we actually moved. Renames change ctime.
+        const pending = join(root, "..", "retiring-" + name);
+        await rename(file, pending);
+        const moved = await lstat(pending);
+        if (!moved.isFile() || moved.dev !== entry.dev || moved.ino !== entry.ino ||
+            moved.size !== entry.size || moved.mtimeMs !== entry.mtimeMs) {
+          throw new Error(`Saved the replacement for ${path} at ${pending}`);
+        }
+        await unlink(pending);
       }
     }
     if (!relative) {
