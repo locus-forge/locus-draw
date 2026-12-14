@@ -137,6 +137,7 @@
     "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "node scripts/build-browser-icons.mjs && tsc -p tsconfig.json && node scripts/build-standalone-client.mjs",
     "test": "vitest run",
+    "test:skill-install": "node tests/installed/skill/global-install.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "validate": "npm run build && npm run assets:check && npm run catalog:check && npm test",
     "assets:generate": "tsx scripts/generate-asset-catalog.ts",

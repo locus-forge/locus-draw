@@ -106,6 +106,7 @@ jobs:
       - name: Clean production consumer and official renderer
         if: steps.mode.outputs.full == 'true'
         run: |
+          npm run test:skill-install -- "$RUNNER_TEMP"/draw-archive/*.tgz
           mkdir "$RUNNER_TEMP/consumer"
           cd "$RUNNER_TEMP/consumer"
           printf '{"name":"draw-archive-check","version":"1.0.0","private":true,"type":"module"}\n' > package.json
@@ -213,6 +214,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $probe = (Resolve-Path tests/installed/windows-transfer.mjs).Path
           $archive = (Get-ChildItem "$env:RUNNER_TEMP/draw-archive/*.tgz").FullName
+          npm run test:skill-install -- "$archive"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $consumer = New-Item -ItemType Directory "$env:RUNNER_TEMP/Draw consumer 100%"
           Set-Location $consumer
           '{"name":"draw-windows-consumer","private":true}' | Set-Content package.json

@@ -270,6 +270,7 @@ jobs:
           TARBALL_NAME: ${{ steps.pack.outputs.tarball_name }}
         run: |
           set -euo pipefail
+          npm run test:skill-install -- "$RUNNER_TEMP"/draw-archive/*.tgz
           mkdir "$RUNNER_TEMP/consumer"
           cd "$RUNNER_TEMP/consumer"
           printf '{"name":"draw-archive-check","version":"1.0.0","private":true,"type":"module"}\n' > package.json
@@ -362,6 +363,8 @@ jobs:
         run: |
           $probe = (Resolve-Path tests/installed/windows-transfer.mjs).Path
           $archive = (Resolve-Path "$env:RUNNER_TEMP/draw-archive/$env:TARBALL_NAME").Path
+          npm run test:skill-install -- "$archive"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $consumer = New-Item -ItemType Directory "$env:RUNNER_TEMP/Draw consumer 100%"
           Set-Location $consumer
           '{"name":"draw-windows-consumer","private":true}' | Set-Content package.json
