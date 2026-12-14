@@ -1,14 +1,15 @@
 # Diagram types
 
-1. Find the category by name or by the question it answers.
+1. Look up the requested notation here. If the purpose is open, [choose the explanation](explanations.md) first.
 2. Once the authoring method is known, check **Limits** on its page. A dash means no dedicated page for that route.
 
 ## Systems and data
 
-- For a software [architecture overview](#architecture) with no requested alternative, prefer the shallowest [C4 view](views.md#c4-composition-and-ownership) that shows the required responsibilities and boundaries.
+- For a structural software [architecture overview](#architecture) with no requested alternative, prefer the shallowest [C4 view](views.md#c4-composition-and-ownership) that shows the required responsibilities and boundaries.
   - **Context** — one system, its users and neighboring systems.
   - **Container** — running applications and stores within one system.
   - **Component** — responsibilities inside one container and calls across its boundary.
+- For [how a system works](reader-questions.md#architecture-and-change), also trace a change through the governing rule. Preserve an explicit C4 level. Add a separate behavioral view if allowed, or agree on any change of scope first.
 - Use [sequence](#sequence) for call order, [deployment](#deployment) for host placement or [data flow](#data-flow) for payloads.
 - For [schemas](#db-schema), [classes](#uml-class), [changes](#architecture-delta), [layers](#layers) or [access rules](#dp-security-matrix), use the matching row. A color palette alone does not determine the view.
 

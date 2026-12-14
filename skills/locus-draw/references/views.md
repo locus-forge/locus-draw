@@ -1,10 +1,21 @@
 # Choose a view and its visual grammar
 
-Use the [type catalog](../SKILL.md#choose-the-diagram-type) to choose the
-view from the reader's question. Profile and placement recipes below fill open choices only;
-use [card presentation](presentation-profiles.md) for current profile defaults. Use this page when you need the visual
-conventions behind that choice. Inspect the view at its intended scale
-before proposing an overview and a detail.
+For an open request, [choose the explanation](explanations.md) first.
+Use the [type catalog](diagram-types.md) for a named notation and this page
+for visual conventions. Profile and placement recipes fill open choices only.
+Inspect the view at its intended scale before proposing an overview and a detail.
+
+A structural overview shows persistent responsibilities and dependencies.
+For “How does this system work?”, also show who owns the state, what changes,
+which rule affects the outcome and where the result returns. Keep a requested
+level intact and add a trace in a separate view when permitted.
+
+Reuse entity IDs across views. Give each dependency one identity and each
+message its own place in the exchange. Position alone says nothing about
+execution order or ownership. Name the meaning of each boundary.
+The [reservation exercise](explanations.md#one-dependency-two-calls) shows
+how two calls traverse one dependency. A static overview and a detail can
+also form a [composite diagram](visual-forms.md#composite-diagram).
 
 The layout and typography advice applies to PlantUML and
 [JavaScript or TypeScript](javascript-authoring.md). The named

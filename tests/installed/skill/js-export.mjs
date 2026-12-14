@@ -18,12 +18,16 @@ async function run(name, module) {
   const dir = join(root, name);
   await writeFile(script, module);
   execFileSync(process.execPath, [script, dir], { stdio: "inherit" });
+  return readExport(dir);
+}
+async function readExport(dir) {
   const scene = JSON.parse(await readFile(join(dir, "scene.excalidraw")));
   const report = JSON.parse(await readFile(join(dir, "diagnostics.json")));
   const png = await readFile(join(dir, "scene.png"));
   assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
   assert.ok(png.readUInt32BE(16) > 0 && png.readUInt32BE(20) > 0);
   assert.equal(report.checks.pngBytes, png.length);
+  assert.equal(report.checks.renderer, "chromium");
   assert.equal(report.checks.officialRestore, true);
   assert.equal(report.checks.rendererVersion, "0.18.1");
   return { scene, diagnostics: report.diagnostics };
@@ -114,8 +118,6 @@ assert.ok(!t3Html.includes("No additional details available."));
 await htmlScene.writeHtml(join(root, "installed-html.html"), { target: "t3" });
 assert.ok((await readFile(join(root, "installed-html.html"), "utf8")).includes("<svg"));
 
-console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse and pure-Node HTML.");
-
 // Exercise the archive's own WASM and fonts, even on a CI runner with Chrome.
 const staticScene = new Scene({ seed: 1 });
 staticScene.text(0, 0, "Reservation — Бронирование", { family: 5 });
@@ -129,3 +131,86 @@ assert.deepEqual([...staticPng.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10
 assert.equal(staticPng.length, staticChecks.pngBytes);
 assert.match(await readFile(join(staticPath, "scene.svg"), "utf8"), /<path /);
 assert.equal(JSON.parse(await readFile(join(staticPath, "scene.excalidraw"))).elements[0].text, "Reservation — Бронирование");
+
+// Execute the exercises exactly as shipped. No checkout files or catalog assets.
+async function exerciseSource(page, heading) {
+  const url = new URL("references/" + page, import.meta.resolve("@locus-forge/locus-draw/skill"));
+  const guide = (await readFile(url, "utf8")).replaceAll("\r\n", "\n");
+  const section = guide.split("## " + heading + "\n")[1]?.split("\n## ")[0];
+  const code = section?.match(/^```js\n([\s\S]*?)\n```/m)?.[1];
+  assert.ok(code, "Missing JavaScript in " + heading);
+  return code;
+}
+
+const callout = await run("seat", await exerciseSource("common-cases.md", "Callouts and leader lines"));
+assert.deepEqual(callout.diagnostics, []);
+const seatElements = callout.scene.elements;
+const seatLabel = seatElements.find(e => e.text === "A3");
+const seat = seatElements.find(e => e.type === "rectangle" &&
+  seatLabel.x >= e.x && seatLabel.x + seatLabel.width <= e.x + e.width &&
+  seatLabel.y >= e.y && seatLabel.y + seatLabel.height <= e.y + e.height);
+const dot = seatElements.find(e => e.type === "ellipse");
+const leader = seatElements.find(e => e.type === "line");
+const note = seatElements.find(e => e.text?.includes("no hold yet"));
+assert.ok(!seatElements.some(e => e.type === "arrow"));
+assert.equal(leader.startArrowhead, null);
+assert.equal(leader.endArrowhead, null);
+assert.deepEqual([leader.x, leader.y], [seat.x + seat.width, seat.y + seat.height / 2]);
+assert.deepEqual([dot.x + dot.width / 2, dot.y + dot.height / 2], [leader.x, leader.y]);
+const [dx, dy] = leader.points.at(-1);
+assert.ok(leader.x + dx > leader.x && leader.x + dx < note.x);
+assert.ok(leader.y + dy >= note.y && leader.y + dy <= note.y + note.height);
+
+const exercise = await exerciseSource("explanations.md", "One dependency, two calls");
+const script = join(root, "reservation.mjs");
+await writeFile(script, exercise);
+const { version } = JSON.parse(await readFile(new URL(import.meta.resolve("@locus-forge/locus-draw/package.json")), "utf8"));
+
+for (const [variant, inventory, action] of [
+  ["base"],
+  ["rename", "Seat Inventory"],
+  ["cancel", "Inventory", "cancel"],
+]) {
+  const out = join(root, variant);
+  const args = [inventory, action].filter(Boolean);
+  execFileSync(process.execPath, [script, out, ...args], { stdio: "inherit" });
+  const names = ["Client", "Reservation API", inventory ?? "Inventory"];
+  for (const view of ["structure", "sequence"]) {
+    const { scene, diagnostics } = await readExport(join(out, view));
+    assert.deepEqual(diagnostics, [], variant + "/" + view);
+    const { elements } = scene;
+    const caption = elements.find(e => e.text?.startsWith("Locus Draw " + version + " · "));
+    assert.ok(caption?.text.endsWith(" · " + view) && !caption.containerId);
+    const frames = names.map(name => {
+      const group = elements.find(e => e.text === name)?.groupIds[0];
+      assert.ok(group, "Missing participant: " + name);
+      return elements.find(e => e.type === "rectangle" && e.groupIds.includes(group));
+    });
+    const arrows = elements.filter(e => e.type === "arrow");
+    assert.ok(arrows.every(e => e.endArrowhead === "arrow"));
+    if (view === "structure") {
+      assert.deepEqual(arrows.map(e => [e.startBinding.elementId, e.endBinding.elementId]),
+        [[frames[0].id, frames[1].id], [frames[1].id, frames[2].id]]);
+      continue;
+    }
+    const centers = frames.map(e => e.x + e.width / 2);
+    const ending = action === "cancel"
+      ? ["Cancel hold", "Cancelled", "Reservation cancelled"]
+      : ["Confirm hold", "Confirmed", "Reservation number"];
+    const labels = ["Reserve seat", "Hold seat", "Hold token", ...ending];
+    const endpoints = [[0, 1], [1, 2], [2, 1], [1, 2], [2, 1], [1, 0]];
+    arrows.sort((a, b) => a.y - b.y);
+    assert.equal(arrows.length, labels.length);
+    for (const [index, arrow] of arrows.entries()) {
+      const [from, to] = endpoints[index];
+      assert.equal(arrow.startBinding, null);
+      assert.equal(arrow.endBinding, null);
+      assert.equal(arrow.x, centers[from]);
+      assert.equal(arrow.x + arrow.points.at(-1)[0], centers[to]);
+      assert.equal(arrow.strokeStyle, from > to ? "dashed" : "solid");
+      const label = elements.find(e => e.text === `${index + 1}. ${labels[index]}`);
+      assert.ok(label && label.y > (arrows[index - 1]?.y ?? 0) && label.y < arrow.y, labels[index]);
+    }
+  }
+}
+console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse, pure-Node HTML, resvg, callout and reservation views.");
