@@ -128,6 +128,22 @@ describe("Draw skill installation", () => {
     expect(await readdir(skills)).toEqual(["locus-draw"]);
   });
 
+  it("preserves a file saved just as the live skill is moved aside", async () => {
+    await install();
+    await writeFile(join(source, "SKILL.md"), "Updated");
+    const move = vi.mocked(rename);
+    const realMove = move.getMockImplementation()!;
+    move.mockImplementationOnce(async (from, to) => {
+      expect(from).toBe(target);
+      await writeFile(join(target, "personal-notes.txt"), "Saved during upgrade");
+      await realMove(from, to);
+    });
+    expect(await install("0.9.3")).toBe("preserved");
+    expect(await read("personal-notes.txt")).toBe("Saved during upgrade");
+    expect(await read("SKILL.md")).toBe("Draw");
+    expect(await readdir(skills)).toEqual(["locus-draw"]);
+  });
+
   it("retries a busy directory and restores the previous copy on a failed swap", async () => {
     vi.mocked(rename).mockRejectedValueOnce(Object.assign(new Error("busy"), { code: "EBUSY" }));
     expect(await install()).toBe("installed");

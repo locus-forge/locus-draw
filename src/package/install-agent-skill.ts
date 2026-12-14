@@ -113,43 +113,45 @@ export async function syncBundledAgentSkill(source: string, home: string, versio
         typeof previous.packageVersion !== "string" || !previous.packageVersion) return "preserved";
   }
 
+  async function stillManaged(directory: string) {
+    const current = await lstat(directory);
+    if (!current.isDirectory() || current.ino !== existing?.ino || current.dev !== existing.dev) return false;
+    const path = join(directory, marker);
+    if (!(await lstat(path)).isFile()) return false;
+    const saved = await readFile(path, "utf8");
+    return saved === previousRecord && isDeepStrictEqual(JSON.parse(saved).files, await inventory(directory));
+  }
+
   const work = await mkdtemp(join(skills, ".locus-draw-"));
   const staging = join(work, "new");
   const backup = join(work, "previous");
-  let keepBackup = false;
+  let restore = false;
   try {
     await cp(source, staging, { recursive: true, verbatimSymlinks: true });
     const files = await inventory(staging);
     await writeFile(join(staging, marker), JSON.stringify({ ...ownership, files }), { flag: "wx" });
 
     if (existing) {
-      // Recheck ownership after staging, before retiring the previous copy.
-      const current = await lstat(target);
-      if (!current.isDirectory() || current.ino !== existing.ino || current.dev !== existing.dev) return "preserved";
-      const record = await lstat(markerPath);
-      if (!record.isFile()) return "preserved";
-      const saved = await readFile(markerPath, "utf8");
-      if (saved !== previousRecord || !isDeepStrictEqual(JSON.parse(saved).files, await inventory(target))) return "preserved";
+      if (!(await stillManaged(target))) return "preserved";
       await move(target, backup);
-      keepBackup = true;
+      restore = true;
+      // A user may have saved a file between listing the live tree and moving it.
+      // Check the detached copy before committing to discard it.
+      if (!(await stillManaged(backup))) return "preserved";
     } else if (await inspect(target)) return "preserved";
 
-    try {
-      await move(staging, target);
-    } catch (error) {
-      if (keepBackup) {
-        try {
-          await move(backup, target);
-          keepBackup = false;
-        } catch (restoreError) {
-          throw new Error(`Could not restore the previous skill. Recover it from ${backup}`, { cause: restoreError });
-        }
-      }
-      throw error;
-    }
-    keepBackup = false;
+    await move(staging, target);
+    restore = false;
     return existing ? "updated" : "installed";
   } finally {
-    if (!keepBackup) await rm(work, { recursive: true, force: true, maxRetries: 3 });
+    if (restore) {
+      try {
+        await move(backup, target);
+      } catch (error) {
+        // Leave the work directory intact so that the old tree is recoverable.
+        throw new Error(`Could not restore the previous skill. Recover it from ${backup}`, { cause: error });
+      }
+    }
+    await rm(work, { recursive: true, force: true, maxRetries: 3 });
   }
 }
