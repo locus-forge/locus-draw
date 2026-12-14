@@ -35,7 +35,7 @@ to see which views change after a rename or a different reply.
 
 ## Choose the API by meaning
 
-For a familiar C4 view, follow the [role colors, boundaries and store shape](../composition-types/view-conventions.md#c4-composition-and-ownership).
+For a familiar C4 view, follow the [boundaries and store shape](../composition-types/view-conventions.md#c4-composition-and-ownership).
 The strict container template below has its own grid and palette. On a regular
 JS card, a known icon can go directly into the matching registry without discovery.
 
