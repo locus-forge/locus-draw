@@ -129,7 +129,7 @@ export async function sourceMain(args: string[]) {
     return transferBuild(flags["--source"], {
       outDir: flags["--out-dir"],
       out: flags["--out"],
-      chromiumPath: flags["--chromium"] ?? process.env.CHROMIUM_PATH,
+      chromiumPath: flags["--chromium"] ?? (process.env.CHROMIUM_PATH || undefined),
       timeoutMs: flags["--timeout"] ? Number(flags["--timeout"]) : 60000,
       style,
       plantumlPath: flags["--plantuml"],
@@ -191,7 +191,7 @@ export async function sourceMain(args: string[]) {
   const { legacyBuild } = await import("../standalone/node/build.js");
   return legacyBuild(parsed, destination, {
     style,
-    chromiumPath: flags["--chromium"] ?? process.env.CHROMIUM_PATH,
+    chromiumPath: flags["--chromium"] ?? (process.env.CHROMIUM_PATH || undefined),
     timeoutMs: flags["--timeout"] ? Number(flags["--timeout"]) : 60000,
   });
 }

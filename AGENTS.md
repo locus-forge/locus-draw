@@ -99,6 +99,9 @@ Run `npm run pack:check` after changing package paths or exports.
 Use a clean consumer for installed-package checks. Follow
 [CONTRIBUTING.md](CONTRIBUTING.md) for integration and release gates.
 
+After verifying a release on npm, [notify Locus Map](CONTRIBUTING.md#notify-locus-map-after-publication)
+and record delivery before closing the release.
+
 ## Type references in the installed skill
 
 Use one reference page for each supported authoring route. For a type with two routes, use the same slug under `skills/locus-draw/references/plantuml/` and

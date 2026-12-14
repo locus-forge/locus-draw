@@ -13,8 +13,35 @@ npm install @hpcc-js/wasm-graphviz@1.29.2 libavoid-js@0.5.0-beta.5
 ```
 
 - The package includes the Excalidraw 0.18.1 export page, local fonts, layout assets and `playwright-core`. No Vite or Excalidraw package installation is needed.
-- For image export, supply an installed Chromium executable with `--chromium` or `CHROMIUM_PATH`. The package does not download a browser. Never point it at a running user session or restart a user's browser.
-- For ordinary PlantUML, check [transfer requirements](transfer.md#run-a-build). The legacy source commands below need neither PlantUML nor Java.
+- JS/TS scenes can export with the included resvg WASM library and packaged fonts. See [image export](javascript-authoring.md#export-a-scene-and-png).
+- PlantUML transfer and legacy builds require Chromium. An explicit `--chromium` or `CHROMIUM_PATH` takes precedence over the Draw-managed shell and system browser. Never attach to a running user session.
+- For ordinary PlantUML, check [transfer requirements](transfer.md#run-a-build). Legacy source commands need neither PlantUML nor Java.
+
+### Optional tools
+
+`locus-draw doctor` prints JSON for detected tools, the automatic JS renderer
+and PlantUML transfer readiness. It probes headless startup and checks the
+PlantUML version without installing anything. Check Graphviz separately for
+diagrams that need it. Setup is an operator action. Never download tools
+during an export.
+
+- `locus-draw setup chromium` reuses a working browser or installs the
+  Playwright Chromium headless shell into Draw's per-user cache.
+- `locus-draw setup remove chromium` deletes that cache's browser directory.
+  This affects all Draw projects using that directory. System browsers and
+  Playwright's general cache are untouched.
+- `locus-draw setup java` and `locus-draw setup graphviz` use Homebrew,
+  APT or WinGet. The system package manager may install additional dependencies.
+  Draw never invokes sudo. If permissions or package agreements prevent an
+  unattended install, use the system package manager directly, refresh PATH
+  and run `locus-draw doctor` again.
+- `locus-draw setup plantuml` checks Java and downloads a versioned JAR from
+  Maven Central when no PlantUML installation exists. Draw verifies the
+  archive and its version before publishing it to the per-user cache.
+
+Draw's cache is the `locus-draw` directory under the user's macOS Library
+Caches, Windows local application data or Linux XDG cache (default `~/.cache`).
+Uninstalling the npm package preserves these downloads.
 
 ### Projects without local `node_modules`
 

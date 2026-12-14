@@ -10,7 +10,7 @@ import { renderedTextWidth, wrapNativeText } from "../presentation/cards/text.js
 import { resolveBindings } from "./bindings.js";
 import { resolveHtmlColor } from "./color.js";
 import {
-  dedupePoints, normalizeScene, type NormalizedElement, type NormalizedImage, type NormalizedLine,
+  dedupePoints, normalizeScene, type Arrowhead, type NormalizedElement, type NormalizedImage, type NormalizedLine,
   type NormalizedShape, type NormalizedText,
 } from "./normalize.js";
 import { computeFoldReflow, type PaintedBox } from "./reflow.js";
@@ -124,7 +124,7 @@ function connectorPath(element: NormalizedLine, closedLine = false): Path {
   return { start: points[0], segments, close: closedLine };
 }
 
-function arrowhead(path: Path, kind: "arrow" | "triangle", start: boolean): Path | undefined {
+function arrowhead(path: Path, kind: Arrowhead, start: boolean): Path | undefined {
   const segment = start ? path.segments[0] : path.segments.at(-1);
   if (!segment) return undefined;
   const previous = start ? path.start : path.segments.at(-2)?.end ?? path.start;
@@ -136,10 +136,20 @@ function arrowhead(path: Path, kind: "arrow" | "triangle", start: boolean): Path
   const distance = Math.hypot(dx, dy);
   if (distance === 0) return undefined;
   const length = Math.min(kind === "arrow" ? 25 : 15, Math.hypot(otherEnd[0] - tip[0], otherEnd[1] - tip[1]) / 2);
+  // Work in the local tangent frame so both ends rotate with a bent connector.
+  const at = (along: number, across: number): Point => [
+    tip[0] + (along * dx - across * dy) / distance,
+    tip[1] + (along * dy + across * dx) / distance,
+  ];
+  if (kind === "diamond" || kind === "diamond_outline") {
+    return linearPath([tip, at(length / 2, length / 3), at(length, 0), at(length / 2, -length / 3)], true);
+  }
+  if (kind === "crowfoot_one") return linearPath([at(length, -length / 2), at(length, length / 2)]);
+  if (kind === "crowfoot_many") return linearPath([at(0, -length / 2), at(length, 0), at(0, length / 2)]);
   const heading = Math.atan2(dy, dx);
   const angle = (kind === "arrow" ? 20 : 25) * Math.PI / 180;
   const wing = (direction: number): Point => [tip[0] + length * Math.cos(direction), tip[1] + length * Math.sin(direction)];
-  return linearPath([wing(heading - angle), tip, wing(heading + angle)], kind === "triangle");
+  return linearPath([wing(heading - angle), tip, wing(heading + angle)], kind !== "arrow");
 }
 
 function rotation({ x, y, width, height, angle }: NormalizedElement) {
@@ -194,6 +204,7 @@ function roughMarkup(drawable: Drawable, transform: Transform, bounds: Extents, 
 }
 
 interface PaintContext {
+  staticBackground?: string;
   theme: HtmlThemeMode;
   sketchPalette: RenderHtmlOptions["sketchPalette"];
   resources: HtmlDiagramArtifact["resources"];
@@ -220,7 +231,7 @@ function paintElement(
 
   switch (element.type) {
     case "text":
-      content = paintText(element, stroke, transform, bounds);
+      content = paintText(element, stroke, transform, bounds, context.staticBackground !== undefined);
       break;
     case "image":
       content = paintImage(element, context, role);
@@ -247,7 +258,8 @@ function paintElement(
         const head = arrowhead(path, kind, start);
         if (!head) continue;
         const d = pathData(head);
-        const headFill = kind === "triangle" ? stroke : "none";
+        const headFill = kind === "triangle" || kind === "diamond" ? stroke
+          : kind.endsWith("_outline") ? context.staticBackground ?? (context.sketchPalette === "paper" ? "#fff" : "var(--ld-bg)") : "none";
         if (sketch) {
           content += roughMarkup(generator.path(d, { ...roughOptions, fill: headFill, fillStyle: "solid" }), transform, bounds);
         } else {
@@ -378,7 +390,7 @@ function roundedRectangle(x: number, y: number, width: number, height: number, r
     + `V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
 }
 
-function paintText(element: NormalizedText, color: string, transform: Transform, bounds: Extents) {
+function paintText(element: NormalizedText, color: string, transform: Transform, bounds: Extents, standalone: boolean) {
   const { text, fontSize, fontFamily, textAlign, verticalAlign, x, y, width, height, autoResize } = element;
   if (!visible(color) || !text.trim()) return "";
   const font = fontFamily === 3 || fontFamily === 8 ? "mono" : fontFamily === 1 || fontFamily === 5 ? "sketch" : "sans";
@@ -405,12 +417,17 @@ function paintText(element: NormalizedText, color: string, transform: Transform,
         bounds.add(transform(point));
       }
     }
+    // resvg skips empty runs. Absolute baselines keep the following line in place.
+    if (standalone) return line.trim()
+      ? `<tspan x="${textX}" y="${top + fontSize * 0.9 + index * lineHeight}">${escapeXml(line)}</tspan>`
+      : "";
     // A placeholder preserves the baseline advance for an empty line.
     return `<tspan x="${textX}" dy="${index ? lineHeight : 0}">${escapeXml(line || "\u200B")}</tspan>`;
   });
   return `<text${attrs({
     class: `ld-text ld-font-${font}${isTitle ? " ld-text-title" : ""}`,
     "data-locus-font": font,
+    "font-family": standalone ? { mono: "Cascadia Code", sketch: "Excalifont", sans: "Liberation Sans" }[font] : undefined,
     "data-locus-text-role": element.meta?.textRole,
     "xml:space": "preserve",
     x: textX,
@@ -429,6 +446,14 @@ function paintImage(element: NormalizedImage, context: PaintContext, role?: Colo
     transform: scale[0] === 1 && scale[1] === 1 ? undefined
       : `translate(${x + width / 2} ${y + height / 2}) scale(${scale.join(" ")}) translate(${-x - width / 2} ${-y - height / 2})`,
   };
+  if (svg && context.staticBackground !== undefined) {
+    const color = resolveHtmlColor(provenance?.tint ?? resolveColor(provenance?.tintRole, "currentColor"),
+      "stroke", context.theme, context.sketchPalette);
+    const prefix = "img-" + context.symbols.size;
+    context.symbols.set(prefix, prefix);
+    return `<svg${attrs({ ...imageAttrs, viewBox: svg.viewBox, preserveAspectRatio: svg.preserveAspectRatio, color })}>`
+      + namespaceSvgIds(svg.innerMarkup, prefix) + "</svg>";
+  }
   if (svg?.hasCurrentColor) {
     const symbolSource = `${svg.viewBox}|${svg.preserveAspectRatio ?? ""}>${svg.innerMarkup}`;
     let symbol = context.symbols.get(symbolSource);
@@ -448,7 +473,28 @@ function paintImage(element: NormalizedImage, context: PaintContext, role?: Colo
     return `<use${attrs({ href: `#${symbol}`, ...imageAttrs, color: visible(tint) ? tint : undefined })}/>`;
   }
   context.resources[fileId] = { mediaType, dataUrl };
-  return `<image${attrs({ href: dataUrl, ...imageAttrs, preserveAspectRatio: "xMidYMid meet" })}/>`;
+  return `<image${attrs({ [context.staticBackground === undefined ? "href" : "xlink:href"]: dataUrl, ...imageAttrs, preserveAspectRatio: "xMidYMid meet" })}/>`;
+}
+
+/** Reuse the viewer's geometry without interactive hit targets or page CSS. */
+export function paintStaticSvg(elements: NormalizedElement[], background: string) {
+  const context: PaintContext = {
+    theme: "sketch", sketchPalette: "paper", staticBackground: background,
+    resources: Object.create(null), symbols: new Map(), definitions: [],
+  };
+  const bounds = new Extents();
+  const layers = elements.map(element => {
+    const result = paintElement(element, context);
+    if (!result.content) return "";
+    bounds.include(result.bounds);
+    return `<g${attrs({ transform: result.transform, opacity: result.opacity })}>${result.content}</g>`;
+  });
+  const viewBox = bounds.box(24);
+  const [x, y, width, height] = viewBox;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"`
+    + attrs({ width, height, viewBox: viewBox.join(" ") }) + ">"
+    + `<rect${attrs({ x, y, width, height, fill: background })}/>` + layers.join("") + "</svg>";
+  return { width, height, svg };
 }
 
 export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): HtmlRenderResult {

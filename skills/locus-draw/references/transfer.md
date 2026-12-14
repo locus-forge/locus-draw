@@ -7,9 +7,10 @@ For the previous C4 subset or schema-v1 JSON use the [legacy commands](runtime.m
 
 ## Run a build
 
-Install [Draw](runtime.md#install-draw), a Chromium executable, and PlantUML
-with its Java runtime. The examples were built with PlantUML 1.2026.6. Supply
-the executable via `--plantuml` or `LOCUS_DRAW_PLANTUML` to override `PATH`.
+Install [Draw](runtime.md#install-draw), a compatible browser and PlantUML
+with its Java runtime. [Optional setup](runtime.md#optional-tools) can add missing tools.
+Draw looks for PlantUML on PATH, then for the managed JAR. The examples were built with PlantUML 1.2026.6. Supply
+an executable or JAR via `--plantuml` or `LOCUS_DRAW_PLANTUML` to override `PATH`.
 Install Graphviz `dot` for diagrams that need it, including the DOT example.
 Draw resolves `GRAPHVIZ_DOT` or finds `dot` on `PATH`. A sequence diagram
 can build without Graphviz.
