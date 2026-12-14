@@ -64,15 +64,20 @@ async function main() {
       await writeFile(path, linked);
     }
     metadata.private = false;
-    delete metadata.scripts;
+    // Only the distributed package should install the agent skill.
+    const postinstall = "dist/package/postinstall.js";
+    metadata.scripts = { postinstall: `node ${postinstall}` };
     delete metadata.devDependencies;
     await writeFile(join(stage, "package.json"), JSON.stringify(metadata, null, 2) + "\n");
     await mkdir(dirname(out), { recursive: true });
     await mkdir(out);
     const packed = JSON.parse((await exec("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", out], { cwd: stage, maxBuffer: 8 * 1024 * 1024 })).stdout)[0];
     const packedPaths = new Set(packed.files.map(file => file.path));
-    for (const required of ["dist/standalone-client/draw-client.json", "dist/standalone-client/client.html", "dist/standalone-client/THIRD_PARTY_NOTICES.md"])
-      if (!packedPaths.has(required)) throw new Error(`The archive lacks the export page file ${required}.`);
+    for (const required of [
+      "dist/standalone-client/draw-client.json", "dist/standalone-client/client.html", "dist/standalone-client/THIRD_PARTY_NOTICES.md",
+      postinstall, "dist/package/install-agent-skill.js", "dist/package/paths.js", "skills/locus-draw/SKILL.md",
+    ])
+      if (!packedPaths.has(required)) throw new Error(`The archive lacks the required file ${required}.`);
     const report = { name: packed.name, version: packed.version, archive: join(out, packed.filename),
       files: packed.files, unpackedSize: packed.unpackedSize };
     await writeFile(join(out, "pack-report.json"), JSON.stringify(report, null, 2) + "\n");

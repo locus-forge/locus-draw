@@ -1,0 +1,155 @@
+import { cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { isAbsolute, join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
+
+const packageName = "@locus-forge/locus-draw";
+const marker = ".locus-draw-managed.json";
+
+export async function isDirectGlobalNpmInstall(packageDir: string, env: NodeJS.ProcessEnv): Promise<boolean> {
+  if (env.npm_lifecycle_event !== "postinstall" || !["install", "update"].includes(env.npm_command ?? "")) return false;
+  if (env.npm_config_global !== "true" && env.npm_config_location !== "global") return false;
+  const prefix = env.npm_config_global_prefix;
+  if (!prefix || !isAbsolute(prefix)) return false;
+
+  // Dependencies of a global CLI also see npm_config_global. Only the top-level
+  // Draw package in this prefix owns the user's skill.
+  const modules = join(prefix, process.platform === "win32" ? "" : "lib", "node_modules");
+  const expected = await realpath(join(modules, packageName)).catch(() => null);
+  return expected !== null && expected === await realpath(packageDir);
+}
+
+async function inspect(path: string) {
+  try {
+    return await lstat(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+async function ensureDirectory(path: string) {
+  try {
+    await mkdir(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "EEXIST" || !(await lstat(path)).isDirectory()) throw error;
+  }
+}
+
+// Keep a local record of the installed files. A new, deleted or changed file
+// makes this a user-maintained tree. Never descend into symbolic links.
+async function inventory(root: string) {
+  const files: Record<string, number[]> = Object.create(null);
+  async function visit(relative: string) {
+    for (const name of await readdir(join(root, relative))) {
+      const path = join(relative, name);
+      if (path === marker) continue;
+      const entry = await lstat(join(root, path));
+      if (entry.isDirectory()) {
+        files[path] = [];
+        await visit(path);
+      } else if (entry.isFile()) {
+        files[path] = [entry.size, entry.mtimeMs, entry.ctimeMs];
+      } else {
+        throw new Error(`Cannot replace a linked or special file at ${join(root, path)}`);
+      }
+    }
+  }
+  await visit("");
+  return { ...files };
+}
+
+async function matchesBundle(source: string, target: string, files: Awaited<ReturnType<typeof inventory>>) {
+  const bundled = await inventory(source);
+  if (Object.keys(bundled).length !== Object.keys(files).length) return false;
+  for (const [name, metadata] of Object.entries(bundled)) {
+    if (!Object.hasOwn(files, name) || files[name].length !== metadata.length || files[name][0] !== metadata[0]) return false;
+    if (metadata.length && !(await readFile(join(source, name))).equals(await readFile(join(target, name)))) return false;
+  }
+  return true;
+}
+
+async function move(from: string, to: string) {
+  // Windows can briefly hold a just-written file open.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await rename(from, to);
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (attempt === 4 || !(code === "EBUSY" || (process.platform === "win32" && (code === "EPERM" || code === "EACCES")))) throw error;
+      await new Promise(resolve => setTimeout(resolve, 25 * 2 ** attempt));
+    }
+  }
+}
+
+export async function syncBundledAgentSkill(source: string, home: string, version: string) {
+  if (!isAbsolute(home) || !version) throw new Error("Missing home directory or package version");
+  if (!(await lstat(source)).isDirectory() || !(await lstat(join(source, "SKILL.md"))).isFile()) {
+    throw new Error("Missing bundled Draw skill");
+  }
+
+  const agents = join(home, ".agents");
+  const skills = join(agents, "skills");
+  const target = join(skills, "locus-draw");
+  await ensureDirectory(agents);
+  await ensureDirectory(skills);
+  const existing = await inspect(target);
+  const markerPath = join(target, marker);
+  const ownership = { schemaVersion: 1, managedBy: packageName, packageVersion: version };
+  let previousRecord: string | undefined;
+  if (existing) {
+    if (!existing.isDirectory()) throw new Error(`Expected a directory at ${target}`);
+    const record = await inspect(markerPath);
+    if (!record) {
+      // Adopt an exact copy from a previous manual install without replacing it.
+      const files = await inventory(target);
+      if (!(await matchesBundle(source, target, files))) return "preserved";
+      await writeFile(markerPath, JSON.stringify({ ...ownership, files }), { flag: "wx" });
+      return "adopted";
+    }
+    if (!record.isFile()) return "preserved";
+    previousRecord = await readFile(markerPath, "utf8");
+    const previous = JSON.parse(previousRecord);
+    if (previous?.schemaVersion !== 1 || previous.managedBy !== packageName ||
+        typeof previous.packageVersion !== "string" || !previous.packageVersion) return "preserved";
+  }
+
+  const work = await mkdtemp(join(skills, ".locus-draw-"));
+  const staging = join(work, "new");
+  const backup = join(work, "previous");
+  let keepBackup = false;
+  try {
+    await cp(source, staging, { recursive: true, verbatimSymlinks: true });
+    const files = await inventory(staging);
+    await writeFile(join(staging, marker), JSON.stringify({ ...ownership, files }), { flag: "wx" });
+
+    if (existing) {
+      // Recheck ownership after staging, before retiring the previous copy.
+      const current = await lstat(target);
+      if (!current.isDirectory() || current.ino !== existing.ino || current.dev !== existing.dev) return "preserved";
+      const record = await lstat(markerPath);
+      if (!record.isFile()) return "preserved";
+      const saved = await readFile(markerPath, "utf8");
+      if (saved !== previousRecord || !isDeepStrictEqual(JSON.parse(saved).files, await inventory(target))) return "preserved";
+      await move(target, backup);
+      keepBackup = true;
+    } else if (await inspect(target)) return "preserved";
+
+    try {
+      await move(staging, target);
+    } catch (error) {
+      if (keepBackup) {
+        try {
+          await move(backup, target);
+          keepBackup = false;
+        } catch (restoreError) {
+          throw new Error(`Could not restore the previous skill. Recover it from ${backup}`, { cause: restoreError });
+        }
+      }
+      throw error;
+    }
+    keepBackup = false;
+    return existing ? "updated" : "installed";
+  } finally {
+    if (!keepBackup) await rm(work, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
