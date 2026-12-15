@@ -32,14 +32,24 @@ when the system changes.
 
 ## Install
 
-Install the CLI globally to run `locus-draw` across projects.
+A global install adds the `locus-draw` CLI and installs the agent skill in
+`~/.agents/skills/locus-draw/`. Run the same command to update both.
 
 Use Node.js 20.19 or later in the 20.x series, or Node.js 22.12 or newer.
 
+With npm 12, allow the install script for Draw in this command.
+
 ```sh
-npm install -g @locus-forge/locus-draw
+npm install -g --allow-scripts=@locus-forge/locus-draw @locus-forge/locus-draw
 locus-draw --help
 ```
+
+With npm 10 or 11 and default settings, use `npm install -g @locus-forge/locus-draw`.
+Use `--ignore-scripts` to skip the skill installation. Local installs and
+dependencies of other global packages leave your agent directory alone.
+Draw preserves customized copies. To update one, move it out of the skills
+directory first, then reinstall. The [bundled skill][package-skill] is always
+available inside the package.
 
 ## What you need
 

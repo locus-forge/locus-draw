@@ -2,10 +2,10 @@
 title: Package surface and distribution
 type: overview
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
+updated: "2026-12-15T00:38:35Z"
+source_commit: "584f09ee1342"
 update_event: "sync"
-context: "changes=XL files=243"
+context: "changes=L files=11"
 description: "Package identity, export modes and distribution."
 ---
 
@@ -35,6 +35,23 @@ path, `uv`, `.venv` or `site-packages` for diagram generation. In an application
 integration, the application owns source semantics, view selection, orchestration
 and artifact lifecycle; shared geometry, routing and reusable diagram vocabulary
 belong in this package.
+
+### Agent skill installation
+
+A direct global npm install runs `postinstall` to install the bundled skill,
+including its references and assets, in `~/.agents/skills/locus-draw/`.
+See the [installation commands](../../README.md#install) for npm script permissions.
+Project installs, transient runs with `npx` and copies installed as dependencies
+of another global package leave the user skill directory untouched.
+The `/skill` export works even when npm skips install scripts.
+
+Draw adopts an existing manual copy only if its files match the bundle.
+It records the version, file names, sizes and timestamps in
+`.locus-draw-managed.json` inside the installed skill. On later installs,
+Draw replaces the managed directory only if its inventory still matches.
+Draw skips symbolic links and keeps other skills intact. Uninstalling the CLI
+leaves the skill in place. To resume automatic updates after customizing a
+copy, move it outside the skills directory and reinstall Draw globally.
 
 ## Exports
 
