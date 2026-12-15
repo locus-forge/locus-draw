@@ -126,6 +126,10 @@ pass `reservedTopBand` to `layout.tree(...)`, `layout.processFlow(...)`, or
   only when sharp 90° corners are explicitly needed. Use `layout.connectRouted`
   when you need the route points. Pass obstacles when a connection needs
   clearance.
+- For a return up the right side of two stacked cards, use
+  `layout.connect(scene, lower, upper, { from: "right", to: "right" })`.
+  Draw routes outside both cards and points the arrow left into the upper card.
+  Use the same side at both ends for a return on the left, top or bottom.
 - Avoid drawing arrows through titles, labels, or icon panels. Route arrows along
   empty corridors between levels. For provenance, audit, restore, and feedback
   links, prefer `secondaryEdges` with an outer lane or a `sidecar` note over a

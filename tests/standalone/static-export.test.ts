@@ -54,6 +54,37 @@ it("renders concurrent browserless PNG and outlined SVG exports with embedded fo
   expect(JSON.parse(await readFile(join(root, "a/scene.excalidraw"), "utf8"))).toMatchObject(JSON.parse(before));
 });
 
+it("keeps an upward return inside its lane with the head at the upper left in SVG, HTML and PNG", async () => {
+  const scene = new Scene({ target: "t3-html" });
+  scene.arrow([[100, 290], [136, 290], [136, 30], [100, 30]], { color: "#000000" });
+  await render(scene, "return");
+  const svg = await readFile(join(root, "return/scene.svg"), "utf8");
+  const html = scene.renderHtml({ theme: "editorial", autoBindings: false }).artifact.pages[0].svg;
+  for (const output of [svg, html]) {
+    const [shaft, head] = [...output.matchAll(/<path [^>]*\bd="([^"]+)"[^>]*>/g)]
+      .filter(([tag]) => tag.includes('fill="none"'))
+      .map(([, path]) => [...path.matchAll(/[ML] *([\d.]+) ([\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)]));
+    expect(shaft[0]).toEqual([100, 290]);
+    expect(shaft.at(-1)).toEqual([100, 30]);
+    expect(shaft.some(([x, y]) => x === 136 && y > 30 && y < 290)).toBe(true);
+    expect(head[1]).toEqual([100, 30]);
+    expect(head[0][0]).toBeGreaterThan(100);
+    expect(head[2][0]).toBeGreaterThan(100);
+    expect(head[0][1]).toBeLessThan(30);
+    expect(head[2][1]).toBeGreaterThan(30);
+  }
+
+  const { data, width } = PNG.sync.read(await readFile(join(root, "return/scene.png")));
+  const [, left, top] = /viewBox="([^ ]+) ([^ ]+)/.exec(svg)!.map(Number);
+  const inkAt = (x: number, y: number) =>
+    data[4 * (Math.floor(y - top) * width + Math.floor(x - left))] < 128;
+  expect(inkAt(136, 160)).toBe(true);
+  expect(inkAt(136, 290)).toBe(false);
+  expect(inkAt(136, 30)).toBe(false);
+  expect(inkAt(107, 27)).toBe(true);
+  expect(inkAt(107, 287)).toBe(false);
+});
+
 it("keeps validated embedded images visible and rejects missing files", async () => {
   const s = new Scene();
   const file = join(root, "box.svg");

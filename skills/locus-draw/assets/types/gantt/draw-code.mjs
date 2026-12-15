@@ -19,18 +19,18 @@ days.forEach((date, day) => {
 for (let day = 0; day <= days.length; day++) {
   scene.line([[dayX(day), 104], [dayX(day), 254]], { color: "#a0aec0" });
 }
-
+const barInset = 24;
 const draft = { name: "Draft", start: 0, days: 2 };
 const review = { name: "Review", start: draft.start + draft.days, days: 2 };
 const tasks = [draft, review];
 tasks.forEach((task, row) => {
   scene.text(24, rowY(row) - 10, task.name, { color: ink, family: 2, size: 18 });
-  const bar = scene.rect(dayX(task.start) + 12, rowY(row) - 10, task.days * dayWidth - 24, 20, { color: blue });
+  const bar = scene.rect(dayX(task.start) + barInset, rowY(row) - 10, task.days * dayWidth - 2 * barInset, 20, { color: blue });
   bar.backgroundColor = "#dbeafe";
 });
 const handoff = dayX(review.start);
-scene.arrow([[handoff - 12, rowY(0)], [handoff, rowY(0)], [handoff, rowY(1)], [handoff + 12, rowY(1)]], {
-  color: blue, strokeWidth: 2,
+scene.arrow([[handoff - barInset, rowY(0)], [handoff, rowY(0)], [handoff, rowY(1)], [handoff + barInset, rowY(1)]], {
+  color: blue, strokeWidth: 2, roughness: 0,
 });
 
 scene.text(24, rowY(2) - 10, "Publish", { color: ink, family: 2, size: 18 });

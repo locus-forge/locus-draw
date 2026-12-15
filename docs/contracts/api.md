@@ -2,10 +2,10 @@
 title: API reference
 type: overview
 status: active
-updated: "2026-12-04T18:26:35Z"
-source_commit: "9298047fc0f2"
-update_event: "sync"
-context: "changes=L files=18"
+updated: "2026-12-15T23:00:18Z"
+source_commit: "b2d3b871389a"
+update_event: "user_request"
+context: "changes=L files=25"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 
@@ -73,6 +73,13 @@ Core primitives:
 - `scene.line(points, { color: BLUE, strokeWidth: 2, dashed: false })`
 - `scene.arrow(points, { color: BLUE, strokeWidth: 2, dashed: false })`
 - `scene.text(x, y, content, { size: 18, color: BLUE, width, family, align: "left", valign: "top", style, textRole, role })` — when `style: "handwritten"` is active on `Scene`, non-monospace text defaults to `EXCALIFONT` (`5`), while explicit monospace families (`family: 3` / `MONOSPACE`, or `8`) are preserved. `textRole` (`"title" | "body" | "note" | "code"`) and `role` (`ColorRole`) are stored only in WeakMap HTML metadata and never alter `.excalidraw` JSON.
+
+For lines and arrows, supply absolute points from start to end. Draw rounds
+open orthogonal paths locally, limiting each bend to half the shorter adjacent
+segment. Use `cornerRadius` to set the maximum (default 18). Set it to zero
+or pass `roundness: null` for exact vertices. Explicit `roundness` takes
+precedence. The native spline (`{ type: 2 }`) passes through the vertices and
+can extend beyond them. Closed outlines and diagonal paths keep their points.
 
 SVG and bundled assets:
 
@@ -543,7 +550,8 @@ and `layout.column(...)` return a `PlacedBlock` with named child properties, so
 you can keep composing upward and write `flow.worker`, not `flow[1]`.
 
 `layout.connect(scene, source, target)` infers direction from the placed blocks
-and uses orthogonal routing by default. Pass `direction` only when connector
+and keeps clear, aligned ports straight. It eases offsets between facing
+ports and rounds orthogonal turns. Pass `direction` only when connector
 orientation or anchor selection must override the geometry-derived default;
 source and target already define the relationship's meaning.
 Pass `path: "auto"` with `obstacles` when the
@@ -566,8 +574,14 @@ layout.connect(scene, source, target, {
 });
 ```
 
+To return up the right side of stacked cards, use
+`layout.connect(scene, lower, upper, { from: "right", to: "right" })`.
+Matching sides route outside the cards by default. A forced straight path
+still connects the two anchors directly.
+
 Use `layout.connectRouted(...)` when a custom composition needs readable edge
-labels or obstacle-aware routes. `path: "auto"` tries a straight connector first,
+labels or obstacle-aware routes. For ports on different sides,
+`path: "auto"` tries a straight connector first,
 then an orthogonal connector, then an outside lane if the earlier routes hit
 `obstacles`. `path: "outer"` forces the outside lane. `outerSide` chooses the
 lane around the diagram, while `from` and `to` keep control of the actual source

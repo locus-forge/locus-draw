@@ -29,7 +29,7 @@ scene.arrow([[274, 49], [330, 49]]);
 scene.text(286, 23, "Yes", { size: 14 });
 scene.arrow([[222, 98], [222, 150]]);
 scene.text(229, 112, "No", { size: 14 });
-scene.arrow([[166, 174], [60, 174], [60, 73]], { roundness: { type: 2 } });
+scene.arrow([[166, 174], [60, 174], [60, 73]]);
 scene.write("branching.excalidraw");
 ```
 

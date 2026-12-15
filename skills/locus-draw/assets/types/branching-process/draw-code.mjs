@@ -59,8 +59,8 @@ const retryPoints = [
   [check.bounds.centerX, correction.bounds.centerY],
   [check.bounds.centerX, check.bounds.bottom],
 ];
-const retryArrow = scene.arrow(retryPoints, { color: muted, roundness: { type: 2 } });
-retryArrow.roughness = 0;
+const retryArrow = scene.arrow(retryPoints, { color: muted, roughness: 0 });
+const retryRoute = retryArrow.points.map(([dx, dy]) => [retryArrow.x + dx, retryArrow.y + dy]);
 
 const edges = [
   connect("scan-to-check", scanned, check),
@@ -71,7 +71,7 @@ const edges = [
     id: "correction-to-recheck",
     from: correction.id,
     to: check.id,
-    points: retryPoints,
+    points: retryRoute,
     label: label("After sender\ncorrects address", x(1) + 16, y(0.5) + 11, 120),
   },
 ];
