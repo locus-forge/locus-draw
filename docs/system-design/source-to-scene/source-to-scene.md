@@ -2,10 +2,10 @@
 title: From source to scene
 type: system-design
 status: active
-updated: "2026-12-15T14:50:48Z"
-source_commit: "e1ac701161c4"
+updated: "2026-12-15T18:58:41Z"
+source_commit: "09d128e6aa95"
 update_event: "user_request"
-context: "changes=L files=10"
+context: "changes=M files=8"
 description: "Traces a user prompt through an AI agent, the Draw CLI and PlantUML to an editable diagram. Explains direct Scene exports."
 ---
 
@@ -22,6 +22,12 @@ The agent interprets the prompt. Draw reads the file.
 ![The user asks an agent for a diagram. The agent keeps the attached PlantUML file, runs the Draw CLI, checks the PNG and editable scene, and returns both files.](resources/maps/overview.png)
 
 [Sequence source](resources/maps/overview.mjs) · [Participants and messages](resources/maps/overview.data.json) · [Open the maps in Locus Map](#open-the-maps-in-locus-map)
+
+Read the numbered arrows from top to bottom. At steps 2 and 10 the agent
+acts on its own. At step 6 the CLI converts the SVG to editable shapes.
+Each of these arrows returns to the same lifeline. The notes explain the
+alternative at step 2 and name the files at step 10. Only the final reply
+at step 11 delivers both files to the user.
 
 To repeat the agent’s call, run the `build` subcommand with the attached example.
 
@@ -140,7 +146,7 @@ Select a card or arrow to read its explanation and source references.
 The line numbers refer to Draw 0.9.3 at [`e1ac701`](https://github.com/locus-forge/locus-draw/tree/e1ac701161c412e352ffd1ad865d6005d6797563).
 
 ```bash
-# From the repository root with Locus Map 0.6.4 and Chromium available.
+# From the repository root with Locus Map 0.6.5 and Chromium available.
 maps=docs/system-design/source-to-scene/resources/maps
 library=$(mktemp -d)
 cp "$maps/locus-map.toml" "$library/"

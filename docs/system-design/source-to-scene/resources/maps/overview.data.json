@@ -1,6 +1,6 @@
 {
   "title": "How Locus Draw builds a diagram",
-  "question": "Who turns the prompt into source, and who creates the editable file?",
+  "question": "Who handles the request, builds the diagram and checks the two files?",
   "prompt": "“Show how booking works. I need a PNG and an editable diagram.”",
   "actors": [
     {
@@ -75,6 +75,18 @@
       ]
     },
     {
+      "id": "source",
+      "from": "agent",
+      "to": "agent",
+      "label": "Reuse booking.puml",
+      "details": "The agent chooses PlantUML because the attachment already describes the booking form and API. The build command receives a file path. The user’s prompt stays with the agent.",
+      "sources": [
+        "README.md:18-28",
+        "skills/locus-draw/SKILL.md:75-85",
+        "src/cli/source.ts:118-139"
+      ]
+    },
+    {
       "id": "build",
       "from": "agent",
       "to": "cli",
@@ -109,10 +121,20 @@
       ]
     },
     {
+      "id": "transfer",
+      "from": "cli",
+      "to": "cli",
+      "label": "Convert SVG to shapes",
+      "details": "Draw converts the SVG into editable shapes, labels and connectors in Node.js. It applies any requested grid move before sending the page to the browser.",
+      "sources": [
+        "src/standalone/node/transfer.ts:73-85"
+      ]
+    },
+    {
       "id": "restore",
       "from": "cli",
       "to": "browser",
-      "label": "Restore the scene and render a PNG",
+      "label": "Restore the scene and render the PNG",
       "details": "The CLI sends the placed page to Draw's browser client. It keeps the grid and any attached details in Node.js.",
       "sources": [
         "src/standalone/node/transfer.ts:74-85",
@@ -123,7 +145,7 @@
       "id": "render",
       "from": "browser",
       "to": "cli",
-      "label": "Checked Excalidraw scene and PNG",
+      "label": "Checked scene and PNG",
       "reply": true,
       "details": "The browser returns the restored scene and a PNG of those same elements. Draw checks any attached details before writing the files.",
       "sources": [
@@ -143,10 +165,21 @@
       ]
     },
     {
+      "id": "files",
+      "from": "agent",
+      "to": "agent",
+      "label": "Check both files",
+      "details": "The agent checks the PNG for a readable layout and opens the editable drawing to verify that its shapes and arrow match the request. Both checks happen before the handoff.",
+      "sources": [
+        "skills/locus-draw/SKILL.md:105-118",
+        "README.md:139-142"
+      ]
+    },
+    {
       "id": "deliver",
       "from": "agent",
       "to": "user",
-      "label": "PNG and editable copy",
+      "label": "PNG and editable file",
       "reply": true,
       "details": "The agent checks the image and the editable scene, then shares booking.png and booking.excalidraw. The user can edit shapes and arrows in Excalidraw.",
       "sources": [
@@ -155,50 +188,31 @@
       ]
     }
   ],
-  "source": {
-    "id": "source",
-    "kind": "action",
-    "label": "The agent keeps the PlantUML file",
-    "content": "It already describes the form and the API.\nThe agent passes the file path to the CLI.",
-    "details": "The file already describes the booking form, the API and the request between them. The agent keeps that layout unless the file specifies a move. The build subcommand transfers an ordinary .puml file by default.",
-    "sources": [
-      "README.md:18-28",
-      "skills/locus-draw/SKILL.md:75-85",
-      "src/cli/source.ts:118-139"
-    ]
-  },
-  "files": {
-    "id": "files",
-    "kind": "action",
-    "label": "The agent checks both files",
-    "content": "booking.png   ·   Image for sharing\nbooking.excalidraw   ·   Editable drawing",
-    "details": "The CLI reports where it saved the outputs. The agent inspects the diagram and its editable scene before sharing them.",
-    "sources": [
-      "skills/locus-draw/SKILL.md:105-118",
-      "README.md:139-142"
-    ]
-  },
-  "conversion": {
-    "id": "transfer",
-    "kind": "action",
-    "label": "Draw converts SVG shapes into editable elements",
-    "details": "Node.js converts the SVG, applies any grid placements and sends the placed page to the browser.",
-    "sources": [
-      "src/standalone/node/transfer.ts:73-85"
-    ]
-  },
-  "alternative": {
-    "id": "scene",
-    "kind": "library",
-    "label": "Alternative · JavaScript / TypeScript",
-    "content": "With booking data instead of a file, the agent can write a script.\nThe script uses the Scene API directly and skips the CLI.",
-    "details": "This choice happens before the CLI call. If the user supplies data for a new drawing, the agent can write a JavaScript or TypeScript program that imports Scene. The script can save an editable file, package HTML or export a PNG and an editable scene.",
-    "sources": [
-      "README.md:25-31",
-      "README.md:102-124",
-      "src/authoring/scene.ts:492-540",
-      "skills/locus-draw/SKILL.md:75-85"
-    ]
-  },
-  "footer": "Locus Map 0.6.4  ·  Draw e1ac701  ·  Solid arrows show requests. Dashed arrows show results."
+  "footer": "Locus Map 0.6.5  ·  Draw e1ac701  ·  Solid arrows show calls. Dashed arrows show replies. A bent arrow shows an internal action.",
+  "notes": [
+    {
+      "id": "scene",
+      "message": "source",
+      "label": "Alternative · JavaScript / TypeScript",
+      "content": "With booking data, the agent can use the Scene API\nin a script and skip the CLI.",
+      "details": "This choice happens before the CLI call. If the user supplies data for a new drawing, the agent can write a JavaScript or TypeScript program that imports Scene. The script can save an editable file, package HTML or export a PNG and an editable scene.",
+      "sources": [
+        "README.md:25-31",
+        "README.md:102-124",
+        "src/authoring/scene.ts:492-540",
+        "skills/locus-draw/SKILL.md:75-85"
+      ]
+    },
+    {
+      "id": "outputs",
+      "message": "files",
+      "label": "Files to check",
+      "content": "booking.png   ·   Image for sharing\nbooking.excalidraw   ·   Editable drawing",
+      "details": "The CLI reports the output directory and filenames. The two requested files are out/booking.png and out/booking.excalidraw. The grid and diagnostics stay in the output folder.",
+      "sources": [
+        "src/standalone/node/transfer.ts:118-138",
+        "README.md:139-142"
+      ]
+    }
+  ]
 }

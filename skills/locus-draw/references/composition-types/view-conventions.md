@@ -55,6 +55,10 @@ See [C4 in JavaScript](../diagrams-js/type-c4-container.md) or
   Name the payload at every transition and identify the durable store.
 - **Sequence** — keep lifelines visible. Give each message, self-message or phase
   divider its own row. Distinguish calls from returns and keep labels clear of lifelines.
+  When a participant acts locally, draw a self-message back to its own lifeline.
+  Attach explanatory notes to the message or participant they describe.
+  For a walkthrough, number the messages in reading order, including self-messages
+  and replies. Leave notes outside the count.
   Use the [sequence guides](index.md#sequence) for message order and template limits.
 
 ## Task hierarchies

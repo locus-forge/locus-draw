@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import overview from '../../docs/system-design/source-to-scene/resources/maps/overview.mjs';
 import { parsePlantumlSource } from '../../src/source/index.js';
 
 const maps = new URL('../../docs/system-design/source-to-scene/resources/maps/', import.meta.url);
@@ -31,11 +32,55 @@ describe('From source to scene', () => {
     const { messages } = JSON.parse(read('overview.data.json'));
     expect(messages.map(({ from, to, reply = false }: { from: string; to: string; reply?: boolean }) =>
       [from, to, reply])).toEqual([
-      ['user', 'agent', false], ['agent', 'cli', false],
+      ['user', 'agent', false], ['agent', 'agent', false], ['agent', 'cli', false],
       ['cli', 'plantuml', false], ['plantuml', 'cli', true],
-      ['cli', 'browser', false], ['browser', 'cli', true],
-      ['cli', 'agent', true], ['agent', 'user', true],
+      ['cli', 'cli', false], ['cli', 'browser', false], ['browser', 'cli', true],
+      ['cli', 'agent', true], ['agent', 'agent', false], ['agent', 'user', true],
     ]);
+  });
+
+  it('numbers the rendered calls and replies and returns each self-message to its own lifeline', () => {
+    const { messages } = JSON.parse(read('overview.data.json'));
+    const axes = new Map(overview.nodes.filter(node => node.kind !== 'note')
+      .map(node => [node.id, node.elements.find(el => el.id === node.anchorId).x]));
+    expect(overview.relations).toHaveLength(messages.length);
+    let bottom = 0;
+    for (const [index, edge] of overview.relations.entries()) {
+      const message = messages[index];
+      const arrow = edge.elements.find(el => el.type === 'arrow');
+      const points = arrow.points.map(([x, y]) => [arrow.x + x, arrow.y + y]);
+      expect(edge.id).toBe(message.id);
+      expect(edge.label).toBe(`${index + 1}. ${message.label}`);
+      expect(edge.elements.filter(el => el.type === 'text').map(el => el.text))
+        .toEqual([String(index + 1), message.label]);
+      expect(arrow.strokeStyle).toBe(message.reply ? 'dashed' : 'solid');
+      expect(points[0][0]).toBe(axes.get(message.from));
+      expect(points.at(-1)[0]).toBe(axes.get(message.to));
+      expect(points[0][1]).toBeGreaterThan(bottom);
+      bottom = points.at(-1)[1];
+      if (message.from === message.to) {
+        expect(points).toHaveLength(4);
+        expect(points[1][0]).toBeGreaterThan(points[0][0]);
+        expect(points[2][0]).toBe(points[1][0]);
+        expect(bottom).toBeGreaterThan(points[0][1]);
+        expect(arrow.endArrowhead).toBeTruthy();
+      }
+    }
+  });
+
+  it('attaches each unnumbered note to its own action without drawing an extra message', () => {
+    const notes = overview.nodes.filter(node => node.kind === 'note');
+    expect(notes.map(note => note.id)).toEqual(['scene', 'outputs']);
+    for (const [index, id] of ['source', 'files'].entries()) {
+      const action = overview.relations.find(edge => edge.id === id);
+      const arrow = action.elements.find(el => el.type === 'arrow');
+      const note = notes[index];
+      const leader = note.elements.find(el => el.strokeStyle === 'dotted');
+      expect(note.details).toContain(action.label);
+      expect(note.elements.some(el => el.type === 'arrow')).toBe(false);
+      expect(leader.y).toBe(arrow.y);
+      expect(leader.x).toBeGreaterThanOrEqual(arrow.x + arrow.width);
+    }
   });
 
   it('applies optional placement after layout and checks both paths before delivery', () => {

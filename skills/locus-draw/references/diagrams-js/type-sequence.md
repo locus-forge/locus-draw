@@ -6,6 +6,16 @@ Give each participant a lifeline and place ordered calls, returns, self-messages
 and optional phase dividers in successive time rows. Use `sequence.interaction`
 for bounded traces and ordered end-to-end handoffs without drawing a sparse grid.
 
+For a step such as “Check both files”, give the message the same `from`
+and `to` participant. Put the filenames in a note whose `message` is that
+step’s ID. The template numbers calls and replies automatically, including
+self-messages. A note explains a step without adding another number.
+
+In a custom scene, `layoutSequence` supplies the path. Pass every point
+in `edgeGeometry` to the arrow, offset by the path origin. Keeping only the
+endpoints loses the bend and can hide a self-message on the lifeline.
+The caller draws the numbers and notes.
+
 ## Related types
 
 Use a [swimlane](type-swimlane.md) for activities and ownership rather than

@@ -8,6 +8,11 @@ This is the catalog's **Sequence** type—use it for both plain PlantUML
 sequences and C4 runtime sequences (`!include <C4/C4_Sequence>`, the sequence
 form of a C4 Dynamic view).
 
+In plain PlantUML, put `autonumber` before the first message to number
+calls and replies. Use `Agent -> Agent : Check both files` for the local
+action. Put `note right: PNG and editable drawing` immediately after it
+to explain the action. A `loop` fragment would mean repetition.
+
 ## Related types
 
 Use a [data flow](type-data-flow.md) when the reader cares about payload
