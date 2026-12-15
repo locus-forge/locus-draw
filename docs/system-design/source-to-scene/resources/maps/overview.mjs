@@ -71,16 +71,20 @@ function agentNote(item, y) {
 }
 
 agentNote(source, row.get("prompt") + 27);
+// The script is a choice at intake, outside the sequence of CLI calls.
+const altX = center("cli") + 25;
+const altY = row.get("prompt") + 27;
+const altWidth = left + width - altX;
+annotate(alternative, [
+  box(altX, altY, altWidth, 110, "#faf6ef", "#d5bca5"),
+  text(altX + 20, altY + 13, alternative.label, altWidth - 40, 20, "#805017", "left"),
+  text(altX + 20, altY + 46, alternative.content, altWidth - 40, 18, muted, "left"),
+]);
 agentNote(files, row.get("paths") + 27);
 const x = center("cli") - 243;
 annotate(conversion, [
   box(x, row.get("svg") + 21, 486, 49),
   text(x, row.get("svg") + 33, conversion.label, 486, 19),
 ]);
-annotate(alternative, [
-  box(left, bottom + 15, width, 65, "#f3f7fb", "#b9ccdc"),
-  text(left + 20, bottom + 35, alternative.label, 256, 20, blue, "left"),
-  text(left + 280, bottom + 36, alternative.content, width - 295, 19, ink, "left"),
-]);
-text(left, bottom + 99, data.footer, width, 15, muted, "left");
+text(left, bottom + 8, data.footer, width, 15, muted, "left");
 export default { id: "overview", title, question, profile: "draw-scene-v1", scene, nodes, relations };

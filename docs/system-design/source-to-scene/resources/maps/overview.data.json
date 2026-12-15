@@ -1,14 +1,14 @@
 {
   "title": "How Locus Draw builds a diagram",
   "question": "Who turns the prompt into source, and who creates the editable file?",
-  "prompt": "“Use PlantUML to show how a seat is reserved. Send me a PNG and an editable copy.”",
+  "prompt": "“Show how booking works. I need a PNG and an editable diagram.”",
   "actors": [
     {
       "id": "user",
       "label": "User",
       "role": "Describes the result",
       "kind": "actor",
-      "details": "In this example the user asks for a seat reservation diagram in PlantUML, a PNG and a copy they can edit. A developer with a source file can also run Draw directly.",
+      "details": "The user attaches booking.puml to the request and asks for two files. A developer who has the file can also run Draw directly.",
       "sources": [
         "README.md:3-10",
         "README.md:126-142"
@@ -19,11 +19,11 @@
       "label": "AI agent",
       "role": "Uses the Draw skill",
       "kind": "external-system",
-      "details": "The agent reads the request and uses the Locus Draw skill as guidance. It can reuse the bundled reservation example, adapt the source and check the result before handing it back.",
+      "details": "The agent reads the request, checks the attachment and uses the Draw skill to choose an authoring method. Here the agent keeps the supplied PlantUML file and checks both outputs before sharing them.",
       "sources": [
-        "skills/locus-draw/SKILL.md:10-17",
-        "skills/locus-draw/SKILL.md:66-83",
-        "skills/locus-draw/SKILL.md:103-116"
+        "skills/locus-draw/SKILL.md:10-18",
+        "skills/locus-draw/SKILL.md:68-85",
+        "skills/locus-draw/SKILL.md:105-118"
       ]
     },
     {
@@ -31,7 +31,7 @@
       "label": "locus-draw CLI",
       "role": "Command-line tool",
       "kind": "application",
-      "details": "The agent runs locus-draw build --source reservation.puml --out-dir out. The CLI reads a source path. Its build subcommand selects transfer for ordinary PlantUML. Open the PlantUML workflow to follow one page.",
+      "details": "The agent runs locus-draw build --source booking.puml --out-dir out. The CLI reads a source path. Its build subcommand selects transfer for ordinary PlantUML. Open the PlantUML workflow to follow one page.",
       "sources": [
         "src/bin/locus-draw.ts:1-4",
         "src/cli/main.ts:4-13",
@@ -58,7 +58,8 @@
         "src/standalone/browser/browserClient.ts:60-64",
         "src/plantuml-transfer/browser.ts:14-30",
         "src/plantuml-transfer/browser.ts:46-62"
-      ]
+      ],
+      "kind": "application"
     }
   ],
   "messages": [
@@ -66,10 +67,10 @@
       "id": "prompt",
       "from": "user",
       "to": "agent",
-      "label": "Send the prompt",
-      "details": "The prompt sets the subject, source format and two requested outputs. The agent chooses how to express the message exchange.",
+      "label": "Prompt + booking.puml",
+      "details": "The user supplies a diagram of a booking form calling an API. The agent interprets the prompt. Only the source path and build options go to the command-line tool.",
       "sources": [
-        "skills/locus-draw/SKILL.md:10-17",
+        "skills/locus-draw/SKILL.md:10-18",
         "README.md:3-10"
       ]
     },
@@ -78,7 +79,7 @@
       "from": "agent",
       "to": "cli",
       "label": "Run locus-draw build",
-      "details": "The agent prepares reservation.puml and passes the filename and a new output directory to the CLI. The prompt stays with the agent.",
+      "details": "The agent runs locus-draw build --source booking.puml --out-dir out. The CLI reads the file and requires a new output folder.",
       "sources": [
         "README.md:126-142",
         "src/cli/source.ts:118-137",
@@ -102,7 +103,7 @@
       "to": "cli",
       "label": "SVG with positions",
       "reply": true,
-      "details": "Draw converts SVG shapes into editable elements, preserving their layout unless the source requests a grid move.",
+      "details": "The SVG describes the form, API and arrow. Draw converts them to editable elements. The optional placement line in booking.puml tells Draw to move the API rectangle after conversion.",
       "sources": [
         "src/standalone/node/transfer.ts:73-80"
       ]
@@ -147,9 +148,9 @@
       "to": "user",
       "label": "PNG and editable copy",
       "reply": true,
-      "details": "The agent checks the image and the editable scene, then shares reservation.png and reservation.excalidraw. The user can edit shapes and arrows in Excalidraw.",
+      "details": "The agent checks the image and the editable scene, then shares booking.png and booking.excalidraw. The user can edit shapes and arrows in Excalidraw.",
       "sources": [
-        "skills/locus-draw/SKILL.md:103-116",
+        "skills/locus-draw/SKILL.md:105-118",
         "README.md:139-142"
       ]
     }
@@ -157,21 +158,23 @@
   "source": {
     "id": "source",
     "kind": "action",
-    "label": "The agent writes reservation.puml",
-    "content": "client -> reservation_api : Reserve seat\nreservation_api -> inventory : Hold seat",
-    "details": "These two lines come from the example's PlantUML file. The full source declares the participants and includes the replies.",
+    "label": "The agent keeps the PlantUML file",
+    "content": "It already describes the form and the API.\nThe agent passes the file path to the CLI.",
+    "details": "The file already describes the booking form, the API and the request between them. The agent keeps that layout unless the file specifies a move. The build subcommand transfers an ordinary .puml file by default.",
     "sources": [
-      "skills/locus-draw/assets/types/sequence/plantuml.puml:17-26"
+      "README.md:18-28",
+      "skills/locus-draw/SKILL.md:75-85",
+      "src/cli/source.ts:118-139"
     ]
   },
   "files": {
     "id": "files",
     "kind": "action",
     "label": "The agent checks both files",
-    "content": "reservation.png   ·   Image for sharing\nreservation.excalidraw   ·   Editable drawing",
+    "content": "booking.png   ·   Image for sharing\nbooking.excalidraw   ·   Editable drawing",
     "details": "The CLI reports where it saved the outputs. The agent inspects the diagram and its editable scene before sharing them.",
     "sources": [
-      "skills/locus-draw/SKILL.md:103-116",
+      "skills/locus-draw/SKILL.md:105-118",
       "README.md:139-142"
     ]
   },
@@ -187,14 +190,15 @@
   "alternative": {
     "id": "scene",
     "kind": "library",
-    "label": "JavaScript / TypeScript",
-    "content": "The agent can also import the Scene API and create the drawing directly, without the CLI.",
-    "details": "This is a separate route. The agent writes a script that imports Scene. The script can save an editable file, package HTML or export a PNG. Open the Scene workflow to compare these outputs.",
+    "label": "Alternative · JavaScript / TypeScript",
+    "content": "With booking data instead of a file, the agent can write a script.\nThe script uses the Scene API directly and skips the CLI.",
+    "details": "This choice happens before the CLI call. If the user supplies data for a new drawing, the agent can write a JavaScript or TypeScript program that imports Scene. The script can save an editable file, package HTML or export a PNG and an editable scene.",
     "sources": [
       "README.md:25-31",
       "README.md:102-124",
-      "src/authoring/scene.ts:492-540"
+      "src/authoring/scene.ts:492-540",
+      "skills/locus-draw/SKILL.md:75-85"
     ]
   },
-  "footer": "Locus Map 0.6.4  ·  Draw e5a55b6  ·  Solid arrows show requests. Dashed arrows show results."
+  "footer": "Locus Map 0.6.4  ·  Draw e1ac701  ·  Solid arrows show requests. Dashed arrows show results."
 }

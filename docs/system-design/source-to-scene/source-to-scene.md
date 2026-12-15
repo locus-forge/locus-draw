@@ -2,39 +2,40 @@
 title: From source to scene
 type: system-design
 status: active
-updated: "2026-12-15T12:52:27Z"
-source_commit: "d07063191bb2"
+updated: "2026-12-15T14:50:48Z"
+source_commit: "e1ac701161c4"
 update_event: "user_request"
-context: "changes=M files=6"
+context: "changes=L files=10"
 description: "Traces a user prompt through an AI agent, the Draw CLI and PlantUML to an editable diagram. Explains direct Scene exports."
 ---
 
 # From source to scene
 
-An AI agent receives the user's prompt and follows the [Draw skill](../../../skills/locus-draw/SKILL.md)
-to choose a diagram and prepare its source. In this example the user asks for a
-seat reservation diagram in PlantUML, a PNG and an editable copy. The agent
-writes `reservation.puml` and passes the file path to the `locus-draw`
-command-line tool.
+“Show how booking works. I need a PNG and an editable diagram.”
 
-![The user asks an agent for a diagram. The agent prepares a PlantUML file, runs the Draw CLI, checks the PNG and editable scene, and returns both files.](resources/maps/overview.png)
+The user sends this request and [booking.puml](resources/maps/booking.puml)
+to an AI agent. The file already describes the booking form and its API.
+The agent follows the [Draw skill](../../../skills/locus-draw/SKILL.md),
+keeps the PlantUML source and passes its path to the `locus-draw` command-line tool.
+The agent interprets the prompt. Draw reads the file.
+
+![The user asks an agent for a diagram. The agent keeps the attached PlantUML file, runs the Draw CLI, checks the PNG and editable scene, and returns both files.](resources/maps/overview.png)
 
 [Sequence source](resources/maps/overview.mjs) · [Participants and messages](resources/maps/overview.data.json) · [Open the maps in Locus Map](#open-the-maps-in-locus-map)
 
-The agent runs the `build` subcommand. To try the same exchange yourself,
-start with the [bundled example](../../../skills/locus-draw/assets/types/sequence/plantuml.puml).
+To repeat the agent’s call, run the `build` subcommand with the attached example.
 
 ```bash
 # From the repository root with locus-draw, PlantUML and Chromium available.
 # Use a new working directory so the example leaves any existing files alone.
 example=$(mktemp -d)
-cp skills/locus-draw/assets/types/sequence/plantuml.puml "$example/reservation.puml"
-(cd "$example" && locus-draw build --source reservation.puml --out-dir out)
+cp docs/system-design/source-to-scene/resources/maps/booking.puml "$example/booking.puml"
+(cd "$example" && locus-draw build --source booking.puml --out-dir out)
 ```
 
 The CLI writes the files and prints a JSON summary with the output directory
-and page filenames. The agent checks `out/reservation.png` and
-`out/reservation.excalidraw` before sharing them with the user.
+and page filenames. The agent checks `out/booking.png` and
+`out/booking.excalidraw` before sharing them with the user.
 
 An author who already has a source file can run the CLI directly. For a
 programmatic drawing, an agent or developer can import the [Scene API](#javascript-and-typescript-outputs)
@@ -68,12 +69,16 @@ and outputs, the [scene contract](../../contracts/scene.md) for the application
 API and [diagram layout and appearance](../layout-rendering/layout-rendering.md)
 for Draw's layout rules.
 
-## PlantUML transfer sequence
+## PlantUML build
 
-A grid instruction can move a named shape and reroute its arrows before
-the page enters Chromium. Draw checks the restored scene against that
-placement. If an arrow changes targets during restore, the build stops
-before it writes any pages.
+In the [example file](resources/maps/booking.puml), the author added
+`'draw: place api at (2, 1)` to move the API rectangle. PlantUML computes
+the layout first. Draw converts the SVG, moves the rectangle on the grid
+and reroutes the arrow. Remove just the placement line and build into a
+new folder to keep PlantUML’s original positions.
+
+Both paths reach the same check in Chromium. If restoring the scene changes
+an arrow target, Draw stops before writing any pages.
 
 ![PlantUML transfer with an optional grid move and a failed restore check](resources/maps/plantuml.png)
 
@@ -106,6 +111,12 @@ define the supported interfaces.
 
 ## JavaScript and TypeScript outputs
 
+Suppose the user sends booking data with the same request. The agent can
+write a script that imports `Scene` and draws the form, API and arrow directly.
+The script calls `scene.export()` for the requested pair. The agent checks
+`scene.png` and `scene.excalidraw` and returns them to the user. The CLI
+and PlantUML take no part in this run.
+
 ![Scene methods for editable JSON, HTML and image export with Chromium or resvg](resources/maps/scene.png)
 
 [Scene map source](resources/maps/scene.puml)
@@ -124,9 +135,9 @@ The static renderer skips that step. In a checkout, see
 ## Open the maps in Locus Map
 
 Build the three maps into a fresh folder. The [library file](resources/maps/locus-map.toml)
-connects **locus-draw CLI** and **JavaScript / TypeScript** to their workflows.
+connects **locus-draw CLI** and **Alternative · JavaScript / TypeScript** to their workflows.
 Select a card or arrow to read its explanation and source references.
-The line numbers refer to Draw 0.9.3 at `e5a55b6`.
+The line numbers refer to Draw 0.9.3 at [`e1ac701`](https://github.com/locus-forge/locus-draw/tree/e1ac701161c412e352ffd1ad865d6005d6797563).
 
 ```bash
 # From the repository root with Locus Map 0.6.4 and Chromium available.
