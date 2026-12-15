@@ -1,0 +1,73 @@
+@startuml plantuml
+' Purpose: Follow one PlantUML build and identify what can stop publication.
+' Output: Locus Map workflow and PNG.
+' Composition: A top-down transfer, an optional placement input and a failed check.
+' Authoring version: Locus Draw 0.9.3 with Locus Map 0.6.4.
+!include <C4/C4_Component>
+!include ../../../../../skills/locus-draw/assets/locus-map.puml
+LM_Language("en")
+LM_Profile("editorial-v5")
+title From PlantUML to an editable scene
+LM_Question("How does Draw keep the layout intact when it exports each page?")
+
+Component(start, "Check the build inputs", $descr="• Require a new output folder.\n• Reject malformed detail records.")
+Component(layout, "Run PlantUML", $descr="• Lay out the source diagram.\n• Return SVG pages in order.")
+Component(convert, "Transfer each SVG page", $descr="• Create editable shapes and links.\n• Preserve positions by default.")
+Component(move, "Request a grid move", $descr="• Name a shape in the source.\n• Give its new grid coordinates.")
+Component(check, "Check the restored scene", $descr="• Compare element positions.\n• Check arrow targets and groups.")
+Component(stop, "Stop the build", $descr="• Report what changed.\n• Write no output files.")
+Component(render, "Render the page", $descr="• Draw the PNG from that scene.\n• Include SVG when requested.")
+Component(save, "Publish all pages", $descr="• Check details against scene IDs.\n• Save scenes, images and grids.")
+
+Rel(start, layout, "valid input")
+Rel(layout, convert, "SVG page")
+Rel(move, convert, "optional\nplacement")
+Rel(convert, check, "Excalidraw restore")
+Rel(check, stop, "unexpected\nchange")
+Rel(check, render, "checks pass")
+Rel(render, save, "all pages\nrendered")
+
+LM_Details(start, "For a .puml file, locus-draw build selects transfer by default. Node checks the output path and browser setup. It inspects the expanded source for malformed detail records before PlantUML draws anything. Return to the overview for the other build paths.")
+LM_Sources(start, "src/cli/source.ts:120-137", "src/standalone/node/transfer.ts:44-73", "src/plantuml-transfer/runner.ts:285-291")
+LM_Details(layout, "The local PlantUML executable owns the layout. It may use Graphviz for certain diagram types. Draw checks the filenames and page count, then reads the SVG pages in numeric order.")
+LM_Sources(layout, "src/plantuml-transfer/runner.ts:294-318", "src/plantuml-transfer/runner.ts:329-361")
+LM_Details(convert, "Draw converts SVG geometry into elements that can be edited separately. It computes a grid from named objects, applies any placements for that page and records the elements that own details. Node keeps this metadata while Chromium processes the page.")
+LM_Sources(convert, "src/standalone/node/transfer.ts:73-85", "src/plantuml-transfer/placement.ts:232-245")
+LM_Details(move, "A PlantUML line comment containing draw: place api at (2, 1) moves the center of the shape named api to that cell. Draw reroutes the links attached to it. An unknown or ambiguous name stops placement.")
+LM_Sources(move, "src/cli/source.ts:28-33", "src/plantuml-transfer/placement.ts:248-273", "src/plantuml-transfer/placement.ts:282-304")
+LM_Details(check, "The browser converts the placed page and runs Excalidraw restore. Draw compares the result by element ID. It checks positions, non-text sizes, points, bindings and groups. Text may be measured again if its anchor stays put.")
+LM_Sources(check, "src/plantuml-transfer/browser.ts:14-35", "src/plantuml-transfer/browser.ts:46-56")
+LM_Details(stop, "A missing shape or a changed arrow endpoint raises TRANSFER_RESTORE_CHANGED. Node waits for the browser results before publishing, so a failure on a later page also prevents earlier pages from appearing in the destination.")
+LM_Sources(stop, "src/plantuml-transfer/browser.ts:15-30", "src/plantuml-transfer/browser.ts:52-56", "src/standalone/node/transfer.ts:81-96")
+LM_Details(render, "The browser renders the restored scene to PNG and, with --svg, to SVG too. The returned SVG is an export of that scene. The SVG originally produced by PlantUML served as the layout input.")
+LM_Sources(render, "src/plantuml-transfer/browser.ts:37-62", "src/cli/source.ts:25-28")
+LM_Details(save, "Each page gets an .excalidraw file, a PNG and a .grid.json file. Pages with details also get .details.json. Node checks the element ID and name for each entry before staging all files with diagnostics.json and moving the complete set into place.")
+LM_Sources(save, "src/plantuml-transfer/details.ts:128-140", "src/standalone/node/transfer.ts:87-126", "src/standalone/node/publish.ts:25-52")
+
+LM_Details("start-layout", "Draw expands allowed includes and inspects the source before invoking PlantUML.")
+LM_Sources("start-layout", "src/plantuml-transfer/runner.ts:285-301")
+LM_Details("layout-convert", "Each SVG page carries the shape positions computed by PlantUML.")
+LM_Sources("layout-convert", "src/standalone/node/transfer.ts:73-79")
+LM_Details("move-convert", "Placement records apply only to the named objects on the corresponding page.")
+LM_Sources("move-convert", "src/plantuml-transfer/placement.ts:238-273")
+LM_Details("convert-check", "The browser checks the intended page after placement. A requested move is already part of the geometry it receives.")
+LM_Sources("convert-check", "src/standalone/node/transfer.ts:77-85")
+LM_Details("check-stop", "Changes introduced by restore stop the transfer before image rendering.")
+LM_Sources("check-stop", "src/plantuml-transfer/browser.ts:52-58")
+LM_Details("check-render", "The same restored elements back both the editable drawing and its image.")
+LM_Sources("check-render", "src/plantuml-transfer/browser.ts:57-62")
+LM_Details("render-save", "Node collects the results in page order. Unbound details stop publication even after rendering succeeds.")
+LM_Sources("render-save", "src/standalone/node/transfer.ts:81-95", "src/plantuml-transfer/details.ts:134-140")
+
+LM_MainPath("layout convert check render")
+LM_Cell(start, 0, 0)
+LM_Cell(layout, 0, 1)
+LM_Cell(convert, 1, 1)
+LM_Cell(move, 1, 2)
+LM_Cell(stop, 2, 0)
+LM_Cell(check, 2, 1)
+LM_Cell(render, 3, 1)
+LM_Cell(save, 3, 2)
+LM_GridGap(149, 81)
+footer Locus Map 0.6.4 · Draw e5a55b6 · Default .puml build
+@enduml
