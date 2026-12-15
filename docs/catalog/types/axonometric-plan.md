@@ -2,10 +2,10 @@
 title: "Axonometric plan"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Which zone contains an object on an oblique floor plan? Adjacent rectangular zones and a placed object."
 ---
 
@@ -18,13 +18,13 @@ Which zone contains an object on an oblique floor plan? Adjacent rectangular zon
 | JavaScript |
 | --- |
 | ![Axonometric plan from JavaScript](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-axonometric-plan.md) |
+| [Source](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-axonometric-plan.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). Use a new output path.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-axonometric-plan.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-axonometric-plan.md)
 
 ### JavaScript build
 

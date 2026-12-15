@@ -2,10 +2,10 @@
 title: How the Locus Draw skill works
 type: overview
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Separate three authoring inputs and identify the skill default."
 ---
 
@@ -40,7 +40,16 @@ From a project with the Draw package installed, resolve its entry file.
 node --input-type=module -e 'console.log(import.meta.resolve("@locus-forge/locus-draw/skill"))'
 ```
 
-Read the returned Markdown file. Resolve its references relative to that file.
+Read the returned `SKILL.md` and resolve the [reference index](../../../skills/locus-draw/references/index.md)
+relative to it. The index links to the [explanation prompts](../../../skills/locus-draw/references/explanations/index.md),
+[diagram types](../../../skills/locus-draw/references/composition-types/index.md) and both authoring methods.
+
+When upgrading a companion skill from Draw 0.9.1, update paths relative to the installed
+entry. Use `references/index.md` for discovery. The `diagrams-js` and `diagrams-plantuml`
+folders share `authoring.md`, `layout.md`, `style.md`, `checks.md` and the same `type-<slug>.md`
+name for each supported pair. The [legacy section](../../../skills/locus-draw/references/legacy/index.md)
+covers C4 macros and schema-v1 JSON.
+
 The references, the bundled examples and the PlantUML compatibility stub ship
 with the skill. For installation, see [Getting started](../draw-a-diagram.md).
 
@@ -60,15 +69,15 @@ details and citations in the source for Map to display.
 Request: “Show the web app, order API, and database in one shop so I can move
 the cards.”
 
-Start with the [C4 container syntax](../../../skills/locus-draw/references/plantuml/type-c4-container.md).
+Start with the [C4 container syntax](../../../skills/locus-draw/references/diagrams-plantuml/type-c4-container.md).
 Write the shop's containers and relationships in `shop.puml`. Build the file
-with [PlantUML transfer](../../../skills/locus-draw/references/transfer.md).
+with [PlantUML transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md).
 PlantUML places the containers, and Draw turns the resulting page into
 editable Excalidraw elements.
 
 Open `shop.png` and trace the request from the web app through the API to the
 database. If the layout needs an adjustment, edit the source or use
-[grid placement](../../../skills/locus-draw/references/placement.md) and
+[grid placement](../../../skills/locus-draw/references/diagrams-plantuml/layout.md) and
 rebuild into a new directory.
 
 | Output for a single page named `shop` | Purpose |
@@ -79,7 +88,7 @@ rebuild into a new directory.
 | `diagnostics.json` | Review transfer and renderer diagnostics |
 
 Hand over the source, requested outputs and rebuild command. For clickable
-CommonMark in Locus Map, attach [details to an element](../../../skills/locus-draw/references/details.md)
+CommonMark in Locus Map, attach [details to an element](../../../skills/locus-draw/references/diagrams-plantuml/details.md)
 and deliver the resulting details file with the scene. Use native PlantUML
 when the reader specifically wants its own PNG rendering.
 
@@ -91,10 +100,10 @@ tree for each team, and we will update the trees every week.”
 1. **Result**: the agent starts from structured data. There are several inputs
    and a rebuild every week.
 2. **Route**: Draw code, because a program computes each tree from the data.
-3. **API**: [JavaScript/TypeScript authoring](../../../skills/locus-draw/references/javascript-authoring.md)
+3. **API**: [JavaScript/TypeScript authoring](../../../skills/locus-draw/references/diagrams-js/authoring.md)
    sends a hierarchy to `layout.tree` and gives the run commands. The agent
    writes `.ts` when the project runs TypeScript with `tsx`, otherwise `.mjs`.
-4. **Layout**: the [tree layout section](../../../skills/locus-draw/references/javascript-layout.md#tree-layout-and-data-only-specs)
+4. **Layout**: the [tree layout section](../../../skills/locus-draw/references/diagrams-js/layout.md#tree-layout-and-data-only-specs)
    describes the tree data and has a script that reads it. Subtasks become
    `children`. Dependencies across branches become `secondaryEdges`.
 5. **Script**: it reads `tasks.json`, builds one tree per team and writes one

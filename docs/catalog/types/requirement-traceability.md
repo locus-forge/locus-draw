@@ -2,10 +2,10 @@
 title: "Requirement traceability"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Which requirements have implementation and verification evidence? One verified requirement and one coverage gap."
 ---
 
@@ -18,13 +18,13 @@ Which requirements have implementation and verification evidence? One verified r
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Requirement traceability from PlantUML](../../../skills/locus-draw/assets/types/requirement-traceability/plantuml.png) | ![Requirement traceability from JavaScript](../../../skills/locus-draw/assets/types/requirement-traceability/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/requirement-traceability/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/requirement-traceability/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/requirement-traceability/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-requirement-traceability.md) | [Source](../../../skills/locus-draw/assets/types/requirement-traceability/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/requirement-traceability/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/requirement-traceability/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-requirement-traceability.md) |
+| [Source](../../../skills/locus-draw/assets/types/requirement-traceability/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/requirement-traceability/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/requirement-traceability/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-requirement-traceability.md) | [Source](../../../skills/locus-draw/assets/types/requirement-traceability/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/requirement-traceability/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/requirement-traceability/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-requirement-traceability.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-requirement-traceability.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-requirement-traceability.md)
 
 ### PlantUML build
 
@@ -49,7 +49,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/requirement-t
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-requirement-traceability.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-requirement-traceability.md)
 
 ### JavaScript build
 

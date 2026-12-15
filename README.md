@@ -185,16 +185,16 @@ is distributed under [MPL 2.0](https://www.mozilla.org/en-US/MPL/2.0/).
 Its [corresponding source](https://github.com/thx/resvg-js/tree/9ca058462ac529120c8cc84ddcd6fef644cc5406)
 is available from the upstream project.
 
-[package-runtime]: skills/locus-draw/references/runtime.md#install-draw
-[package-js-export]: skills/locus-draw/references/javascript-authoring.md#export-a-scene-and-png
+[package-runtime]: skills/locus-draw/references/setup/installation.md#install-draw
+[package-js-export]: skills/locus-draw/references/diagrams-js/authoring.md#export-a-scene-and-png
 [package-overview]: locus-draw.png
 [package-overview-scene]: docs/guides/author-with-an-agent/resources/draw-overview.excalidraw
 [package-overview-source]: docs/guides/author-with-an-agent/resources/author-with-an-agent.mjs
 [package-candidate]: CONTRIBUTING.md#verify-an-npm-release-candidate
-[package-transfer]: skills/locus-draw/references/transfer.md#run-a-build
-[package-placement]: skills/locus-draw/references/placement.md
-[package-details]: skills/locus-draw/references/details.md
-[package-legacy]: skills/locus-draw/references/runtime.md#legacy-source-commands
+[package-transfer]: skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build
+[package-placement]: skills/locus-draw/references/diagrams-plantuml/layout.md
+[package-details]: skills/locus-draw/references/diagrams-plantuml/details.md
+[package-legacy]: skills/locus-draw/references/legacy/build-and-preview.md
 [package-reservation-image]: skills/locus-draw/assets/types/sequence/plantuml.png
 [package-reservation-source]: skills/locus-draw/assets/types/sequence/plantuml.puml
 [package-getting-started]: docs/guides/draw-a-diagram.md

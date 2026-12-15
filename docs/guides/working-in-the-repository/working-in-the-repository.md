@@ -2,10 +2,10 @@
 title: Working in the Locus Draw repository
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Illustrated map and workflows for the Locus Draw source checkout."
 ---
 
@@ -29,7 +29,7 @@ contracts. In a source checkout, see **Find the code and tests** in
 
 Run `npm ci` from the repository root with a Node.js version supported by
 `package.json`. The package's `prepare` script builds `dist/`. Follow the
-[runtime setup](../../../skills/locus-draw/references/transfer.md#run-a-build)
+[runtime setup](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build)
 to set `CHROMIUM_PATH` for image export and make PlantUML available for
 PlantUML sources.
 

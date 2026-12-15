@@ -20,12 +20,12 @@ const repository = {
       { name: "locus-draw/", children: [
         { name: "SKILL.md" },
         { name: "references/", children: [
-          { name: "javascript-authoring.md" },
-          { name: "js/", children: [
+          { name: "index.md" },
+          { name: "diagrams-js/", children: [
             { name: "type-file-tree.md" },
             { id: "omitted-js-types", name: "…", kind: "none" },
           ] },
-          { name: "plantuml/" },
+          { name: "diagrams-plantuml/" },
         ] },
         { name: "assets/", children: [
           { name: "types/", children: [
@@ -64,7 +64,7 @@ const notes = [
     centerOffset: -14,
   },
   {
-    path: "skills/locus-draw/references/js",
+    path: "skills/locus-draw/references/diagrams-js",
     title: "JavaScript type references",
     body: "JavaScript syntax and limits by diagram type, including type-file-tree.md.",
   },

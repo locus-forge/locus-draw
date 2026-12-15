@@ -2,10 +2,10 @@
 title: "Fishbone"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Which groups of causes could explain slow check-in? Two cause groups for one observed effect."
 ---
 
@@ -18,13 +18,13 @@ Which groups of causes could explain slow check-in? Two cause groups for one obs
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Fishbone from PlantUML](../../../skills/locus-draw/assets/types/fishbone/plantuml.png) | ![Fishbone from JavaScript](../../../skills/locus-draw/assets/types/fishbone/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/fishbone/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/fishbone/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/fishbone/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-fishbone.md) | [Source](../../../skills/locus-draw/assets/types/fishbone/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/fishbone/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/fishbone/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-fishbone.md) |
+| [Source](../../../skills/locus-draw/assets/types/fishbone/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/fishbone/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/fishbone/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-fishbone.md) | [Source](../../../skills/locus-draw/assets/types/fishbone/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/fishbone/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/fishbone/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-fishbone.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-fishbone.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-fishbone.md)
 
 ### PlantUML build
 
@@ -49,7 +49,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/fishbone/plan
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-fishbone.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-fishbone.md)
 
 ### JavaScript build
 

@@ -2,10 +2,10 @@
 title: Package surface and distribution
 type: overview
 status: active
-updated: "2026-12-14T11:54:44Z"
-source_commit: "167f9daf6c58"
-update_event: "user_request"
-context: "changes=L files=10"
+updated: "2026-12-15T00:38:35Z"
+source_commit: "584f09ee1342"
+update_event: "sync"
+context: "changes=L files=11"
 description: "Package identity, export modes and distribution."
 ---
 
@@ -103,9 +103,9 @@ to see its options.
 
 ### Runtime tools and image export
 
-See [optional tools](../../skills/locus-draw/references/runtime.md#optional-tools)
+See [optional tools](../../skills/locus-draw/references/setup/installation.md#optional-tools)
 for `doctor`, explicit downloads and removal. Draw never installs tools in
-an npm lifecycle hook. [JS/TS export](../../skills/locus-draw/references/javascript-authoring.md#export-a-scene-and-png)
+an npm lifecycle hook. [JS/TS export](../../skills/locus-draw/references/diagrams-js/authoring.md#export-a-scene-and-png)
 prefers the official renderer. The static resvg path uses the packaged fonts,
 records `officialRestore: false` and preserves the scene without editor repair.
 
@@ -113,7 +113,7 @@ records `officialRestore: false` and preserves the scene without editor repair.
 
 `build` transfers ordinary PlantUML by default. `compile`, `preview` and
 `build --mode legacy` accept the schema-v1 dialect. Their flags, limits, outputs, exit codes
-and refusal codes are owned by [runtime setup](../../skills/locus-draw/references/runtime.md).
+and refusal codes are owned by [legacy build and preview](../../skills/locus-draw/references/legacy/build-and-preview.md).
 
 | Command | Writes |
 | --- | --- |
@@ -427,7 +427,7 @@ profile is `.locus/locus.draw.json` relative to the nearest directory with
 `--project`. If that file is missing, Draw reads the old `.locus-draw.json`
 in the same project root. The user profile is `~/.locus-draw/settings.json`.
 Create or move project profiles manually and keep style paths relative to
-their profile file. See the [settings guide](../../skills/locus-draw/references/settings.md)
+their profile file. See the [settings guide](../../skills/locus-draw/references/setup/settings.md)
 for a migration example.
 
 ```jsonc

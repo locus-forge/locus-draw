@@ -2,10 +2,10 @@
 title: Diagram layout and appearance
 type: system-design
 status: active
-updated: "2026-12-01T13:47:28Z"
-source_commit: "21665638eddb"
-update_event: "user_request"
-context: "changes=M files=8"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
+update_event: "sync"
+context: "changes=XL files=243"
 description: "Explains layout choices, card roles, proposed level offsets and connectors."
 ---
 
@@ -61,7 +61,7 @@ approaches. The elbow follows an orthogonal corridor.
 Center the action and optional technology near the arrow in the gap between
 cards. Reserve space for the longest line. Inspect the actual text bounds
 when the card width or relationship label changes. For text authoring, use
-[Draw routing controls](../../../skills/locus-draw/references/layout.md).
+[Draw routing controls](../../../skills/locus-draw/references/legacy/layout.md).
 
 ## Card types and title alignment
 
@@ -72,7 +72,7 @@ in separate fields. Keep supporting details in the source model.
 
 For choice of title alignment, font and stroke, see
 [JS/TS appearance](../../guides/javascript-authoring.md#choose-the-appearance).
-The [C4 container example](../../../skills/locus-draw/references/js/type-c4-container.md)
+The [C4 container example](../../../skills/locus-draw/references/diagrams-js/type-c4-container.md)
 shows the template appearance in a runnable example.
 
 ## Check a change

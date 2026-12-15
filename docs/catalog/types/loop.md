@@ -2,10 +2,10 @@
 title: "Loop"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "How does feedback from each release change the next hypothesis? One closed cycle and an evidence store."
 ---
 
@@ -18,13 +18,13 @@ How does feedback from each release change the next hypothesis? One closed cycle
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Loop from PlantUML](../../../skills/locus-draw/assets/types/loop/plantuml.png) | ![Loop from JavaScript](../../../skills/locus-draw/assets/types/loop/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/loop/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/loop/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/loop/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-loop.md) | [Source](../../../skills/locus-draw/assets/types/loop/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/loop/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/loop/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-loop.md) |
+| [Source](../../../skills/locus-draw/assets/types/loop/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/loop/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/loop/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-loop.md) | [Source](../../../skills/locus-draw/assets/types/loop/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/loop/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/loop/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-loop.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-loop.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-loop.md)
 
 ### PlantUML build
 
@@ -48,7 +48,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/loop/plantuml
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-loop.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-loop.md)
 
 ### JavaScript build
 

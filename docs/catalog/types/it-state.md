@@ -2,10 +2,10 @@
 title: "IT current-state"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Which team still owns a live legacy service, and what shared dependency would a migration affect? A live estate shared across two owners."
 ---
 
@@ -18,13 +18,13 @@ Which team still owns a live legacy service, and what shared dependency would a 
 | PlantUML | JavaScript |
 | --- | --- |
 | ![IT current-state from PlantUML](../../../skills/locus-draw/assets/types/it-state/plantuml.png) | ![IT current-state from JavaScript](../../../skills/locus-draw/assets/types/it-state/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/it-state/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/it-state/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/it-state/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-it-state.md) | [Source](../../../skills/locus-draw/assets/types/it-state/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/it-state/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/it-state/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-it-state.md) |
+| [Source](../../../skills/locus-draw/assets/types/it-state/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/it-state/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/it-state/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-it-state.md) | [Source](../../../skills/locus-draw/assets/types/it-state/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/it-state/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/it-state/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-it-state.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-it-state.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-it-state.md)
 
 ### PlantUML build
 
@@ -49,7 +49,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/it-state/plan
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-it-state.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-it-state.md)
 
 ### JavaScript build
 

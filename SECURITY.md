@@ -9,7 +9,7 @@ in [GitHub issues](https://github.com/locus-forge/locus-draw/issues).
 JavaScript and TypeScript author files execute as local code. Run trusted
 sources. The default PlantUML transfer admits literal local includes under
 the source directory and bundled resources, then renders the expanded source
-in PlantUML's sandbox. See the [transfer rules](skills/locus-draw/references/transfer.md)
+in PlantUML's sandbox. See the [transfer rules](skills/locus-draw/references/diagrams-plantuml/authoring.md)
 for supported reads and refusals. The legacy schema-v1 parser recognizes
 supported include declarations without evaluating their files.
 

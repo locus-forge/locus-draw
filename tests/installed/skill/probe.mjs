@@ -79,7 +79,8 @@ while (pending.length) {
     if (!reached.has(destination)) { reached.add(destination); pending.push(destination); }
   }
 }
-assert.ok(main.includes('(references/icon-catalog.md)'));
+assert.ok(main.includes('(references/index.md)'), 'Link the sole root reference index from SKILL.md.');
+assert.ok(main.includes('(references/setup/icon-catalog.md)'), 'Link the icon catalog directly from SKILL.md.');
 for (const file of files) {
   if (file.endsWith('.md')) assert.ok(reached.has(file), 'Orphan technical page ' + file);
   if (await checkImage(file)) images++;
@@ -140,7 +141,7 @@ if (!skipPlantuml) {
   assert.equal(version.status, 0, version.stderr);
 }
 let nativeExamples = 0;
-const catalogPath = 'references/diagram-types.md';
+const catalogPath = 'references/composition-types/index.md';
 assert.ok(main.includes(`(${catalogPath})`), 'Link the complete catalog from the installed skill.');
 const catalog = await readFile(new URL(catalogPath, skill), 'utf8');
 const categoryRows = [...catalog.matchAll(/^\| <a id="([a-z0-9-]+)"><\/a>([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$/gm)];
@@ -157,6 +158,7 @@ const aliases = new Map(Object.entries({
   flowchart: ['branching-process'], state: ['state-machine'], er: ['entity-relationship'],
   tree: ['task-tree'], process: ['linear-process', 'staged-process'],
 }));
+const routeDirs = { plantuml: 'diagrams-plantuml', js: 'diagrams-js' };
 const declared = { plantuml: new Set(), js: new Set() };
 for (const [, key, , , plantumlCell, jsCell] of categoryRows) {
   assert.ok(plantumlCell !== '—' || jsCell !== '—', `${key}: missing authoring route`);
@@ -164,8 +166,8 @@ for (const [, key, , , plantumlCell, jsCell] of categoryRows) {
     if (cell === '—') continue;
     const slugs = [];
     for (const link of cell.split(' · ')) {
-      const [, folder, file] = link.match(/^\[[^\]]+\]\((plantuml|js)\/(type-[a-z0-9-]+\.md)\)$/) ?? [];
-      assert.equal(folder, route, `${key}: invalid ${route} link ${link}`);
+      const [, folder, file] = link.match(/^\[[^\]]+\]\(\.\.\/(diagrams-plantuml|diagrams-js)\/(type-[a-z0-9-]+\.md)\)$/) ?? [];
+      assert.equal(folder, routeDirs[route], `${key}: invalid ${route} link ${link}`);
       slugs.push(file.slice(5, -3));
       declared[route].add(file);
     }
@@ -210,13 +212,20 @@ for (const [route, source, fence] of [
   ['plantuml', 'plantuml.puml', 'plantuml'],
   ['js', 'draw-code.mjs', 'js'],
 ]) {
-  const pages = (await readdir(new URL(`references/${route}/`, skill))).sort();
-  assert.deepEqual(pages, [...declared[route]].sort(), `Every ${route} page must have an entry in the catalog.`);
+  const routeDir = routeDirs[route];
+  const pages = (await readdir(new URL(`references/${routeDir}/`, skill)))
+    .filter(file => file.startsWith('type-') && file.endsWith('.md'))
+    .sort();
+  assert.deepEqual(pages, [...declared[route]].sort(), `Every ${route} type page must have an entry in the catalog.`);
   typeReferences += pages.length;
   for (const file of pages) {
     assert.match(file, /^type-[a-z0-9-]+\.md$/);
-    const path = `references/${route}/${file}`;
+    const path = `references/${routeDir}/${file}`;
     const page = await readFile(new URL(path, skill), 'utf8');
+    const paired = route === 'js' ? 'plantuml' : 'js';
+    if (declared[paired].has(file)) {
+      assert.ok(page.includes(`(../${routeDirs[paired]}/${file})`), `Missing link to the ${paired} version of ${path}`);
+    }
     assert.deepEqual([...page.matchAll(/^## (.+)$/gm)].map(match => match[1]), sections, path);
     const slug = file.slice(5, -3);
     const asset = `assets/types/${slug}/${source.split('.')[0]}`;
@@ -273,14 +282,25 @@ for (const [slug, artifacts] of expectedAssets) {
   assert.deepEqual(packaged.sort(), artifacts.sort(), `${slug}: ship the artifacts for each declared route`);
 }
 for (const path of [
-  'references/javascript-authoring.md',
-  'references/javascript-layout.md',
-  'references/semantic-templates.md',
+  'references/index.md',
+  'references/explanations/index.md',
+  'references/composition-types/index.md',
+  'references/composition-types/view-conventions.md',
+  'references/setup/icon-catalog.md',
+  'references/diagrams-js/authoring.md',
+  'references/diagrams-js/layout.md',
+  'references/diagrams-js/semantic-templates.md',
+  'references/diagrams-js/tree-authoring.md',
+  'references/diagrams-js/callouts.md',
+  'references/diagrams-js/dependency-and-sequence.md',
+  'references/diagrams-plantuml/authoring.md',
+  'references/legacy/plantuml-macros.md',
+  'references/legacy/source-schema.md',
 ]) {
-  assert.ok(reached.has(fileURLToPath(new URL(path, skill))), `Missing linked JS/TS resource: ${path}`);
+  assert.ok(reached.has(fileURLToPath(new URL(path, skill))), `Missing linked skill resource: ${path}`);
 }
-const language = await readFile(new URL('references/plantuml.md', skill), 'utf8');
-const schema = await readFile(new URL('references/source-schema.md', skill), 'utf8');
+const language = await readFile(new URL('references/legacy/plantuml-macros.md', skill), 'utf8');
+const schema = await readFile(new URL('references/legacy/source-schema.md', skill), 'utf8');
 for (const section of ['## Identity', '## Order', '## Closed tags', '## Extension reference', '## Diagnostics', '## Printing back']) {
   assert.ok(language.includes(section), section);
 }

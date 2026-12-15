@@ -2,10 +2,10 @@
 title: "Exploded axonometric"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "In what order do the separated parts fit together? Rectangular parts along a common vertical axis."
 ---
 
@@ -18,13 +18,13 @@ In what order do the separated parts fit together? Rectangular parts along a com
 | JavaScript |
 | --- |
 | ![Exploded axonometric from JavaScript](../../../skills/locus-draw/assets/types/exploded/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/exploded/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/exploded/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/exploded/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-exploded.md) |
+| [Source](../../../skills/locus-draw/assets/types/exploded/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/exploded/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/exploded/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-exploded.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). Use a new output path.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-exploded.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-exploded.md)
 
 ### JavaScript build
 

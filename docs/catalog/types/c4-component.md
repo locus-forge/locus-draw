@@ -2,10 +2,10 @@
 title: "C4 Component"
 type: guide
 status: active
-updated: "2026-12-12T00:41:43Z"
-source_commit: "5689a0ba4576"
-update_event: "user_request"
-context: "changes=XL files=381 task=T-26"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
+update_event: "sync"
+context: "changes=XL files=243"
 description: "Which components handle the request inside the container, and which calls cross its boundary?"
 ---
 
@@ -18,13 +18,13 @@ Which components handle the request inside the container, and which calls cross 
 | PlantUML | JavaScript |
 | --- | --- |
 | ![C4 Component from PlantUML](../../../skills/locus-draw/assets/types/c4-component/plantuml.png) | ![C4 Component from JavaScript](../../../skills/locus-draw/assets/types/c4-component/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/c4-component/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/c4-component/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/c4-component/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-c4-component.md) | [Source](../../../skills/locus-draw/assets/types/c4-component/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/c4-component/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/c4-component/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-c4-component.md) |
+| [Source](../../../skills/locus-draw/assets/types/c4-component/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/c4-component/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/c4-component/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-c4-component.md) | [Source](../../../skills/locus-draw/assets/types/c4-component/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/c4-component/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/c4-component/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-c4-component.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-c4-component.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-c4-component.md)
 
 ### PlantUML build
 
@@ -56,7 +56,7 @@ Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/c4-component/plan
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-c4-component.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-c4-component.md)
 
 ### JavaScript build
 

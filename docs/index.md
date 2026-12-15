@@ -2,10 +2,10 @@
 title: Locus Draw documentation
 type: index
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Directs readers to authoring guides, interface contracts and system design."
 ---
 
@@ -22,13 +22,13 @@ can also export an authored scene and a PNG with `Scene.export()`.
 - [Use the bundled icons](guides/icon-packs.md) — inspect, search and place the four built-in packs and configured icons.
 - [Build custom asset packs and libraries](guides/custom-libraries.md) — combine local SVG/PNG packs, JS card helpers, and companion domain skills.
 - [Diagram examples](catalog/README.md) — compare outputs, inspect sources and rebuild editable scenes.
-- [Agent skill](../skills/locus-draw/SKILL.md) — choose a route and check the result.
+- [Agent skill](../skills/locus-draw/SKILL.md) — follow the workflow or look up a topic in the [reference index](../skills/locus-draw/references/index.md).
 
 ## Look up a contract
 
 - [Package and commands](contracts/package.md) — installation surface, CLI and exports.
 - [Locus Draw Library](contracts/library/library.md) — portable library directory layout, `library.json` v1 manifest, conventional discovery, and read-only CLI.
-- [PlantUML syntax](../skills/locus-draw/references/plantuml.md), [JSON source schema](../skills/locus-draw/references/source-schema.md) and [CLI outputs](../skills/locus-draw/references/runtime.md) — the Draw text route.
+- [Legacy C4 macros](../skills/locus-draw/references/legacy/plantuml-macros.md), [JSON source schema](../skills/locus-draw/references/legacy/source-schema.md) and [CLI outputs](../skills/locus-draw/references/legacy/build-and-preview.md) — maintain existing sources.
 - [JS/TS API](contracts/api.md) and [semantic templates](contracts/semantic-templates.md) — functions, input fields and editable scene limits.
 - [Semantic redraw](contracts/semantic-redraw.md) — reproduce an existing architecture as an editable view.
 - [Source admission](contracts/source.md), [scene conversion](contracts/scene.md) and [shared graph layout](contracts/graph-layout.md) — application integration.

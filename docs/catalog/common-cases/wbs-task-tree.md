@@ -2,10 +2,10 @@
 title: "Work breakdown with a prerequisite"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Read the hanging leaves by branch, then follow the cross-branch prerequisite separately from the hierarchy."
 ---
 
@@ -18,9 +18,9 @@ Read the hanging leaves by branch, then follow the cross-branch prerequisite sep
 | JavaScript |
 | --- |
 | ![Work breakdown with a prerequisite from JavaScript](../../../skills/locus-draw/assets/common-cases/wbs-task-tree.png) |
-| [Source](../../../skills/locus-draw/assets/common-cases/wbs-task-tree.mjs) · [Scene](../../../skills/locus-draw/assets/common-cases/wbs-task-tree.excalidraw) · [PNG](../../../skills/locus-draw/assets/common-cases/wbs-task-tree.png) · [Reference](../../../skills/locus-draw/references/tree-authoring.md) |
+| [Source](../../../skills/locus-draw/assets/common-cases/wbs-task-tree.mjs) · [Scene](../../../skills/locus-draw/assets/common-cases/wbs-task-tree.excalidraw) · [PNG](../../../skills/locus-draw/assets/common-cases/wbs-task-tree.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/tree-authoring.md) |
 
-From a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
+From a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"

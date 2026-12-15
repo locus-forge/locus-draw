@@ -2,10 +2,10 @@
 title: Bundled icon packs
 type: overview
 status: active
-updated: "2026-12-12T00:41:44Z"
-source_commit: "5689a0ba4576"
-update_event: "user_request"
-context: "changes=XL files=381 task=T-26"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
+update_event: "sync"
+context: "changes=XL files=243"
 description: "Find icons by meaning and move from search results to the matching registry."
 ---
 
@@ -17,7 +17,7 @@ description: "Find icons by meaning and move from search results to the matching
 
 Keep C4 silhouettes and database cylinders when they already communicate the role.
 For a regular JS card using `AssetRegistry.bundled("tech")`, place `database-sql`
-or `api-plug` directly. [Common architecture IDs](../../skills/locus-draw/references/icon-catalog.md#use-a-known-icon-first)
+or `api-plug` directly. [Common architecture IDs](../../skills/locus-draw/references/setup/icon-catalog.md#use-a-known-icon-first)
 cover other frequent roles. Only search for concepts that still need a match.
 
 ## Search by role or group
@@ -38,7 +38,7 @@ npx --no-install locus-draw assets --pack tech show load-balancer
 
 Repeat `--pack` to restrict the search or use `all` alone. Use `--group` for one group and `--project` to select a project. Quote multiword descriptions and use positive integer limits. A blank concept fails the whole command. Always specify a page size for JSON lists.
 
-Never place rank 1 automatically. Check the description, then use the bare ID with `show` to verify the group and filename. Try a synonym or omit the icon if it is ambiguous. For mixed packs and strict C4, follow the [identifier rules](../../skills/locus-draw/references/icon-catalog.md#choose-the-right-identifier).
+Never place rank 1 automatically. Check the description, then use the bare ID with `show` to verify the group and filename. Try a synonym or omit the icon if it is ambiguous. For mixed packs and strict C4, follow the [identifier rules](../../skills/locus-draw/references/setup/icon-catalog.md#choose-the-right-identifier).
 
 ## Migrate search consumers
 
