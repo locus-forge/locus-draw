@@ -87,15 +87,20 @@ describe("return connectors", () => {
     expect(absolute(arrow)).toHaveLength(points.length);
   });
 
-  it("takes the free corridor when an obstacle blocks the exit to the outer lane", () => {
+  it.each([
+    { name: "wide gap", obstacles: [new Bounds(140, 245, 100, 70)] },
+    { name: "narrow gap", obstacles: [new Bounds(120, 240, 80, 80)] },
+    { name: "distant obstacle spanning both cards", obstacles: [new Bounds(140, 240, 80, 80), new Bounds(0, 700, 250, 40)] },
+  ])("uses a free return lane when the outer exit is blocked ($name)", ({ obstacles }) => {
     const scene = new Scene();
-    const obstacle = new Bounds(140, 245, 100, 70);
     const { points } = layout.connectRouted(scene, card(scene, 0, 260), card(scene, 0, 0), {
-      from: "right", to: "right", obstacles: [obstacle],
+      from: "right", to: "right", obstacles,
     });
     expect(points[1][0]).toBeGreaterThan(100);
     expect(points.at(-2)![0]).toBeGreaterThan(100);
-    expect(polylineIntersectsBounds(points, inflateBounds(obstacle, 6))).toBe(false);
+    for (const obstacle of obstacles) {
+      expect(polylineIntersectsBounds(points, inflateBounds(obstacle, 6))).toBe(false);
+    }
   });
 
   it.each(["right", "left", "top", "bottom"] as const)("bypasses the nearer card when both %s ports face along the same line", (side) => {

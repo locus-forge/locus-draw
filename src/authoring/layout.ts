@@ -2475,9 +2475,19 @@ function routedConnectionPoints(
     const horizontal = from.side === "right" || from.side === "left";
     const sign = from.side === "right" || from.side === "bottom" ? 1 : -1;
     const cards = unionBounds([source, target]);
-    const spans = [cards, ...obstacles].map((box): [number, number] =>
+    // Only obstacles between the ports can rule out a parallel lane.
+    // Check the complete route, including its turns, against every obstacle below.
+    const cross = horizontal ? 1 : 0;
+    const start = anchor(source, from)[cross];
+    const end = anchor(target, to)[cross];
+    const low = Math.min(start, end) - clearance;
+    const high = Math.max(start, end) + clearance;
+    const nearby = obstacles.filter((box) => horizontal
+      ? box.bottom >= low && box.top <= high
+      : box.right >= low && box.left <= high);
+    const spans = [cards, ...nearby].map((box): [number, number] =>
       horizontal ? [box.left, box.right] : [box.top, box.bottom]);
-    for (const lane of clearCorridors(spans, cards[from.side])) {
+    for (const lane of clearCorridors(spans, cards[from.side], 2 * clearance)) {
       const outerGap = sign * (lane - cards[from.side]);
       if (outerGap <= 0) continue;
       const route = outerConnectionPoints(source, target, from, to, { routeBounds: cards, outerGap }, obstacles);
@@ -2735,7 +2745,7 @@ function ringRoutes(source: Bounds, target: Bounds, options: ConnectOptions, obs
  * (plus a margin past the extremes), sorted nearest-first to `near`. Used to
  * place a Z-route's mid-line in a band gap rather than across a band.
  */
-function clearCorridors(intervals: Array<[number, number]>, near: number): number[] {
+function clearCorridors(intervals: Array<[number, number]>, near: number, minGap = 28): number[] {
   if (intervals.length === 0) {
     return [];
   }
@@ -2754,7 +2764,7 @@ function clearCorridors(intervals: Array<[number, number]>, near: number): numbe
   for (let i = 1; i < merged.length; i += 1) {
     const gapLo = merged[i - 1][1];
     const gapHi = merged[i][0];
-    if (gapHi - gapLo >= margin) {
+    if (gapHi - gapLo >= minGap) {
       corridors.push((gapLo + gapHi) / 2);
     }
   }
