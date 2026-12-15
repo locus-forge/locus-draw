@@ -1,0 +1,20 @@
+version = 1
+title = "How Locus Draw works"
+entry = { map = "overview/overview.locus-map.json", view = "overview" }
+order = ["overview", "plantuml", "scene"]
+
+[[links]]
+from = { map = "overview/overview.locus-map.json", view = "overview", trigger = "cli" }
+to = { map = "plantuml/plantuml.locus-map.json", view = "plantuml" }
+
+[[links]]
+from = { map = "overview/overview.locus-map.json", view = "overview", trigger = "scene" }
+to = { map = "scene/scene.locus-map.json", view = "scene" }
+
+[[links]]
+from = { map = "plantuml/plantuml.locus-map.json", view = "plantuml", trigger = "start" }
+to = { map = "overview/overview.locus-map.json", view = "overview", node = "cli" }
+
+[[links]]
+from = { map = "scene/scene.locus-map.json", view = "scene", trigger = "compose" }
+to = { map = "overview/overview.locus-map.json", view = "overview", node = "scene" }

@@ -1,0 +1,7 @@
+@startuml
+rectangle "Booking form" as form
+rectangle "Booking API" as api
+form --> api : Reserve seat
+'draw: grid step (122, 105)
+'draw: place api at (2, 1)
+@enduml
