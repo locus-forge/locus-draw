@@ -2,10 +2,10 @@
 title: JavaScript/TypeScript authoring
 type: guide
 status: active
-updated: "2026-11-30T22:43:46Z"
-source_commit: "3ff7bcaf3f36"
-update_event: "user_request"
-context: "changes=L files=17"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
+update_event: "sync"
+context: "changes=XL files=243"
 description: "Links to the installed JavaScript/TypeScript guide and explains the library boundary."
 ---
 
@@ -61,10 +61,10 @@ extraction remain later work. Saved scenes are admitted without automatic
 re-layout. These local source changes do not imply that the new API is already
 published on npm.
 
-[authoring]: ../../skills/locus-draw/references/javascript-authoring.md
-[appearance]: ../../skills/locus-draw/references/javascript-authoring.md#choose-the-appearance
-[trees]: ../../skills/locus-draw/references/javascript-layout.md#tree-layout-and-data-only-specs
-[tree-cli]: ../../skills/locus-draw/references/javascript-layout.md#data-only-cli-fallback
+[authoring]: ../../skills/locus-draw/references/diagrams-js/authoring.md
+[appearance]: ../../skills/locus-draw/references/diagrams-js/style.md
+[trees]: ../../skills/locus-draw/references/diagrams-js/layout.md#tree-layout-and-data-only-specs
+[tree-cli]: ../../skills/locus-draw/references/diagrams-js/layout.md#data-only-cli-fallback
 
-[export]: ../../skills/locus-draw/references/javascript-authoring.md#export-a-scene-and-png
-[svg-reuse]: ../../skills/locus-draw/references/javascript-authoring.md#reuse-an-svg-diagram
+[export]: ../../skills/locus-draw/references/diagrams-js/authoring.md#export-a-scene-and-png
+[svg-reuse]: ../../skills/locus-draw/references/diagrams-js/authoring.md#reuse-an-svg-diagram

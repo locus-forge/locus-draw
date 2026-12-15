@@ -2,10 +2,10 @@
 title: "Bar chart"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "How do resolved tickets compare across queues on a common count scale? Nonnegative counts on a zero baseline."
 ---
 
@@ -18,13 +18,13 @@ How do resolved tickets compare across queues on a common count scale? Nonnegati
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Bar chart from PlantUML](../../../skills/locus-draw/assets/types/bar/plantuml.png) | ![Bar chart from JavaScript](../../../skills/locus-draw/assets/types/bar/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/bar/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/bar/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/bar/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-bar.md) | [Source](../../../skills/locus-draw/assets/types/bar/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/bar/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/bar/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-bar.md) |
+| [Source](../../../skills/locus-draw/assets/types/bar/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/bar/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/bar/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-bar.md) | [Source](../../../skills/locus-draw/assets/types/bar/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/bar/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/bar/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-bar.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-bar.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-bar.md)
 
 ### PlantUML build
 
@@ -47,7 +47,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/bar/plantuml.
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-bar.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-bar.md)
 
 ### JavaScript build
 

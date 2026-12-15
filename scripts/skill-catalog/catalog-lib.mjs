@@ -14,6 +14,7 @@ export const GENERATED_DOCS_CATALOG_PATHS = Object.freeze([
 
 const PNG_HEADER = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const ASSET_NAME = Object.freeze({ plantuml: "plantuml.puml", js: "draw-code.mjs" });
+const ROUTE_DIR = Object.freeze({ plantuml: "diagrams-plantuml", js: "diagrams-js" });
 function toPosix(filePath) {
   return filePath.replaceAll("\\", "/");
 }
@@ -388,7 +389,7 @@ function buildRenderers({ javascriptAuthoring, transferGuide, packageContract })
       name: "Self-contained HTML/SVG renderer",
       kind: "Pure Node · no Chromium",
       summary: htmlIntro,
-      guidePath: "skills/locus-draw/references/javascript-authoring.md",
+      guidePath: "skills/locus-draw/references/diagrams-js/authoring.md",
       guideAnchor: "export-self-contained-html",
       contractPath: packageContract ? "docs/contracts/package.md" : undefined,
       themes: htmlThemes,
@@ -401,7 +402,7 @@ function buildRenderers({ javascriptAuthoring, transferGuide, packageContract })
       name: "Editable Excalidraw & PNG/SVG export",
       kind: "Official Excalidraw renderer",
       summary: `${exportIntro} Supports scene.write() for editable .excalidraw scenes and scene.export(outDir, { svg: true }) or locus-draw build for verified PNG, SVG, and diagnostics.`,
-      guidePath: "skills/locus-draw/references/javascript-authoring.md",
+      guidePath: "skills/locus-draw/references/diagrams-js/authoring.md",
       guideAnchor: "export-a-scene-and-png",
       contractPath: packageContract ? "docs/contracts/package.md" : undefined,
       themes: ["handwritten", "default", "draw"],
@@ -418,7 +419,7 @@ function buildRenderers({ javascriptAuthoring, transferGuide, packageContract })
       name: "Native PlantUML PNG/SVG",
       kind: "PlantUML CLI",
       summary: nativeIntro,
-      guidePath: "skills/locus-draw/references/transfer.md",
+      guidePath: "skills/locus-draw/references/diagrams-plantuml/authoring.md",
       guideAnchor: "native-png",
       contractPath: packageContract ? "docs/contracts/package.md" : undefined,
       themes: ["plantuml", "draw-style.iuml"],
@@ -673,9 +674,9 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
   const refsRoot = join(skillRoot, "references");
   const readUtf8 = readUtf8Lf;
 
-  const diagramTypesMarkdown = await readUtf8(join(refsRoot, "diagram-types.md"));
-  const transferGuide = await readUtf8(join(refsRoot, "transfer.md"));
-  const javascriptAuthoring = await readUtf8(join(refsRoot, "javascript-authoring.md"));
+  const diagramTypesMarkdown = await readUtf8(join(refsRoot, "composition-types/index.md"));
+  const transferGuide = await readUtf8(join(refsRoot, "diagrams-plantuml/authoring.md"));
+  const javascriptAuthoring = await readUtf8(join(refsRoot, "diagrams-js/authoring.md"));
   const packageContract = existsSync(join(resolvedRoot, "docs/contracts/package.md"))
     ? await readUtf8(join(resolvedRoot, "docs/contracts/package.md"))
     : "";
@@ -700,13 +701,13 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
     const cells = line.split(" | ");
     const heading = /^\| <a id="([^"]+)"><\/a>(.+)$/.exec(cells[0]);
     if (!currentFamily || !heading || cells.length !== 4) {
-      throw new Error(`Invalid diagram-types.md row: ${line}`);
+      throw new Error(`Invalid composition-types/index.md row: ${line}`);
     }
     const [, key, rawName] = heading;
     const name = rawName.trim();
     const readerQuestion = normalizeInlineMarkdown(cells[1]);
     if (!readerQuestion) {
-      throw new Error(`Missing reader question for category ${key} in diagram-types.md`);
+      throw new Error(`Missing reader question for category ${key} in composition-types/index.md`);
     }
 
     const cases = new Map();
@@ -722,12 +723,12 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
       routesPresent.add(route);
 
       for (const refLink of rawCell.split(" · ")) {
-        const refMatch = /^\[([^\]]+)\]\((plantuml|js)\/type-([a-z0-9-]+)\.md\)$/.exec(refLink.trim());
-        if (!refMatch || refMatch[2] !== route) {
+        const refMatch = /^\[([^\]]+)\]\(\.\.\/(diagrams-plantuml|diagrams-js)\/type-([a-z0-9-]+)\.md\)$/.exec(refLink.trim());
+        if (!refMatch || refMatch[2] !== ROUTE_DIR[route]) {
           throw new Error(`Unexpected route link for ${name}: ${refLink}`);
         }
-        const [, linkLabel, , slug] = refMatch;
-        const relRefPath = `${route}/type-${slug}.md`;
+        const [, linkLabel, routeDir, slug] = refMatch;
+        const relRefPath = `${routeDir}/type-${slug}.md`;
         declaredRoutes[route].add(`type-${slug}.md`);
 
         const guideAbsPath = join(refsRoot, relRefPath);
@@ -800,7 +801,7 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
     }
 
     if (!cases.size || categories.some((item) => item.key === key)) {
-      throw new Error(`Invalid or duplicate category in diagram-types.md: ${key}`);
+      throw new Error(`Invalid or duplicate category in composition-types/index.md: ${key}`);
     }
 
     const routes = [...routesPresent].sort((a, b) => (a === "plantuml" ? -1 : b === "plantuml" ? 1 : 0));
@@ -860,15 +861,16 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
 
   if (!categories.length) throw new Error("Empty diagram type catalog.");
 
-  // Ensure every type-*.md file under references/plantuml and references/js is declared in diagram-types.md.
+  // Ensure every type-*.md file under references/diagrams-plantuml and references/diagrams-js is declared in composition-types/index.md.
   for (const route of ["plantuml", "js"]) {
-    const onDisk = (await readdir(join(refsRoot, route)))
-      .filter((file) => file.endsWith(".md"))
+    const routeDir = ROUTE_DIR[route];
+    const onDisk = (await readdir(join(refsRoot, routeDir)))
+      .filter((file) => file.startsWith("type-") && file.endsWith(".md"))
       .sort((a, b) => a.localeCompare(b, "en"));
     const declared = [...declaredRoutes[route]].sort((a, b) => a.localeCompare(b, "en"));
     if (onDisk.length !== declared.length || onDisk.some((file, index) => file !== declared[index])) {
       throw new Error(
-        `Route reference mismatch for ${route}: disk has ${onDisk.length} files, diagram-types.md declares ${declared.length}.`,
+        `Route reference mismatch for ${route}: disk has ${onDisk.length} files, composition-types/index.md declares ${declared.length}.`,
       );
     }
   }

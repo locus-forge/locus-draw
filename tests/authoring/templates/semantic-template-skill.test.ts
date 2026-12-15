@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { buildDiagramSpec, validateDiagramSpec } from "../../../src/index.js";
 
 const REPO_ROOT = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
-const REFERENCE_PATH = join(REPO_ROOT, "skills", "locus-draw", "references", "semantic-templates.md");
+const REFERENCE_PATH = join(REPO_ROOT, "skills", "locus-draw", "references", "diagrams-js", "semantic-templates.md");
 
 function readReference(): string {
   return readFileSync(REFERENCE_PATH, "utf8");
@@ -102,7 +102,7 @@ describe("strict semantic-template reference", () => {
     }>;
     const paths = report[0].files.map((file) => file.path);
     expect(paths).toContain(
-      "skills/locus-draw/references/semantic-templates.md",
+      "skills/locus-draw/references/diagrams-js/semantic-templates.md",
     );
     expect(paths).not.toContain("tests/fixtures/agent-workflow-gallery/README.md");
   });

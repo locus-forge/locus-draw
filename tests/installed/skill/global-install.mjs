@@ -31,7 +31,7 @@ try {
   assert.deepEqual(Object.keys(manifest.scripts), ["postinstall"]);
   assert.equal(JSON.parse(readFileSync(join(skill, ".locus-draw-managed.json"), "utf8")).packageVersion, manifest.version);
   const bundled = join(pkg, "skills", "locus-draw");
-  for (const file of ["SKILL.md", "references/runtime.md", "assets/locus-map.puml"]) {
+  for (const file of ["SKILL.md", "references/index.md", "references/setup/installation.md", "assets/locus-map.puml"]) {
     assert.deepEqual(readFileSync(join(skill, file)), readFileSync(join(bundled, file)), file);
   }
   console.log("Global npm installed the Draw skill and its resources. Local npm left both skill directories untouched.");

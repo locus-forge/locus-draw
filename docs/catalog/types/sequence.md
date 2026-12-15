@@ -2,10 +2,10 @@
 title: "Sequence"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Who calls whom and which response returns first? Calls and responses between named participants."
 ---
 
@@ -18,13 +18,13 @@ Who calls whom and which response returns first? Calls and responses between nam
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Sequence from PlantUML](../../../skills/locus-draw/assets/types/sequence/plantuml.png) | ![Sequence from JavaScript](../../../skills/locus-draw/assets/types/sequence/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/sequence/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/sequence/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/sequence/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-sequence.md) | [Source](../../../skills/locus-draw/assets/types/sequence/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/sequence/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/sequence/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-sequence.md) |
+| [Source](../../../skills/locus-draw/assets/types/sequence/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/sequence/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/sequence/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-sequence.md) | [Source](../../../skills/locus-draw/assets/types/sequence/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/sequence/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/sequence/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-sequence.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-sequence.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-sequence.md)
 
 ### PlantUML build
 
@@ -58,7 +58,7 @@ Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/sequence/plantuml
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-sequence.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-sequence.md)
 
 ### JavaScript build
 

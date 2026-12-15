@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-12-06T00:21:42Z"
-source_commit: "56a640242adf"
-update_event: "user_request"
-context: "changes=L files=17"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
+update_event: "sync"
+context: "changes=XL files=243"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -69,7 +69,7 @@ the export while the original scene and file references keep their canonical IDs
 Catalog images use the `icon-image` part. Original artwork uses `draw-icon:v1:<id>`.
 Tinted monoline artwork uses `draw-icon:v1:<id>:<rrggbb>`, with lowercase hex digits.
 Pass the file key to `catalogIconForFile` from `assets/browser` to recover its ID and ink.
-[Authoring fields and examples](../../skills/locus-draw/references/node-appearance.md)
+[Authoring fields and examples](../../skills/locus-draw/references/legacy/node-appearance.md)
 
 The editorial markers select distinct native templates: v1 retains its outlined
 tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifiers,

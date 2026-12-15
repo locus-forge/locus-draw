@@ -2,10 +2,10 @@
 title: "Service blueprint"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "What does a customer see during booking and which hidden work supplies the result? One visible-to-hidden boundary and handoff."
 ---
 
@@ -18,13 +18,13 @@ What does a customer see during booking and which hidden work supplies the resul
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Service blueprint from PlantUML](../../../skills/locus-draw/assets/types/service-blueprint/plantuml.png) | ![Service blueprint from JavaScript](../../../skills/locus-draw/assets/types/service-blueprint/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/service-blueprint/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/service-blueprint/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/service-blueprint/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-service-blueprint.md) | [Source](../../../skills/locus-draw/assets/types/service-blueprint/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/service-blueprint/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/service-blueprint/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-service-blueprint.md) |
+| [Source](../../../skills/locus-draw/assets/types/service-blueprint/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/service-blueprint/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/service-blueprint/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-service-blueprint.md) | [Source](../../../skills/locus-draw/assets/types/service-blueprint/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/service-blueprint/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/service-blueprint/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-service-blueprint.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-service-blueprint.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-service-blueprint.md)
 
 ### PlantUML build
 
@@ -51,7 +51,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/service-bluep
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-service-blueprint.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-service-blueprint.md)
 
 ### JavaScript build
 
