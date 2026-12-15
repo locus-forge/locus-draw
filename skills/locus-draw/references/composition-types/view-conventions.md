@@ -11,6 +11,11 @@ For “How does this system work?”, also show who owns the state, what changes
 which rule affects the outcome and where the result returns. Add a trace in
 a separate view when permitted.
 
+Choose each view for the question it answers. For a drawing tool, show stable
+dependencies in a structural view, one request and its replies in a sequence,
+and the conditions for each export in a branching workflow. The presence of
+several export options does not rule out a sequence for one selected request.
+
 Reuse entity IDs across views. Give each dependency one identity and each
 message its own place in the exchange. The [reservation exercise](../diagrams-js/dependency-and-sequence.md#one-dependency-two-calls)
 shows two calls across one dependency. A static overview and a detail can
@@ -23,6 +28,11 @@ Identify the part that the detail expands.
 - **Container** shows runtime units and stores within one system.
 - **Component** opens one container. Keep owned libraries inside it and
   separately running databases and services outside it.
+
+Keep participants, operations and implementation details at the right level.
+For example, an agent calls the `locus-draw` CLI. Label the call with the
+`build` subcommand. Show an internal function such as `legacyBuild()` only
+when the reader needs the implementation of that route.
 
 Use a dashed boundary for a real ownership or runtime limit. Name what it
 encloses, for example “Shop backend · one Node.js process”. Keep stores
@@ -45,6 +55,10 @@ See [C4 in JavaScript](../diagrams-js/type-c4-container.md) or
   Name the payload at every transition and identify the durable store.
 - **Sequence** — keep lifelines visible. Give each message, self-message or phase
   divider its own row. Distinguish calls from returns and keep labels clear of lifelines.
+  When a participant acts locally, draw a self-message back to its own lifeline.
+  Attach explanatory notes to the message or participant they describe.
+  For a walkthrough, number the messages in reading order, including self-messages
+  and replies. Leave notes outside the count.
   Use the [sequence guides](index.md#sequence) for message order and template limits.
 
 ## Task hierarchies
