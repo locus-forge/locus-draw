@@ -2,49 +2,71 @@
 title: From source to scene
 type: system-design
 status: active
-updated: "2026-12-15T02:27:42Z"
-source_commit: "e5a55b67e1d3"
+updated: "2026-12-15T12:52:27Z"
+source_commit: "d07063191bb2"
 update_event: "user_request"
-context: "changes=M files=8"
-description: "Explains where Draw gets its layout, how it checks transferred pages and how a Scene becomes a file, image or HTML viewer."
+context: "changes=M files=6"
+description: "Traces a user prompt through an AI agent, the Draw CLI and PlantUML to an editable diagram. Explains direct Scene exports."
 ---
 
 # From source to scene
 
-PlantUML calculates the layout for a default `locus-draw build`. Draw converts
-the SVG pages into editable Excalidraw elements. A legacy build starts with a
-v1 model and lets Draw place the elements. In JavaScript or TypeScript, the
-author composes a `Scene` directly.
+An AI agent receives the user's prompt and follows the [Draw skill](../../../skills/locus-draw/SKILL.md)
+to choose a diagram and prepare its source. In this example the user asks for a
+seat reservation diagram in PlantUML, a PNG and an editable copy. The agent
+writes `reservation.puml` and passes the file path to the `locus-draw`
+command-line tool.
 
-![PlantUML pages, v1 models and JavaScript scenes enter the browser exporter through different paths](resources/maps/overview.png)
+![The user asks an agent for a diagram. The agent prepares a PlantUML file, runs the Draw CLI, checks the PNG and editable scene, and returns both files.](resources/maps/overview.png)
 
-[Overview source](resources/maps/overview.puml) · [PlantUML transfer](#plantuml-transfer-sequence) · [Scene outputs](#javascript-and-typescript-outputs) · [Open the maps in Locus Map](#open-the-maps-in-locus-map)
+[Sequence source](resources/maps/overview.mjs) · [Participants and messages](resources/maps/overview.data.json) · [Open the maps in Locus Map](#open-the-maps-in-locus-map)
 
-Read the [package contract](../../contracts/package.md) for supported commands
-and outputs, the [scene contract](../../contracts/scene.md) for the application
-API and [diagram layout and appearance](../layout-rendering/layout-rendering.md)
-for the rules that shape Draw-authored layouts.
+The agent runs the `build` subcommand. To try the same exchange yourself,
+start with the [bundled example](../../../skills/locus-draw/assets/types/sequence/plantuml.puml).
+
+```bash
+# From the repository root with locus-draw, PlantUML and Chromium available.
+# Use a new working directory so the example leaves any existing files alone.
+example=$(mktemp -d)
+cp skills/locus-draw/assets/types/sequence/plantuml.puml "$example/reservation.puml"
+(cd "$example" && locus-draw build --source reservation.puml --out-dir out)
+```
+
+The CLI writes the files and prints a JSON summary with the output directory
+and page filenames. The agent checks `out/reservation.png` and
+`out/reservation.excalidraw` before sharing them with the user.
+
+An author who already has a source file can run the CLI directly. For a
+programmatic drawing, an agent or developer can import the [Scene API](#javascript-and-typescript-outputs)
+and skip the CLI.
 
 ## Components
 
-The dashed frame marks the package boundary. PlantUML runs outside Draw and
-calls Graphviz for diagram types that need it. The caller owns the output
-folder. The [component diagram](resources/draw-components.png) also shows the
-caller and the direct scene write. [Edit it in Excalidraw](resources/draw-components.excalidraw).
+The [component diagram](resources/draw-components.png) shows the package
+boundary and the caller's output folder. [Edit it in Excalidraw](resources/draw-components.excalidraw).
 
-| Component | Responsibility |
+| Participant or module | Responsibility |
 | --- | --- |
-| Build command | `src/bin/locus-draw.ts` delegates to `src/cli/`. The command router validates flags and selects transfer, legacy, compile or preview. |
-| Legacy builder | `src/source/` parses and validates the previous Draw dialect and JSON model. It prints the PlantUML preview and projects the legacy model into drawing input. |
-| Image export | `src/standalone/node/exportDrawing.ts` selects Chromium or resvg for a scene snapshot and publishes the output. |
-| Transfer coordinator | `src/standalone/node/transfer.ts` uses `src/plantuml-transfer/` to run PlantUML, convert SVG pages and apply placements. It checks details before publishing. |
-| Browser exporter | `src/standalone/browser/browserClient.ts` exposes `__drawTransfer` and `__drawBuild`. The first finishes a transferred page. The second builds and converts a v1 scene. The client also exposes `__drawExport` for an authored JS scene. |
-| Scene API | `src/authoring/` provides `Scene`, manual composition, named graphs, strict templates and semantic redraw. |
+| AI agent | Interprets the request and chooses an authoring route. The skill provides instructions to the agent. |
+| `locus-draw` CLI | `src/cli/main.ts` dispatches commands. For `build`, `src/cli/source.ts` selects a route by file type and mode. |
+| PlantUML | An external executable that computes layout and returns SVG pages. Some diagram types require Graphviz. |
+| PlantUML transfer | `transferBuild()` in `src/standalone/node/transfer.ts` runs PlantUML, converts its output, applies placements and checks details before publishing. |
+| Browser exporter | Draw's client in Chromium restores elements through Excalidraw and renders the PNG. Its entry points in `src/standalone/browser/browserClient.ts` handle placed pages, v1 models and authored scenes. |
+| Scene API | `src/authoring/scene.ts` lets JavaScript and TypeScript callers compose elements, write a file or request image export. |
 
-`compile` writes the admitted v1 model and `preview` writes a PlantUML source
-and its include file. Both commands run in Node. A `.map.json` source or a
-`.puml` build with `--mode legacy` goes through the v1 model and publishes
-`source.map.json` alongside the scene, PNG and diagnostics.
+### When the CLI uses the previous format
+
+For an ordinary `.puml` input, `build` uses PlantUML's layout. A `.map.json`
+input or an explicit `--mode legacy` selects the internal `legacyBuild()`
+function in `src/standalone/node/build.ts`. Draw parses a v1 model, computes
+its layout in the browser and writes `source.map.json` alongside the scene,
+PNG and diagnostics.
+
+The separate `compile` and `preview` commands stop before image export.
+See the [package contract](../../contracts/package.md) for accepted inputs
+and outputs, the [scene contract](../../contracts/scene.md) for the application
+API and [diagram layout and appearance](../layout-rendering/layout-rendering.md)
+for Draw's layout rules.
 
 ## PlantUML transfer sequence
 
@@ -59,9 +81,7 @@ before it writes any pages.
 
 ### Call order
 
-Solid arrows are calls or file writes. Dashed arrows return values. Node export
-keeps the grid and details records with each converted page. The browser call
-takes the placed page and returns its restored scene and PNG.
+This closer view starts at the CLI call in the overview. Solid arrows show calls or file writes. Dashed arrows return values. The Node.js transfer code keeps the grid and detail records while the browser restores each page and renders its PNG.
 
 ![Call order for a default PlantUML build](resources/draw-transfer.png)
 
@@ -72,7 +92,7 @@ takes the placed page and returns its restored scene and PNG.
 - Each browser call converts one page and uses official Excalidraw restore.
   Draw checks geometry, bindings and groups before exporting the PNG from
   that restored scene.
-- Node export verifies the details against the restored scenes before
+- The transfer code verifies details against the restored scenes before
   publishing. Each page gets an `.excalidraw`, a PNG and a grid file.
   With `--svg`, Draw also renders an SVG from the restored scene.
   Pages with details also get a details file. Diagnostics cover the entire build.
@@ -104,7 +124,7 @@ The static renderer skips that step. In a checkout, see
 ## Open the maps in Locus Map
 
 Build the three maps into a fresh folder. The [library file](resources/maps/locus-map.toml)
-connects **Transfer coordinator** and **Scene API** to their workflows.
+connects **locus-draw CLI** and **JavaScript / TypeScript** to their workflows.
 Select a card or arrow to read its explanation and source references.
 The line numbers refer to Draw 0.9.3 at `e5a55b6`.
 
@@ -113,7 +133,10 @@ The line numbers refer to Draw 0.9.3 at `e5a55b6`.
 maps=docs/system-design/source-to-scene/resources/maps
 library=$(mktemp -d)
 cp "$maps/locus-map.toml" "$library/"
-for topic in overview plantuml scene; do
+mkdir "$library/overview"
+cp "$maps/overview.mjs" "$maps/overview.data.json" "$library/overview/"
+locus-map build --source "$library/overview/overview.mjs"
+for topic in plantuml scene; do
   locus-map build --source "$maps/$topic.puml" --out-dir "$library/$topic"
 done
 locus-map view "$library/locus-map.toml"

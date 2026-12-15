@@ -1,0 +1,200 @@
+{
+  "title": "How Locus Draw builds a diagram",
+  "question": "Who turns the prompt into source, and who creates the editable file?",
+  "prompt": "“Use PlantUML to show how a seat is reserved. Send me a PNG and an editable copy.”",
+  "actors": [
+    {
+      "id": "user",
+      "label": "User",
+      "role": "Describes the result",
+      "kind": "actor",
+      "details": "In this example the user asks for a seat reservation diagram in PlantUML, a PNG and a copy they can edit. A developer with a source file can also run Draw directly.",
+      "sources": [
+        "README.md:3-10",
+        "README.md:126-142"
+      ]
+    },
+    {
+      "id": "agent",
+      "label": "AI agent",
+      "role": "Uses the Draw skill",
+      "kind": "external-system",
+      "details": "The agent reads the request and uses the Locus Draw skill as guidance. It can reuse the bundled reservation example, adapt the source and check the result before handing it back.",
+      "sources": [
+        "skills/locus-draw/SKILL.md:10-17",
+        "skills/locus-draw/SKILL.md:66-83",
+        "skills/locus-draw/SKILL.md:103-116"
+      ]
+    },
+    {
+      "id": "cli",
+      "label": "locus-draw CLI",
+      "role": "Command-line tool",
+      "kind": "application",
+      "details": "The agent runs locus-draw build --source reservation.puml --out-dir out. The CLI reads a source path. Its build subcommand selects transfer for ordinary PlantUML. Open the PlantUML workflow to follow one page.",
+      "sources": [
+        "src/bin/locus-draw.ts:1-4",
+        "src/cli/main.ts:4-13",
+        "src/cli/source.ts:118-139"
+      ]
+    },
+    {
+      "id": "plantuml",
+      "label": "PlantUML",
+      "role": "Lays out the diagram",
+      "kind": "external-system",
+      "details": "Draw runs the local PlantUML executable. It returns SVG pages with the geometry Draw will use for the editable elements.",
+      "sources": [
+        "src/plantuml-transfer/runner.ts:285-302",
+        "src/plantuml-transfer/runner.ts:329-360"
+      ]
+    },
+    {
+      "id": "browser",
+      "label": "Browser exporter",
+      "role": "Excalidraw in Chromium",
+      "details": "Draw's browser client restores the converted elements with Excalidraw. A changed position or arrow binding stops the build before publication.",
+      "sources": [
+        "src/standalone/browser/browserClient.ts:60-64",
+        "src/plantuml-transfer/browser.ts:14-30",
+        "src/plantuml-transfer/browser.ts:46-62"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "prompt",
+      "from": "user",
+      "to": "agent",
+      "label": "Send the prompt",
+      "details": "The prompt sets the subject, source format and two requested outputs. The agent chooses how to express the message exchange.",
+      "sources": [
+        "skills/locus-draw/SKILL.md:10-17",
+        "README.md:3-10"
+      ]
+    },
+    {
+      "id": "build",
+      "from": "agent",
+      "to": "cli",
+      "label": "Run locus-draw build",
+      "details": "The agent prepares reservation.puml and passes the filename and a new output directory to the CLI. The prompt stays with the agent.",
+      "sources": [
+        "README.md:126-142",
+        "src/cli/source.ts:118-137",
+        "src/standalone/node/transfer.ts:44-58"
+      ]
+    },
+    {
+      "id": "layout",
+      "from": "cli",
+      "to": "plantuml",
+      "label": "Lay out the source",
+      "details": "Draw expands the permitted includes and checks the source records before asking PlantUML for SVG output.",
+      "sources": [
+        "src/standalone/node/transfer.ts:60-71",
+        "src/plantuml-transfer/runner.ts:285-301"
+      ]
+    },
+    {
+      "id": "svg",
+      "from": "plantuml",
+      "to": "cli",
+      "label": "SVG with positions",
+      "reply": true,
+      "details": "Draw converts SVG shapes into editable elements, preserving their layout unless the source requests a grid move.",
+      "sources": [
+        "src/standalone/node/transfer.ts:73-80"
+      ]
+    },
+    {
+      "id": "restore",
+      "from": "cli",
+      "to": "browser",
+      "label": "Restore the scene and render a PNG",
+      "details": "The CLI sends the placed page to Draw's browser client. It keeps the grid and any attached details in Node.js.",
+      "sources": [
+        "src/standalone/node/transfer.ts:74-85",
+        "src/standalone/browser/browserClient.ts:63-64"
+      ]
+    },
+    {
+      "id": "render",
+      "from": "browser",
+      "to": "cli",
+      "label": "Checked Excalidraw scene and PNG",
+      "reply": true,
+      "details": "The browser returns the restored scene and a PNG of those same elements. Draw checks any attached details before writing the files.",
+      "sources": [
+        "src/plantuml-transfer/browser.ts:46-62",
+        "src/standalone/node/transfer.ts:87-102"
+      ]
+    },
+    {
+      "id": "paths",
+      "from": "cli",
+      "to": "agent",
+      "label": "Saved file paths",
+      "reply": true,
+      "details": "The CLI writes the files under out and prints a JSON summary with the output directory and page filenames. It also writes a grid report and diagnostics.",
+      "sources": [
+        "src/standalone/node/transfer.ts:118-138"
+      ]
+    },
+    {
+      "id": "deliver",
+      "from": "agent",
+      "to": "user",
+      "label": "PNG and editable copy",
+      "reply": true,
+      "details": "The agent checks the image and the editable scene, then shares reservation.png and reservation.excalidraw. The user can edit shapes and arrows in Excalidraw.",
+      "sources": [
+        "skills/locus-draw/SKILL.md:103-116",
+        "README.md:139-142"
+      ]
+    }
+  ],
+  "source": {
+    "id": "source",
+    "kind": "action",
+    "label": "The agent writes reservation.puml",
+    "content": "client -> reservation_api : Reserve seat\nreservation_api -> inventory : Hold seat",
+    "details": "These two lines come from the example's PlantUML file. The full source declares the participants and includes the replies.",
+    "sources": [
+      "skills/locus-draw/assets/types/sequence/plantuml.puml:17-26"
+    ]
+  },
+  "files": {
+    "id": "files",
+    "kind": "action",
+    "label": "The agent checks both files",
+    "content": "reservation.png   ·   Image for sharing\nreservation.excalidraw   ·   Editable drawing",
+    "details": "The CLI reports where it saved the outputs. The agent inspects the diagram and its editable scene before sharing them.",
+    "sources": [
+      "skills/locus-draw/SKILL.md:103-116",
+      "README.md:139-142"
+    ]
+  },
+  "conversion": {
+    "id": "transfer",
+    "kind": "action",
+    "label": "Draw converts SVG shapes into editable elements",
+    "details": "Node.js converts the SVG, applies any grid placements and sends the placed page to the browser.",
+    "sources": [
+      "src/standalone/node/transfer.ts:73-85"
+    ]
+  },
+  "alternative": {
+    "id": "scene",
+    "kind": "library",
+    "label": "JavaScript / TypeScript",
+    "content": "The agent can also import the Scene API and create the drawing directly, without the CLI.",
+    "details": "This is a separate route. The agent writes a script that imports Scene. The script can save an editable file, package HTML or export a PNG. Open the Scene workflow to compare these outputs.",
+    "sources": [
+      "README.md:25-31",
+      "README.md:102-124",
+      "src/authoring/scene.ts:492-540"
+    ]
+  },
+  "footer": "Locus Map 0.6.4  ·  Draw e5a55b6  ·  Solid arrows show requests. Dashed arrows show results."
+}
