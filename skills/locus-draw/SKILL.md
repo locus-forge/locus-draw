@@ -11,9 +11,10 @@ Use the [reference index](references/index.md) for a specific question, diagram 
 
 1. Keep the original question, audience, language, notation, symbols, style, format and destination.
 2. For an open request, [choose the explanation](references/explanations/index.md) before looking up a diagram type. Start with any specified question, output format or visual form.
-   - “How does this system work?” needs responsibilities, state and a change traced through a rule to its result. Reserve operating steps for “How do I do this?”
+   - For each view, finish “After looking, the reader can explain …” before choosing its form. A style reference sets the appearance. It leaves the type open unless the user specifies one.
+   - For “How does this system work?”, identify a real initiator, the input and who receives the result. Trace one change through the responsible parts, state and governing rule. Reserve operating steps for “How do I do this?”
    - For a named notation, go straight to its [type page](references/composition-types/index.md). Keep the requested level. A free illustration needs no type.
-3. Use the supplied context to resolve open choices. Ask one focused question only when the answer would change the result.
+3. Use the supplied context to resolve open choices. Ask one focused question only when an unresolved choice changes the explanation. For example, “Do you want to follow one request or see which parts depend on each other?”
 4. For a new drawing, continue to step 2. For a preview, build and check only the requested sample. Label any placeholders. For a reusable form, leave instance values blank.
 
 - For existing examples, find the relevant route in [diagram types](references/composition-types/index.md). Use the `type-<slug>.md` name to locate matching previews and sources in [the installed skill](references/setup/installation.md#locate-the-installed-skill). Check **Diagram examples** in the matching README if available. Report gaps.
@@ -52,9 +53,10 @@ Use the [reference index](references/index.md) for a specific question, diagram 
 Start with the reader and the question. Use a matching example or library pattern when it fits.
 Keep the conventions of a requested notation such as C4. For a plain process, start simple.
 
-- Identify the input and the outcome. Give each step a title with an action and its object in the reader's language.
+- For one run, show the trigger and input, who chooses the route and why, and where each relevant outcome goes. For a cycle, show one turn and its repeat condition. Preserve independent triggers. Start and end symbols are optional unless the notation requires them.
+- Give each step a title with an action and its object in the reader's language.
 - Use one or two short bullets for what matters at that step. Put the actor once above the group when ownership matters.
-- Label an arrow with the result passed on or the condition for taking that path. Make the two outcomes of a decision distinct.
+- Label each arrow with the result passed on or the condition for taking that path. Distinguish the outcomes. Put an optional setting with the input that carries it and show where it takes effect.
 - Omit extra headers, repeated roles, technical parameters, methods, commands and code references unless requested.
 - Prefer wide rectangular cards. Measure the longest bullet in its actual font. Keep it on one line when possible.
   Check readability with several adjacent steps visible. Adjust spacing and scale before narrowing cards or shrinking text.
@@ -107,7 +109,7 @@ For new or substantially revised sources, [record the choice](references/explana
    - Check totals, labels, language and legend against the source.
 2. For drafts, mark samples and unknowns. For blank forms, check that fields are clear and usable.
 3. Inspect every page or interactive view at its intended size. For a pannable canvas use Fit for orientation, then inspect each region at reading zoom.
-4. Trace required paths from entry to outcome. Verify endpoints, branch conditions, payloads and requested click targets.
+4. Read each view on its own. Trace required paths from entry to outcome, including any return to the caller. Follow each branch in the direction drawn and check for shortcuts around required steps. Verify payloads and requested click targets.
 5. Apply the [reader checks](references/composition-types/reader-checks.md) at the intended size. Inspect the editable scene separately when requested.
    - Rebuild repairs from source. If a limit forces a split or loss of facts, explain the options and get agreement before changing scope.
 6. Report checks actually performed and any gaps. Deliver only the requested stage.
