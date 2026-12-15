@@ -15,7 +15,7 @@ for (let n = 0; n <= 10; n += 2) {
   scene.line([[x(0), y(n)], [x(10), y(n)]], grid);
 }
 for (let n = 0; n <= 10; n += 2) note(x(n) - 6, 420, String(n));
-scene.line([[60, 84], [60, 404], [660, 404]], { color: "#506b84", roughness: 0 });
+scene.line([[60, 84], [60, 404], [660, 404]], { color: "#506b84", roughness: 0, roundness: null });
 
 scene.line([[x(5), y(0)], [x(5), y(10)]], { color: "#6a8298", roughness: 0 });
 scene.line([[x(0), y(5)], [x(10), y(5)]], { color: "#6a8298", roughness: 0 });

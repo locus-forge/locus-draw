@@ -15,7 +15,7 @@ stages.forEach((name, i) => {
 });
 note(6, 74, "Visible");
 note(6, 378, "Invisible");
-scene.line([[92, 70], [92, 404], [836, 404]], { color: "#506b84", roughness: 0 });
+scene.line([[92, 70], [92, 404], [836, 404]], { color: "#506b84", roughness: 0, roundness: null });
 
 const chain = [[182, 134], [382, 234], [587, 314], [759, 378]];
 scene.line(chain, { roughness: 0, roundness: null, color: "#70889e" });

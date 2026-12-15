@@ -193,8 +193,11 @@ Each card groups a frame with its label and uses `.withBindingTarget(frame)`
 bindings: true })` takes its endpoints from those frames.
 Move a card in the source and rerun to calculate the full route. In the saved
 scene, dragging a card moves the bound end. The editor controls how its
-intermediate points respond. For a precise manual path, pass absolute points
-in travel order to `scene.line(...)` or `scene.arrow(...)`.
+intermediate points respond. For a [return connection](layout.md#connections-and-routing),
+choose the same side on both cards. For a manual path, pass absolute points
+in travel order to `scene.line(...)` or `scene.arrow(...)`. Open orthogonal paths
+get soft corners by default. Use `roundness: null` to keep every vertex exact,
+for example on chart axes.
 
 A raw `scene.text()` element with an explicit `width` (or `w`) has a fixed-width
 text box. If a line exceeds it, the editor wraps the text and the build report

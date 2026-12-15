@@ -923,6 +923,8 @@ function renderSequence(
         : palette.sequence.primary,
     );
     const arrow = scene.arrow(plan.points, {
+      // Sequence self-messages have a rectangular four-point loop on the lifeline.
+      roundness: plan.points.length > 2 ? null : undefined,
       color: messageColor,
       strokeWidth: 2,
       dashed: message.kind === "return",

@@ -2,10 +2,10 @@
 title: "Service blueprint"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-15T23:00:38Z"
+source_commit: "b2d3b871389a"
+update_event: "user_request"
+context: "changes=L files=26"
 description: "What does a customer see during booking and which hidden work supplies the result? One visible-to-hidden boundary and handoff."
 ---
 
@@ -71,5 +71,5 @@ Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/service-blueprint
 | 1–4 | Create a repeatable editable scene and name the view. |
 | 6–13 | Order the layers around the line of visibility and keep requests separate from confirmations. |
 | 15–26 | Map rows and columns to a regular grid. Center each value and group it with its background so cells remain editable. |
-| 28–29 | Show how a backstage reference reaches the frontstage confirmation. |
+| 28–29 | Connect the right edges of the two cells. The arrow travels up the outside of the table and points into Show reference. |
 | 31 | Write the editable scene to the requested path. |

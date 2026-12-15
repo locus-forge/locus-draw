@@ -3,8 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { AssetRegistry } from "../assets/registry.js";
 import { detectImageMimeType, fileIdPrefixForMimeType, tintSvgBytes } from "../assets/imageMime.js";
-import { Bounds, ElementLike, PlacedBlock, boundsFor } from "./bounds.js";
-
+import { Bounds, ElementLike, PlacedBlock, type PointTuple, boundsFor } from "./bounds.js";
+import { roundedPolyline } from "./polyline.js";
 import { BLUE, resolveColor, type ColorRole } from "./colors.js";
 import {
   getAssetProvenance,
@@ -264,42 +264,33 @@ export class Scene {
     return this.add(element);
   }
 
-  line(points: Array<[number, number]>, options: BaseOptions = {}): ElementLike {
-    const [minX, minY, maxX, maxY] = pointBounds(points);
-    const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2, options.dashed ?? false);
-    Object.assign(element, {
-      type: "line",
-      x: minX,
-      y: minY,
-      width: maxX - minX,
-      height: maxY - minY,
-      points: points.map(([x, y]) => [x - minX, y - minY]),
-      lastCommittedPoint: null,
-      startBinding: null,
-      endBinding: null,
-      startArrowhead: null,
-      endArrowhead: null,
-      roundness: options.roundness !== undefined ? options.roundness : points.length > 2 ? null : { type: 2 },
-    });
-    applyBaseOptions(element, options, { preserveRoundness: true });
-    return this.add(element);
+  line(points: PointTuple[], options: BaseOptions = {}): ElementLike {
+    return this.linearElement("line", points, options);
   }
 
-  arrow(points: Array<[number, number]>, options: BaseOptions = {}): ElementLike {
+  arrow(points: PointTuple[], options: BaseOptions = {}): ElementLike {
+    return this.linearElement("arrow", points, options);
+  }
+
+  private linearElement(type: "line" | "arrow", points: PointTuple[], options: BaseOptions): ElementLike {
     const [minX, minY, maxX, maxY] = pointBounds(points);
+    const route = options.roundness === undefined && isOpenOrthogonalPath(points)
+      ? roundedPolyline(points, options.cornerRadius ?? options.corner_radius)
+      : points;
+    const { startArrowhead = null, endArrowhead = "arrow" } = options;
     const element = this.base(options.color ?? BLUE, options.strokeWidth ?? options.stroke_width ?? 2, options.dashed ?? false);
     Object.assign(element, {
-      type: "arrow",
+      type,
       x: minX,
       y: minY,
       width: maxX - minX,
       height: maxY - minY,
-      points: points.map(([x, y]) => [x - minX, y - minY]),
+      points: route.map(([px, py]) => [px - minX, py - minY]),
       lastCommittedPoint: null,
       startBinding: null,
       endBinding: null,
-      startArrowhead: options.startArrowhead ?? null,
-      endArrowhead: options.endArrowhead !== undefined ? options.endArrowhead : "arrow",
+      startArrowhead: type === "arrow" ? startArrowhead : null,
+      endArrowhead: type === "arrow" ? endArrowhead : null,
       roundness: options.roundness !== undefined ? options.roundness : points.length > 2 ? null : { type: 2 },
     });
     applyBaseOptions(element, options, { preserveRoundness: true });
@@ -613,7 +604,15 @@ function applyBaseOptions(
   }
 }
 
-function pointBounds(points: Array<[number, number]>): [number, number, number, number] {
+function isOpenOrthogonalPath(points: PointTuple[]): boolean {
+  if (points.length <= 2) return false;
+  const [x, y] = points[0];
+  const [endX, endY] = points[points.length - 1];
+  return Math.hypot(endX - x, endY - y) > 1e-3
+    && points.every(([px, py], i) => !i || px === points[i - 1][0] || py === points[i - 1][1]);
+}
+
+function pointBounds(points: PointTuple[]): [number, number, number, number] {
   if (points.length === 0) {
     throw new Error("At least one point is required.");
   }

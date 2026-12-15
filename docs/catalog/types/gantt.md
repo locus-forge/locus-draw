@@ -2,10 +2,10 @@
 title: "Gantt"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-15T23:00:38Z"
+source_commit: "b2d3b871389a"
+update_event: "user_request"
+context: "changes=L files=25"
 description: "When does Review follow Draft, and on which date is Publish scheduled? Dated tasks, a dependency and a milestone."
 ---
 
@@ -67,6 +67,7 @@ Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/gantt/draw-code.m
 | 1 | Imports Scene for manual composition. |
 | 3–12 | Sets the shared horizontal day scale and vertical row scale, then titles the chart. |
 | 14–21 | Labels May 2026, lists the five dates and draws the column boundaries. |
+| 22 | Leaves room for the rounded dependency and its arrowhead at the edge of each bar. |
 | 23–25 | Defines two two-day tasks and starts Review on the day after Draft's last day. |
 | 26–30 | Places each task title and scales the bar by duration, with a margin at both ends. |
 | 31–34 | Draws the dependency at the boundary between Draft and Review. |

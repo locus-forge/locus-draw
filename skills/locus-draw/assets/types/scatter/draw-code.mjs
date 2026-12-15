@@ -15,7 +15,7 @@ for (let n = 0; n <= 50; n += 10) {
   scene.line([[x(0), y(n)], [x(100), y(n)]], grid);
 }
 for (let n = 0; n <= 100; n += 20) note(x(n) - 6, 420, String(n));
-scene.line([[60, 84], [60, 404], [660, 404]], { color: "#506b84", roughness: 0 });
+scene.line([[60, 84], [60, 404], [660, 404]], { color: "#506b84", roughness: 0, roundness: null });
 
 for (const [size, seconds] of [[10, 8], [20, 12], [60, 22], [90, 40]]) {
   scene.ellipse(x(size) - 6, y(seconds) - 6, 12, 12, { backgroundColor: "#426b92", roughness: 0 });

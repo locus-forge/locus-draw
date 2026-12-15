@@ -1415,6 +1415,7 @@
       "primaryPngPath": "skills/locus-draw/assets/types/service-blueprint/draw-code.png",
       "apiHints": [
         "@startdot",
+        "layout.connect",
         "Scene",
         "scene.write"
       ],

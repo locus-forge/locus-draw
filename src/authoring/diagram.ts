@@ -1,5 +1,6 @@
 import * as assets from "../assets/registry.js";
 import { Scene } from "./scene.js";
+import { roundedPolyline } from "./polyline.js";
 import { ColorRole, Colors, isColorRole, resolveColor } from "./colors.js";
 import { Bounds, ElementLike, LONG_EDGE_COLOR, LONG_EDGE_LENGTH, PlacedBlock, PointTuple, boundsFor, polylineLength, translate } from "./bounds.js";
 import { NodeCardSpec, NodeSide, PlacedNodeCard, nodeCard } from "./node.js";
@@ -526,9 +527,12 @@ export class FlowDiagram {
       const override = this.overrides.edges?.[id] ?? {};
       const lane = override.lane ?? edge.lane;
       const direction = override.direction ?? edge.direction ?? inferDirection(source.bounds, target.bounds);
-      const points = lane === "outer" ? outerRoute(source, target, allBounds, direction) : directRoute(source, target, edge, direction);
+      const points = roundedPolyline(lane === "outer"
+        ? outerRoute(source, target, allBounds, direction)
+        : directRoute(source, target, edge, direction));
       const isLong = polylineLength(points) >= LONG_EDGE_LENGTH;
       const arrow = this.scene.arrow(points, {
+        roundness: null,
         color: edgeColor(edge, this.spec.theme, isLong),
         strokeWidth: 2,
         dashed: edge.dashed ?? (edge.kind === "feedback" || edge.kind === "provenance"),
@@ -999,6 +1003,7 @@ function directRoute(
   if (!end) {
     throw new Error(`Graph edge '${edge.from}->${edge.to}' references missing toPort '${toPort}'`);
   }
+  if (start[0] === end[0] || start[1] === end[1]) return [start, end];
   if (direction === "top-down" || direction === "bottom-up") {
     const midY = (start[1] + end[1]) / 2;
     return [start, [start[0], midY], [end[0], midY], end];
@@ -1013,20 +1018,14 @@ function outerRoute(
   bounds: Bounds,
   direction: GraphEdgeDirection,
 ): PointTuple[] {
-  if (direction === "right-to-left") {
-    const start = source.anchors.left;
-    const end = target.anchors.right;
+  if (direction === "right-to-left" || direction === "left-to-right") {
+    const start = source.anchors.bottom;
+    const end = target.anchors.bottom;
     const y = bounds.bottom + 42;
     return [start, [start[0], y], [end[0], y], end];
   }
-  if (direction === "left-to-right") {
-    const start = source.anchors.right;
-    const end = target.anchors.left;
-    const y = bounds.bottom + 42;
-    return [start, [start[0], y], [end[0], y], end];
-  }
-  const start = source.anchors[sideForDirection(direction, "from")];
-  const end = target.anchors[sideForDirection(direction, "to")];
+  const start = source.anchors.right;
+  const end = target.anchors.right;
   const x = bounds.right + 42;
   return [start, [x, start[1]], [x, end[1]], end];
 }
