@@ -19,7 +19,7 @@ if (!report.ok) {
 
 ## Quality checks and repairs
 
-| Code | What it catches | Bounded auto-repair (1–2 passes) |
+| Code | What it catches | Suggested repair |
 | --- | --- | --- |
 | `TEXT_WIDTH_OVERFLOW` *(in `diagnostics.json`)* | Text wraps or overflows its allocated box | Measure with `measureText(..., { metrics: "handwritten" })` or widen pill padding. |
 | `AREA_PER_NODE` | Bloated cards (`> 75k px²/node` compact, `> 110k` annotated) | Use `annotatedCards: true` for annotated cards. Simplify card form or tighten gaps only when that choice is open. Retain requested frames and content. |
@@ -29,7 +29,7 @@ if (!report.ok) {
 | `MICRO_ICON_LEGIBILITY` | Complex SVG illustration rendered `< 24 px` | Drop decorative leaf icons (`icons: "none"`), keep detailed SVGs `≥ 26 px` (`slim-card`), or use native status dots/glyphs. |
 | `LABEL_WORD_BUDGET` | Long labels (warning above 8 words maximum or 5.5 words on average) | Shorten only open wording using [compact label guidance](tree-authoring.md#write-clear-single-line-node-titles). Retain required full titles, IDs and conclusions, recording an inapplicable heuristic. |
 
-- Inspect the actual rendered candidates after repairs. Check alignment, curves, hierarchy and the answer visible to the reader.
+- Follow [When to stop](../../SKILL.md#when-to-stop). During each visual review, check the rendered result for alignment, curves, hierarchy and the answer visible to the reader.
 - For PNG output, open the PNGs. For interactive HTML, inspect the rendered view and test requested interactions.
 
 Follow each [connector](layout.md#connections-and-routing) between its intended endpoints.

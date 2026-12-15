@@ -2,6 +2,7 @@ import type { NativeFixedPointBinding } from "./bindings.js";
 import { BLUE, GRAY } from "./colors.js";
 import { setElementFitOverflow } from "./htmlMeta.js";
 import { nodeCard } from "./node.js";
+import { DEFAULT_ROUTED_CORNER_RADIUS, roundedPolyline, samePoint } from "./polyline.js";
 import type { Scene } from "./scene.js";
 import { CardIconLayout, fitCard } from "../card/fit.js";
 import { fitText, measureText, textWidth } from "./text.js";
@@ -27,6 +28,7 @@ import {
   pointAlongPolyline,
   polylineIntersectsBounds,
   polylineLength,
+  segmentIntersectsBounds,
   translate,
 } from "./bounds.js";
 
@@ -937,34 +939,19 @@ function edgeStrokeColor(points: PointTuple[]): string {
 }
 
 export function connect(scene: Scene, source: PlacedBlock, target: PlacedBlock, options: ConnectOptions = {}): ElementLike {
-  const resolvedOptions = defaultConnectOptions(source, target, options);
-  const ports = connectionPorts(resolvedOptions);
-  const points = routedConnectionPoints(source.bounds, target.bounds, ports.from, ports.to, resolvedOptions, DEFAULT_ROUTED_CORNER_RADIUS);
-  const bindingPlan = resolvedOptions.bindings
-    ? prepareBindingPlan(scene, source, target, points)
-    : undefined;
-  const arrow = scene.arrow(points, {
-    color: resolvedOptions.color ?? edgeStrokeColor(points),
-    strokeWidth: resolvedOptions.strokeWidth ?? resolvedOptions.stroke_width ?? 2,
-    dashed: resolvedOptions.dashed ?? resolvedOptions.kind === "feedback",
-  });
-  if (bindingPlan) {
-    commitBindingPlan(arrow, bindingPlan);
-  }
-  if (resolvedOptions.label) {
-    connectionLabel(scene, resolvedOptions.label, source.bounds, target.bounds, points, resolvedOptions);
-  }
-  return arrow;
+  return connectRouted(scene, source, target, options).arrow;
 }
 
 export function connectRouted(scene: Scene, source: PlacedBlock, target: PlacedBlock, options: ConnectOptions = {}): RoutedConnection {
   const resolvedOptions = defaultConnectOptions(source, target, options);
   const ports = connectionPorts(resolvedOptions);
-  const points = routedConnectionPoints(source.bounds, target.bounds, ports.from, ports.to, resolvedOptions, DEFAULT_ROUTED_CORNER_RADIUS);
+  const points = routedConnectionPoints(source.bounds, target.bounds, ports.from, ports.to, resolvedOptions);
   const bindingPlan = resolvedOptions.bindings
     ? prepareBindingPlan(scene, source, target, points)
     : undefined;
+  // The router has already applied the radius and checked obstacle clearance.
   const arrow = scene.arrow(points, {
+    roundness: points.length > 2 ? null : undefined,
     color: resolvedOptions.color ?? edgeStrokeColor(points),
     strokeWidth: resolvedOptions.strokeWidth ?? resolvedOptions.stroke_width ?? 2,
     dashed: resolvedOptions.dashed ?? resolvedOptions.kind === "feedback",
@@ -1721,8 +1708,9 @@ export function routeEdges(
       ? sameRowSecondaryRoute(source.bounds, target.bounds, treeBounds, gutterX, gutter, reservedTopBand)
       : crossLevelSecondaryRoute(source.bounds, target.bounds, gutterX, lane, gutter, reservedTopBand);
     const radius = options.cornerRadius ?? options.corner_radius ?? DEFAULT_ROUTED_CORNER_RADIUS;
-    const points = radius > 0 ? roundedPolyline(route.points, radius) : route.points;
+    const points = roundedPolyline(route.points, radius);
     const arrow = scene.arrow(points, {
+      roundness: points.length > 2 ? null : undefined,
       color: options.color ?? GRAY,
       strokeWidth: options.strokeWidth ?? options.stroke_width ?? 1.5,
       dashed: kind !== "primary",
@@ -2453,12 +2441,10 @@ function connectionSides(options: ConnectOptions): { from: ConnectionSide; to: C
   }
 }
 
-const DEFAULT_ROUTED_CORNER_RADIUS = 18;
 const DEFAULT_LABEL_GAP = 10;
 // How far above its line a labelOnLine label sits. Small so the label hugs the
 // line (clear association); tune up to lift it, down to 0/negative to sit on it.
 const LABEL_ON_LINE_GAP = 2;
-const ROUNDED_CORNER_STEPS = 4;
 
 function routedConnectionPoints(
   source: Bounds,
@@ -2466,7 +2452,6 @@ function routedConnectionPoints(
   from: ConnectionPort,
   to: ConnectionPort,
   options: ConnectOptions,
-  defaultCornerRadius: number,
 ): PointTuple[] {
   const obstacleBounds = connectionObstacleBounds(options);
   const obstacles = obstacleBounds
@@ -2476,10 +2461,40 @@ function routedConnectionPoints(
   if (options.path === undefined && radius === undefined) {
     const direct = shallowConnectionPoints(anchor(source, from), anchor(target, to), from.side, to.side);
     if (direct && routeClears(direct, obstacles, clearance)) return direct;
-    defaultCornerRadius = DEFAULT_ROUTED_CORNER_RADIUS;
   }
   const path = options.path ?? (obstacleBounds.length ? "auto" : "orthogonal");
-  const withRouteStyle = (points: PointTuple[]) => routedPolyline(points, radius ?? defaultCornerRadius, obstacles, clearance);
+  const withRouteStyle = (points: PointTuple[]) => routedPolyline(points, radius ?? DEFAULT_ROUTED_CORNER_RADIUS, obstacles, clearance);
+
+  // A midpoint between two ports on the same side can run along or through
+  // the cards. Leave both ports along their outward normal instead.
+  if (path === "outer" || (from.side === to.side && path !== "straight")) {
+    const outer = outerConnectionPoints(source, target, from, to, options, obstacles);
+    if (path !== "auto" || routeClears(outer, obstacles, clearance)) return withRouteStyle(outer);
+    // The outer lane is blocked. Try a nearer lane before allowing the
+    // general obstacle router to change the approach to either port.
+    const horizontal = from.side === "right" || from.side === "left";
+    const sign = from.side === "right" || from.side === "bottom" ? 1 : -1;
+    const cards = unionBounds([source, target]);
+    // Only obstacles between the ports can rule out a parallel lane.
+    // Check the complete route, including its turns, against every obstacle below.
+    const cross = horizontal ? 1 : 0;
+    const start = anchor(source, from)[cross];
+    const end = anchor(target, to)[cross];
+    const low = Math.min(start, end) - clearance;
+    const high = Math.max(start, end) + clearance;
+    const nearby = obstacles.filter((box) => horizontal
+      ? box.bottom >= low && box.top <= high
+      : box.right >= low && box.left <= high);
+    const spans = [cards, ...nearby].map((box): [number, number] =>
+      horizontal ? [box.left, box.right] : [box.top, box.bottom]);
+    for (const lane of clearCorridors(spans, cards[from.side], 2 * clearance)) {
+      const outerGap = sign * (lane - cards[from.side]);
+      if (outerGap <= 0) continue;
+      const route = outerConnectionPoints(source, target, from, to, { routeBounds: cards, outerGap }, obstacles);
+      if (routeClears(route, obstacles, clearance)) return withRouteStyle(route);
+    }
+    return withRouteStyle(avoidObstacles(source, target, from, to, options, obstacles, clearance));
+  }
 
   if (path === "auto") {
     const straight = connectionPoints(source, target, from, to, "straight");
@@ -2491,10 +2506,6 @@ function routedConnectionPoints(
       return withRouteStyle(orthogonal);
     }
     return withRouteStyle(avoidObstacles(source, target, from, to, options, obstacles, clearance));
-  }
-
-  if (path === "outer") {
-    return withRouteStyle(outerConnectionPoints(source, target, from, to, options, obstacles));
   }
 
   return withRouteStyle(connectionPoints(source, target, from, to, path));
@@ -2548,20 +2559,34 @@ function outerConnectionPoints(
   const side = options.outerSide ?? options.outer_side ?? defaultOuterSide(from, to, source, target);
   const gap = options.outerGap ?? options.outer_gap ?? 48;
 
-  if (side === "top" || side === "bottom") {
-    const start = anchor(source, from);
-    const end = anchor(target, to);
-    const laneY = side === "top" ? routeBounds.top - gap : routeBounds.bottom + gap;
-    return simplifyPolyline([start, [start[0], laneY], [end[0], laneY], end]);
-  }
-
   const start = anchor(source, from);
   const end = anchor(target, to);
-  const laneX = side === "left" ? routeBounds.left - gap : routeBounds.right + gap;
-  return simplifyPolyline([start, [laneX, start[1]], [laneX, end[1]], end]);
+  const axis = side === "left" || side === "right" ? 0 : 1;
+  const cross = 1 - axis;
+  const sign = side === "left" || side === "top" ? -1 : 1;
+  const lane = routeBounds[side] + sign * gap;
+  const point = (along: number, across: number): PointTuple => axis === 0 ? [along, across] : [across, along];
+
+  if (from.side === side && to.side === side) {
+    // If one exit faces the other card, turn in the gap and go around that card.
+    const reverse = sign * (start[axis] - end[axis]) > 0;
+    const [inner, outer] = reverse ? [end, start] : [start, end];
+    const facing = reverse ? source : target;
+    const between = facing[oppositeSide(side)] - inner[axis];
+    if (sign * between > 0 && segmentIntersectsBounds(inner, point(lane, inner[cross]), facing)) {
+      const turn = inner[axis] + between / 2;
+      const bypass = (axis === 0 ? routeBounds.top : routeBounds.left) - gap;
+      const route = [inner, point(turn, inner[cross]), point(turn, bypass),
+        point(lane, bypass), point(lane, outer[cross]), outer];
+      return reverse ? route.reverse() : route;
+    }
+  }
+
+  return simplifyPolyline([start, point(lane, start[cross]), point(lane, end[cross]), end]);
 }
 
 function defaultOuterSide(from: ConnectionPort, to: ConnectionPort, source: Bounds, target: Bounds): ConnectionSide {
+  if (from.side === to.side) return from.side;
   if (from.side === "top" || from.side === "bottom" || to.side === "top" || to.side === "bottom") {
     return target.centerX >= source.centerX ? "right" : "left";
   }
@@ -2720,7 +2745,7 @@ function ringRoutes(source: Bounds, target: Bounds, options: ConnectOptions, obs
  * (plus a margin past the extremes), sorted nearest-first to `near`. Used to
  * place a Z-route's mid-line in a band gap rather than across a band.
  */
-function clearCorridors(intervals: Array<[number, number]>, near: number): number[] {
+function clearCorridors(intervals: Array<[number, number]>, near: number, minGap = 28): number[] {
   if (intervals.length === 0) {
     return [];
   }
@@ -2739,7 +2764,7 @@ function clearCorridors(intervals: Array<[number, number]>, near: number): numbe
   for (let i = 1; i < merged.length; i += 1) {
     const gapLo = merged[i - 1][1];
     const gapHi = merged[i][0];
-    if (gapHi - gapLo >= margin) {
+    if (gapHi - gapLo >= minGap) {
       corridors.push((gapLo + gapHi) / 2);
     }
   }
@@ -2777,70 +2802,6 @@ function routedPolyline(
 
   const rounded = roundedPolyline(points, radius);
   return routeClears(rounded, obstacles, clearance) ? rounded : points;
-}
-
-function roundedPolyline(points: PointTuple[], radius: number): PointTuple[] {
-  const rounded: PointTuple[] = [points[0]];
-
-  for (let index = 1; index < points.length - 1; index += 1) {
-    const previous = points[index - 1];
-    const corner = points[index];
-    const next = points[index + 1];
-    const incomingLength = Math.hypot(corner[0] - previous[0], corner[1] - previous[1]);
-    const outgoingLength = Math.hypot(next[0] - corner[0], next[1] - corner[1]);
-
-    if (incomingLength < 1 || outgoingLength < 1) {
-      pushDistinctPoint(rounded, corner);
-      continue;
-    }
-
-    const incoming: PointTuple = [(corner[0] - previous[0]) / incomingLength, (corner[1] - previous[1]) / incomingLength];
-    const outgoing: PointTuple = [(next[0] - corner[0]) / outgoingLength, (next[1] - corner[1]) / outgoingLength];
-    const dot = incoming[0] * outgoing[0] + incoming[1] * outgoing[1];
-    if (Math.abs(dot) > 0.999) {
-      pushDistinctPoint(rounded, corner);
-      continue;
-    }
-
-    const cornerRadius = Math.min(radius, incomingLength / 2, outgoingLength / 2);
-    if (cornerRadius < 2) {
-      pushDistinctPoint(rounded, corner);
-      continue;
-    }
-
-    const curveStart: PointTuple = [
-      corner[0] - incoming[0] * cornerRadius,
-      corner[1] - incoming[1] * cornerRadius,
-    ];
-    const curveEnd: PointTuple = [
-      corner[0] + outgoing[0] * cornerRadius,
-      corner[1] + outgoing[1] * cornerRadius,
-    ];
-
-    pushDistinctPoint(rounded, curveStart);
-    for (let step = 1; step <= ROUNDED_CORNER_STEPS; step += 1) {
-      const t = step / (ROUNDED_CORNER_STEPS + 1);
-      pushDistinctPoint(rounded, quadraticPoint(curveStart, corner, curveEnd, t));
-    }
-    pushDistinctPoint(rounded, curveEnd);
-  }
-
-  pushDistinctPoint(rounded, points[points.length - 1]);
-  return rounded;
-}
-
-function quadraticPoint(start: PointTuple, control: PointTuple, end: PointTuple, t: number): PointTuple {
-  const inverse = 1 - t;
-  return [
-    inverse * inverse * start[0] + 2 * inverse * t * control[0] + t * t * end[0],
-    inverse * inverse * start[1] + 2 * inverse * t * control[1] + t * t * end[1],
-  ];
-}
-
-function pushDistinctPoint(points: PointTuple[], point: PointTuple): void {
-  if (!samePoint(points[points.length - 1], point)) {
-    points.push(point);
-  }
 }
 
 function connectionObstacleBounds(options: ConnectOptions): Bounds[] {
@@ -3304,10 +3265,6 @@ function dedupePoints(points: PointTuple[]): PointTuple[] {
     }
   }
   return result;
-}
-
-function samePoint(a: PointTuple, b: PointTuple): boolean {
-  return Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
 }
 
 function collinear(a: PointTuple, b: PointTuple, c: PointTuple): boolean {

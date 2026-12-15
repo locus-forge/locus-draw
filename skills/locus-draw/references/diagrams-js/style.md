@@ -45,9 +45,10 @@ typeface while preserving the shapes and layout. On custom C4 cards, use
 Use [the layout connectors](layout.md#connections-and-routing) for
 soft connectors by default: straight runs, shallow curves between clear offset
 ports, and softly rounded bends on orthogonal corridors and tree forks
-(`layout.tree`, `layout.horizontalTree`, `layout.indentedTree`). Use
-`scene.arrow()` with `roundness: { type: 2 }` only when explicit waypoints are
-required.
+(`layout.tree`, `layout.horizontalTree`, `layout.indentedTree`).
+For a manual return, give `scene.arrow()` the square turns in travel order.
+Draw softens each bend locally. Reserve `roundness: { type: 2 }` for a spline
+through the points. A long segment can pull that curve past a short turn.
 
 ## Standard C4 cards
 

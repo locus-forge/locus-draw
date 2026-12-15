@@ -15,7 +15,7 @@ for (let n = 0; n <= 40; n += 10) {
   scene.line([[x(0), y(n)], [x(12), y(n)]], grid);
 }
 for (let n = 0; n <= 12; n += 2) note(x(n) - 6, 420, String(n));
-scene.line([[60, 84], [60, 404], [660, 404]], { color: "#506b84", roughness: 0 });
+scene.line([[60, 84], [60, 404], [660, 404]], { color: "#506b84", roughness: 0, roundness: null });
 
 function series(data, color) {
   const points = data.map(([day, count]) => [x(day), y(count)]);
