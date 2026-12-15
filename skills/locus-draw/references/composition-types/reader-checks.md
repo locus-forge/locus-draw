@@ -35,6 +35,9 @@ These examples exercise the existing acceptance checks, not a universal diagram 
 
 | Request | Author choice and reviewer check |
 | --- | --- |
+| Explain one request to a drawing tool | Can the reader identify who interprets the request, what the CLI receives and how the files reach the user? A diagram that starts at the renderer omits the caller. |
+| Show a build with optional placement | Trace the file with and without its placement comment. Both paths must pass through layout. Only the first moves the shape. |
+| Show a cycle or several independent triggers | Trace one turn and its repeat condition, or follow each real trigger separately. A shared starting point could imply a dependency that does not exist. |
 | Adjacent columns on one growing canvas, downward chronology and side conclusions | Compose columns from measured children; keep complete series and shared result connections. Inspect all regions at reading zoom. Pagination, a forced tree root or hidden conclusions fail even with green geometry. |
 | Fixed slide or print image | Check the delivered image at the requested size. A readable zoomed scene does not satisfy unreadable fixed output. |
 | Explicit nested pages or another reading order | Preserve that structure using a supported route/consumer. Trace page links and the requested order; defaults must not rotate or flatten it. |
