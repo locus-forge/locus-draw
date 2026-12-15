@@ -2,10 +2,10 @@
 title: "Choose the fork ports"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Assign top and bottom midpoints on the two research cards. Check that both branches now read downwards."
 ---
 
@@ -18,9 +18,9 @@ Assign top and bottom midpoints on the two research cards. Check that both branc
 | PlantUML |
 | --- |
 | ![Choose the fork ports from PlantUML](../../../skills/locus-draw/assets/common-cases/fork-ports.png) |
-| [Source](../../../skills/locus-draw/assets/common-cases/fork-ports.puml) · [Scene](../../../skills/locus-draw/assets/common-cases/fork-ports.excalidraw) · [PNG](../../../skills/locus-draw/assets/common-cases/fork-ports.png) · [Reference](../../../skills/locus-draw/references/common-cases.md) |
+| [Source](../../../skills/locus-draw/assets/common-cases/fork-ports.puml) · [Scene](../../../skills/locus-draw/assets/common-cases/fork-ports.excalidraw) · [PNG](../../../skills/locus-draw/assets/common-cases/fork-ports.png) · [Reference](../../../skills/locus-draw/references/legacy/arrow-ports.md) |
 
-From a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
+From a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"

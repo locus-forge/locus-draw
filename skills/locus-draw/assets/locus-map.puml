@@ -4,7 +4,7 @@
 '   !include <C4/C4_Component>
 '   !include artifacts/locus-map.puml
 '
-' Packaged by locus-draw; authoring rules are in ../references/plantuml.md.
+' Packaged by locus-draw; authoring rules are in ../references/legacy/plantuml-macros.md.
 ' The existing importer recognizes this basename; do not rename it.
 ' PlantUML draws the same file: the LM_* procedures draw nothing, except LM_Rel, which
 ' draws an ordinary C4 relation. The importer never reads this file; do not edit a copy.

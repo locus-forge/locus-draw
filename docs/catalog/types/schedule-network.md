@@ -2,10 +2,10 @@
 title: "Schedule network"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Which dependency path sets the finish time and how much slack remains? Two paths with stated durations and slack."
 ---
 
@@ -18,13 +18,13 @@ Which dependency path sets the finish time and how much slack remains? Two paths
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Schedule network from PlantUML](../../../skills/locus-draw/assets/types/schedule-network/plantuml.png) | ![Schedule network from JavaScript](../../../skills/locus-draw/assets/types/schedule-network/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/schedule-network/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/schedule-network/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/schedule-network/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-schedule-network.md) | [Source](../../../skills/locus-draw/assets/types/schedule-network/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/schedule-network/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/schedule-network/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-schedule-network.md) |
+| [Source](../../../skills/locus-draw/assets/types/schedule-network/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/schedule-network/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/schedule-network/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-schedule-network.md) | [Source](../../../skills/locus-draw/assets/types/schedule-network/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/schedule-network/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/schedule-network/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-schedule-network.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-schedule-network.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-schedule-network.md)
 
 ### PlantUML build
 
@@ -49,7 +49,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/schedule-netw
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-schedule-network.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-schedule-network.md)
 
 ### JavaScript build
 

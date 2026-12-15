@@ -193,11 +193,11 @@ describe("diagram catalog generation", () => {
   it("produces identical LF output when markdown and templates use Windows CRLF line endings", async () => {
     const crlfFixture = createFixtureCheckout();
     for (const rel of [
-      "skills/locus-draw/references/diagram-types.md",
-      "skills/locus-draw/references/js/type-file-tree.md",
-      "skills/locus-draw/references/plantuml/type-sequence.md",
-      "skills/locus-draw/references/tree-authoring.md",
-      "skills/locus-draw/references/javascript-authoring.md",
+      "skills/locus-draw/references/composition-types/index.md",
+      "skills/locus-draw/references/diagrams-js/type-file-tree.md",
+      "skills/locus-draw/references/diagrams-plantuml/type-sequence.md",
+      "skills/locus-draw/references/diagrams-js/tree-authoring.md",
+      "skills/locus-draw/references/diagrams-js/authoring.md",
       "scripts/skill-catalog/docs-catalog.html",
     ]) {
       const target = join(crlfFixture, rel);
@@ -291,12 +291,37 @@ describe("diagram catalog generation", () => {
       original.replace(/^\| 1 (?:.*)$/m, ""),
       original.replace("draw-code.png", "missing.png"),
       original.replace(/(\!\[[^\n]+?plantuml\.png\)) \| (\!\[[^\n]+?draw-code\.png\))/, "$2 | $1"),
-      original.replace("plantuml/type-c4-context.md", "js/type-c4-context.md"),
+      original.replace("diagrams-plantuml/type-c4-context.md", "diagrams-js/type-c4-context.md"),
     ]) {
       expect(broken).not.toEqual(original);
       writeFileSync(path, broken);
       await expect(collectCatalogData({ root })).rejects.toThrow();
     }
+  });
+
+  it("rejects bad route links in composition-types/index.md and undeclared type pages on disk", async () => {
+    const badRouteRoot = createFixtureCheckout();
+    const indexPath = join(badRouteRoot, "skills/locus-draw/references/composition-types/index.md");
+    const original = readFileSync(indexPath, "utf8");
+    for (const broken of [
+      original.replace("../diagrams-plantuml/type-c4-context.md", "../diagrams-js/type-c4-context.md"),
+      original.replace("../diagrams-plantuml/type-c4-context.md", "plantuml/type-c4-context.md"),
+      original.replace("../diagrams-js/type-c4-context.md", "../diagrams-plantuml/type-c4-context.md"),
+    ]) {
+      expect(broken).not.toEqual(original);
+      writeFileSync(indexPath, broken, "utf8");
+      await expect(collectCatalogData({ root: badRouteRoot })).rejects.toThrow(/Unexpected route link/);
+    }
+
+    const extraTypeRoot = createFixtureCheckout();
+    writeFileSync(
+      join(extraTypeRoot, "skills/locus-draw/references/diagrams-js/type-unlisted.md"),
+      "# Unlisted\n",
+      "utf8",
+    );
+    await expect(collectCatalogData({ root: extraTypeRoot })).rejects.toThrow(
+      /Route reference mismatch for js/,
+    );
   });
 
   it("parses CLI modes and runs --check cleanly via subprocess", async () => {

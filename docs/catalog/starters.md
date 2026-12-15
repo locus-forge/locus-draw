@@ -2,10 +2,10 @@
 title: "Compatibility starters"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "Build a fresh editable scene on demand. The five originals ship with a source and preview."
 ---
 
@@ -22,9 +22,9 @@ Follow the component calls in the legacy source used by Locus Map.
 | PlantUML |
 | --- |
 | ![Shop backend from PlantUML](../../skills/locus-draw/assets/examples/c4.png) |
-| [Source](../../skills/locus-draw/assets/examples/c4.puml) · [PNG](../../skills/locus-draw/assets/examples/c4.png) · [Reference](../../skills/locus-draw/references/runtime.md) |
+| [Source](../../skills/locus-draw/assets/examples/c4.puml) · [PNG](../../skills/locus-draw/assets/examples/c4.png) · [Reference](../../skills/locus-draw/references/legacy/build-and-preview.md) |
 
-From a project with [Draw installed](../../skills/locus-draw/references/runtime.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
+From a project with [Draw installed](../../skills/locus-draw/references/setup/installation.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -38,9 +38,9 @@ Trace the customer’s cart submission and inspect the legacy details and citati
 | PlantUML |
 | --- |
 | ![Shop context in PlantUML from PlantUML](../../skills/locus-draw/assets/examples/minimal.png) |
-| [Source](../../skills/locus-draw/assets/examples/minimal.puml) · [PNG](../../skills/locus-draw/assets/examples/minimal.png) · [Reference](../../skills/locus-draw/references/runtime.md) |
+| [Source](../../skills/locus-draw/assets/examples/minimal.puml) · [PNG](../../skills/locus-draw/assets/examples/minimal.png) · [Reference](../../skills/locus-draw/references/legacy/build-and-preview.md) |
 
-From a project with [Draw installed](../../skills/locus-draw/references/runtime.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
+From a project with [Draw installed](../../skills/locus-draw/references/setup/installation.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -54,9 +54,9 @@ Declare two nodes in a row and connect the customer to the shop. Check the layou
 | JavaScript |
 | --- |
 | ![Shop context in JavaScript from JavaScript](../../skills/locus-draw/assets/examples/minimal-js.png) |
-| [Source](../../skills/locus-draw/assets/examples/minimal.mjs) · [PNG](../../skills/locus-draw/assets/examples/minimal-js.png) · [Reference](../../skills/locus-draw/references/javascript-authoring.md) |
+| [Source](../../skills/locus-draw/assets/examples/minimal.mjs) · [PNG](../../skills/locus-draw/assets/examples/minimal-js.png) · [Reference](../../skills/locus-draw/references/diagrams-js/authoring.md) |
 
-From a project with [Draw installed](../../skills/locus-draw/references/runtime.md#install-draw), choose a new output file.
+From a project with [Draw installed](../../skills/locus-draw/references/setup/installation.md#install-draw), choose a new output file.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -70,9 +70,9 @@ Follow how the cart becomes an order and how payment changes the order state.
 | PlantUML |
 | --- |
 | ![Checkout story from PlantUML](../../skills/locus-draw/assets/examples/editorial.png) |
-| [Source](../../skills/locus-draw/assets/examples/editorial.puml) · [PNG](../../skills/locus-draw/assets/examples/editorial.png) · [Reference](../../skills/locus-draw/references/runtime.md) |
+| [Source](../../skills/locus-draw/assets/examples/editorial.puml) · [PNG](../../skills/locus-draw/assets/examples/editorial.png) · [Reference](../../skills/locus-draw/references/legacy/build-and-preview.md) |
 
-From a project with [Draw installed](../../skills/locus-draw/references/runtime.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
+From a project with [Draw installed](../../skills/locus-draw/references/setup/installation.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -86,9 +86,9 @@ Inspect the curved handoff between sender and recipient. This compatibility sour
 | PlantUML |
 | --- |
 | ![Parcel transfer from PlantUML](../../skills/locus-draw/assets/examples/curved.png) |
-| [Source](../../skills/locus-draw/assets/examples/curved.puml) · [PNG](../../skills/locus-draw/assets/examples/curved.png) · [Reference](../../skills/locus-draw/references/runtime.md) |
+| [Source](../../skills/locus-draw/assets/examples/curved.puml) · [PNG](../../skills/locus-draw/assets/examples/curved.png) · [Reference](../../skills/locus-draw/references/legacy/build-and-preview.md) |
 
-From a project with [Draw installed](../../skills/locus-draw/references/runtime.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
+From a project with [Draw installed](../../skills/locus-draw/references/setup/installation.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"

@@ -1,20 +1,41 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const skill = join(import.meta.dirname, "../../skills/locus-draw");
+const referencesRoot = join(skill, "references");
 const read = (path: string) => readFileSync(join(skill, path), "utf8").replaceAll("\r\n", "\n");
-const guide = read("references/explanations.md");
 
 describe("choosing an explanation in the Draw skill", () => {
   it("offers the explanation before type lookup and keeps the direct route", () => {
     const main = read("SKILL.md");
-    const entry = main.indexOf("(references/explanations.md)");
+    const guide = read("references/explanations/index.md");
+    expect(main).toContain("(references/index.md)");
+    expect(main).toContain("(references/setup/icon-catalog.md)");
+    const entry = main.indexOf("(references/explanations/index.md)");
     expect(entry).toBeGreaterThan(-1);
-    expect(main.indexOf("(references/diagram-types.md)")).toBeGreaterThan(entry);
-    expect(guide).toContain("(diagram-types.md)");
-    for (const name of ["views", "javascript-authoring"]) {
-      expect(read(`references/${name}.md`)).toContain("(explanations.md#one-dependency-two-calls)");
+    expect(main.indexOf("(references/composition-types/index.md)")).toBeGreaterThan(entry);
+    expect(guide).toContain("(../composition-types/index.md)");
+    for (const [path, target] of [
+      ["references/composition-types/view-conventions.md", "../diagrams-js/dependency-and-sequence.md#one-dependency-two-calls"],
+      ["references/diagrams-js/authoring.md", "dependency-and-sequence.md#one-dependency-two-calls"],
+    ]) {
+      expect(read(path)).toContain(`(${target})`);
+    }
+  });
+
+  it("groups every reference under the single index and mirrors the authoring guides", () => {
+    const entries = readdirSync(referencesRoot, { withFileTypes: true });
+    expect(entries.filter(entry => entry.isFile()).map(entry => entry.name)).toEqual(["index.md"]);
+    const index = read("references/index.md");
+    for (const entry of entries.filter(entry => entry.isDirectory())) {
+      expect(index).toContain(`(${entry.name}/`);
+    }
+    for (const route of ["diagrams-js", "diagrams-plantuml"]) {
+      for (const page of ["authoring", "layout", "style", "checks"]) {
+        expect(index).toContain(`(${route}/${page}.md)`);
+        expect(read(`references/${route}/${page}.md`)).toMatch(/^# /);
+      }
     }
   });
 
@@ -23,8 +44,9 @@ describe("choosing an explanation in the Draw skill", () => {
     ["output-formats", 5],
     ["visual-forms", 8],
   ] as const)("keeps %s prompts reusable outside the illustrated domain", (name, count) => {
+    const guide = read("references/explanations/index.md");
     expect(guide).toContain(`(${name}.md)`);
-    const entries = read(`references/${name}.md`).split(/^## /m).slice(1);
+    const entries = read(`references/explanations/${name}.md`).split(/^## /m).slice(1);
     expect(entries).toHaveLength(count);
     for (const entry of entries) {
       const heading = entry.split("\n")[0];
@@ -40,7 +62,7 @@ describe("choosing an explanation in the Draw skill", () => {
   });
 
   it("allows a static overview and detail to share one subject", () => {
-    const composite = read("references/visual-forms.md").split("## Composite diagram\n")[1];
+    const composite = read("references/explanations/visual-forms.md").split("## Composite diagram\n")[1];
     const prompt = composite.split("```text\n")[1].split("\n```")[0];
     const request = prompt
       .replace("[subject]", "a print service")
@@ -57,11 +79,11 @@ describe("choosing an explanation in the Draw skill", () => {
       ["visual-forms", "UI wireframe"],
       ["reader-questions", "Object anatomy"],
     ]) {
-      const section = read(`references/${page}.md`).split(`## ${heading}\n`)[1].split("\n## ")[0];
-      expect(section).toContain("(common-cases.md#callouts-and-leader-lines)");
+      const section = read(`references/explanations/${page}.md`).split(`## ${heading}\n`)[1].split("\n## ")[0];
+      expect(section).toContain("(../diagrams-js/callouts.md#callouts-and-leader-lines)");
     }
-    const technique = read("references/common-cases.md").split("## Callouts and leader lines\n")[1].split("\n## ")[0];
-    expect(technique).toContain("(js/type-file-tree.md)");
+    const technique = read("references/diagrams-js/callouts.md").split("## Callouts and leader lines\n")[1].split("\n## ")[0];
+    expect(technique).toContain("(type-file-tree.md)");
     expect(technique).toContain("(#windowed-walkthrough-with-numbered-badges)");
   });
 });

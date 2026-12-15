@@ -2,10 +2,10 @@
 title: "Scatter plot"
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
 update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+context: "changes=XL files=243"
 description: "How does elapsed time vary with batch size? Two numeric axes with a marked coincident observation."
 ---
 
@@ -18,13 +18,13 @@ How does elapsed time vary with batch size? Two numeric axes with a marked coinc
 | PlantUML | JavaScript |
 | --- | --- |
 | ![Scatter plot from PlantUML](../../../skills/locus-draw/assets/types/scatter/plantuml.png) | ![Scatter plot from JavaScript](../../../skills/locus-draw/assets/types/scatter/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/scatter/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/scatter/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/scatter/plantuml.png) · [Reference](../../../skills/locus-draw/references/plantuml/type-scatter.md) | [Source](../../../skills/locus-draw/assets/types/scatter/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/scatter/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/scatter/draw-code.png) · [Reference](../../../skills/locus-draw/references/js/type-scatter.md) |
+| [Source](../../../skills/locus-draw/assets/types/scatter/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/scatter/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/scatter/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-scatter.md) | [Source](../../../skills/locus-draw/assets/types/scatter/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/scatter/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/scatter/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-scatter.md) |
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/runtime.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/transfer.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
 
 ## PlantUML
 
-[Syntax and limits](../../../skills/locus-draw/references/plantuml/type-scatter.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-scatter.md)
 
 ### PlantUML build
 
@@ -48,7 +48,7 @@ Read the [complete source](../../../skills/locus-draw/assets/types/scatter/plant
 
 ## JavaScript
 
-[Syntax and limits](../../../skills/locus-draw/references/js/type-scatter.md)
+[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-scatter.md)
 
 ### JavaScript build
 

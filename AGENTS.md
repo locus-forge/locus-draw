@@ -104,8 +104,10 @@ and record delivery before closing the release.
 
 ## Type references in the installed skill
 
-Use one reference page for each supported authoring route. For a type with two routes, use the same slug under `skills/locus-draw/references/plantuml/` and
-`skills/locus-draw/references/js/`. Keep four sections in each `type-<slug>.md` in order. Use **When to use it**, **Related types**, **Minimal source** and **Limits**. Identify manual composition. Link only to technical guidance and the two runtime includes from the installed skill.
+Keep [the reference index](skills/locus-draw/references/index.md) as the only root page in `references/`.
+Register each type in [the shared lookup](skills/locus-draw/references/composition-types/index.md).
+Use one reference page for each supported authoring route. For a type with two routes, use the same slug under `skills/locus-draw/references/diagrams-plantuml/` and
+`skills/locus-draw/references/diagrams-js/`. Keep four sections in each `type-<slug>.md` in order. Use **When to use it**, **Related types**, **Minimal source** and **Limits**. Identify manual composition. Link only to technical guidance and the two runtime includes from the installed skill.
 
 Use one authored page per topic in [Diagram examples](docs/catalog/README.md). Place the full walkthrough and build commands there. Link each variant to its exact technical reference, source, scene and preview. Keep paired facts aligned. Store each output only beside its source under `skills/locus-draw/assets/`. The checkout checks reader pages and the installed probe validates the technical path separately from packaged files.
 

@@ -2,10 +2,10 @@
 title: Getting started
 type: guide
 status: active
-updated: "2026-12-14T00:55:16Z"
-source_commit: "ed62fa217e1b"
-update_event: "user_request"
-context: "changes=L files=25"
+updated: "2026-12-14T11:39:38Z"
+source_commit: "167f9daf6c58"
+update_event: "sync"
+context: "changes=XL files=243"
 description: "Install and build a diagram with release 0.4.0."
 ---
 
@@ -24,7 +24,7 @@ publication, set `DRAW_ARCHIVE` to the candidate tarball and use
 
 You need Node.js `^20.19.0 || >=22.12.0` and, for `build`, an installed Chromium
 or Chrome executable. The default transfer route also uses PlantUML and,
-for some diagram types, Graphviz. See the [runtime requirements](../../skills/locus-draw/references/transfer.md#run-a-build).
+for some diagram types, Graphviz. See the [runtime requirements](../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build).
 
 ```sh
 # in the project that will hold your diagrams
@@ -123,8 +123,8 @@ before reaching for a manual grid.
 
 ## 5. Add a reader question and details
 
-`LM_*` calls need the packaged preview stub. Copy it next to your source as
-[runtime setup](../../skills/locus-draw/references/runtime.md) describes and add
+For `LM_*` calls, copy the [preview stub](../../skills/locus-draw/references/legacy/build-and-preview.md)
+to `artifacts/locus-map.puml` relative to the source. Add
 `!include artifacts/locus-map.puml` after the C4 include. Then add a question when
 it helps the reader:
 
@@ -150,9 +150,9 @@ Details stay in `source.map.json` and in Locus Map's document and Inspector; the
 are not drawn on the canvas or stored in the standalone `.excalidraw`. Add
 `LM_Sources(shop, "src/orders.js:12-48")` only after reading that real file; this
 path is an invented syntax example. Older quoted calls and comment blocks remain
-legacy forms; read [details blocks](../../skills/locus-draw/references/plantuml.md#details-blocks)
+legacy forms; read [details blocks](../../skills/locus-draw/references/legacy/plantuml-macros.md#details-blocks)
 before mixing or converting them.
-[Meaningful descriptions](../../skills/locus-draw/references/descriptions.md)
+[Meaningful descriptions](../../skills/locus-draw/references/legacy/element-descriptions.md)
 separates brief canvas copy from supporting detail.
 
 ## 6. Export a PlantUML preview
@@ -178,8 +178,8 @@ Draw's PNG and layout checks still come only from `build`.
   Without a global setting, a fresh Draw CLI build tries `curved` and may retry with
   `rounded` alongside the `DEFAULT_ROUTING_FALLBACK` warning.
 
-Use [layout controls](../../skills/locus-draw/references/layout.md) for manual
-choices and [diagnostics](../../skills/locus-draw/references/checks.md) for a
+Use [layout controls](../../skills/locus-draw/references/legacy/layout.md) for manual
+choices and [diagnostics](../../skills/locus-draw/references/legacy/diagnostics.md) for a
 refusal. PlantUML does not display Draw's grid or exact routing.
 
 ## Next steps
@@ -187,8 +187,8 @@ refusal. PlantUML does not display Draw's grid or exact routing.
 - [How the agent skill works](author-with-an-agent/author-with-an-agent.md) follows two requests from
   purpose to handover.
 - The [diagram type catalog](../../docs/catalog/README.md) links available sources, scenes and images.
-- The [language contract](../../skills/locus-draw/references/plantuml.md) owns
+- The [language contract](../../skills/locus-draw/references/legacy/plantuml-macros.md) owns
   syntax, IDs, C4 compatibility, `LM_*`, tags and printing; the
-  [source schema](../../skills/locus-draw/references/source-schema.md) owns JSON
+  [source schema](../../skills/locus-draw/references/legacy/source-schema.md) owns JSON
   fields and limits.
 - The [CLI reference](../contracts/package.md#commands) lists every command.
