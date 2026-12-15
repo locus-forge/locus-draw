@@ -116,3 +116,11 @@ For new or substantially revised sources, [record the choice](references/explana
    - Stop at a requested preview or comparison. If the user delegates the choice and asks for a final result, choose and finish.
    - For finished diagrams include the source, outputs and rebuild command. Keep illustrations beside their document by project convention.
    - Pass spatial requirements and agreed deviations to any reviewer.
+
+### When to stop
+
+For a quick sketch, stop at the first clear result. Normally, review once and make any necessary corrections together. For a presentation or publication, take a second pass only if it would materially improve the result.
+
+One visual review and any corrections made together count as one iteration. Respect the user's limit for this drawing. Rerun automated checks after changes. They do not count as visual reviews.
+
+Accept minor bends or uneven spacing when labels are readable, connections and directions are clear, and the drawing meets the request. Report any remaining material issues and say if the revised image was not visually checked.
