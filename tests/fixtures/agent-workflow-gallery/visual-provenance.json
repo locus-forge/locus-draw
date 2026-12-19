@@ -48,15 +48,6 @@
       }
     },
     {
-      "path": "review/sequence.png",
-      "sha256": "6bab9c2bf71b886b943267e3a472bc9d053aaccd4e6e040f1e0e15991f2bb2cd",
-      "sceneSha256": "dd7e5d0a4db8b44d4a9dcf0197fa6a65200ee1734af823822510f29300fb2f9f",
-      "dimensions": {
-        "width": 1796,
-        "height": 1435
-      }
-    },
-    {
       "path": "review/swimlane.png",
       "sha256": "cf4655dbac236bcf413c20f211e000e77a6f271d57a36342faa0fb09c9f6b24b",
       "sceneSha256": "c732f3d7cabca956dc5435cce2f43120340a83f6f46a02e9aac570663a1d5896",
@@ -75,15 +66,6 @@
       }
     },
     {
-      "path": "review-plan/sequence.png",
-      "sha256": "71cf929eaadbc92e544ee0c3ba8438097f9980a47c8aa6bbe37645aea27f1780",
-      "sceneSha256": "b891b87734d7e7d66f5fa3e651e7cb248987da9d686e7adf9c6107053a038cf1",
-      "dimensions": {
-        "width": 1796,
-        "height": 1130
-      }
-    },
-    {
       "path": "review-plan/swimlane.png",
       "sha256": "d8d0ce67e91482c116e54fad637586de375b0801ab6b4c934194b169e6882b86",
       "sceneSha256": "0360dee3d09ca988ea99982006c570b2a3c2a642f6c0c110b54ae98858aa80b1",
@@ -99,15 +81,6 @@
       "dimensions": {
         "width": 844,
         "height": 680
-      }
-    },
-    {
-      "path": "review-fix/sequence.png",
-      "sha256": "f55ca7fd86fb52d785a3455716ee68bd75b3de56c6caee28154f5f01912f8756",
-      "sceneSha256": "831384bc545c5fac6096878f6f2cb2d222b88454123081de6b868c8783d0bfab",
-      "dimensions": {
-        "width": 1796,
-        "height": 1424
       }
     },
     {
