@@ -200,6 +200,18 @@ Participant order is left to right; message order is top to bottom. A `return`
 uses a dashed arrow, so direction is not encoded by color alone. Sequence specs
 never acquire or inspect an asset registry.
 
+Within a phase, a return pairs with the latest unanswered call between the
+same participants in the opposite direction. A 6-unit solid stroke joins
+the two contacts on each lifeline. A self-message joins the two ends of its loop on the same lifeline.
+Overlapping strokes share the first call's color. A contact outside a span
+gets a 9-unit filled dot. These marks group rows visually and imply no
+elapsed time. Use a custom scene when the trace needs explicit correlations.
+
+Open arrow tips measure 16 scene units. Message metadata keeps the logical
+path, including self-message corners. The editable arrow also contains the
+short terminal segments. Message element IDs start with the arrow and
+caption, followed by any dots. Spans belong to the participant.
+
 `buildDiagramSpec` emits a `LOW_READABILITY_SCALE` warning (without failing
 `ok`) when authored message labels (`11–13 px`) or right-rail notes (`11–12 px`)
 scale below `9.5 px` at a `1280 px` display width against the fitted HTML/SVG

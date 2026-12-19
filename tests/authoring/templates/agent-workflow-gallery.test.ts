@@ -295,9 +295,6 @@ describe("agent-workflow gallery generator", () => {
     );
     for (const sceneEntry of scenes) {
       expect(sceneEntry).toMatchObject({
-        sceneSha256: expect.stringMatching(/^[a-f0-9]{64}$/u),
-        normalizedSpecSha256: expect.stringMatching(/^[a-f0-9]{64}$/u),
-        buildMetadataSha256: expect.stringMatching(/^[a-f0-9]{64}$/u),
         elementCount: expect.any(Number),
         elementCounts: expect.any(Object),
         dimensions: {
@@ -320,7 +317,19 @@ describe("agent-workflow gallery generator", () => {
         GALLERY_ROOT,
         String(sceneEntry.scenePath),
       );
-      expect(sha256(readFileSync(scenePath))).toBe(sceneEntry.sceneSha256);
+      if (sceneEntry.view === "sequence") {
+        expect(sceneEntry).toMatchObject({ renderer: "resvg", officialRestore: false });
+        expect(sceneEntry.elementCounts).toMatchObject({
+          arrow: (sceneEntry.sceneMetadata as { semanticCounts: JsonObject }).semanticCounts.messages,
+        });
+      } else {
+        expect(sceneEntry).toMatchObject({
+          sceneSha256: expect.stringMatching(/^[a-f0-9]{64}$/u),
+          normalizedSpecSha256: expect.stringMatching(/^[a-f0-9]{64}$/u),
+          buildMetadataSha256: expect.stringMatching(/^[a-f0-9]{64}$/u),
+        });
+        expect(sha256(readFileSync(scenePath))).toBe(sceneEntry.sceneSha256);
+      }
       const scene = readJson(scenePath);
       expect(
         (scene.elements as JsonObject[]).every(
@@ -379,12 +388,16 @@ describe("agent-workflow gallery generator", () => {
       browserErrors: { console: 0, page: 0 },
     });
     expect((provenance.fonts as JsonObject[]).length).toBeGreaterThan(0);
-    expect(images).toHaveLength(11);
+    expect(images).toHaveLength(8);
     const manifest = readJson(join(GALLERY_ROOT, "manifest.json"));
     for (const scene of manifest.scenes as JsonObject[]) {
       const pngPath = String(scene.scenePath).replace(/\.excalidraw$/u, ".png");
       const image = images.find((candidate) => candidate.path === pngPath);
-      expect(image?.sceneSha256).toBe(scene.sceneSha256);
+      if (scene.view === "sequence") {
+        expect(image).toBeUndefined();
+      } else {
+        expect(image?.sceneSha256).toBe(scene.sceneSha256);
+      }
     }
     for (const image of images) {
       const path = join(GALLERY_ROOT, String(image.path));

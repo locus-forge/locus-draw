@@ -6,6 +6,11 @@ Give each participant a lifeline and place ordered calls, returns, self-messages
 and optional phase dividers in successive time rows. Use `sequence.interaction`
 for bounded traces and ordered end-to-end handoffs without drawing a sparse grid.
 
+Use filled dots for individual contacts and a solid stroke on the lifeline
+for one exchange. Keep open arrowheads short so the tip and the contact
+remain distinct. The [template defaults](semantic-templates.md#sequenceinteraction-ordered-calls-and-returns)
+apply when building a new scene.
+
 For a step such as “Check both files”, give the message the same `from`
 and `to` participant. Put the filenames in a note whose `message` is that
 step’s ID. The template numbers calls and replies automatically, including
@@ -14,7 +19,12 @@ self-messages. A note explains a step without adding another number.
 In a custom scene, `layoutSequence` supplies the path. Pass every point
 in `edgeGeometry` to the arrow, offset by the path origin. Keeping only the
 endpoints loses the bend and can hide a self-message on the lifeline.
-The caller draws the numbers and notes.
+The caller draws the numbers, notes and contact marks. For a custom straight
+message longer than 64 units, add a point 32 units from each end on the
+same line. Set `roundness: null` and `endArrowhead: "arrow"`. The final segment
+limits the open tip to 16 units in Excalidraw 0.18.1. The matching first
+segment keeps the caption centered if the arrow later receives bound text.
+Keep the middle point of an offset caption and all corners of a self-message.
 
 ## Related types
 

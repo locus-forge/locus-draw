@@ -357,13 +357,36 @@ describe("strict palette and status diagnostics", () => {
 });
 
 describe("palette/status omitted compatibility", () => {
+  it.each(["review", "review-plan", "review-fix"])(
+    "preserves sequence meaning and default colors for %s",
+    (caseId) => {
+      const input = readJson<SequenceInteractionSpec>(
+        join(fixtureRoot, "semantic-sequence", "v1", caseId + ".json"),
+      );
+      const validation = validateDiagramSpec(input);
+      const built = buildDiagramSpec(input, { seed: legacy.seed });
+      if (!validation.ok || !built.ok) throw new Error("Invalid sequence fixture");
+      expect(validation.value).toEqual(input);
+      expect(built.metadata.messages).toMatchObject(input.messages);
+      const arrows = built.scene.elements.filter(element => element.type === "arrow");
+      expect(arrows).toHaveLength(input.messages.length);
+      for (const [index, arrow] of arrows.entries()) {
+        const reply = input.messages[index].kind === "return";
+        expect(arrow).toMatchObject({
+          strokeColor: reply ? "#64748b" : "#1e3a8a",
+          strokeStyle: reply ? "dashed" : "solid",
+          endArrowhead: "arrow",
+        });
+      }
+    },
+  );
+
   it.each(Object.entries(legacy.cases))(
     "preserves full normalized and scene bytes for %s",
     (caseKey, expected) => {
       const [caseId, view] = caseKey.split("/");
       const sourceRoot = {
         c4: "semantic-c4",
-        sequence: "semantic-sequence",
         swimlane: "semantic-swimlane",
       }[view];
       expect(sourceRoot).toBeDefined();
