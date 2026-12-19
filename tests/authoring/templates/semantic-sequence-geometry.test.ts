@@ -35,6 +35,7 @@ import {
   validateDiagramSpec,
 } from "../../../src/index.js";
 import { getElementMeta } from "../../../src/authoring/htmlMeta.js";
+import type { ElementLike, PointTuple } from "../../../src/index.js";
 import { afterEach, describe, expect, it } from "vitest";
 
 afterEach(() => {
@@ -931,5 +932,95 @@ describe("sequence.interaction geometry", () => {
     expect(heightFinding?.severity).toBe("fail");
     expect(heightFinding?.details?.limitingAxis).toBe("height");
     expect(heightFinding?.message).toContain("Sequence message labels");
+  });
+});
+
+function absolutePoints(element: ElementLike): PointTuple[] {
+  const originX = Number(element.x ?? 0);
+  const originY = Number(element.y ?? 0);
+  return (element.points as PointTuple[]).map(([dx, dy]) => [originX + dx, originY + dy]);
+}
+
+describe("sequence.interaction contacts", () => {
+  const participants = [
+    { id: "client", name: "Client" },
+    { id: "worker", name: "Worker" },
+    { id: "store", name: "Store" },
+  ];
+  function render(messages: SequenceInteractionSpec["messages"], phases?: SequenceInteractionSpec["phases"]) {
+    const result = buildDiagramSpec({
+      template: "sequence.interaction", title: "Process a request", participants, messages,
+      ...(phases && { phases }),
+    }, { seed: 42 });
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    const byId = new Map(result.scene.elements.map(element => [element.id, element]));
+    const spans = result.metadata.participants.map(p => p.elementIds.map(id => byId.get(id)!)
+      .filter(element => element.type === "line" && element.id !== p.lifeline.elementId));
+    const rows = result.metadata.messages.map(message => {
+      const [arrow, label, ...dots] = message.elementIds.map(id => byId.get(id)!);
+      return { arrow, label, dots, message };
+    });
+    return { spans, rows };
+  }
+
+  it("keeps compact open tips, route endpoints, loop corners and labels in both directions", () => {
+    const { rows, spans } = render([
+      { id: "request", from: "client", to: "worker", label: "Dispatch" },
+      { id: "check", from: "store", to: "store", label: "Local check" },
+      { id: "reply", from: "worker", to: "client", label: "Completed", kind: "return" },
+    ]);
+    for (const { arrow, label, message, dots } of rows) {
+      expect(arrow).toMatchObject({ type: "arrow", endArrowhead: "arrow", startArrowhead: null, roundness: null });
+      expect(label.type).toBe("text");
+      expect(dots).toHaveLength(0);
+      const route = absolutePoints(arrow);
+      expect([route[0], ...route.slice(2, -2), route.at(-1)]).toEqual(message.points);
+      for (const [start, end] of [[route[0], route[1]], [route.at(-2)!, route.at(-1)!]]) {
+        expect(end[1]).toBe(start[1]);
+        expect(Math.abs(end[0] - start[0])).toBe(32);
+      }
+      if (message.from !== message.to) {
+        expect((route[1][0] + route[2][0]) / 2).toBeCloseTo(message.labelBounds.centerX);
+      }
+    }
+    expect(spans.map(parts => parts.length)).toEqual([1, 1, 1]);
+    const loop = rows[1].message.points;
+    expect(spans[2][0]).toMatchObject({ x: loop[0][0], y: loop[0][1] - 4, height: loop.at(-1)![1] - loop[0][1] + 8 });
+  });
+
+  it("shares nested spans and keeps separate exchanges distinct", () => {
+    const { spans, rows } = render([
+      { id: "start", from: "client", to: "worker", label: "Start", status: "added" },
+      { id: "read", from: "worker", to: "store", label: "Read" },
+      { id: "rows", from: "store", to: "worker", label: "Rows", kind: "return" },
+      { id: "write", from: "worker", to: "store", label: "Write" },
+      { id: "ack", from: "store", to: "worker", label: "Written", kind: "return" },
+      { id: "done", from: "worker", to: "client", label: "Complete", kind: "return" },
+    ]);
+    expect(spans.map(parts => parts.length)).toEqual([1, 1, 2]);
+    expect(spans[1][0]).toMatchObject({ strokeWidth: 6, strokeColor: rows[0].arrow.strokeColor });
+    expect(getElementMeta(spans[1][0])?.role).toBe("added");
+    expect(rows.every(row => !row.dots.length)).toBe(true);
+  });
+
+  it("pairs only the latest reciprocal call within the phase and gives isolated contacts filled dots", () => {
+    const { rows, spans } = render([
+      { id: "early", from: "client", to: "worker", label: "Prepare" },
+      { id: "late", from: "worker", to: "client", label: "Late reply", kind: "return" },
+      { id: "first", from: "client", to: "worker", label: "Notify", status: "risk" },
+      { id: "second", from: "client", to: "worker", label: "Get state" },
+      { id: "state", from: "worker", to: "client", label: "State", kind: "return" },
+    ], [{ id: "next", label: "Next phase", beforeMessage: "late" }]);
+    expect(spans.map(parts => parts.length)).toEqual([1, 1, 0]);
+    expect(spans[0][0].y).toBe(rows[3].message.points[0][1] - 4);
+    expect(rows.map(row => row.dots.length)).toEqual([2, 2, 2, 0, 0]);
+    for (const { arrow, message, dots } of rows.slice(0, 3)) {
+      for (const [i, dot] of dots.entries()) {
+        expect(dot).toMatchObject({ type: "ellipse", width: 9, height: 9, fillStyle: "solid",
+          strokeColor: arrow.strokeColor, backgroundColor: arrow.strokeColor });
+        expect([Number(dot.x) + 4.5, Number(dot.y) + 4.5]).toEqual(message.points[i]);
+        expect(getElementMeta(dot)?.role).toBe(getElementMeta(arrow)?.role);
+      }
+    }
   });
 });

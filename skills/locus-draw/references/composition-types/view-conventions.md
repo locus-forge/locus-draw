@@ -55,6 +55,9 @@ See [C4 in JavaScript](../diagrams-js/type-c4-container.md) or
   Name the payload at every transition and identify the durable store.
 - **Sequence** — keep lifelines visible. Give each message, self-message or phase
   divider its own row. Distinguish calls from returns and keep labels clear of lifelines.
+  In new JavaScript scenes use a filled dot for one contact, a bold stroke for
+  a known activity span and a short open tip on each message. Preserve explicit
+  notation and keep separate events apart.
   When a participant acts locally, draw a self-message back to its own lifeline.
   Attach explanatory notes to the message or participant they describe.
   For a walkthrough, number the messages in reading order, including self-messages

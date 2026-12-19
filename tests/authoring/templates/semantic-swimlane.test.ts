@@ -391,7 +391,7 @@ describe("flow.swimlane validation contract", () => {
     });
   });
 
-  it("keeps fixed C4 and sequence public dispatch projections unchanged and unbound", () => {
+  it("keeps public dispatch aligned with the unbound C4 and sequence builders", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-07-18T02:00:00.000Z"));
     const c4 = fixedC4Spec();
@@ -430,6 +430,7 @@ describe("flow.swimlane validation contract", () => {
       "rectangle", "text",
       "rectangle", "text",
       "line", "line",
+      "ellipse", "ellipse",
       "arrow", "text",
     ]);
     expectLegacyUnboundProjection(publicSequence.scene.elements);

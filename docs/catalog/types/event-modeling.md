@@ -2,10 +2,10 @@
 title: "Event modeling"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-19T00:05:22Z"
+source_commit: "d268e720a62a"
+update_event: "user_request"
+context: "changes=M files=5"
 description: "How does a user command become a stored event and a read model? One command, event and read model."
 ---
 
@@ -48,6 +48,9 @@ Read the [complete source](../../../skills/locus-draw/assets/types/event-modelin
 ## JavaScript
 
 [Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-event-modeling.md)
+
+The dots mark separate contacts. The final update goes from the read model
+to the editor. It does not pair either of the journal's messages with a reply.
 
 ### JavaScript build
 

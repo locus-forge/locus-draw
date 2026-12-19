@@ -57,6 +57,6 @@ node scripts/generate-agent-workflow-views.mjs
 npm run pack:check
 ```
 
-The generator builds the package, compiles all nine fixtures at seed `42`, normalizes every element `updated` value to zero, and keeps the reviewed PNG images with their environment-sensitive hashes in `visual-provenance.json`. Normalized scenes and `manifest.json` are semantic determinism evidence; the PNG images are not regenerated and need visual re-review when a scene changes.
+The generator compiles all nine fixtures at seed `42` and sets every element's `updated` value to zero. It renders the three sequence PNGs directly from those scenes with the packaged resvg renderer and fonts. This static check does not run Excalidraw restore. The other eight images are reviewed browser exports recorded in `visual-provenance.json`. They need fresh exports and review if their scenes change.
 
 The `tests/fixtures/agent-workflow-gallery/` regression gallery is intentionally absent from the npm package. Evidence is limited to these three frozen workflows; it does not establish lossless conversion, universal workflow coverage, pixel superiority, or a weak-model benchmark.
