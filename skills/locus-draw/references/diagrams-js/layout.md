@@ -98,6 +98,7 @@ Before drawing, choose a layout family and write down the reason in your working
 notes or final answer:
 
 - `tree` for real top-down hierarchy.
+- `roadmap-tree` for a compact two-sided hierarchy around one topic.
 - `horizontal-tree` for left-to-right concept trees with compact leaf spacing.
 - `wide-tree` for deep vertical hierarchy that needs wider panels.
 - `process-flow` only when alternating rows suit the reader, for example a
@@ -177,6 +178,9 @@ keep the tree nodes in JSON (`<name>.data.json` or `locus-draw tree-spec`)
 separate from rendering scripts — see
 [separate data, rendering, and HTML chrome](authoring.md#separate-data-rendering-and-html-chrome).
 
+- [`roadmap-tree`](type-roadmap-tree.md) (`layout.roadmapTree`) — first choice
+  for a central topic with multiple independent branches. Supply `id`, `title`
+  and `children`. For a JSON hierarchy use `locus-draw tree-spec topics.json --layout roadmap-tree --out topics.excalidraw`.
 - `horizontal-tree` (`layout.horizontalTree`) — left-to-right hierarchy. When
   `iconId` is omitted (or `nodeStyle: "open-leaf"` is passed), renders compact
   color-coded branch pills with borderless single-line leaves (use
@@ -281,7 +285,7 @@ For a tree per team or release, build each TreeSpec from your data. Give each
 node an ID, a title, and an icon ID as in the example. Keep IDs stable when
 the data changes. To place the tree into a scene that already has other
 elements, use `layout.planTreeLayout` to choose a family and pass the resolved
-options to `layout.tree`, `layout.horizontalTree`, or `layout.processFlow`.
+options to the matching function, such as `layout.roadmapTree` for `roadmap-tree`.
 
 `layout.processFlow(...)` takes the same `root` / `secondaryEdges` / `sidecars`
 data as `layout.tree(...)`; rows snake so the primary sequence stays compact

@@ -146,9 +146,9 @@ assert.ok(main.includes(`(${catalogPath})`), 'Link the complete catalog from the
 const catalog = await readFile(new URL(catalogPath, skill), 'utf8');
 const categoryRows = [...catalog.matchAll(/^\| <a id="([a-z0-9-]+)"><\/a>([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$/gm)];
 const categoryKeys = categoryRows.map(row => row[1]);
-// Keys are the type-reference slugs in the Diagram Design catalog at 1acb877.
+// Diagram Design categories at 1acb877 plus the two-sided roadmap tree.
 const expectedKeys = `architecture architecture-delta it-state flowchart sequence state er steps timeline git-graph
-swimlane quadrant radar polar loop nested tree file-tree org-chart layers exploded axonometric-plan venn pyramid bar waterfall treemap heatmap line gantt scatter high-level process medallion
+swimlane quadrant radar polar loop nested tree roadmap-tree file-tree org-chart layers exploded axonometric-plan venn pyramid bar waterfall treemap heatmap line gantt scatter high-level process medallion
 data-flow dp-integration dp-security-matrix sankey fishbone wardley kanban journey service-blueprint deployment dependency
 uml-class story-map db-schema sbgn requirement-traceability event-modeling unit-grid schedule-network`.split(/\s+/);
 assert.deepEqual(categoryKeys.toSorted(), expectedKeys.toSorted(), 'Catalog categories must match the source keys.');
@@ -238,6 +238,18 @@ for (const [route, source, fence] of [
     if (route === 'js') {
       const elements = await regenerateScript(full, new URL(`${asset}.excalidraw`, skill), { minimal });
       installedScripts++;
+      if (slug === 'roadmap-tree') {
+        const transfer = JSON.parse(await readFile(new URL('plantuml.excalidraw', full), 'utf8'));
+        const labels = rows => rows.filter(e => e.type === 'text').map(e => e.text).sort();
+        assert.deepEqual(labels(elements), labels(transfer.elements), 'The two roadmaps show the same skills.');
+        const x = title => elements.find(e => e.type === 'text' && e.text === title).x;
+        assert.ok(x('Investigation') < x('On-call skills') && x('On-call skills') < x('Response'),
+          'The two groups flank the shared root.');
+        const links = elements.filter(e => e.type === 'arrow');
+        assert.equal(links.length, labels(elements).length - 1);
+        assert.ok(links.every(e => e.startBinding && e.endBinding && !e.startArrowhead && !e.endArrowhead),
+          'All roadmap branches have two bound ends and no arrowheads.');
+      }
       if (slug === 'heatmap') {
         const cells = elements.filter(e => /^cell-\d+-\d+$/.test(e.id));
         assert.equal(cells.length, 4, 'The heatmap example contains two rows and two columns.');

@@ -63,6 +63,33 @@ describe("locus-draw spec and example commands", () => {
     expect(allText).toContain("session_start hook");
   });
 
+  it("selects a two-sided roadmap via JSON and overrides auto from the CLI", () => {
+    const dir = mkdtempSync(join(tmpdir(), "locus-draw-roadmap-"));
+    const input = join(dir, "topics.json");
+    const output = join(dir, "topics.excalidraw");
+    const root = { id: "topic", title: "Topic", children: [
+      { id: "a", title: "Alpha" }, { id: "b", title: "Beta" },
+    ] };
+    try {
+      for (const layout of ["roadmap-tree", "auto"]) {
+        writeFileSync(input, JSON.stringify({ title: "Skills", root, layout }));
+        const args = layout === "auto" ? ["--layout", "roadmap-tree"] : [];
+        expect(main(["tree-spec", input, "--out", output, ...args])).toBe(0);
+        const { elements } = JSON.parse(readFileSync(output, "utf8"));
+        const x = (label: string) => elements.find((e: { text?: string }) => e.text === label).x;
+        expect(x("Alpha")).toBeLessThan(x("Topic"));
+        expect(x("Beta")).toBeGreaterThan(x("Topic"));
+        const [heading] = elements;
+        const frames = elements.filter((e: { type: string }) => e.type === "rectangle");
+        const left = Math.min(...frames.map((e: { x: number }) => e.x));
+        const right = Math.max(...frames.map((e: { x: number; width: number }) => e.x + e.width));
+        expect(heading.x + heading.width / 2).toBeCloseTo((left + right) / 2);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("rejects unknown options, missing values, and extra arguments with a usage error", () => {
     const root = mkdtempSync(join(tmpdir(), "locus-draw-cli-usage-"));
     const treeOut = join(root, "tree.excalidraw");
