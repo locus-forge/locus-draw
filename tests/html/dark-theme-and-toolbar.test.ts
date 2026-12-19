@@ -299,6 +299,33 @@ describe("template semantic role propagation via WeakMap metadata", () => {
     expect(artifact.pages[0].objects["node:worker"].role).toBe("changed");
   });
 
+  it("keeps contact dots solid in both adaptive themes without changing other ellipses", () => {
+    const result = buildDiagramSpec({
+      template: "sequence.interaction",
+      title: "Sign in",
+      participants: [{ id: "client", name: "Client" }, { id: "auth", name: "Auth" }],
+      messages: [{ id: "login", from: "client", to: "auth", label: "Login", status: "risk" }],
+    });
+    if (!result.ok) throw new Error("Invalid sequence");
+    const { scene } = result;
+    const ordinary = scene.ellipse(5, 5, 9, 9, {
+      color: "#b45309", backgroundColor: "#b45309", fillStyle: "solid", roughness: 0,
+    });
+    mergeElementMeta(ordinary, { role: "risk" });
+    const original = scene.toJson();
+    for (const options of [{ theme: "t3-adaptive" }, { theme: "sketch", sketchPalette: "adaptive" }] as const) {
+      const svg = scene.renderHtml(options).artifact.pages[0].svg;
+      const dots = svg.match(/<ellipse\b[^>]*>/g) ?? [];
+      expect(dots).toHaveLength(3);
+      for (const dot of dots.slice(0, 2)) {
+        expect(dot).toContain('fill="var(--ld-warning)"');
+        expect(dot).toContain('stroke="var(--ld-warning)"');
+      }
+      expect(dots[2]).toContain('fill="color-mix(');
+    }
+    expect(scene.toJson()).toBe(original);
+  });
+
   it("propagates roles in sequence.interaction, flow.swimlane, and flow.band without mutating Excalidraw JSON", () => {
     const seq = buildDiagramSpec({
       template: "sequence.interaction",

@@ -56,10 +56,10 @@ const VIEW_DEFINITIONS = [
 ];
 const SEED = 42;
 const LABEL_VARIANTS = ["dense", "load-bearing"];
-// The only images a gallery may carry. Provenance paths outside this list are
+// Only preserved browser captures have provenance paths. Other paths are
 // refused, so a recorded path can never read or write outside the output root.
 const EXPECTED_IMAGE_PATHS = [
-  ...CASE_IDS.flatMap((caseId) => VIEW_DEFINITIONS.map(({ id }) => `${caseId}/${id}.png`)),
+  ...CASE_IDS.flatMap((caseId) => [`${caseId}/c4.png`, `${caseId}/swimlane.png`]),
   ...LABEL_VARIANTS.map((variant) => `label-density/${variant}/swimlane.png`),
 ];
 const LABEL_ASSOCIATION_GAP = 16;
@@ -90,10 +90,8 @@ export async function generateAgentWorkflowViews(options = {}) {
   }
 }
 
-// PNG images are not regenerated here. The reviewed images are read and checked
-// against their recorded hashes and scenes before anything is written. The new
-// gallery is assembled in a sibling staging directory and replaces the output
-// root only after every step has succeeded.
+// Rebuild sequence PNGs from the same normalized scenes as the editable files.
+// Keep the other views' original browser captures and review guards intact.
 async function generateGallery(outputRoot, buildPackage) {
   const priorProvenance = readOptionalJson(join(outputRoot, "visual-provenance.json"))
     ?? readOptionalJson(join(DEFAULT_OUTPUT_ROOT, "visual-provenance.json"));
@@ -104,7 +102,7 @@ async function generateGallery(outputRoot, buildPackage) {
     run("npm", ["run", "build"], ROOT);
   }
 
-  const api = await importBuiltApi();
+  const api = await importBuiltModule("index.js");
   const builtScenes = [];
   for (const caseId of CASE_IDS) {
     for (const view of VIEW_DEFINITIONS) {
@@ -142,8 +140,13 @@ async function generateGallery(outputRoot, buildPackage) {
   let visualReview;
   try {
     writeReviewedImages(stagingRoot, priorProvenance, preservedImages);
-    for (const { scenePath, built } of builtScenes) {
+    const { staticExport } = await importBuiltModule("standalone/node/staticExport.js");
+    for (const { scenePath, built, entry } of builtScenes) {
       writeJson(join(stagingRoot, scenePath), built.scene);
+      if (entry.view === "sequence") {
+        const { png } = await staticExport(built.scene);
+        writeFileSync(join(stagingRoot, entry.case, "sequence.png"), png);
+      }
     }
     writeJson(join(stagingRoot, "manifest.json"), manifest);
 
@@ -154,7 +157,7 @@ async function generateGallery(outputRoot, buildPackage) {
       labelExperiment.report,
       priorProvenance,
     );
-    // The label-density PNGs are not regenerated either, so a changed label scene
+    // The label-density PNGs are preserved, so a changed label scene
     // makes them stale evidence and stops generation like the gallery scenes.
     if (visualReview.status !== "accepted") {
       throw new Error(
@@ -313,12 +316,12 @@ function readReviewedImages(provenance, outputRoot) {
   });
 }
 
-// Each gallery PNG records the SHA-256 of the scene it shows. A rebuilt scene with
-// a different hash makes the image stale evidence, so generation stops.
+// Refuse stale browser captures. The sequence previews are regenerated in staging.
 export function reviewedImageSceneMismatches(provenance, manifestEntries) {
   const images = Array.isArray(provenance?.images) ? provenance.images : [];
   const mismatches = [];
   for (const entry of manifestEntries) {
+    if (entry.view === "sequence") continue;
     const pngPath = entry.scenePath.replace(/\.excalidraw$/u, ".png");
     const image = images.find((candidate) => candidate.path === pngPath);
     if (!image) {
@@ -408,8 +411,8 @@ function requireInputs() {
   }
 }
 
-async function importBuiltApi() {
-  const path = join(ROOT, "dist", "index.js");
+async function importBuiltModule(modulePath) {
+  const path = join(ROOT, "dist", modulePath);
   if (!existsSync(path)) {
     throw new Error(
       "Built package is missing. Run without --skip-build or run `npm run build` first.",
@@ -480,9 +483,11 @@ function manifestEntry(caseId, viewId, built, outputRoot, scenePath) {
     view: viewId,
     template: built.metadata.template,
     scenePath: relative(outputRoot, scenePath),
-    sceneSha256: sha256(stableJson(built.scene)),
-    normalizedSpecSha256: sha256(stableJson(built.normalizedSpec)),
-    buildMetadataSha256: sha256(stableJson(built.metadata)),
+    ...(viewId === "sequence" ? { renderer: "resvg", officialRestore: false } : {
+      sceneSha256: sha256(stableJson(built.scene)),
+      normalizedSpecSha256: sha256(stableJson(built.normalizedSpec)),
+      buildMetadataSha256: sha256(stableJson(built.metadata)),
+    }),
     elementCount: built.scene.elements.length,
     elementCounts: sortedObject(elementCounts),
     dimensions: built.sceneBounds,
@@ -937,7 +942,7 @@ node scripts/generate-agent-workflow-views.mjs
 npm run pack:check
 \`\`\`
 
-The generator builds the package, compiles all nine fixtures at seed \`${manifest.seed}\`, normalizes every element \`updated\` value to zero, and keeps the reviewed PNG images with their environment-sensitive hashes in \`visual-provenance.json\`. Normalized scenes and \`manifest.json\` are semantic determinism evidence; the PNG images are not regenerated and need visual re-review when a scene changes.
+The generator compiles all nine fixtures at seed \`${manifest.seed}\` and sets every element's \`updated\` value to zero. It renders the three sequence PNGs directly from those scenes with the packaged resvg renderer and fonts. This static check does not run Excalidraw restore. The other eight images are reviewed browser exports recorded in \`visual-provenance.json\`. They need fresh exports and review if their scenes change.
 
 The \`tests/fixtures/agent-workflow-gallery/\` regression gallery is intentionally absent from the npm package. Evidence is limited to these three frozen workflows; it does not establish lossless conversion, universal workflow coverage, pixel superiority, or a weak-model benchmark.
 `;

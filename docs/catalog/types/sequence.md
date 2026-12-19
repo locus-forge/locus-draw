@@ -2,10 +2,10 @@
 title: "Sequence"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-19T00:05:22Z"
+source_commit: "d268e720a62a"
+update_event: "user_request"
+context: "changes=M files=5"
 description: "Who calls whom and which response returns first? Calls and responses between named participants."
 ---
 
@@ -59,6 +59,10 @@ Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/sequence/plantuml
 ## JavaScript
 
 [Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-sequence.md)
+
+Follow the short open tips to Inventory. The hold and confirmation
+exchanges have separate strokes on its lifeline. Each dashed reply leads
+back to Reservation API.
 
 ### JavaScript build
 

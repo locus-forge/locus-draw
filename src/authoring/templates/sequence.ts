@@ -42,6 +42,7 @@ import {
   ValidationResult,
   validateDiagram,
 } from "../validate.js";
+import { activitySpans, compactArrowPoints } from "./sequenceMarkers.js";
 
 export type SequenceMessageKind = "call" | "return";
 
@@ -861,6 +862,32 @@ function renderSequence(
     { phase, index },
   ]));
 
+  const messageStyles = spec.messages.map((message) => {
+    const color = semanticStatusColor(
+      palette,
+      message.status,
+      message.kind === "return"
+        ? palette.sequence.neutral
+        : palette.sequence.primary,
+    );
+    const role: ColorRole = message.status
+      ?? (message.kind === "return" ? "note" : "default");
+    return { color, role };
+  });
+
+  const spans = activitySpans(spec.messages, messagePlans);
+  const participantSpanElements = spec.participants.map(({ id }, index) => {
+    const x = participantCenters[index];
+    return (spans.get(id) ?? []).map(({ top, bottom, messageIndex }) => {
+      const { color, role } = messageStyles[messageIndex];
+      const stroke = scene.line([[x, top - 4], [x, bottom + 4]], {
+        color, strokeWidth: 6, roundness: null, roughness: 0,
+      });
+      mergeElementMeta(stroke, { role });
+      return stroke;
+    });
+  });
+
   for (const [index, message] of spec.messages.entries()) {
     const plan = messagePlans[index];
     const phaseEntry = phaseByMessage.get(message.id);
@@ -915,22 +942,24 @@ function renderSequence(
       });
     }
 
-    const messageColor = semanticStatusColor(
-      palette,
-      message.status,
-      message.kind === "return"
-        ? palette.sequence.neutral
-        : palette.sequence.primary,
-    );
-    const arrow = scene.arrow(plan.points, {
-      // Sequence self-messages have a rectangular four-point loop on the lifeline.
-      roundness: plan.points.length > 2 ? null : undefined,
+    const { color: messageColor, role: arrowRole } = messageStyles[index];
+    const contactDots: ElementLike[] = [];
+    const contacts = [plan.points[0], plan.points.at(-1)!];
+    for (const [side, id] of [message.from, message.to].entries()) {
+      const [x, y] = contacts[side];
+      if (spans.get(id)?.some(({ top, bottom }) => top <= y && y <= bottom)) continue;
+      const dot = scene.ellipse(x - 4.5, y - 4.5, 9, 9, {
+        color: messageColor, backgroundColor: messageColor, fillStyle: "solid", strokeWidth: 1, roughness: 0,
+      });
+      mergeElementMeta(dot, { role: arrowRole, sequenceContact: true });
+      contactDots.push(dot);
+    }
+    const arrow = scene.arrow(compactArrowPoints(plan.points), {
+      roundness: null,
       color: messageColor,
       strokeWidth: 2,
       dashed: message.kind === "return",
     });
-    const arrowRole: ColorRole = message.status
-      ?? (message.kind === "return" ? "note" : "default");
     mergeElementMeta(arrow, { role: arrowRole });
     const label = scene.text(
       plan.labelX,
@@ -962,7 +991,7 @@ function renderSequence(
     messagesMetadata.push({
       ...message,
       path: `$.messages[${index}]`,
-      elementIds: elementIds([arrow, label]),
+      elementIds: elementIds([arrow, label, ...contactDots]),
       points: copyPoints(plan.points),
       labelBounds: elementBounds(label),
     });
@@ -1035,6 +1064,7 @@ function renderSequence(
         elementIds: elementIds([
           ...participantCards[index].block.elements,
           lifelines[index],
+          ...participantSpanElements[index],
         ]),
         bounds: participantCards[index].bounds,
         lifeline: {

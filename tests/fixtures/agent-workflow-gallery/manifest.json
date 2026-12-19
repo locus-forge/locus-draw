@@ -49,13 +49,13 @@
       "view": "sequence",
       "template": "sequence.interaction",
       "scenePath": "review/sequence.excalidraw",
-      "sceneSha256": "dd7e5d0a4db8b44d4a9dcf0197fa6a65200ee1734af823822510f29300fb2f9f",
-      "normalizedSpecSha256": "b558b60890dd6c1cc0fb43982cb8de0b08a9ef0d16dde27d0d9aa1bddf42d7d6",
-      "buildMetadataSha256": "0d54b4e588712c4a6c1c4c0ddb4f46a15ccdd850c7edd073852d3039a4625802",
-      "elementCount": 54,
+      "renderer": "resvg",
+      "officialRestore": false,
+      "elementCount": 64,
       "elementCounts": {
         "arrow": 10,
-        "line": 11,
+        "ellipse": 4,
+        "line": 17,
         "rectangle": 11,
         "text": 22
       },
@@ -72,7 +72,7 @@
           "notes": 7
         },
         "fileCount": 0,
-        "editableElementCount": 54,
+        "editableElementCount": 64,
         "connectorBinding": "unbound",
         "geometryIssueCount": 0
       }
@@ -146,13 +146,13 @@
       "view": "sequence",
       "template": "sequence.interaction",
       "scenePath": "review-plan/sequence.excalidraw",
-      "sceneSha256": "b891b87734d7e7d66f5fa3e651e7cb248987da9d686e7adf9c6107053a038cf1",
-      "normalizedSpecSha256": "46d2ea5d2989fccb6815ef5f45e7819bc08b6d0bfd0077ee83b0db7897724da9",
-      "buildMetadataSha256": "f4cfc827a71dba4380f11d542823d8fd8139df527c9d481f1f91170a8e19c28a",
-      "elementCount": 44,
+      "renderer": "resvg",
+      "officialRestore": false,
+      "elementCount": 56,
       "elementCounts": {
         "arrow": 8,
-        "line": 9,
+        "ellipse": 8,
+        "line": 13,
         "rectangle": 9,
         "text": 18
       },
@@ -169,7 +169,7 @@
           "notes": 5
         },
         "fileCount": 0,
-        "editableElementCount": 44,
+        "editableElementCount": 56,
         "connectorBinding": "unbound",
         "geometryIssueCount": 0
       }
@@ -243,13 +243,13 @@
       "view": "sequence",
       "template": "sequence.interaction",
       "scenePath": "review-fix/sequence.excalidraw",
-      "sceneSha256": "831384bc545c5fac6096878f6f2cb2d222b88454123081de6b868c8783d0bfab",
-      "normalizedSpecSha256": "7921d8bfc3c4971bbc1369494e8d0452eeffb1fc7bcbdb48228bc2da8a28b2a0",
-      "buildMetadataSha256": "b391043c26a2634d2de44ac0f439e904b9aa69afd050436d06c3fc54fc267c45",
-      "elementCount": 54,
+      "renderer": "resvg",
+      "officialRestore": false,
+      "elementCount": 68,
       "elementCounts": {
         "arrow": 10,
-        "line": 11,
+        "ellipse": 10,
+        "line": 15,
         "rectangle": 11,
         "text": 22
       },
@@ -266,7 +266,7 @@
           "notes": 7
         },
         "fileCount": 0,
-        "editableElementCount": 54,
+        "editableElementCount": 68,
         "connectorBinding": "unbound",
         "geometryIssueCount": 0
       }
