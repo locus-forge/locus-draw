@@ -7,6 +7,8 @@ visually distinct so the reader can distinguish scope from order.
 
 ## Related types
 
+Start with a [roadmap tree](type-roadmap-tree.md) for a compact overview
+with independent branches on both sides of one topic.
 Use a [linear process](type-linear-process.md) for work that follows a
 single order. Use a [branching process](type-branching-process.md) if a
 decision selects a path.

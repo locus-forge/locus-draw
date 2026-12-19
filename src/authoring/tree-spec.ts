@@ -52,7 +52,8 @@ export function writeTreeSpecDiagram(spec: TreeSpecDocument, excalidrawPath: str
   const titleOffset = spec.title || spec.subtitle ? 130 : 0;
   const x = plan.options.x ?? 80;
   const y = Math.max(plan.options.y ?? titleOffset, titleOffset);
-  const titleWidth = plan.family === "process-flow" || plan.family === "horizontal-tree" ? 1560 : 1120;
+  const titleWidth = plan.family === "roadmap-tree" ? undefined
+    : plan.family === "process-flow" || plan.family === "horizontal-tree" ? 1560 : 1120;
   if (spec.title) {
     scene.text(40, 24, spec.title, { size: 30, width: titleWidth, align: "center", textRole: "title" });
   }
@@ -72,6 +73,11 @@ export function writeTreeSpecDiagram(spec: TreeSpecDocument, excalidrawPath: str
   };
   if (plan.family === "process-flow") {
     layout.processFlow(scene, treeSpec, diagramOptions);
+  } else if (plan.family === "roadmap-tree") {
+    // Center the heading over the measured tree, including small or asymmetric maps.
+    const headings = scene.elements.slice();
+    const { bounds } = layout.roadmapTree(scene, treeSpec, diagramOptions);
+    for (const heading of headings) heading.x = bounds.centerX - Number(heading.width) / 2;
   } else if (plan.family === "horizontal-tree") {
     layout.horizontalTree(scene, treeSpec, diagramOptions);
   } else if (plan.family === "wbs-tree") {

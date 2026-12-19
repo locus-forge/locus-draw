@@ -2,10 +2,10 @@
 title: API reference
 type: overview
 status: active
-updated: "2026-12-15T23:00:18Z"
-source_commit: "b2d3b871389a"
+updated: "2026-12-19T19:58:40Z"
+source_commit: "133065359008"
 update_event: "user_request"
-context: "changes=L files=25"
+context: "changes=L files=11"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 
@@ -776,8 +776,12 @@ with the title.
 Use `layout.planTreeLayout(...)` before drawing when the diagram shape is not
 obvious. With `auto` or with the layout omitted, a deep, narrow tree or chain
 gets `wide-tree`; other shapes get `tree`. Both use a top-down reading direction.
-Authors can select `horizontal-tree` for left-to-right reading or `process-flow`
-when alternating rows suit the intended presentation.
+Use `layout.roadmapTree(scene, { root })` for a compact mind map. It distributes
+whole branches on both sides of the root and connects their labels with
+arrowless curves. Each node needs a unique `id`, a short `title` and optional
+`children`. See the [roadmap tree reference](../../skills/locus-draw/references/diagrams-js/type-roadmap-tree.md)
+for input and layout limits. Select `horizontal-tree` for left-to-right
+reading or `process-flow` for alternating rows.
 
 Use `layout.processFlow(...)` with the same `root`, `secondaryEdges`, and
 `sidecars` data when a linear process should wrap into rows instead of extending
@@ -843,7 +847,8 @@ The JSON fields are the same as `layout.tree(...)`:
 }
 ```
 
-Use `"layout": "horizontal-tree"` or CLI `--layout horizontal-tree` when the
+Select `"layout": "roadmap-tree"` or pass `--layout roadmap-tree` for a
+two-sided hierarchy of labels. Use `"layout": "horizontal-tree"` or CLI `--layout horizontal-tree` when the
 source should look like a left-to-right concept tree. Use `"layout":
 "process-flow"` or CLI `--layout process-flow` to request alternating rows.
 Use `"layout": "tree"` to select the standard measured top-down tree.

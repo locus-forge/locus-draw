@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "title": "Locus Draw Diagram Catalog",
   "counts": {
-    "categories": 53,
-    "plantumlRoutes": 48,
-    "jsRoutes": 56,
+    "categories": 54,
+    "plantumlRoutes": 49,
+    "jsRoutes": 57,
     "commonCases": 29,
     "renderers": 3,
     "libraries": 3,
@@ -1663,6 +1663,59 @@
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/git-graph/draw-code.mjs\" git-graph.excalidraw",
             "whenToUse": "Which commits are the parents of a merge and which patch was copied? Merge parents and distinct cherry-pick provenance.",
             "limits": "Manual composition. Place the two branches from A on separate rows and distinguish patch P from merge M. Recheck label space and attachment sides when the content changes. The short syntax shows two shapes. Use bound connections when nodes must move."
+          }
+        }
+      ]
+    },
+    {
+      "key": "roadmap-tree",
+      "name": "Roadmap tree",
+      "family": "Relationships and dependencies",
+      "readerQuestion": "Which skills or tasks belong to each branch of a central topic? Compact mind map with branches extending left and right.",
+      "whenToUse": "Start with a two-sided roadmap tree when a reader needs to explore several branches of one topic, such as a skills map, product capabilities or a task breakdown. Read from the root outwards. A frame marks each main branch. Short curved lines connect the remaining labels without boxing every row.",
+      "routes": [
+        "plantuml",
+        "js"
+      ],
+      "supportsHtmlExport": true,
+      "primaryPngPath": "skills/locus-draw/assets/types/roadmap-tree/draw-code.png",
+      "apiHints": [
+        "@startmindmap",
+        "layout.roadmapTree",
+        "Scene",
+        "scene.write"
+      ],
+      "tags": [
+        "dual-route",
+        "html-svg",
+        "js",
+        "plantuml",
+        "relationships-and-dependencies",
+        "roadmap-tree"
+      ],
+      "examples": [
+        {
+          "slug": "roadmap-tree",
+          "label": "Roadmap tree",
+          "plantuml": {
+            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-roadmap-tree.md",
+            "pagePath": "docs/catalog/types/roadmap-tree.md",
+            "sourcePath": "skills/locus-draw/assets/types/roadmap-tree/plantuml.puml",
+            "pngPath": "skills/locus-draw/assets/types/roadmap-tree/plantuml.png",
+            "scenePath": "skills/locus-draw/assets/types/roadmap-tree/plantuml.excalidraw",
+            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/roadmap-tree/plantuml.puml\" \\\n  --out-dir out/roadmap-tree-plantuml --chromium \"$CHROMIUM_PATH\"",
+            "whenToUse": "Use a two-sided mind map to show what belongs to one topic. Put broad groups on either side of the root, then let the reader follow the curves out to specific skills, capabilities or tasks. Use plain text for the deeper levels.",
+            "limits": "Each extra `*` descends one level. Append `_` to the stars to hide that node's frame. PlantUML starts on the right. Use `left side` before a new top-level branch to place its entire subtree on the left. Balance the number of leaf rows on each side when space is tight. Draw transfers the PlantUML positions. The curves are separate lines in Excalidraw. After reorganizing branches, rebuild from the source."
+          },
+          "js": {
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-roadmap-tree.md",
+            "pagePath": "docs/catalog/types/roadmap-tree.md",
+            "sourcePath": "skills/locus-draw/assets/types/roadmap-tree/draw-code.mjs",
+            "pngPath": "skills/locus-draw/assets/types/roadmap-tree/draw-code.png",
+            "scenePath": "skills/locus-draw/assets/types/roadmap-tree/draw-code.excalidraw",
+            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/roadmap-tree/draw-code.mjs\" roadmap-tree-js.excalidraw",
+            "whenToUse": "Start with a two-sided roadmap tree when a reader needs to explore several branches of one topic, such as a skills map, product capabilities or a task breakdown. Read from the root outwards. A frame marks each main branch. Short curved lines connect the remaining labels without boxing every row.",
+            "limits": "Give every node a unique `id` and a short, single-line `title`. This view omits icons and rejects notes, bullets and status fields. Choose a task or annotated tree for that detail. The layout keeps each first-level branch together and distributes branches between the two sides. A single branch stays on one side. To prescribe which topics go on each side, use PlantUML. For JSON input, set `\"layout\": \"roadmap-tree\"` or pass `--layout roadmap-tree` to `locus-draw tree-spec`. The `auto` option keeps its top-down reading direction."
           }
         }
       ]

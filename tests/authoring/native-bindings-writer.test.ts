@@ -272,6 +272,13 @@ describe("native binding writer", () => {
       error: /dimensions must be positive/,
     },
     {
+      name: "endpoint beyond the right edge even when block bounds are within tolerance",
+      corrupt: (_scene: Scene, source: PlacedBlock) => {
+        source.bounds = new Bounds(0, 0, 100 + 0.5e-6, 80);
+      },
+      error: /source route endpoint is outside its binding target/,
+    },
+    {
       name: "bounds mismatch",
       corrupt: (_scene: Scene, source: PlacedBlock) => {
         source.bounds = new Bounds(
