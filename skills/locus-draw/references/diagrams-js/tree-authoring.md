@@ -16,7 +16,8 @@ the rendering script thin; see [separate data, rendering, and HTML chrome](autho
 
 | Reader's situation | Recommended API & style | Why it wins |
 | --- | --- | --- |
-| General branching hierarchy (3+ levels, up to ~25 nodes) | `layout.horizontalTree(scene, spec, { nodeStyle: "open-leaf" })` *(default when `iconId` is omitted)* | Lowest visual noise and smallest footprint (~80% less area than cards); color-coded branch pills with borderless single-line leaves. |
+| One topic with several groups of skills, tasks or capabilities | [Roadmap tree](type-roadmap-tree.md) · `layout.roadmapTree(scene, spec)` | Read outward on both sides of the root. Short curved branches and unboxed labels save height on a wide canvas. |
+| One-way, left-to-right hierarchy | `layout.horizontalTree(scene, spec, { nodeStyle: "open-leaf" })` *(default when `iconId` is omitted)* | Color-coded branch pills and borderless leaves keep one reading direction. |
 | Same horizontal tree, but leaves must be framed boxes or binding targets | `layout.horizontalTree(scene, spec, { nodeStyle: "open-leaf", leafStyle: "pill" })` or `nodeStyle: "pill"` | Keeps slim ~38–42 px single-line rows while framing every leaf cleanly. |
 | 2-level groups with flat leaf lists (workstreams, experiments, deliverables) or cross-branch prerequisites | `layout.wbsTree(scene, spec)` | Keeps top-down WBS reading order at normal width (~960 px) via horizontal depth-1 groups and hanging vertical leaf spines; routes `secondaryEdges` cleanly below columns. For narrow fixed output, many columns may need another layout; a requested wide canvas can retain them. |
 | Narrow columns (≤ 720 px), status/progress checklists, or 15–40+ tasks | `layout.indentedTaskTree(scene, spec)` | Native-scale single-column outliner with rounded branch elbows, native vector status glyphs, branch rollups (`2/3`), and right-aligned status chips. |
