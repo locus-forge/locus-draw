@@ -1090,12 +1090,14 @@ function fixedPointBinding(
   const y = target.y as number;
   const width = target.width as number;
   const height = target.height as number;
+  // Subtracting a fractional origin can round an exact far edge past 1.
   const raw: PointTuple = [
-    (endpoint[0] - x) / width,
-    (endpoint[1] - y) / height,
+    endpoint[0] === x + width ? 1 : (endpoint[0] - x) / width,
+    endpoint[1] === y + height ? 1 : (endpoint[1] - y) / height,
   ];
   if (
-    !raw.every(Number.isFinite)
+    !endpoint.every(Number.isFinite)
+    || !raw.every(Number.isFinite)
     || raw.some((ratio) => ratio < 0 || ratio > 1)
   ) {
     throw new Error(`Cannot emit native bindings: ${endpointName} route endpoint is outside its binding target.`);
@@ -1208,6 +1210,7 @@ export type TreeLayoutFamily =
   | "wide-tree"
   | "process-flow"
   | "horizontal-tree"
+  | "roadmap-tree"
   | "wbs-tree"
   | "indented-task-tree";
 export type TreeLayoutRequest = TreeLayoutFamily | "left-right-tree" | "auto";
@@ -1348,6 +1351,17 @@ export function tree(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOpti
   const primaryConnectors: ElementLike[] = [];
   const cornerRadius = options.cornerRadius ?? options.corner_radius ?? 14;
   connectTreePrimaryEdges(scene, measured, primaryEdges, primaryConnectors, cornerRadius);
+  return finishTree(scene, spec, options, nodes, primaryEdges, primaryConnectors);
+}
+
+function finishTree(
+  scene: Scene,
+  spec: TreeLayoutSpec,
+  options: TreeLayoutOptions,
+  nodes: Record<string, PlacedBlock>,
+  primaryEdges: TreePrimaryEdge[],
+  primaryConnectors: ElementLike[],
+): TreeDiagram {
   const primaryElements = [
     ...Object.values(nodes).flatMap((block) => block.elements),
     ...primaryConnectors,
@@ -1380,6 +1394,117 @@ export function tree(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOpti
 }
 
 export const layout_tree = tree;
+
+interface RoadmapNode {
+  spec: TreeNodeSpec;
+  depth: number;
+  width: number;
+  height: number;
+  children: RoadmapNode[];
+  childrenHeight: number;
+  subtreeWidth: number;
+  subtreeHeight: number;
+}
+
+/** Read a topic from the root outwards. Each first-level branch stays on one side. */
+export function roadmapTree(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOptions = {}): TreeDiagram {
+  const levelGap = options.levelGap ?? options.level_gap ?? 44;
+  const siblingGap = options.siblingGap ?? options.sibling_gap ?? options.rowGap ?? options.row_gap ?? 10;
+  const leafGap = options.leafGap ?? options.leaf_gap ?? 4;
+  if (![levelGap, siblingGap, leafGap].every(gap => Number.isFinite(gap) && gap >= 0) || levelGap === 0) {
+    throw new Error("Roadmap gaps must be finite and non-negative, with a positive level gap.");
+  }
+  const handwritten = scene.style === "handwritten";
+  const fontSize = (depth: number) => depth === 0 ? 18 : depth === 1 ? 16 : 15;
+  const seen = new Set<string>();
+  function measure(node: TreeNodeSpec, depth: number): RoadmapNode {
+    if (!node.id?.trim()) throw new Error("Every roadmap node needs an id.");
+    if (seen.has(node.id)) throw new Error(`Duplicate tree node id: ${node.id}`);
+    seen.add(node.id);
+    if (node.note || node.bullets?.length || node.status) {
+      throw new Error(`Roadmap node '${node.id}' supports titles only. Use a task tree for notes, bullets or status.`);
+    }
+    if (!node.title?.trim() || /[\r\n]/.test(node.title)) {
+      throw new Error(`Roadmap node '${node.id}' needs a non-empty single-line title.`);
+    }
+    const text = measureText(node.title, {
+      size: fontSize(depth),
+      metrics: handwritten ? "handwritten" : "helvetica",
+    });
+    const width = Math.ceil(text.width) + (depth <= 1 ? 28 : 10);
+    const height = Math.ceil(text.height) + (depth <= 1 ? 16 : 2);
+    const children = (node.children ?? []).map(child => measure(child, depth + 1));
+    const childrenHeight = horizontalChildrenHeight(children, siblingGap, leafGap);
+    const span = children.reduce((max, child) => Math.max(max, levelGap + child.subtreeWidth), 0);
+    return {
+      spec: node, depth, width, height, children, childrenHeight,
+      subtreeWidth: width + span, subtreeHeight: Math.max(height, childrenHeight),
+    };
+  }
+
+  const root = measure(spec.root, 0);
+  // A taller branch stays intact. Break ties to the left and retain source order on each side.
+  const left = { branches: [] as RoadmapNode[], height: 0, width: 0 };
+  const right = { branches: [] as RoadmapNode[], height: 0, width: 0 };
+  for (const child of root.children) {
+    const side = left.height <= right.height ? left : right;
+    const prev = side.branches.at(-1);
+    if (prev) side.height += horizontalSiblingGap(prev, child, siblingGap, leafGap);
+    side.branches.push(child);
+    side.height += child.subtreeHeight;
+    side.width = Math.max(side.width, levelGap + child.subtreeWidth);
+  }
+
+  const nodes: Record<string, PlacedBlock> = Object.create(null);
+  const primaryEdges: TreePrimaryEdge[] = [];
+  function draw(item: RoadmapNode, x: number, center: number, side: "left" | "right", parent?: TreeNodeSpec) {
+    const { spec: node, depth, width, height } = item;
+    const y = center - height / 2;
+    const accent = side === "left" ? "#6552a6" : "#0f766e";
+    const tint = side === "left" ? "#f1efff" : "#e1f6f1";
+    // A transparent binding target lets an unboxed label move with its connectors.
+    const frame = scene.rect(x, y, width, height, {
+      color: depth === 0 ? "#244768" : depth === 1 ? node.color ?? accent : "transparent",
+      backgroundColor: depth === 0 ? "#244768" : depth === 1 ? tint : "transparent",
+      strokeWidth: 1.4, roughness: handwritten ? 0.6 : 0, cornerRadius: 9,
+    });
+    const label = scene.text(x + 2, y + (depth <= 1 ? 8 : 1), node.title, {
+      size: fontSize(depth), family: 2, width: width - 4, align: "center",
+      color: depth === 0 ? "#ffffff" : depth <= 2 ? accent : "#18344a",
+    });
+    const block = scene.group([frame, label]).withBindingTarget(frame)
+      .withSemanticId({ kind: "node", id: node.id, title: node.title, parentId: parent?.id });
+    nodes[node.id] = block;
+    if (parent) {
+      const arrow = connect(scene, nodes[parent.id], block, {
+        from: side, to: oppositeSide(side), bindings: true,
+        strokeWidth: depth <= 2 ? 1.45 : 1.1, color: depth <= 2 ? accent : "#72889c",
+      });
+      arrow.endArrowhead = null;
+      arrow.roughness = 0;
+      primaryEdges.push({ from: parent.id, to: node.id, arrow });
+    }
+  }
+
+  function place(parent: RoadmapNode, branches: RoadmapNode[], side: "left" | "right", top: number) {
+    const box = nodes[parent.spec.id].bounds;
+    for (const [index, child] of branches.entries()) {
+      if (index) top += horizontalSiblingGap(branches[index - 1], child, siblingGap, leafGap);
+      const x = side === "left" ? box.left - levelGap - child.width : box.right + levelGap;
+      const center = top + child.subtreeHeight / 2;
+      draw(child, x, center, side, parent.spec);
+      place(child, child.children, side, center - child.childrenHeight / 2);
+      top += child.subtreeHeight;
+    }
+  }
+  const center = (options.y ?? 0) + Math.max(root.height, left.height, right.height) / 2;
+  draw(root, (options.x ?? 0) + left.width, center, "right");
+  place(root, left.branches, "left", center - left.height / 2);
+  place(root, right.branches, "right", center - right.height / 2);
+  return finishTree(scene, spec, options, nodes, primaryEdges, []);
+}
+
+export const roadmap_tree = roadmapTree;
 
 export function horizontalTree(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOptions = {}): TreeDiagram {
   const style = resolveTreeNodeStyle(spec, options, "horizontal");
@@ -1419,35 +1544,7 @@ export function horizontalTree(scene: Scene, spec: TreeLayoutSpec, options: Tree
   const primaryConnectors: ElementLike[] = [];
   const cornerRadius = options.cornerRadius ?? options.corner_radius ?? 14;
   connectHorizontalTreePrimaryEdges(scene, measured, primaryEdges, primaryConnectors, cornerRadius);
-  const primaryElements = [
-    ...Object.values(nodes).flatMap((block) => block.elements),
-    ...primaryConnectors,
-    ...primaryEdges.map((edge) => edge.arrow),
-  ];
-  const primaryBounds = boundsFor(primaryElements);
-  const routeOptions = routeOptionsFromTreeLayout(options);
-  const placedSidecars = placeTreeSidecars(scene, nodes, spec.sidecars ?? [], primaryBounds, routeOptions);
-  const secondaryEdges = routeEdges(scene, { nodes, bounds: primaryBounds }, spec.secondaryEdges ?? spec.secondary_edges ?? [], routeOptions);
-  const elements = [
-    ...primaryElements,
-    ...Object.values(placedSidecars.sidecars).flatMap((block) => block.elements),
-    ...placedSidecars.connectors,
-    ...secondaryEdges.flatMap((edge) => edge.label ? [edge.arrow, edge.label] : [edge.arrow]),
-  ];
-
-  return {
-    nodes,
-    primaryEdges,
-    primary_edges: primaryEdges,
-    primaryConnectors,
-    primary_connectors: primaryConnectors,
-    secondaryEdges,
-    secondary_edges: secondaryEdges,
-    sidecars: placedSidecars.sidecars,
-    sidecarConnectors: placedSidecars.connectors,
-    sidecar_connectors: placedSidecars.connectors,
-    bounds: boundsFor(elements),
-  };
+  return finishTree(scene, spec, options, nodes, primaryEdges, primaryConnectors);
 }
 
 export const horizontal_tree = horizontalTree;
@@ -1947,10 +2044,7 @@ function placeHorizontalTreeNode(
   const nodeY = top + node.subtreeHeight / 2 - node.block.bounds.height / 2;
   node.block.translated(nodeX - node.block.bounds.left, nodeY - node.block.bounds.top);
 
-  const childrenHeight = node.children.reduce((total, child, index) => {
-    const gap = index === 0 ? 0 : horizontalSiblingGap(node.children[index - 1], child, siblingGap, leafGap);
-    return total + child.subtreeHeight + gap;
-  }, 0);
+  const childrenHeight = horizontalChildrenHeight(node.children, siblingGap, leafGap);
   let childTop = top + Math.max(0, (node.subtreeHeight - childrenHeight) / 2);
   for (const [index, child] of node.children.entries()) {
     placeHorizontalTreeNode(child, childTop, columnLefts, columnWidths, siblingGap, leafGap);
@@ -1959,7 +2053,19 @@ function placeHorizontalTreeNode(
   }
 }
 
-function horizontalSiblingGap(left: MeasuredTreeNode, right: MeasuredTreeNode, siblingGap: number, leafGap: number): number {
+interface HorizontalBranch {
+  children: HorizontalBranch[];
+  subtreeHeight: number;
+}
+
+function horizontalChildrenHeight(children: HorizontalBranch[], siblingGap: number, leafGap: number): number {
+  return children.reduce((total, child, index) => {
+    const gap = index === 0 ? 0 : horizontalSiblingGap(children[index - 1], child, siblingGap, leafGap);
+    return total + child.subtreeHeight + gap;
+  }, 0);
+}
+
+function horizontalSiblingGap(left: HorizontalBranch, right: HorizontalBranch, siblingGap: number, leafGap: number): number {
   return left.children.length === 0 && right.children.length === 0 ? leafGap : siblingGap;
 }
 

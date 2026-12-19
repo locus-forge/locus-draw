@@ -2,10 +2,10 @@
 title: Diagram layout and appearance
 type: system-design
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-19T19:58:40Z"
+source_commit: "133065359008"
+update_event: "user_request"
+context: "changes=L files=13"
 description: "Explains layout choices, card roles, proposed level offsets and connectors."
 ---
 
@@ -20,7 +20,8 @@ view selection and document workflow. See the
 
 | Shape of the information | Layout |
 | --- | --- |
-| Compact branching hierarchy | `tree` |
+| One topic with groups that branch out on both sides | `roadmap-tree` |
+| Compact top-down hierarchy | `tree` |
 | Deep hierarchy with longer text | `wide-tree` |
 | Hierarchy read by depth from left to right | `horizontal-tree` |
 | Long spine that should wrap into rows | `process-flow` |

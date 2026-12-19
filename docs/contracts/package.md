@@ -2,10 +2,10 @@
 title: Package surface and distribution
 type: overview
 status: active
-updated: "2026-12-15T00:38:35Z"
-source_commit: "584f09ee1342"
-update_event: "sync"
-context: "changes=L files=11"
+updated: "2026-12-19T19:58:40Z"
+source_commit: "133065359008"
+update_event: "user_request"
+context: "changes=L files=12"
 description: "Package identity, export modes and distribution."
 ---
 
@@ -460,7 +460,7 @@ that is a link to a missing file is unreadable, not absent.
 | --- | --- |
 | `locus-draw example locus-draw-architecture [--out-dir DIR]` | The package's own architecture scene |
 | `locus-draw example architecture-semantic-redraw [--out-dir DIR]` | The [semantic redraw](semantic-redraw.md) reference scene |
-| `locus-draw tree-spec spec.json --out output.excalidraw [--layout auto\|tree\|wide-tree\|process-flow\|horizontal-tree]` | A tree or process scene from a data-only spec; see [tree specifications](../guides/javascript-authoring.md#tree-layout-and-data-only-specs) |
+| `locus-draw tree-spec spec.json --out output.excalidraw [--layout auto\|tree\|wide-tree\|process-flow\|horizontal-tree\|roadmap-tree\|wbs-tree\|indented-task-tree]` | A tree or process scene from a data-only spec; see [tree specifications](../guides/javascript-authoring.md#tree-layout-and-data-only-specs) |
 | `locus-draw semantic-redraw-spec spec.json --out output.excalidraw [--strict-edge-directions]` | A redraw scene from an older data-only spec; see [semantic redraw](semantic-redraw.md) |
 | `locus-draw assets [--pack PACK] <command>` | Asset discovery: `packs`, `groups`, `list`, `show`, `search`, `search-many`, `export`; see [assets](../guides/icon-packs.md) |
 

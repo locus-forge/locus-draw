@@ -58,6 +58,7 @@ Choose a question to compare editable Draw outputs. Each page links to its sourc
 | --- | --- |
 | [ER / data model](types/entity-relationship.md) | What identifies an entity and how many related records may it have? Primary and foreign keys with optional one-to-many cardinality. |
 | [Git graph](types/git-graph.md) | Which commits are the parents of a merge and which patch was copied? Merge parents and distinct cherry-pick provenance. |
+| [Roadmap tree](types/roadmap-tree.md) | Which skills or tasks belong to each branch of a central topic? Compact mind map with branches extending left and right. |
 | [Tree](types/task-tree.md) | What belongs under each parent, and which leaf is an independent prerequisite? Task hierarchy with one independent prerequisite. |
 | [File tree](types/file-tree.md) | How is a repository or directory hierarchy organized on disk, and what is the role of each key path? Indented folder tree with bound callout cards. |
 | [Org chart](types/org-chart.md) | Who manages the support teams, and where should an incident be escalated? Direct reports and a separate escalation link. |

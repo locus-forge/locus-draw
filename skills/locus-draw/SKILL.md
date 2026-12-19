@@ -1,6 +1,6 @@
 ---
 name: locus-draw
-description: "Create editable Excalidraw scenes and PNG or SVG images from PlantUML or JavaScript/TypeScript. Reuse SVG diagrams in JS/TS scenes. Use for C4 architecture, processes, sequences, state machines, data models, and schedules."
+description: "Create editable Excalidraw scenes and PNG or SVG images from PlantUML or JavaScript/TypeScript. Reuse SVG diagrams in JS/TS scenes. Use for C4 architecture, processes, sequences, state machines, data models, roadmap trees, and schedules."
 ---
 
 # Locus Draw
@@ -46,7 +46,7 @@ Use the [reference index](references/index.md) for a specific question, diagram 
 - **Kanban capacity** — show the snapshot time and counts against known limits. Count blocked items toward the active limit.
 - **Unblocking work on that board** — add each blocked item, its blocker, known owner and next action.
 - **Ordered handoffs and quality gates** — default to `sequence` for message order. Use swimlanes for ownership or a branching process for decisions and retries.
-- **Task and capability trees** — start with [compact trees](references/diagrams-js/tree-authoring.md) and borderless `open-leaf` nodes. Add secondary facts only when useful.
+- **Task, skill and capability trees** — start with a [two-sided roadmap tree](references/composition-types/index.md#roadmap-tree) when several branches share one central topic. Read outward from the root. For left-to-right reading, narrow lists or prerequisites, [choose another compact tree](references/diagrams-js/tree-authoring.md).
 
 ### Ordinary workflow cards
 

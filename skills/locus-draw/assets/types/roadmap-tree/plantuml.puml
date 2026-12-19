@@ -1,0 +1,66 @@
+@startmindmap
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+<style>
+mindmapDiagram {
+  node {
+    FontColor #18344A
+    RoundCorner 16
+    LineColor #50768D
+  }
+  arrow {
+    LineColor #68899C
+  }
+}
+</style>
+
+*[#DCEAF7] On-call skills
+**[#DAF3ED] Response
+***_ Coordination
+****_ Assign roles
+****_ Open a channel
+****_ Set update times
+***_ Mitigation
+****_ Reduce load
+*****_ Limit retries
+*****_ Shed traffic
+****_ Roll back
+****_ Switch regions
+***_ Updates
+****_ Describe impact
+****_ Share workarounds
+****_ Post recovery time
+***_ Recovery
+****_ Verify key journeys
+****_ Drain queues
+****_ Lift limits
+***_ Follow-up
+****_ Rebuild timeline
+****_ Assign fixes
+****_ Update runbooks
+
+left side
+**[#E8E5FC] Investigation
+***_ Triage
+****_ Confirm alert
+****_ Check severity
+****_ Find affected users
+***_ Metrics
+****_ Compare baselines
+****_ Check saturation
+****_ Read percentiles
+***_ Logs
+****_ Filter by region
+****_ Match request IDs
+****_ Group errors
+***_ Traces
+****_ Find slow spans
+****_ Check dependencies
+*****_ Query latency
+*****_ Cache misses
+****_ Spot timeouts
+***_ Changes
+****_ Compare releases
+****_ Inspect flags
+****_ Review config
+@endmindmap

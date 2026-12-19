@@ -7,6 +7,8 @@ for depth and a separate arrow style for a real prerequisite.
 
 ## Related types
 
+Start with a [roadmap tree](type-roadmap-tree.md) for a two-sided mind map
+of tasks or skills under one topic.
 Use a [linear process](type-linear-process.md) for execution order. Use a
 [branching process](type-branching-process.md) if a result selects branches.
 Sibling order in a tree carries no prerequisite by itself.
