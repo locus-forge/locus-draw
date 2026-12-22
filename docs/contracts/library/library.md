@@ -2,10 +2,10 @@
 title: Locus Draw Library contract
 type: overview
 status: active
-updated: "2026-12-05T21:36:01Z"
-source_commit: "9650c7e7ec46"
+updated: "2026-12-22T20:18:03Z"
+source_commit: "5ff140acf63e"
 update_event: "user_request"
-context: "changes=XL files=44"
+context: "changes=L files=13 task=T-29"
 description: "Defines the portable directory layout, library.json v1 manifest schema, component/theme contracts, conventional discovery, and read-only CLI for Locus Draw Libraries."
 ---
 
@@ -25,8 +25,9 @@ the reference implementation in the repository at
 
 - **Zero heavy plugin runtime:** Components remain ordinary ES modules
   (functions or classes) importing `@locus-forge/locus-draw` and returning
-  `PlacedBlock` or `RoutedConnection`. There is no dynamic plugin loader,
-  monkey-patching, or mandatory base-class hierarchy.
+  `PlacedBlock`, `RoutedConnection`, or the exported `PlacedModule<TPorts>`
+  type (`{ id, block, ports, details? }`). There is no
+  dynamic plugin loader, monkey-patching, or mandatory base-class hierarchy.
 - **One portable layout across all scopes:** The same directory structure works
   as a personal library (`~/.locus-draw/library/`), a project-local library
   (`.locus/draw/library/`), a tracked team folder (`draw-library/`), a Git
@@ -163,14 +164,20 @@ Both plain functions (`fn(scene, x, y, props)`) and stateful builder classes
    `row.role` overrides from `ContentCardRow`) or `fitCard` / `fitText` so
    multi-line cards grow dynamically without text overlap. Never size frames via
    hardcoded `lines * constant`.
-2. **Expose a bindable frame:** Return `scene.group(elements).withBindingTarget(frame)`
-   pointing to one active, unrotated `rectangle`, `ellipse`, or `diamond`.
+2. **Expose a bindable frame (or live `ports` map):** Return
+   `scene.group(elements).withBindingTarget(frame)` pointing to one active,
+   unrotated `rectangle`, `ellipse`, or `diamond`. For `kind: "composite"`
+   components that expose multiple connection points, return a typed
+   `PlacedModule<TPorts>` (`{ id, block, ports, details? }`) whose `block`
+   owns every emitted element and refreshes every bindable `PlacedBlock` in
+   `ports` when translated or wrapped in `layout.section` / `layout.windowFrame`
+   (declare `"returns": "PlacedModule"` in `library.json`).
 3. **Keep inner chrome inside `frame` bounds:** Native binding validation
    requires `bounds(block) === bounds(frame)`. Reserve internal padding for
    icons and badges instead of protruding outside the frame.
 4. **Place before connecting:** Position blocks first, route with
    `layout.connectRouted(scene, a, b, { bindings: true })`, and verify with
-   `assertNativeBindings(scene.elements)`.
+   `assertNativeBindings(scene.elements, { requireBoundArrows: true })`.
 
 ### Frozen theme tokens (`themes/*.mjs`)
 

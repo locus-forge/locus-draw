@@ -59,16 +59,19 @@ export function bindingsFromC4(input: DiagramBuildMetadata | { metadata: Diagram
   ];
 }
 
+const AMBIGUOUS_TARGET_PREFIX = /^(?:node|edge|area):/;
+
 export function bindingsFromTree(result: IndentedTreeResult): SceneBinding[] {
   const parents: string[] = [];
   return result.rowList.map((row) => {
     const anchor = row.anchorBlock.bindingTarget ?? row.block.elements.find((element) => element.type === "text");
+    const parent = parents[row.depth - 1];
     const binding: SceneBinding = {
       target: { kind: "node", id: row.id },
       title: row.name,
       elementIds: elementIds([...row.block.elements, ...treeRowGuides(row)]),
       anchorId: anchor && String(anchor.id),
-      parentId: parents[row.depth - 1],
+      parentId: parent !== undefined && AMBIGUOUS_TARGET_PREFIX.test(parent) ? `node:${parent}` : parent,
     };
     parents[row.depth] = row.id;
     return binding;

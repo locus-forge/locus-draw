@@ -160,6 +160,25 @@ describe("authoring examples", () => {
     }
   });
 
+  it("keeps explicit bindingsFromTree parents unambiguous when idPrefix begins with a target-kind prefix", () => {
+    const scene = new Scene();
+    const prefixed = layout.indentedTree(scene, {
+      id: "root", name: "repo-a/", children: [{ id: "cfg", name: "a.json" }],
+    }, { x: 20, y: 20, idPrefix: "node:repo" });
+    const plain = layout.indentedTree(scene, {
+      id: "root", name: "repo-b/", children: [{ id: "cfg", name: "b.json" }],
+    }, { x: 320, y: 20, idPrefix: "repo" });
+
+    const explicit = [...bindingsFromTree(prefixed), ...bindingsFromTree(plain)];
+    for (const options of [{}, { bindings: explicit }, { autoBindings: false, bindings: explicit }]) {
+      const { artifact, diagnostics } = scene.renderHtml(options);
+      expect(diagnostics).toEqual([]);
+      const { branches } = artifact.pages[0];
+      expect(branches["node:node:repo:root"]).toEqual(["node:node:repo:cfg"]);
+      expect(branches["node:repo:root"]).toEqual(["node:repo:cfg"]);
+    }
+  });
+
   it("renders sequence lifelines, calls and returns with their authored labels", () => {
     const result = buildDiagramSpec({
       template: "sequence.interaction", title: "Reservation exchange",
