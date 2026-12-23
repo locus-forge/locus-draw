@@ -2,7 +2,7 @@
 
 ## When to use it
 
-Show how one subject changes over its lifetime. Draw each event or guard by its arrow and keep the return transition distinct from the forward path.
+Show how one subject changes over its lifetime. Draw each event or guard by its arrow, keep the return transition distinct from the forward path, and apply [state machine craft](../composition-types/craft-state-machine.md) for noun-state naming, composite states, and fan-in rules.
 
 ## Related types
 
@@ -11,22 +11,31 @@ Use a [branching process](type-branching-process.md) for the order of work acros
 ## Minimal source
 
 ```js
-import { Scene, layout } from "@locus-forge/locus-draw";
+import { Scene, layout, nodeCard } from "@locus-forge/locus-draw";
 
-const scene = new Scene();
-const draft = scene.rect(0, 0, 116, 48);
-const published = scene.rect(350, 0, 116, 48);
-const draftLabel = scene.text(12, 13, "Draft", { size: 18 });
-const publishedLabel = scene.text(362, 13, "Published", { size: 18 });
-const from = scene.group([draft, draftLabel]).withBindingTarget(draft);
-const to = scene.group([published, publishedLabel]).withBindingTarget(published);
-layout.connect(scene, from, to, {
-  from: "right", to: "left", path: "straight", bindings: true,
+const scene = new Scene({ style: "handwritten", seed: 19 });
+const dot = scene.ellipse(24, 46, 20, 20, {
+  color: "#1e293b", backgroundColor: "#1e293b", fillStyle: "solid",
 });
-scene.text(125, 0, "Approve [checks passed]", { size: 16 });
+const start = scene.group([dot]).withBindingTarget(dot);
+const draft = nodeCard(scene, {
+  id: "draft", title: "Draft", x: 104, y: 24, width: 156, align: "center",
+});
+const published = nodeCard(scene, {
+  id: "published", title: "Published", color: "added", x: 468, y: 24, width: 168, align: "center",
+});
+
+layout.connectRouted(scene, start, draft.block, { from: "right", to: "left", bindings: true });
+layout.connectRouted(scene, draft.block, published.block, {
+  from: "right", to: "left", label: "Approve [checks passed]", bindings: true,
+});
+layout.connectRouted(scene, published.block, draft.block, {
+  from: "bottom", to: "bottom", path: "outer", outerSide: "bottom",
+  dashed: true, label: "Reopen", bindings: true,
+});
 scene.write("state-machine.excalidraw");
 ```
 
 ## Limits
 
-This is manual composition for one flat lifecycle. Endpoints stay bound, while transition text has its own position. Move the text if a transition changes. The [PlantUML pair](../diagrams-plantuml/type-state-machine.md) uses native state notation and places Request changes above the line.
+This is manual composition for one flat lifecycle. Endpoints stay bound, while transition labels remain separate text elements—adjust label positions if a transition moves in the editor. The [PlantUML pair](../diagrams-plantuml/type-state-machine.md) uses native state notation and lays out composite states automatically.

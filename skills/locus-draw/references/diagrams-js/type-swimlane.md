@@ -4,7 +4,7 @@
 
 Give each owner a vertical column and read the work from top to bottom.
 Place decisions in the column of the person making them. Label each outgoing
-arrow so the reader can follow the handoff to the owner of that outcome.
+arrow so the reader can follow the handoff to the owner of that outcome, and apply [flowchart and workflow craft](../composition-types/craft-flowchart.md) for card sizing and branch rules.
 
 ## Related types
 

@@ -3,7 +3,7 @@
 ## When to use it
 
 Show a system in scope with its users and outside collaborators. Read from
-the initiator through the system to the services it contacts.
+the initiator through the system to the services it contacts. Apply [architecture craft](../composition-types/craft-architecture.md) for level choice, external-system disambiguation, and edge budgets.
 
 ## Related types
 

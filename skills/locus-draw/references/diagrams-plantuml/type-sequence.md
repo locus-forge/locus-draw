@@ -13,6 +13,14 @@ calls and replies. Use `Agent -> Agent : Check both files` for the local
 action. Put `note right: PNG and editable drawing` immediately after it
 to explain the action. A `loop` fragment would mean repetition.
 
+Keep participant names to 1–2 readable words, write forward calls as a short
+imperative with the operation or endpoint (`POST /reservations`, `Hold seat`),
+and write returns as a short noun phrase with the status or payload
+(`201 Reservation number`, `HoldToken`), reserving open-tip `->>` arrows for
+genuinely asynchronous messages. Cap one trace at roughly `15–18` messages,
+splitting longer exchanges across views by phase, outcome (happy path versus
+error recovery), or actor cluster ([sequence conventions](../composition-types/view-conventions.md#processes-and-flows)).
+
 ## Related types
 
 Use a [data flow](type-data-flow.md) when the reader cares about payload

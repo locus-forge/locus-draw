@@ -7,7 +7,7 @@ Default end-to-end linear processes, handoffs, and quality gates to
 Use `flow.band` only for a genuinely dense matrix where distinct concurrent
 owners act across ordered stages, stage and lane assignments are explicit input
 data, and a feedback path returns to an earlier stage. Name the artifact passed
-to another owner in the edge label.
+to another owner in the edge label, and apply [flowchart and workflow craft](../composition-types/craft-flowchart.md) for step cards and split triggers.
 
 **Hard stop conditions — do NOT choose `flow.band` when any of these applies:**
 

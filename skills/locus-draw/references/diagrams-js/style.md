@@ -27,7 +27,7 @@ elements where their role calls for it. Keep the node IDs and edge directions.
 | What to style | How |
 | --- | --- |
 | Text | Pass `family: EXCALIFONT` to `scene.text()` for Excalidraw's hand-drawn typeface, `family: 2` for sans serif, or `family: 3` (`MONOSPACE`) for code, paths, IDs, and formulas (preserved even on `style: "handwritten"` scenes). Pass `textRole: "title"` for custom HTML/SVG headings (`font-weight: 600`). |
-| Card | Prefer `nodeCard()` for text cards and adjust `card.frame` (`backgroundColor`, `strokeColor`, `roughness`). For custom frames, pass `color`, `strokeWidth`, `dashed`, `backgroundColor`, `roughness`, and `cornerRadius` to `scene.rect()`. |
+| Card | Prefer `nodeCard()` for text cards and adjust `card.frame` (`backgroundColor`, `strokeColor`, `roughness`) or pass semantic `color` roles (`"default"`, `"added"`, `"changed"`, `"removed"`, `"risk"`, `"note"`, `"external"`). For custom frames, pass `color`, `strokeWidth`, `dashed`, `backgroundColor`, `roughness`, and `cornerRadius` to `scene.rect()`. |
 | Connector | Pass `color`, `strokeWidth`, `dashed`, and the desired `path` to `layout.connectRouted()`. Set `roughness` on the returned `arrow`. Use dashes consistently where they indicate a different kind of relation. |
 
 **Readable scale.** For fixed document images, 950–1400 px width with
@@ -49,6 +49,20 @@ ports, and softly rounded bends on orthogonal corridors and tree forks
 For a manual return, give `scene.arrow()` the square turns in travel order.
 Draw softens each bend locally. Reserve `roundness: { type: 2 }` for a spline
 through the points. A long segment can pull that curve past a short turn.
+
+## Semantic color restraint and soft-tint swatches
+
+- **Color groups or semantic roles, not every individual node:** default to Draw's monotone blue/slate hierarchy (`color: "default"` / `"note"` / `"external"`). Skip unrequested multi-color accents on `< 8`-node diagrams; *if every node has its own color, color carries no meaning*.
+- **Soft fills + darker strokes + crisp dark text:** keep body copy dark (`#0f172a` / `#1e293b`) over light soft-tint fills paired with matching darker borders. Never encode a distinction by color alone—pair color with a badge, border style, or section header, and omit a color legend when group titles already make roles obvious.
+
+| Semantic role (`ColorRole`) | Soft fill (`backgroundColor`) | Stroke / title (`color`) | Body ink | Typical group / status use |
+| --- | --- | --- | --- | --- |
+| `"default"` | `#eff6ff` *(or `#e7f1fc`)* | `#0b1fb3` *(or `#245c96`)* | `#1e293b` | Primary owned services, active steps, core tables |
+| `"note"` / `"external"` | `#f8fafc` | `#475569` / `#64748b` | `#1e293b` | External systems, annotations, lookup/audit tables |
+| `"added"` | `#f0fdf4` | `#087f3f` | `#1e293b` | New components, terminal success, completed states |
+| `"changed"` | `#f5f3ff` | `#7c3aed` | `#1e293b` | Modified paths, highlighted domain cluster |
+| `"risk"` | `#fffbeb` | `#d97706` | `#1e293b` | Critical-path bottlenecks, pending approvals, warnings |
+| `"removed"` | `#fef2f2` | `#d92027` | `#1e293b` | Breaking/removed elements, blocked work, error states |
 
 ## Standard C4 cards
 

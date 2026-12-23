@@ -4,6 +4,9 @@
 [look up a named diagram](index.md). Keep the requested level, reading direction
 and boundaries. Give each view one question a reader can answer from the drawing.
 
+- **Hard composition invariants:** keep 1:1 stable element IDs across views (never duplicate a node under fake IDs to dodge crossing arrows); pick one reading axis upfront (`LR` for sequential pipelines, 2–3 level decisions, and 4–8 entity schemas; `TD` for hierarchies, vertical owner columns, and tall schemas) and hold it consistent.
+- **Family modeling guides:** pair cross-view composition below with [architecture craft](craft-architecture.md), [flowchart and workflow craft](craft-flowchart.md), [data model craft](craft-data-model.md), [state machine craft](craft-state-machine.md), and [schedule craft](craft-schedule.md).
+
 ## Combine views
 
 A structural overview shows persistent responsibilities and dependencies.
@@ -25,44 +28,37 @@ Identify the part that the detail expands.
 ## C4 composition and ownership
 
 - **Context** shows the system, its users and neighboring systems.
-- **Container** shows runtime units and stores within one system.
+- **Container** shows independently deployable runtime units and stores within one system.
 - **Component** opens one container. Keep owned libraries inside it and
   separately running databases and services outside it.
 
-Keep participants, operations and implementation details at the right level.
-For example, an agent calls the `locus-draw` CLI. Label the call with the
-`build` subcommand. Show an internal function such as `legacyBuild()` only
-when the reader needs the implementation of that route.
-
-Use a dashed boundary for a real ownership or runtime limit. Name what it
-encloses, for example “Shop backend · one Node.js process”. Keep stores
-cylindrical. Put the entry at the top or left and stores near their writers.
-Center the role, name, known technology and one responsibility on each card.
-Label calls with actions and known protocols. Keep each guard that changes
-the outcome visible beside the line or in a note.
-
-See [C4 in JavaScript](../diagrams-js/type-c4-container.md) or
-[C4 in PlantUML](../diagrams-plantuml/type-c4-container.md) for the source conventions.
+Keep participants, operations and implementation details at the right level
+(for example, label a CLI call `build`, showing `legacyBuild()` only when
+internal route implementation is requested). Use a dashed boundary for a real
+ownership or runtime limit (`Shop backend · one Node.js process`), keep stores
+cylindrical near their writers, place entry at the top or left, center
+role/name/known technology/responsibility on each card, and label calls with
+actions and known protocols while keeping outcome-changing guards visible.
+See [architecture craft](craft-architecture.md) for the deployability test,
+infrastructure disambiguation, and service I/O audit, plus
+[C4 in JavaScript](../diagrams-js/type-c4-container.md) or
+[C4 in PlantUML](../diagrams-plantuml/type-c4-container.md) for route syntax.
 
 ## Processes and flows
 
-- **Linear process** — put the entry, main actions and outcome in order. Place helpers
-  and records near the step they support. Label links leaving the main path.
-- **Workflow** — separate each decision from the action that produces its input.
-  Give each branch a visible condition and destination. Trace success and returns.
-  Group by owner for handoffs or by stage for work progressing across several lanes.
-- **Data flow** — distinguish sources, transformations, stores and consumers.
-  Name the payload at every transition and identify the durable store.
-- **Sequence** — keep lifelines visible. Give each message, self-message or phase
-  divider its own row. Distinguish calls from returns and keep labels clear of lifelines.
-  In new JavaScript scenes use a filled dot for one contact, a bold stroke for
-  a known activity span and a short open tip on each message. Preserve explicit
-  notation and keep separate events apart.
-  When a participant acts locally, draw a self-message back to its own lifeline.
-  Attach explanatory notes to the message or participant they describe.
-  For a walkthrough, number the messages in reading order, including self-messages
-  and replies. Leave notes outside the count.
-  Use the [sequence guides](index.md#sequence) for message order and template limits.
+- **Linear process & workflows** — put entry, main actions, and outcome in order; separate each decision from the action producing its input; give every branch a visible condition and destination; group by owner for handoffs or by stage for work across lanes. Follow [flowchart and workflow craft](craft-flowchart.md) for rich card sizing, container thresholds, and decluttering.
+- **Data flow** — distinguish sources, transformations, stores and consumers. Name the payload at every transition and identify the durable store.
+- **Sequence** — keep 1–2 word participant names and lifelines visible, giving each message, self-message, or phase divider its own row clear of lifelines.
+  - **Message label grammar:** write forward calls as a **short imperative + operation/endpoint** (`POST /loans`, `validateToken`, `hold seat`) and returns as a **short noun phrase + status/type** (`200 OK`, `HoldToken`, `Loan{id}`), in 1–5 words without repeating participant names. Reserve async open-arrow styles for genuinely fire-and-forget or callback messages.
+  - **Visual marks & numbering:** in JS scenes use a filled dot for single contacts, a bold stroke for known activity spans, a short open tip on messages, and right-side U-loops for local self-messages. Attach notes to the message or participant they explain; number messages in reading order (including self-messages and replies) while leaving notes outside the count.
+  - **Complexity cap (~15–18 messages):** split longer traces across views by **(1) phase**, **(2) outcome** (happy path vs error/cancel trace rather than deep nested `alt` walls), or **(3) actor cluster**. Use the [sequence guides](index.md#sequence) for template limits.
+- **Kanban capacity and unblocking** — on a [Kanban board](index.md#kanban), show the snapshot timestamp and active counts against known WIP limits (counting blocked items toward the active limit). When unblocking work on that board, show each blocked item, its concrete blocker, known owner, and next action.
+
+| Avoid | Prefer | Why |
+| --- | --- | --- |
+| Packing dependencies + 20-step trace + retries into one box graph | Static C4 overview + focused sequence trace sharing entity IDs | Each view answers one question cleanly without arrow tangle. |
+| Sequence call `"API to Auth: token"` and reply `"Auth to API: ok"` | Call `"validateToken(jwt)"` and dashed return `"200 Claims{sub}"` | Imperative call vs noun return carries real protocol payload. |
+| Kanban snapshot excluding blocked cards from column WIP | Count blocked items inside active WIP and name blocker + owner | Reflects real capacity consumption and next unblocking action. |
 
 ## Task hierarchies
 
@@ -72,6 +68,4 @@ an expected result from evidence of completion.
 
 ## Legends
 
-Match the legend to the shapes and line styles actually used. Label the difference
-between a callback, a return and a startup-only path when it affects the answer.
-Pair color with a name, shape or other visible cue.
+Match the legend to the shapes and line styles actually used (omit a color legend when group headers already state the meaning, unless requested). Label the difference between a callback, a return and a startup-only path when it affects the answer. Pair color with a name, shape or other visible cue, and follow [callout scaling](../diagrams-js/callouts.md) (`1–2` direct leader lines vs `3+` numbered pins and a side legend).
