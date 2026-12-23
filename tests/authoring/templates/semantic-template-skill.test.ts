@@ -1,10 +1,10 @@
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 import { buildDiagramSpec, validateDiagramSpec } from "../../../src/index.js";
+import { listNpmPackPaths } from "./npm-pack-dry-run.js";
 
 const REPO_ROOT = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const REFERENCE_PATH = join(REPO_ROOT, "skills", "locus-draw", "references", "diagrams-js", "semantic-templates.md");
@@ -90,17 +90,7 @@ describe("strict semantic-template reference", () => {
   });
 
   it("ships the reference in the npm package", () => {
-    const packed = spawnSync(
-      "npm",
-      ["pack", "--dry-run", "--json", "--ignore-scripts"],
-      // The file list is over a megabyte; the default 1MB buffer kills npm with ENOBUFS.
-      { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
-    );
-    expect(packed.status, packed.stderr).toBe(0);
-    const report = JSON.parse(packed.stdout) as Array<{
-      files: Array<{ path: string }>;
-    }>;
-    const paths = report[0].files.map((file) => file.path);
+    const paths = listNpmPackPaths(REPO_ROOT);
     expect(paths).toContain(
       "skills/locus-draw/references/diagrams-js/semantic-templates.md",
     );

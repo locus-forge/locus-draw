@@ -10,8 +10,37 @@ import { rasterDimensions } from "../../limits.js";
 import { DrawSourceError } from "../../source/errors.js";
 import { CLIENT_ROOT } from "./clientServer.js";
 
-let initialization: Promise<void> | undefined;
+const RESVG_INIT_KEY = Symbol.for("@locus-forge/locus-draw/resvg-init");
 const fonts = new Map<string, Promise<Uint8Array[]>>();
+
+function resvgInitMap(): WeakMap<typeof initWasm, Promise<void>> {
+  const store = globalThis as Record<PropertyKey, unknown>;
+  let map = store[RESVG_INIT_KEY];
+  if (!(map instanceof WeakMap)) {
+    map = new WeakMap<typeof initWasm, Promise<void>>();
+    store[RESVG_INIT_KEY] = map;
+  }
+  return map as WeakMap<typeof initWasm, Promise<void>>;
+}
+
+function ensureResvgInitialized(): Promise<void> {
+  const map = resvgInitMap();
+  const existing = map.get(initWasm);
+  if (existing) return existing;
+  const pending = (async () => {
+    const wasmBytes = await readFile(createRequire(import.meta.url).resolve("@resvg/resvg-wasm/index_bg.wasm"));
+    try {
+      await initWasm(wasmBytes);
+    } catch (error) {
+      if (!(error instanceof Error && error.message.includes("Already initialized"))) throw error;
+    }
+  })().catch(error => {
+    if (map.get(initWasm) === pending) map.delete(initWasm);
+    throw error;
+  });
+  map.set(initWasm, pending);
+  return pending;
+}
 
 async function loadFonts(folder: string) {
   const directory = join(CLIENT_ROOT, "fonts", folder);
@@ -66,8 +95,7 @@ export async function staticExport(scene: ExcalidrawSceneObject, svg?: boolean) 
   const background = resolveHtmlColor(String(scene.appState.viewBackgroundColor ?? "#ffffff"), "fill", "sketch", "paper");
   const page = paintStaticSvg(elements, background);
   rasterDimensions(page.width, page.height);
-  initialization ??= initWasm(readFile(createRequire(import.meta.url).resolve("@resvg/resvg-wasm/index_bg.wasm")));
-  await initialization;
+  await ensureResvgInitialized();
   const buffers = (await Promise.all([...families].map(fontBuffers))).flat();
   const renderer = new Resvg(page.svg, { font: { fontBuffers: buffers, defaultFontFamily: "Liberation Sans" } });
   try {

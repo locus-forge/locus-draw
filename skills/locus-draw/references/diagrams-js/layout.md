@@ -69,6 +69,16 @@ runner. The same code runs as `diagram.mjs` with Node.js. Open
   durable surface should look like one node (`iconWithLabel`/`card`), not a
   full-width band. Drop `minWidth`/`minHeight` so the frame hugs its content, or
   just draw the bare node and connect to it.
+- **Measure card height strictly from content:** size workflow and custom cards
+  from their actual wrapped title, bullets, and chips via `nodeCard` or
+  `fitCard`/`fitText`. Never pass a uniform hardcoded height or stretch shorter
+  cards to equalize a column or parallel branch.
+- **Skip decorative phase boxes and single-screen squashing:** when a vertical
+  reading spine and side branches already show phase order, omit heavy
+  rectangular zone boxes around linear steps (reserve `layout.section` /
+  `layout.fitPanel` for real architectural or ownership boundaries). Let a
+  branching workflow grow along its natural vertical or pannable axis at
+  readable typography scale rather than cramming forks into one fixed screen.
 
 ### Composable annotation and hierarchy primitives
 
@@ -77,8 +87,8 @@ For annotated directory trees, code/config walkthroughs, and side-rail notes, co
 - `layout.folderGlyph(scene, x, y)` and `layout.fileGlyph(scene, x, y)` draw crisp, native editable vector micro-icons (`roughness: 0`, zero embedded raster images).
 - `layout.badge(scene, x, y, label)` and `layout.pill(scene, x, y, text)` draw optically centered numbered circles and measured rounded chips with native binding targets.
 - `layout.legend(scene, x, y, items, options)` draws a measured horizontal or vertical legend strip (`kind: "dot" | "rect" | "line" | "dashed"` or custom `glyph` callbacks) with font-matched label sizing, horizontal wrapping (`maxWidth`), `align: "left" | "center" | "right"`, and optional outer pill chrome (`frame: true` or `LegendFrameOptions`).
-- `layout.indentedTree(scene, root, options)` draws a vertical indented list with soft rounded branch guides (`branchRadius`, default `8`), folder/file glyphs, and either `"pill"` (tight filename highlight with bindable anchor) or `"band"` (full-width row highlight with right-aligned badge) highlights.
-- `layout.calloutRail(scene, items, options)` places an aligned right-hand column of balanced-wrapped note cards (`balanceLines: true`), either connected to left anchors with bound horizontal dashed arrows (`connect: true, bindings: true`) or height-equalized without arrows (`connect: false, targetHeight`).
+- `layout.indentedTree(scene, root, options)` draws a vertical indented list with soft rounded branch guides (`branchRadius`, default `8`), folder/file glyphs, and either `"pill"` (tight filename highlight with bindable anchor) or `"band"` (full-width row highlight with right-aligned badge) highlights. Pass `idPrefix` when placing multiple trees on one `Scene` to prevent `HTML_DUPLICATE_BINDING` while keeping `rows` keyed by local IDs.
+- `layout.calloutRail(scene, items, options)` places an aligned right-hand column of balanced-wrapped note cards (`balanceLines: true`), either connected to left anchors with bound horizontal dashed arrows (`connect: true, bindings: true`) or height-equalized without arrows (`connect: false, targetHeight`). Pass `idPrefix` when placing multiple rails on one `Scene`; moving `rail.block` refreshes every `rail.cards[key].bounds`.
 - `layout.windowFrame(scene, content, options)` wraps any placed block in a framed window header with optional traffic-light dots, title, right chip, and divider, keeping the frame z-ordered behind its content.
 
 See [File tree in JavaScript](type-file-tree.md) for the bound callout-rail composition and [Windowed walkthrough with numbered badges](callouts.md#windowed-walkthrough-with-numbered-badges) for the arrow-free dense layout.

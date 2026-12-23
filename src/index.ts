@@ -68,6 +68,7 @@ export type {
   NativeBoundElement,
   NativeFixedPoint,
   NativeFixedPointBinding,
+  ValidateNativeBindingsOptions,
 } from "./authoring/bindings.js";
 export { BLUE, GRAY, GREEN, LIGHT_GRAY, RED } from "./authoring/colors.js";
 export { measureText } from "./authoring/text.js";
@@ -186,7 +187,7 @@ export {
   polylineIntersectsBounds,
   translate,
 } from "./authoring/bounds.js";
-export type { ElementLike, PointTuple } from "./authoring/bounds.js";
+export type { ElementLike, PlacedModule, PointTuple } from "./authoring/bounds.js";
 export * as layout from "./authoring/layout.js";
 
 // MVP measured-text + NodeCard + validation surface.

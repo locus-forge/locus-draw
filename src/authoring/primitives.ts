@@ -333,6 +333,8 @@ export interface IndentedTreeOptions {
   badgeSize?: number;
   metrics?: TextMetrics;
   groupRows?: boolean;
+  /** Optional prefix applied to auto-registered HTML binding IDs and `row.id` (e.g. `"repo"` -> `"repo:root"`), while keeping `rows` keyed by local node IDs. */
+  idPrefix?: string;
 }
 
 export interface IndentedTreeRow {
@@ -361,6 +363,7 @@ export function treeRowGuides(row: IndentedTreeRow): ElementLike[] {
 }
 
 interface FlatTreeEntry {
+  localId: string;
   id: string;
   path: string;
   name: string;
@@ -370,6 +373,14 @@ interface FlatTreeEntry {
   badge?: string | number;
   highlighted: boolean;
   childIndices: number[];
+}
+
+function qualifyPrefixedId(id: string, idPrefix?: string): string {
+  if (idPrefix === undefined) return id;
+  const trimmed = idPrefix.trim();
+  if (trimmed.length === 0) return id;
+  const separator = trimmed.endsWith(":") || trimmed.endsWith("/") ? "" : ":";
+  return `${trimmed}${separator}${id}`;
 }
 
 class IndentedTreeBlock extends PlacedBlock {
@@ -465,15 +476,17 @@ export function indentedTree(
     const cleanName = node.name.replace(/\/+$/, "");
     const path = depth === 0 ? node.name : `${parentPath ? `${parentPath}/` : ""}${node.name}`;
     const baseId = node.id ?? (depth === 0 ? "root" : `${parentPath ? `${parentPath}/` : ""}${cleanName}`);
-    let id = baseId;
+    let localId = baseId;
     let suffix = 2;
-    while (usedIds.has(id)) {
-      id = `${baseId}-${suffix++}`;
+    while (usedIds.has(localId)) {
+      localId = `${baseId}-${suffix++}`;
     }
-    usedIds.add(id);
+    usedIds.add(localId);
+    const id = qualifyPrefixedId(localId, options.idPrefix);
 
     const index = entries.length;
     const entry: FlatTreeEntry = {
+      localId,
       id,
       path,
       name: node.name,
@@ -705,7 +718,7 @@ export function indentedTree(
       centerY: cy,
       bounds: rowBlock.bounds,
     };
-    rows[entry.id] = rowInfo;
+    rows[entry.localId] = rowInfo;
     rowList.push(rowInfo);
     treeRowGuidesMap.set(rowInfo, [...rowGuides[i]]);
     const anchorId = String((highlightRect ?? labelEl).id);
@@ -767,6 +780,8 @@ export interface CalloutRailOptions {
   balanceLines?: boolean;
   metrics?: TextMetrics;
   groupCards?: boolean;
+  /** Optional prefix applied to auto-registered HTML binding IDs (e.g. `"notes"` -> `"notes:1"`), while keeping `cards` keyed by local item IDs. */
+  idPrefix?: string;
 }
 
 export interface CalloutRailResult {
@@ -774,6 +789,37 @@ export interface CalloutRailResult {
   cards: Record<string, PlacedBlock>;
   cardList: PlacedBlock[];
   connectors: ElementLike[];
+}
+
+class CalloutRailBlock extends PlacedBlock {
+  constructor(
+    elements: ElementLike[],
+    bounds: Bounds,
+    private readonly cardList: PlacedBlock[],
+  ) {
+    super(elements, bounds);
+  }
+
+  [TRANSLATE_BLOCK](dx: number, dy: number): this {
+    super.translated(dx, dy);
+    this.refreshCardGeometry();
+    return this;
+  }
+
+  translated(dx: number, dy: number): this {
+    return this[TRANSLATE_BLOCK](dx, dy);
+  }
+
+  [REFRESH_BLOCK_BOUNDS](): void {
+    super[REFRESH_BLOCK_BOUNDS]();
+    this.refreshCardGeometry();
+  }
+
+  private refreshCardGeometry(): void {
+    for (const card of this.cardList) {
+      card.bounds = card.bindingTarget ? boundsFor([card.bindingTarget]) : boundsFor(card.elements);
+    }
+  }
 }
 
 /** Place an aligned vertical rail of callout cards, optionally connected to left anchors with bound leaders. */
@@ -814,11 +860,68 @@ export function calloutRail(
   const badgeGap = 10;
   const lineHeight = 1.24;
 
-  // Pass 1: measure every card height
+  const pillFont = 11.5;
+  const pillH = 22;
+  const pillRowGap = 6;
+  const seenKeys = new Set<string>();
+  // Pass 1: measure every card height (including wrapped titles and stacked path pills when tight)
   const measured = items.map((item, index) => {
+    const key = item.id ?? String(item.number ?? index + 1);
+    if (seenKeys.has(key)) {
+      throw new Error(`Duplicate calloutRail item key '${key}'; pass unique item ids or numbers.`);
+    }
+    seenKeys.add(key);
+
     const hasBadge = item.number !== undefined;
     const textOffsetX = hasBadge ? badgeSize + badgeGap : 0;
-    const bodyWidth = Math.max(80, width - padX * 2 - textOffsetX);
+    const cardInnerW = Math.max(80, width - padX * 2);
+    const bodyWidth = Math.max(80, cardInnerW - textOffsetX);
+    const hasPathPill = Boolean(showPathPill && item.path);
+    const pillMultiline = hasPathPill && item.path!.includes("\n");
+    const naturalPillW = hasPathPill ? Math.ceil(textWidth(item.path!, pillFont, metrics)) + 4 + 16 : 0;
+    const inlineTitleW = cardInnerW - textOffsetX - (hasPathPill ? naturalPillW + 10 : 0);
+    const inlineTitleFit = hasPathPill && !pillMultiline && inlineTitleW >= 80
+      ? fitText(item.title, { width: inlineTitleW, size: titleSize, lineHeight: 1.2, metrics })
+      : null;
+    const stackPathPill = hasPathPill && (pillMultiline || !inlineTitleFit || inlineTitleFit.overflowed);
+
+    let pillW = naturalPillW;
+    let pillBoxH = pillH;
+    let pillOffsetX = textOffsetX;
+    let pillText = item.path ?? "";
+    let pillTextSize = pillFont;
+    let pillLineHeight = 1.2;
+    let pillTextH = pillFont * 1.2;
+    let pillClamped = false;
+    if (hasPathPill && stackPathPill) {
+      if (pillMultiline || naturalPillW > cardInnerW) {
+        const innerPillTextW = Math.max(24, cardInnerW - 16);
+        const fittedPill = fitText(item.path!, {
+          width: innerPillTextW,
+          size: pillFont,
+          minSize: 8.5,
+          lineHeight: 1.2,
+          metrics,
+        });
+        pillClamped = true;
+        pillW = naturalPillW > cardInnerW ? cardInnerW : Math.min(cardInnerW, Math.ceil(fittedPill.width) + 16);
+        pillOffsetX = textOffsetX + pillW <= cardInnerW ? textOffsetX : 0;
+        pillBoxH = Math.max(pillH, Math.ceil(fittedPill.height + 8));
+        pillText = fittedPill.text;
+        pillTextSize = fittedPill.size;
+        pillLineHeight = fittedPill.lineHeight;
+        pillTextH = fittedPill.height;
+      } else if (textOffsetX + naturalPillW > cardInnerW) {
+        pillOffsetX = 0;
+      }
+    }
+
+    const titleMaxW = stackPathPill
+      ? bodyWidth
+      : Math.max(1, hasPathPill ? inlineTitleW : bodyWidth);
+    const fittedTitle = stackPathPill || !inlineTitleFit
+      ? fitText(item.title, { width: titleMaxW, size: titleSize, lineHeight: 1.2, metrics })
+      : inlineTitleFit;
     const fittedBody = fitText(item.body, {
       width: bodyWidth,
       size: bodySize,
@@ -826,10 +929,39 @@ export function calloutRail(
       metrics,
       balanceLines,
     });
-    const headerH = Math.max(hasBadge ? badgeSize : 0, Math.ceil(titleSize * 1.2));
+    const titleRowH = Math.max(
+      hasBadge ? badgeSize : 0,
+      hasPathPill && !stackPathPill ? pillH : 0,
+      Math.ceil(fittedTitle.height),
+    );
+    const headerH = stackPathPill ? titleRowH + pillRowGap + pillBoxH : titleRowH;
     const height = Math.ceil(padTop + headerH + titleBodyGap + fittedBody.height + padBottom);
     const desiredCenterY = item.anchorY ?? item.anchor?.bounds.centerY;
-    return { item, index, hasBadge, textOffsetX, bodyWidth, fittedBody, headerH, height, desiredCenterY };
+    return {
+      key,
+      item,
+      index,
+      hasBadge,
+      hasPathPill,
+      pillW,
+      pillBoxH,
+      pillOffsetX,
+      pillText,
+      pillTextSize,
+      pillLineHeight,
+      pillTextH,
+      pillClamped,
+      stackPathPill,
+      textOffsetX,
+      bodyWidth,
+      titleMaxW,
+      fittedTitle,
+      fittedBody,
+      titleRowH,
+      headerH,
+      height,
+      desiredCenterY,
+    };
   });
 
   // Pass 2: compute Y positions (anchor-aligned monotonic rail OR height-equalized stack)
@@ -875,9 +1007,10 @@ export function calloutRail(
     });
     cardEls.push(cardRect);
 
-    const headerMidY = cardY + padTop + m.headerH / 2;
+    const headerTopY = cardY + padTop;
+    const badgeTopY = headerTopY + (m.titleRowH - badgeSize) / 2;
     if (m.hasBadge) {
-      const b = badge(scene, x + padX, headerMidY - badgeSize / 2, m.item.number!, {
+      const b = badge(scene, x + padX, badgeTopY, m.item.number!, {
         size: badgeSize,
         backgroundColor: badgeColor,
         color: badgeColor,
@@ -887,34 +1020,52 @@ export function calloutRail(
       cardEls.push(...b.elements);
     }
 
-    let pathPillWidth = 0;
-    if (showPathPill && m.item.path) {
-      const pillFont = 11.5;
-      const pillW = Math.ceil(textWidth(m.item.path, pillFont, metrics)) + 4 + 16;
-      const pillH = 22;
-      const p = pill(scene, x + width - padX - pillW, headerMidY - pillH / 2, m.item.path, {
-        fontSize: pillFont,
-        paddingX: 8,
-        height: pillH,
-        color: "#c7d2fe",
-        backgroundColor: "#eef2ff",
-        textColor: "#3730a3",
-        cornerRadius: 6,
-        metrics,
-        group: false,
-      });
-      pathPillWidth = p.bounds.width + 10;
-      cardEls.push(...p.elements);
+    const titleX = x + padX + m.textOffsetX;
+    if (m.hasPathPill) {
+      const pillX = m.stackPathPill ? x + padX + m.pillOffsetX : x + width - padX - m.pillW;
+      const pillY = m.stackPathPill
+        ? headerTopY + m.titleRowH + pillRowGap
+        : headerTopY + (m.titleRowH - pillH) / 2;
+      if (m.pillClamped) {
+        const pRect = scene.rect(pillX, pillY, m.pillW, m.pillBoxH, {
+          color: "#c7d2fe",
+          backgroundColor: "#eef2ff",
+          fillStyle: "solid",
+          strokeWidth: 1,
+          roughness: 0,
+          cornerRadius: 6,
+        });
+        const pText = scene.text(pillX, pillY + Math.max(0, (m.pillBoxH - m.pillTextH) / 2), m.pillText, {
+          size: m.pillTextSize,
+          color: "#3730a3",
+          width: m.pillW,
+          align: "center",
+          lineHeight: m.pillLineHeight,
+        });
+        cardEls.push(pRect, pText);
+      } else {
+        const p = pill(scene, pillX, pillY, m.pillText, {
+          fontSize: m.pillTextSize,
+          paddingX: 8,
+          height: m.pillBoxH,
+          minWidth: m.pillW,
+          color: "#c7d2fe",
+          backgroundColor: "#eef2ff",
+          textColor: "#3730a3",
+          cornerRadius: 6,
+          metrics,
+          group: false,
+        });
+        cardEls.push(...p.elements);
+      }
     }
 
-    const titleX = x + padX + m.textOffsetX;
-    const titleMaxW = Math.max(60, width - padX * 2 - m.textOffsetX - pathPillWidth);
-    const titleH = titleSize * 1.2;
-    const titleEl = scene.text(titleX, headerMidY - titleH / 2, m.item.title, {
-      size: titleSize,
+    const titleY = headerTopY + Math.max(0, (m.titleRowH - m.fittedTitle.height) / 2);
+    const titleEl = scene.text(titleX, titleY, m.fittedTitle.text, {
+      size: m.fittedTitle.size,
       color: titleColor,
-      width: titleMaxW,
-      lineHeight: 1.2,
+      width: m.titleMaxW,
+      lineHeight: m.fittedTitle.lineHeight,
       textRole: "title",
     });
     cardEls.push(titleEl);
@@ -930,7 +1081,7 @@ export function calloutRail(
 
     if (groupCards) scene.group(cardEls);
     const cardBlock = new PlacedBlock(cardEls, boundsFor([cardRect])).withBindingTarget(cardRect);
-    const key = m.item.id ?? String(m.item.number ?? i + 1);
+    const key = m.key;
     cards[key] = cardBlock;
     cardList.push(cardBlock);
     allElements.push(...cardEls);
@@ -953,7 +1104,7 @@ export function calloutRail(
       allElements.push(leader);
     }
     scene.registerBinding({
-      target: { kind: "area", id: key },
+      target: { kind: "area", id: qualifyPrefixedId(key, options.idPrefix) },
       title: m.item.title,
       elementIds: [...cardEls, ...(leader ? [leader] : [])].map((element) => String(element.id)),
       anchorId: String(cardRect.id),
@@ -961,7 +1112,7 @@ export function calloutRail(
   }
 
   return {
-    block: new PlacedBlock(allElements, boundsFor(allElements)),
+    block: new CalloutRailBlock(allElements, boundsFor(allElements), cardList),
     cards,
     cardList,
     connectors,
@@ -1002,19 +1153,104 @@ export function windowFrame(
   const paddingX = options.paddingX ?? 12;
   const paddingY = options.paddingY ?? 10;
   const trafficLights = options.trafficLights ?? true;
-  const x = options.x ?? content.bounds.left - paddingX;
-  const y = options.y ?? content.bounds.top - titleBarHeight - paddingY;
   const width = options.width ?? Math.max(280, Math.ceil(content.bounds.width + paddingX * 2));
+  const metrics = metricsForScene(scene);
+
+  const titleLeftOffset = trafficLights ? 16 + 3 * 16 + 10 : 16;
+  const fullInnerW = Math.max(24, width - 32);
+  const chipH = 24;
+  const chipFont = 12;
+  const chipMultiline = Boolean(options.chip && options.chip.includes("\n"));
+  const naturalChipW = options.chip ? Math.ceil(textWidth(options.chip, chipFont, metrics)) + 24 : 0;
+  const chipMinLeft = trafficLights ? 16 + 2 * 16 + 10 + 10 : 14;
+  const maxInlineChipW = width - chipMinLeft - 14;
+  const stackChip = Boolean(options.chip && (chipMultiline || naturalChipW > maxInlineChipW));
+
+  let chipW = naturalChipW;
+  let chipBoxH = chipH;
+  let chipText = options.chip ?? "";
+  let chipTextSize = chipFont;
+  let chipLineHeight = 1.2;
+  let chipTextH = chipFont * 1.2;
+  let chipClamped = false;
+  if (stackChip && options.chip && (chipMultiline || naturalChipW > fullInnerW)) {
+    const fittedChip = fitText(options.chip, {
+      width: Math.max(20, fullInnerW - 20),
+      size: chipFont,
+      minSize: 9,
+      lineHeight: 1.2,
+      metrics,
+    });
+    chipClamped = true;
+    chipW = naturalChipW > fullInnerW ? fullInnerW : Math.min(fullInnerW, Math.ceil(fittedChip.width) + 20);
+    chipBoxH = Math.max(chipH, Math.ceil(fittedChip.height + 8));
+    chipText = fittedChip.text;
+    chipTextSize = fittedChip.size;
+    chipLineHeight = fittedChip.lineHeight;
+    chipTextH = fittedChip.height;
+  }
+
+  const row1Height = Math.max(
+    titleBarHeight,
+    options.chip && !stackChip ? chipH + 8 : 0,
+    trafficLights ? 22 : 18,
+  );
+  const rightReserve = options.chip && !stackChip ? 14 + chipW + 10 : 16;
+  const inlineTitleW = width - titleLeftOffset - rightReserve;
+
+  let stackedTitle = false;
+  let fittedTitle: ReturnType<typeof fitText> | null = null;
+  let titleWidth = Math.max(1, inlineTitleW);
+  let headerCursorY = row1Height;
+  let stackedChipTopOffset = 0;
+  if (stackChip) {
+    stackedChipTopOffset = headerCursorY + 2;
+    headerCursorY = stackedChipTopOffset + chipBoxH + 6;
+  }
+
+  let stackedTitleTopOffset = 0;
+  if (options.title) {
+    const inlineFit = !stackChip && inlineTitleW >= 40
+      ? fitText(options.title, {
+        width: inlineTitleW,
+        size: 14,
+        minSize: 11,
+        maxLines: 1,
+        lineHeight: 1.2,
+        metrics,
+      })
+      : null;
+    if (inlineFit && !inlineFit.overflowed) {
+      fittedTitle = inlineFit;
+      titleWidth = inlineTitleW;
+    } else {
+      stackedTitle = true;
+      titleWidth = fullInnerW;
+      fittedTitle = fitText(options.title, {
+        width: titleWidth,
+        size: 14,
+        minSize: 10,
+        lineHeight: 1.2,
+        metrics,
+      });
+      stackedTitleTopOffset = headerCursorY + 2;
+      headerCursorY = stackedTitleTopOffset + Math.ceil(fittedTitle.height) + 8;
+    }
+  }
+  const effectiveTitleBarHeight = headerCursorY;
+
+  const x = options.x ?? content.bounds.left - paddingX;
+  const y = options.y ?? content.bounds.top - effectiveTitleBarHeight - paddingY;
   const targetContentX = x + paddingX;
-  const targetContentY = y + titleBarHeight + paddingY;
+  const targetContentY = y + effectiveTitleBarHeight + paddingY;
 
   const dx = targetContentX - content.bounds.left;
   const dy = targetContentY - content.bounds.top;
   if (dx !== 0 || dy !== 0) {
-    content.translated(dx, dy);
+    content[TRANSLATE_BLOCK](dx, dy);
   }
 
-  const naturalHeight = titleBarHeight + paddingY * 2 + content.bounds.height;
+  const naturalHeight = effectiveTitleBarHeight + paddingY * 2 + content.bounds.height;
   const height = Math.max(options.minHeight ?? 0, Math.ceil(naturalHeight));
   const color = options.color ?? "#334155";
   const backgroundColor = options.backgroundColor ?? "#ffffff";
@@ -1033,8 +1269,8 @@ export function windowFrame(
   });
 
   const chromeEls: ElementLike[] = [outerRect];
-  const barCenterY = y + titleBarHeight / 2;
-  let titleLeft = x + 16;
+  const barCenterY = y + row1Height / 2;
+  const titleLeft = x + titleLeftOffset;
 
   if (trafficLights) {
     const dotSize = 10;
@@ -1050,42 +1286,61 @@ export function windowFrame(
         }),
       );
     });
-    titleLeft = x + 16 + 3 * 16 + 10;
   }
 
   if (options.chip) {
-    const metrics = metricsForScene(scene);
-    const chipW = Math.ceil(textWidth(options.chip, 12, metrics)) + 24;
-    const chipH = 24;
-    const chipBlock = pill(scene, x + width - 14 - chipW, barCenterY - chipH / 2, options.chip, {
-      fontSize: 12,
-      paddingX: 10,
-      height: chipH,
-      color: "#cbd5e1",
-      backgroundColor: "#f8fafc",
-      textColor: "#475569",
-      cornerRadius: 6,
-      group: false,
-    });
-    chromeEls.push(...chipBlock.elements);
+    const chipX = stackChip ? x + 16 : x + width - 14 - chipW;
+    const chipY = stackChip ? y + stackedChipTopOffset : barCenterY - chipBoxH / 2;
+    if (chipClamped) {
+      const cRect = scene.rect(chipX, chipY, chipW, chipBoxH, {
+        color: "#cbd5e1",
+        backgroundColor: "#f8fafc",
+        fillStyle: "solid",
+        strokeWidth: 1,
+        roughness: 0,
+        cornerRadius: 6,
+      });
+      const cText = scene.text(chipX, chipY + Math.max(0, (chipBoxH - chipTextH) / 2), chipText, {
+        size: chipTextSize,
+        color: "#475569",
+        width: chipW,
+        align: "center",
+        lineHeight: chipLineHeight,
+      });
+      chromeEls.push(cRect, cText);
+    } else {
+      const chipBlock = pill(scene, chipX, chipY, chipText, {
+        fontSize: chipTextSize,
+        paddingX: 10,
+        height: chipBoxH,
+        minWidth: chipW,
+        color: "#cbd5e1",
+        backgroundColor: "#f8fafc",
+        textColor: "#475569",
+        cornerRadius: 6,
+        metrics,
+        group: false,
+      });
+      chromeEls.push(...chipBlock.elements);
+    }
   }
 
-  if (options.title) {
-    const titleSize = 14;
-    const titleH = titleSize * 1.2;
+  if (options.title && fittedTitle) {
+    const tx = stackedTitle ? x + 16 : titleLeft;
+    const ty = stackedTitle ? y + stackedTitleTopOffset : barCenterY - fittedTitle.height / 2;
     chromeEls.push(
-      scene.text(titleLeft, barCenterY - titleH / 2, options.title, {
-        size: titleSize,
+      scene.text(tx, ty, fittedTitle.text, {
+        size: fittedTitle.size,
         color: titleColor,
-        width: Math.max(80, width - (titleLeft - x) - 110),
-        lineHeight: 1.2,
+        width: titleWidth,
+        lineHeight: fittedTitle.lineHeight,
         textRole: "title",
       }),
     );
   }
 
   chromeEls.push(
-    scene.line([[x + 1, y + titleBarHeight], [x + width - 1, y + titleBarHeight]], {
+    scene.line([[x + 1, y + effectiveTitleBarHeight], [x + width - 1, y + effectiveTitleBarHeight]], {
       color: dividerColor,
       strokeWidth: 1,
       roughness: 0,

@@ -33,5 +33,21 @@ if (!report.ok) {
 - For PNG output, open the PNGs. For interactive HTML, inspect the rendered view and test requested interactions.
 
 Follow each [connector](layout.md#connections-and-routing) between its intended endpoints.
-When an arrow must move with a card, inspect its bindings or test the move in the editor.
+When an arrow must move with a card, inspect its bindings or test the move in the editor:
+pass `{ requireBoundArrows: true }` to `assertNativeBindings(scene.elements, { requireBoundArrows: true })`
+so active arrows missing `startBinding` or `endBinding` fail explicitly (by default
+`assertNativeBindings` validates present bindings and skips unbound arrows).
 Apply the [reader checks](../composition-types/reader-checks.md) at delivery size.
+
+## Verify reusable submodules
+
+Before integrating a Tier 3b `place*(scene, data, opts) => { id, block, ports, details }`
+submodule (or accepting one from a delegated worker), run one self-contained check script
+(`verify-module.mjs`) covering six invariants:
+
+1. **Origin and ownership:** built at `(0, 0)`, and `mod.block.elements` contains every element appended to `scene.elements`.
+2. **Live port bounds:** after `translate(mod.block, dx, dy)` and after wrapping in `layout.section(...)` and moving the section, every `ports[k].bounds` matches `boundsFor([ports[k].bindingTarget])` within `1e-6`.
+3. **Bound probe arrows:** connecting a probe `layout.pill` to every port with `layout.connectRouted(..., { bindings: true })` passes `assertNativeBindings(scene.elements, { requireBoundArrows: true })`.
+4. **Dual-instance HTML isolation:** placing two instances (`idPrefix: "m1"`, `"m2"`) on one `Scene` produces zero `HTML_*` diagnostics from `scene.renderHtml({ details })`.
+5. **Dual-metrics width budget:** checking both `{ style: "handwritten" }` and `{ target: "t3-html" }` via `inspectSceneQuality(scene, { reportFitOverflow: true, targetDisplayWidth: 712, frameBudget: { maxWidth: 712 } })` reports zero hard errors.
+6. **Isolated preview:** write `scene.excalidraw` and `preview.html` (or PNG) for quick visual inspection.

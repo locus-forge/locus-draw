@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   Scene,
   assertNativeBindings,
+  bindingsFromTree,
   fitText,
   layout,
   measureText,
@@ -304,5 +305,255 @@ describe("composable primitives and authoring ergonomics", () => {
       (el) => el.type === "line" && Array.isArray(el.points) && el.points.length > 2,
     );
     expect(curvedBranches.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("isolates HTML bindings across multiple indentedTree and calloutRail instances via idPrefix", () => {
+    const scene = new Scene({ style: "handwritten", seed: 111 });
+    const repoTree = layout.indentedTree(scene, {
+      name: "repo/",
+      kind: "folder",
+      children: [
+        { id: "cfg", name: "locus.draw.json", kind: "file", highlighted: true },
+      ],
+    }, { x: 20, y: 20, idPrefix: "repo" });
+
+    const homeTree = layout.indentedTree(scene, {
+      name: "~/.locus-draw/",
+      kind: "folder",
+      children: [
+        { id: "cfg", name: "settings.json", kind: "file", highlighted: true },
+      ],
+    }, { x: 20, y: 220, idPrefix: "home:" });
+
+    // Local lookup keys stay unprefixed while semantic row.id carries the normalized prefix.
+    expect(repoTree.rows.root.id).toBe("repo:root");
+    expect(repoTree.rows.cfg.id).toBe("repo:cfg");
+    expect(homeTree.rows.root.id).toBe("home:root");
+    expect(homeTree.rows.cfg.id).toBe("home:cfg");
+
+    const repoRail = layout.calloutRail(scene, [
+      { anchor: repoTree.rows.cfg.anchorBlock, number: 1, title: "Project config", body: "Overrides defaults." },
+    ], { x: 340, y: 20, idPrefix: "repo-notes" });
+    const homeRail = layout.calloutRail(scene, [
+      { anchor: homeTree.rows.cfg.anchorBlock, number: 1, title: "User config", body: "Personal defaults." },
+    ], { x: 340, y: 220, idPrefix: "home-notes" });
+
+    expect(repoRail.cards["1"]).toBeDefined();
+    expect(homeRail.cards["1"]).toBeDefined();
+
+    const details = [
+      { target: { kind: "node" as const, id: repoTree.rows.cfg.id }, summary: "Repo config" },
+      { target: { kind: "node" as const, id: homeTree.rows.cfg.id }, summary: "Home config" },
+      { target: { kind: "area" as const, id: "repo-notes:1" }, summary: "Repo note" },
+      { target: { kind: "area" as const, id: "home-notes:1" }, summary: "Home note" },
+    ];
+    const explicitBindings = [...bindingsFromTree(repoTree), ...bindingsFromTree(homeTree)];
+    for (const opts of [{ details }, { details, bindings: explicitBindings }]) {
+      const { artifact, diagnostics } = scene.renderHtml(opts);
+      expect(diagnostics).toEqual([]);
+      const objects = artifact.pages[0].objects;
+      expect(objects["node:repo:cfg"].summary).toBe("Repo config");
+      expect(objects["node:home:cfg"].summary).toBe("Home config");
+      expect(objects["area:repo-notes:1"].summary).toBe("Repo note");
+      expect(objects["area:home-notes:1"].summary).toBe("Home note");
+    }
+    expect(() => assertNativeBindings(scene.elements, { requireBoundArrows: true })).not.toThrow();
+  });
+
+  it("grows calloutRail header height for multi-line titles beside path pills, stacks tight pills, and rejects duplicate keys", () => {
+    const scene = new Scene({ style: "handwritten", seed: 112 });
+    const rail = layout.calloutRail(scene, [
+      {
+        id: "user",
+        number: 1,
+        title: "User fallback layer",
+        path: "~/.locus-draw/settings.json",
+        body: "Supplies fallback style and personal library.json packs.",
+      },
+    ], { x: 20, y: 20, width: 340, connect: false });
+
+    const texts = rail.cards.user.elements.filter((el) => el.type === "text");
+    const titleEl = texts.find((el) => String(el.text).includes("User"));
+    const bodyEl = texts.find((el) => String(el.text).includes("Supplies"));
+    const pillRect = rail.cards.user.elements.find(
+      (el) => el.type === "rectangle" && el !== rail.cards.user.bindingTarget,
+    );
+    expect(titleEl).toBeDefined();
+    expect(bodyEl).toBeDefined();
+    expect(pillRect).toBeDefined();
+    // Either side-by-side with horizontal gap >= 8px OR stacked vertically without overlap
+    const horizontallySeparated = Number(titleEl!.x) + Number(titleEl!.width) <= Number(pillRect!.x) - 8;
+    const verticallySeparated = Number(titleEl!.y) + Number(titleEl!.height) <= Number(pillRect!.y) - 4;
+    expect(horizontallySeparated || verticallySeparated).toBe(true);
+    expect(Number(titleEl!.y) + Number(titleEl!.height)).toBeLessThanOrEqual(Number(bodyEl!.y) - 4);
+    expect(Number(pillRect!.y) + Number(pillRect!.height)).toBeLessThanOrEqual(Number(bodyEl!.y) - 4);
+    expect(Number(bodyEl!.y) + Number(bodyEl!.height)).toBeLessThanOrEqual(rail.cards.user.bounds.bottom);
+
+    // Narrow 280 px card stacks long path pills cleanly inside card horizontal bounds (reclaiming badge column + clamping shrunk single-line and multiline paths).
+    const narrowRail = layout.calloutRail(scene, [
+      {
+        id: "narrow",
+        number: 1,
+        title: "User fallback layer",
+        path: "~/.locus-draw/settings.defaults.json",
+        body: "Supplies fallback style and personal packs.",
+      },
+      {
+        id: "shrunk",
+        number: 2,
+        title: "Shrunk single line",
+        path: "~/.locus-draw/settings.defaults.v1.json",
+        body: "Fits clamped width without recalculation overflow.",
+      },
+      {
+        id: "ultralong",
+        number: 3,
+        title: "Deep nested path",
+        path: "~/.locus-draw/libraries/team-shared/configs/settings.defaults.override.json",
+        body: "Wraps cleanly inside card width.",
+      },
+    ], { x: 400, y: 20, width: 280, connect: false, idPrefix: "narrow" });
+    for (const key of ["narrow", "shrunk", "ultralong"] as const) {
+      const card = narrowRail.cards[key];
+      const pillRect = card.elements.find((el) => el.type === "rectangle" && el !== card.bindingTarget)!;
+      const bodyEl = card.elements.find((el) => el.type === "text" && (
+        String(el.text).includes("Supplies")
+        || String(el.text).includes("Fits clamped")
+        || String(el.text).includes("Wraps")
+      ))!;
+      const titleEl = card.elements.find((el) => el.type === "text" && (
+        String(el.text).includes("User")
+        || String(el.text).includes("Shrunk")
+        || String(el.text).includes("Deep")
+      ))!;
+      expect(Number(pillRect.x)).toBeGreaterThanOrEqual(card.bounds.left + 16);
+      expect(Number(pillRect.x) + Number(pillRect.width)).toBeLessThanOrEqual(card.bounds.right - 16);
+      expect(Number(pillRect.y)).toBeGreaterThanOrEqual(Number(titleEl.y) + Number(titleEl.height) + 4);
+      expect(Number(bodyEl.y)).toBeGreaterThanOrEqual(Number(pillRect.y) + Number(pillRect.height) + 4);
+      expect(Number(bodyEl.y) + Number(bodyEl.height)).toBeLessThanOrEqual(card.bounds.bottom);
+    }
+
+    // Duplicate local item keys fail fast instead of overwriting cards or producing duplicate bindings.
+    expect(() => layout.calloutRail(scene, [
+      { id: "dup", title: "First", body: "One." },
+      { id: "dup", title: "Second", body: "Two." },
+    ], { x: 20, y: 400, connect: false, idPrefix: "dup-check" })).toThrow(/Duplicate calloutRail item key 'dup'/);
+
+    // Standard windowFrame keeps inline title strictly left of chip.
+    const contentRect = scene.rect(0, 0, 320, 60);
+    const content = new layout.PlacedBlock([contentRect], new layout.Bounds(0, 0, 320, 60));
+    const win = layout.windowFrame(scene, content, {
+      x: 20,
+      y: 260,
+      width: 360,
+      title: "Draw Profile Precedence",
+      chip: "JSON config",
+      trafficLights: false,
+    });
+    const winTitle = win.elements.find((el) => el.type === "text" && el.text === "Draw Profile Precedence")!;
+    const chipRect = win.elements.find((el) => el.type === "rectangle" && el !== win.bindingTarget && el !== contentRect)!;
+    expect(Number(winTitle.x) + Number(winTitle.width)).toBeLessThanOrEqual(Number(chipRect.x) - 8);
+
+    // Very narrow 200 px windowFrame with wide chip + traffic lights + short titleBarHeight keeps dots, chip, title, and divider strictly non-overlapping.
+    const tightRect = scene.rect(0, 0, 160, 50);
+    const tightContent = new layout.PlacedBlock([tightRect], new layout.Bounds(0, 0, 160, 50));
+    const tightWin = layout.windowFrame(scene, tightContent, {
+      x: 420,
+      y: 260,
+      width: 200,
+      titleBarHeight: 18,
+      title: "Draw Profile Precedence",
+      chip: "JSON configuration",
+      trafficLights: true,
+    });
+    const tightTitle = tightWin.elements.find((el) => el.type === "text" && String(el.text).includes("Draw"))!;
+    const tightChip = tightWin.elements.find((el) => el.type === "rectangle" && el !== tightWin.bindingTarget && el !== tightRect)!;
+    const tightDots = tightWin.elements.filter((el) => el.type === "ellipse");
+    const tightDivider = tightWin.elements.find((el) => el.type === "line")!;
+    const dotsBottom = Math.max(...tightDots.map((d) => Number(d.y) + Number(d.height)));
+    expect(Number(tightChip.x)).toBeGreaterThanOrEqual(tightWin.bounds.left + 16);
+    expect(Number(tightChip.x) + Number(tightChip.width)).toBeLessThanOrEqual(tightWin.bounds.right - 16);
+    expect(Number(tightChip.y)).toBeGreaterThanOrEqual(dotsBottom);
+    expect(Number(tightTitle.y)).toBeGreaterThanOrEqual(Number(tightChip.y) + Number(tightChip.height) + 4);
+    expect(Number(tightTitle.y) + Number(tightTitle.height)).toBeLessThanOrEqual(Number(tightDivider.y));
+    expect(Number(tightRect.y)).toBeGreaterThan(Number(tightDivider.y));
+
+    // Short titleBarHeight with inline chip still reserves vertical room for chip above stacked title.
+    const shortBarRect = scene.rect(0, 0, 180, 40);
+    const shortBarContent = new layout.PlacedBlock([shortBarRect], new layout.Bounds(0, 0, 180, 40));
+    const shortBarWin = layout.windowFrame(scene, shortBarContent, {
+      x: 700,
+      y: 260,
+      width: 210,
+      titleBarHeight: 18,
+      title: "Very Long Window Header Title",
+      chip: "cfg",
+      trafficLights: true,
+    });
+    const shortTitle = shortBarWin.elements.find((el) => el.type === "text" && String(el.text).includes("Very"))!;
+    const shortChip = shortBarWin.elements.find((el) => el.type === "rectangle" && el !== shortBarWin.bindingTarget && el !== shortBarRect)!;
+    expect(Number(shortChip.y)).toBeGreaterThanOrEqual(shortBarWin.bounds.top);
+    expect(Number(shortTitle.y)).toBeGreaterThanOrEqual(Number(shortChip.y) + Number(shortChip.height));
+
+    // Clamped single-line chip in a 173 px window stays strictly inside inner horizontal padding.
+    const clampedRect = scene.rect(0, 0, 140, 40);
+    const clampedContent = new layout.PlacedBlock([clampedRect], new layout.Bounds(0, 0, 140, 40));
+    const clampedWin = layout.windowFrame(scene, clampedContent, {
+      x: 960,
+      y: 260,
+      width: 173,
+      title: "Config",
+      chip: "JSON configuration",
+      trafficLights: true,
+    });
+    const clampedChip = clampedWin.elements.find((el) => el.type === "rectangle" && el !== clampedWin.bindingTarget && el !== clampedRect)!;
+    expect(Number(clampedChip.x)).toBeGreaterThanOrEqual(clampedWin.bounds.left + 16);
+    expect(Number(clampedChip.x) + Number(clampedChip.width)).toBeLessThanOrEqual(clampedWin.bounds.right - 16);
+
+    // Explicit multiline chip measures full height regardless of width and stays strictly above stacked title.
+    const multiRect = scene.rect(0, 0, 160, 40);
+    const multiContent = new layout.PlacedBlock([multiRect], new layout.Bounds(0, 0, 160, 40));
+    const multiWin = layout.windowFrame(scene, multiContent, {
+      x: 1180,
+      y: 260,
+      width: 200,
+      title: "Draw Profile",
+      chip: "JSON configuration\nLocal\nOverride",
+      trafficLights: true,
+    });
+    const multiChipRect = multiWin.elements.find((el) => el.type === "rectangle" && el !== multiWin.bindingTarget && el !== multiRect)!;
+    const multiChipText = multiWin.elements.find((el) => el.type === "text" && String(el.text).includes("Override"))!;
+    const multiTitle = multiWin.elements.find((el) => el.type === "text" && String(el.text).includes("Draw Profile"))!;
+    const multiDivider = multiWin.elements.find((el) => el.type === "line")!;
+    expect(Number(multiChipRect.height)).toBeGreaterThanOrEqual(Number(multiChipText.height));
+    expect(Number(multiChipRect.x) + Number(multiChipRect.width)).toBeLessThanOrEqual(multiWin.bounds.right - 16);
+    expect(Number(multiTitle.y)).toBeGreaterThanOrEqual(Number(multiChipRect.y) + Number(multiChipRect.height) + 4);
+    expect(Number(multiTitle.y) + Number(multiTitle.height)).toBeLessThanOrEqual(Number(multiDivider.y));
+
+    // Short multiline labels stay optically centered inside both calloutRail path pills and windowFrame chips.
+    const shortRail = layout.calloutRail(scene, [
+      { id: "short", title: "Tiny pill", path: "i\nj", body: "Centered multiline pill." },
+    ], { x: 1420, y: 20, width: 280, connect: false, idPrefix: "short-multi" });
+    const shortPillRect = shortRail.cards.short.elements.find((el) => el.type === "rectangle" && el !== shortRail.cards.short.bindingTarget)!;
+    const shortPillText = shortRail.cards.short.elements.find((el) => el.type === "text" && el.text === "i\nj")!;
+    expect(Number(shortPillText.x) + Number(shortPillText.width) / 2).toBeCloseTo(
+      Number(shortPillRect.x) + Number(shortPillRect.width) / 2,
+    );
+
+    const shortChipContentRect = scene.rect(0, 0, 160, 40);
+    const shortChipContent = new layout.PlacedBlock([shortChipContentRect], new layout.Bounds(0, 0, 160, 40));
+    const shortChipWin = layout.windowFrame(scene, shortChipContent, {
+      x: 1420,
+      y: 260,
+      width: 220,
+      title: "Short Chip",
+      chip: "i\nj",
+      trafficLights: true,
+    });
+    const tinyChipRect = shortChipWin.elements.find((el) => el.type === "rectangle" && el !== shortChipWin.bindingTarget && el !== shortChipContentRect)!;
+    const tinyChipText = shortChipWin.elements.find((el) => el.type === "text" && el.text === "i\nj")!;
+    expect(Number(tinyChipText.x) + Number(tinyChipText.width) / 2).toBeCloseTo(
+      Number(tinyChipRect.x) + Number(tinyChipRect.width) / 2,
+    );
   });
 });
