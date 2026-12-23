@@ -3,7 +3,7 @@
 ## When to use it
 
 Show deployable units and persistent stores inside one system boundary.
-Put the technology on the unit and the protocol on the relationship.
+Put the technology on the unit and the protocol on the relationship, and apply [architecture craft](../composition-types/craft-architecture.md) for the deployability test, infrastructure disambiguation, and service I/O audit.
 
 ## Related types
 

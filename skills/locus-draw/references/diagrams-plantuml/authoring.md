@@ -9,6 +9,13 @@ Choose a [diagram type](../composition-types/index.md), then check its **Limits*
 For an image in native notation go directly to [PNG](#native-png) or [SVG](#native-svg).
 [Verify the output](checks.md) for the selected route.
 
+**Hard rules and pre-build traps:**
+- **Fresh `--out-dir` per build:** `locus-draw build` refuses an existing output directory (`OUTPUT_EXISTS`); iterate in a scratch folder (`out/attempt-1`) and copy only the accepted result to the final destination.
+- **`--style handwritten` is font-only:** `--style handwritten` switches transferred text to Excalifont without changing colors or wrapping. After `!include <C4/...>`, also `!include draw-style.iuml` (or call `UpdateRelStyle("#000000", "#52647A")`) so C4 relation text does not render in low-contrast `#666666` gray ([PlantUML styling](style.md)).
+- **`SANDBOX` local-only includes:** PlantUML runs with no network or parent-directory file access; URLs, variable-computed `!include` paths, `!import`, external `!theme … from`, and `<img>` are refused (`PLANTUML_INCLUDE_REFUSED`).
+- **`@startdot` uses Graphviz directly:** DOT diagrams require `dot` (`GRAPHVIZ_DOT` or `PATH`) and Graphviz attributes; `!include draw-style.iuml` is invalid inside `@startdot`.
+- **Grid placement scope:** `'draw: place <alias> at (col, row)` moves individual named grid items reported in `<stem>.grid.json`—it cannot reposition sequence lifelines or move a populated C4/DOT boundary as a unit.
+
 ## Source comments
 
 Put the [source record](../explanations/index.md#source-record) on single-quote

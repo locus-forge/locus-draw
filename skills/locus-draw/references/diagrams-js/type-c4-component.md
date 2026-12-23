@@ -3,8 +3,8 @@
 ## When to use it
 
 Show how components collaborate within a running container and where that
-container sits in its system. Give each component a short responsibility
-and place external dependencies beyond the system boundary.
+container sits in its system. Give each component a short responsibility,
+place external dependencies beyond the system boundary, and apply [architecture craft](../composition-types/craft-architecture.md) for boundary and edge hygiene.
 
 ## Related types
 

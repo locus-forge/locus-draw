@@ -5,6 +5,7 @@
 
 For a combination of views, see [view conventions](view-conventions.md).
 For an open layout choice, [compare variants](compare-variants.md) on the same facts.
+For route-independent modeling rules, complexity caps, and pre-build checklists on high-traffic families, open [architecture craft](craft-architecture.md), [flowchart and workflow craft](craft-flowchart.md), [data model craft](craft-data-model.md), [state machine craft](craft-state-machine.md), or [schedule craft](craft-schedule.md).
 
 ## Systems and data
 

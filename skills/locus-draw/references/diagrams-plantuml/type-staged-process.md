@@ -4,7 +4,7 @@
 
 Show which owner acts during each successive stage. Use one axis for time
 or stage order and the other for ownership. Name the artifact on a handoff
-arrow. Give feedback a visible guard and a route back to the earlier stage.
+arrow, give feedback a visible guard and a route back to the earlier stage, and apply [flowchart and workflow craft](../composition-types/craft-flowchart.md) for density and split triggers.
 
 ## Related types
 

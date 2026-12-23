@@ -11,6 +11,14 @@ For standard C4 notation, follow the [manual card conventions](style.md#standard
 Set the [appearance](style.md) before measuring, arrange the [layout](layout.md)
 and [check the resulting scene](checks.md).
 
+**Hard rules and pre-build traps:**
+- **Set `style` before measuring:** pass `{ style: "handwritten", seed: 42 }` (or `{ target: "t3-html" }`) to `new Scene(...)` or `buildDiagramSpec(...)` first so text and card measurements match rendered fonts.
+- **Measure cards from content:** prefer `nodeCard(...)`, `fitCard(...)`, or `textBox(...)` over raw `scene.rect()` + manual `\n` breaks, and never equalize step heights across a column.
+- **Bind to `card.block`:** `nodeCard` returns `PlacedNodeCard`; pass `card.block` (not `card`) to `layout.connectRouted(scene, src.block, dst.block, { bindings: true })` and `layout.section(...)`, keeping any custom grouped `bindingTarget` frame equal to its block bounds.
+- **Fresh output directory & renderer boundaries:** `scene.export(outDir)` refuses an existing folder (`OUTPUT_EXISTS`); iterate in a scratch directory (`out/attempt-1`). Official Excalidraw restore, CJK text, emoji, and WebP require Chromium (`resvg` outlines packaged Latin/Cyrillic fonts only).
+- **Preserve 1:1 semantic identity & HTML hygiene:** never duplicate a node under fake IDs (`aLog`/`bLog`), never call `scene.registerBinding(...)` twice for an auto-bound target (`HTML_DUPLICATE_BINDING`), and never string-patch `toHtmlDocument()` with `html.replace(...)`.
+- **Split past 150 lines or living data:** keep one-off scripts single-file up to `150` nonblank lines; separate living JSON state, shared components, or larger builds using [modular architecture](modular-architecture.md).
+
 ## Source comments
 
 Put the [source record](../explanations/index.md#source-record) in four `//` lines after
@@ -53,7 +61,7 @@ scene.write("orders.excalidraw");
 | Strict internal container grid | `buildDiagramSpec({ template: "c4.container", ... })` | 1 system, 2–6 containers, ≤8 relationships (unique unordered pairs). Fixed left-aligned cards and label placement. | Editable, **unbound** | Auto-registered (system, containers, relationships) + `bindingsFromC4` |
 | Ordered calls, handoffs, and returns | `buildDiagramSpec({ template: "sequence.interaction", ... })` | 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail notes, 0–8 `phases` dividers; warns (`LOW_READABILITY_SCALE`) when authored 13 px message or 12 px note labels scale below 9.5 px at 1280 px against the fitted HTML/SVG frame (live scene / `toObject()` / `toSnapshot()`; reloaded raw JSON uses the generic content-bounds check); no native concurrency, alternatives, or loops. | Editable, **unbound** | No dedicated adapter (participants auto-bind via `nodeCard`; no message/note/phase bindings) |
 | Horizontal owner-handoff DAG | `buildDiagramSpec({ template: "flow.swimlane", ... })` | Acyclic, 2–5 horizontal owner rows, 2–16 activities, 1–24 transitions. | Native **bound** | No dedicated adapter (activities auto-bind via `nodeCard`; no transition/lane bindings) |
-| Lanes across ordered stages, wrapping or feedback | `buildDiagramSpec({ template: "flow.band", ... })` | 2–6 lanes, 1–12 stages, 1–28 nodes, ≤40 edges, ≤3 bands; `primary` edges acyclic (`feedback` for cycles); engine owns sizing/wrapping. | Native **bound** | No dedicated adapter (automatic bindings for rectangular cards only; no edge/lane bindings) |
+| Lanes across ordered stages, wrapping or feedback | `buildDiagramSpec({ template: "flow.band", ... })` | 2–6 lanes, 1–12 stages, 1–28 nodes, ≤40 edges, ≤3 bands; `primary` edges acyclic (`feedback` for cycles). **Hard stop:** do **not** use when cell occupancy `< 45–50%`, `> 50%` single-lane stages, or lanes are internal subsystems rather than concurrent owners (switch to `sequence.interaction` or custom composition). | Native **bound** | No dedicated adapter (automatic bindings for rectangular cards only; no edge/lane bindings) |
 | Numeric measurements by row and column | [Heatmap template](type-heatmap.md) (`chart.heatmap`) | Rectangular finite numeric/`null` matrix, unique row/column names; derives positions, fills, and numeric legend. | None (matrix cells) | None (no adapter or auto-bindings) |
 | A small named graph outside these templates | `diagram.flow(scene, ...)` (alias `graphFlow`) | Measured rows (explicit or auto-split), not a general graph solver. | Editable, **unbound** | Auto-registered (nodes, notes, edges) + `bindingsFromFlow` |
 | A central topic with several branches of tasks or skills | [Roadmap tree](type-roadmap-tree.md) (`layout.roadmapTree`) | Distribute whole branches to the left and right | Curved membership lines | Bound endpoints |
@@ -101,6 +109,10 @@ scene.write("orders.excalidraw");
   block to expose an unrotated `rectangle`, `ellipse`, or `diamond` via
   `.withBindingTarget(frame)` whose bounds match the block's bounds—keep inner
   chrome and badges inside `frame`).
+- **Living data, shared libraries, or scripts over 150 nonblank lines:** Keep
+  one-off scripts up to 150 nonblank lines in a single file; once data updates
+  repeatedly, ≥ 2 diagrams share card components, or a build exceeds 150–200
+  nonblank lines, follow [separate data, rendering, and HTML chrome](modular-architecture.md).
 
 ## Measured cards and text
 
@@ -255,96 +267,6 @@ or rendering inline inside T3 chat without launching Chromium:
   `draw-scene-v1` source profiles, which compile scenes into `.locus-map.json`
   for Locus Map; keep Draw authoring on `Scene` + `toHtml()` / `toHtmlFragment()`
   unless explicitly targeting a Locus Map export.
-
-## Separate data, rendering, and HTML chrome
-
-Keep editable diagram facts small and readable by separating **domain data**,
-**scene rendering/components**, and **HTML viewer chrome**. Place code on the
-lowest tier that solves the task:
-
-| Tier | Where code lives | What belongs there | When to choose it |
-| --- | --- | --- | --- |
-| **1. Built-in Draw** | `@locus-forge/locus-draw` | `buildDiagramSpec`, `layout.*` (`roadmapTree`, `horizontalTree`, `wbsTree`, `indentedTaskTree`, `indentedTree`, `calloutRail`, `section`), `nodeCard`, core primitives (`divider`, `insetPanel`, `keyValueRow`, `segmentBar`, `addHatchOverlay`), `locus-draw tree-spec`, and `scene.toHtml(...)` / `toHtmlFragment(...)`. | **Default first choice.** Covers most diagrams without bespoke card geometry or custom HTML/CSS/JS. |
-| **2. Shared Draw Library** | `<repo>/.locus/draw/library/library.json` (project) or `~/.locus-draw/library/library.json` (user) | Reusable `PlacedBlock` components (`components/*.mjs`), theme tokens and exported HTML option presets (`themes/*.mjs`), icon packs (`packs/*`), and domain `SKILL.md`. | Promote once **≥ 2 diagrams** or **≥ 2 repositories** share the same card grammar or theme (see [settings](../setup/settings.md#choose-the-scope-and-values)). |
-| **3a. Flat data split** | Beside the diagram (`<name>.data.json`, `<name>.mjs`, optional `<name>.render.mjs`, `<name>.css`, `<name>.client.js`) | Facts or run state in `<name>.data.json` (or `data/state.json`), a thin build entrypoint (`15–50` lines) in `<name>.mjs`, and rendering in `<name>.render.mjs`. | A **single** visual grammar whose data or run state changes repeatedly, or one template with per-run JSON overlays. |
-| **3b. Modular directory** | `<name>/` (`content/`, `theme.mjs`, `components/*.mjs`, optional `layout.mjs`, `diagram.mjs`) | Pure content modules (`content/`), frozen tokens (`theme.mjs`), typed `place*(scene, data, opts) => PlacedModule<TPorts>` factories (`components/`), and layout/assembly (`diagram.mjs` / `layout.mjs`). | **`≥ 2` triggers** (or explicit delegation): `≥ 3` distinct visual entities/grammars, `> 150–200` nonblank lines, parallel agent delegation (e.g. a lighter worker model), theme swapping, or a candidate `library.json` component. |
-
-**Split rules and thresholds:**
-
-- **Keep simple diagrams single-file (Tier 0):** strict templates, `diagram.flow`,
-  `tree-spec`, and custom one-off scripts up to **150 nonblank lines** (inline
-  data ≤ 60 lines, `1–2` entities, zero inline `<style>`/`<script>` strings,
-  zero `html.replace(...)`) need no extra files or module wrappers.
-- **Living or repeatedly updated data (Tier 3a):** store facts or per-run status
-  overlays in `<name>.data.json` / `data/state.json` from the start (or use an
-  owning CLI such as `locus-draw tree-spec` / `locus owner board`) so content
-  and status updates never touch rendering code. Keep the entrypoint thin
-  (**15–50 lines**). Use `<name>.data.mjs` (pure exported object, zero logic)
-  only when multiline Markdown or comments are genuinely needed.
-- **Typed modular composition (Tier 3b):** keep submodules plain ES modules with
-  zero build step or plugin runtime:
-  - Inject one shared `Scene` into every submodule factory
-    `place*(scene, data, { theme, idPrefix, ... })` returning the exported
-    `PlacedModule<TPorts>` shape (`{ id, block, ports, details? }`, importable
-    as a TypeScript type or JSDoc `@returns {import("@locus-forge/locus-draw").PlacedModule<...>}`).
-    Build at `(0, 0)`, keep every port a live bindable `PlacedBlock` whose
-    bounds refresh when `block` moves (via `layout.windowFrame`, `layout.group`,
-    `layout.column`, `layout.indentedTree`, or `layout.calloutRail`), and pass
-    `idPrefix` to `layout.indentedTree` and `layout.calloutRail` whenever two
-    instances share a `Scene` so auto-registered HTML IDs never collide
-    (`"repo"` and `"repo:"` normalize identically to `"repo:<id>"`; local
-    `rows`/`cards` keys stay unprefixed, and `calloutRail` requires unique local
-    item keys).
-  - Submodules never import sibling components and never mutate shared template
-    specs.
-- **Edge ownership rule (where relationships live):** ask whether an edge must
-  still exist without the current drawing (for example, to rebuild at `712 px`,
-  carry run status in `state.json`, or inspect in a table/linter):
-  - **Canvas-only connector (compositional map, e.g. trees + notes + doc sheets):**
-    declare **zero edge table** in `content/`; wire every cross-module arrow
-    directly in `diagram.mjs` (`Layout`) via
-    `layout.connectRouted(scene, srcPort, dstPort, { bindings: true, ... })`.
-  - **Stateful workflow transition (template + `state.json` runs):** declare one
-    canonical `transitions` registry in `content/` (`Object.freeze({ ... })`
-    with JSDoc `/** @satisfies {Record<string, TransitionSpec>} */` in `.mjs`,
-    or `as const satisfies Record<string, TransitionSpec>` in `.ts`),
-    infer standard routes from placed `Bounds` in `layout.mjs`, and override
-    only rare exceptions in a small typed `routeExceptions` map (never maintain
-    a duplicate full routing list). Name replaceable workflow entrypoints
-    `entry` (never `"start"`, which collides with `id: "start"` edges in
-    global-ID targets like Locus Map).
-- **Lean delegation contract (lighter worker models):** when delegating a
-  component submodule, give the worker one input data shape, one `place*`
-  signature, the fixed expected `ports` keys, and one reproducible verification
-  script (see [module verification](checks.md#verify-reusable-submodules)).
-- **No document-string patching:** never embed large `<style>` or `<script>`
-  template strings in a data script and never patch `toHtmlDocument()` output
-  with `html.replace("</style>" | "</body>", ...)`. Use Draw's built-in viewer
-  options first, or wrap `toHtmlFragment()` inside a dedicated host shell.
-
-```js
-// roadmap.mjs — thin entrypoint (data lives in roadmap.data.json)
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { buildRoadmapScene } from "./roadmap.render.mjs";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const data = JSON.parse(readFileSync(resolve(here, "roadmap.data.json"), "utf8"));
-const { scene, details } = buildRoadmapScene(data);
-
-scene.writeHtml(resolve(here, "roadmap.html"), {
-  id: data.id,
-  title: data.title,
-  theme: "t3-adaptive",
-  target: "t3",
-  layout: "split-right",
-  locale: data.locale ?? "en",
-  headerMeta: data.headerMeta,
-  initialSelection: data.initialSelection,
-  details,
-});
-```
 
 ## Reuse an SVG diagram
 

@@ -4,7 +4,7 @@
 
 Show who acts at each step and where work crosses ownership boundaries.
 Owner columns suit a top-down flow, especially when a branch returns work to
-an earlier owner.
+an earlier owner. Apply [flowchart and workflow craft](../composition-types/craft-flowchart.md) for decision separation and density caps.
 
 ## Related types
 

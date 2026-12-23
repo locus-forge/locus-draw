@@ -10,7 +10,7 @@ root; compose them directly with rows, columns and sections. Requested orientati
 visible content take precedence over compact defaults and the example counts below.
 When tree data changes across iterations (roadmaps, portfolios, checklists), store
 the tree facts in JSON (`<name>.data.json` or `locus-draw tree-spec`) and keep
-the rendering script thin; see [separate data, rendering, and HTML chrome](authoring.md#separate-data-rendering-and-html-chrome).
+the rendering script thin; see [separate data, rendering, and HTML chrome](modular-architecture.md).
 
 ## Choose the tree archetype
 

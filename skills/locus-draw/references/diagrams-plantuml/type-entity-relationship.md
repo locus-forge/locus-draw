@@ -2,7 +2,7 @@
 
 ## When to use it
 
-Show entities, their fields and the number of instances that can participate at each end of a relationship. Mark identifying and foreign keys wherever they help the reader follow the join.
+Show entities, their fields and the number of instances that can participate at each end of a relationship. Mark identifying and foreign keys wherever they help the reader follow the join, and apply [data model craft](../composition-types/craft-data-model.md) for crow's-foot reading rules, column caps, and bounded-context splits.
 
 ## Related types
 
