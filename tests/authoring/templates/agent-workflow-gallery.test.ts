@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -16,6 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { listNpmPackPaths } from "./npm-pack-dry-run.js";
 
 type JsonObject = Record<string, unknown>;
 
@@ -587,31 +587,7 @@ describe("agent-workflow gallery generator", () => {
   });
 
   it("keeps the workflow regression gallery out of the npm tarball", () => {
-    const packRoot = join(TEMP_ROOT, "pack");
-    mkdirSync(packRoot, { recursive: true });
-    const result = spawnSync(
-      "npm",
-      [
-        "pack",
-        "--dry-run",
-        "--json",
-        "--ignore-scripts",
-        "--pack-destination",
-        packRoot,
-      ],
-      {
-        cwd: ROOT,
-        encoding: "utf8",
-        maxBuffer: 10 * 1024 * 1024,
-      },
-    );
-    expect(result.status, result.stderr).toBe(0);
-    const packets = JSON.parse(result.stdout) as Array<{
-      files: Array<{ path: string }>;
-    }>;
-    const paths = packets.flatMap((packet) =>
-      packet.files.map(({ path }) => path)
-    );
+    const paths = listNpmPackPaths(ROOT);
 
     expect(
       paths.some((path) => path.startsWith("tests/fixtures/agent-workflow-gallery/")),

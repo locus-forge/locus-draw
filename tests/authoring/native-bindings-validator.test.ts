@@ -380,4 +380,31 @@ describe("native binding validator", () => {
       expect(validationError.message).toContain("3 issues");
     }
   });
+
+  it("enforces non-null startBinding and endBinding on active arrows when requireBoundArrows is true", () => {
+    const fullyBound = [
+      target("a", "rectangle", [{ id: "e1", type: "arrow" }]),
+      target("b", "rectangle", [{ id: "e1", type: "arrow" }]),
+      arrow("e1", binding("a"), binding("b")),
+      arrow("deleted-unbound", null, null, { isDeleted: true }),
+    ];
+    expect(validateNativeBindings(fullyBound, { requireBoundArrows: true })).toEqual({ valid: true, issues: [] });
+    expect(() => assertNativeBindings(fullyBound, { requireBoundArrows: true })).not.toThrow();
+
+    const partiallyUnbound = [
+      target("a", "rectangle", [{ id: "e1", type: "arrow" }]),
+      arrow("e1", binding("a"), null),
+      arrow("e2", null, null),
+    ];
+    expect(validateNativeBindings(partiallyUnbound).valid).toBe(true);
+    const strict = validateNativeBindings(partiallyUnbound, { requireBoundArrows: true });
+    expect(strict.valid).toBe(false);
+    expect(strict.issues).toEqual([
+      expect.objectContaining({ code: "missing-arrow-binding", elementId: "e1", field: "endBinding" }),
+      expect.objectContaining({ code: "missing-arrow-binding", elementId: "e2", field: "startBinding" }),
+      expect.objectContaining({ code: "missing-arrow-binding", elementId: "e2", field: "endBinding" }),
+    ]);
+    expect(() => assertNativeBindings(partiallyUnbound, { requireBoundArrows: true }))
+      .toThrow(NativeBindingValidationError);
+  });
 });
