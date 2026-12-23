@@ -15,7 +15,7 @@ import { MONOSPACE, Scene, layout, nodeCard } from "@locus-forge/locus-draw";
 
 const scene = new Scene({ style: "handwritten", seed: 13 });
 const member = nodeCard(scene, {
-  id: "member", title: "Member", x: 24, y: 24, width: 230,
+  id: "member", title: "Member", x: 24, y: 36, width: 230,
   rows: [
     { text: "* id: UUID [PK]", family: MONOSPACE, size: 13 },
     { text: "* name: Text", family: MONOSPACE, size: 13 },
@@ -30,7 +30,7 @@ const loan = nodeCard(scene, {
   ],
 });
 const rel = layout.connectRouted(scene, member.block, loan.block, {
-  from: "right", to: "left", label: "borrows", bindings: true,
+  from: "right", to: "left", label: "borrows", labelWidth: 72, labelOnLine: true, bindings: true,
 });
 rel.arrow.endArrowhead = null;
 scene.text(member.bounds.right + 10, rel.points[0][1] + 8, "1", { size: 15 });

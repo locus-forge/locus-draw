@@ -40,7 +40,7 @@ unless the user asks to persist the choice.
 
 | Request and configured preferences | Authoring choice |
 | --- | --- |
-| No request override; neither key configured | JavaScript with handwritten Excalifont |
+| No request override; neither key configured | JavaScript with handwritten Excalifont *(or PlantUML transfer with `--style handwritten` for unconfigured manual-only auto-layout types when `plantuml` is available)* |
 | Project sets only `method: text`; no user style | PlantUML transfer with `--style handwritten` |
 | Project sets `method: js`; user sets `style: plantuml` | JavaScript with explicit sans-serif text and clean shapes; see JS/TS appearance below |
 | Profile sets `method: text` and `style: plantuml` | Keep both configured choices |

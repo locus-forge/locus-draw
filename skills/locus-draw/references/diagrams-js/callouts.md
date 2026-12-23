@@ -4,7 +4,7 @@ Add callouts only when they explain non-obvious mechanism, metrics, or constrain
 
 Choose **one** annotation form per diagram based on count and density:
 - **`1–2` annotations with clear margin room:** place an adjacent note with a dot and arrowhead-free leader line ([callouts and leader lines](#callouts-and-leader-lines)) or a bound `layout.calloutRail(..., { connect: true })`.
-- **`3+` annotations on any dense diagram** (architecture, flowchart, ERD, sequence, or file tree): place numbered pin circles (`layout.badge(scene, x, y, n)`) on the target elements and cluster all notes in one aligned side legend column (`layout.calloutRail(scene, items, { connect: false })`)—see [numbered badges and side legends](#windowed-walkthrough-with-numbered-badges).
+- **`3+` annotations on any dense diagram** (architecture, flowchart, ERD, sequence, or file tree): place numbered pin circles (`layout.badge(scene, x, y, n)`) on the target elements and cluster all notes in one aligned side legend column (`layout.calloutRail(scene, items, { x, connect: false })`)—see [numbered badges and side legends](#windowed-walkthrough-with-numbered-badges).
 
 **Four strict annotation rules:**
 1. **Never annotate every node** (*if it annotates everything, it annotates nothing*).

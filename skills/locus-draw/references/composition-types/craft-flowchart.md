@@ -7,7 +7,7 @@ Use this guide for [flowcharts](index.md#flowchart), linear or staged processes,
 - **Pick one reading axis upfront:** default to `LR` for sequential pipelines and 2–3 level decision branches; choose `TD` for deep hierarchies, vertical owner columns, or many parallel siblings. Never flip direction mid-diagram.
 - **Separate decisions from the action producing their input:** draw the check or action first (`Check delivery address`), then the decision (`Address valid?`), and label every outgoing branch with its condition and destination.
 - **Measure card height strictly from content (JS):** use `nodeCard` or `fitCard`/`fitText` so each card grows to fit its wrapped lines. Never equalize step heights across a column or hardcode uniform pixel boxes.
-- **Preserve 1:1 node identity:** never duplicate a shared service or sink under fake IDs (`aLog`, `bLog`), which misrepresents topology and breaks inspector bindings (`HTML_DUPLICATE_BINDING`).
+- **Preserve 1:1 node identity:** never duplicate a shared service or sink under the same semantic ID (which triggers `HTML_DUPLICATE_BINDING`) or under fake distinct IDs (`aLog`, `bLog`, which misrepresent topology and split Inspector ownership).
 
 ## Ordinary workflow cards
 
@@ -25,13 +25,13 @@ For example, **Check the delivery package** tells the reader what to do; *"Confi
 - **Shape carries the label (avoid shape soup):** write `PostgreSQL` inside a cylinder and `Address valid?` inside a diamond—never `Database: PostgreSQL` or `Decision: Valid?`. Default to rectangles; every non-rectangle must earn its distinctness.
 - **Container thresholds:** group only **3+ related nodes** sharing a real ownership or runtime boundary (**never box a single node or a pair**) and keep container nesting **≤ 2 levels** with soft receding fills.
 - **Density caps & split axes:** `≤ 20` nodes need no subgraphs; `20–30` nodes benefit from 2–4 real owner/phase groups; **`30+` nodes should split** into focused views by **(1) non-interacting phase**, **(2) audience** (user vs ops), or **(3) scenario** (happy path vs exception recovery).
-- **4-step Draw-native declutter ladder:** (1) Split an overloaded view → (2) **Demote high-fan-in cross-cutting utilities** (`Logger`, `Metrics`, `Audit` with `6+` inbound arrows) to a `sidecar` note, outer-lane `secondaryEdges` ([connections and routing](../diagrams-js/layout.md#connections-and-routing)), or a single cross-cutting caption instead of drawing 6+ crossing wires → (3) Cluster 3+ steps into a boundary → (4) Flip `LR` ↔ `TD`.
+- **4-step Draw-native declutter ladder:** (1) Split an overloaded view → (2) **Demote high-fan-in cross-cutting utilities** (`Logger`, `Metrics`, `Audit` with `6+` inbound arrows) to `sidecars` or outer-lane `secondaryEdges` on tree/process-flow specs ([connections and routing](../diagrams-js/layout.md#connections-and-routing)), or to `path: "outer"` (`connectRouted`) / a single cross-cutting margin or footer note on custom `Scene` flowcharts, instead of drawing 6+ crossing wires → (3) Cluster 3+ steps into a boundary → (4) Flip `LR` ↔ `TD`.
 
 | Avoid | Prefer | Why |
 | --- | --- | --- |
 | Diamond labeled `Decision: Is address valid?` | Diamond labeled `Address valid?` | The diamond shape already signals a decision. |
 | Wrapping 2 linear cards in a tinted `Phase 1` box | Bare cards on one spine *(group only 3+ owned nodes)* | Eliminates decorative container clutter. |
-| 7 crossing arrows into `Logger` *(or fake `log1`..`log7` boxes)* | `sidecar` / footer note: *"Every step emits structured audit events"* | Keeps 1:1 semantic identity without an arrow hairball. |
+| 7 crossing arrows into `Logger` *(or fake `log1`..`log7` boxes)* | Cross-cutting margin/footer note *(or tree `sidecars`)*: *"Every step emits structured audit events"* | Keeps 1:1 semantic identity without an arrow hairball. |
 | Equalizing all workflow cards to `height: 140` | `nodeCard(scene, { id, title, bullets })` | Fits each card tightly to its real measured text. |
 
 ## Pre-build checklist

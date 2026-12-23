@@ -20,17 +20,23 @@ const check = nodeCard(scene, {
   id: "check", title: "Check address", bullets: ["Verify street and postal code"],
   x: 24, y: 36, width: 220,
 });
-const diamond = scene.diamond(304, 24, 136, 96, { backgroundColor: "#eff6ff" });
-const question = scene.text(324, 60, "Valid?", { width: 96, align: "center", size: 17 });
+const cy = Math.round(check.bounds.centerY);
+const diamond = scene.diamond(304, cy - 48, 136, 96, { backgroundColor: "#eff6ff" });
+const question = scene.text(324, cy - 12, "Valid?", { width: 96, align: "center", size: 17 });
 const valid = scene.group([diamond, question]).withBindingTarget(diamond);
-const dispatch = nodeCard(scene, { id: "dispatch", title: "Dispatch parcel", x: 510, y: 48, width: 196 });
-const fix = nodeCard(scene, { id: "fix", title: "Request correction", x: 262, y: 184, width: 220 });
+const dispatch = nodeCard(scene, { id: "dispatch", title: "Dispatch parcel", x: 528, y: cy - 26, width: 196 });
+const fix = nodeCard(scene, { id: "fix", title: "Request correction", x: 262, y: cy + 104, width: 220 });
 
 layout.connectRouted(scene, check.block, valid, { from: "right", to: "left", bindings: true });
-layout.connectRouted(scene, valid, dispatch.block, { from: "right", to: "left", label: "Yes", bindings: true });
-layout.connectRouted(scene, valid, fix.block, { from: "bottom", to: "top", label: "No", bindings: true });
+layout.connectRouted(scene, valid, dispatch.block, {
+  from: "right", to: "left", label: "Yes", labelWidth: 48, labelOnLine: true, bindings: true,
+});
+layout.connectRouted(scene, valid, fix.block, {
+  from: "bottom", to: "top", label: "No", labelWidth: 48, labelOnLine: true, bindings: true,
+});
 layout.connectRouted(scene, fix.block, check.block, {
-  from: "left", to: "bottom", path: "orthogonal", label: "Retry", bindings: true,
+  from: "bottom", to: "bottom", path: "outer", outerSide: "bottom",
+  label: "Retry", labelWidth: 64, labelOnLine: true, bindings: true,
 });
 scene.write("branching.excalidraw");
 ```
