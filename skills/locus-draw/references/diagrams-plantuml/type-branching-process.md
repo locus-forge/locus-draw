@@ -3,7 +3,7 @@
 ## When to use it
 
 Show the action that produces a decision input, the decision itself, the
-labelled outcomes, and the exact step a retry returns to.
+labelled outcomes, and the exact step a retry returns to. Apply [flowchart and workflow craft](../composition-types/craft-flowchart.md) for decision separation, grouping thresholds, and density caps.
 
 ## Related types
 

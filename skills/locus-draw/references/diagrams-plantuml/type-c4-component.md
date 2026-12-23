@@ -4,7 +4,7 @@
 
 Show how components divide responsibility inside a container and how that
 container sits inside its system. Put outside dependencies beyond the
-system boundary.
+system boundary, and apply [architecture craft](../composition-types/craft-architecture.md) for boundary and edge hygiene.
 
 ## Related types
 

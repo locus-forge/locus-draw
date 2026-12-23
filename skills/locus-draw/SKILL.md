@@ -1,20 +1,26 @@
 ---
 name: locus-draw
-description: "Create editable Excalidraw scenes and PNG or SVG images from PlantUML or JavaScript/TypeScript. Reuse SVG diagrams in JS/TS scenes. Use for C4 architecture, processes, sequences, state machines, data models, roadmap trees, and schedules."
+description: "Create editable Excalidraw scenes, PNG/SVG images, and interactive HTML/SVG views from PlantUML or JS/TS. Reuse SVGs in scenes. Use for C4 architecture, flowcharts, processes, sequences, ERDs, state machines, trees, and schedules; not live UI, CAD, or slide decks."
 ---
 
 # Locus Draw
 
 Use the [reference index](references/index.md) for a specific question, diagram or authoring method.
 
+**Scope and boundaries:**
+- Focus on diagram semantics, managed layout, stable element IDs, editable `.excalidraw` scenes, static PNG/SVG images, and self-contained interactive HTML/SVG diagram views.
+- Not a general live UI/forms runtime, CAD drafting tool, native slide deck (`.pptx`), or video animation engine—when asked to cross this boundary, flag it explicitly rather than refusing silently.
+- Regeneration is one-way from `.puml` or `.mjs`/`.ts` source; manual shape edits in `.excalidraw` stay in that presentation scene and do not round-trip back into source.
+- Browser PNG export renders at 1× up to `8192 px` per side and `16,777,216 px` total area; check [raster export limits](references/composition-types/reader-checks.md#raster-export-limits) before promising huge single-image exports.
+
 ## 1. Identify the requested result
 
 1. Keep the original question, audience, language, notation, symbols, style, format and destination.
-2. For an open request, [choose the explanation](references/explanations/index.md) before looking up a diagram type. Start with any specified question, output format or visual form.
+2. For an open request, [choose the explanation](references/explanations/index.md) before looking up a diagram type—start there and open `reader-questions.md`, `output-formats.md`, or `visual-forms.md` only for the specific axis still undecided.
    - For each view, finish “After looking, the reader can explain …” before choosing its form. A style reference sets the appearance. It leaves the type open unless the user specifies one.
    - For “How does this system work?”, identify a real initiator, the input and who receives the result. Trace one change through the responsible parts, state and governing rule. Reserve operating steps for “How do I do this?”
    - For a named notation, go straight to its [type page](references/composition-types/index.md). Keep the requested level. A free illustration needs no type.
-3. Use the supplied context to resolve open choices. Ask one focused question only when an unresolved choice changes the explanation. For example, “Do you want to follow one request or see which parts depend on each other?”
+3. **Ground facts before drawing:** when workspace source code, routes, handlers, DB migrations/schemas, OpenAPI specs, ADRs, or runbooks are accessible, inspect them directly instead of drawing from memory. Ask 1–2 focused questions only when thin context or an unresolved choice changes the explanation (for example, “Do you want to follow one request or see which parts depend on each other?”). Never invent services, columns, states, or edges to round out a diagram—omit unknown optional fields and flag missing required facts explicitly.
 4. For a new drawing, continue to step 2. For a preview, build and check only the requested sample. Label any placeholders. For a reusable form, leave instance values blank.
 
 - For existing examples, find the relevant route in [diagram types](references/composition-types/index.md). Use the `type-<slug>.md` name to locate matching previews and sources in [the installed skill](references/setup/installation.md#locate-the-installed-skill). Check **Diagram examples** in the matching README if available. Report gaps.
@@ -37,35 +43,15 @@ Use the [reference index](references/index.md) for a specific question, diagram 
 
 | Reader's question | Start here |
 | --- | --- |
-| Which software runs where, or where does data go? | [Systems and data](references/composition-types/index.md#systems-and-data) and [view conventions](references/composition-types/view-conventions.md) |
-| Who owns each step, what happens next, or when? | [Work and time](references/composition-types/index.md#work-and-time) |
-| Who reports to whom, or what depends on what? | [Relationships and dependencies](references/composition-types/index.md#relationships-and-dependencies) |
+| Which software runs where, or where does data go? | [Systems and data](references/composition-types/index.md#systems-and-data), [architecture craft](references/composition-types/craft-architecture.md), and [view conventions](references/composition-types/view-conventions.md) |
+| Who owns each step, what happens next, or when? | [Work and time](references/composition-types/index.md#work-and-time), [flowchart craft](references/composition-types/craft-flowchart.md), [state craft](references/composition-types/craft-state-machine.md), and [schedule craft](references/composition-types/craft-schedule.md) |
+| Who reports to whom, or what depends on what? | [Relationships and dependencies](references/composition-types/index.md#relationships-and-dependencies) and [data model craft](references/composition-types/craft-data-model.md) |
 | How do quantities or shares compare? | [Measurements and comparisons](references/composition-types/index.md#measurements-and-comparisons) |
 | How do parts fit or overlap? | [Objects and spatial regions](references/composition-types/index.md#objects-and-spatial-regions) |
 
-- **Kanban capacity** — show the snapshot time and counts against known limits. Count blocked items toward the active limit.
-- **Unblocking work on that board** — add each blocked item, its blocker, known owner and next action.
-- **Ordered handoffs and quality gates** — default to `sequence` for message order. Use swimlanes for ownership or a branching process for decisions and retries.
+- **Ordered handoffs and quality gates** — default to `sequence` for message order. Use swimlanes for ownership, a branching process for decisions and retries, or [view conventions](references/composition-types/view-conventions.md#processes-and-flows) for Kanban WIP and unblocking snapshots.
+- **Ordinary workflow cards** — give each step an `action + object` title and 1–2 short bullets in the reader's language, separate decisions from input-producing actions, and label branch conditions or results. Measure every card's height strictly from its actual content (`nodeCard` / `fitCard`)—never equalize step heights across a column, wrap linear steps in heavy decorative phase boxes, or squash vertical branches onto one fixed screen; apply [flowchart and workflow craft](references/composition-types/craft-flowchart.md#ordinary-workflow-cards).
 - **Task, skill and capability trees** — start with a [two-sided roadmap tree](references/composition-types/index.md#roadmap-tree) when several branches share one central topic. Read outward from the root. For left-to-right reading, narrow lists or prerequisites, [choose another compact tree](references/diagrams-js/tree-authoring.md).
-
-### Ordinary workflow cards
-
-Start with the reader and the question. Use a matching example or library pattern when it fits.
-Keep the conventions of a requested notation such as C4. For a plain process, start simple.
-
-- For one run, show the trigger and input, who chooses the route and why, and where each relevant outcome goes. For a cycle, show one turn and its repeat condition. Preserve independent triggers. Start and end symbols are optional unless the notation requires them.
-- Give each step a title with an action and its object in the reader's language.
-- Use one or two short bullets for what matters at that step. Put the actor once above the group when ownership matters.
-- Label each arrow with the result passed on or the condition for taking that path. Distinguish the outcomes. Put an optional setting with the input that carries it and show where it takes effect.
-- Omit extra headers, repeated roles, technical parameters, methods, commands and code references unless requested.
-- Prefer wide rectangular cards. Measure the longest bullet in its actual font. Keep it on one line when possible.
-  Compute every card's height from its actual content — never equalize step heights across a column or wrap linear steps in heavy decorative phase boxes.
-  Let a branching process grow along its natural vertical or pannable axis at reading scale instead of squashing forks onto one fixed screen.
-  Check readability with several adjacent steps visible. Adjust spacing and scale before narrowing cards or shrinking text.
-
-For example, **Check the delivery package** tells the reader what to do.
-“Confirm that the model and settings are present” and “Stop if a file is missing” explain the check.
-The success arrow carries “Complete package” to **Publish the package**.
 
 ## 3. Select the route
 
@@ -76,7 +62,8 @@ The success arrow carries “Complete package” to **Publish the package**.
 
 1. Run `npx --no-install locus-draw settings` in the consuming project.
 2. Resolve `method` and `style` independently using [settings](references/setup/settings.md). For each, follow the explicit request, then project and user preferences.
-   - For keys with `source: defaults`, use `js` for method and `handwritten` for style. The CLI reports `text` and `plantuml` for compatibility.
+   - For keys with `source: defaults`, use `js` for `method` and `handwritten` for `style` (the CLI reports `text` and `plantuml` for compatibility).
+   - **Route-fit preference on unconfigured `method` (`source: defaults`):** when `plantuml` is available and the requested type has native PlantUML auto-layout versus manual-only JS composition ([ER](references/composition-types/index.md#er), [database schema](references/composition-types/index.md#db-schema), [state machine](references/composition-types/index.md#state), [Gantt](references/composition-types/index.md#gantt), or [UML class](references/composition-types/index.md#uml-class)) without interactive HTML/SVG or custom JS card requirements, prefer PlantUML transfer (`--style handwritten`), falling back cleanly to JavaScript when `plantuml` is unavailable.
    - Save preferences only on request.
 3. Check **Limits** on the selected route’s page. Use minimal examples for syntax. Preserve the required facts even if you need a different composition.
 
@@ -98,11 +85,12 @@ The success arrow carries “Complete package” to **Publish the package**.
 For new or substantially revised sources, [record the choice](references/explanations/index.md#source-record) in comments. Check the [build caption](references/explanations/index.md#build-caption) separately on new examples.
 
 1. For a requested comparison, follow [Explore diagram variants](references/composition-types/compare-variants.md). Otherwise build one suitable design.
-2. Follow the [authoring method](references/index.md#choose-an-authoring-method) for layout, style and checks.
-   Set the style before measuring. Keep [C4 roles and boundaries](references/composition-types/view-conventions.md#c4-composition-and-ownership) intact.
+2. Apply the selected route's guides directly—set the style before measuring and keep [C4 roles and boundaries](references/composition-types/view-conventions.md#c4-composition-and-ownership) intact:
+   - **JavaScript or TypeScript:** [layout and routing](references/diagrams-js/layout.md), [style and colors](references/diagrams-js/style.md), [callouts](references/diagrams-js/callouts.md), and [scene checks](references/diagrams-js/checks.md).
+   - **PlantUML:** [grid placement](references/diagrams-plantuml/layout.md), [style includes and contrast](references/diagrams-plantuml/style.md), and [transfer checks](references/diagrams-plantuml/checks.md).
 3. Preserve requested symbols. For an unfamiliar icon, check [common IDs](references/setup/icon-catalog.md) before a bounded English search. Keep the requested language on the canvas.
 4. Test the longest label with the chosen font. Define real links, keep the entry visible and trace the path to the outcome. Label actions, branch outcomes and payloads.
-5. Build the requested output and inspect the diagnostics. For living data, shared components or JS scripts over 150 nonblank lines, follow [the JS split rules](references/diagrams-js/authoring.md#separate-data-rendering-and-html-chrome).
+5. Build the requested output and inspect the diagnostics. For living data, shared components or JS scripts over 150 nonblank lines, follow [the JS split rules](references/diagrams-js/modular-architecture.md).
 
 ## 5. Check and hand over
 
@@ -123,6 +111,6 @@ For new or substantially revised sources, [record the choice](references/explana
 
 For a quick sketch, stop at the first clear result. Normally, review once and make any necessary corrections together. For a presentation or publication, take a second pass only if it would materially improve the result.
 
-One visual review and any corrections made together count as one iteration. Respect the user's limit for this drawing. Rerun automated checks after changes. They do not count as visual reviews.
+One visual review and any corrections made together count as one iteration. Respect the user's limit for this drawing. Rerun automated checks after changes. They do not count as visual reviews. Because `OUTPUT_EXISTS` requires a fresh directory on each build attempt, iterate in a temporary scratch subfolder (such as `out/attempt-1`) and publish only the accepted output beside the deliverable rather than leaving numbered attempt directories behind.
 
-Accept minor bends or uneven spacing when labels are readable, connections and directions are clear, and the drawing meets the request. Report any remaining material issues and say if the revised image was not visually checked.
+Accept minor bends or uneven spacing when labels are readable, connections and directions are clear, and the drawing meets the request. If layout preferences remain disputed after two visual passes, hand over the clean editable `.excalidraw` scene and invite direct adjustment in Excalidraw rather than regenerating in a loop. Report any remaining material issues and say if the revised image was not visually checked.

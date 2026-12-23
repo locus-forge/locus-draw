@@ -9,25 +9,32 @@ Check the technical output with the guide for [JavaScript](../diagrams-js/checks
 
 ## Reader acceptance
 
-Before delivery, answer the reader's question and the chosen [view's question](view-conventions.md)
-from the image alone. When the view follows a run, request or data through a system,
-such as a story strip, a data flow or a component view told as a process, also answer
-the topics that question raises: what starts it and what state exists at the start,
-the main path to the effect, who owns the state and what updates it, the last guard
-before an outside effect, which integrations are conditional, what is recorded and
-who reads it. A context or container view owes none of these unless the question
-asks; do not add a note only to say a topic is absent. For a topic that applies, an
-answer found only in Details does not count: put it on the canvas as a label or a
-note, or name it as omitted. An omission report does not satisfy required content.
+Before delivery, verify both tiers against the rendered PNG or HTML/SVG view at its target size (green geometry diagnostics alone never prove reader comprehension):
 
-Compare canvas continuity or page boundaries, axes, grouping, chronology, adjacency, shared results
-and click targets with the original request or sketch. A green geometry report cannot accept their
-loss. For a pannable canvas use Fit for orientation, then inspect every region at reading zoom,
-including distant columns and long continuations. For fixed output inspect the requested size.
+- **Hard acceptance failures (must fix in source before delivery):**
+  - **Unanswerable from the visible canvas:** the reader's question or chosen [view's question](view-conventions.md) cannot be answered from the visible drawing alone, or required facts/guards live only inside closed `Details` / Inspector drawers (an omission note does not satisfy required content).
+  - **Missing run/trace mechanics (when the view follows a request, run, or data path):** missing initiator or starting state, broken main path to the effect, missing state owner/updater, missing final guard before an external effect, unmarked conditional integrations, or unattributed records/readers. *(Static Context or Container views owe none of these unless asked—never add a note just to say a topic is absent.)*
+  - **Broken spatial contract:** lost reading axes, grouping, chronology, adjacency, page boundaries, shared conclusions, or requested click targets compared to the request or reference sketch.
+  - **Illegible delivery scale:** unreadable text, clipped labels, or arrow-through-label collisions at the requested fixed image size (or at reading zoom across every region of a pannable canvas after using Fit for orientation).
+- **Readability and framing checks (refine within iteration budget):**
+  - Editorial emphasis, branch outcomes, and arrow directions read unambiguously without tracing through unrelated boxes.
+  - Legend entries, shape vocabulary, and output language match what is actually drawn on the canvas.
 
-Keep required stages, branches and guards visible when simplifying a view. Check
-reading order, the intended editorial emphasis and result labels, matching legend meanings, output language
-and readable text. Report actual checks and gaps; rendering is not factual review.
+| Avoid | Prefer | Why |
+| --- | --- | --- |
+| Hiding a load-bearing branch guard inside `LM_Details` / HTML drawer | Putting the guard label on the arrow or a visible canvas note | Readers must recover the rule even when the inspector is closed. |
+| Adding a note `"No async retries in this C4 Context view"` | Omitting unasked behavioral disclaimers on static views | Keeps the canvas free of defensive meta-commentary. |
+| Approving a wide pannable board from its zoomed-out Fit thumbnail | Using Fit for layout orientation, then checking every region at 100% zoom | Catches tiny text, overlapping labels, and clipped distant columns. |
+
+### Pre-handover checklist
+
+1. **Canvas-alone answer:** state the answer to the user's question using only words and arrows visible on the rendered image.
+2. **End-to-end trace:** walk every entry trigger through branches, guards, retries, and returns to its terminal outcome with no unintended shortcuts.
+3. **Scale & zoom inspection:** inspect fixed deliverables at exact target pixel width, or pan across every column/continuation of a growing canvas at reading zoom.
+4. **Spatial & notation fidelity:** confirm requested orientation, boundaries, card roles, and language survived simplification.
+5. **Legend & annotation restraint:** verify every symbol/line style in the legend appears in the drawing and annotations do not mix direct leaders with numbered pin legends.
+6. **Editable scene check (when `.excalidraw` is delivered):** confirm key connectors stay bound (`assertNativeBindings` or editor check) or note known unbound template arrows honestly.
+7. **Honest reporting:** report only checks actually performed, name any unverified revision or scope trade-off, and rebuild repairs from source.
 
 ## Reader walkthrough cases
 

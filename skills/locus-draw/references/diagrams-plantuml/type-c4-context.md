@@ -4,7 +4,7 @@
 
 Show who uses one system and which outside systems it depends on. Put the
 system in focus between the person who starts the work and the external
-services it calls. Use action labels to make those calls readable.
+services it calls. Use action labels to make those calls readable, and apply [architecture craft](../composition-types/craft-architecture.md) for level choice and external boundaries.
 
 ## Related types
 

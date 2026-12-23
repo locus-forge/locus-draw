@@ -22,6 +22,20 @@ the text stands out cleanly over the connectors. Standard C4-PlantUML libraries
 `#666666` gray; either include `draw-style.iuml` after the C4 include or set
 `UpdateRelStyle("#000000", "#52647A")` explicitly.
 
+## Semantic color restraint and soft-tint swatches
+
+- **Color groups or roles, not individual nodes at random:** default to `draw-style.iuml`'s calm blue/slate palette (`#D9E8FA` / `#4B6F99` primary, `#EFF1F4` / `#97A4B2` external/note). Skip unrequested multi-color overrides on `< 8`-node diagrams, and omit a color legend when package/lane titles already explain the grouping.
+- **Keep fills soft and ink dark:** when highlighting status or domain groups in `<style>` or stereotypes, pair light tints with darker matching borders and dark text (`#000000` / `#17375B`), never relying on color alone:
+
+| Role / group meaning | Soft fill (`BackGroundColor`) | Border (`LineColor`) | Text (`FontColor`) |
+| --- | --- | --- | --- |
+| Primary / owned runtime | `#D9E8FA` *(or `#DBEAFE`)* | `#4B6F99` *(or `#5B8DB8`)* | `#17375B` |
+| External / neutral / note | `#EFF1F4` *(or `#F7F8FA`)* | `#97A4B2` | `#35455B` / `#000000` |
+| Added / active / healthy | `#F0FDF4` | `#087F3F` | `#000000` |
+| Changed / highlighted domain | `#F5F3FF` | `#7C3AED` | `#000000` |
+| Risk / warning / critical path | `#FFFBEB` | `#D97706` | `#000000` |
+| Removed / blocked / error | `#FEF2F2` | `#D92027` | `#000000` |
+
 ## Copy a style beside the source
 
 `style add` reads the saved profile, not the current request. For a one-off

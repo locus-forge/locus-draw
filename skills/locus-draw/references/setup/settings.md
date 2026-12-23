@@ -34,13 +34,13 @@ they exist. Its `project` field is null if no project root was selected.
 
 For each key, follow an explicit request first. Otherwise keep a value whose
 `source` is `project` or `user`. When its `source` is `defaults`, recommend
-`method: js` and `style: handwritten`. A partial or empty profile leaves
+`method: js` and `style: handwritten` (except when `method` is unconfigured, `plantuml` is installed, and the requested type has native PlantUML auto-layout versus manual-only JS composition—`er`, `db-schema`, `state`, `gantt`, or `uml-class`—without interactive HTML/SVG or custom JS card requirements, where PlantUML transfer with `--style handwritten` is preferred). A partial or empty profile leaves
 unspecified keys eligible for these recommendations. Do not save a profile
 unless the user asks to persist the choice.
 
 | Request and configured preferences | Authoring choice |
 | --- | --- |
-| No request override; neither key configured | JavaScript with handwritten Excalifont |
+| No request override; neither key configured | JavaScript with handwritten Excalifont *(or PlantUML transfer with `--style handwritten` for unconfigured manual-only auto-layout types when `plantuml` is available)* |
 | Project sets only `method: text`; no user style | PlantUML transfer with `--style handwritten` |
 | Project sets `method: js`; user sets `style: plantuml` | JavaScript with explicit sans-serif text and clean shapes; see JS/TS appearance below |
 | Profile sets `method: text` and `style: plantuml` | Keep both configured choices |
@@ -83,7 +83,7 @@ Use strict JSON with the optional keys `method`, `style`, `assetPacks`, and
 | `method` | `text` selects a PlantUML source and transfer, `js` selects programmatic composition |
 | `style` | `plantuml` keeps the source's appearance, `draw` selects the bundled style, `handwritten` selects Excalifont with solid card fills, and a relative `.iuml` path selects a custom PlantUML style |
 | `assetPacks` | Optional array of `{ name, path }` entries pointing to local SVG/PNG icon pack directories (with or without a `manifest.json`), such as `science`, `humanities`, or `football`. Paths resolve relative to the profile directory (with `~/` expanded against home). Precedence is explicit project `assetPacks` > project library `packs` > explicit user `assetPacks` > user library `packs`; all active packs appear alongside `core`, `trading`, `general`, and `tech` in `locus-draw assets` and `AssetRegistry.fromConfig()`. Reserved names: `core`, `trading`, `general`, `tech`, `all`. |
-| `libraries` | Optional array of `{ name, path, description? }` entries pointing to a **Locus Draw Library** directory (with `library.json`, `schemaVersion: 1`), an explicit `library.json` path, or a legacy loose `.mjs`/`.md` file. Paths resolve relative to the profile directory (with `~/` supported) and project entries override user entries with the same `name`. Conventional libraries at `<project-root>/.locus/draw/library/library.json` and `~/.locus-draw/library/library.json` are auto-discovered when present (`discovery: "convention"`). Registering a structured library surfaces its `SKILL.md` guidance, component/theme exports, and bundled `packs` automatically via `locus-draw library list`, `locus-draw library show <name> --json`, `locus-draw assets`, and `AssetRegistry.fromConfig()`. Promote repeated components or theme tokens here once ≥ 2 diagrams share them (see [data vs renderer placement](../diagrams-js/authoring.md#separate-data-rendering-and-html-chrome)). |
+| `libraries` | Optional array of `{ name, path, description? }` entries pointing to a **Locus Draw Library** directory (with `library.json`, `schemaVersion: 1`), an explicit `library.json` path, or a legacy loose `.mjs`/`.md` file. Paths resolve relative to the profile directory (with `~/` supported) and project entries override user entries with the same `name`. Conventional libraries at `<project-root>/.locus/draw/library/library.json` and `~/.locus-draw/library/library.json` are auto-discovered when present (`discovery: "convention"`). Registering a structured library surfaces its `SKILL.md` guidance, component/theme exports, and bundled `packs` automatically via `locus-draw library list`, `locus-draw library show <name> --json`, `locus-draw assets`, and `AssetRegistry.fromConfig()`. Promote repeated components or theme tokens here once ≥ 2 diagrams share them (see [data vs renderer placement](../diagrams-js/modular-architecture.md)). |
 
 Resolve a custom style path relative to the profile that sets it. When
 moving a root profile into `.locus/`, update relative paths. For example,

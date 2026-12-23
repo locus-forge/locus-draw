@@ -2,7 +2,7 @@
 
 ## When to use it
 
-Which releases share a date, and how long separates the next event? This example answers that question with dated milestones on a daily Gantt axis.
+Which releases share a date, and how long separates the next event? This example answers that question with dated milestones on a daily Gantt axis. Apply [schedule and Gantt craft](../composition-types/craft-schedule.md) for timeframe coherence and milestone naming.
 
 ## Related types
 

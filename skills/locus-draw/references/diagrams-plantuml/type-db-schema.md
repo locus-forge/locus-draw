@@ -2,7 +2,7 @@
 
 ## When to use it
 
-Which columns form a composite key and which foreign key points to the account? This example answers that question with native PlantUML elements.
+Which columns form a composite key and which foreign key points to the account? This example answers that question with native PlantUML elements. Apply [data model craft](../composition-types/craft-data-model.md) for type consistency, column budgets, and crow's-foot cardinality rules.
 
 ## Related types
 

@@ -2,7 +2,7 @@
 
 ## When to use it
 
-Which columns form a composite key and which foreign key points to the account? Composite key, foreign key and index annotations.
+Which columns form a composite key and which foreign key points to the account? Composite key, foreign key and index annotations. Apply [data model craft](../composition-types/craft-data-model.md) for type consistency, column budgets, and join-table rules.
 
 ## Related types
 

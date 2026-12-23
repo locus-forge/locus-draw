@@ -2,7 +2,7 @@
 
 ## When to use it
 
-How do orders move through a cluster from ingestion to a usable dataset? This example answers that question with native PlantUML elements.
+How do orders move through a cluster from ingestion to a usable dataset? This example answers that question with native PlantUML elements. Apply [architecture craft](../composition-types/craft-architecture.md) for component granularity, mediation checks, and edge budgets.
 
 ## Related types
 

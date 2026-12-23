@@ -64,11 +64,7 @@ runner. The same code runs as `diagram.mjs` with Node.js. Open
   nested containers, sections, phases, swimlanes, or parent regions with child
   blocks inside, use `layout.section(...)` or `layout.fitPanel(...)` so the
   parent is computed from real child bounds plus padding and a title band.
-- A container earns its width from its children: group **multiple** child blocks.
-  Do not stretch a section or panel around a single element — a lone actor or
-  durable surface should look like one node (`iconWithLabel`/`card`), not a
-  full-width band. Drop `minWidth`/`minHeight` so the frame hugs its content, or
-  just draw the bare node and connect to it.
+- A container earns its width from its children: group **3+ related child blocks** sharing a real ownership or runtime boundary (do not box a single node or a lone pair—a lone actor or durable surface should look like one node, not a full-width band). Keep container nesting **≤ 2 levels**, drop `minWidth`/`minHeight` so the frame hugs its content, or draw the bare node and connect to it. See [flowchart and workflow craft](../composition-types/craft-flowchart.md) for density and decluttering rules.
 - **Measure card height strictly from content:** size workflow and custom cards
   from their actual wrapped title, bullets, and chips via `nodeCard` or
   `fitCard`/`fitText`. Never pass a uniform hardcoded height or stretch shorter
@@ -104,8 +100,7 @@ Example widths, two-section counts and family defaults are illustrative. Size th
 its actual groups and measured children. Preserve requested spatial relationships; independent
 columns can share a canvas without a tree root.
 
-Before drawing, choose a layout family and write down the reason in your working
-notes or final answer:
+Before drawing, choose one reading direction (`LR` for sequential pipelines, 2–3 level decision trees, and 4–8 entity models; `TD` for hierarchies, vertical owner swimlanes, and tall schemas—hold it consistent across the view and balance rank widths instead of stretching 15+ siblings across one strip) and choose a layout family, recording the reason in your working notes or final answer:
 
 - `tree` for real top-down hierarchy.
 - `roadmap-tree` for a compact two-sided hierarchy around one topic.
@@ -186,7 +181,7 @@ building a tree so nodes stay crisp and scannable instead of inflating into
 redundant title+description cards. For living or frequently updated hierarchies,
 keep the tree nodes in JSON (`<name>.data.json` or `locus-draw tree-spec`)
 separate from rendering scripts — see
-[separate data, rendering, and HTML chrome](authoring.md#separate-data-rendering-and-html-chrome).
+[separate data, rendering, and HTML chrome](modular-architecture.md).
 
 - [`roadmap-tree`](type-roadmap-tree.md) (`layout.roadmapTree`) — first choice
   for a central topic with multiple independent branches. Supply `id`, `title`

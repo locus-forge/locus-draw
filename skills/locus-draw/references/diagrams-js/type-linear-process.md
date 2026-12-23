@@ -3,7 +3,7 @@
 ## When to use it
 
 Show a fixed order of actions. Use one row or column for an uninterrupted
-short path and make the entry and result easy to distinguish.
+short path, make the entry and result easy to distinguish, and apply [flowchart and workflow craft](../composition-types/craft-flowchart.md) for rich workflow cards and grouping restraint.
 
 ## Related types
 
