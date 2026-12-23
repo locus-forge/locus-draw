@@ -2,7 +2,7 @@
 
 ## When to use it
 
-Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events.
+Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events. Apply [schedule and Gantt craft](../composition-types/craft-schedule.md) for timeframe coherence and route selection.
 
 ## Related types
 

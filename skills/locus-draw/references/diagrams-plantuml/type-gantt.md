@@ -2,7 +2,7 @@
 
 ## When to use it
 
-Show when tasks run, how long they take, and which tasks depend on earlier work. Use a milestone for a dated event with no duration.
+Show when tasks run, how long they take, and which tasks depend on earlier work. Use a milestone for a dated event with no duration, and apply [schedule and Gantt craft](../composition-types/craft-schedule.md) for coherent timeframes, dependency-driven starts, and sectioning.
 
 ## Related types
 

@@ -2,7 +2,7 @@
 
 ## When to use it
 
-Show the states of one subject and the event or guard that allows each transition. Use distinct symbols for entry and completion.
+Show the states of one subject and the event or guard that allows each transition. Use distinct symbols for entry and completion, and apply [state machine craft](../composition-types/craft-state-machine.md) for noun-state naming, composite states, and perpetual-machine rules.
 
 ## Related types
 

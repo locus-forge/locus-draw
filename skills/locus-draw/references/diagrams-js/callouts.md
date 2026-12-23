@@ -1,5 +1,17 @@
 # Annotate JavaScript diagrams
 
+Add callouts only when they explain non-obvious mechanism, metrics, or constraints that do not fit cleanly inside a card title or edge label. **Skip unrequested annotations and extra colors on small (`< 8` node) or self-explanatory diagrams.**
+
+Choose **one** annotation form per diagram based on count and density:
+- **`1–2` annotations with clear margin room:** place an adjacent note with a dot and arrowhead-free leader line ([callouts and leader lines](#callouts-and-leader-lines)) or a bound `layout.calloutRail(..., { connect: true })`.
+- **`3+` annotations on any dense diagram** (architecture, flowchart, ERD, sequence, or file tree): place numbered pin circles (`layout.badge(scene, x, y, n)`) on the target elements and cluster all notes in one aligned side legend column (`layout.calloutRail(scene, items, { connect: false })`)—see [numbered badges and side legends](#windowed-walkthrough-with-numbered-badges).
+
+**Four strict annotation rules:**
+1. **Never annotate every node** (*if it annotates everything, it annotates nothing*).
+2. **Never repeat text already shown on the node card or arrow label.**
+3. **Never glue a side-legend card next to its numbered pin circle**—pins stay on the targets while the numbered legend column sits cleanly in the margin.
+4. **Never mix direct leader-line callouts and numbered pins + side legend in the same diagram.**
+
 ## Callouts and leader lines
 
 In an **annotated diagram**, a **callout** explains one visible detail.
@@ -74,4 +86,4 @@ for annotations where readers can distinguish it from flow.
 
 ## Windowed walkthrough with numbered badges
 
-When an annotated list, repository explorer, configuration file, or UI pane is too dense for direct leader arrows—or when adjacent rows carry multi-line explanations—drop the arrows altogether. Compose `layout.indentedTree(..., { framed: false, highlightStyle: "band" })` inside `layout.windowFrame(...)` on the left, then pair it with a height-equalized `layout.calloutRail(..., { connect: false, targetHeight, showPathPill: true })` on the right. Numbered badges (`1`–`6`) and full relative path pills keep lookup fast without arrow crossings, and every card moves cleanly in Excalidraw.
+When any diagram carries **`3+` annotations**—or when an annotated architecture, flowchart, schema, repository explorer, configuration file, or UI pane is too dense for direct leader lines—drop the leader lines altogether. Attach numbered pin circles (`layout.badge(scene, x, y, n)`) to the target cards (or compose `layout.indentedTree(..., { framed: false, highlightStyle: "band" })` inside `layout.windowFrame(...)` on the left for directory/code panes) and pair them with a clustered right-hand `layout.calloutRail(..., { connect: false, targetHeight, showPathPill: true })` legend column. Numbered badges (`1`–`10`) keep lookup fast across dense layouts without crossing flow arrows, and every card moves cleanly in Excalidraw.

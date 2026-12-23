@@ -3,7 +3,7 @@
 ## When to use it
 
 Show a single uninterrupted path from an entry to a result. Give actions
-verb-led captions and keep the chain on one reading axis for a short flow.
+verb-led captions, keep the chain on one reading axis for a short flow, and apply [flowchart and workflow craft](../composition-types/craft-flowchart.md) for step naming and density caps.
 
 ## Related types
 
