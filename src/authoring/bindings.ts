@@ -15,6 +15,7 @@ export interface NativeBoundElement {
 
 export type NativeBindingIssueCode =
   | "duplicate-element-id"
+  | "missing-arrow-binding"
   | "malformed-binding"
   | "legacy-binding"
   | "invalid-binding-mode"
@@ -40,6 +41,11 @@ export interface NativeBindingIssue {
 export interface NativeBindingValidationResult {
   valid: boolean;
   issues: NativeBindingIssue[];
+}
+
+export interface ValidateNativeBindingsOptions {
+  /** Report active arrows missing `startBinding` or `endBinding` as `missing-arrow-binding` issues (default: false). */
+  requireBoundArrows?: boolean;
 }
 
 export class NativeBindingValidationError extends Error {
@@ -73,9 +79,12 @@ const FIXED_POINT_MIDPOINT = 0.5;
 const NORMALIZED_MIDPOINT = 0.5001;
 const MIDPOINT_EPSILON = 0.0001;
 
-export function validateNativeBindings(elements: readonly unknown[]): NativeBindingValidationResult {
+export function validateNativeBindings(
+  elements: readonly unknown[],
+  options: ValidateNativeBindingsOptions = {},
+): NativeBindingValidationResult {
   try {
-    return validateElements(elements);
+    return validateElements(elements, options);
   } catch {
     const issues: NativeBindingIssue[] = [{
       code: "malformed-binding",
@@ -86,14 +95,20 @@ export function validateNativeBindings(elements: readonly unknown[]): NativeBind
   }
 }
 
-export function assertNativeBindings(elements: readonly unknown[]): void {
-  const result = validateNativeBindings(elements);
+export function assertNativeBindings(
+  elements: readonly unknown[],
+  options: ValidateNativeBindingsOptions = {},
+): void {
+  const result = validateNativeBindings(elements, options);
   if (!result.valid) {
     throw new NativeBindingValidationError(result);
   }
 }
 
-function validateElements(elements: readonly unknown[]): NativeBindingValidationResult {
+function validateElements(
+  elements: readonly unknown[],
+  options: ValidateNativeBindingsOptions,
+): NativeBindingValidationResult {
   if (!Array.isArray(elements)) {
     const issues: NativeBindingIssue[] = [{
       code: "malformed-binding",
@@ -142,6 +157,14 @@ function validateElements(elements: readonly unknown[]): NativeBindingValidation
     for (const field of BINDING_FIELDS) {
       const binding = element[field];
       if (binding === null || binding === undefined) {
+        if (options.requireBoundArrows) {
+          issues.push({
+            code: "missing-arrow-binding",
+            message: `Arrow '${arrowId ?? "<unknown>"}' is missing required '${field}'.`,
+            elementId: arrowId,
+            field,
+          });
+        }
         continue;
       }
 

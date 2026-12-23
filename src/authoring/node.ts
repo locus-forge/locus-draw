@@ -209,12 +209,11 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
   }
 
   const groupBlock = scene.group(elements);
-  const bounds = boundsFor(elements);
-  groupBlock.bounds = bounds;
+  const initialBounds = boundsFor(elements);
+  groupBlock.bounds = initialBounds;
   const groupIds = Array.isArray(frame.groupIds) ? (frame.groupIds as string[]) : [];
   const groupId = groupIds[groupIds.length - 1] ?? "";
 
-  const anchors = buildAnchors(bounds, spec.ports);
   const rowElementSet = new Set(rowElements);
   if (role) {
     for (const element of elements) {
@@ -243,16 +242,47 @@ export function nodeCard(scene: Scene, spec: NodeCardSpec): PlacedNodeCard {
     role,
   });
 
+  const block = groupBlock.withBindingTarget(frame);
+  const portsSnapshot: Record<string, NodePortSpec> | undefined = spec.ports
+    ? Object.fromEntries(Object.entries(spec.ports).map(([name, port]) => [name, { ...port }]))
+    : undefined;
+  let computedAnchorBounds: Bounds | undefined = block.bounds;
+  let cachedAnchors = buildAnchors(block.bounds, portsSnapshot);
+  let manualAnchors: Record<string, [number, number]> | undefined;
+  let manualAnchorBounds: Bounds | undefined;
+
   return {
     id: spec.id,
-    block: groupBlock.withBindingTarget(frame),
-    bounds,
+    block,
+    get bounds(): Bounds {
+      return block.bounds;
+    },
+    set bounds(next: Bounds) {
+      block.bounds = next;
+      manualAnchors = undefined;
+      manualAnchorBounds = undefined;
+    },
     frame,
     texts,
     icon,
     badge,
     groupId,
-    anchors,
+    get anchors(): Record<string, [number, number]> {
+      if (manualAnchors !== undefined && manualAnchorBounds === block.bounds) {
+        return manualAnchors;
+      }
+      manualAnchors = undefined;
+      manualAnchorBounds = undefined;
+      if (computedAnchorBounds !== block.bounds) {
+        computedAnchorBounds = block.bounds;
+        cachedAnchors = buildAnchors(block.bounds, portsSnapshot);
+      }
+      return cachedAnchors;
+    },
+    set anchors(next: Record<string, [number, number]>) {
+      manualAnchors = next;
+      manualAnchorBounds = block.bounds;
+    },
     overflowed: cardFit.overflowed,
     warnings: cardFit.warnings,
   };

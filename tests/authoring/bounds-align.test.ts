@@ -8,7 +8,10 @@ import {
   assertNativeBindings,
   boundsFor,
   layout,
+  nodeCard,
   translate,
+  validateDiagram,
+  type PlacedModule,
 } from "../../src/index.js";
 import { getBlockSemanticMeta } from "../../src/authoring/htmlMeta.js";
 
@@ -238,6 +241,113 @@ describe("bounds alignment and translation", () => {
     expect(layout.alignTop(sec, 200)).toBe(sec);
     expect(first.bounds.top).toBeCloseTo(boundsFor(first.elements).top);
     expect(second.bounds.top).toBeCloseTo(boundsFor(second.elements).top);
+
+    // windowFrame also dispatches through [TRANSLATE_BLOCK] when shifting shadowed content.
+    const wfFirst = framedCard(scene, 0, 0, 100, 50, "WF Translated");
+    const wfSecond = framedCard(scene, 120, 0, 100, 50, "WF Sibling");
+    const wfShadowed = layout.group({ translated: wfFirst, sibling: wfSecond });
+    const win = layout.windowFrame(scene, wfShadowed, { x: 400, y: 80, title: "Window Shadow Safe" });
+    expect(wfFirst.bounds.left).toBeCloseTo(boundsFor(wfFirst.elements).left);
+    expect(wfFirst.bounds.top).toBeCloseTo(boundsFor(wfFirst.elements).top);
+    expect(wfSecond.bounds.left).toBeCloseTo(boundsFor(wfSecond.elements).left);
+    translate(win, 30, 45);
+    expect(wfFirst.bounds.left).toBeCloseTo(boundsFor(wfFirst.elements).left);
+    expect(wfFirst.bounds.top).toBeCloseTo(boundsFor(wfFirst.elements).top);
+  });
+
+  it("refreshes CalloutRailBlock card bounds after translate, align, section, and windowFrame so native bindings stay valid", () => {
+    const scene = new Scene({ style: "handwritten", seed: 108, now: SCENE_EPOCH });
+    const rail = layout.calloutRail(scene, [
+      { id: "cfg", number: 1, title: "Config", body: "Controls method and style defaults." },
+      { id: "ctx", number: 2, title: "Context", body: "Defines branch and review policy." },
+    ], { x: 0, y: 0, connect: false, idPrefix: "notes" });
+
+    translate(rail.block, 60, 40);
+    expect(rail.cards.cfg.bounds.left).toBeCloseTo(boundsFor([rail.cards.cfg.bindingTarget!]).left);
+    expect(rail.cards.ctx.bounds.top).toBeCloseTo(boundsFor([rail.cards.ctx.bindingTarget!]).top);
+
+    const wrapped = layout.section(scene, { title: "Callouts", x: 100, y: 120, children: [rail.block] });
+    layout.alignLeft(wrapped, 140);
+    expect(rail.cards.cfg.bounds.left).toBeCloseTo(boundsFor([rail.cards.cfg.bindingTarget!]).left);
+    expect(rail.cards.cfg.bounds.top).toBeCloseTo(boundsFor([rail.cards.cfg.bindingTarget!]).top);
+
+    const sheet = framedCard(scene, rail.cards.cfg.bounds.right + 120, rail.cards.cfg.bounds.top, 200, 80, "Sheet");
+    const routed = layout.connectRouted(scene, rail.cards.cfg, sheet, {
+      from: "right",
+      to: "left",
+      bindings: true,
+    });
+    expect(routed.arrow.startBinding).toBeTruthy();
+    expect(routed.arrow.endBinding).toBeTruthy();
+    expect(() => assertNativeBindings(scene.elements, { requireBoundArrows: true })).not.toThrow();
+
+    // windowFrame wrapping a CalloutRailBlock also keeps card bounds synchronized.
+    const rail2 = layout.calloutRail(scene, [
+      { id: "solo", title: "Solo note", body: "Moved inside windowFrame." },
+    ], { x: 0, y: 0, connect: false, idPrefix: "notes2" });
+    const win = layout.windowFrame(scene, rail2.block, { x: 700, y: 120, title: "Notes" });
+    translate(win, 20, 30);
+    expect(rail2.cards.solo.bounds.left).toBeCloseTo(boundsFor([rail2.cards.solo.bindingTarget!]).left);
+    expect(rail2.cards.solo.bounds.top).toBeCloseTo(boundsFor([rail2.cards.solo.bindingTarget!]).top);
+  });
+
+  it("keeps PlacedNodeCard bounds and anchors live across block moves so validateDiagram({ cards }) stays green", () => {
+    const scene = new Scene({ style: "handwritten", seed: 109, now: SCENE_EPOCH });
+    const card = nodeCard(scene, {
+      id: "svc",
+      title: "Billing Service",
+      bullets: ["Validates invoices", "Writes immutable receipts"],
+      x: 0,
+      y: 0,
+      ports: { outHigh: { side: "right", slot: 0.25 } },
+    });
+
+    const initialLeft = card.bounds.left;
+    const initialAnchor = card.anchors.outHigh;
+    expect(card.anchors).toBe(card.anchors);
+
+    translate(card.block, 120, 80);
+    expect(card.bounds.left).toBeCloseTo(initialLeft + 120);
+    expect(card.bounds.top).toBeCloseTo(80);
+    expect(card.anchors.right[0]).toBeCloseTo(card.block.bounds.right);
+    expect(card.anchors.outHigh[0]).toBeCloseTo(initialAnchor[0] + 120);
+    expect(card.anchors.outHigh[1]).toBeCloseTo(initialAnchor[1] + 80);
+
+    const sec = layout.section(scene, { title: "Core", x: 240, y: 160, children: [card.block] });
+    layout.alignTop(sec, 200);
+    expect(card.bounds.left).toBeCloseTo(card.block.bounds.left);
+    expect(card.bounds.top).toBeCloseTo(card.block.bounds.top);
+    expect(validateDiagram({ cards: [card] }).errors).toEqual([]);
+
+    // Setters remain compatible with callers that assign card.bounds / card.anchors directly,
+    // without poisoning the computed anchor cache or leaking mutations from spec.ports.
+    const mutablePorts = { outHigh: { side: "right" as const, slot: 0.25 } };
+    const card2 = nodeCard(scene, {
+      id: "svc2",
+      title: "Fresh Cache",
+      x: 0,
+      y: 0,
+      width: 320,
+      ports: mutablePorts,
+    });
+    mutablePorts.outHigh.slot = 0.9;
+    translate(card2.block, 100, 0);
+    // Assign manual anchors BEFORE reading card2.anchors so computed cache stays at pre-translate bounds.
+    card2.anchors = { custom: [999, 888] };
+    expect(card2.anchors.custom).toEqual([999, 888]);
+    // Reassigning card.bounds to its current Bounds clears manual override and recomputes live 420.
+    card2.bounds = card2.bounds;
+    expect(card2.anchors.right[0]).toBeCloseTo(420);
+    expect(card2.anchors.custom).toBeUndefined();
+    expect(card2.anchors.outHigh[1]).toBeCloseTo(card2.bounds.top + card2.bounds.height * 0.25);
+
+    // Exported PlacedModule<TPorts> structural type compiles against live blocks.
+    const mod: PlacedModule<{ root: PlacedBlock }> = {
+      id: "svc2",
+      block: card2.block,
+      ports: { root: card2.block },
+    };
+    expect(mod.ports.root).toBe(card2.block);
   });
 
   it("aligns a block by its declared .bounds when bounds differ from element envelope", () => {

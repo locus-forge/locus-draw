@@ -171,3 +171,20 @@ it("preserves a blank line between handwritten labels", async () => {
   const spaced = await lastInkRow("1\n\n2", "spaced");
   expect(spaced - adjacent).toBe(36);
 });
+
+it("shares resvg wasm initialization across duplicate module instances in the same process", async () => {
+  const moduleHref = new URL("../../src/standalone/node/staticExport.ts", import.meta.url).href;
+  const [first, second] = await Promise.all([
+    import(`${moduleHref}?reimport=1`) as Promise<{ staticExport: typeof import("../../src/standalone/node/staticExport.js").staticExport }>,
+    import(`${moduleHref}?reimport=2`) as Promise<{ staticExport: typeof import("../../src/standalone/node/staticExport.js").staticExport }>,
+  ]);
+  expect(first.staticExport).not.toBe(second.staticExport);
+  const scene = new Scene({ seed: 7 });
+  scene.rect(0, 0, 120, 60, { backgroundColor: "#e2e8f0" });
+  const [a, b] = await Promise.all([
+    first.staticExport(scene.toObject()),
+    second.staticExport(scene.toObject()),
+  ]);
+  expect(a.png.length).toBeGreaterThan(0);
+  expect(b.png.length).toBeGreaterThan(0);
+});

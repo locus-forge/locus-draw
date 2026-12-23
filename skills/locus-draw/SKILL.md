@@ -59,6 +59,8 @@ Keep the conventions of a requested notation such as C4. For a plain process, st
 - Label each arrow with the result passed on or the condition for taking that path. Distinguish the outcomes. Put an optional setting with the input that carries it and show where it takes effect.
 - Omit extra headers, repeated roles, technical parameters, methods, commands and code references unless requested.
 - Prefer wide rectangular cards. Measure the longest bullet in its actual font. Keep it on one line when possible.
+  Compute every card's height from its actual content — never equalize step heights across a column or wrap linear steps in heavy decorative phase boxes.
+  Let a branching process grow along its natural vertical or pannable axis at reading scale instead of squashing forks onto one fixed screen.
   Check readability with several adjacent steps visible. Adjust spacing and scale before narrowing cards or shrinking text.
 
 For example, **Check the delivery package** tells the reader what to do.

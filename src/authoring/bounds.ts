@@ -1,3 +1,4 @@
+import type { HtmlObjectDetailsInput } from "../html/types.js";
 import { setBlockSemanticMeta, type PlacedBlockSemanticMeta } from "./htmlMeta.js";
 
 const semanticBlocksByElement = new WeakMap<ElementLike, Set<PlacedBlock>>();
@@ -112,6 +113,19 @@ export class PlacedBlock {
   [REFRESH_BLOCK_BOUNDS](): void {
     this.bounds = boundsFor(this.elements);
   }
+}
+
+/**
+ * Structural contract returned by reusable composite submodule factories
+ * (`place*(scene, data, opts) => PlacedModule<TPorts>`).
+ */
+export interface PlacedModule<
+  TPorts extends Record<string, PlacedBlock> = Record<string, PlacedBlock>,
+> {
+  readonly id: string;
+  readonly block: PlacedBlock;
+  readonly ports: TPorts;
+  readonly details?: readonly HtmlObjectDetailsInput[];
 }
 
 export function elementBounds(element: ElementLike): Bounds {
