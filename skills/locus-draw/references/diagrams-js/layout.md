@@ -116,8 +116,7 @@ In `layout.tree(...)`, put hierarchy in `children`, cross-links in
 reverse arrows outside the main tree or replaces them with readable notes.
 
 When a diagram has a canvas title or subtitle, start the main layout below it and
-pass `reservedTopBand` to `layout.tree(...)`, `layout.processFlow(...)`, or
-`layout.fromMermaid(..., { scenario: "tree" })`. This keeps `sidecars` and routed
+pass `reservedTopBand` to `layout.tree(...)` or `layout.processFlow(...)`. This keeps `sidecars` and routed
 `secondaryEdges` out of the title area.
 
 ### Connections and routing

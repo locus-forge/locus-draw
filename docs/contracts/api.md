@@ -29,7 +29,7 @@ Recommended for named architecture/system-flow diagrams:
 import { Scene, diagram } from "@locus-forge/locus-draw";
 ```
 
-Recommended for custom scene composition, semantic redraws, trees, Mermaid, or
+Recommended for custom scene composition, semantic redraws, trees, or
 asset-heavy diagrams:
 
 ```ts
@@ -47,7 +47,7 @@ import { BLUE, GRAY, GREEN, LIGHT_GRAY, RED, TextStyle } from "@locus-forge/locu
 - `diagram.flow(...)` is the named-graph authoring layer for architecture and
   system-flow graphs outside the strict-template cases.
 - `layout.*` is the lower-level scene-helper layer for custom sections, semantic
-  redraw, hierarchy/process layouts, Mermaid bridge, and measured containers.
+  redraw, hierarchy/process layouts, and measured containers.
 - For weak/local models, prefer restricted TypeScript graph code:
   `layout.node`, `layout.row`/`column`, `layout.section`, and `layout.connect`
   over named objects.
@@ -57,7 +57,7 @@ import { BLUE, GRAY, GREEN, LIGHT_GRAY, RED, TextStyle } from "@locus-forge/locu
 - Raw `Scene` primitives are the escape hatch when no helper fits.
 
 Compatibility aliases such as `graphFlow`, `graph_flow`, `node_card`,
-`fit_text`, `fit_panel`, `process_flow`, and `from_mermaid` are exported for
+`fit_text`, `fit_panel`, and `process_flow` are exported for
 existing callers. New TypeScript examples should prefer the camelCase names and
 the `diagram` / `layout` namespaces.
 
@@ -518,7 +518,6 @@ Most helpers return `PlacedBlock(elements, bounds)`.
 - `layout.connect(scene, source, target, { label, path: "auto" })`
 - `layout.connectRouted(scene, source, target, { path: "auto", label, obstacles })`
 - `layout.connectSmart(scene, source, target)` — compatibility alias for old prompts.
-- `layout.fromMermaid(scene, mermaidText, { x: 0, y: 0, direction: "TD", scenario: "draft" })`
 - `layout.alignLeft/right/center/top/bottom/middle(...)`
 - `layout.centerIn(block, bounds)`
 
@@ -852,59 +851,6 @@ two-sided hierarchy of labels. Use `"layout": "horizontal-tree"` or CLI `--layou
 source should look like a left-to-right concept tree. Use `"layout":
 "process-flow"` or CLI `--layout process-flow` to request alternating rows.
 Use `"layout": "tree"` to select the standard measured top-down tree.
-
-## Mermaid Drafts
-
-`layout.fromMermaid(...)` converts a small Mermaid flowchart subset into
-Excalidraw blocks and orthogonal arrows. This is intended as an agent-friendly
-drafting format, not a complete Mermaid parser. Use it for a small rough graph or
-an existing Mermaid draft whose shape survives Mermaid's simpler layout model. For
-real C4 or component architecture prefer [semantic redraw](semantic-redraw.md);
-for hierarchies that need measured placement prefer [tree specifications](../guides/javascript-authoring.md#tree-layout-and-data-only-specs).
-
-Supported shape:
-
-```ts
-const diagram = layout.fromMermaid(scene, `
-  graph TD
-    A["Root"] --> B["Left child"]
-    A --> C["Right child"]
-    B --> D["Leaf"]
-`, { x: 240, y: 80 });
-```
-
-Supported graph directions are `TD`, `TB`, `BT`, `LR`, and `RL`. Supported node
-labels are `A[Label]`, `A["Label"]`, `A(Label)`, and `A{Label}`. The return
-value is `{ nodes, arrows, bounds }`, so generated blocks can be adjusted after
-the first draft.
-
-Use `scenario: "tree"` when Mermaid should become a measured `layout.tree(...)`
-diagram:
-
-```ts
-const diagram = layout.fromMermaid(scene, `
-  graph TD
-    Session["Session"] --> Plan["plan"]
-    Session --> Loop["loop"]
-    Loop -. restores .-> Plan
-`, {
-  scenario: "tree",
-  icons: {
-    Session: "memory_database",
-    Plan: "agent_planner",
-    Loop: "model_refresh",
-  },
-});
-```
-
-In tree scenario, solid unlabeled arrows become primary hierarchy. Dotted or
-labeled arrows become routed `secondaryEdges` that stay outside the main flow.
-Use `icons` or `defaultIconId` to render tree nodes as left-column `nodeCard`
-blocks; omit icons for compact pills.
-`nodeWidth` and `nodeHeight` size those blocks; pass `reservedTopBand` when the
-canvas has a title so routed edges keep clear of it. Without `scenario: "tree"`
-the default scenario lays nodes out by Mermaid level from `{ x, y }`. Refine
-labels, sections, and routed secondary edges afterward.
 
 ## Output Contract
 
