@@ -155,8 +155,6 @@ overlays, not when the reader needs to move boxes.
 - **`semantic-redraw-spec`** only for compatibility with older data-only specs.
 - **`tree-spec`** (see [tree specifications](../guides/javascript-authoring.md#tree-layout-and-data-only-specs)) as a fallback for pure
   hierarchy/process data when a CLI JSON path is explicitly needed.
-- **Mermaid bridge** (see [Mermaid drafts](api.md#mermaid-drafts)) only for small
-  rough drafts whose graph shape can survive Mermaid's simpler layout model.
 
 ## Compatibility prompt for `semantic-redraw-spec`
 
