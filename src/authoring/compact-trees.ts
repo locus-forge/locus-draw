@@ -19,6 +19,7 @@ import type {
   TreeNodeSpec,
   TreePrimaryEdge,
 } from "./layout.js";
+import { TREE_PORT_OFFSET, treePortRoute } from "../geometry/treePort.js";
 
 export type TreeNodeStyle = "open-leaf" | "pill" | "slim-card" | "card";
 export type TreeLeafStyle = "open" | "pill";
@@ -205,7 +206,20 @@ export interface CompactTreeSidecarPlacer {
     edges: SecondaryEdgeSpec[],
     options: TreeLayoutOptions,
   ) => RoutedEdge[];
+  /** Draw a mind-map edge along `points` with native bindings to both blocks. */
+  connectBound?: (
+    scene: Scene,
+    source: PlacedBlock,
+    target: PlacedBlock,
+    points: PointTuple[],
+    paint: { color: string; strokeWidth: number },
+  ) => ElementLike;
 }
+
+/** A mind map reuses this engine with pills, one outgoing port per parent and semantic node IDs. */
+export type CompactTreeProfile = "tree" | "mind-map";
+
+const MIND_MAP_EDGE = "#818cf8";
 
 export function renderCompactHorizontalTree(
   scene: Scene,
@@ -213,8 +227,13 @@ export function renderCompactHorizontalTree(
   options: TreeLayoutOptions,
   style: Exclude<TreeNodeStyle, "card">,
   hooks: CompactTreeSidecarPlacer,
+  profile: CompactTreeProfile = "tree",
 ): TreeDiagram {
-  const leafStyle: TreeLeafStyle = options.leafStyle ?? options.leaf_style ?? (style === "open-leaf" ? "open" : "pill");
+  const mindMap = profile === "mind-map";
+  if (mindMap && (style !== "pill" || !hooks.connectBound)) {
+    throw new Error("A mind map draws pills and needs a bound connector.");
+  }
+  const leafStyle: TreeLeafStyle = mindMap ? "pill" : options.leafStyle ?? options.leaf_style ?? (style === "open-leaf" ? "open" : "pill");
   const iconMode: TreeIconMode = options.icons ?? (style === "slim-card" ? "all" : "none");
   const palette = options.branchPalette ?? DEFAULT_BRANCH_PALETTE;
   const originX = options.x ?? 0;
@@ -222,12 +241,23 @@ export function renderCompactHorizontalTree(
   const cornerRadius = options.cornerRadius ?? options.corner_radius ?? 12;
 
   const isOpenLeaf = style === "open-leaf" && leafStyle === "open";
-  const levelGap = options.levelGap ?? options.level_gap ?? (style === "open-leaf" ? 72 : style === "slim-card" ? 52 : 58);
-  const leafGap = options.leafGap ?? options.leaf_gap ?? (isOpenLeaf ? 10 : style === "slim-card" ? 10 : 11);
-  const siblingGap = options.siblingGap ?? options.sibling_gap ?? options.rowGap ?? options.row_gap ?? (isOpenLeaf ? 24 : style === "slim-card" ? 22 : 26);
+  const levelGap = options.levelGap ?? options.level_gap ?? (mindMap ? 64 : style === "open-leaf" ? 72 : style === "slim-card" ? 52 : 58);
+  const leafGap = options.leafGap ?? options.leaf_gap ?? (mindMap ? 12 : isOpenLeaf ? 10 : style === "slim-card" ? 10 : 11);
+  const siblingGap = options.siblingGap ?? options.sibling_gap ?? options.rowGap ?? options.row_gap ?? (mindMap ? 20 : isOpenLeaf ? 24 : style === "slim-card" ? 22 : 26);
+  if (mindMap && ![levelGap, leafGap, siblingGap].every((gap) => Number.isFinite(gap) && gap >= 0)) {
+    throw new Error("Mind map gaps must be finite and non-negative.");
+  }
+  // The port button (radius 10) and the start of each curve need room beyond the stem.
+  if (mindMap && levelGap < TREE_PORT_OFFSET + 16) {
+    throw new Error(`A mind map needs a level gap of at least ${TREE_PORT_OFFSET + 16} for the branch port.`);
+  }
 
   const seenIds = new Set<string>();
   const columnMaxWidths: number[] = [];
+  // A mind map fits each pill to the Helvetica title it draws, as the roadmap tree does.
+  const measureTitle = (text: string, size: number) => mindMap && scene.style !== "handwritten"
+    ? measureText(text, { size, metrics: "helvetica" })
+    : measureSingleLine(scene, text, size);
 
   const titleFontSize = (depth: number): number => {
     if (style === "slim-card") return depth === 0 ? 16.5 : depth === 1 ? 16 : 15.5;
@@ -245,12 +275,15 @@ export function renderCompactHorizontalTree(
       throw new Error(`Duplicate tree node id: ${nodeSpec.id}`);
     }
     seenIds.add(nodeSpec.id);
+    if (mindMap && (nodeSpec.note || nodeSpec.bullets?.length)) {
+      throw new Error(`Mind map node '${nodeSpec.id}' shows a title, icon or status only. Use a task tree for notes or bullets.`);
+    }
     const children = (nodeSpec.children ?? []).map((child, idx) =>
       buildNode(child, depth + 1, depth === 0 ? idx : branchIndex),
     );
     const isLeaf = children.length === 0;
     const tSize = titleFontSize(depth);
-    const tMeas = measureSingleLine(scene, nodeSpec.title, tSize);
+    const tMeas = measureTitle(nodeSpec.title, tSize);
     const hasIcon = shouldShowIcon(nodeSpec, depth, iconMode, style === "slim-card");
     const iSize = hasIcon ? iconSizeFor(depth) : 0;
     const hasStatusDot = Boolean(nodeSpec.status) && !hasIcon;
@@ -305,9 +338,10 @@ export function renderCompactHorizontalTree(
 
   const root = buildNode(spec.root, 0, 0);
 
-  // Uniform column width for intermediate branches (and all levels in slim-card) keeps fork stems symmetrical
+  // Uniform column width for intermediate branches (and all levels in slim-card) keeps fork stems symmetrical.
+  // A mind map keeps each pill at its text width so every port sits just beyond its own label.
   const normalizeWidths = (node: CompactNode) => {
-    if (style === "slim-card" || (!node.isLeaf && node.depth > 0)) {
+    if (style === "slim-card" || (!mindMap && !node.isLeaf && node.depth > 0)) {
       node.width = columnMaxWidths[node.depth] ?? node.width;
     }
     for (const child of node.children) normalizeWidths(child);
@@ -367,11 +401,11 @@ export function renderCompactHorizontalTree(
   const nodes: Record<string, PlacedBlock> = {};
   let firstNodeEl: ElementLike | undefined;
 
-  const drawNode = (node: CompactNode) => {
+  const drawNode = (node: CompactNode, parent?: CompactNode) => {
     const els: ElementLike[] = [];
     const branchColor = palette[node.branchIndex % palette.length];
     const tSize = titleFontSize(node.depth);
-    const tMeas = measureSingleLine(scene, node.spec.title, tSize);
+    const tMeas = measureTitle(node.spec.title, tSize);
     const hasIcon = shouldShowIcon(node.spec, node.depth, iconMode, style === "slim-card");
     const iSize = hasIcon ? iconSizeFor(node.depth) : 0;
     const statusStyle = node.spec.status ? STATUS_STYLE[node.spec.status] : null;
@@ -469,7 +503,11 @@ export function renderCompactHorizontalTree(
       let stroke: string;
       let fill: string;
       let textColor: string;
-      if (style === "open-leaf") {
+      if (mindMap) {
+        stroke = node.spec.color ?? (node.depth === 0 ? "#4f46e5" : node.isLeaf ? "#cbd5e1" : "#a5b4fc");
+        fill = node.depth === 0 ? "#e0e7ff" : node.isLeaf ? "#f8fafc" : "#eef2ff";
+        textColor = node.depth === 0 ? "#1e1b4b" : "#1e293b";
+      } else if (style === "open-leaf") {
         if (node.depth === 0) {
           stroke = "#1e293b";
           fill = "#f8fafc";
@@ -547,8 +585,11 @@ export function renderCompactHorizontalTree(
     }
 
     if (!firstNodeEl && els[0]) firstNodeEl = els[0];
+    if (mindMap) {
+      node.block.withSemanticId({ kind: "node", id: node.spec.id, title: node.spec.title, parentId: parent?.spec.id });
+    }
     nodes[node.spec.id] = node.block;
-    for (const child of node.children) drawNode(child);
+    for (const child of node.children) drawNode(child, node);
   };
   drawNode(root);
 
@@ -561,6 +602,21 @@ export function renderCompactHorizontalTree(
     const parentRightX = node.x + node.width;
     const parentMidY = node.y + node.height / 2;
 
+    if (mindMap) {
+      // Every child edge leaves through the parent's single port (see geometry/treePort.ts).
+      const box = { x: node.x, y: node.y, width: node.width, height: node.height };
+      for (const child of node.children) {
+        const points = treePortRoute(box, { x: child.x, y: child.y, width: child.width, height: child.height }) as PointTuple[];
+        const arrow = hooks.connectBound!(scene, node.block!, child.block!, points, {
+          color: MIND_MAP_EDGE,
+          strokeWidth: node.depth === 0 ? 1.8 : 1.5,
+        });
+        primaryEdges.push({ from: node.spec.id, to: child.spec.id, arrow });
+        allConnectorEls.push(arrow);
+        connectNode(child);
+      }
+      return;
+    }
     if (style === "open-leaf") {
       for (const child of node.children) {
         const branchColor = palette[child.branchIndex % palette.length];

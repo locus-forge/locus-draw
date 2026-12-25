@@ -104,6 +104,7 @@ Before drawing, choose one reading direction (`LR` for sequential pipelines, 2�
 
 - `tree` for real top-down hierarchy.
 - `roadmap-tree` for a compact two-sided hierarchy around one topic.
+- `mind-map` for one topic read from left to right in pills with one branch port per parent.
 - `horizontal-tree` for left-to-right concept trees with compact leaf spacing.
 - `wide-tree` for deep vertical hierarchy that needs wider panels.
 - `process-flow` only when alternating rows suit the reader, for example a
@@ -185,6 +186,9 @@ separate from rendering scripts — see
 - [`roadmap-tree`](type-roadmap-tree.md) (`layout.roadmapTree`) — first choice
   for a central topic with multiple independent branches. Supply `id`, `title`
   and `children`. For a JSON hierarchy use `locus-draw tree-spec topics.json --layout roadmap-tree --out topics.excalidraw`.
+- [`mind-map`](type-mind-map.md) (`layout.mindMap`) — one topic read from left
+  to right in pills. Each parent sends its curves from one port, and every node
+  carries a semantic ID for folding in HTML. Use `--layout mind-map` for JSON.
 - `horizontal-tree` (`layout.horizontalTree`) — left-to-right hierarchy. When
   `iconId` is omitted (or `nodeStyle: "open-leaf"` is passed), renders compact
   color-coded branch pills with borderless single-line leaves (use

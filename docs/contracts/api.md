@@ -2,10 +2,10 @@
 title: API reference
 type: overview
 status: active
-updated: "2026-12-19T19:58:40Z"
-source_commit: "133065359008"
+updated: "2026-12-25T23:01:01Z"
+source_commit: "331de57a6bb7"
 update_event: "user_request"
-context: "changes=L files=11"
+context: "changes=L files=21"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 
@@ -775,11 +775,15 @@ with the title.
 Use `layout.planTreeLayout(...)` before drawing when the diagram shape is not
 obvious. With `auto` or with the layout omitted, a deep, narrow tree or chain
 gets `wide-tree`; other shapes get `tree`. Both use a top-down reading direction.
-Use `layout.roadmapTree(scene, { root })` for a compact mind map. It distributes
+Use `layout.roadmapTree(scene, { root })` for a compact two-sided topic tree. It distributes
 whole branches on both sides of the root and connects their labels with
 arrowless curves. Each node needs a unique `id`, a short `title` and optional
 `children`. See the [roadmap tree reference](../../skills/locus-draw/references/diagrams-js/type-roadmap-tree.md)
-for input and layout limits. Select `horizontal-tree` for left-to-right
+for input and layout limits. Use `layout.mindMap(scene, { root })` for the
+same data read from left to right in pills. Each parent sends its child
+curves from one port 18 units beyond its right edge, and each node carries a
+semantic ID for folding in HTML. See the [mind map reference](../../skills/locus-draw/references/diagrams-js/type-mind-map.md).
+Select `horizontal-tree` for left-to-right
 reading or `process-flow` for alternating rows.
 
 Use `layout.processFlow(...)` with the same `root`, `secondaryEdges`, and
@@ -847,7 +851,8 @@ The JSON fields are the same as `layout.tree(...)`:
 ```
 
 Select `"layout": "roadmap-tree"` or pass `--layout roadmap-tree` for a
-two-sided hierarchy of labels. Use `"layout": "horizontal-tree"` or CLI `--layout horizontal-tree` when the
+two-sided hierarchy of labels. Select `"layout": "mind-map"` or pass
+`--layout mind-map` for a left-to-right mind map. Use `"layout": "horizontal-tree"` or CLI `--layout horizontal-tree` when the
 source should look like a left-to-right concept tree. Use `"layout":
 "process-flow"` or CLI `--layout process-flow` to request alternating rows.
 Use `"layout": "tree"` to select the standard measured top-down tree.

@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "title": "Locus Draw Diagram Catalog",
   "counts": {
-    "categories": 54,
+    "categories": 55,
     "plantumlRoutes": 49,
-    "jsRoutes": 57,
+    "jsRoutes": 58,
     "commonCases": 29,
     "renderers": 3,
     "libraries": 3,
@@ -1672,7 +1672,7 @@
       "key": "roadmap-tree",
       "name": "Roadmap tree",
       "family": "Relationships and dependencies",
-      "readerQuestion": "Which skills or tasks belong to each branch of a central topic? Compact mind map with branches extending left and right.",
+      "readerQuestion": "Which skills or tasks belong to each branch of a central topic? Two-sided topic tree with branches extending left and right.",
       "whenToUse": "Start with a two-sided roadmap tree when a reader needs to explore several branches of one topic, such as a skills map, product capabilities or a task breakdown. Read from the root outwards. A frame marks each main branch. Short curved lines connect the remaining labels without boxing every row.",
       "routes": [
         "plantuml",
@@ -1717,6 +1717,46 @@
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/roadmap-tree/draw-code.mjs\" roadmap-tree-js.excalidraw",
             "whenToUse": "Start with a two-sided roadmap tree when a reader needs to explore several branches of one topic, such as a skills map, product capabilities or a task breakdown. Read from the root outwards. A frame marks each main branch. Short curved lines connect the remaining labels without boxing every row.",
             "limits": "Give every node a unique `id` and a short, single-line `title`. This view omits icons and rejects notes, bullets and status fields. Choose a task or annotated tree for that detail. The layout keeps each first-level branch together and distributes branches between the two sides. A single branch stays on one side. To prescribe which topics go on each side, use PlantUML. For JSON input, set `\"layout\": \"roadmap-tree\"` or pass `--layout roadmap-tree` to `locus-draw tree-spec`. The `auto` option keeps its top-down reading direction."
+          }
+        }
+      ]
+    },
+    {
+      "key": "mind-map",
+      "name": "Mind map",
+      "family": "Relationships and dependencies",
+      "readerQuestion": "Which subtopics belong to each part of one topic, read from left to right? Pills with one branch port per parent, ready to fold in HTML.",
+      "whenToUse": "Choose a mind map when a reader explores one topic from left to right and an interactive view may fold branches. Compact pills hold single-line titles. Each node with children sends all of its curves from one port just beyond its right edge, so the eye finds every child of that node in one place.",
+      "routes": [
+        "js"
+      ],
+      "supportsHtmlExport": true,
+      "primaryPngPath": "skills/locus-draw/assets/types/mind-map/draw-code.png",
+      "apiHints": [
+        "layout.mindMap",
+        "Scene",
+        "scene.write"
+      ],
+      "tags": [
+        "html-svg",
+        "js",
+        "js-only",
+        "mind-map",
+        "relationships-and-dependencies"
+      ],
+      "examples": [
+        {
+          "slug": "mind-map",
+          "label": "Mind map",
+          "js": {
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-mind-map.md",
+            "pagePath": "docs/catalog/types/mind-map.md",
+            "sourcePath": "skills/locus-draw/assets/types/mind-map/draw-code.mjs",
+            "pngPath": "skills/locus-draw/assets/types/mind-map/draw-code.png",
+            "scenePath": "skills/locus-draw/assets/types/mind-map/draw-code.excalidraw",
+            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/mind-map/draw-code.mjs\" mind-map-js.excalidraw",
+            "whenToUse": "Choose a mind map when a reader explores one topic from left to right and an interactive view may fold branches. Compact pills hold single-line titles. Each node with children sends all of its curves from one port just beyond its right edge, so the eye finds every child of that node in one place.",
+            "limits": "Give every node a unique `id` and a short, single-line `title`. A node may add `iconId`, `status` or `color`. The layout rejects notes and bullets. Choose a task or annotated tree for that detail. Children start one column to the right of the widest node at the previous depth. `levelGap` defaults to 64 and must leave at least 34 units for the port. Every edge is an arrowless polyline bound to both pills. It runs along a short stem to the port at 18 units beyond the parent's right edge, then along a sampled cubic curve to the child's left middle. The static scene draws no fold button. An interactive viewer may center one on the port. Each node carries a semantic ID and its parent, so HTML exports can fold its branch. PlantUML has no mind-map route. For JSON input, set `\"layout\": \"mind-map\"` or pass `--layout mind-map` to `locus-draw tree-spec`."
           }
         }
       ]
