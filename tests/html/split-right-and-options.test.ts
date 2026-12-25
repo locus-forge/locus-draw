@@ -319,7 +319,7 @@ describe("HTML viewer layout, initialSelection, headerMeta, locale, and structur
     expect(ruDoc).toContain('data-ld-locale="ru"');
     expect(ruDoc).toContain("Тема: Авто");
     expect(ruDoc).toContain("Вписать");
-    expect(ruDoc).toContain("Свернуть");
+    expect(ruDoc).toContain("Свернуть все ветки");
     expect(ruDoc).toContain('placeholder="Поиск по объектам..."');
     expect(ruDoc).toContain("Инспектор");
     expect(ruDoc).toContain("Выберите узел или связь для просмотра подробностей.");
@@ -448,7 +448,12 @@ describe("HTML viewer layout, initialSelection, headerMeta, locale, and structur
     const childHit = makeEl("rect", { class: "ld-hit", "data-locus-hit": "node:viewer" });
     for (const c of [rootObj, childObj, rootHit, childHit]) svg.appendChild(c);
 
-    const foldAllBtn = makeEl("button", { class: "ld-tb-btn", "data-ld-branches-toggle": "collapse" });
+    const foldAllBtn = makeEl("button", {
+      class: "ld-tb-btn ld-tb-round ld-tb-branch",
+      "data-ld-branches-toggle": "collapse",
+    });
+    const foldIcon = makeEl("svg", { class: "ld-tb-icon ld-tb-icon-collapse" });
+    foldAllBtn.appendChild(foldIcon);
     const roleChip = makeEl("button", { class: "ld-chip", "data-ld-role": "added" });
     roleChip.dataset.ldRole = "added";
     stage.appendChild(svg);
@@ -574,9 +579,12 @@ describe("HTML viewer layout, initialSelection, headerMeta, locale, and structur
     expect(dCont.hidden).toBe(true);
     expect(rootHit.classList.contains("ld-active")).toBe(false);
 
-    // Localized branch fold all and theme toggle
+    // Localized branch fold all (icon-only toolbar button preserves SVG children and updates aria-label/title)
     foldAllBtn.dispatchEvent("click");
-    expect(foldAllBtn.textContent).toBe("Развернуть");
+    expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("expand");
+    expect(foldAllBtn.getAttribute("aria-label")).toBe("Развернуть все ветки");
+    expect(foldAllBtn.getAttribute("title")).toBe("Развернуть все ветки");
+    expect(foldAllBtn.children).toHaveLength(1);
     expect(childObj.classList.contains("ld-folded")).toBe(true);
 
     themeBtn.dispatchEvent("click");
