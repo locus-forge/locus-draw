@@ -820,7 +820,8 @@ const VIEWER_SCRIPT = `(() => {
         const h = hitMap[pk];
         if (h) {
           sa(h, "aria-expanded", String(!off));
-          if (off) h.dataset.ldCollapsed = "true";
+          // A chevron already shows the folded state; keep the dashed outline for nodes without one.
+          if (off && !foldBtnMap[pk]) h.dataset.ldCollapsed = "true";
           else delete h.dataset.ldCollapsed;
         }
         const fb = foldBtnMap[pk];
@@ -855,7 +856,12 @@ const VIEWER_SCRIPT = `(() => {
     if (brB && brKeys.length) {
       on(brB, "click", () => {
         if (col.size) col.clear();
-        else for (const pk of brKeys) col.add(pk);
+        else {
+          // Keep top-level owners open so the first level stays visible, unless no owner is nested.
+          const nested = new Set(brKeys.flatMap((k) => brs[k]));
+          const targets = brKeys.some((k) => nested.has(k)) ? brKeys.filter((k) => nested.has(k)) : brKeys;
+          for (const pk of targets) col.add(pk);
+        }
         syncBrs();
       });
     }

@@ -328,10 +328,12 @@ describe("HTML viewer .ld-folded vertical reflow", () => {
     expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("expand");
     expect(foldAllBtn.getAttribute("aria-label")).toBe("Expand all branches");
     expect(foldAllBtn.getAttribute("title")).toBe("Expand all branches");
-    const [repoTop, repoBot] = artifact.pages[0].reflow!.branchSpans["node:repo"];
-    const repoDelta = Math.round((repoBot - repoTop) * 100) / 100;
-    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - repoDelta, 1);
-    expect(Number(frameRect.getAttribute("height"))).toBeCloseTo(origFrameHeight - repoDelta, 1);
+    // Fold all keeps the top-level owner open, so only the nested `src/` band collapses.
+    expect(svg.querySelector('[data-locus-hit="node:repo"]').getAttribute("aria-expanded")).toBe("true");
+    const [srcAllTop, srcAllBot] = artifact.pages[0].reflow!.branchSpans["node:src"];
+    const srcAllDelta = Math.round((srcAllBot - srcAllTop) * 100) / 100;
+    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - srcAllDelta, 1);
+    expect(Number(frameRect.getAttribute("height"))).toBeCloseTo(origFrameHeight - srcAllDelta, 1);
 
     foldAllBtn.dispatchEvent("click");
     expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("collapse");
@@ -894,12 +896,17 @@ describe("Horizontal tree fold controls and reflow", () => {
 
       foldAllBtn.dispatchEvent("click");
       expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("expand");
+      // Fold all keeps the root open and folds the nested owners, like collapsing b1 and b2 by hand.
       expect(parseTranslateY(rootEl)).toBe(0);
-      expect(b1El.classList.contains("ld-folded")).toBe(true);
-      expect(b2El.classList.contains("ld-folded")).toBe(true);
-      expect(b3El.classList.contains("ld-folded")).toBe(true);
-      // Root bottom is 190 vs treeBand bottom 340 -> shrinks by 150
-      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 150, 1);
+      expect(b1El.classList.contains("ld-folded")).toBe(false);
+      expect(b2El.classList.contains("ld-folded")).toBe(false);
+      expect(b3El.classList.contains("ld-folded")).toBe(false);
+      expect({
+        b2Y: parseTranslateY(b2El),
+        b3Y: parseTranslateY(b3El),
+        rootB3D: rootToB3.mainPath.getAttribute("d"),
+        vb: parseViewBox(svg),
+      }).toEqual(snapshotBothCollapsed);
 
       foldAllBtn.dispatchEvent("click");
       expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("collapse");
