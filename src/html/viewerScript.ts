@@ -152,7 +152,7 @@ const VIEWER_SCRIPT = `(() => {
     const [bx, by, bw, bh] = parseVb(svg, data.viewBox);
     let effBw = bw;
     let effBh = bh;
-    let savedZoom = null;
+    let manualCam = null;
     const origSvgW = ga(svg, "width");
     const origSvgH = ga(svg, "height");
     const origVbAttr = ga(svg, "viewBox");
@@ -257,7 +257,6 @@ const VIEWER_SCRIPT = `(() => {
     }
 
     function zoomBy(m) {
-      savedZoom = null;
       actualActive = false;
       actualPanned = false;
       const cx = cur.x + cur.w / 2;
@@ -267,20 +266,22 @@ const VIEWER_SCRIPT = `(() => {
       cur.x = cx - cur.w / 2;
       cur.y = cy - cur.h / 2;
       applyVb();
+      manualCam = Math.abs(cur.w - effBw) <= 0.01 ? null : { x: cur.x, y: cur.y, w: cur.w };
     }
 
     for (const b of qa(st, "[data-ld-zoom]")) {
       on(b, "click", () => {
-        savedZoom = null;
         const a = b.dataset.ldZoom;
         if (a === "in") zoomBy(1.25);
         else if (a === "out") zoomBy(0.8);
         else if (a === "fit") {
+          manualCam = null;
           actualActive = false;
           actualPanned = false;
           Object.assign(cur, { x: bx, y: by, w: effBw, h: effBh });
           applyVb();
         } else if (a === "actual") {
+          manualCam = null;
           const sw = stageContentWidth();
           if (sw > 0) lastSw = sw;
           const tw = Math.min(effBw, Math.max(1, sw || effBw));
@@ -313,12 +314,12 @@ const VIEWER_SCRIPT = `(() => {
         try { st.setPointerCapture?.(e.pointerId); } catch {}
       }
       if (drag.moved) {
-        savedZoom = null;
         if (actualActive) actualPanned = true;
         const r = svg.getBoundingClientRect();
         cur.x = drag.ox - dx * (cur.w / (r.width || 1));
         cur.y = drag.oy - dy * (cur.h / (r.height || 1));
         applyVb();
+        if (!actualActive) manualCam = { x: cur.x, y: cur.y, w: cur.w };
       }
     });
     const endDrag = (e) => {
@@ -694,32 +695,28 @@ const VIEWER_SCRIPT = `(() => {
       const changed = Math.abs(nextBw - effBw) > 0.01 || Math.abs(nextBh - effBh) > 0.01
         || (!active && (effBw !== bw || effBh !== bh));
       if (changed) {
-        const atFit = !savedZoom && effBw / cur.w <= 1.01;
-        if (!atFit && !savedZoom) {
-          savedZoom = { x: cur.x, y: cur.y, w: cur.w };
-        }
         effBw = active ? nextBw : bw;
         effBh = active ? nextBh : bh;
         if (origSvgW !== null) sa(svg, "width", active ? String(r2(effBw)) : origSvgW);
         if (origSvgH !== null) sa(svg, "height", active ? String(r2(effBh)) : origSvgH);
-        if (atFit) {
+        if (manualCam) {
+          cur.x = manualCam.x;
+          cur.y = manualCam.y;
+          cur.w = manualCam.w;
+          applyVb();
+        } else if (actualActive) {
+          const tw = Math.min(effBw, Math.max(1, stageContentWidth() || effBw));
+          if (effBw / tw > 1.01) applyActual(tw, actualPanned);
+          else {
+            Object.assign(cur, { x: bx, y: by, w: effBw, h: effBh });
+            applyVb();
+          }
+        } else {
           cur.x = bx;
           cur.y = by;
           cur.w = effBw;
           cur.h = effBh;
-        } else if (savedZoom) {
-          cur.x = savedZoom.x;
-          cur.y = savedZoom.y;
-          cur.w = savedZoom.w;
-        }
-        applyVb();
-        if (
-          savedZoom
-          && Math.abs(cur.w - savedZoom.w) <= 0.01
-          && Math.abs(cur.x - savedZoom.x) <= 0.01
-          && Math.abs(cur.y - savedZoom.y) <= 0.01
-        ) {
-          savedZoom = null;
+          applyVb();
         }
       }
     }

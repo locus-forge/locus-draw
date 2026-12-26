@@ -1983,6 +1983,33 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
     // Expanding A afterwards keeps the user's manual zoom width
     view.button("a").dispatchEvent("click");
     expect(parseViewBox(view.svg)[2]).toBeCloseTo(nestedZoomedVb[2], 2);
+
+    // Zoom +25%, pan to top-left, fold branch whose shrunk effBw stays within 1% of cur.w (no clamping),
+    // then expand -> manual zoom width is NOT mistaken for Fit and stays exact!
+    fitBtn.dispatchEvent("click");
+    const nearFitScene = new Scene({ target: "t3-html", seed: 28 });
+    const nr = nearFitScene.rect(100, 0, 120, 40);
+    const na = nearFitScene.rect(10, 100, 100, 40);
+    const na1 = nearFitScene.rect(0, 200, 175, 40); // band [0..175], folding na saves 75px (~20% of total ~380px)
+    const nb = nearFitScene.rect(210, 100, 125, 40);
+    nearFitScene.group([nr]).withBindingTarget(nr).withSemanticId({ kind: "node", id: "r", title: "R" });
+    nearFitScene.group([na]).withBindingTarget(na).withSemanticId({ kind: "node", id: "a", title: "A", parentId: "r" });
+    nearFitScene.group([na1]).withBindingTarget(na1).withSemanticId({ kind: "node", id: "a1", title: "A1", parentId: "a" });
+    nearFitScene.group([nb]).withBindingTarget(nb).withSemanticId({ kind: "node", id: "b", title: "B", parentId: "r" });
+    nearFitScene.line([[160, 40], [160, 58], [60, 100]], { roundness: null });
+    nearFitScene.line([[160, 40], [160, 58], [272.5, 100]], { roundness: null });
+    nearFitScene.line([[60, 140], [60, 158], [87.5, 200]], { roundness: null });
+    const nearDoc = createDomFromHtml(toHtmlDocument(nearFitScene.renderHtml({ title: "Near Fit" }).artifact, { target: "t3" }));
+    const nearSvg = nearDoc.querySelector("svg.ld-svg");
+    const nearStage = nearDoc.querySelector(".ld-stage");
+    nearDoc.querySelector('[data-ld-zoom="in"]').dispatchEvent("click");
+    nearStage.dispatchEvent("pointerdown", { button: 0, pointerId: 1, clientX: 50, clientY: 50 });
+    nearStage.dispatchEvent("pointermove", { pointerId: 1, clientX: 400, clientY: 400 });
+    nearStage.dispatchEvent("pointerup", { pointerId: 1 });
+    const nearZoomedW = parseViewBox(nearSvg)[2];
+    nearSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+    nearSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+    expect(parseViewBox(nearSvg)[2]).toBeCloseTo(nearZoomedW, 2);
   });
 
   it("binds mindMap secondaryEdges (arrow + label) so folding an endpoint hides both in horizontal and vertical modes", () => {
@@ -2137,6 +2164,42 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
         expect(dupExtra).toBeTruthy();
         expect(dupExtra.classList.contains("ld-folded")).toBe(true);
       }
+
+      // A user-named primary edge starting with "secondary-" still enables compact reflow
+      const userIdScene = new Scene({ target: "t3-html", seed: 36 });
+      const ur = userIdScene.rect(0, 40, 120, 40);
+      const ua = userIdScene.rect(200, 0, 120, 40);
+      const ua1 = userIdScene.rect(400, 0, 120, 80);
+      const ub = userIdScene.rect(200, 100, 120, 40);
+      userIdScene.group([ur]).withBindingTarget(ur).withSemanticId({ kind: "node", id: "r", title: "R" });
+      userIdScene.group([ua]).withBindingTarget(ua).withSemanticId({ kind: "node", id: "a", title: "A", parentId: "r" });
+      userIdScene.group([ua1]).withBindingTarget(ua1).withSemanticId({ kind: "node", id: "a1", title: "A1", parentId: "a" });
+      userIdScene.group([ub]).withBindingTarget(ub).withSemanticId({ kind: "node", id: "b", title: "B", parentId: "r" });
+      const eRA = userIdScene.line([[138, 60], [200, 20]], { roundness: null });
+      const eAA1 = userIdScene.line([[338, 20], [400, 40]], { roundness: null });
+      const eRB = userIdScene.line([[138, 60], [200, 120]], { roundness: null });
+      userIdScene.registerBinding({
+        target: { kind: "edge", id: "secondary-route" },
+        title: "Primary named secondary-route",
+        elementIds: [String(eRA.id)],
+        anchorId: String(eRA.id),
+        endpoints: { from: "r", to: "a" },
+      });
+      userIdScene.registerBinding({
+        target: { kind: "edge", id: "a-a1" },
+        title: "A->A1",
+        elementIds: [String(eAA1.id)],
+        anchorId: String(eAA1.id),
+        endpoints: { from: "a", to: "a1" },
+      });
+      userIdScene.registerBinding({
+        target: { kind: "edge", id: "r-b" },
+        title: "R->B",
+        elementIds: [String(eRB.id)],
+        anchorId: String(eRB.id),
+        endpoints: { from: "r", to: "b" },
+      });
+      expect(userIdScene.renderHtml({ title: "User Secondary ID" }).artifact.pages[0].reflow?.mode).toBe("horizontal");
 
       // Legacy v1 HtmlDiagramArtifact compatibility: raw space-separated data-ld-edge-ends with '%' and '%20' IDs
       // neither throws URIError on hydration nor corrupts literal '%20' node keys

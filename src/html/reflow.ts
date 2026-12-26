@@ -425,7 +425,7 @@ function matchUnboundTreeLine(
   foldControlSides: Readonly<Record<string, HtmlFoldControlSide>>,
   semantics: ResolvedBindings,
 ): { kind: "stem"; owner: string } | { kind: "edge"; from: string; to: string } | undefined {
-  if (el.points.length < 2) return undefined;
+  if (el.points.length < 2 || el.meta?.secondaryEdge === true) return undefined;
   const start = el.points[0];
   const end = el.points[el.points.length - 1];
 
@@ -624,14 +624,13 @@ function classifyTreeEdges(
   const claimedChildren = new Set<string>();
   for (const [edgeKey, endpoints] of Object.entries(semantics.edgeEndpoints)) {
     if (!Array.isArray(endpoints)) continue;
-    const bindingId = semantics.bindings.get(edgeKey)?.target.id ?? "";
-    const isSecondary = bindingId.startsWith("secondary-");
+    const ids = semantics.bindings.get(edgeKey)?.elementIds ?? [];
+    const isSecondary = ids.some((id) => elementById.get(id)?.meta?.secondaryEdge === true);
     const link = !isSecondary && endpoints.length === 2 ? parentLink(endpoints[0], endpoints[1]) : undefined;
     if (!link) {
       markCross(endpoints);
       continue;
     }
-    const ids = semantics.bindings.get(edgeKey)?.elementIds ?? [];
     const pts = linePoints(elementById, ids);
     const port = foldControls[link.from];
     const side = foldControlSides[link.from] ?? "right";

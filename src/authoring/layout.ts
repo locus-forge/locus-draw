@@ -1,6 +1,6 @@
 import type { NativeFixedPointBinding } from "./bindings.js";
 import { BLUE, GRAY } from "./colors.js";
-import { setElementFitOverflow } from "./htmlMeta.js";
+import { mergeElementMeta, setElementFitOverflow } from "./htmlMeta.js";
 import { nodeCard } from "./node.js";
 import { DEFAULT_ROUTED_CORNER_RADIUS, roundedPolyline, samePoint } from "./polyline.js";
 import type { Scene } from "./scene.js";
@@ -1858,6 +1858,7 @@ export function routeEdges(
       strokeWidth: options.strokeWidth ?? options.stroke_width ?? 1.5,
       dashed: kind !== "primary",
     });
+    mergeElementMeta(arrow, { secondaryEdge: true });
     const label = edge.label ? secondaryEdgeLabel(scene, edge.label, gutterX, route.labelY, lane, options.color ?? GRAY) : undefined;
     return { from: edge.from, to: edge.to, kind, arrow, label, lane };
   });
