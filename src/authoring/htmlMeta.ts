@@ -15,6 +15,7 @@ export interface ElementSemanticMeta {
   textRole?: ElementTextRole;
   sequenceText?: "message" | "note";
   sequenceContact?: true;
+  secondaryEdge?: true;
 }
 
 export interface AssetProvenanceMeta {

@@ -146,9 +146,9 @@ assert.ok(main.includes(`(${catalogPath})`), 'Link the complete catalog from the
 const catalog = await readFile(new URL(catalogPath, skill), 'utf8');
 const categoryRows = [...catalog.matchAll(/^\| <a id="([a-z0-9-]+)"><\/a>([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$/gm)];
 const categoryKeys = categoryRows.map(row => row[1]);
-// Diagram Design categories at 1acb877 plus the two-sided roadmap tree.
+// Diagram Design categories at 1acb877 plus the two-sided roadmap tree and the mind map.
 const expectedKeys = `architecture architecture-delta it-state flowchart sequence state er steps timeline git-graph
-swimlane quadrant radar polar loop nested tree roadmap-tree file-tree org-chart layers exploded axonometric-plan venn pyramid bar waterfall treemap heatmap line gantt scatter high-level process medallion
+swimlane quadrant radar polar loop nested tree roadmap-tree mind-map file-tree org-chart layers exploded axonometric-plan venn pyramid bar waterfall treemap heatmap line gantt scatter high-level process medallion
 data-flow dp-integration dp-security-matrix sankey fishbone wardley kanban journey service-blueprint deployment dependency
 uml-class story-map db-schema sbgn requirement-traceability event-modeling unit-grid schedule-network`.split(/\s+/);
 assert.deepEqual(categoryKeys.toSorted(), expectedKeys.toSorted(), 'Catalog categories must match the source keys.');
