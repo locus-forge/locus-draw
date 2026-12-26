@@ -691,35 +691,97 @@ const VIEWER_SCRIPT = `(() => {
     }
 
     function syncHorizontalReflow() {
-      const dyMap = Object.create(null);
-      function layoutNode(u, inheritedDy) {
-        const nd = hNodes[u];
-        if (!nd) return -Infinity;
-        dyMap[u] = inheritedDy;
-        const ownBot = nd.box[3] - inheritedDy;
-        if (col.has(u) || !Array.isArray(nd.children) || !nd.children.length) return ownBot;
-        let maxBot = ownBot;
-        let cumShift = inheritedDy;
-        for (const c of nd.children) {
-          const cnd = hNodes[c];
-          if (!cnd) continue;
-          const cBot = layoutNode(c, cumShift);
-          if (cBot > maxBot) maxBot = cBot;
-          const nextShift = cnd.band[1] - cBot;
-          if (nextShift > cumShift) cumShift = nextShift;
+      if (!col.size) {
+        for (const u of Object.keys(hNodeItems)) {
+          for (const item of hNodeItems[u]) setTx(item, 0);
         }
-        return maxBot;
+        for (const edge of hEdges) {
+          for (const g of hEdgeGroups[edge.key] || []) {
+            for (const mp of g.mainPaths) sa(mp.el, "d", mp.origD);
+            for (const hd of g.heads) setTx(hd, 0);
+            setTx(g, 0);
+          }
+          for (const lbl of hEdgeLabels[edge.key] || []) setTx(lbl, 0);
+        }
+        if (hOtherItems.length && hTreeBand) applyBandShift(hOtherItems, () => 0, false);
+        applyReflowHeight(0, false);
+        return;
       }
 
-      let rootCumShift = 0;
-      let maxTreeBot = -Infinity;
-      for (const rk of hRoots) {
-        const rnd = hNodes[rk];
-        if (!rnd) continue;
-        const rBot = layoutNode(rk, rootCumShift);
-        if (rBot > maxTreeBot) maxTreeBot = rBot;
-        const nextShift = rnd.band[1] - rBot;
-        if (nextShift > rootCumShift) rootCumShift = nextShift;
+      const dyMap = Object.create(null);
+      const effH = Object.create(null);
+      const childH = Object.create(null);
+      const dirty = Object.create(null);
+      const gapBetween = (a, b) => Math.max(0, hNodes[b].band[0] - hNodes[a].band[1]);
+
+      function measure(u) {
+        const nd = hNodes[u];
+        if (!nd) return 0;
+        const ownH = Math.max(0, nd.box[3] - nd.box[1]);
+        const kids = Array.isArray(nd.children) ? nd.children.filter((c) => own(hNodes, c)) : [];
+        if (col.has(u) || !kids.length) {
+          effH[u] = ownH;
+          childH[u] = 0;
+          dirty[u] = col.has(u);
+          return ownH;
+        }
+        let sum = 0;
+        let anyDirty = false;
+        for (let i = 0; i < kids.length; i++) {
+          if (i > 0) sum += gapBetween(kids[i - 1], kids[i]);
+          sum += measure(kids[i]);
+          if (dirty[kids[i]]) anyDirty = true;
+        }
+        childH[u] = sum;
+        dirty[u] = anyDirty;
+        effH[u] = anyDirty ? Math.max(ownH, sum) : Math.max(0, nd.band[1] - nd.band[0]);
+        return effH[u];
+      }
+
+      function shiftSubtree(u, delta) {
+        dyMap[u] = delta;
+        const nd = hNodes[u];
+        if (!nd || col.has(u) || !Array.isArray(nd.children)) return;
+        for (const c of nd.children) {
+          if (own(hNodes, c)) shiftSubtree(c, delta);
+        }
+      }
+
+      function place(u, bandTop) {
+        const nd = hNodes[u];
+        if (!nd) return;
+        if (!dirty[u]) {
+          shiftSubtree(u, nd.band[0] - bandTop);
+          return;
+        }
+        const ownH = Math.max(0, nd.box[3] - nd.box[1]);
+        const kids = Array.isArray(nd.children) ? nd.children.filter((c) => own(hNodes, c)) : [];
+        if (col.has(u) || !kids.length) {
+          dyMap[u] = nd.box[1] - bandTop;
+          return;
+        }
+        const uH = effH[u];
+        dyMap[u] = nd.box[1] - (bandTop + (uH - ownH) / 2);
+        let cursor = bandTop + (uH - childH[u]) / 2;
+        for (let i = 0; i < kids.length; i++) {
+          if (i > 0) cursor += gapBetween(kids[i - 1], kids[i]);
+          place(kids[i], cursor);
+          cursor += effH[kids[i]];
+        }
+      }
+
+      const validRoots = hRoots.filter((rk) => own(hNodes, rk));
+      let newTotalH = 0;
+      for (let i = 0; i < validRoots.length; i++) {
+        if (i > 0) newTotalH += gapBetween(validRoots[i - 1], validRoots[i]);
+        newTotalH += measure(validRoots[i]);
+      }
+      const startY = hTreeBand ? hTreeBand[0] : (validRoots.length ? hNodes[validRoots[0]].band[0] : 0);
+      let rootCursor = startY;
+      for (let i = 0; i < validRoots.length; i++) {
+        if (i > 0) rootCursor += gapBetween(validRoots[i - 1], validRoots[i]);
+        place(validRoots[i], rootCursor);
+        rootCursor += effH[validRoots[i]];
       }
 
       for (const u of Object.keys(hNodeItems)) {
@@ -763,7 +825,8 @@ const VIEWER_SCRIPT = `(() => {
         }
       }
 
-      const totalShift = hTreeBand && Number.isFinite(maxTreeBot) ? Math.max(0, hTreeBand[1] - maxTreeBot) : 0;
+      const origTotalH = hTreeBand ? hTreeBand[1] - hTreeBand[0] : 0;
+      const totalShift = hTreeBand ? Math.max(0, origTotalH - newTotalH) : 0;
       const active = totalShift > 0.01;
       if (hOtherItems.length && hTreeBand) {
         const s0 = hTreeBand[1] - totalShift;

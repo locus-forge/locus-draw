@@ -537,12 +537,12 @@ function computeHorizontalReflow(
     if (!treeNodeSet.has(owner)) continue;
     const box = nodeBoxes.get(owner)!;
     const band = bandMap.get(owner);
-    if (band && band[1] > box.bottom + 1) {
-      branchSpans[owner] = [r2(box.bottom), r2(band[1])];
+    if (band && (band[1] - band[0]) > (box.bottom - box.top) + 1) {
+      branchSpans[owner] = [r2(band[0]), r2(band[1])];
     }
   }
-  // If no branch has vertical extent below its own box (e.g. a single same-row chain),
-  // collapsing never shifts siblings vertically, so no reflow transform is needed.
+  // If no branch's subtree band is taller than the branch node itself (e.g. a single
+  // same-row chain), collapsing never changes vertical layout, so no reflow is needed.
   if (Object.keys(branchSpans).length === 0) return empty;
 
   const edges: HtmlHorizontalReflowEdge[] = [];

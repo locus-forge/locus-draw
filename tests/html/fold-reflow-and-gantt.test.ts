@@ -783,7 +783,7 @@ describe("Horizontal tree fold controls and reflow", () => {
     }
   });
 
-  it("reflows horizontal trees deterministically: fixes collapsed node & ancestors, shifts siblings below, re-routes edges from P, keeps stems, and restores exactly", () => {
+  it("compacts horizontal trees tightly with zero dead gaps: shrinks collapsed bands to own height, packs siblings with exact gaps, re-centers ancestors, re-routes edges from P, keeps stems, and restores exactly", () => {
     for (const bindEdges of [true, false]) {
       const { scene } = makeHorizontalMindMapScene({ bindEdges });
       const { artifact, diagnostics } = scene.renderHtml({ title: "Mind Map" });
@@ -807,7 +807,7 @@ describe("Horizontal tree fold controls and reflow", () => {
       const b1Stem = svg.querySelector('[data-ld-stem-owner="node:b1"]');
       const foldAllBtn = doc.querySelector("[data-ld-branches-toggle]");
 
-      // Locate Root->B2 and Root->B3 edge <g>s (bound or unbound)
+      // Locate Root->B1, Root->B2, Root->B3, and B2->C21 edge <g>s (bound or unbound)
       const findEdgePath = (from: string, to: string) => {
         const edgeMeta = artifact.pages[0].reflow!.edges!.find((e) => e.from === from && e.to === to)!;
         const groups = svg.querySelectorAll("[data-ld-edge]").filter((el: any) => el.getAttribute("data-ld-edge") === edgeMeta.key);
@@ -823,49 +823,53 @@ describe("Horizontal tree fold controls and reflow", () => {
       const origRootB3D = rootToB3.mainPath.getAttribute("d");
       const origB2C21D = b2ToC21.mainPath.getAttribute("d");
 
-      // 1. Collapse B1 (box=[30..70], band=[0..100] -> bottom shrinks from 100 to 70, delta = 30)
+      // 1. Collapse B1 (orig band=[0..100], own h=40 -> shrinks full 60px to [0..40], zero top gap!)
+      //    B2 subtree [120..280] packs tightly at [60..220] (gap=20, shift -60); B3 [300..340] -> [240..280] (-60).
+      //    Root re-centers over [0..280] -> y=[120..160] (orig [150..190], shift -30).
       b1Btn.dispatchEvent("click");
-      // Ancestor (root) and collapsed node (b1) + its stem stay in place
-      expect(parseTranslateY(rootEl)).toBe(0);
-      expect(parseTranslateY(b1El)).toBe(0);
-      expect(parseTranslateY(b1Stem)).toBe(0);
+      expect(parseTranslateY(rootEl)).toBe(-30);
+      expect(parseTranslateY(b1El)).toBe(-30);
+      expect(parseTranslateY(b1Stem)).toBe(-30);
       expect(b1Stem.classList.contains("ld-folded")).toBe(false);
 
-      // Branches below (b2, its chevron, its stem, its children c21..c23, and b3) shift up by 30
-      expect(parseTranslateY(b2El)).toBe(-30);
-      expect(parseTranslateY(b2Btn)).toBe(-30);
-      expect(parseTranslateY(b2Stem)).toBe(-30);
-      expect(parseTranslateY(c21El)).toBe(-30);
-      expect(parseTranslateY(b3El)).toBe(-30);
-      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 30, 1);
+      // Branches below (b2, its chevron, its stem, its children c21..c23, and b3) shift up by full 60px
+      expect(parseTranslateY(b2El)).toBe(-60);
+      expect(parseTranslateY(b2Btn)).toBe(-60);
+      expect(parseTranslateY(b2Stem)).toBe(-60);
+      expect(parseTranslateY(c21El)).toBe(-60);
+      expect(parseTranslateY(b3El)).toBe(-60);
+      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 60, 1);
 
-      // Root -> B1 untouched; Root -> B2 & Root -> B3 re-routed from P_root=(178,170) to shifted child left-middle
-      // with horizontal tangents: midX = (178 + 240) / 2 = 209
-      // B2 left-middle: 200 - 30 = 170; B3 left-middle: 320 - 30 = 290
+      // Root -> B1 moved identically (-30) -> rigid translate; Root -> B2 & Root -> B3 re-routed from
+      // shifted P_root=(178, 170-30=140) to shifted child left-middle (B2: 200-60=140, B3: 320-60=260), midX=209
+      expect(parseTranslateY(rootToB1.groups[0])).toBe(-30);
       expect(rootToB1.mainPath.getAttribute("d")).toBe(origRootB1D);
-      expect(rootToB2.mainPath.getAttribute("d")).toBe("M178 170C209 170 209 170 240 170");
-      expect(rootToB3.mainPath.getAttribute("d")).toBe("M178 170C209 170 209 290 240 290");
+      expect(rootToB2.mainPath.getAttribute("d")).toBe("M178 140C209 140 209 140 240 140");
+      expect(rootToB3.mainPath.getAttribute("d")).toBe("M178 140C209 140 209 260 240 260");
       if (bindEdges) {
         // Bound edge hit paths also update to match the re-routed curve
         expect(rootToB3.groups.length).toBe(2);
-        expect(rootToB3.groups[1].querySelector("path").getAttribute("d")).toBe("M178 170C209 170 209 290 240 290");
+        expect(rootToB3.groups[1].querySelector("path").getAttribute("d")).toBe("M178 140C209 140 209 260 240 260");
       }
-      // Rigidly shifted subtree edge B2 -> C21 translates by -30 cleanly
-      expect(parseTranslateY(b2ToC21.groups[0])).toBe(-30);
+      // Untouched subtree edge B2 -> C21 translates rigidly by -60 without losing original path
+      expect(parseTranslateY(b2ToC21.groups[0])).toBe(-60);
       expect(b2ToC21.mainPath.getAttribute("d")).toBe(origB2C21D);
 
-      // 2. While B1 is collapsed, ALSO collapse B2 (band=[120..280], box=[180..220], shifted by -30 -> bottom 190 vs orig 280 -> delta = 90)
+      // 2. While B1 is collapsed, ALSO collapse B2 (orig band=[120..280], own h=40 -> saves another 120px, total 180px!)
+      //    Packed rows: B1 [0..40], B2 [60..100], B3 [120..160] (exact 20px gaps, zero dead space!)
+      //    Root re-centers over [0..160] -> [60..100] (orig [150..190], shift -90)
       b2Btn.dispatchEvent("click");
-      // B2 stays at its current position (-30, no jump!); Root and B1 stay at 0; B3 shifts up by 90
-      expect(parseTranslateY(rootEl)).toBe(0);
-      expect(parseTranslateY(b1El)).toBe(0);
-      expect(parseTranslateY(b2El)).toBe(-30);
-      expect(parseTranslateY(b3El)).toBe(-90);
-      // Root -> B3 re-routes to B3 new left-middle: 320 - 90 = 230
-      expect(rootToB3.mainPath.getAttribute("d")).toBe("M178 170C209 170 209 230 240 230");
-      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 90, 1);
+      expect(parseTranslateY(rootEl)).toBe(-90);
+      expect(parseTranslateY(b1El)).toBe(-30);
+      expect(parseTranslateY(b2El)).toBe(-120);
+      expect(parseTranslateY(b3El)).toBe(-180);
+      // Root -> B3 re-routes from P_root(178, 80) to B3(240, 140)
+      expect(rootToB3.mainPath.getAttribute("d")).toBe("M178 80C209 80 209 140 240 140");
+      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 180, 1);
 
       const snapshotBothCollapsed = {
+        rootY: parseTranslateY(rootEl),
+        b1Y: parseTranslateY(b1El),
         b2Y: parseTranslateY(b2El),
         b3Y: parseTranslateY(b3El),
         rootB3D: rootToB3.mainPath.getAttribute("d"),
@@ -880,11 +884,18 @@ describe("Horizontal tree fold controls and reflow", () => {
       expect(rootToB3.mainPath.getAttribute("d")).toBe(origRootB3D);
 
       b2Btn.dispatchEvent("click");
-      // Collapsing B2 alone: B2 stays at 0, B3 shifts by 280 - 220 = 60
-      expect(parseTranslateY(b2El)).toBe(0);
-      expect(parseTranslateY(b3El)).toBe(-60);
+      // Collapsing B2 alone: B1 stays at [0..100] (0), B2 packs right below at [120..160] (-60, zero gap above B2!),
+      // B3 shifts up full 120px to [180..220] (-120), Root centers over [0..220] at [90..130] (-60)
+      expect(parseTranslateY(b1El)).toBe(0);
+      expect(parseTranslateY(b2El)).toBe(-60);
+      expect(parseTranslateY(b3El)).toBe(-120);
+      expect(parseTranslateY(rootEl)).toBe(-60);
+      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 120, 1);
+
       b1Btn.dispatchEvent("click");
       expect({
+        rootY: parseTranslateY(rootEl),
+        b1Y: parseTranslateY(b1El),
         b2Y: parseTranslateY(b2El),
         b3Y: parseTranslateY(b3El),
         rootB3D: rootToB3.mainPath.getAttribute("d"),
@@ -898,22 +909,32 @@ describe("Horizontal tree fold controls and reflow", () => {
 
       foldAllBtn.dispatchEvent("click");
       expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("expand");
-      // Fold all keeps the root open and folds the nested owners, like collapsing b1 and b2 by hand.
-      expect(parseTranslateY(rootEl)).toBe(0);
+      // Fold all keeps the root open and folds the nested owners, matching collapsing b1 and b2 by hand.
       expect(b1El.classList.contains("ld-folded")).toBe(false);
       expect(b2El.classList.contains("ld-folded")).toBe(false);
       expect(b3El.classList.contains("ld-folded")).toBe(false);
       expect({
+        rootY: parseTranslateY(rootEl),
+        b1Y: parseTranslateY(b1El),
         b2Y: parseTranslateY(b2El),
         b3Y: parseTranslateY(b3El),
         rootB3D: rootToB3.mainPath.getAttribute("d"),
         vb: parseViewBox(svg),
       }).toEqual(snapshotBothCollapsed);
 
+      // Collapsing root itself compacts root to [0..40] (orig [150..190], shift -150) and shrinks viewBox by 300px
+      const rootBtn = svg.querySelector('[data-ld-fold-btn="node:root"]');
+      rootBtn.dispatchEvent("click");
+      expect(parseTranslateY(rootEl)).toBe(-150);
+      expect(b1El.classList.contains("ld-folded")).toBe(true);
+      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 300, 1);
+
       foldAllBtn.dispatchEvent("click");
       expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("collapse");
+      expect(parseTranslateY(rootEl)).toBe(0);
       expect(parseTranslateY(b2El)).toBe(0);
       expect(parseTranslateY(b3El)).toBe(0);
+      expect(rootEl.getAttribute("transform")).toBeNull();
       expect(b2El.getAttribute("transform")).toBeNull();
       expect(b3El.getAttribute("transform")).toBeNull();
       expect(rootToB1.mainPath.getAttribute("d")).toBe(origRootB1D);
@@ -1021,36 +1042,44 @@ describe("Horizontal tree fold controls and reflow", () => {
     const b1ToC2Path = svg.querySelector('g[data-ld-edge="edge:b1-c2"]').querySelector("path");
     const rootToB2Path = svg.querySelector('g[data-ld-edge="edge:root-b2"]').querySelector("path");
 
-    // 1. Collapse grandchild C1 (band=[0..100] -> box=[30..70], delta = 30)
-    // Ancestors (root, b1) and c1 stay fixed; both sibling c2 and uncle b2 shift up by 30!
+    // 1. Collapse grandchild C1 (band=[0..100] -> own h=40 -> saves full 60px!)
+    //    C1 -> [0..40] (-30), C2 -> [60..100] (-60), B1 re-centers on [0..100] -> [30..70] (-30),
+    //    B2 -> [120..160] (-60), Root re-centers on [0..160] -> [60..100] (-30).
     c1Btn.dispatchEvent("click");
-    expect(parseTranslateY(rootEl)).toBe(0);
-    expect(parseTranslateY(b1El)).toBe(0);
-    expect(parseTranslateY(c1El)).toBe(0);
-    expect(parseTranslateY(c2El)).toBe(-30);
-    expect(parseTranslateY(b2El)).toBe(-30);
-    expect(b1ToC2Path.getAttribute("d")).toBe("M338 80C369 80 369 110 400 110");
-    expect(rootToB2Path.getAttribute("d")).toBe("M138 110C169 110 169 170 200 170");
-    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 30, 1);
-
-    // 2. While C1 is collapsed, collapse parent B1 (band=[0..160] -> box=[60..100], delta = 60, NO double-counting!)
-    b1Btn.dispatchEvent("click");
-    expect(parseTranslateY(rootEl)).toBe(0);
-    expect(parseTranslateY(b1El)).toBe(0);
+    expect(parseTranslateY(rootEl)).toBe(-30);
+    expect(parseTranslateY(b1El)).toBe(-30);
+    expect(parseTranslateY(c1El)).toBe(-30);
+    expect(parseTranslateY(c2El)).toBe(-60);
     expect(parseTranslateY(b2El)).toBe(-60);
-    expect(c1Btn.classList.contains("ld-folded")).toBe(true);
-    expect(rootToB2Path.getAttribute("d")).toBe("M138 110C169 110 169 140 200 140");
+    // B1 port (338, 80-30=50) -> C2 left-middle (400, 140-60=80)
+    expect(b1ToC2Path.getAttribute("d")).toBe("M338 50C369 50 369 80 400 80");
+    // Root port (138, 110-30=80) -> B2 left-middle (200, 200-60=140)
+    expect(rootToB2Path.getAttribute("d")).toBe("M138 80C169 80 169 140 200 140");
     expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 60, 1);
+
+    // 2. While C1 is collapsed, collapse parent B1 (band=[0..160] -> own h=40 -> saves full 120px, NO double-counting!)
+    //    B1 -> [0..40] (-60), B2 -> [60..100] (-120), Root re-centers on [0..100] -> [30..70] (-60).
+    b1Btn.dispatchEvent("click");
+    expect(parseTranslateY(rootEl)).toBe(-60);
+    expect(parseTranslateY(b1El)).toBe(-60);
+    expect(parseTranslateY(b2El)).toBe(-120);
+    expect(c1Btn.classList.contains("ld-folded")).toBe(true);
+    // Root port (138, 110-60=50) -> B2 left-middle (200, 200-120=80)
+    expect(rootToB2Path.getAttribute("d")).toBe("M138 50C169 50 169 80 200 80");
+    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 120, 1);
 
     // 3. Re-expand B1 while C1 stays collapsed -> exact Step 1 state!
     b1Btn.dispatchEvent("click");
     expect(c1Btn.classList.contains("ld-folded")).toBe(false);
-    expect(parseTranslateY(c2El)).toBe(-30);
-    expect(parseTranslateY(b2El)).toBe(-30);
-    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 30, 1);
+    expect(parseTranslateY(rootEl)).toBe(-30);
+    expect(parseTranslateY(b1El)).toBe(-30);
+    expect(parseTranslateY(c2El)).toBe(-60);
+    expect(parseTranslateY(b2El)).toBe(-60);
+    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 60, 1);
 
     // 4. Re-expand C1 -> exact original viewBox and coordinates!
     c1Btn.dispatchEvent("click");
+    expect(parseTranslateY(rootEl)).toBe(0);
     expect(parseTranslateY(c2El)).toBe(0);
     expect(parseTranslateY(b2El)).toBe(0);
     expect(parseViewBox(svg)).toEqual(origVb);
@@ -1400,11 +1429,13 @@ describe("Folding a real layout.mindMap", () => {
 
     view.button("a").dispatchEvent("click");
     const shift = -parseTranslateY(view.nodeEl("b"));
+    const topicShift = -parseTranslateY(view.nodeEl("topic"));
     expect(shift).toBeGreaterThan(0);
-    // Topic -> Beta is re-routed: the same stem, then one cubic from the port to Beta's moved left-middle.
-    const port = topic.right + 18, y0 = topic.top + topic.height / 2, y1 = b.top + b.height / 2 - shift, mid = (port + b.left) / 2;
+    // Topic -> Beta is re-routed: Topic's shifted stem, then one cubic from the port to Beta's moved left-middle.
     const r = (n: number) => Math.round(n * 100) / 100;
-    expect(path("b").getAttribute("d")).toBe(`${stemOf(topic)}C${r(mid)} ${y0} ${r(mid)} ${r(y1)} ${b.left} ${r(y1)}`);
+    const port = topic.right + 18, y0 = topic.top + topic.height / 2 - topicShift, y1 = b.top + b.height / 2 - shift, mid = (port + b.left) / 2;
+    const shiftedStem = `M${r(topic.right)} ${r(y0)}L${r(port)} ${r(y0)}`;
+    expect(path("b").getAttribute("d")).toBe(`${shiftedStem}C${r(mid)} ${r(y0)} ${r(mid)} ${r(y1)} ${b.left} ${r(y1)}`);
     // Beta stays expanded: its own edge moves rigidly and keeps Beta's stem.
     expect(path("b1").getAttribute("d")).toBe(originalB1);
     expect(parseTranslateY(view.edgeTo("b1"))).toBe(-shift);
