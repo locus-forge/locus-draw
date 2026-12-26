@@ -1,9 +1,9 @@
-import { Parser, HtmlRenderer } from "commonmark";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertPng, catalogResources, collectCatalogFiles, embedFiles, slugifyHeading } from "./catalog-files.mjs";
 
 export const REPO_ROOT = resolve(fileURLToPath(new URL("../../", import.meta.url)));
 export const GENERATED_DOCS_CATALOG_PATHS = Object.freeze([
@@ -12,7 +12,6 @@ export const GENERATED_DOCS_CATALOG_PATHS = Object.freeze([
   "docs/catalog/index.html",
 ]);
 
-const PNG_HEADER = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const ASSET_NAME = Object.freeze({ plantuml: "plantuml.puml", js: "draw-code.mjs" });
 const ROUTE_DIR = Object.freeze({ plantuml: "diagrams-plantuml", js: "diagrams-js" });
 function toPosix(filePath) {
@@ -47,15 +46,6 @@ function resolveContainedPath(baseDir, relPath, context, { mustExist = true } = 
   return resolvedTarget;
 }
 
-function slugifyHeading(heading) {
-  return heading
-    .toLowerCase()
-    .replace(/[`'"’]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
-}
-
 function titleFromStem(stem) {
   return stem
     .split("-")
@@ -78,13 +68,6 @@ function uniqueSorted(values) {
   return [...new Set(values.map((v) => v.trim()).filter(Boolean))].sort((a, b) =>
     a.localeCompare(b, "en"),
   );
-}
-
-function assertPng(bytes, label) {
-  if (bytes.length < 24 || !bytes.subarray(0, 8).equals(PNG_HEADER)) {
-    throw new Error(`Invalid PNG header for ${label}`);
-  }
-  return bytes;
 }
 
 function parseExcalidrawScene(sceneText, label) {
@@ -242,11 +225,11 @@ async function readType(root, route, slug, source, sourceText, reference) {
     if (command.includes("--funnel") !== (stem === "funnel")) throw new Error(`Wrong command in ${pagePath}`);
     const table = (i ? section : page.split("\n## ")[0]);
     checkLinks(table, pagePath, `assets/types/${slug}/${stem}`, source, { column: i ? label : name, reference });
-    return { stem, label, pagePath, command, section };
+    return { stem, label, pagePath, command };
   });
 }
 
-async function readPatterns(root, skillRoot, sources, images, scenes) {
+async function readPatterns(root, skillRoot, skillFiles) {
   const patterns = [];
   const topics = [
     ["common-cases", null, "Common cases"],
@@ -279,12 +262,12 @@ async function readPatterns(root, skillRoot, sources, images, scenes) {
       });
       const command = commandFor(section, sourceSkillPath, guidePath);
       const source = await readUtf8Lf(join(skillRoot, sourceSkillPath));
-      sources.set(sourceSkillPath, source);
-      images.set(pngSkillPath, assertPng(await readFile(join(skillRoot, pngSkillPath)), pngSkillPath));
+      skillFiles.set(sourceSkillPath, source);
+      skillFiles.set(pngSkillPath, assertPng(await readFile(join(skillRoot, pngSkillPath)), pngSkillPath));
       if (sceneSkillPath) {
         const scene = await readUtf8Lf(join(skillRoot, sceneSkillPath));
         parseExcalidrawScene(scene, sceneSkillPath);
-        scenes.set(sceneSkillPath, scene);
+        skillFiles.set(sceneSkillPath, scene);
       }
       const js = filename.endsWith(".mjs");
       const apiHints = js ? extractJsApiHints(source) : extractPlantumlApiHints(source);
@@ -292,7 +275,6 @@ async function readPatterns(root, skillRoot, sources, images, scenes) {
       if (patterns.some(item => item.key === key)) throw new Error(`Duplicate pattern ${key}`);
       patterns.push({
         key, name, group, description, guidePath, guideAnchor: topic ? slugifyHeading(name) : "",
-        guideMarkdown: "# " + section, filename, sourceSkillPath, pngSkillPath, sceneSkillPath,
         sourcePath: `skills/locus-draw/${sourceSkillPath}`, pngPath: `skills/locus-draw/${pngSkillPath}`,
         scenePath: sceneSkillPath && `skills/locus-draw/${sceneSkillPath}`,
         command, writesPng: !js || /scene\.export\(/.test(source), supportsHtmlExport: js,
@@ -304,7 +286,7 @@ async function readPatterns(root, skillRoot, sources, images, scenes) {
     const path = `assets/${toPosix(file)}`;
     if (/\.(?:png|excalidraw|puml|mjs)$/.test(path) &&
         !["assets/locus-map.puml", "assets/common-cases/measure.mjs"].includes(path) &&
-        !sources.has(path) && !images.has(path) && !scenes.has(path)) {
+        !skillFiles.has(path)) {
       throw new Error(`Unassociated skill asset ${path}`);
     }
   }
@@ -453,7 +435,25 @@ async function discoverLibrariesAndPacks(root) {
   const customRoot = join(root, "examples/custom-libraries");
   const libraries = [];
   const customPacks = [];
-  if (!existsSync(customRoot)) return { libraries, customPacks };
+  const icons = {};
+  if (!existsSync(customRoot)) return { libraries, customPacks, icons };
+
+  // The public v1 index keeps its small sample. The viewer can browse the full pack.
+  function indexPack(dir, assets) {
+    const manifestPath = toPosix(relative(root, join(dir, "manifest.json")));
+    icons[manifestPath] = assets.map((asset) => {
+      const path = resolveContainedPath(dir, asset.filename, `${manifestPath} asset "${asset.id}"`);
+      if (!/\.(svg|png)$/i.test(path)) throw new Error(`Unsupported icon in ${manifestPath}: ${asset.filename}`);
+      return {
+        id: asset.id,
+        label: asset.label ?? asset.name ?? asset.id,
+        path: toPosix(relative(root, path)),
+        group: asset.group ?? "",
+        keywords: asset.keywords ?? [],
+      };
+    });
+    return icons[manifestPath].slice(0, 8).map(({ id, label, path }) => ({ id, label, path }));
+  }
 
   const entries = (await readdir(customRoot, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
@@ -488,18 +488,7 @@ async function discoverLibrariesAndPacks(root) {
           description = packManifest.description ?? "";
           assetCount = assets.length;
           groups = uniqueSorted(assets.map((asset) => asset.group ?? "").filter(Boolean));
-          sampleAssets = assets.slice(0, 8).map((asset) => {
-            const assetAbs = resolveContainedPath(
-              packDir,
-              asset.filename,
-              `${packRelDir}/manifest.json asset "${asset.id}"`,
-            );
-            return {
-              id: asset.id,
-              label: asset.label ?? asset.name ?? asset.id,
-              path: toPosix(relative(root, assetAbs)),
-            };
-          });
+          sampleAssets = indexPack(packDir, assets);
         }
         packs.push({
           name: packDef.name,
@@ -608,18 +597,7 @@ async function discoverLibrariesAndPacks(root) {
       const assets = Array.isArray(packManifest.assets) ? packManifest.assets : [];
       const packName = packManifest.pack ?? entry.name;
       const groups = uniqueSorted(assets.map((asset) => asset.group ?? "").filter(Boolean));
-      const sampleAssets = assets.slice(0, 8).map((asset) => {
-        const assetAbs = resolveContainedPath(
-          dir,
-          asset.filename,
-          `${relDir}/manifest.json asset "${asset.id}"`,
-        );
-        return {
-          id: asset.id,
-          label: asset.label ?? asset.name ?? asset.id,
-          path: toPosix(relative(root, assetAbs)),
-        };
-      });
+      const sampleAssets = indexPack(dir, assets);
       const apiHints = uniqueSorted([
         `AssetRegistry.loadPack("${packName}")`,
         `locus-draw assets --pack ${packName} list`,
@@ -644,28 +622,7 @@ async function discoverLibrariesAndPacks(root) {
     }
   }
 
-  return { libraries, customPacks };
-}
-
-function createGuideRenderer() {
-  const parser = new Parser();
-  const renderer = new HtmlRenderer({ safe: true });
-  return function renderGuide(markdown) {
-    const document = parser.parse(markdown);
-    const walker = document.walker();
-    const references = [];
-    let event;
-    while ((event = walker.next())) {
-      if (event.entering && ["link", "image"].includes(event.node.type)) {
-        references.push(event.node);
-      }
-    }
-    for (const node of references.reverse()) {
-      while (node.firstChild) node.insertBefore(node.firstChild);
-      node.unlink();
-    }
-    return { markdown, html: renderer.render(document) };
-  };
+  return { libraries, customPacks, icons };
 }
 
 export async function collectCatalogData({ root = REPO_ROOT } = {}) {
@@ -684,10 +641,7 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
   const categories = [];
   const families = [];
   const declaredRoutes = { plantuml: new Set(), js: new Set() };
-  const routeGuidesMarkdown = new Map();
-  const sourcesByPath = new Map();
-  const pngBytesByPath = new Map();
-  const sceneTextByPath = new Map();
+  const skillFiles = new Map();
 
   let currentFamily = "";
   for (const line of diagramTypesMarkdown.split("\n")) {
@@ -734,7 +688,6 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
         const guideAbsPath = join(refsRoot, relRefPath);
         const guideRepoPath = `skills/locus-draw/references/${relRefPath}`;
         const doc = await readUtf8(guideAbsPath);
-        routeGuidesMarkdown.set(relRefPath, doc);
 
         const whenToUseRaw = readSection(doc, "When to use it");
         const whenToUse = normalizeInlineMarkdown(whenToUseRaw);
@@ -748,7 +701,7 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
         const sourceSkillPath = `assets/types/${slug}/${filename}`;
         const sourceRepoPath = `skills/locus-draw/${sourceSkillPath}`;
         const sourceText = await readUtf8(join(assetDir, filename));
-        sourcesByPath.set(sourceSkillPath, sourceText);
+        skillFiles.set(sourceSkillPath, sourceText);
 
         const routeApiHints =
           route === "js"
@@ -757,7 +710,6 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
         for (const hint of routeApiHints) categoryApiHints.add(hint);
 
         const versions = await readType(resolvedRoot, route, slug, sourceSkillPath, sourceText, guideRepoPath);
-        routeGuidesMarkdown.set(relRefPath, doc + "\n" + versions[0].section);
         for (const { stem, label, command, pagePath } of versions) {
           const caseKey = stem === "funnel" ? slug + "/funnel" : slug;
           if (!cases.has(caseKey)) {
@@ -775,21 +727,17 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
           const sceneText = await readUtf8(join(assetDir, `${stem}.excalidraw`));
           parseExcalidrawScene(sceneText, sceneRepoPath);
 
-          pngBytesByPath.set(pngSkillPath, pngBytes);
-          sceneTextByPath.set(sceneSkillPath, sceneText);
+          skillFiles.set(pngSkillPath, pngBytes);
+          skillFiles.set(sceneSkillPath, sceneText);
 
           example[route] = {
             slug,
             stem: `${slug}-${stem}`,
             filename,
-            guideRelPath: relRefPath,
             guidePath: guideRepoPath,
             pagePath,
-            sourceSkillPath,
             sourcePath: sourceRepoPath,
-            pngSkillPath,
             pngPath: pngRepoPath,
-            sceneSkillPath,
             scenePath: sceneRepoPath,
             command,
             whenToUse,
@@ -875,10 +823,10 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
     }
   }
 
-  const commonCases = await readPatterns(resolvedRoot, skillRoot, sourcesByPath, pngBytesByPath, sceneTextByPath);
+  const commonCases = await readPatterns(resolvedRoot, skillRoot, skillFiles);
 
   const renderers = buildRenderers({ javascriptAuthoring, transferGuide, packageContract });
-  const { libraries, customPacks } = await discoverLibrariesAndPacks(resolvedRoot);
+  const { libraries, customPacks, icons } = await discoverLibrariesAndPacks(resolvedRoot);
 
   return {
     root: resolvedRoot,
@@ -897,13 +845,7 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
       libraries: libraries.length,
       customPacks: customPacks.length,
     },
-    internal: {
-      transferGuide,
-      routeGuidesMarkdown,
-      sourcesByPath,
-      pngBytesByPath,
-      sceneTextByPath,
-    },
+    internal: { skillFiles, icons },
   };
 }
 
@@ -979,16 +921,21 @@ export function buildDocsCatalogPayload(data) {
   };
 }
 
-export async function renderDocsCatalog(data, { root = REPO_ROOT } = {}) {
+export async function renderDocsCatalog(data, {
+  root = data.root ?? REPO_ROOT,
+  resources = catalogResources(data, "docs"),
+} = {}) {
   const payload = buildDocsCatalogPayload(data);
   const catalogJson = `${JSON.stringify(payload, null, 2).normalize("NFC")}\n`;
   const templatePath = join(resolve(root), "scripts/skill-catalog/docs-catalog.html");
   const template = await readUtf8Lf(templatePath);
-  const embeddedJson = JSON.stringify(payload).normalize("NFC").replaceAll("<", "\\u003c");
-  if (!template.includes("/* CATALOG_DATA */")) {
-    throw new Error(`Missing /* CATALOG_DATA */ placeholder in ${templatePath}`);
+  const slots = { CATALOG_DATA: payload, CATALOG_RESOURCES: resources };
+  for (const name of Object.keys(slots)) {
+    if (!template.includes(`/* ${name} */`)) throw new Error(`Missing ${name} placeholder in ${templatePath}`);
   }
-  const indexHtml = template.replace("/* CATALOG_DATA */", () => embeddedJson).normalize("NFC");
+  // Replace both slots in one pass. Embedded sources can themselves contain a slot or </script>.
+  const indexHtml = template.replace(/\/\* (CATALOG_DATA|CATALOG_RESOURCES) \*\//g,
+    (_, name) => JSON.stringify(slots[name]).replaceAll("<", "\\u003c")).normalize("NFC");
   return { payload, catalogJson, indexHtml };
 }
 
@@ -1078,143 +1025,8 @@ export async function generateStandaloneCatalog({
   const resolvedRoot = resolve(root);
   const output = outputPath ? resolve(outputPath) : resolveDefaultReportOutput(resolvedRoot);
   const data = await collectCatalogData({ root: resolvedRoot });
-  const renderGuide = createGuideRenderer();
-  const { transferGuide, routeGuidesMarkdown, sourcesByPath, pngBytesByPath, sceneTextByPath } =
-    data.internal;
-
-  const nativeGuide = renderGuide(
-    "# Native PNG\n\n" + readSection(transferGuide, "Native PNG"),
-  );
-  const guides = {};
-  for (const [relPath, markdown] of routeGuidesMarkdown) {
-    guides[relPath] = renderGuide(markdown);
-  }
-  const sources = Object.fromEntries(sourcesByPath.entries());
-
-  const categories = [];
-  // Keep compatibility starters available without inventing a saved scene.
-  for (const item of data.commonCases) {
-    const guideKey = `common-cases/${item.key}`;
-    guides[guideKey] = renderGuide(item.guideMarkdown);
-    categories.push({
-      key: `pattern-${item.key}`,
-      name: item.name,
-      family: "Authoring patterns",
-      description: item.description,
-      apiHints: item.apiHints,
-      searchText: item.searchText,
-      examples: [
-        {
-          label: item.name,
-          [item.filename.endsWith(".mjs") ? "js" : "draw"]: {
-            sourcePath: item.sourceSkillPath,
-            guide: guideKey,
-            guideDisplayPath: item.guidePath + (item.guideAnchor ? `#${item.guideAnchor}` : ""),
-            filename: item.filename,
-            stem: item.key,
-            command: item.command,
-            png: pngBytesByPath.get(item.pngSkillPath).toString("base64"),
-            scene: sceneTextByPath.get(item.sceneSkillPath),
-            writesPng: item.writesPng,
-          },
-        },
-      ],
-    });
-  }
-
-  for (const cat of data.categories) {
-    const examples = [];
-    for (const ex of cat.examples) {
-      const entry = { label: ex.label };
-      if (ex.plantuml) {
-        const p = ex.plantuml;
-        entry.draw = {
-          sourcePath: p.sourceSkillPath,
-          guide: p.guideRelPath,
-          guideDisplayPath: p.guidePath,
-          filename: p.filename,
-          stem: p.stem,
-          command: p.command,
-          png: pngBytesByPath.get(p.pngSkillPath).toString("base64"),
-          scene: sceneTextByPath.get(p.sceneSkillPath),
-        };
-        if (withPlantuml) {
-          const assetDir = join(resolvedRoot, "skills/locus-draw/assets/types", p.slug);
-          const nativeBytes = assertPng(
-            execFileSync(plantumlCommand, ["--no-error-image", "-tpng", "-pipe"], {
-              cwd: assetDir,
-              input: sourcesByPath.get(p.sourceSkillPath),
-              maxBuffer: 16 * 1024 * 1024,
-              timeout: 60_000,
-            }),
-            `${p.slug}-native`,
-          );
-          entry.native = {
-            sourcePath: p.sourceSkillPath,
-            guide: p.guideRelPath,
-            guideDisplayPath: p.guidePath,
-            filename: p.filename,
-            stem: `${p.slug}-native`,
-            png: nativeBytes.toString("base64"),
-            command: `plantuml --no-error-image -tpng -pipe < ${p.filename} > ${p.slug}-native.png`,
-          };
-        }
-      }
-      if (ex.js) {
-        const j = ex.js;
-        entry.js = {
-          sourcePath: j.sourceSkillPath,
-          guide: j.guideRelPath,
-          guideDisplayPath: j.guidePath,
-          filename: j.filename,
-          stem: j.stem,
-          command: j.command,
-          png: pngBytesByPath.get(j.pngSkillPath).toString("base64"),
-          scene: sceneTextByPath.get(j.sceneSkillPath),
-        };
-      }
-      examples.push(entry);
-    }
-
-    categories.push({
-      key: cat.key,
-      name: cat.name,
-      family: cat.family,
-      description: cat.readerQuestion,
-      whenToUse: cat.whenToUse,
-      apiHints: cat.apiHints,
-      searchText: cat.searchText,
-      examples,
-    });
-  }
-
-  const templatePath = join(resolvedRoot, "scripts/skill-catalog/comparison.html");
-  const template = await readUtf8Lf(templatePath);
-  const payload = JSON.stringify({
-    withPlantuml,
-    counts: data.counts,
-    categories,
-    sources,
-    guides,
-    nativeGuide,
-    renderers: data.renderers,
-    libraries: data.libraries,
-    customPacks: data.customPacks,
-  })
-    .normalize("NFC")
-    .replaceAll("<", "\\u003c");
-
-  if (!template.includes("/* CATALOG_DATA */")) {
-    throw new Error(`Missing /* CATALOG_DATA */ placeholder in ${templatePath}`);
-  }
-  await writeAtomic(
-    output,
-    template.replace("/* CATALOG_DATA */", () => payload).normalize("NFC"),
-  );
-
-  return {
-    output,
-    withPlantuml,
-    counts: data.counts,
-  };
+  const bundle = await collectCatalogFiles(data, { withPlantuml, plantumlCommand });
+  const { indexHtml } = await renderDocsCatalog(data, { resources: embedFiles(data, bundle) });
+  await writeAtomic(output, indexHtml);
+  return { output, withPlantuml, counts: data.counts };
 }

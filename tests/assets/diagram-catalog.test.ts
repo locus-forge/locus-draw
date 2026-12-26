@@ -1,4 +1,5 @@
 import {
+  appendFileSync,
   cpSync,
   existsSync,
   mkdtempSync,
@@ -39,6 +40,13 @@ function createFixtureCheckout(): string {
     cpSync(join(REPO_ROOT, rel), join(root, rel), { recursive: true });
   }
   return root;
+}
+
+function readCatalogBlock(html: string, id: string) {
+  const marker = `<script type="application/json" id="${id}">`;
+  const start = html.indexOf(marker);
+  expect(start, id).toBeGreaterThan(-1);
+  return JSON.parse(html.slice(start + marker.length, html.indexOf("</script>", start)));
 }
 
 afterEach(() => {
@@ -276,12 +284,75 @@ describe("diagram catalog generation", () => {
     expect(result.withPlantuml).toBe(false);
     const html = readFileSync(outFile, "utf8");
     expect(html).toContain('<html lang="en">');
-    expect(html).toContain("Locus Draw Diagram Comparison Catalog");
+    expect(html).toContain("Locus Draw Diagram Catalog");
     expect(html).not.toContain("Каталог диаграмм");
     expect(html).toContain("data:image/png;base64,");
     expect(html).toContain("compact-tree-open-leaf");
     expect(html).toContain("football-tactics");
     expect(html).toContain("scene.writeHtml");
+
+    // T3 sizes its frame to the content. A height tied to that viewport causes a resize loop.
+    const styles = html.split("<style>")[1].split("</style>")[0];
+    expect(styles).not.toMatch(/\d+(?:d|l|s)?vh\b/);
+    const docs = readFileSync(join(REPO_ROOT, "docs/catalog/index.html"), "utf8");
+    const catalog = readCatalogBlock(html, "catalog-data");
+    expect(catalog).toEqual(readCatalogBlock(docs, "catalog-data"));
+    const resources = readCatalogBlock(html, "catalog-resources");
+    const local = readCatalogBlock(docs, "catalog-resources");
+    expect(local).toMatchObject({ mode: "docs", urls: {}, texts: {}, native: {} });
+    expect(resources.mode).toBe("standalone");
+    expect(resources.native).toEqual({});
+    expect(resources.icons).toEqual(local.icons);
+    const original = (path: string) => readFileSync(join(REPO_ROOT, path), "utf8").replace(/\r\n?/g, "\n");
+    const bytes = (path: string) => Buffer.from(resources.urls[path].split(",")[1], "base64");
+
+    const routes = catalog.categories.flatMap((category) => category.examples.flatMap(
+      (example) => [example.plantuml, example.js].filter(Boolean),
+    ));
+    for (const entry of [...routes, ...catalog.commonCases]) {
+      expect(resources.texts[entry.sourcePath], entry.sourcePath).toBe(original(entry.sourcePath));
+      expect(bytes(entry.pngPath).equals(readFileSync(join(REPO_ROOT, entry.pngPath))), entry.pngPath).toBe(true);
+      if (entry.scenePath) {
+        expect(bytes(entry.scenePath).toString(), entry.scenePath).toBe(original(entry.scenePath));
+      }
+      if (entry.pagePath) expect(resources.guides[entry.pagePath]).toContain("<h1");
+    }
+    expect(catalog.commonCases.filter((item) => !item.scenePath)).toHaveLength(5);
+    for (const entry of [...routes, ...catalog.commonCases, ...catalog.renderers]) {
+      expect(resources.texts[entry.guidePath]).toBe(original(entry.guidePath));
+      if (entry.guideAnchor) expect(resources.guides[entry.guidePath]).toContain(`data-section="${entry.guideAnchor}"`);
+    }
+    for (const library of catalog.libraries) {
+      expect(resources.texts[library.manifestPath]).toBe(original(library.manifestPath));
+      for (const example of library.examples) expect(resources.texts[example.path]).toBe(original(example.path));
+    }
+    for (const pack of [...catalog.customPacks, ...catalog.libraries.flatMap((lib) => lib.packs)]) {
+      const icons = resources.icons[pack.manifestPath];
+      expect(icons).toHaveLength(pack.assetCount);
+      expect(pack.sampleAssets).toHaveLength(Math.min(8, icons.length));
+      for (const icon of icons) {
+        expect(bytes(icon.path).equals(readFileSync(join(REPO_ROOT, icon.path))), icon.path).toBe(true);
+      }
+    }
+  });
+
+  it("keeps script delimiters inert and rejects unsafe icons beyond the samples before replacing a report", async () => {
+    const root = createFixtureCheckout();
+    const outputPath = join(root, "catalog.html");
+    const readme = "examples/custom-libraries/football-tactics/README.md";
+    const markup = '</script><script>alert("test")</script> /* CATALOG_RESOURCES */';
+    appendFileSync(join(root, readme), "\n\n" + markup);
+    await generateStandaloneCatalog({ root, outputPath });
+    const html = readFileSync(outputPath, "utf8");
+    expect(html).not.toContain(markup);
+    const resources = readCatalogBlock(html, "catalog-resources");
+    expect(resources.texts[readme]).toContain(markup);
+    expect(resources.guides[readme]).not.toMatch(/<script|<img|<a /i);
+
+    const icons = resources.icons["examples/custom-libraries/business-pack/manifest.json"];
+    writeFileSync(join(root, icons.at(-1).path), '<svg viewBox="0 0 10 10" onload="bad()"></svg>');
+    await expect(generateStandaloneCatalog({ root, outputPath })).rejects.toThrow(/Invalid catalog SVG/);
+    expect(readFileSync(outputPath, "utf8") === html).toBe(true);
   });
 
   it("rejects ambiguous commands, unlinked scenes and unexplained source lines", async () => {
