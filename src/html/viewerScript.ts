@@ -163,6 +163,7 @@ const VIEWER_SCRIPT = `(() => {
       ? data.readingStart.map(Number) : null;
     let actualActive = false;
     let actualPanned = false;
+    let actualPan = null;
     let lastSw = 0;
     let syncingLayout = false;
     const fitB = q(st, '[data-ld-zoom="fit"]');
@@ -200,7 +201,10 @@ const VIEWER_SCRIPT = `(() => {
       const th = tw * (effBh / effBw);
       let nx;
       let ny;
-      if (keepCenter) {
+      if (keepCenter && actualPan) {
+        nx = actualPan.x + (actualPan.w - tw) / 2;
+        ny = actualPan.y + (actualPan.h - th) / 2;
+      } else if (keepCenter) {
         nx = cur.x + cur.w / 2 - tw / 2;
         ny = cur.y + cur.h / 2 - th / 2;
       } else if (readStart) {
@@ -242,6 +246,7 @@ const VIEWER_SCRIPT = `(() => {
           if (effBw / tw <= 1.01) {
             actualActive = false;
             actualPanned = false;
+            actualPan = null;
             Object.assign(cur, { x: bx, y: by, w: effBw, h: effBh });
             applyVb();
           } else if (Math.abs(cur.w - tw) > 0.5) {
@@ -259,6 +264,7 @@ const VIEWER_SCRIPT = `(() => {
     function zoomBy(m) {
       actualActive = false;
       actualPanned = false;
+      actualPan = null;
       const cx = cur.x + cur.w / 2;
       const cy = cur.y + cur.h / 2;
       cur.w = effBw / clamp((effBw / cur.w) * m, 1, 8);
@@ -278,6 +284,7 @@ const VIEWER_SCRIPT = `(() => {
           manualCam = null;
           actualActive = false;
           actualPanned = false;
+          actualPan = null;
           Object.assign(cur, { x: bx, y: by, w: effBw, h: effBh });
           applyVb();
         } else if (a === "actual") {
@@ -286,6 +293,7 @@ const VIEWER_SCRIPT = `(() => {
           if (sw > 0) lastSw = sw;
           const tw = Math.min(effBw, Math.max(1, sw || effBw));
           actualPanned = false;
+          actualPan = null;
           if (effBw / tw > 1.01) {
             actualActive = true;
             applyActual(tw, false);
@@ -319,7 +327,8 @@ const VIEWER_SCRIPT = `(() => {
         cur.x = drag.ox - dx * (cur.w / (r.width || 1));
         cur.y = drag.oy - dy * (cur.h / (r.height || 1));
         applyVb();
-        if (!actualActive) manualCam = { x: cur.x, y: cur.y, w: cur.w };
+        if (actualActive) actualPan = { x: cur.x, y: cur.y, w: cur.w, h: cur.h };
+        else manualCam = { x: cur.x, y: cur.y, w: cur.w };
       }
     });
     const endDrag = (e) => {

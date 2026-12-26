@@ -2007,9 +2007,35 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
     nearStage.dispatchEvent("pointermove", { pointerId: 1, clientX: 400, clientY: 400 });
     nearStage.dispatchEvent("pointerup", { pointerId: 1 });
     const nearZoomedW = parseViewBox(nearSvg)[2];
-    nearSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
-    nearSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+    const nearOrigW = nearFitScene.renderHtml({ title: "Near Fit" }).artifact.pages[0].viewBox[2];
+    expect(nearZoomedW).toBeLessThan(nearOrigW - 50);
+    // Use keyboard Enter so the 250ms post-drag click guard does not swallow the fold toggle
+    nearSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("keydown", { key: "Enter" });
+    expect(nearSvg.querySelector('g[data-locus-object="node:a1"]').classList.contains("ld-folded")).toBe(true);
+    nearSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("keydown", { key: "Enter" });
+    expect(nearSvg.querySelector('g[data-locus-object="node:a1"]').classList.contains("ld-folded")).toBe(false);
     expect(parseViewBox(nearSvg)[2]).toBeCloseTo(nearZoomedW, 2);
+
+    // 1:1 (actual) zoom + pan right & down at narrow 390px stage restores exact panned [x, y, w, h] after fold-all -> expand-all
+    const actView = renderVertical(branching());
+    const actStage = actView.doc.querySelector(".ld-stage");
+    actStage.clientWidth = 390;
+    actView.doc.querySelector('[data-ld-zoom="actual"]').dispatchEvent("click");
+    actStage.dispatchEvent("pointerdown", { button: 0, pointerId: 2, clientX: 350, clientY: 350 });
+    actStage.dispatchEvent("pointermove", { pointerId: 2, clientX: 20, clientY: 20 });
+    actStage.dispatchEvent("pointerup", { pointerId: 2 });
+    const pannedActualVb = parseViewBox(actView.svg);
+    expect(pannedActualVb[0]).toBeGreaterThan(100);
+    expect(pannedActualVb[1]).toBeGreaterThan(20);
+    const actFoldAll = actView.doc.querySelector("[data-ld-branches-toggle]");
+    actFoldAll.dispatchEvent("click");
+    expect(actView.nodeEl("a1").classList.contains("ld-folded")).toBe(true);
+    actFoldAll.dispatchEvent("click");
+    expect(actView.nodeEl("a1").classList.contains("ld-folded")).toBe(false);
+    const restoredActualVb = parseViewBox(actView.svg);
+    for (let i = 0; i < 4; i += 1) {
+      expect(restoredActualVb[i]).toBeCloseTo(pannedActualVb[i], 2);
+    }
   });
 
   it("binds mindMap secondaryEdges (arrow + label) so folding an endpoint hides both in horizontal and vertical modes", () => {
