@@ -234,23 +234,60 @@ function renderLegend(
 const ICON_THEME_AUTO = `<svg class="ld-tb-icon ld-tb-icon-auto" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.4 2"/><circle cx="8" cy="8" r="3.8" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.2A3.8 3.8 0 0 1 8 11.8Z" fill="currentColor"/></svg>`;
 const ICON_THEME_LIGHT = `<svg class="ld-tb-icon ld-tb-icon-light" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M12.6 3.4l-1.2 1.2M4.6 11.4l-1.2 1.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 const ICON_THEME_DARK = `<svg class="ld-tb-icon ld-tb-icon-dark" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.5 5.5 0 0 1 5.8 3.2a5.5 5.5 0 1 0 7 7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
-const ICON_FIT = `<svg class="ld-tb-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><path d="M2.5 5.5V3.5a1 1 0 0 1 1-1h2M10.5 2.5h2a1 1 0 0 1 1 1v2M13.5 10.5v2a1 1 0 0 1-1 1h-2M5.5 13.5h-2a1 1 0 0 1-1-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON_FIT = `<svg class="ld-tb-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M2.5 5.5V3.5a1 1 0 0 1 1-1h2M10.5 2.5h2a1 1 0 0 1 1 1v2M13.5 10.5v2a1 1 0 0 1-1 1h-2M5.5 13.5h-2a1 1 0 0 1-1-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON_BRANCH_COLLAPSE = `<svg class="ld-tb-icon ld-tb-icon-collapse" viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6l3.5-3.5M4.5 13.5L8 10l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON_BRANCH_EXPAND = `<svg class="ld-tb-icon ld-tb-icon-expand" viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true"><path d="M4.5 6.5L8 3l3.5 3.5M4.5 9.5L8 13l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 function renderToolbar(opts: {
   zoom: boolean;
-  hasBranches: boolean;
+  hasNestedBranches: boolean;
   locale: HtmlViewerLocale;
   ui: ViewerStrings;
 }): string {
-  const { zoom, hasBranches, locale, ui } = opts;
-  const branchBtn = hasBranches
-    ? `<button type="button" class="ld-tb-btn ld-tb-branch" data-ld-branches-toggle="collapse" aria-label="${escapeHtml(ui.foldAllAria)}" title="${escapeHtml(ui.foldAllTitle)}">${escapeHtml(ui.foldAllLabel)}</button>`
+  const { zoom, hasNestedBranches, locale, ui } = opts;
+  const branchBtn = hasNestedBranches
+    ? `<button type="button" class="ld-tb-btn ld-tb-round ld-tb-branch" data-ld-branches-toggle="collapse" aria-label="${escapeHtml(ui.foldAllAria)}" title="${escapeHtml(ui.foldAllAria)}">${ICON_BRANCH_COLLAPSE}${ICON_BRANCH_EXPAND}</button>`
     : "";
-  const themeBtn = `<button type="button" class="ld-tb-btn ld-tb-theme" data-ld-theme-toggle data-ld-theme-state="auto" data-ld-locale="${escapeHtml(locale)}" aria-label="${escapeHtml(ui.themeAuto)}" title="${escapeHtml(ui.themeAuto)}">${ICON_THEME_AUTO}${ICON_THEME_LIGHT}${ICON_THEME_DARK}</button>`;
-  const zoomGrid = zoom
-    ? `<div class="ld-tb-zoom" role="group" aria-label="${escapeHtml(ui.toolbarAria)}"><button type="button" class="ld-tb-btn" data-ld-zoom="out" aria-label="${escapeHtml(ui.zoomOutAria)}" title="${escapeHtml(ui.zoomOutAria)}">&minus;</button><button type="button" class="ld-tb-btn" data-ld-zoom="in" aria-label="${escapeHtml(ui.zoomInAria)}" title="${escapeHtml(ui.zoomInAria)}">+</button><button type="button" class="ld-tb-btn ld-tb-fit" data-ld-zoom="fit" aria-label="${escapeHtml(ui.zoomFitAria)}" title="${escapeHtml(ui.zoomFitTitle)}" aria-pressed="true">${ICON_FIT}</button><button type="button" class="ld-tb-btn" data-ld-zoom="actual" aria-label="${escapeHtml(ui.zoomActualAria)}" title="${escapeHtml(ui.zoomActualAria)}" aria-pressed="false">${escapeHtml(ui.zoomActualLabel)}</button></div>`
+  const zoomControls = zoom
+    ? `<div class="ld-tb-zoom" role="group" aria-label="${escapeHtml(ui.toolbarAria)}"><button type="button" class="ld-tb-btn" data-ld-zoom="in" aria-label="${escapeHtml(ui.zoomInAria)}" title="${escapeHtml(ui.zoomInAria)}">+</button><button type="button" class="ld-tb-btn" data-ld-zoom="out" aria-label="${escapeHtml(ui.zoomOutAria)}" title="${escapeHtml(ui.zoomOutAria)}">&minus;</button></div><button type="button" class="ld-tb-btn ld-tb-round ld-tb-fit" data-ld-zoom="fit" aria-label="${escapeHtml(ui.zoomFitAria)}" title="${escapeHtml(ui.zoomFitTitle)}" aria-pressed="true">${ICON_FIT}</button><button type="button" class="ld-tb-btn ld-tb-round ld-tb-actual" data-ld-zoom="actual" aria-label="${escapeHtml(ui.zoomActualAria)}" title="${escapeHtml(ui.zoomActualAria)}" aria-pressed="false">${escapeHtml(ui.zoomActualLabel)}</button>`
     : "";
-  return `<div class="ld-toolbar" role="toolbar" aria-label="${escapeHtml(ui.toolbarAria)}">${branchBtn}${themeBtn}${zoomGrid}</div>`;
+  const themeBtn = `<button type="button" class="ld-tb-btn ld-tb-round ld-tb-theme" data-ld-theme-toggle data-ld-theme-state="auto" data-ld-locale="${escapeHtml(locale)}" aria-label="${escapeHtml(ui.themeAuto)}" title="${escapeHtml(ui.themeAuto)}">${ICON_THEME_AUTO}${ICON_THEME_LIGHT}${ICON_THEME_DARK}</button>`;
+  return `<div class="ld-toolbar" role="toolbar" aria-label="${escapeHtml(ui.toolbarAria)}">${branchBtn}${zoomControls}${themeBtn}</div>`;
+}
+
+function renderFoldControlsSvg(
+  foldControls: Record<string, [number, number]> | undefined,
+  objects: Record<string, HtmlObjectDetails>,
+  ui: ViewerStrings,
+  hasReflow: boolean,
+): string {
+  if (!foldControls || typeof foldControls !== "object") return "";
+  const entries = Object.entries(foldControls).filter(
+    ([, coords]) =>
+      Array.isArray(coords)
+      && coords.length === 2
+      && coords.every((n) => typeof n === "number" && Number.isFinite(n)),
+  );
+  if (entries.length === 0) return "";
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const items = entries.map(([key, [px, py]]) => {
+    const obj = hasOwnKey(objects, key) ? objects[key] : undefined;
+    const title = normText(obj?.title || obj?.id);
+    const label = title ? `${ui.collapseBranch} ${title}` : ui.collapseBranch;
+    const cx = r2(px);
+    const cy = r2(py);
+    const expPath = `M${r2(cx + 1.8)} ${r2(cy - 4)}L${r2(cx - 2.2)} ${cy}L${r2(cx + 1.8)} ${r2(cy + 4)}`;
+    const colPath = `M${r2(cx - 1.8)} ${r2(cy - 4)}L${r2(cx + 2.2)} ${cy}L${r2(cx - 1.8)} ${r2(cy + 4)}`;
+    // A point range at the owner's mid-height makes a vertical reflow move the button with its owner.
+    const yAttr = hasReflow ? ` data-ld-y="${cy},${cy}"` : "";
+    return `<g class="ld-fold-btn" data-ld-fold-btn="${escapeHtml(key)}" data-locus-object="${escapeHtml(key)}"${yAttr} role="button" tabindex="0" aria-expanded="true" aria-label="${escapeHtml(label)}">`
+      + `<circle class="ld-fold-hit" cx="${cx}" cy="${cy}" r="14" fill="transparent" stroke="transparent"/>`
+      + `<circle class="ld-fold-bg" cx="${cx}" cy="${cy}" r="10"/>`
+      + `<path class="ld-fold-glyph ld-fold-glyph-exp" d="${expPath}" fill="none"/>`
+      + `<path class="ld-fold-glyph ld-fold-glyph-col" d="${colPath}" fill="none"/>`
+      + `</g>`;
+  });
+  return `<g class="ld-fold-controls">${items.join("")}</g>`;
 }
 
 function renderInitialDrawerBody(obj: HtmlObjectDetails | undefined): string {
@@ -362,11 +399,18 @@ function renderPageBlock(
   const prefix = `${instanceId}-p${pageIndex}`;
   const namespacedSvg = namespaceSvgIds(page.svg, prefix);
   const branches = page.branches ?? {};
-  const hasBranches = Object.values(branches).some(
-    (desc) => Array.isArray(desc) && desc.length > 0,
-  );
+  // Fold all closes only owners nested in another owner; a shallow tree has nothing to fold all.
+  const owners = Object.keys(branches).filter((key) => Array.isArray(branches[key]) && branches[key].length > 0);
+  const descendants = new Set(owners.flatMap((key) => branches[key]));
+  const hasNestedBranches = owners.some((key) => descendants.has(key));
 
   const cleanObjects = sanitizePageObjects(page.objects);
+  const foldControlsSvg = opts.interactive
+    ? renderFoldControlsSvg(page.foldControls, cleanObjects, opts.ui, Boolean(page.reflow))
+    : "";
+  const renderedSvg = foldControlsSvg
+    ? namespacedSvg.replace(/<\/svg>\s*$/, `${foldControlsSvg}</svg>`)
+    : namespacedSvg;
   const hasAnyDetails = Object.values(cleanObjects).some(objectHasDetails);
   const initialKey = resolveInitialSelectionKey(opts.initialSelection, cleanObjects);
   const initialObj = initialKey ? cleanObjects[initialKey] : undefined;
@@ -379,7 +423,7 @@ function renderPageBlock(
   const toolbarHtml = opts.interactive
     ? renderToolbar({
         zoom: opts.zoom,
-        hasBranches,
+        hasNestedBranches,
         locale: opts.locale,
         ui: opts.ui,
       })
@@ -422,10 +466,10 @@ function renderPageBlock(
 
   const pageIdAttr = escapeHtml(page.id || `page-${pageIndex}`);
   if (isSplit && shouldRenderDrawer) {
-    return `<div class="ld-page-block ld-page-split" data-ld-page-index="${pageIndex}" data-ld-page-id="${pageIdAttr}"><div class="ld-split"><div class="ld-canvas-pane"><div class="ld-stage">${namespacedSvg}${tooltipHtml}${toolbarHtml}</div>${legendHtml}</div>${drawerHtml}</div>${dataScript}</div>`;
+    return `<div class="ld-page-block ld-page-split" data-ld-page-index="${pageIndex}" data-ld-page-id="${pageIdAttr}"><div class="ld-split"><div class="ld-canvas-pane"><div class="ld-stage">${renderedSvg}${tooltipHtml}${toolbarHtml}</div>${legendHtml}</div>${drawerHtml}</div>${dataScript}</div>`;
   }
 
-  return `<div class="ld-page-block" data-ld-page-index="${pageIndex}" data-ld-page-id="${pageIdAttr}"><div class="ld-stage">${namespacedSvg}${tooltipHtml}${toolbarHtml}</div>${legendHtml}${drawerHtml}${dataScript}</div>`;
+  return `<div class="ld-page-block" data-ld-page-index="${pageIndex}" data-ld-page-id="${pageIdAttr}"><div class="ld-stage">${renderedSvg}${tooltipHtml}${toolbarHtml}</div>${legendHtml}${drawerHtml}${dataScript}</div>`;
 }
 
 interface InternalFragmentOptions {

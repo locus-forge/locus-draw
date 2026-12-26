@@ -323,16 +323,22 @@ describe("HTML viewer .ld-folded vertical reflow", () => {
     expect(parseViewBox(svg)).toEqual(origVb);
     expect(svg.getAttribute("height")).toBe(origSvgHeight);
 
-    // 5. Fold all via toolbar button, then Expand all
+    // 5. Fold all via toolbar icon button, then Expand all
     foldAllBtn.dispatchEvent("click");
-    expect(foldAllBtn.textContent).toBe("Expand");
-    const [repoTop, repoBot] = artifact.pages[0].reflow!.branchSpans["node:repo"];
-    const repoDelta = Math.round((repoBot - repoTop) * 100) / 100;
-    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - repoDelta, 1);
-    expect(Number(frameRect.getAttribute("height"))).toBeCloseTo(origFrameHeight - repoDelta, 1);
+    expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("expand");
+    expect(foldAllBtn.getAttribute("aria-label")).toBe("Expand all branches");
+    expect(foldAllBtn.getAttribute("title")).toBe("Expand all branches");
+    // Fold all keeps the top-level owner open, so only the nested `src/` band collapses.
+    expect(svg.querySelector('[data-locus-hit="node:repo"]').getAttribute("aria-expanded")).toBe("true");
+    const [srcAllTop, srcAllBot] = artifact.pages[0].reflow!.branchSpans["node:src"];
+    const srcAllDelta = Math.round((srcAllBot - srcAllTop) * 100) / 100;
+    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - srcAllDelta, 1);
+    expect(Number(frameRect.getAttribute("height"))).toBeCloseTo(origFrameHeight - srcAllDelta, 1);
 
     foldAllBtn.dispatchEvent("click");
-    expect(foldAllBtn.textContent).toBe("Fold");
+    expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("collapse");
+    expect(foldAllBtn.getAttribute("aria-label")).toBe("Collapse all branches");
+    expect(foldAllBtn.getAttribute("title")).toBe("Collapse all branches");
     expect(parseViewBox(svg)).toEqual(origVb);
     expect(Number(frameRect.getAttribute("height"))).toBeCloseTo(origFrameHeight, 2);
     expect(srcTrunkPath.getAttribute("d")).toBe(origTrunkD);
@@ -541,7 +547,9 @@ describe("HTML viewer .ld-folded vertical reflow", () => {
     // Zoomed & panned viewport restores its Y origin after toolbar Fold -> Expand cycle
     const stage = doc.querySelector(".ld-stage");
     const zoomInBtn = doc.querySelector('[data-ld-zoom="in"]');
-    const foldAllBtn = doc.querySelector("[data-ld-branches-toggle]");
+    // Every owner here is top-level, so the page renders no fold-all control.
+    expect(doc.querySelector("[data-ld-branches-toggle]")).toBeNull();
+    const l1Hit = svg.querySelector('[data-locus-hit="node:l1"]');
     zoomInBtn.dispatchEvent("click");
     zoomInBtn.dispatchEvent("click");
     zoomInBtn.dispatchEvent("click");
@@ -552,9 +560,529 @@ describe("HTML viewer .ld-folded vertical reflow", () => {
     const pannedVb = parseViewBox(svg);
     expect(pannedVb[1]).toBeGreaterThan(20);
 
-    foldAllBtn.dispatchEvent("click");
-    foldAllBtn.dispatchEvent("click");
+    l1Hit.dispatchEvent("click");
+    l1Hit.dispatchEvent("click");
     expect(parseViewBox(svg)[1]).toBeCloseTo(pannedVb[1], 1);
+  });
+});
+
+function makeHorizontalMindMapScene(opts: { bindEdges?: boolean; includeDetails?: boolean } = {}) {
+  const bindEdges = opts.bindEdges !== false;
+  const scene = new Scene({ target: "t3-html", seed: 21 });
+
+  const specs = [
+    // Root centered vertically over B1..B3 ([0..340]) -> y=[150..190], right=160, P=(178, 170)
+    { id: "root", title: "ML Monitoring", x: 0, y: 150, w: 160, h: 40, parentId: undefined },
+    // B1 centered over C11 [0..40] & C12 [60..100] -> y=[30..70], band=[0..100], P=(398, 50)
+    { id: "b1", title: "Data Drift", x: 240, y: 30, w: 140, h: 40, parentId: "root" },
+    { id: "c11", title: "PSI & KS", x: 460, y: 0, w: 130, h: 40, parentId: "b1" },
+    { id: "c12", title: "Covariate Shift", x: 460, y: 60, w: 130, h: 40, parentId: "b1" },
+    // B2 centered over C21 [120..160], C22 [180..220], C23 [240..280] -> y=[180..220], band=[120..280], P=(398, 200)
+    { id: "b2", title: "Model Quality", x: 240, y: 180, w: 140, h: 40, parentId: "root" },
+    { id: "c21", title: "Calibration", x: 460, y: 120, w: 130, h: 40, parentId: "b2" },
+    { id: "c22", title: "Latency p99", x: 460, y: 180, w: 130, h: 40, parentId: "b2" },
+    { id: "c23", title: "Slice Recall", x: 460, y: 240, w: 130, h: 40, parentId: "b2" },
+    // B3 leaf below B2 -> y=[300..340], band=[300..340]
+    { id: "b3", title: "Alerts & Escalation", x: 240, y: 300, w: 160, h: 40, parentId: "root" },
+  ] as const;
+
+  const byId = new Map<string, (typeof specs)[number]>();
+  for (const s of specs) {
+    byId.set(s.id, s);
+    const rect = scene.rect(s.x, s.y, s.w, s.h, {
+      color: "#475569",
+      backgroundColor: "#f8fafc",
+      fillStyle: "solid",
+      cornerRadius: 8,
+    });
+    const text = scene.text(s.x + 12, s.y + 12, s.title, { size: 13, textRole: "title" });
+    scene.group([rect, text]).withBindingTarget(rect).withSemanticId({
+      kind: "node",
+      id: s.id,
+      title: s.title,
+      ...(s.parentId ? { parentId: s.parentId } : {}),
+    });
+  }
+
+  // Short stems from parent right-middle to P = (x + w + 18, y + h / 2)
+  const stems: Record<string, ReturnType<Scene["line"]>> = {};
+  for (const parentId of ["root", "b1", "b2"]) {
+    const p = byId.get(parentId)!;
+    const py = p.y + p.h / 2;
+    stems[parentId] = scene.line([[p.x + p.w, py], [p.x + p.w + 18, py]], {
+      color: "#64748b",
+      strokeWidth: 1.5,
+      roundness: null,
+    });
+  }
+
+  // Curves from parent's P to child's left-middle
+  for (const s of specs) {
+    if (!s.parentId) continue;
+    const p = byId.get(s.parentId)!;
+    const px = p.x + p.w + 18;
+    const py = p.y + p.h / 2;
+    const cx = s.x;
+    const cy = s.y + s.h / 2;
+    const midX = (px + cx) / 2;
+    const curve = scene.line([[px, py], [midX, py], [midX, cy], [cx, cy]], {
+      color: "#818cf8",
+      strokeWidth: 1.5,
+      roundness: { type: 2 },
+    });
+    if (bindEdges) {
+      scene.registerBinding({
+        target: { kind: "edge", id: `${s.parentId}-${s.id}` },
+        title: `${p.title} -> ${s.title}`,
+        elementIds: [String(curve.id)],
+        anchorId: String(curve.id),
+        endpoints: { from: s.parentId, to: s.id },
+      });
+    }
+  }
+
+  const details = opts.includeDetails
+    ? [
+        {
+          target: { kind: "node" as const, id: "b1" },
+          summary: "Tracks feature distribution shifts",
+          details: "Monitors **PSI** and **KS** statistics hourly.",
+          detailsFormat: "commonmark-v1" as const,
+        },
+      ]
+    : undefined;
+
+  return { scene, details, stems };
+}
+
+describe("Horizontal tree fold controls and reflow", () => {
+  it("renders per-node chevron buttons at P = (x+w+18, y+h/2) only for left-to-right branch owners in interactive HTML", () => {
+    const { scene, details } = makeHorizontalMindMapScene({ includeDetails: true });
+    const { artifact, diagnostics } = scene.renderHtml({ title: "Mind Map", details });
+    expect(diagnostics).toEqual([]);
+
+    const page = artifact.pages[0];
+    expect(page.foldControls).toEqual({
+      "node:root": [178, 170],
+      "node:b1": [398, 50],
+      "node:b2": [398, 200],
+    });
+    expect(page.reflow?.mode).toBe("horizontal");
+
+    const enHtml = toHtmlDocument(artifact, { target: "t3", locale: "en" });
+    const ruHtml = toHtmlDocument(artifact, { target: "t3", locale: "ru" });
+    const staticHtml = toHtmlDocument(artifact, { target: "t3", interactive: false });
+
+    // Separate SVG layer after ld-hits with exact r=10 visible circle, r=14 hit circle, and inline SVG chevrons
+    expect(enHtml).toContain('<g class="ld-fold-controls">');
+    expect(enHtml.indexOf('<g class="ld-hits">')).toBeLessThan(enHtml.indexOf('<g class="ld-fold-controls">'));
+    const controlsBlock = /<g class="ld-fold-controls">([\s\S]*?)<\/g><\/svg>/.exec(enHtml);
+    expect(controlsBlock).toBeTruthy();
+    const btnKeys = [...controlsBlock![1].matchAll(/data-ld-fold-btn="([^"]+)"/g)].map((m) => m[1]).sort();
+    expect(btnKeys).toEqual(["node:b1", "node:b2", "node:root"]);
+    // No leaves get fold controls
+    expect(controlsBlock![1]).not.toContain('data-ld-fold-btn="node:b3"');
+    expect(controlsBlock![1]).not.toContain('data-ld-fold-btn="node:c11"');
+    // Exact geometry, accessibility, and inline SVG chevron paths (no font glyphs / +/-)
+    expect(controlsBlock![1]).toContain('cx="178" cy="170" r="14"');
+    expect(controlsBlock![1]).toContain('cx="178" cy="170" r="10"');
+    expect(controlsBlock![1]).toContain('class="ld-fold-glyph ld-fold-glyph-exp"');
+    expect(controlsBlock![1]).toContain('class="ld-fold-glyph ld-fold-glyph-col"');
+    expect(controlsBlock![1]).not.toContain("<text");
+    expect(controlsBlock![1]).toContain('role="button" tabindex="0" aria-expanded="true" aria-label="Collapse branch Data Drift"');
+    expect(ruHtml).toContain('aria-label="Свернуть ветку Data Drift"');
+
+    // Static HTML omits fold controls and keeps SVG out of tab order
+    expect(staticHtml).not.toContain("ld-fold-controls");
+    expect(staticHtml.match(/<svg\b[\s\S]*?<\/svg>/)![0]).not.toMatch(/tabindex="0"|role="button"/);
+
+    // Themes (t3-adaptive, editorial, sketch paper) style the chevron controls cleanly
+    for (const themeOpts of [
+      { theme: "t3-adaptive" as const },
+      { theme: "editorial" as const },
+      { theme: "sketch" as const, sketchPalette: "paper" as const },
+    ]) {
+      const themed = toHtmlDocument(scene.renderHtml(themeOpts).artifact, { target: "t3" });
+      expect(themed).toContain(".ld-fold-btn:focus-visible .ld-fold-bg");
+      expect(themed).toContain('.ld-fold-btn[aria-expanded="false"] .ld-fold-glyph-col');
+    }
+
+    // Non-horizontal trees (indentedTree) do NOT get right-side chevron controls
+    const { scene: indented } = makeNestedIndentedTreeScene();
+    const indentedRender = indented.renderHtml({ title: "Indented" });
+    expect(indentedRender.artifact.pages[0].foldControls).toBeUndefined();
+    expect(toHtmlDocument(indentedRender.artifact, { target: "t3" })).not.toContain("ld-fold-controls");
+  });
+
+  it("syncs chevron ARIA state and stops propagation without opening the drawer, while preserving node click/dblclick", () => {
+    const { scene, details } = makeHorizontalMindMapScene({ includeDetails: true });
+    const { artifact } = scene.renderHtml({ title: "Mind Map", details });
+
+    for (const locale of ["en", "ru"] as const) {
+      const html = toHtmlDocument(artifact, { target: "t3", locale });
+      const doc = createDomFromHtml(html);
+      const svg = doc.querySelector("svg.ld-svg");
+      const drawer = doc.querySelector(".ld-drawer");
+      const b1Btn = svg.querySelector('[data-ld-fold-btn="node:b1"]');
+      const b1Hit = svg.querySelector('[data-locus-hit="node:b1"]');
+      const rootBtn = svg.querySelector('[data-ld-fold-btn="node:root"]');
+
+      const collapseLabel = locale === "ru" ? "Свернуть ветку Data Drift" : "Collapse branch Data Drift";
+      const expandLabel = locale === "ru" ? "Развернуть ветку Data Drift" : "Expand branch Data Drift";
+
+      expect(b1Btn.getAttribute("aria-expanded")).toBe("true");
+      expect(b1Btn.getAttribute("aria-label")).toBe(collapseLabel);
+      expect(drawer.hidden).toBe(true);
+
+      // Click chevron -> stops propagation, collapses branch, updates ARIA, does NOT open details drawer
+      let stopped = false;
+      b1Btn.dispatchEvent("click", { stopPropagation() { stopped = true; } });
+      expect(stopped).toBe(true);
+      expect(drawer.hidden).toBe(true);
+      expect(b1Btn.getAttribute("aria-expanded")).toBe("false");
+      expect(b1Btn.getAttribute("aria-label")).toBe(expandLabel);
+      expect(b1Hit.getAttribute("aria-expanded")).toBe("false");
+      expect(svg.querySelector('[data-locus-object="node:c11"]').classList.contains("ld-folded")).toBe(true);
+      expect(svg.querySelector('[data-locus-object="edge:b1-c11"]').classList.contains("ld-folded")).toBe(true);
+      // B1's own chevron and stem remain visible
+      expect(b1Btn.classList.contains("ld-folded")).toBe(false);
+      expect(svg.querySelector('[data-ld-stem-owner="node:b1"]').classList.contains("ld-folded")).toBe(false);
+
+      // Keyboard Enter & Space toggle cleanly with stopPropagation + preventDefault
+      let prevented = false;
+      let keyStopped = false;
+      b1Btn.dispatchEvent("keydown", {
+        key: "Enter",
+        preventDefault() { prevented = true; },
+        stopPropagation() { keyStopped = true; },
+      });
+      expect(prevented).toBe(true);
+      expect(keyStopped).toBe(true);
+      expect(b1Btn.getAttribute("aria-expanded")).toBe("true");
+      expect(b1Btn.getAttribute("aria-label")).toBe(collapseLabel);
+
+      b1Btn.dispatchEvent("keydown", { key: " " });
+      expect(b1Btn.getAttribute("aria-expanded")).toBe("false");
+
+      // Existing node dblclick toggle stays in sync with chevron ARIA
+      b1Hit.dispatchEvent("dblclick");
+      expect(b1Btn.getAttribute("aria-expanded")).toBe("true");
+      expect(b1Btn.getAttribute("aria-label")).toBe(collapseLabel);
+
+      // Clicking node hit (with details) still opens the details drawer
+      b1Hit.dispatchEvent("click");
+      expect(drawer.hidden).toBe(false);
+
+      // Collapsing root hides descendant chevrons and descendant stems while keeping root's own chevron & stem
+      rootBtn.dispatchEvent("click");
+      expect(rootBtn.getAttribute("aria-expanded")).toBe("false");
+      expect(rootBtn.classList.contains("ld-folded")).toBe(false);
+      expect(b1Btn.classList.contains("ld-folded")).toBe(true);
+      expect(svg.querySelector('[data-ld-stem-owner="node:b1"]').classList.contains("ld-folded")).toBe(true);
+      expect(svg.querySelector('[data-ld-stem-owner="node:root"]').classList.contains("ld-folded")).toBe(false);
+    }
+  });
+
+  it("compacts horizontal trees tightly with zero dead gaps: shrinks collapsed bands to own height, packs siblings with exact gaps, re-centers ancestors, re-routes edges from P, keeps stems, and restores exactly", () => {
+    for (const bindEdges of [true, false]) {
+      const { scene } = makeHorizontalMindMapScene({ bindEdges });
+      const { artifact, diagnostics } = scene.renderHtml({ title: "Mind Map" });
+      expect(diagnostics).toEqual([]);
+      expect(artifact.pages[0].reflow?.mode).toBe("horizontal");
+
+      const html = toHtmlDocument(artifact, { target: "t3" });
+      const doc = createDomFromHtml(html);
+      const svg = doc.querySelector("svg.ld-svg");
+      const origVb = parseViewBox(svg);
+      const origSvgHeight = svg.getAttribute("height");
+
+      const rootEl = svg.querySelector('g[data-locus-object="node:root"]');
+      const b1El = svg.querySelector('g[data-locus-object="node:b1"]');
+      const b2El = svg.querySelector('g[data-locus-object="node:b2"]');
+      const b2Btn = svg.querySelector('[data-ld-fold-btn="node:b2"]');
+      const b2Stem = svg.querySelector('[data-ld-stem-owner="node:b2"]');
+      const c21El = svg.querySelector('g[data-locus-object="node:c21"]');
+      const b3El = svg.querySelector('g[data-locus-object="node:b3"]');
+      const b1Btn = svg.querySelector('[data-ld-fold-btn="node:b1"]');
+      const b1Stem = svg.querySelector('[data-ld-stem-owner="node:b1"]');
+      const foldAllBtn = doc.querySelector("[data-ld-branches-toggle]");
+
+      // Locate Root->B1, Root->B2, Root->B3, and B2->C21 edge <g>s (bound or unbound)
+      const findEdgePath = (from: string, to: string) => {
+        const edgeMeta = artifact.pages[0].reflow!.edges!.find((e) => e.from === from && e.to === to)!;
+        const groups = svg.querySelectorAll("[data-ld-edge]").filter((el: any) => el.getAttribute("data-ld-edge") === edgeMeta.key);
+        expect(groups.length).toBeGreaterThan(0);
+        return { groups, mainPath: groups[0].querySelector("path") };
+      };
+      const rootToB1 = findEdgePath("node:root", "node:b1");
+      const rootToB2 = findEdgePath("node:root", "node:b2");
+      const rootToB3 = findEdgePath("node:root", "node:b3");
+      const b2ToC21 = findEdgePath("node:b2", "node:c21");
+      const origRootB1D = rootToB1.mainPath.getAttribute("d");
+      const origRootB2D = rootToB2.mainPath.getAttribute("d");
+      const origRootB3D = rootToB3.mainPath.getAttribute("d");
+      const origB2C21D = b2ToC21.mainPath.getAttribute("d");
+
+      // 1. Collapse B1 (orig band=[0..100], own h=40 -> shrinks full 60px to [0..40], zero top gap!)
+      //    B2 subtree [120..280] packs tightly at [60..220] (gap=20, shift -60); B3 [300..340] -> [240..280] (-60).
+      //    Root re-centers over [0..280] -> y=[120..160] (orig [150..190], shift -30).
+      b1Btn.dispatchEvent("click");
+      expect(parseTranslateY(rootEl)).toBe(-30);
+      expect(parseTranslateY(b1El)).toBe(-30);
+      expect(parseTranslateY(b1Stem)).toBe(-30);
+      expect(b1Stem.classList.contains("ld-folded")).toBe(false);
+
+      // Branches below (b2, its chevron, its stem, its children c21..c23, and b3) shift up by full 60px
+      expect(parseTranslateY(b2El)).toBe(-60);
+      expect(parseTranslateY(b2Btn)).toBe(-60);
+      expect(parseTranslateY(b2Stem)).toBe(-60);
+      expect(parseTranslateY(c21El)).toBe(-60);
+      expect(parseTranslateY(b3El)).toBe(-60);
+      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 60, 1);
+
+      // Root -> B1 moved identically (-30) -> rigid translate; Root -> B2 & Root -> B3 re-routed from
+      // shifted P_root=(178, 170-30=140) to shifted child left-middle (B2: 200-60=140, B3: 320-60=260), midX=209
+      expect(parseTranslateY(rootToB1.groups[0])).toBe(-30);
+      expect(rootToB1.mainPath.getAttribute("d")).toBe(origRootB1D);
+      expect(rootToB2.mainPath.getAttribute("d")).toBe("M178 140C209 140 209 140 240 140");
+      expect(rootToB3.mainPath.getAttribute("d")).toBe("M178 140C209 140 209 260 240 260");
+      if (bindEdges) {
+        // Bound edge hit paths also update to match the re-routed curve
+        expect(rootToB3.groups.length).toBe(2);
+        expect(rootToB3.groups[1].querySelector("path").getAttribute("d")).toBe("M178 140C209 140 209 260 240 260");
+      }
+      // Untouched subtree edge B2 -> C21 translates rigidly by -60 without losing original path
+      expect(parseTranslateY(b2ToC21.groups[0])).toBe(-60);
+      expect(b2ToC21.mainPath.getAttribute("d")).toBe(origB2C21D);
+
+      // 2. While B1 is collapsed, ALSO collapse B2 (orig band=[120..280], own h=40 -> saves another 120px, total 180px!)
+      //    Packed rows: B1 [0..40], B2 [60..100], B3 [120..160] (exact 20px gaps, zero dead space!)
+      //    Root re-centers over [0..160] -> [60..100] (orig [150..190], shift -90)
+      b2Btn.dispatchEvent("click");
+      expect(parseTranslateY(rootEl)).toBe(-90);
+      expect(parseTranslateY(b1El)).toBe(-30);
+      expect(parseTranslateY(b2El)).toBe(-120);
+      expect(parseTranslateY(b3El)).toBe(-180);
+      // Root -> B3 re-routes from P_root(178, 80) to B3(240, 140)
+      expect(rootToB3.mainPath.getAttribute("d")).toBe("M178 80C209 80 209 140 240 140");
+      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 180, 1);
+
+      const snapshotBothCollapsed = {
+        rootY: parseTranslateY(rootEl),
+        b1Y: parseTranslateY(b1El),
+        b2Y: parseTranslateY(b2El),
+        b3Y: parseTranslateY(b3El),
+        rootB3D: rootToB3.mainPath.getAttribute("d"),
+        vb: parseViewBox(svg),
+      };
+
+      // 3. Expand B1 & B2, then collapse in REVERSE order (B2 first, then B1) -> identical deterministic state!
+      b1Btn.dispatchEvent("click");
+      b2Btn.dispatchEvent("click");
+      expect(parseViewBox(svg)).toEqual(origVb);
+      expect(rootToB2.mainPath.getAttribute("d")).toBe(origRootB2D);
+      expect(rootToB3.mainPath.getAttribute("d")).toBe(origRootB3D);
+
+      b2Btn.dispatchEvent("click");
+      // Collapsing B2 alone: B1 stays at [0..100] (0), B2 packs right below at [120..160] (-60, zero gap above B2!),
+      // B3 shifts up full 120px to [180..220] (-120), Root centers over [0..220] at [90..130] (-60)
+      expect(parseTranslateY(b1El)).toBe(0);
+      expect(parseTranslateY(b2El)).toBe(-60);
+      expect(parseTranslateY(b3El)).toBe(-120);
+      expect(parseTranslateY(rootEl)).toBe(-60);
+      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 120, 1);
+
+      b1Btn.dispatchEvent("click");
+      expect({
+        rootY: parseTranslateY(rootEl),
+        b1Y: parseTranslateY(b1El),
+        b2Y: parseTranslateY(b2El),
+        b3Y: parseTranslateY(b3El),
+        rootB3D: rootToB3.mainPath.getAttribute("d"),
+        vb: parseViewBox(svg),
+      }).toEqual(snapshotBothCollapsed);
+
+      // 4. Expand all via toolbar, then Collapse all, then Expand all -> bit-for-bit restoration
+      foldAllBtn.dispatchEvent("click");
+      expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("collapse");
+      expect(parseViewBox(svg)).toEqual(origVb);
+
+      foldAllBtn.dispatchEvent("click");
+      expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("expand");
+      // Fold all keeps the root open and folds the nested owners, matching collapsing b1 and b2 by hand.
+      expect(b1El.classList.contains("ld-folded")).toBe(false);
+      expect(b2El.classList.contains("ld-folded")).toBe(false);
+      expect(b3El.classList.contains("ld-folded")).toBe(false);
+      expect({
+        rootY: parseTranslateY(rootEl),
+        b1Y: parseTranslateY(b1El),
+        b2Y: parseTranslateY(b2El),
+        b3Y: parseTranslateY(b3El),
+        rootB3D: rootToB3.mainPath.getAttribute("d"),
+        vb: parseViewBox(svg),
+      }).toEqual(snapshotBothCollapsed);
+
+      // Collapsing root itself compacts root to [0..40] (orig [150..190], shift -150) and shrinks viewBox by 300px
+      const rootBtn = svg.querySelector('[data-ld-fold-btn="node:root"]');
+      rootBtn.dispatchEvent("click");
+      expect(parseTranslateY(rootEl)).toBe(-150);
+      expect(b1El.classList.contains("ld-folded")).toBe(true);
+      expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 300, 1);
+
+      foldAllBtn.dispatchEvent("click");
+      expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("collapse");
+      expect(parseTranslateY(rootEl)).toBe(0);
+      expect(parseTranslateY(b2El)).toBe(0);
+      expect(parseTranslateY(b3El)).toBe(0);
+      expect(rootEl.getAttribute("transform")).toBeNull();
+      expect(b2El.getAttribute("transform")).toBeNull();
+      expect(b3El.getAttribute("transform")).toBeNull();
+      expect(rootToB1.mainPath.getAttribute("d")).toBe(origRootB1D);
+      expect(rootToB2.mainPath.getAttribute("d")).toBe(origRootB2D);
+      expect(rootToB3.mainPath.getAttribute("d")).toBe(origRootB3D);
+      expect(b2ToC21.mainPath.getAttribute("d")).toBe(origB2C21D);
+      expect(parseViewBox(svg)).toEqual(origVb);
+      expect(svg.getAttribute("height")).toBe(origSvgHeight);
+    }
+
+    // foldReflow: "none" disables reflow while keeping chevron buttons working in place
+    const { scene: noReflowScene } = makeHorizontalMindMapScene();
+    const noReflowRes = noReflowScene.renderHtml({ title: "No Reflow", foldReflow: "none" });
+    expect(noReflowRes.artifact.pages[0].reflow).toBeUndefined();
+    expect(Object.keys(noReflowRes.artifact.pages[0].foldControls ?? {}).sort()).toEqual([
+      "node:b1",
+      "node:b2",
+      "node:root",
+    ]);
+    const nrDoc = createDomFromHtml(toHtmlDocument(noReflowRes.artifact, { target: "t3" }));
+    const nrSvg = nrDoc.querySelector("svg.ld-svg");
+    const nrOrigVb = parseViewBox(nrSvg);
+    nrSvg.querySelector('[data-ld-fold-btn="node:b1"]').dispatchEvent("click");
+    expect(nrSvg.querySelector('g[data-locus-object="node:c11"]').classList.contains("ld-folded")).toBe(true);
+    expect(parseTranslateY(nrSvg.querySelector('g[data-locus-object="node:b2"]'))).toBe(0);
+    expect(parseViewBox(nrSvg)).toEqual(nrOrigVb);
+
+    // Bidirectional roadmapTree (children on both left and right of root) does not trigger auto horizontal reflow
+    const roadmapScene = new Scene({ target: "t3-html", seed: 13 });
+    layout.roadmapTree(roadmapScene, {
+      root: {
+        id: "hub",
+        title: "Platform",
+        children: [
+          { id: "left1", title: "Ingest", children: [{ id: "l1a", title: "API" }] },
+          { id: "right1", title: "Serve", children: [{ id: "r1a", title: "Edge" }] },
+          { id: "left2", title: "Store" },
+          { id: "right2", title: "Observe" },
+        ],
+      },
+    });
+    const roadmapRender = roadmapScene.renderHtml({ title: "Roadmap" });
+    expect(roadmapRender.artifact.pages[0].reflow).toBeUndefined();
+    expect(roadmapRender.artifact.pages[0].foldControls?.["node:hub"]).toBeUndefined();
+  });
+
+  it("handles 3-level nested horizontal collapse without double-counting and updates ancestor/sibling edges", () => {
+    const scene = new Scene({ target: "t3-html", seed: 31 });
+    // Root [90..130] -> B1 [60..100] (band [0..160]) & B2 [180..220]
+    // B1 -> C1 [30..70] (band [0..100]) & C2 [120..160]
+    // C1 -> D1 [0..40] & D2 [60..100]
+    const nodes = [
+      { id: "root", title: "Root", x: 0, y: 90, w: 120, h: 40, parentId: undefined },
+      { id: "b1", title: "Branch 1", x: 200, y: 60, w: 120, h: 40, parentId: "root" },
+      { id: "c1", title: "Sub 1", x: 400, y: 30, w: 120, h: 40, parentId: "b1" },
+      { id: "d1", title: "Leaf 1", x: 600, y: 0, w: 120, h: 40, parentId: "c1" },
+      { id: "d2", title: "Leaf 2", x: 600, y: 60, w: 120, h: 40, parentId: "c1" },
+      { id: "c2", title: "Sub 2", x: 400, y: 120, w: 120, h: 40, parentId: "b1" },
+      { id: "b2", title: "Branch 2", x: 200, y: 180, w: 120, h: 40, parentId: "root" },
+    ] as const;
+    const byId = new Map<string, (typeof nodes)[number]>();
+    for (const n of nodes) {
+      byId.set(n.id, n);
+      const r = scene.rect(n.x, n.y, n.w, n.h);
+      const t = scene.text(n.x + 8, n.y + 12, n.title, { size: 12 });
+      scene.group([r, t]).withBindingTarget(r).withSemanticId({
+        kind: "node",
+        id: n.id,
+        title: n.title,
+        ...(n.parentId ? { parentId: n.parentId } : {}),
+      });
+    }
+    for (const n of nodes) {
+      if (!n.parentId) continue;
+      const p = byId.get(n.parentId)!;
+      const px = p.x + p.w + 18;
+      const py = p.y + p.h / 2;
+      const cx = n.x;
+      const cy = n.y + n.h / 2;
+      const midX = (px + cx) / 2;
+      const line = scene.line([[px, py], [midX, py], [midX, cy], [cx, cy]], { roundness: { type: 2 } });
+      scene.registerBinding({
+        target: { kind: "edge", id: `${n.parentId}-${n.id}` },
+        title: `${n.parentId}->${n.id}`,
+        elementIds: [String(line.id)],
+        anchorId: String(line.id),
+        endpoints: { from: n.parentId, to: n.id },
+      });
+    }
+
+    const { artifact, diagnostics } = scene.renderHtml({ title: "3-Level Tree" });
+    expect(diagnostics).toEqual([]);
+    expect(artifact.pages[0].reflow?.mode).toBe("horizontal");
+    const doc = createDomFromHtml(toHtmlDocument(artifact, { target: "t3" }));
+    const svg = doc.querySelector("svg.ld-svg");
+    const origVb = parseViewBox(svg);
+
+    const rootEl = svg.querySelector('g[data-locus-object="node:root"]');
+    const b1El = svg.querySelector('g[data-locus-object="node:b1"]');
+    const c1El = svg.querySelector('g[data-locus-object="node:c1"]');
+    const c2El = svg.querySelector('g[data-locus-object="node:c2"]');
+    const b2El = svg.querySelector('g[data-locus-object="node:b2"]');
+    const c1Btn = svg.querySelector('[data-ld-fold-btn="node:c1"]');
+    const b1Btn = svg.querySelector('[data-ld-fold-btn="node:b1"]');
+    const b1ToC2Path = svg.querySelector('g[data-ld-edge="edge:b1-c2"]').querySelector("path");
+    const rootToB2Path = svg.querySelector('g[data-ld-edge="edge:root-b2"]').querySelector("path");
+
+    // 1. Collapse grandchild C1 (band=[0..100] -> own h=40 -> saves full 60px!)
+    //    C1 -> [0..40] (-30), C2 -> [60..100] (-60), B1 re-centers on [0..100] -> [30..70] (-30),
+    //    B2 -> [120..160] (-60), Root re-centers on [0..160] -> [60..100] (-30).
+    c1Btn.dispatchEvent("click");
+    expect(parseTranslateY(rootEl)).toBe(-30);
+    expect(parseTranslateY(b1El)).toBe(-30);
+    expect(parseTranslateY(c1El)).toBe(-30);
+    expect(parseTranslateY(c2El)).toBe(-60);
+    expect(parseTranslateY(b2El)).toBe(-60);
+    // B1 port (338, 80-30=50) -> C2 left-middle (400, 140-60=80)
+    expect(b1ToC2Path.getAttribute("d")).toBe("M338 50C369 50 369 80 400 80");
+    // Root port (138, 110-30=80) -> B2 left-middle (200, 200-60=140)
+    expect(rootToB2Path.getAttribute("d")).toBe("M138 80C169 80 169 140 200 140");
+    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 60, 1);
+
+    // 2. While C1 is collapsed, collapse parent B1 (band=[0..160] -> own h=40 -> saves full 120px, NO double-counting!)
+    //    B1 -> [0..40] (-60), B2 -> [60..100] (-120), Root re-centers on [0..100] -> [30..70] (-60).
+    b1Btn.dispatchEvent("click");
+    expect(parseTranslateY(rootEl)).toBe(-60);
+    expect(parseTranslateY(b1El)).toBe(-60);
+    expect(parseTranslateY(b2El)).toBe(-120);
+    expect(c1Btn.classList.contains("ld-folded")).toBe(true);
+    // Root port (138, 110-60=50) -> B2 left-middle (200, 200-120=80)
+    expect(rootToB2Path.getAttribute("d")).toBe("M138 50C169 50 169 80 200 80");
+    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 120, 1);
+
+    // 3. Re-expand B1 while C1 stays collapsed -> exact Step 1 state!
+    b1Btn.dispatchEvent("click");
+    expect(c1Btn.classList.contains("ld-folded")).toBe(false);
+    expect(parseTranslateY(rootEl)).toBe(-30);
+    expect(parseTranslateY(b1El)).toBe(-30);
+    expect(parseTranslateY(c2El)).toBe(-60);
+    expect(parseTranslateY(b2El)).toBe(-60);
+    expect(parseViewBox(svg)[3]).toBeCloseTo(origVb[3] - 60, 1);
+
+    // 4. Re-expand C1 -> exact original viewBox and coordinates!
+    c1Btn.dispatchEvent("click");
+    expect(parseTranslateY(rootEl)).toBe(0);
+    expect(parseTranslateY(c2El)).toBe(0);
+    expect(parseTranslateY(b2El)).toBe(0);
+    expect(parseViewBox(svg)).toEqual(origVb);
   });
 });
 
@@ -788,5 +1316,174 @@ describe("Prioritized Gantt Locus Draw Library", () => {
       }),
     ).toThrow(/duplicate.*node id/i);
     expect(cleanScene.elements).toHaveLength(0);
+  });
+});
+
+describe("Folding a real layout.mindMap", () => {
+  const node = (id: string, title: string, ...children: layout.TreeNodeSpec[]): layout.TreeNodeSpec => ({ id, title, children });
+  const branching = () => node("topic", "Topic",
+    node("a", "Alpha", node("a1", "Alpha one"), node("a2", "Alpha two")),
+    node("b", "Beta", node("b1", "Beta one")),
+    node("c", "Gamma"));
+
+  function render(root: layout.TreeNodeSpec, options: { foldReflow?: "none"; extra?: (scene: Scene, tree: layout.TreeDiagram) => void } = {}) {
+    const scene = new Scene({ target: "t3-html", seed: 5 });
+    const tree = layout.mindMap(scene, { root });
+    options.extra?.(scene, tree);
+    const { artifact, diagnostics } = scene.renderHtml({ title: "Mind map", ...(options.foldReflow ? { foldReflow: options.foldReflow } : {}) });
+    expect(diagnostics).toEqual([]);
+    const html = toHtmlDocument(artifact, { target: "t3" });
+    const doc = createDomFromHtml(html);
+    const svg = doc.querySelector("svg.ld-svg");
+    const nodeEl = (id: string) => svg.querySelector(`g[data-locus-object="node:${id}"]`);
+    const edgeTo = (id: string) => svg.querySelector(`[data-ld-edge-to="node:${id}"]`);
+    const button = (id: string) => svg.querySelector(`[data-ld-fold-btn="node:${id}"]`);
+    return { tree, artifact, html, doc, svg, nodeEl, edgeTo, button };
+  }
+
+  it("hides connectors to folded nodes without reflow: single-child chains and foldReflow none", () => {
+    const chain = render(node("topic", "Topic", node("a", "Alpha", node("a1", "Alpha one"))));
+    // Every child sits level with its parent, so no branch can shift its siblings.
+    expect(chain.artifact.pages[0].reflow).toBeUndefined();
+    chain.button("a").dispatchEvent("click");
+    expect(chain.nodeEl("a1").classList.contains("ld-folded")).toBe(true);
+    expect(chain.edgeTo("a1").classList.contains("ld-folded")).toBe(true);
+    expect(chain.edgeTo("a").classList.contains("ld-folded")).toBe(false);
+    chain.button("topic").dispatchEvent("click");
+    expect(chain.edgeTo("a").classList.contains("ld-folded")).toBe(true);
+    expect(chain.button("a").classList.contains("ld-folded")).toBe(true);
+    expect(chain.button("topic").classList.contains("ld-folded")).toBe(false);
+
+    const pair = render(node("topic", "Topic", node("only", "Only child")));
+    expect(pair.artifact.pages[0].reflow).toBeUndefined();
+    expect(pair.doc.querySelector("[data-ld-branches-toggle]")).toBeNull();
+    pair.button("topic").dispatchEvent("click");
+    expect(pair.nodeEl("only").classList.contains("ld-folded")).toBe(true);
+    expect(pair.edgeTo("only").classList.contains("ld-folded")).toBe(true);
+
+    const still = render(branching(), { foldReflow: "none" });
+    expect(still.artifact.pages[0].reflow).toBeUndefined();
+    expect(still.html).not.toContain('data-ld-y="');
+    still.button("a").dispatchEvent("click");
+    for (const id of ["a1", "a2"]) expect(still.edgeTo(id).classList.contains("ld-folded")).toBe(true);
+    for (const id of ["a", "b", "b1", "c"]) expect(still.edgeTo(id).classList.contains("ld-folded")).toBe(false);
+    expect(parseTranslateY(still.nodeEl("b"))).toBe(0);
+  });
+
+  it("hides folded branches in place when a link joins two sibling branches", () => {
+    expect(render(branching()).artifact.pages[0].reflow?.mode).toBe("horizontal");
+    const linked = render(branching(), {
+      extra: (scene, tree) => {
+        const a = tree.nodes.a.bounds, b = tree.nodes.b.bounds;
+        const line = scene.line([[a.left + 20, a.bottom], [b.left + 20, b.top]], { roundness: null });
+        scene.registerBinding({ target: { kind: "edge", id: "see-also" }, title: "See also", elementIds: [String(line.id)],
+          anchorId: String(line.id), endpoints: { from: "a", to: "b" } });
+      },
+    });
+    // The link would keep its end while Beta moved, so reflow falls back to hiding in place.
+    expect(linked.artifact.pages[0].reflow).toBeUndefined();
+    linked.button("a").dispatchEvent("click");
+    expect(parseTranslateY(linked.nodeEl("b"))).toBe(0);
+    expect(linked.svg.querySelector('g[data-locus-object="edge:see-also"]').classList.contains("ld-folded")).toBe(false);
+    for (const id of ["a1", "a2"]) {
+      expect(linked.nodeEl(id).classList.contains("ld-folded")).toBe(true);
+      expect(linked.edgeTo(id).classList.contains("ld-folded")).toBe(true);
+    }
+
+    const boundWithoutEndpoints = render(branching(), {
+      extra: (scene, tree) => {
+        const a = tree.nodes.a.bounds, b = tree.nodes.b.bounds;
+        const line = scene.line([[a.left + 20, a.bottom], [b.left + 20, b.top]], { roundness: null });
+        scene.registerBinding({ target: { kind: "edge", id: "untyped-cross" }, title: "Cross", elementIds: [String(line.id)], anchorId: String(line.id) });
+      },
+    });
+    expect(boundWithoutEndpoints.artifact.pages[0].reflow).toBeUndefined();
+
+    const unboundCross = render(branching(), {
+      extra: (scene, tree) => {
+        layout.connect(scene, tree.nodes.a1, tree.nodes.b, { from: "bottom", to: "top", bindings: true });
+      },
+    });
+    expect(unboundCross.artifact.pages[0].reflow).toBeUndefined();
+    const crossGroup = unboundCross.svg.querySelector("[data-ld-edge-ends]");
+    expect(crossGroup).toBeTruthy();
+    unboundCross.button("a").dispatchEvent("click");
+    expect(parseTranslateY(unboundCross.nodeEl("b"))).toBe(0);
+    expect(crossGroup.classList.contains("ld-folded")).toBe(true);
+    unboundCross.button("a").dispatchEvent("click");
+    expect(crossGroup.classList.contains("ld-folded")).toBe(false);
+  });
+
+  it("keeps the parent's stem when a sibling fold re-routes an edge, and folds it with the children", () => {
+    const view = render(branching());
+    const reflow = view.artifact.pages[0].reflow!;
+    expect(reflow.mode).toBe("horizontal");
+    expect(reflow.edges!.every((edge) => edge.stem)).toBe(true);
+    const topic = view.tree.nodes.topic.bounds, b = view.tree.nodes.b.bounds;
+    const path = (id: string) => view.edgeTo(id).querySelector("path");
+    const stemOf = (box: { right: number; top: number; height: number }) =>
+      `M${box.right} ${box.top + box.height / 2}L${box.right + 18} ${box.top + box.height / 2}`;
+    const originalB1 = path("b1").getAttribute("d");
+    expect(path("b").getAttribute("d").startsWith(stemOf(topic) + "L")).toBe(true);
+    expect(originalB1.startsWith(stemOf(b) + "L")).toBe(true);
+
+    view.button("a").dispatchEvent("click");
+    const shift = -parseTranslateY(view.nodeEl("b"));
+    const topicShift = -parseTranslateY(view.nodeEl("topic"));
+    expect(shift).toBeGreaterThan(0);
+    // Topic -> Beta is re-routed: Topic's shifted stem, then one cubic from the port to Beta's moved left-middle.
+    const r = (n: number) => Math.round(n * 100) / 100;
+    const port = topic.right + 18, y0 = topic.top + topic.height / 2 - topicShift, y1 = b.top + b.height / 2 - shift, mid = (port + b.left) / 2;
+    const shiftedStem = `M${r(topic.right)} ${r(y0)}L${r(port)} ${r(y0)}`;
+    expect(path("b").getAttribute("d")).toBe(`${shiftedStem}C${r(mid)} ${r(y0)} ${r(mid)} ${r(y1)} ${b.left} ${r(y1)}`);
+    // Beta stays expanded: its own edge moves rigidly and keeps Beta's stem.
+    expect(path("b1").getAttribute("d")).toBe(originalB1);
+    expect(parseTranslateY(view.edgeTo("b1"))).toBe(-shift);
+    expect(view.edgeTo("b1").classList.contains("ld-folded")).toBe(false);
+    // Folded Alpha keeps its chevron; its stem disappears with its child edges.
+    expect(view.button("a").classList.contains("ld-folded")).toBe(false);
+    for (const id of ["a1", "a2"]) expect(view.edgeTo(id).classList.contains("ld-folded")).toBe(true);
+    expect(path("a").getAttribute("d").startsWith(stemOf(topic) + "L")).toBe(true);
+  });
+
+  it("moves each chevron with its owner during a vertical reflow", () => {
+    const scene = new Scene({ target: "t3-html", seed: 5 });
+    layout.indentedTree(scene, {
+      id: "repo", name: "repo/", kind: "folder", children: [
+        { id: "src", name: "src/", kind: "folder", children: [{ id: "main", name: "main.ts", kind: "file" }] },
+        { id: "docs", name: "docs/", kind: "folder" },
+      ],
+    }, { x: 20, y: 20, rowHeight: 40 });
+    layout.mindMap(scene, { root: branching() }, { x: 20, y: 260 });
+    const { artifact, diagnostics } = scene.renderHtml({ title: "Mixed" });
+    expect(diagnostics).toEqual([]);
+    expect(artifact.pages[0].reflow?.mode).toBe("vertical");
+    const svg = createDomFromHtml(toHtmlDocument(artifact, { target: "t3" })).querySelector("svg.ld-svg");
+    svg.querySelector('[data-locus-hit="node:repo"]').dispatchEvent("click");
+    for (const id of ["topic", "a", "b"]) {
+      const owner = parseTranslateY(svg.querySelector(`g[data-locus-object="node:${id}"]`));
+      expect(owner).toBeLessThan(0);
+      expect(parseTranslateY(svg.querySelector(`[data-ld-fold-btn="node:${id}"]`))).toBe(owner);
+    }
+    svg.querySelector('[data-locus-hit="node:repo"]').dispatchEvent("click");
+    expect(svg.querySelector('[data-ld-fold-btn="node:a"]').getAttribute("transform")).toBeNull();
+  });
+
+  it("offers fold all only for nested owners and keeps the first level open", () => {
+    const shallow = render(node("topic", "Topic", node("x", "X"), node("y", "Y")));
+    expect(shallow.doc.querySelector("[data-ld-branches-toggle]")).toBeNull();
+
+    const nested = render(branching());
+    const foldAll = nested.doc.querySelector("[data-ld-branches-toggle]");
+    foldAll.dispatchEvent("click");
+    expect(nested.button("topic").getAttribute("aria-expanded")).toBe("true");
+    for (const id of ["a", "b", "c"]) expect(nested.nodeEl(id).classList.contains("ld-folded")).toBe(false);
+    for (const id of ["a", "b"]) expect(nested.button(id).getAttribute("aria-expanded")).toBe("false");
+    for (const id of ["a1", "a2", "b1"]) {
+      expect(nested.nodeEl(id).classList.contains("ld-folded")).toBe(true);
+      expect(nested.edgeTo(id).classList.contains("ld-folded")).toBe(true);
+    }
+    foldAll.dispatchEvent("click");
+    expect(nested.nodeEl("a1").classList.contains("ld-folded")).toBe(false);
   });
 });

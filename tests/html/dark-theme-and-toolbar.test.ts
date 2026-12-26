@@ -401,7 +401,7 @@ describe("template semantic role propagation via WeakMap metadata", () => {
 });
 
 describe("compact toolbar markup, host-override CSS, and theme switcher runtime", () => {
-  function makeInteractiveArtifact(withBranch = false) {
+  function makeInteractiveArtifact(withBranch: boolean | "nested" = false) {
     const scene = new Scene({ target: "t3-html", seed: 7 });
     const a = scene.rect(0, 0, 120, 48);
     const aText = scene.text(12, 14, "Root", { size: 14, textRole: "title" });
@@ -411,32 +411,77 @@ describe("compact toolbar markup, host-override CSS, and theme switcher runtime"
       const bText = scene.text(172, 14, "Child", { size: 14, textRole: "title" });
       scene.group([b, bText]).withBindingTarget(b).withSemanticId({ kind: "node", id: "child", title: "Child", parentId: "root" });
     }
+    if (withBranch === "nested") {
+      const c = scene.rect(320, 0, 120, 48);
+      const cText = scene.text(332, 14, "Leaf", { size: 14, textRole: "title" });
+      scene.group([c, cText]).withBindingTarget(c).withSemanticId({ kind: "node", id: "leaf", title: "Leaf", parentId: "child" });
+    }
     return scene.renderHtml({ title: "Toolbar Test" }).artifact;
   }
 
-  it("renders theme icon button left of 2x2 zoom grid with icon-only Theme & Fit and localized labels across targets", () => {
-    const artifact = makeInteractiveArtifact(true);
+  it("renders top-left vertical toolbar column with icon-only branch, zoom pill (+ above -), fit, 1:1, and theme last across targets", () => {
+    const artifact = makeInteractiveArtifact("nested");
+    const noBranchArtifact = makeInteractiveArtifact(false);
+    // Fold all needs an owner nested in another owner; one top-level branch gets no button.
+    const shallowToolbar = /<div class="ld-toolbar"[\s\S]*?<\/div><\/div>/.exec(toHtmlDocument(makeInteractiveArtifact(true), { target: "t3" }))?.[0] ?? "";
+    expect(shallowToolbar).toContain('class="ld-toolbar"');
+    expect(shallowToolbar).not.toContain("data-ld-branches-toggle");
     const t3En = toHtmlDocument(artifact, { target: "t3" });
     const t3Ru = toHtmlDocument(artifact, { target: "t3", locale: "ru" });
     const frag = toHtmlFragment(artifact, { instanceId: "frag", target: "t3" });
     const standalone = toHtmlDocument(artifact, { target: "standalone" });
     const interactiveEmbed = toHtmlFragment(artifact, { instanceId: "emb", target: "embed", interactive: true });
+    const t3NoBranch = toHtmlDocument(noBranchArtifact, { target: "t3" });
+
+    const noBranchToolbar = /<div class="ld-toolbar"[\s\S]*?<\/div><\/div>/.exec(t3NoBranch)?.[0] ?? "";
+    expect(noBranchToolbar).toContain('class="ld-toolbar"');
+    expect(noBranchToolbar).not.toContain("data-ld-branches-toggle");
+    expect(noBranchToolbar).not.toContain("ld-tb-branch");
 
     for (const html of [t3En, t3Ru, frag, standalone, interactiveEmbed]) {
       expect(html).toContain('class="ld-toolbar"');
-      expect(html).toContain('class="ld-tb-btn ld-tb-theme"');
+      expect(html).toContain('class="ld-tb-btn ld-tb-round ld-tb-branch"');
       expect(html).toContain('class="ld-tb-zoom"');
-      expect(html).toContain('class="ld-tb-btn ld-tb-branch"');
-      // Theme toggle precedes the 2x2 zoom block
-      expect(html.indexOf('class="ld-tb-btn ld-tb-theme"')).toBeLessThan(html.indexOf('class="ld-tb-zoom"'));
-      // 2x2 zoom button order: [ - | + ] then [ Fit-icon | 1:1 ]
+      expect(html).toContain('class="ld-tb-btn ld-tb-round ld-tb-fit"');
+      expect(html).toContain('class="ld-tb-btn ld-tb-round ld-tb-actual"');
+      expect(html).toContain('class="ld-tb-btn ld-tb-round ld-tb-theme"');
+      // Vertical stack order: [branch] -> [zoom pill: + above -] -> [fit] -> [1:1] -> [theme last]
+      const branchIdx = html.indexOf('class="ld-tb-btn ld-tb-round ld-tb-branch"');
+      const zoomIdx = html.indexOf('class="ld-tb-zoom"');
+      const fitIdx = html.indexOf('class="ld-tb-btn ld-tb-round ld-tb-fit"');
+      const actualIdx = html.indexOf('class="ld-tb-btn ld-tb-round ld-tb-actual"');
+      const themeIdx = html.indexOf('class="ld-tb-btn ld-tb-round ld-tb-theme"');
+      expect(branchIdx).toBeLessThan(zoomIdx);
+      expect(zoomIdx).toBeLessThan(fitIdx);
+      expect(fitIdx).toBeLessThan(actualIdx);
+      expect(actualIdx).toBeLessThan(themeIdx);
+
+      // Zoom pill contains + above - only
       const zoomBlock = /<div class="ld-tb-zoom"[^>]*>([\s\S]*?)<\/div>/.exec(html)![1];
       const zoomActions = [...zoomBlock.matchAll(/data-ld-zoom="([^"]+)"/g)].map((m) => m[1]);
-      expect(zoomActions).toEqual(["out", "in", "fit", "actual"]);
+      expect(zoomActions).toEqual(["in", "out"]);
+      expect(html).not.toContain("download");
     }
 
+    // Branch toggle button is icon-only with 2 distinct inline SVG icons (collapse & expand)
+    const branchBtnEn = /<button[^>]*class="ld-tb-btn ld-tb-round ld-tb-branch"[^>]*>([\s\S]*?)<\/button>/.exec(t3En);
+    expect(branchBtnEn).toBeTruthy();
+    expect(branchBtnEn![1].replace(/<svg[\s\S]*?<\/svg>/g, "").trim()).toBe("");
+    const colSvg = /<svg[^>]*ld-tb-icon-collapse[\s\S]*?<\/svg>/.exec(branchBtnEn![1])?.[0];
+    const expSvg = /<svg[^>]*ld-tb-icon-expand[\s\S]*?<\/svg>/.exec(branchBtnEn![1])?.[0];
+    expect(colSvg).toBeTruthy();
+    expect(expSvg).toBeTruthy();
+    expect(colSvg).not.toBe(expSvg);
+    expect(branchBtnEn![0]).toContain('aria-label="Collapse all branches"');
+    expect(branchBtnEn![0]).toContain('title="Collapse all branches"');
+
+    const branchBtnRu = /<button[^>]*class="ld-tb-btn ld-tb-round ld-tb-branch"[^>]*>([\s\S]*?)<\/button>/.exec(t3Ru);
+    expect(branchBtnRu).toBeTruthy();
+    expect(branchBtnRu![0]).toContain('aria-label="Свернуть все ветки"');
+    expect(branchBtnRu![0]).toContain('title="Свернуть все ветки"');
+
     // Theme button is icon-only with 3 distinct inline SVG icons
-    const themeBtnMatch = /<button[^>]*class="ld-tb-btn ld-tb-theme"[^>]*>([\s\S]*?)<\/button>/.exec(t3En);
+    const themeBtnMatch = /<button[^>]*class="ld-tb-btn ld-tb-round ld-tb-theme"[^>]*>([\s\S]*?)<\/button>/.exec(t3En);
     expect(themeBtnMatch).toBeTruthy();
     const themeInner = themeBtnMatch![1];
     const themeVisibleText = themeInner.replace(/<svg[\s\S]*?<\/svg>/g, "").trim();
@@ -465,9 +510,11 @@ describe("compact toolbar markup, host-override CSS, and theme switcher runtime"
     expect(t3En).toContain('title="Theme: Auto"');
     expect(t3Ru).toContain('title="Тема: Авто"');
 
-    // Styles include 2x2 grid and forced surface container for light/dark overrides while auto stays transparent
+    // Styles include top-left vertical column, semi-transparency (0.85 -> 1 on hover/focus), and forced surface container
     const css = /<style[^>]*>([\s\S]*?)<\/style>/.exec(t3En)![1];
-    expect(css).toContain("grid-template-columns: repeat(2, 26px);");
+    expect(css).toContain("flex-direction: column;");
+    expect(css).toContain("left: 4px;");
+    expect(css).toContain("opacity: 0.85;");
     expect(css).toContain('.ld-root[data-ld-color-scheme="light"] .ld-stage');
     expect(css).toContain('.ld-root[data-ld-color-scheme="dark"] .ld-stage');
     expect(css).toContain("background: var(--ld-bg);");
@@ -739,32 +786,33 @@ describe("compact toolbar markup, host-override CSS, and theme switcher runtime"
     expect(css).toContain('.ld-badge[data-ld-role="added"] {\n  color: color-mix(in oklab, var(--ld-success) 55%, var(--ld-fg));');
   });
 
-  it("reserves top toolbar clearance for stacked and split-right stages without narrowing drawing width", () => {
+  it("reserves left toolbar clearance without top padding reserve so the vertical column does not cover the diagram at fit", () => {
     const css = buildViewerStyles({ target: "t3", theme: "t3-adaptive" });
 
-    // Clearance applies to all layouts (stacked and split-right), not only split-right
-    expect(css).toContain(".ld-root .ld-stage:has(> .ld-toolbar) {\n  padding-top: 36px;\n}");
-    expect(css).toContain(".ld-root .ld-stage:has(> .ld-toolbar .ld-tb-zoom) {\n  padding-top: 58px;\n}");
-    expect(css).not.toContain('.ld-root[data-ld-layout="split-right"] .ld-stage:has(> .ld-toolbar)');
+    // Top-right toolbar top-padding reserve is removed; left padding reserve protects the SVG at fit
+    expect(css).not.toContain("padding-top: 36px;");
+    expect(css).not.toContain("padding-top: 58px;");
+    expect(css).not.toContain("padding-top: 64px;");
+    expect(css).toContain(".ld-root .ld-stage:has(> .ld-toolbar) {\n  padding-left: 44px;\n  min-height: 44px;\n}");
 
-    // Framed surfaces (forced light/dark, editorial, sketch paper) reserve 64px top padding with toolbar at top: 6px
-    expect(css).toContain('.ld-root[data-ld-color-scheme="light"] .ld-stage:has(> .ld-toolbar .ld-tb-zoom)');
-    expect(css).toContain('.ld-root[data-ld-color-scheme="dark"] .ld-stage:has(> .ld-toolbar .ld-tb-zoom)');
-    expect(css).toContain("padding-top: 64px;");
+    // Framed surfaces (forced light/dark, editorial, sketch paper) reserve 50px left padding with toolbar at left: 8px
+    expect(css).toContain('.ld-root[data-ld-color-scheme="light"] .ld-stage:has(> .ld-toolbar)');
+    expect(css).toContain('.ld-root[data-ld-color-scheme="dark"] .ld-stage:has(> .ld-toolbar)');
+    expect(css).toContain("padding-left: 50px;");
 
-    // Auto mode stage remains transparent with zero horizontal padding (full drawing width preserved)
+    // Auto mode stage remains transparent with zero default padding when no toolbar is present
     const stageRule = /^\.ld-stage\s*\{([^}]*)\}/m.exec(css);
     expect(stageRule).toBeTruthy();
     expect(stageRule![1]).not.toContain("padding-left");
     expect(stageRule![1]).not.toContain("padding-right");
     expect(stageRule![1]).not.toContain("background:");
 
-    // Geometry budget check: toolbar height (2x2 zoom: 2*22 + 2 + 4 + 2 = 52px desktop, 2*20 + 2 + 4 + 2 = 48px mobile)
-    // stays strictly above the SVG top edge at 390, 728, and 1280px in both auto and forced surfaces
-    expect(2 + 52).toBeLessThan(58);
-    expect(6 + 52).toBeLessThan(64);
-    expect(4 + 48).toBeLessThan(58);
-    expect(6 + 48).toBeLessThan(64);
+    // Geometry budget check: vertical toolbar column right edge (4+32=36px unframed, 8+32=40px framed,
+    // 4+28=32px mobile unframed, 8+28=36px mobile framed) stays strictly left of the SVG left edge
+    expect(4 + 32).toBeLessThan(44);
+    expect(8 + 32).toBeLessThan(50);
+    expect(4 + 28).toBeLessThan(38);
+    expect(8 + 28).toBeLessThan(42);
   });
 
   it("respects preserveColor metadata on elements inside role-bound objects without mutating Excalidraw JSON", () => {

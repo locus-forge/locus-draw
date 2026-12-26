@@ -2,10 +2,10 @@
 title: API reference
 type: overview
 status: active
-updated: "2026-12-19T19:58:40Z"
-source_commit: "133065359008"
+updated: "2026-12-25T23:01:01Z"
+source_commit: "331de57a6bb7"
 update_event: "user_request"
-context: "changes=L files=11"
+context: "changes=L files=21"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 
@@ -126,7 +126,12 @@ import {
 - Viewer layouts: `layout: "stacked"` (default) or `layout: "split-right"` (side-by-side canvas + sticky master–detail inspector with search filtering on desktop widths, falling back to a stacked layout at `<= 640px`, with zero `vh` or `height: 100%` rules on `html`/`body`).
 - Packaging options: `initialSelection` (`{ kind: "node" | "edge" | "area"; id: string } | string`) auto-selects and opens an object's details on initial load; `headerMeta` renders a compact monospace metadata pill in the document header (`standalone`) or top meta bar (`t3` / fragment); `locale: "en" | "ru"` (default `"en"`) localizes built-in viewer UI controls, legend labels, search placeholder, empty state, and inspector actions.
 - Semantic details (`details` with `summary`, `detailsFormat: "commonmark-v1"`, `sources`, and optional structured header metadata `breadcrumb`, `kindLabel`, `statusLabel` on bindings or details) and tree folder branches (`parentId`) enable shape-matched hit targets, keyboard navigation, hover neighbor highlights, inspector drawers, and branch folding only where applicable.
-- Vertical fold reflow (`foldReflow: "auto" | "vertical" | "none"`, default `"auto"` on `RenderHtmlOptions`): automatically compacts collapsed `.ld-folded` subtrees in vertically separable layouts (indented trees, vertical roadmaps, collapsible swimlanes), shortens spanning vertical guides/frames/gridlines and SVG `viewBox`/height, auto-hides edges attached to folded nodes, and restores exact coordinates on expand while leaving horizontal, multi-column, and radial graphs untouched.
+- Viewer navigation toolbar: rendered as a semi-transparent vertical column at the top-left of `.ld-stage` (full opacity on hover/focus, with left padding clearance so the column does not overlap the diagram at fit) containing an icon-only collapse/expand-all button (when an owner of a branch is nested in another branch; it folds only those nested owners, so the first level stays visible), a `+`/`−` zoom pill, Fit, `1:1`, and the theme toggle last.
+- Fold controls and reflow (`foldReflow: "auto" | "vertical" | "horizontal" | "none"`, default `"auto"` on `RenderHtmlOptions`):
+  - For left-to-right branch owners (all direct children to the right of the node), interactive HTML renders accessible per-node Ø20 chevron buttons (`<g class="ld-fold-controls">`, `role="button"`, `aria-expanded`, localized `aria-label`, `r=14` hit circle) centred on port `P = (node.x + node.width + 18, node.y + node.height / 2)`. Each button moves with its owner in every reflow mode.
+  - In every mode, folding hides each connector that leads to a hidden node, including connectors drawn without a semantic binding, and a stem whose owner is hidden. A connector path that starts with its parent's stem (as in `layout.mindMap`) keeps that stem when a reflow re-routes it; it disappears with the children when its parent folds.
+  - Automatic horizontal reflow is skipped when any link joins tree nodes outside a parent-child pair; folded branches then hide in place.
+  - Automatically compacts collapsed `.ld-folded` subtrees in vertically separable layouts (indented trees, vertical roadmaps, collapsible swimlanes) and left-to-right horizontal trees (shrinking each collapsed subtree's vertical band to the node's own height with zero leftover dead space, packing sibling branches tightly with their authored gaps, re-centering ancestors over their visible children, keeping stems attached to their nodes, re-routing edges touching moved nodes as horizontal-tangent cubic curves from `P` to each child's left-middle, shrinking the SVG `viewBox`/height, auto-hiding edges attached to folded nodes, and restoring exact coordinates on expand while leaving multi-column, bidirectional, and radial graphs untouched).
 - Card and section titles (`nodeCard`, `layout.section`, `layout.panel`, `layout.calloutRail`, templates, and `scene.text(..., { textRole: "title" })`) render with `font-weight="600"` and `.ld-text-title`, while ordinary body, note, badge, and monospace code text stay regular weight without altering `.excalidraw` JSON.
 
 ## GraphSpec / diagram.flow
@@ -775,11 +780,15 @@ with the title.
 Use `layout.planTreeLayout(...)` before drawing when the diagram shape is not
 obvious. With `auto` or with the layout omitted, a deep, narrow tree or chain
 gets `wide-tree`; other shapes get `tree`. Both use a top-down reading direction.
-Use `layout.roadmapTree(scene, { root })` for a compact mind map. It distributes
+Use `layout.roadmapTree(scene, { root })` for a compact two-sided topic tree. It distributes
 whole branches on both sides of the root and connects their labels with
 arrowless curves. Each node needs a unique `id`, a short `title` and optional
 `children`. See the [roadmap tree reference](../../skills/locus-draw/references/diagrams-js/type-roadmap-tree.md)
-for input and layout limits. Select `horizontal-tree` for left-to-right
+for input and layout limits. Use `layout.mindMap(scene, { root })` for the
+same data read from left to right in pills. Each parent sends its child
+curves from one port 18 units beyond its right edge, and each node carries a
+semantic ID for folding in HTML. See the [mind map reference](../../skills/locus-draw/references/diagrams-js/type-mind-map.md).
+Select `horizontal-tree` for left-to-right
 reading or `process-flow` for alternating rows.
 
 Use `layout.processFlow(...)` with the same `root`, `secondaryEdges`, and
@@ -847,7 +856,8 @@ The JSON fields are the same as `layout.tree(...)`:
 ```
 
 Select `"layout": "roadmap-tree"` or pass `--layout roadmap-tree` for a
-two-sided hierarchy of labels. Use `"layout": "horizontal-tree"` or CLI `--layout horizontal-tree` when the
+two-sided hierarchy of labels. Select `"layout": "mind-map"` or pass
+`--layout mind-map` for a left-to-right mind map. Use `"layout": "horizontal-tree"` or CLI `--layout horizontal-tree` when the
 source should look like a left-to-right concept tree. Use `"layout":
 "process-flow"` or CLI `--layout process-flow` to request alternating rows.
 Use `"layout": "tree"` to select the standard measured top-down tree.

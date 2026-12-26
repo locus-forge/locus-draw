@@ -1211,6 +1211,7 @@ export type TreeLayoutFamily =
   | "process-flow"
   | "horizontal-tree"
   | "roadmap-tree"
+  | "mind-map"
   | "wbs-tree"
   | "indented-task-tree";
 export type TreeLayoutRequest = TreeLayoutFamily | "left-right-tree" | "auto";
@@ -1550,6 +1551,30 @@ export function horizontalTree(scene: Scene, spec: TreeLayoutSpec, options: Tree
 export const horizontal_tree = horizontalTree;
 export const leftRightTree = horizontalTree;
 export const left_right_tree = horizontalTree;
+
+/**
+ * Read one topic from left to right in compact pills. A parent sends all child
+ * edges from one port just beyond its right edge, and every node carries a
+ * semantic ID so interactive exports can collapse its branch.
+ */
+export function mindMap(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOptions = {}): TreeDiagram {
+  return renderCompactHorizontalTree(scene, spec, options, "pill", {
+    placeSidecars: (s, n, sidecars, b, opts) =>
+      placeTreeSidecars(s, n, sidecars, b, routeOptionsFromTreeLayout(opts)),
+    routeSecondaryEdges: (s, diag, edges, opts) =>
+      routeEdges(s, diag, edges, routeOptionsFromTreeLayout(opts)),
+    connectBound: (s, source, target, points, paint) => {
+      const plan = prepareBindingPlan(s, source, target, points);
+      const arrow = s.arrow(points, {
+        ...paint, roundness: null, roughness: 0, startArrowhead: null, endArrowhead: null,
+      });
+      commitBindingPlan(arrow, plan);
+      return arrow;
+    },
+  }, "mind-map");
+}
+
+export const mind_map = mindMap;
 
 export function processFlow(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOptions = {}): TreeDiagram {
   const nodeWidth = options.nodeWidth ?? options.node_width ?? 340;

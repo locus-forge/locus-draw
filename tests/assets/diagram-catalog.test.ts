@@ -56,9 +56,9 @@ describe("diagram catalog generation", () => {
     const secondOutDir = temporaryRoot();
     await generateDocsCatalog({ root: REPO_ROOT, outDir: secondOutDir });
 
-    expect(first.counts.categories).toBe(54);
+    expect(first.counts.categories).toBe(55);
     expect(first.counts.plantumlRoutes).toBe(49);
-    expect(first.counts.jsRoutes).toBe(57);
+    expect(first.counts.jsRoutes).toBe(58);
     expect(first.counts.commonCases).toBeGreaterThanOrEqual(8);
     expect(first.counts.renderers).toBe(3);
     expect(first.counts.libraries).toBeGreaterThanOrEqual(1);
@@ -81,7 +81,7 @@ describe("diagram catalog generation", () => {
     );
 
     expect(catalog.schemaVersion).toBe(1);
-    expect(catalog.categories).toHaveLength(54);
+    expect(catalog.categories).toHaveLength(55);
 
     for (const cat of catalog.categories) {
       expect(cat.readerQuestion.trim().length, `${cat.key} readerQuestion`).toBeGreaterThan(10);
@@ -217,7 +217,7 @@ describe("diagram catalog generation", () => {
       readFileSync(join(REPO_ROOT, "docs/catalog/index.html"), "utf8"),
     );
     await expect(generateDocsCatalog({ root: crlfFixture, check: true })).resolves.toMatchObject({
-      counts: { categories: 54 },
+      counts: { categories: 55 },
     });
   });
 
@@ -225,7 +225,7 @@ describe("diagram catalog generation", () => {
     await expect(
       generateDocsCatalog({ root: REPO_ROOT, check: true }),
     ).resolves.toMatchObject({
-      counts: { categories: 54 },
+      counts: { categories: 55 },
     });
 
     // 1. Stale catalog.json detected
@@ -354,10 +354,10 @@ describe("diagram catalog generation", () => {
       [join(REPO_ROOT, "scripts/build-skill-catalog.mjs"), "--check"],
       { encoding: "utf8" },
     );
-    expect(stdout).toContain("Validated docs catalog (54 categories");
+    expect(stdout).toContain("Validated docs catalog (55 categories");
 
     // Also verify collectCatalogData works directly
     const data = await collectCatalogData({ root: REPO_ROOT });
-    expect(data.categories).toHaveLength(54);
+    expect(data.categories).toHaveLength(55);
   });
 });

@@ -1,3 +1,5 @@
+import { TREE_PORT_OFFSET } from "../geometry/treePort.js";
+
 const VIEWER_SCRIPT = `(() => {
   "use strict";
   const q = (e, s) => e.querySelector(s);
@@ -296,7 +298,7 @@ const VIEWER_SCRIPT = `(() => {
     let drag = null;
     let noClickUntil = 0;
     on(st, "pointerdown", (e) => {
-      if (e.button !== 0 || e.target?.closest?.(".ld-toolbar") || bw / cur.w <= 1.01) return;
+      if (e.button !== 0 || e.target?.closest?.(".ld-toolbar") || e.target?.closest?.(".ld-fold-btn") || bw / cur.w <= 1.01) return;
       drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: cur.x, oy: cur.y, moved: false };
     });
     on(st, "pointermove", (e) => {
@@ -335,10 +337,19 @@ const VIEWER_SCRIPT = `(() => {
 
     const objEls = qa(svg, "[data-locus-object]");
     const hitEls = qa(svg, "[data-locus-hit]");
+    const foldBtns = qa(svg, "[data-ld-fold-btn]");
+    const unboundEdgeEls = qa(svg, "[data-ld-edge-to]");
+    const unboundCrossEls = qa(svg, "[data-ld-edge-ends]");
+    const stemEls = qa(svg, "[data-ld-stem-owner]");
     const hitMap = Object.create(null);
     for (const h of hitEls) {
       const k = ga(h, "data-locus-hit");
       if (k && !hitMap[k]) hitMap[k] = h;
+    }
+    const foldBtnMap = Object.create(null);
+    for (const fb of foldBtns) {
+      const k = ga(fb, "data-ld-fold-btn");
+      if (k && !foldBtnMap[k]) foldBtnMap[k] = fb;
     }
 
     let hov = null;
@@ -442,18 +453,72 @@ const VIEWER_SCRIPT = `(() => {
       }
     }
 
-    const reflowCfg = data.reflow && data.reflow.mode === "vertical" ? data.reflow : null;
-    const brSpans = reflowCfg && reflowCfg.branchSpans && typeof reflowCfg.branchSpans === "object" ? reflowCfg.branchSpans : null;
+    const reflowCfg = data.reflow && (data.reflow.mode === "vertical" || data.reflow.mode === "horizontal") ? data.reflow : null;
+    const isVertReflow = Boolean(reflowCfg && reflowCfg.mode === "vertical");
+    const isHorizReflow = Boolean(reflowCfg && reflowCfg.mode === "horizontal" && reflowCfg.nodes && Array.isArray(reflowCfg.roots));
+    const brSpans = isVertReflow && reflowCfg.branchSpans && typeof reflowCfg.branchSpans === "object" ? reflowCfg.branchSpans : null;
     const edgeEps = (data.edgeEndpoints && typeof data.edgeEndpoints === "object" ? data.edgeEndpoints : null)
       || (reflowCfg && reflowCfg.edgeEndpoints && typeof reflowCfg.edgeEndpoints === "object" ? reflowCfg.edgeEndpoints : null);
-    const reflowItems = brSpans ? qa(svg, "[data-ld-y]").map((el) => {
+    const parseYItem = (el) => {
       const p = (ga(el, "data-ld-y") || "").split(",").map(Number);
       if (p.length !== 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) return null;
       const origTx = ga(el, "transform") || "";
       const hasTx = Boolean(origTx || qa(el, "[transform]").some((c) => Boolean(ga(c, "transform"))));
       const rigid = ga(el, "data-ld-rigid") === "1";
       return { el, top: p[0], bot: p[1], origTx, hasTx, rigid, saved: null };
-    }).filter(Boolean) : [];
+    };
+    const reflowItems = brSpans ? qa(svg, "[data-ld-y]").map(parseYItem).filter(Boolean) : [];
+
+    const hRoots = isHorizReflow ? reflowCfg.roots : [];
+    const hNodes = isHorizReflow ? reflowCfg.nodes : null;
+    const hEdges = isHorizReflow && Array.isArray(reflowCfg.edges) ? reflowCfg.edges : [];
+    const hTreeBand = isHorizReflow && Array.isArray(reflowCfg.treeBand) && reflowCfg.treeBand.length === 2 ? reflowCfg.treeBand : null;
+    const hNodeItems = Object.create(null);
+    const hEdgeGroups = Object.create(null);
+    const hEdgeLabels = Object.create(null);
+    let hOtherItems = [];
+    if (isHorizReflow) {
+      const handled = new Set();
+      for (const el of objEls) {
+        const k = ga(el, "data-locus-object");
+        if (k && own(hNodes, k) && !handled.has(el)) {
+          handled.add(el);
+          (hNodeItems[k] || (hNodeItems[k] = [])).push({ el, origTx: ga(el, "transform") || "" });
+        }
+      }
+      for (const el of stemEls) {
+        const k = ga(el, "data-ld-stem-owner");
+        if (k && own(hNodes, k) && !handled.has(el)) {
+          handled.add(el);
+          (hNodeItems[k] || (hNodeItems[k] = [])).push({ el, origTx: ga(el, "transform") || "" });
+        }
+      }
+      for (const el of qa(svg, "[data-ld-edge]")) {
+        const k = ga(el, "data-ld-edge");
+        if (!k) continue;
+        handled.add(el);
+        const mainPaths = [];
+        const heads = [];
+        for (const p of qa(el, "path")) {
+          const ah = ga(p, "data-ld-arrowhead");
+          if (ah === "start" || ah === "end") heads.push({ el: p, end: ah, origTx: ga(p, "transform") || "" });
+          else mainPaths.push({ el: p, origD: ga(p, "d") || "" });
+        }
+        (hEdgeGroups[k] || (hEdgeGroups[k] = [])).push({ el, origTx: ga(el, "transform") || "", mainPaths, heads });
+      }
+      for (const el of qa(svg, "[data-ld-edge-label]")) {
+        const k = ga(el, "data-ld-edge-label");
+        if (!k) continue;
+        handled.add(el);
+        (hEdgeLabels[k] || (hEdgeLabels[k] = [])).push({ el, origTx: ga(el, "transform") || "" });
+      }
+      hOtherItems = qa(svg, "[data-ld-y]").map((el) => {
+        if (handled.has(el)) return null;
+        const ok = ga(el, "data-locus-object");
+        if (ok && (own(hNodes, ok) || own(hEdgeGroups, ok) || own(hEdgeLabels, ok))) return null;
+        return parseYItem(el);
+      }).filter(Boolean);
+    }
 
     function remapPath(d, sf) {
       const s = String(d || "");
@@ -573,32 +638,9 @@ const VIEWER_SCRIPT = `(() => {
       return item.saved;
     }
 
-    function syncReflow() {
-      if (!brSpans) return;
-      const raw = [];
-      col.forEach((pk) => {
-        if (!own(brSpans, pk)) return;
-        const sp = brSpans[pk];
-        if (Array.isArray(sp) && sp.length === 2 && sp[1] > sp[0]) raw.push([sp[0], sp[1]]);
-      });
-      raw.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-      const ivs = [];
-      for (const iv of raw) {
-        const last = ivs[ivs.length - 1];
-        if (last && iv[0] <= last[1] + 0.01) last[1] = Math.max(last[1], iv[1]);
-        else ivs.push([iv[0], iv[1]]);
-      }
-      const sf = (y) => {
-        let d = 0;
-        for (const iv of ivs) {
-          if (y >= iv[1]) d += iv[1] - iv[0];
-          else if (y > iv[0]) d += y - iv[0];
-          else break;
-        }
-        return d;
-      };
-      for (const item of reflowItems) {
-        if (!ivs.length) {
+    function applyBandShift(items, sf, active) {
+      for (const item of items) {
+        if (!active) {
           restoreShapes(item);
           setTx(item, 0);
           continue;
@@ -633,17 +675,199 @@ const VIEWER_SCRIPT = `(() => {
           }
         }
       }
-      const totalShift = ivs.length ? sf(by + bh) - sf(by) : 0;
+    }
+
+    function applyReflowHeight(totalShift, active) {
       const nextBh = Math.max(1, bh - totalShift);
-      if (Math.abs(nextBh - effBh) > 0.01 || (!ivs.length && effBh !== bh)) {
+      if (Math.abs(nextBh - effBh) > 0.01 || (!active && effBh !== bh)) {
         const atFit = Math.abs(cur.w - bw) <= 0.5;
-        if (!atFit && ivs.length && savedZoomY === null) savedZoomY = cur.y;
-        effBh = ivs.length ? nextBh : bh;
-        if (origSvgH !== null) sa(svg, "height", ivs.length ? String(r2(effBh)) : origSvgH);
+        if (!atFit && active && savedZoomY === null) savedZoomY = cur.y;
+        effBh = active ? nextBh : bh;
+        if (origSvgH !== null) sa(svg, "height", active ? String(r2(effBh)) : origSvgH);
         if (atFit) { cur.y = by; cur.h = effBh; savedZoomY = null; }
-        else if (!ivs.length && savedZoomY !== null) { cur.y = savedZoomY; savedZoomY = null; }
+        else if (!active && savedZoomY !== null) { cur.y = savedZoomY; savedZoomY = null; }
         applyVb();
       }
+    }
+
+    function syncHorizontalReflow() {
+      if (!col.size) {
+        for (const u of Object.keys(hNodeItems)) {
+          for (const item of hNodeItems[u]) setTx(item, 0);
+        }
+        for (const edge of hEdges) {
+          for (const g of hEdgeGroups[edge.key] || []) {
+            for (const mp of g.mainPaths) sa(mp.el, "d", mp.origD);
+            for (const hd of g.heads) setTx(hd, 0);
+            setTx(g, 0);
+          }
+          for (const lbl of hEdgeLabels[edge.key] || []) setTx(lbl, 0);
+        }
+        if (hOtherItems.length && hTreeBand) applyBandShift(hOtherItems, () => 0, false);
+        applyReflowHeight(0, false);
+        return;
+      }
+
+      const dyMap = Object.create(null);
+      const effH = Object.create(null);
+      const childH = Object.create(null);
+      const dirty = Object.create(null);
+      const gapBetween = (a, b) => Math.max(0, hNodes[b].band[0] - hNodes[a].band[1]);
+
+      function measure(u) {
+        const nd = hNodes[u];
+        if (!nd) return 0;
+        const ownH = Math.max(0, nd.box[3] - nd.box[1]);
+        const kids = Array.isArray(nd.children) ? nd.children.filter((c) => own(hNodes, c)) : [];
+        if (col.has(u) || !kids.length) {
+          effH[u] = ownH;
+          childH[u] = 0;
+          dirty[u] = col.has(u);
+          return ownH;
+        }
+        let sum = 0;
+        let anyDirty = false;
+        for (let i = 0; i < kids.length; i++) {
+          if (i > 0) sum += gapBetween(kids[i - 1], kids[i]);
+          sum += measure(kids[i]);
+          if (dirty[kids[i]]) anyDirty = true;
+        }
+        childH[u] = sum;
+        dirty[u] = anyDirty;
+        effH[u] = anyDirty ? Math.max(ownH, sum) : Math.max(0, nd.band[1] - nd.band[0]);
+        return effH[u];
+      }
+
+      function shiftSubtree(u, delta) {
+        dyMap[u] = delta;
+        const nd = hNodes[u];
+        if (!nd || col.has(u) || !Array.isArray(nd.children)) return;
+        for (const c of nd.children) {
+          if (own(hNodes, c)) shiftSubtree(c, delta);
+        }
+      }
+
+      function place(u, bandTop) {
+        const nd = hNodes[u];
+        if (!nd) return;
+        if (!dirty[u]) {
+          shiftSubtree(u, nd.band[0] - bandTop);
+          return;
+        }
+        const ownH = Math.max(0, nd.box[3] - nd.box[1]);
+        const kids = Array.isArray(nd.children) ? nd.children.filter((c) => own(hNodes, c)) : [];
+        if (col.has(u) || !kids.length) {
+          dyMap[u] = nd.box[1] - bandTop;
+          return;
+        }
+        const uH = effH[u];
+        dyMap[u] = nd.box[1] - (bandTop + (uH - ownH) / 2);
+        let cursor = bandTop + (uH - childH[u]) / 2;
+        for (let i = 0; i < kids.length; i++) {
+          if (i > 0) cursor += gapBetween(kids[i - 1], kids[i]);
+          place(kids[i], cursor);
+          cursor += effH[kids[i]];
+        }
+      }
+
+      const validRoots = hRoots.filter((rk) => own(hNodes, rk));
+      let newTotalH = 0;
+      for (let i = 0; i < validRoots.length; i++) {
+        if (i > 0) newTotalH += gapBetween(validRoots[i - 1], validRoots[i]);
+        newTotalH += measure(validRoots[i]);
+      }
+      const startY = hTreeBand ? hTreeBand[0] : (validRoots.length ? hNodes[validRoots[0]].band[0] : 0);
+      let rootCursor = startY;
+      for (let i = 0; i < validRoots.length; i++) {
+        if (i > 0) rootCursor += gapBetween(validRoots[i - 1], validRoots[i]);
+        place(validRoots[i], rootCursor);
+        rootCursor += effH[validRoots[i]];
+      }
+
+      for (const u of Object.keys(hNodeItems)) {
+        const dy = own(dyMap, u) ? dyMap[u] : 0;
+        for (const item of hNodeItems[u]) setTx(item, dy);
+      }
+
+      for (const edge of hEdges) {
+        const dyP = own(dyMap, edge.from) ? dyMap[edge.from] : 0;
+        const dyC = own(dyMap, edge.to) ? dyMap[edge.to] : 0;
+        const groups = hEdgeGroups[edge.key] || [];
+        const labels = hEdgeLabels[edge.key] || [];
+        const sameDy = Math.abs(dyP - dyC) <= 0.01;
+        const noMove = Math.abs(dyP) <= 0.01 && Math.abs(dyC) <= 0.01;
+        if (noMove || sameDy) {
+          const shift = noMove ? 0 : dyP;
+          for (const g of groups) {
+            for (const mp of g.mainPaths) sa(mp.el, "d", mp.origD);
+            for (const hd of g.heads) setTx(hd, 0);
+            setTx(g, shift);
+          }
+          for (const lbl of labels) setTx(lbl, shift);
+        } else {
+          const pN = hNodes[edge.from];
+          const cN = hNodes[edge.to];
+          if (!pN || !cN) continue;
+          const x0 = pN.port ? pN.port[0] : pN.box[2] + ${TREE_PORT_OFFSET};
+          const y0 = (pN.port ? pN.port[1] : (pN.box[1] + pN.box[3]) / 2) - dyP;
+          const x1 = cN.box[0];
+          const y1 = (cN.box[1] + cN.box[3]) / 2 - dyC;
+          const midX = (x0 + x1) / 2;
+          // An edge drawn with its parent's stem keeps that stem: right-middle to port, then the curve.
+          const stem = edge.stem ? "M" + r2(pN.box[2]) + " " + r2(y0) + "L" + r2(x0) + " " + r2(y0) : "M" + r2(x0) + " " + r2(y0);
+          const d = stem + "C" + r2(midX) + " " + r2(y0) + " " + r2(midX) + " " + r2(y1) + " " + r2(x1) + " " + r2(y1);
+          for (const g of groups) {
+            setTx(g, 0);
+            for (const mp of g.mainPaths) sa(mp.el, "d", d);
+            for (const hd of g.heads) setTx(hd, hd.end === "start" ? dyP : dyC);
+          }
+          for (const lbl of labels) setTx(lbl, (dyP + dyC) / 2);
+        }
+      }
+
+      const origTotalH = hTreeBand ? hTreeBand[1] - hTreeBand[0] : 0;
+      const totalShift = hTreeBand ? Math.max(0, origTotalH - newTotalH) : 0;
+      const active = totalShift > 0.01;
+      if (hOtherItems.length && hTreeBand) {
+        const s0 = hTreeBand[1] - totalShift;
+        const s1 = hTreeBand[1];
+        const sf = (y) => (y >= s1 ? totalShift : y > s0 ? y - s0 : 0);
+        applyBandShift(hOtherItems, sf, active);
+      }
+      applyReflowHeight(totalShift, active);
+    }
+
+    function syncReflow() {
+      if (isHorizReflow) {
+        syncHorizontalReflow();
+        return;
+      }
+      if (!brSpans) return;
+      const raw = [];
+      col.forEach((pk) => {
+        if (!own(brSpans, pk)) return;
+        const sp = brSpans[pk];
+        if (Array.isArray(sp) && sp.length === 2 && sp[1] > sp[0]) raw.push([sp[0], sp[1]]);
+      });
+      raw.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const ivs = [];
+      for (const iv of raw) {
+        const last = ivs[ivs.length - 1];
+        if (last && iv[0] <= last[1] + 0.01) last[1] = Math.max(last[1], iv[1]);
+        else ivs.push([iv[0], iv[1]]);
+      }
+      const sf = (y) => {
+        let d = 0;
+        for (const iv of ivs) {
+          if (y >= iv[1]) d += iv[1] - iv[0];
+          else if (y > iv[0]) d += y - iv[0];
+          else break;
+        }
+        return d;
+      };
+      applyBandShift(reflowItems, sf, ivs.length > 0);
+      const totalShift = ivs.length ? sf(by + bh) - sf(by) : 0;
+      applyReflowHeight(totalShift, ivs.length > 0);
     }
 
     const brKeys = Object.keys(brs).filter((k) => Array.isArray(brs[k]) && brs[k].length > 0);
@@ -657,18 +881,38 @@ const VIEWER_SCRIPT = `(() => {
         }
       }
       for (const e of objEls) e.classList.toggle("ld-folded", f.has(ga(e, "data-locus-object")));
+      for (const e of unboundEdgeEls) e.classList.toggle("ld-folded", f.has(ga(e, "data-ld-edge-to")));
+      for (const e of unboundCrossEls) {
+        const ends = (ga(e, "data-ld-edge-ends") || "").split(" ");
+        e.classList.toggle("ld-folded", ends.some((k) => f.has(k)));
+      }
+      for (const e of stemEls) e.classList.toggle("ld-folded", f.has(ga(e, "data-ld-stem-owner")));
       for (const pk of brKeys) {
-        const h = hitMap[pk];
-        if (!h) continue;
         const off = col.has(pk);
-        sa(h, "aria-expanded", String(!off));
-        if (off) h.dataset.ldCollapsed = "true";
-        else delete h.dataset.ldCollapsed;
+        const h = hitMap[pk];
+        if (h) {
+          sa(h, "aria-expanded", String(!off));
+          // A chevron already shows the folded state; keep the dashed outline for nodes without one.
+          if (off && !foldBtnMap[pk]) h.dataset.ldCollapsed = "true";
+          else delete h.dataset.ldCollapsed;
+        }
+        const fb = foldBtnMap[pk];
+        if (fb) {
+          sa(fb, "aria-expanded", String(!off));
+          const title = norm(objs[pk]?.title || objs[pk]?.id);
+          const prefix = off ? t.expandBranch : t.collapseBranch;
+          sa(fb, "aria-label", title ? prefix + " " + title : prefix);
+        }
       }
       if (brB) {
         const any = col.size > 0;
-        brB.textContent = any ? t.expand : t.fold;
-        sa(brB, "aria-label", any ? t.expandAria : t.foldAria);
+        sa(brB, "data-ld-branches-toggle", any ? "expand" : "collapse");
+        const lbl = any ? t.expandAria : t.foldAria;
+        sa(brB, "aria-label", lbl);
+        sa(brB, "title", lbl);
+        if (!brB.classList?.contains?.("ld-tb-branch")) {
+          brB.textContent = any ? t.expand : t.fold;
+        }
       }
       if (dF && sel && brs[sel]?.length) dF.textContent = col.has(sel) ? t.expandBranch : t.collapseBranch;
       syncReflow();
@@ -681,10 +925,16 @@ const VIEWER_SCRIPT = `(() => {
       syncBrs();
     }
 
-    if (brB && brKeys.length) {
+    // Fold all closes only owners nested in another owner, so the first level stays visible.
+    const nestedKeys = (() => {
+      const nested = new Set(brKeys.flatMap((k) => brs[k]));
+      return brKeys.filter((k) => nested.has(k));
+    })();
+    if (brB && !nestedKeys.length) brB.hidden = true;
+    if (brB && nestedKeys.length) {
       on(brB, "click", () => {
         if (col.size) col.clear();
-        else for (const pk of brKeys) col.add(pk);
+        else for (const pk of nestedKeys) col.add(pk);
         syncBrs();
       });
     }
@@ -884,6 +1134,23 @@ const VIEWER_SCRIPT = `(() => {
         on(h, "dblclick", () => { if (hb && det) toggleBr(k); });
         on(h, "keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
       }
+    }
+
+    for (const fb of foldBtns) {
+      const k = ga(fb, "data-ld-fold-btn");
+      if (!k) continue;
+      on(fb, "pointerdown", (e) => { e.stopPropagation?.(); });
+      on(fb, "click", (e) => {
+        e.stopPropagation?.();
+        if (Date.now() >= noClickUntil) toggleBr(k);
+      });
+      on(fb, "keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          e.stopPropagation?.();
+          toggleBr(k);
+        }
+      });
     }
 
     const chips = qa(blk, "button.ld-chip[data-ld-role]");

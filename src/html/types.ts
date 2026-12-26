@@ -11,14 +11,37 @@ export type HtmlViewerLayout = "stacked" | "split-right";
 
 export type HtmlViewerLocale = "en" | "ru";
 
-export type HtmlFoldReflowMode = "auto" | "vertical" | "none";
+export type HtmlFoldReflowMode = "auto" | "vertical" | "horizontal" | "none";
 
 export type HtmlInitialSelection = SemanticTarget | string;
 
+export interface HtmlHorizontalReflowNode {
+  /** Own node box [left, top, right, bottom] in scene units. */
+  box: [number, number, number, number];
+  /** Original subtree vertical band [bandTop, bandBottom] in scene units. */
+  band: [number, number];
+  /** Direct child node keys ordered top-to-bottom. */
+  children: string[];
+  /** Right-side fold port [px, py] when this node has right-side children. */
+  port?: [number, number];
+}
+
+export interface HtmlHorizontalReflowEdge {
+  from: string;
+  to: string;
+  key: string;
+  /** The path starts with the parent's stem from its right-middle to the port. */
+  stem?: true;
+}
+
 export interface HtmlFoldReflowData {
-  mode: "vertical";
+  mode: "vertical" | "horizontal";
   branchSpans: Record<string, [number, number]>;
   edgeEndpoints?: Record<string, string[]>;
+  roots?: string[];
+  nodes?: Record<string, HtmlHorizontalReflowNode>;
+  edges?: HtmlHorizontalReflowEdge[];
+  treeBand?: [number, number];
 }
 
 export interface SemanticTarget {
@@ -80,6 +103,7 @@ export interface HtmlArtifactPage {
   branches: Record<string, string[]>;
   edgeEndpoints?: Record<string, string[]>;
   roles: ColorRole[];
+  foldControls?: Record<string, [number, number]>;
   reflow?: HtmlFoldReflowData;
   /** Optional [x, y, width, height] anchor box for ordered reading entry on 1:1 zoom (e.g. first sequence message). */
   readingStart?: [number, number, number, number];

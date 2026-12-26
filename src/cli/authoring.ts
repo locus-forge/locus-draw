@@ -249,6 +249,7 @@ function parseTreeSpecLayout(value: string): ParsedTreeSpecArgs["layout"] {
     || value === "process-flow"
     || value === "horizontal-tree"
     || value === "roadmap-tree"
+    || value === "mind-map"
     || value === "left-right-tree"
     || value === "wbs-tree"
     || value === "indented-task-tree"
@@ -280,11 +281,11 @@ Options:
 }
 
 function printTreeSpecUsage(): void {
-  console.log(`Usage: locus-draw tree-spec spec.json --out output.excalidraw [--layout auto|tree|wide-tree|process-flow|horizontal-tree|roadmap-tree|wbs-tree|indented-task-tree]
+  console.log(`Usage: locus-draw tree-spec spec.json --out output.excalidraw [--layout auto|tree|wide-tree|process-flow|horizontal-tree|roadmap-tree|mind-map|wbs-tree|indented-task-tree]
 
 The JSON spec uses { title, subtitle, layout, root, secondaryEdges, sidecars, options }.
 Use this command when a weak/local model should fill data instead of writing a full script.
-The default auto layout uses a top-down tree. Choose roadmap-tree for a central topic with branches on both sides, horizontal-tree for compact left-to-right open-leaf trees, wbs-tree for top-down groups with stacked leaves, indented-task-tree for narrow task lists, or process-flow for alternating rows.
+The default auto layout uses a top-down tree. Choose roadmap-tree for a central topic with branches on both sides, mind-map for one topic that grows to the right in pills, horizontal-tree for compact left-to-right open-leaf trees, wbs-tree for top-down groups with stacked leaves, indented-task-tree for narrow task lists, or process-flow for alternating rows.
 `);
 }
 
