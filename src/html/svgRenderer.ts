@@ -600,7 +600,7 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
       "data-ld-edge": boundHorizontalEdge && isLine ? key
         : unboundEdge && reroutedEdges.has(unboundEdge.key) ? unboundEdge.key : undefined,
       "data-ld-edge-to": unboundEdge?.to,
-      "data-ld-edge-ends": unboundCrossEnds?.length ? unboundCrossEnds.join(" ") : undefined,
+      "data-ld-edge-ends": unboundCrossEnds?.length ? unboundCrossEnds.map(encodeURIComponent).join(" ") : undefined,
       "data-ld-edge-label": boundHorizontalEdge && !isLine ? key : undefined,
       "data-ld-stem-owner": unboundStemOwner,
       transform: result.transform,
