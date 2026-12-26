@@ -148,16 +148,17 @@ export async function collectCatalogFiles(data, {
       throw new Error(`Expected an ordinary catalog file inside the checkout: ${path}`);
     }
     if (files.has(path)) continue;
-    if (path.endsWith(".png")) {
+    const extension = extname(path).toLowerCase();
+    if (extension === ".png") {
       files.set(path, assertPng(await readFile(fullPath), path));
       continue;
     }
     const text = (await readFile(fullPath, "utf8")).replace(/\r\n?/g, "\n");
-    if (path.endsWith(".svg")) {
+    if (extension === ".svg") {
       const svg = sanitizeSvgForSymbol(text);
       if (!svg.ok) throw new Error(`Invalid catalog SVG ${path}: ${svg.reason}`);
     }
-    if (path.endsWith(".md")) guides[path] = renderGuide(text);
+    if (extension === ".md") guides[path] = renderGuide(text);
     files.set(path, text);
   }
   const demos = withDemos ? await buildDemos(data, files) : [];
@@ -186,7 +187,7 @@ export function embedFiles(data, { files, guides, native, demos }) {
   resources.native = native;
   resources.demos = demos;
   for (const [path, content] of files) {
-    const mime = embeddedTypes[extname(path)];
+    const mime = embeddedTypes[extname(path).toLowerCase()];
     if (mime) resources.urls[path] = `data:${mime};base64,${Buffer.from(content).toString("base64")}`;
     else resources.texts[path] = content;
   }
