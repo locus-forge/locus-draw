@@ -240,12 +240,12 @@ const ICON_BRANCH_EXPAND = `<svg class="ld-tb-icon ld-tb-icon-expand" viewBox="0
 
 function renderToolbar(opts: {
   zoom: boolean;
-  hasBranches: boolean;
+  hasNestedBranches: boolean;
   locale: HtmlViewerLocale;
   ui: ViewerStrings;
 }): string {
-  const { zoom, hasBranches, locale, ui } = opts;
-  const branchBtn = hasBranches
+  const { zoom, hasNestedBranches, locale, ui } = opts;
+  const branchBtn = hasNestedBranches
     ? `<button type="button" class="ld-tb-btn ld-tb-round ld-tb-branch" data-ld-branches-toggle="collapse" aria-label="${escapeHtml(ui.foldAllAria)}" title="${escapeHtml(ui.foldAllAria)}">${ICON_BRANCH_COLLAPSE}${ICON_BRANCH_EXPAND}</button>`
     : "";
   const zoomControls = zoom
@@ -259,6 +259,7 @@ function renderFoldControlsSvg(
   foldControls: Record<string, [number, number]> | undefined,
   objects: Record<string, HtmlObjectDetails>,
   ui: ViewerStrings,
+  hasReflow: boolean,
 ): string {
   if (!foldControls || typeof foldControls !== "object") return "";
   const entries = Object.entries(foldControls).filter(
@@ -277,7 +278,9 @@ function renderFoldControlsSvg(
     const cy = r2(py);
     const expPath = `M${r2(cx + 1.8)} ${r2(cy - 4)}L${r2(cx - 2.2)} ${cy}L${r2(cx + 1.8)} ${r2(cy + 4)}`;
     const colPath = `M${r2(cx - 1.8)} ${r2(cy - 4)}L${r2(cx + 2.2)} ${cy}L${r2(cx - 1.8)} ${r2(cy + 4)}`;
-    return `<g class="ld-fold-btn" data-ld-fold-btn="${escapeHtml(key)}" data-locus-object="${escapeHtml(key)}" role="button" tabindex="0" aria-expanded="true" aria-label="${escapeHtml(label)}">`
+    // A point range at the owner's mid-height makes a vertical reflow move the button with its owner.
+    const yAttr = hasReflow ? ` data-ld-y="${cy},${cy}"` : "";
+    return `<g class="ld-fold-btn" data-ld-fold-btn="${escapeHtml(key)}" data-locus-object="${escapeHtml(key)}"${yAttr} role="button" tabindex="0" aria-expanded="true" aria-label="${escapeHtml(label)}">`
       + `<circle class="ld-fold-hit" cx="${cx}" cy="${cy}" r="14" fill="transparent" stroke="transparent"/>`
       + `<circle class="ld-fold-bg" cx="${cx}" cy="${cy}" r="10"/>`
       + `<path class="ld-fold-glyph ld-fold-glyph-exp" d="${expPath}" fill="none"/>`
@@ -396,13 +399,14 @@ function renderPageBlock(
   const prefix = `${instanceId}-p${pageIndex}`;
   const namespacedSvg = namespaceSvgIds(page.svg, prefix);
   const branches = page.branches ?? {};
-  const hasBranches = Object.values(branches).some(
-    (desc) => Array.isArray(desc) && desc.length > 0,
-  );
+  // Fold all closes only owners nested in another owner; a shallow tree has nothing to fold all.
+  const owners = Object.keys(branches).filter((key) => Array.isArray(branches[key]) && branches[key].length > 0);
+  const descendants = new Set(owners.flatMap((key) => branches[key]));
+  const hasNestedBranches = owners.some((key) => descendants.has(key));
 
   const cleanObjects = sanitizePageObjects(page.objects);
   const foldControlsSvg = opts.interactive
-    ? renderFoldControlsSvg(page.foldControls, cleanObjects, opts.ui)
+    ? renderFoldControlsSvg(page.foldControls, cleanObjects, opts.ui, Boolean(page.reflow))
     : "";
   const renderedSvg = foldControlsSvg
     ? namespacedSvg.replace(/<\/svg>\s*$/, `${foldControlsSvg}</svg>`)
@@ -419,7 +423,7 @@ function renderPageBlock(
   const toolbarHtml = opts.interactive
     ? renderToolbar({
         zoom: opts.zoom,
-        hasBranches,
+        hasNestedBranches,
         locale: opts.locale,
         ui: opts.ui,
       })

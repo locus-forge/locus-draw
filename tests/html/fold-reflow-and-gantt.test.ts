@@ -547,7 +547,9 @@ describe("HTML viewer .ld-folded vertical reflow", () => {
     // Zoomed & panned viewport restores its Y origin after toolbar Fold -> Expand cycle
     const stage = doc.querySelector(".ld-stage");
     const zoomInBtn = doc.querySelector('[data-ld-zoom="in"]');
-    const foldAllBtn = doc.querySelector("[data-ld-branches-toggle]");
+    // Every owner here is top-level, so the page renders no fold-all control.
+    expect(doc.querySelector("[data-ld-branches-toggle]")).toBeNull();
+    const l1Hit = svg.querySelector('[data-locus-hit="node:l1"]');
     zoomInBtn.dispatchEvent("click");
     zoomInBtn.dispatchEvent("click");
     zoomInBtn.dispatchEvent("click");
@@ -558,8 +560,8 @@ describe("HTML viewer .ld-folded vertical reflow", () => {
     const pannedVb = parseViewBox(svg);
     expect(pannedVb[1]).toBeGreaterThan(20);
 
-    foldAllBtn.dispatchEvent("click");
-    foldAllBtn.dispatchEvent("click");
+    l1Hit.dispatchEvent("click");
+    l1Hit.dispatchEvent("click");
     expect(parseViewBox(svg)[1]).toBeCloseTo(pannedVb[1], 1);
   });
 });
@@ -1285,5 +1287,172 @@ describe("Prioritized Gantt Locus Draw Library", () => {
       }),
     ).toThrow(/duplicate.*node id/i);
     expect(cleanScene.elements).toHaveLength(0);
+  });
+});
+
+describe("Folding a real layout.mindMap", () => {
+  const node = (id: string, title: string, ...children: layout.TreeNodeSpec[]): layout.TreeNodeSpec => ({ id, title, children });
+  const branching = () => node("topic", "Topic",
+    node("a", "Alpha", node("a1", "Alpha one"), node("a2", "Alpha two")),
+    node("b", "Beta", node("b1", "Beta one")),
+    node("c", "Gamma"));
+
+  function render(root: layout.TreeNodeSpec, options: { foldReflow?: "none"; extra?: (scene: Scene, tree: layout.TreeDiagram) => void } = {}) {
+    const scene = new Scene({ target: "t3-html", seed: 5 });
+    const tree = layout.mindMap(scene, { root });
+    options.extra?.(scene, tree);
+    const { artifact, diagnostics } = scene.renderHtml({ title: "Mind map", ...(options.foldReflow ? { foldReflow: options.foldReflow } : {}) });
+    expect(diagnostics).toEqual([]);
+    const html = toHtmlDocument(artifact, { target: "t3" });
+    const doc = createDomFromHtml(html);
+    const svg = doc.querySelector("svg.ld-svg");
+    const nodeEl = (id: string) => svg.querySelector(`g[data-locus-object="node:${id}"]`);
+    const edgeTo = (id: string) => svg.querySelector(`[data-ld-edge-to="node:${id}"]`);
+    const button = (id: string) => svg.querySelector(`[data-ld-fold-btn="node:${id}"]`);
+    return { tree, artifact, html, doc, svg, nodeEl, edgeTo, button };
+  }
+
+  it("hides connectors to folded nodes without reflow: single-child chains and foldReflow none", () => {
+    const chain = render(node("topic", "Topic", node("a", "Alpha", node("a1", "Alpha one"))));
+    // Every child sits level with its parent, so no branch can shift its siblings.
+    expect(chain.artifact.pages[0].reflow).toBeUndefined();
+    chain.button("a").dispatchEvent("click");
+    expect(chain.nodeEl("a1").classList.contains("ld-folded")).toBe(true);
+    expect(chain.edgeTo("a1").classList.contains("ld-folded")).toBe(true);
+    expect(chain.edgeTo("a").classList.contains("ld-folded")).toBe(false);
+    chain.button("topic").dispatchEvent("click");
+    expect(chain.edgeTo("a").classList.contains("ld-folded")).toBe(true);
+    expect(chain.button("a").classList.contains("ld-folded")).toBe(true);
+    expect(chain.button("topic").classList.contains("ld-folded")).toBe(false);
+
+    const pair = render(node("topic", "Topic", node("only", "Only child")));
+    expect(pair.artifact.pages[0].reflow).toBeUndefined();
+    expect(pair.doc.querySelector("[data-ld-branches-toggle]")).toBeNull();
+    pair.button("topic").dispatchEvent("click");
+    expect(pair.nodeEl("only").classList.contains("ld-folded")).toBe(true);
+    expect(pair.edgeTo("only").classList.contains("ld-folded")).toBe(true);
+
+    const still = render(branching(), { foldReflow: "none" });
+    expect(still.artifact.pages[0].reflow).toBeUndefined();
+    expect(still.html).not.toContain('data-ld-y="');
+    still.button("a").dispatchEvent("click");
+    for (const id of ["a1", "a2"]) expect(still.edgeTo(id).classList.contains("ld-folded")).toBe(true);
+    for (const id of ["a", "b", "b1", "c"]) expect(still.edgeTo(id).classList.contains("ld-folded")).toBe(false);
+    expect(parseTranslateY(still.nodeEl("b"))).toBe(0);
+  });
+
+  it("hides folded branches in place when a link joins two sibling branches", () => {
+    expect(render(branching()).artifact.pages[0].reflow?.mode).toBe("horizontal");
+    const linked = render(branching(), {
+      extra: (scene, tree) => {
+        const a = tree.nodes.a.bounds, b = tree.nodes.b.bounds;
+        const line = scene.line([[a.left + 20, a.bottom], [b.left + 20, b.top]], { roundness: null });
+        scene.registerBinding({ target: { kind: "edge", id: "see-also" }, title: "See also", elementIds: [String(line.id)],
+          anchorId: String(line.id), endpoints: { from: "a", to: "b" } });
+      },
+    });
+    // The link would keep its end while Beta moved, so reflow falls back to hiding in place.
+    expect(linked.artifact.pages[0].reflow).toBeUndefined();
+    linked.button("a").dispatchEvent("click");
+    expect(parseTranslateY(linked.nodeEl("b"))).toBe(0);
+    expect(linked.svg.querySelector('g[data-locus-object="edge:see-also"]').classList.contains("ld-folded")).toBe(false);
+    for (const id of ["a1", "a2"]) {
+      expect(linked.nodeEl(id).classList.contains("ld-folded")).toBe(true);
+      expect(linked.edgeTo(id).classList.contains("ld-folded")).toBe(true);
+    }
+
+    const boundWithoutEndpoints = render(branching(), {
+      extra: (scene, tree) => {
+        const a = tree.nodes.a.bounds, b = tree.nodes.b.bounds;
+        const line = scene.line([[a.left + 20, a.bottom], [b.left + 20, b.top]], { roundness: null });
+        scene.registerBinding({ target: { kind: "edge", id: "untyped-cross" }, title: "Cross", elementIds: [String(line.id)], anchorId: String(line.id) });
+      },
+    });
+    expect(boundWithoutEndpoints.artifact.pages[0].reflow).toBeUndefined();
+
+    const unboundCross = render(branching(), {
+      extra: (scene, tree) => {
+        layout.connect(scene, tree.nodes.a1, tree.nodes.b, { from: "bottom", to: "top", bindings: true });
+      },
+    });
+    expect(unboundCross.artifact.pages[0].reflow).toBeUndefined();
+    const crossGroup = unboundCross.svg.querySelector("[data-ld-edge-ends]");
+    expect(crossGroup).toBeTruthy();
+    unboundCross.button("a").dispatchEvent("click");
+    expect(parseTranslateY(unboundCross.nodeEl("b"))).toBe(0);
+    expect(crossGroup.classList.contains("ld-folded")).toBe(true);
+    unboundCross.button("a").dispatchEvent("click");
+    expect(crossGroup.classList.contains("ld-folded")).toBe(false);
+  });
+
+  it("keeps the parent's stem when a sibling fold re-routes an edge, and folds it with the children", () => {
+    const view = render(branching());
+    const reflow = view.artifact.pages[0].reflow!;
+    expect(reflow.mode).toBe("horizontal");
+    expect(reflow.edges!.every((edge) => edge.stem)).toBe(true);
+    const topic = view.tree.nodes.topic.bounds, b = view.tree.nodes.b.bounds;
+    const path = (id: string) => view.edgeTo(id).querySelector("path");
+    const stemOf = (box: { right: number; top: number; height: number }) =>
+      `M${box.right} ${box.top + box.height / 2}L${box.right + 18} ${box.top + box.height / 2}`;
+    const originalB1 = path("b1").getAttribute("d");
+    expect(path("b").getAttribute("d").startsWith(stemOf(topic) + "L")).toBe(true);
+    expect(originalB1.startsWith(stemOf(b) + "L")).toBe(true);
+
+    view.button("a").dispatchEvent("click");
+    const shift = -parseTranslateY(view.nodeEl("b"));
+    expect(shift).toBeGreaterThan(0);
+    // Topic -> Beta is re-routed: the same stem, then one cubic from the port to Beta's moved left-middle.
+    const port = topic.right + 18, y0 = topic.top + topic.height / 2, y1 = b.top + b.height / 2 - shift, mid = (port + b.left) / 2;
+    const r = (n: number) => Math.round(n * 100) / 100;
+    expect(path("b").getAttribute("d")).toBe(`${stemOf(topic)}C${r(mid)} ${y0} ${r(mid)} ${r(y1)} ${b.left} ${r(y1)}`);
+    // Beta stays expanded: its own edge moves rigidly and keeps Beta's stem.
+    expect(path("b1").getAttribute("d")).toBe(originalB1);
+    expect(parseTranslateY(view.edgeTo("b1"))).toBe(-shift);
+    expect(view.edgeTo("b1").classList.contains("ld-folded")).toBe(false);
+    // Folded Alpha keeps its chevron; its stem disappears with its child edges.
+    expect(view.button("a").classList.contains("ld-folded")).toBe(false);
+    for (const id of ["a1", "a2"]) expect(view.edgeTo(id).classList.contains("ld-folded")).toBe(true);
+    expect(path("a").getAttribute("d").startsWith(stemOf(topic) + "L")).toBe(true);
+  });
+
+  it("moves each chevron with its owner during a vertical reflow", () => {
+    const scene = new Scene({ target: "t3-html", seed: 5 });
+    layout.indentedTree(scene, {
+      id: "repo", name: "repo/", kind: "folder", children: [
+        { id: "src", name: "src/", kind: "folder", children: [{ id: "main", name: "main.ts", kind: "file" }] },
+        { id: "docs", name: "docs/", kind: "folder" },
+      ],
+    }, { x: 20, y: 20, rowHeight: 40 });
+    layout.mindMap(scene, { root: branching() }, { x: 20, y: 260 });
+    const { artifact, diagnostics } = scene.renderHtml({ title: "Mixed" });
+    expect(diagnostics).toEqual([]);
+    expect(artifact.pages[0].reflow?.mode).toBe("vertical");
+    const svg = createDomFromHtml(toHtmlDocument(artifact, { target: "t3" })).querySelector("svg.ld-svg");
+    svg.querySelector('[data-locus-hit="node:repo"]').dispatchEvent("click");
+    for (const id of ["topic", "a", "b"]) {
+      const owner = parseTranslateY(svg.querySelector(`g[data-locus-object="node:${id}"]`));
+      expect(owner).toBeLessThan(0);
+      expect(parseTranslateY(svg.querySelector(`[data-ld-fold-btn="node:${id}"]`))).toBe(owner);
+    }
+    svg.querySelector('[data-locus-hit="node:repo"]').dispatchEvent("click");
+    expect(svg.querySelector('[data-ld-fold-btn="node:a"]').getAttribute("transform")).toBeNull();
+  });
+
+  it("offers fold all only for nested owners and keeps the first level open", () => {
+    const shallow = render(node("topic", "Topic", node("x", "X"), node("y", "Y")));
+    expect(shallow.doc.querySelector("[data-ld-branches-toggle]")).toBeNull();
+
+    const nested = render(branching());
+    const foldAll = nested.doc.querySelector("[data-ld-branches-toggle]");
+    foldAll.dispatchEvent("click");
+    expect(nested.button("topic").getAttribute("aria-expanded")).toBe("true");
+    for (const id of ["a", "b", "c"]) expect(nested.nodeEl(id).classList.contains("ld-folded")).toBe(false);
+    for (const id of ["a", "b"]) expect(nested.button(id).getAttribute("aria-expanded")).toBe("false");
+    for (const id of ["a1", "a2", "b1"]) {
+      expect(nested.nodeEl(id).classList.contains("ld-folded")).toBe(true);
+      expect(nested.edgeTo(id).classList.contains("ld-folded")).toBe(true);
+    }
+    foldAll.dispatchEvent("click");
+    expect(nested.nodeEl("a1").classList.contains("ld-folded")).toBe(false);
   });
 });

@@ -401,7 +401,7 @@ describe("template semantic role propagation via WeakMap metadata", () => {
 });
 
 describe("compact toolbar markup, host-override CSS, and theme switcher runtime", () => {
-  function makeInteractiveArtifact(withBranch = false) {
+  function makeInteractiveArtifact(withBranch: boolean | "nested" = false) {
     const scene = new Scene({ target: "t3-html", seed: 7 });
     const a = scene.rect(0, 0, 120, 48);
     const aText = scene.text(12, 14, "Root", { size: 14, textRole: "title" });
@@ -411,12 +411,21 @@ describe("compact toolbar markup, host-override CSS, and theme switcher runtime"
       const bText = scene.text(172, 14, "Child", { size: 14, textRole: "title" });
       scene.group([b, bText]).withBindingTarget(b).withSemanticId({ kind: "node", id: "child", title: "Child", parentId: "root" });
     }
+    if (withBranch === "nested") {
+      const c = scene.rect(320, 0, 120, 48);
+      const cText = scene.text(332, 14, "Leaf", { size: 14, textRole: "title" });
+      scene.group([c, cText]).withBindingTarget(c).withSemanticId({ kind: "node", id: "leaf", title: "Leaf", parentId: "child" });
+    }
     return scene.renderHtml({ title: "Toolbar Test" }).artifact;
   }
 
   it("renders top-left vertical toolbar column with icon-only branch, zoom pill (+ above -), fit, 1:1, and theme last across targets", () => {
-    const artifact = makeInteractiveArtifact(true);
+    const artifact = makeInteractiveArtifact("nested");
     const noBranchArtifact = makeInteractiveArtifact(false);
+    // Fold all needs an owner nested in another owner; one top-level branch gets no button.
+    const shallowToolbar = /<div class="ld-toolbar"[\s\S]*?<\/div><\/div>/.exec(toHtmlDocument(makeInteractiveArtifact(true), { target: "t3" }))?.[0] ?? "";
+    expect(shallowToolbar).toContain('class="ld-toolbar"');
+    expect(shallowToolbar).not.toContain("data-ld-branches-toggle");
     const t3En = toHtmlDocument(artifact, { target: "t3" });
     const t3Ru = toHtmlDocument(artifact, { target: "t3", locale: "ru" });
     const frag = toHtmlFragment(artifact, { instanceId: "frag", target: "t3" });

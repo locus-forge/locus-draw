@@ -1,3 +1,5 @@
+import { TREE_PORT_OFFSET } from "../geometry/treePort.js";
+
 const VIEWER_SCRIPT = `(() => {
   "use strict";
   const q = (e, s) => e.querySelector(s);
@@ -337,6 +339,7 @@ const VIEWER_SCRIPT = `(() => {
     const hitEls = qa(svg, "[data-locus-hit]");
     const foldBtns = qa(svg, "[data-ld-fold-btn]");
     const unboundEdgeEls = qa(svg, "[data-ld-edge-to]");
+    const unboundCrossEls = qa(svg, "[data-ld-edge-ends]");
     const stemEls = qa(svg, "[data-ld-stem-owner]");
     const hitMap = Object.create(null);
     for (const h of hitEls) {
@@ -743,12 +746,14 @@ const VIEWER_SCRIPT = `(() => {
           const pN = hNodes[edge.from];
           const cN = hNodes[edge.to];
           if (!pN || !cN) continue;
-          const x0 = pN.port ? pN.port[0] : pN.box[2] + 18;
+          const x0 = pN.port ? pN.port[0] : pN.box[2] + ${TREE_PORT_OFFSET};
           const y0 = (pN.port ? pN.port[1] : (pN.box[1] + pN.box[3]) / 2) - dyP;
           const x1 = cN.box[0];
           const y1 = (cN.box[1] + cN.box[3]) / 2 - dyC;
           const midX = (x0 + x1) / 2;
-          const d = "M" + r2(x0) + " " + r2(y0) + "C" + r2(midX) + " " + r2(y0) + " " + r2(midX) + " " + r2(y1) + " " + r2(x1) + " " + r2(y1);
+          // An edge drawn with its parent's stem keeps that stem: right-middle to port, then the curve.
+          const stem = edge.stem ? "M" + r2(pN.box[2]) + " " + r2(y0) + "L" + r2(x0) + " " + r2(y0) : "M" + r2(x0) + " " + r2(y0);
+          const d = stem + "C" + r2(midX) + " " + r2(y0) + " " + r2(midX) + " " + r2(y1) + " " + r2(x1) + " " + r2(y1);
           for (const g of groups) {
             setTx(g, 0);
             for (const mp of g.mainPaths) sa(mp.el, "d", d);
@@ -814,6 +819,10 @@ const VIEWER_SCRIPT = `(() => {
       }
       for (const e of objEls) e.classList.toggle("ld-folded", f.has(ga(e, "data-locus-object")));
       for (const e of unboundEdgeEls) e.classList.toggle("ld-folded", f.has(ga(e, "data-ld-edge-to")));
+      for (const e of unboundCrossEls) {
+        const ends = (ga(e, "data-ld-edge-ends") || "").split(" ");
+        e.classList.toggle("ld-folded", ends.some((k) => f.has(k)));
+      }
       for (const e of stemEls) e.classList.toggle("ld-folded", f.has(ga(e, "data-ld-stem-owner")));
       for (const pk of brKeys) {
         const off = col.has(pk);
@@ -853,15 +862,16 @@ const VIEWER_SCRIPT = `(() => {
       syncBrs();
     }
 
-    if (brB && brKeys.length) {
+    // Fold all closes only owners nested in another owner, so the first level stays visible.
+    const nestedKeys = (() => {
+      const nested = new Set(brKeys.flatMap((k) => brs[k]));
+      return brKeys.filter((k) => nested.has(k));
+    })();
+    if (brB && !nestedKeys.length) brB.hidden = true;
+    if (brB && nestedKeys.length) {
       on(brB, "click", () => {
         if (col.size) col.clear();
-        else {
-          // Keep top-level owners open so the first level stays visible, unless no owner is nested.
-          const nested = new Set(brKeys.flatMap((k) => brs[k]));
-          const targets = brKeys.some((k) => nested.has(k)) ? brKeys.filter((k) => nested.has(k)) : brKeys;
-          for (const pk of targets) col.add(pk);
-        }
+        else for (const pk of nestedKeys) col.add(pk);
         syncBrs();
       });
     }

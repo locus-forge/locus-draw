@@ -579,13 +579,13 @@ describe("HTML viewer layout, initialSelection, headerMeta, locale, and structur
     expect(dCont.hidden).toBe(true);
     expect(rootHit.classList.contains("ld-active")).toBe(false);
 
-    // Localized branch fold all (icon-only toolbar button preserves SVG children and updates aria-label/title)
+    // The only owner is top-level, so the script hides a stale fold-all button and ignores clicks.
+    expect(foldAllBtn.hidden).toBe(true);
     foldAllBtn.dispatchEvent("click");
-    expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("expand");
-    expect(foldAllBtn.getAttribute("aria-label")).toBe("Развернуть все ветки");
-    expect(foldAllBtn.getAttribute("title")).toBe("Развернуть все ветки");
+    expect(foldAllBtn.getAttribute("data-ld-branches-toggle")).toBe("collapse");
+    expect(foldAllBtn.getAttribute("aria-label")).toBe("Свернуть все ветки");
     expect(foldAllBtn.children).toHaveLength(1);
-    expect(childObj.classList.contains("ld-folded")).toBe(true);
+    expect(childObj.classList.contains("ld-folded")).toBe(false);
 
     themeBtn.dispatchEvent("click");
     expect(themeBtn.textContent).toBe("Тема: Светлая");

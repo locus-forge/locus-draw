@@ -564,7 +564,7 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
     return { element, key, binding, role, result };
   });
 
-  const { reflow, foldControls, boundEdges, unboundEdges, unboundStems } = computeFoldAnalysis(
+  const { reflow, foldControls, boundEdges, unboundEdges, unboundCrossEdges, unboundStems } = computeFoldAnalysis(
     elementById,
     paintedBounds,
     semantics,
@@ -576,22 +576,27 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
       allBounds.add([px + 10, py + 10]);
     }
   }
-  const isHorizontalReflow = reflow?.mode === "horizontal";
+  // Folding hides a connector with its child in every reflow mode; only the
+  // horizontal reflow re-routes the connectors of its own tree.
+  const reroutedEdges = new Set(reflow?.mode === "horizontal" ? (reflow.edges ?? []).map((edge) => edge.key) : []);
 
   const layers = layerData.map(({ element, key, binding, role, result }) => {
     if (!result.content) return "";
     const isLine = element.type === "line" || element.type === "arrow";
-    const boundHorizontalEdge = isHorizontalReflow && key !== undefined && boundEdges.has(key);
-    const unboundHorizontalEdge = isHorizontalReflow && key === undefined ? unboundEdges.get(element.id) : undefined;
-    const unboundStemOwner = isHorizontalReflow && key === undefined ? unboundStems.get(element.id) : undefined;
+    const boundHorizontalEdge = key !== undefined && boundEdges.has(key) && reroutedEdges.has(key);
+    const unboundEdge = key === undefined ? unboundEdges.get(element.id) : undefined;
+    const unboundCrossEnds = key === undefined ? unboundCrossEdges.get(element.id) : undefined;
+    const unboundStemOwner = key === undefined ? unboundStems.get(element.id) : undefined;
     return `<g${attrs({
       "data-locus-object": key,
       "data-locus-kind": binding?.target.kind,
       "data-locus-role": role,
       "data-locus-parent": key !== undefined ? semantics.parents.get(key) : undefined,
       "data-ld-y": reflow ? yRangeAttr(result.bounds) : undefined,
-      "data-ld-edge": boundHorizontalEdge && isLine ? key : unboundHorizontalEdge?.key,
-      "data-ld-edge-to": unboundHorizontalEdge?.to,
+      "data-ld-edge": boundHorizontalEdge && isLine ? key
+        : unboundEdge && reroutedEdges.has(unboundEdge.key) ? unboundEdge.key : undefined,
+      "data-ld-edge-to": unboundEdge?.to,
+      "data-ld-edge-ends": unboundCrossEnds?.length ? unboundCrossEnds.join(" ") : undefined,
       "data-ld-edge-label": boundHorizontalEdge && !isLine ? key : undefined,
       "data-ld-stem-owner": unboundStemOwner,
       transform: result.transform,
@@ -615,7 +620,7 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
     if (binding.target.kind === "edge" && anchor?.hitPath) {
       const hitAttributes = attrs(baseHitAttrs);
       const d = anchor.hitPath;
-      const isHorizBoundEdge = isHorizontalReflow && boundEdges.has(key);
+      const isHorizBoundEdge = boundEdges.has(key) && reroutedEdges.has(key);
       const paths = `<path${attrs({ d, stroke: "transparent", "stroke-width": 14, "pointer-events": "stroke", fill: "none" })}/>`
         + `<path${attrs({ d, class: "ld-hit-outline", "stroke-width": 2, "pointer-events": "none", fill: "none" })}/>`;
       const labels = binding.elementIds.filter((id) => painted.get(id)?.hitPath === undefined).map((id) => {
