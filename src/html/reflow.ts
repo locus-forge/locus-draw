@@ -1243,11 +1243,20 @@ export function computeFoldAnalysis(
   }
 
   if (mode === "auto" || mode === "vertical") {
-    // Explicit `foldReflow: "vertical"` always applies 1D vertical band-span reflow;
-    // in `"auto"`, skip bottom-side column-tree owners so cross-linked or side-by-side
-    // top-down trees fall back cleanly to hide-in-place instead of partial 1D vertical reflow.
-    const stackedBranchEntries = mode === "auto" && hasBottomControls
-      ? branchEntries.filter(([parentKey]) => foldControlSides[parentKey] !== "bottom")
+    // When 2D top-down reflow does not apply (e.g. two independent trees stacked one
+    // above the other, a mixed indentedTree + mind-map page, or a single vertical chain),
+    // fall back to 1D vertical band-span reflow for separable bands; in "auto", exclude
+    // cross-linked bottom-port components so outer secondary routes stay intact.
+    const crossLinkedRoots = new Set<string>();
+    if (mode === "auto" && hasBottomControls) {
+      for (const key of ownership.crossLinked) {
+        crossLinkedRoots.add(componentRootOf(key));
+      }
+    }
+    const stackedBranchEntries = crossLinkedRoots.size > 0
+      ? branchEntries.filter(([parentKey]) =>
+          foldControlSides[parentKey] !== "bottom" || !crossLinkedRoots.has(componentRootOf(parentKey)),
+        )
       : branchEntries;
     const vertical = stackedBranchEntries.length > 0
       ? computeVerticalReflow(

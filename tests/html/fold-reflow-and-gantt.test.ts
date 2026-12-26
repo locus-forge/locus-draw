@@ -1705,18 +1705,40 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
   });
 
   it("handles single-child vertical chains, foldReflow: 'none', cross-link fallback, fold-all, and mixed indentedTree scenes", () => {
-    // A. Single-child vertical chain with non-growing widths: no reflow needed, hides descendants & connectors cleanly
+    // A. Single-child vertical chain falls back cleanly to 1D vertical band reflow so folding shrinks empty height
     const chain = renderVertical(node("topic", "Platform Root", node("a", "Service Tier", node("a1", "Worker"))));
-    expect(chain.artifact.pages[0].reflow).toBeUndefined();
+    expect(chain.artifact.pages[0].reflow?.mode).toBe("vertical");
     expect(chain.artifact.pages[0].foldControlSides).toEqual({ "node:topic": "bottom", "node:a": "bottom" });
+    const chainOrigVb = parseViewBox(chain.svg);
     chain.button("a").dispatchEvent("click");
     expect(chain.nodeEl("a1").classList.contains("ld-folded")).toBe(true);
     expect(chain.edgeTo("a1").classList.contains("ld-folded")).toBe(true);
     expect(chain.edgeTo("a").classList.contains("ld-folded")).toBe(false);
+    expect(parseViewBox(chain.svg)[3]).toBeLessThan(chainOrigVb[3]);
     chain.button("topic").dispatchEvent("click");
     expect(chain.edgeTo("a").classList.contains("ld-folded")).toBe(true);
     expect(chain.button("a").classList.contains("ld-folded")).toBe(true);
     expect(chain.button("topic").classList.contains("ld-folded")).toBe(false);
+    chain.button("topic").dispatchEvent("click");
+    chain.button("a").dispatchEvent("click");
+    expect(parseViewBox(chain.svg)).toEqual(chainOrigVb);
+
+    // A2. Two independent vertical trees stacked one above the other auto-fall back to 1D vertical reflow:
+    //     collapsing the upper tree lifts the lower tree and its bottom chevron up and shrinks SVG height
+    const stackedTrees = new Scene({ target: "t3-html", seed: 37 });
+    layout.mindMap(stackedTrees, { root: node("top-root", "Upper Tree", node("top-child", "Upper Leaf")) }, { direction: "vertical", x: 20, y: 20 });
+    layout.mindMap(stackedTrees, { root: node("bot-root", "Lower Tree", node("bot-child", "Lower Leaf")) }, { direction: "vertical", x: 20, y: 280 });
+    const stackedRes = stackedTrees.renderHtml({ title: "Stacked Vertical Trees" });
+    expect(stackedRes.artifact.pages[0].reflow?.mode).toBe("vertical");
+    const stackedSvg = createDomFromHtml(toHtmlDocument(stackedRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+    const stackedOrigH = parseViewBox(stackedSvg)[3];
+    stackedSvg.querySelector('[data-ld-fold-btn="node:top-root"]').dispatchEvent("click");
+    const botShift = parseTranslateY(stackedSvg.querySelector('g[data-locus-object="node:bot-root"]'));
+    expect(botShift).toBeLessThan(-50);
+    expect(parseTranslateY(stackedSvg.querySelector('[data-ld-fold-btn="node:bot-root"]'))).toBe(botShift);
+    expect(parseViewBox(stackedSvg)[3]).toBeCloseTo(stackedOrigH + botShift, 1);
+    stackedSvg.querySelector('[data-ld-fold-btn="node:top-root"]').dispatchEvent("click");
+    expect(parseViewBox(stackedSvg)[3]).toBeCloseTo(stackedOrigH, 2);
 
     // B. foldReflow: 'none' keeps bottom chevrons & connector hiding without moving nodes
     const still = renderVertical(branching(), { foldReflow: "none" });
