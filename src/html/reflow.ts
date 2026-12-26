@@ -456,17 +456,28 @@ function matchUnboundTreeLine(
     }
   }
 
-  // Check native linkedElements for a parent -> child pair.
+  // Check native linkedElements for a primary parent <-> child port connector.
   if (el.linkedElements.length === 2) {
     const resolveLinked = (id: string) => semantics.byElement.get(id);
     const a = resolveLinked(el.linkedElements[0]);
     const b = resolveLinked(el.linkedElements[1]);
     if (a && b) {
       if (treeNodeSet.has(a) && treeNodeSet.has(b)) {
-        if (semantics.parents.get(b) === a) return { kind: "edge", from: a, to: b };
-        if (semantics.parents.get(a) === b) return { kind: "edge", from: b, to: a };
+        const pair = semantics.parents.get(b) === a
+          ? { from: a, to: b }
+          : semantics.parents.get(a) === b
+            ? { from: b, to: a }
+            : undefined;
+        if (pair) {
+          const port = foldControls[pair.from];
+          const side = foldControlSides[pair.from] ?? "right";
+          if (!port || connectsParentChildPorts(el.points, nodeBoxes.get(pair.from), nodeBoxes.get(pair.to), port, side)) {
+            return { kind: "edge", from: pair.from, to: pair.to };
+          }
+          return undefined;
+        }
       }
-      // Native bindings already identify both ends and they are not a parent-child link.
+      // Native bindings already identify both ends and they are not a primary parent-child port link.
       return undefined;
     }
   }
@@ -480,28 +491,8 @@ function matchUnboundTreeLine(
     if (!pBox || !cBox) continue;
     const port = foldControls[parentKey];
     const side = foldControlSides[parentKey] ?? "right";
-    const nearPortPt = (pt: readonly [number, number]) =>
-      port ? Math.hypot(pt[0] - port[0], pt[1] - port[1]) <= 12 : false;
-    if (side === "bottom") {
-      const pMidX = (pBox.left + pBox.right) / 2;
-      const cMidX = (cBox.left + cBox.right) / 2;
-      const nearParentPt = (pt: readonly [number, number]) =>
-        nearPortPt(pt) || Math.hypot(pt[0] - pMidX, pt[1] - pBox.bottom) <= 10;
-      const nearChildPt = (pt: readonly [number, number]) =>
-        Math.hypot(pt[0] - cMidX, pt[1] - cBox.top) <= 12;
-      if ((nearParentPt(start) && nearChildPt(end)) || (nearParentPt(end) && nearChildPt(start))) {
-        return { kind: "edge", from: parentKey, to: childKey };
-      }
-    } else {
-      const pMidY = (pBox.top + pBox.bottom) / 2;
-      const cMidY = (cBox.top + cBox.bottom) / 2;
-      const nearParentPt = (pt: readonly [number, number]) =>
-        nearPortPt(pt) || Math.hypot(pt[0] - pBox.right, pt[1] - pMidY) <= 10;
-      const nearChildPt = (pt: readonly [number, number]) =>
-        Math.hypot(pt[0] - cBox.left, pt[1] - cMidY) <= 12;
-      if ((nearParentPt(start) && nearChildPt(end)) || (nearParentPt(end) && nearChildPt(start))) {
-        return { kind: "edge", from: parentKey, to: childKey };
-      }
+    if (connectsParentChildPorts(el.points, pBox, cBox, port, side)) {
+      return { kind: "edge", from: parentKey, to: childKey };
     }
   }
   return undefined;
@@ -538,18 +529,68 @@ function startsWithStem(
   return checkPair(points[0], points[1]) || checkPair(points[points.length - 1], points[points.length - 2]);
 }
 
+function parentChildPortTargets(
+  parent: PaintedBox,
+  child: PaintedBox,
+  port: readonly [number, number] | undefined,
+  side: HtmlFoldControlSide = "right",
+) {
+  if (side === "bottom") {
+    const pMidX = (parent.left + parent.right) / 2;
+    const cMidX = (child.left + child.right) / 2;
+    return {
+      pEdge: [pMidX, parent.bottom] as const,
+      cEdge: [cMidX, child.top] as const,
+      port,
+    };
+  }
+  const pMidY = (parent.top + parent.bottom) / 2;
+  const cMidY = (child.top + child.bottom) / 2;
+  return {
+    pEdge: [parent.right, pMidY] as const,
+    cEdge: [child.left, cMidY] as const,
+    port,
+  };
+}
+
+function connectsParentChildPorts(
+  points: NormalizedLine["points"] | undefined,
+  parent: PaintedBox | undefined,
+  child: PaintedBox | undefined,
+  port: readonly [number, number] | undefined,
+  side: HtmlFoldControlSide = "right",
+): boolean {
+  if (!points || points.length < 2 || !parent || !child) return false;
+  const { pEdge, cEdge } = parentChildPortTargets(parent, child, port, side);
+  const start = points[0];
+  const end = points[points.length - 1];
+  const nearParentPt = (pt: readonly [number, number]) =>
+    (port ? Math.hypot(pt[0] - port[0], pt[1] - port[1]) <= 12 : false)
+    || Math.hypot(pt[0] - pEdge[0], pt[1] - pEdge[1]) <= 10;
+  const nearChildPt = (pt: readonly [number, number]) =>
+    Math.hypot(pt[0] - cEdge[0], pt[1] - cEdge[1]) <= 12;
+  return (nearParentPt(start) && nearChildPt(end)) || (nearParentPt(end) && nearChildPt(start));
+}
+
 function isReverseLine(
   points: NormalizedLine["points"] | undefined,
   parent: PaintedBox | undefined,
   child: PaintedBox | undefined,
+  port: readonly [number, number] | undefined,
+  side: HtmlFoldControlSide = "right",
 ): boolean {
   if (!points || points.length < 2 || !parent || !child) return false;
-  const pCx = (parent.left + parent.right) / 2;
-  const pCy = (parent.top + parent.bottom) / 2;
-  const cCx = (child.left + child.right) / 2;
-  const cCy = (child.top + child.bottom) / 2;
+  const { pEdge, cEdge } = parentChildPortTargets(parent, child, port, side);
+  const distParent = (pt: readonly [number, number]) =>
+    Math.min(
+      Math.hypot(pt[0] - pEdge[0], pt[1] - pEdge[1]),
+      port ? Math.hypot(pt[0] - port[0], pt[1] - port[1]) : Infinity,
+    );
+  const distChild = (pt: readonly [number, number]) =>
+    Math.hypot(pt[0] - cEdge[0], pt[1] - cEdge[1]);
   const s = points[0];
-  return Math.hypot(s[0] - cCx, s[1] - cCy) < Math.hypot(s[0] - pCx, s[1] - pCy);
+  const e = points[points.length - 1];
+  return distChild(s) + distParent(e) + 0.01 < distParent(s) + distChild(e);
 }
 
 /**
@@ -580,20 +621,33 @@ function classifyTreeEdges(
     for (const key of keys) if (key && treeNodes.has(key)) ownership.crossLinked.add(key);
   };
 
+  const claimedChildren = new Set<string>();
   for (const [edgeKey, endpoints] of Object.entries(semantics.edgeEndpoints)) {
     if (!Array.isArray(endpoints)) continue;
-    const link = endpoints.length === 2 ? parentLink(endpoints[0], endpoints[1]) : undefined;
+    const bindingId = semantics.bindings.get(edgeKey)?.target.id ?? "";
+    const isSecondary = bindingId.startsWith("secondary-");
+    const link = !isSecondary && endpoints.length === 2 ? parentLink(endpoints[0], endpoints[1]) : undefined;
     if (!link) {
       markCross(endpoints);
       continue;
     }
-    ownership.boundEdges.set(edgeKey, link);
     const ids = semantics.bindings.get(edgeKey)?.elementIds ?? [];
     const pts = linePoints(elementById, ids);
-    if (startsWithStem(pts, nodeBoxes.get(link.from), foldControlSides[link.from])) {
+    const port = foldControls[link.from];
+    const side = foldControlSides[link.from] ?? "right";
+    if (
+      claimedChildren.has(link.to)
+      || (port && !connectsParentChildPorts(pts, nodeBoxes.get(link.from), nodeBoxes.get(link.to), port, side))
+    ) {
+      markCross(endpoints);
+      continue;
+    }
+    claimedChildren.add(link.to);
+    ownership.boundEdges.set(edgeKey, link);
+    if (startsWithStem(pts, nodeBoxes.get(link.from), side)) {
       ownership.stemEdges.add(edgeKey);
     }
-    if (isReverseLine(pts, nodeBoxes.get(link.from), nodeBoxes.get(link.to))) {
+    if (isReverseLine(pts, nodeBoxes.get(link.from), nodeBoxes.get(link.to), port, side)) {
       ownership.reverseEdges.add(edgeKey);
     }
   }
@@ -604,13 +658,16 @@ function classifyTreeEdges(
     const matched = matchUnboundTreeLine(el, treeNodes, nodeBoxes, foldControls, foldControlSides, semantics);
     if (matched?.kind === "stem") {
       ownership.unboundStems.set(id, matched.owner);
-    } else if (matched) {
+    } else if (matched && !claimedChildren.has(matched.to)) {
+      claimedChildren.add(matched.to);
       const key = `u:${id}`;
+      const port = foldControls[matched.from];
+      const side = foldControlSides[matched.from] ?? "right";
       ownership.unboundEdges.set(id, { key, from: matched.from, to: matched.to });
-      if (startsWithStem(el.points, nodeBoxes.get(matched.from), foldControlSides[matched.from])) {
+      if (startsWithStem(el.points, nodeBoxes.get(matched.from), side)) {
         ownership.stemEdges.add(key);
       }
-      if (isReverseLine(el.points, nodeBoxes.get(matched.from), nodeBoxes.get(matched.to))) {
+      if (isReverseLine(el.points, nodeBoxes.get(matched.from), nodeBoxes.get(matched.to), port, side)) {
         ownership.reverseEdges.add(key);
       }
     } else {

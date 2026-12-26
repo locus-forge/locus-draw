@@ -2018,26 +2018,78 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
       for (const el of secEls) {
         expect(el.classList.contains("ld-folded")).toBe(false);
       }
+
+      // Secondary edge directly between a child and its parent (b -> topic) also disables reflow
+      // so folding sibling A never overwrites the outer secondary route or detaches its arrowhead.
+      const backScene = new Scene({ target: "t3-html", seed: 30 });
+      layout.mindMap(
+        backScene,
+        {
+          root: branching(),
+          secondaryEdges: [{ from: "b", to: "topic", label: "Escalates" }],
+        },
+        { direction },
+      );
+      const backRes = backScene.renderHtml({ title: `Mind map ${direction} parent-back` });
+      expect(backRes.artifact.pages[0].reflow).toBeUndefined();
+      const backExplicit = backScene.renderHtml({ title: `Mind map ${direction} parent-back explicit`, foldReflow: explicitMode });
+      expect(backExplicit.artifact.pages[0].reflow).toBeUndefined();
+      const backSecKey = Object.keys(backRes.artifact.pages[0].objects).find((k) => k.startsWith("edge:secondary-"))!;
+      const backSvg = createDomFromHtml(toHtmlDocument(backRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+      const backArrowPath = backSvg
+        .querySelectorAll(`g[data-locus-object="${backSecKey}"]`)
+        .find((el: any) => Boolean(el.querySelector("path")))
+        .querySelector("path");
+      const origBackD = backArrowPath.getAttribute("d");
+      backSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+      expect(backArrowPath.getAttribute("d")).toBe(origBackD);
     }
 
-    // Reverse-drawn unbound parent-child connectors (child -> parent) hide when their parent folds in both orientations
+    // Reverse-drawn unbound parent-child arrows (child -> parent) with wide/tall children (340px)
+    // hide when their parent folds AND keep their parent-end arrowhead aligned with the parent on sibling fold!
     for (const vertical of [false, true]) {
       const revScene = new Scene({ target: "t3-html", seed: 33 });
-      const pRect = revScene.rect(0, 0, 120, 40);
-      const cRect = vertical ? revScene.rect(0, 110, 120, 40) : revScene.rect(200, 0, 120, 40);
-      revScene.group([pRect]).withBindingTarget(pRect).withSemanticId({ kind: "node", id: "p", title: "Parent" });
-      revScene.group([cRect]).withBindingTarget(cRect).withSemanticId({ kind: "node", id: "c", title: "Child", parentId: "p" });
+      const rRect = vertical ? revScene.rect(140, 0, 120, 40) : revScene.rect(0, 140, 120, 40);
+      const aRect = vertical ? revScene.rect(20, 110, 120, 40) : revScene.rect(200, 20, 120, 40);
+      const a1Rect = vertical ? revScene.rect(0, 220, 160, 40) : revScene.rect(400, 0, 120, 80);
+      const bRect = vertical ? revScene.rect(260, 110, 120, 340) : revScene.rect(200, 260, 340, 40);
+      revScene.group([rRect]).withBindingTarget(rRect).withSemanticId({ kind: "node", id: "r", title: "Root" });
+      revScene.group([aRect]).withBindingTarget(aRect).withSemanticId({ kind: "node", id: "a", title: "Branch A", parentId: "r" });
+      revScene.group([a1Rect]).withBindingTarget(a1Rect).withSemanticId({ kind: "node", id: "a1", title: "Leaf A1", parentId: "a" });
+      revScene.group([bRect]).withBindingTarget(bRect).withSemanticId({ kind: "node", id: "b", title: "Wide B", parentId: "r" });
       if (vertical) {
-        revScene.line([[60, 110], [60, 58], [60, 40]], { roundness: null });
+        revScene.line([[200, 40], [200, 58], [80, 110]], { roundness: null });
+        revScene.line([[80, 150], [80, 168], [80, 220]], { roundness: null });
+        // Reverse arrow from child B's top-middle (320, 110) up to Root's port (200, 58) & bottom (200, 40)
+        revScene.arrow([[320, 110], [200, 58], [200, 40]], { roundness: null });
       } else {
-        revScene.line([[200, 20], [138, 20], [120, 20]], { roundness: null });
+        revScene.line([[120, 160], [138, 160], [200, 40]], { roundness: null });
+        revScene.line([[320, 40], [338, 40], [400, 40]], { roundness: null });
+        // Reverse arrow from wide child B's left-middle (200, 280) back to Root's port (138, 160) & right (120, 160)
+        revScene.arrow([[200, 280], [138, 160], [120, 160]], { roundness: null });
       }
-      const revRes = revScene.renderHtml({ title: "Reverse Unbound" });
-      expect(revRes.artifact.pages[0].foldControls?.["node:p"]).toEqual(vertical ? [60, 58] : [138, 20]);
+      const revRes = revScene.renderHtml({ title: "Reverse Unbound Arrow" });
+      const bEdgeMeta = revRes.artifact.pages[0].reflow!.edges!.find((e) => e.to === "node:b")!;
+      expect(bEdgeMeta.rev).toBe(true);
       const revSvg = createDomFromHtml(toHtmlDocument(revRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
-      const revEdge = revSvg.querySelector('[data-ld-edge-to="node:c"]');
-      expect(revEdge).toBeTruthy();
-      revSvg.querySelector('[data-ld-fold-btn="node:p"]').dispatchEvent("click");
+      const revEdge = revSvg.querySelector('[data-ld-edge-to="node:b"]');
+      const endHead = revEdge.querySelector('[data-ld-arrowhead="end"]');
+      expect(endHead).toBeTruthy();
+
+      // Fold sibling A: Root and B shift by different amounts; arrowhead at end (at Root) must match Root's shift!
+      revSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+      const rEl = revSvg.querySelector('g[data-locus-object="node:r"]');
+      const bEl = revSvg.querySelector('g[data-locus-object="node:b"]');
+      if (vertical) {
+        expect(parseTranslateX(rEl)).not.toBeCloseTo(parseTranslateX(bEl), 1);
+        expect(parseTranslateX(endHead)).toBeCloseTo(parseTranslateX(rEl), 1);
+      } else {
+        expect(parseTranslateY(rEl)).not.toBeCloseTo(parseTranslateY(bEl), 1);
+        expect(parseTranslateY(endHead)).toBeCloseTo(parseTranslateY(rEl), 1);
+      }
+
+      // Fold Root: reverse connector to B hides cleanly
+      revSvg.querySelector('[data-ld-fold-btn="node:r"]').dispatchEvent("click");
       expect(revEdge.classList.contains("ld-folded")).toBe(true);
     }
   });
