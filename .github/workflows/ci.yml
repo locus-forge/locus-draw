@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: checks-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' || vars.DRAW_CATALOG_PAGES != 'true' }}
 jobs:
   source:
     name: Source and secrets
@@ -40,7 +40,7 @@ jobs:
           node --check scripts/pre-push.mjs
           node --check scripts/public-readiness.mjs
           node --check scripts/build-skill-catalog.mjs
-          node --check scripts/skill-catalog/catalog-lib.mjs
+          for script in scripts/skill-catalog/*.mjs; do node --check "$script"; done
       - name: Full history and current tree
         run: |
           test "$(git rev-parse --is-shallow-repository)" = false
@@ -222,3 +222,13 @@ jobs:
           npm install --omit=dev --ignore-scripts --no-audit --no-fund "$archive"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node "$probe" node_modules/@locus-forge/locus-draw/dist js
+
+  catalog-pages:
+    name: Catalog site and Pages
+    needs: [source, package, windows]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/catalog-pages.yml

@@ -1020,12 +1020,13 @@ export async function generateStandaloneCatalog({
   root = REPO_ROOT,
   outputPath,
   withPlantuml = false,
-  plantumlCommand = process.env.LOCUS_DRAW_PLANTUML || "plantuml",
+  plantumlCommand,
+  withDemos = false,
 } = {}) {
   const resolvedRoot = resolve(root);
   const output = outputPath ? resolve(outputPath) : resolveDefaultReportOutput(resolvedRoot);
   const data = await collectCatalogData({ root: resolvedRoot });
-  const bundle = await collectCatalogFiles(data, { withPlantuml, plantumlCommand });
+  const bundle = await collectCatalogFiles(data, { withPlantuml, plantumlCommand, withDemos });
   const { indexHtml } = await renderDocsCatalog(data, { resources: embedFiles(data, bundle) });
   await writeAtomic(output, indexHtml);
   return { output, withPlantuml, counts: data.counts };

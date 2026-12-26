@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { readFile, realpath } from "node:fs/promises";
+import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { basename, dirname, extname, join } from "node:path";
 import { HtmlRenderer, Parser } from "commonmark";
 
@@ -30,6 +31,7 @@ export function catalogResources(data, mode) {
     guides: {},
     native: {},
     icons: data.internal.icons,
+    demos: [],
   };
 }
 
@@ -56,7 +58,7 @@ function renderGuide(markdown) {
   return renderer.render(document);
 }
 
-function renderNative(data, files, plantumlCommand) {
+export function nativePreviews(data) {
   const native = {};
   const { guidePath, guideAnchor } = data.renderers.find((renderer) => renderer.key === "native-plantuml");
   for (const category of data.categories) {
@@ -64,13 +66,6 @@ function renderNative(data, files, plantumlCommand) {
       if (!plantuml || native[plantuml.sourcePath]) continue;
       const { sourcePath } = plantuml;
       const pngPath = `native-plantuml/${slug}-native.png`;
-      const bytes = execFileSync(plantumlCommand, ["--no-error-image", "-tpng", "-pipe"], {
-        cwd: join(data.root, dirname(sourcePath)),
-        input: files.get(sourcePath),
-        maxBuffer: 16 * 1024 * 1024,
-        timeout: 60_000,
-      });
-      files.set(pngPath, assertPng(bytes, pngPath));
       native[sourcePath] = {
         pngPath,
         command: `plantuml --no-error-image -tpng -pipe < ${basename(sourcePath)} > ${basename(pngPath)}`,
@@ -82,8 +77,42 @@ function renderNative(data, files, plantumlCommand) {
   return native;
 }
 
+// Execute only these reviewed examples, never an arbitrary command from a manifest.
+const LIVE_EXAMPLES = [
+  "examples/custom-libraries/experiment-card/examples/ablation-comparison.mjs",
+  "examples/custom-libraries/prioritized-gantt/examples/platform-release-gantt.mjs",
+];
+
+async function buildDemos(data, files) {
+  const temp = await mkdtemp(join(tmpdir(), "draw-catalog-demos-"));
+  try {
+    const demos = [];
+    for (const sourcePath of LIVE_EXAMPLES) {
+      const example = data.libraries.flatMap((lib) => lib.examples).find((item) => item.path === sourcePath);
+      if (!example || !files.has(sourcePath)) throw new Error(`Missing catalog demo: ${sourcePath}`);
+      const filename = basename(sourcePath, ".mjs") + ".html";
+      const htmlPath = "interactive/" + filename;
+      const output = join(temp, filename);
+      execFileSync(process.execPath, [sourcePath, output], { cwd: data.root, timeout: 30_000 });
+      const html = await readFile(output, "utf8");
+      if (!html.includes('class="ld-data"') || !html.includes("<svg") || !html.includes("<script>")) {
+        throw new Error(`Expected an interactive Draw document from ${sourcePath}`);
+      }
+      files.set(htmlPath, html);
+      demos.push({ name: example.name, sourcePath, htmlPath, command: `node ${sourcePath} ${filename}` });
+    }
+    return demos;
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+}
+
 // Only package files identified by catalog entries. Never copy a checkout directory wholesale.
-export async function collectCatalogFiles(data, { withPlantuml, plantumlCommand } = {}) {
+export async function collectCatalogFiles(data, {
+  withPlantuml = false,
+  plantumlCommand = process.env.LOCUS_DRAW_PLANTUML || "plantuml",
+  withDemos = false,
+} = {}) {
   const { sanitizeSvgForSymbol } = await import("../../dist/html/sanitize.js");
   const root = await realpath(data.root);
   const files = new Map();
@@ -119,20 +148,31 @@ export async function collectCatalogFiles(data, { withPlantuml, plantumlCommand 
       throw new Error(`Expected an ordinary catalog file inside the checkout: ${path}`);
     }
     if (files.has(path)) continue;
-    if (path.endsWith(".png")) {
+    const extension = extname(path).toLowerCase();
+    if (extension === ".png") {
       files.set(path, assertPng(await readFile(fullPath), path));
       continue;
     }
     const text = (await readFile(fullPath, "utf8")).replace(/\r\n?/g, "\n");
-    if (path.endsWith(".svg")) {
+    if (extension === ".svg") {
       const svg = sanitizeSvgForSymbol(text);
       if (!svg.ok) throw new Error(`Invalid catalog SVG ${path}: ${svg.reason}`);
     }
-    if (path.endsWith(".md")) guides[path] = renderGuide(text);
+    if (extension === ".md") guides[path] = renderGuide(text);
     files.set(path, text);
   }
-  const native = withPlantuml ? renderNative(data, files, plantumlCommand) : {};
-  return { files, guides, native };
+  const demos = withDemos ? await buildDemos(data, files) : [];
+  const native = withPlantuml ? nativePreviews(data) : {};
+  for (const [sourcePath, { pngPath }] of Object.entries(native)) {
+    const bytes = execFileSync(plantumlCommand, ["--no-error-image", "-tpng", "-pipe"], {
+      cwd: join(data.root, dirname(sourcePath)),
+      input: files.get(sourcePath),
+      maxBuffer: 16 * 1024 * 1024,
+      timeout: 60_000,
+    });
+    files.set(pngPath, assertPng(bytes, pngPath));
+  }
+  return { files, guides, native, demos };
 }
 
 const embeddedTypes = {
@@ -141,12 +181,13 @@ const embeddedTypes = {
   ".excalidraw": "application/json",
 };
 
-export function embedFiles(data, { files, guides, native }) {
+export function embedFiles(data, { files, guides, native, demos }) {
   const resources = catalogResources(data, "standalone");
   resources.guides = guides;
   resources.native = native;
+  resources.demos = demos;
   for (const [path, content] of files) {
-    const mime = embeddedTypes[extname(path)];
+    const mime = embeddedTypes[extname(path).toLowerCase()];
     if (mime) resources.urls[path] = `data:${mime};base64,${Buffer.from(content).toString("base64")}`;
     else resources.texts[path] = content;
   }

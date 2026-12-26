@@ -355,6 +355,29 @@ describe("diagram catalog generation", () => {
     expect(readFileSync(outputPath, "utf8") === html).toBe(true);
   });
 
+  it("validates and embeds icon filenames with mixed-case extensions without renaming them", async () => {
+    const root = createFixtureCheckout();
+    const outputPath = join(root, "catalog.html");
+    const pack = "examples/custom-libraries/football-tactics/packs/football";
+    const manifest = join(root, pack, "manifest.json");
+    const data = JSON.parse(readFileSync(manifest, "utf8"));
+    for (const [name, filename] of [["football_pitch", "pitch.SVG"], ["team_crest", "crest.PnG"]]) {
+      const entry = data.assets.find((asset) => asset.id === name);
+      cpSync(join(root, pack, entry.filename), join(root, pack, filename));
+      entry.filename = filename;
+    }
+    writeFileSync(manifest, JSON.stringify(data));
+    await generateStandaloneCatalog({ root, outputPath });
+    const { urls } = readCatalogBlock(readFileSync(outputPath, "utf8"), "catalog-resources");
+    expect(urls[`${pack}/pitch.SVG`]).toMatch(/^data:image\/svg\+xml;base64,/);
+    expect(urls[`${pack}/crest.PnG`]).toMatch(/^data:image\/png;base64,/);
+    writeFileSync(join(root, pack, "crest.PnG"), "bad PNG");
+    await expect(generateStandaloneCatalog({ root, outputPath })).rejects.toThrow(/Invalid PNG header/);
+    cpSync(join(root, pack, "team_crest.png"), join(root, pack, "crest.PnG"));
+    writeFileSync(join(root, pack, "pitch.SVG"), '<svg viewBox="0 0 10 10" onload="bad()"></svg>');
+    await expect(generateStandaloneCatalog({ root, outputPath })).rejects.toThrow(/Invalid catalog SVG/);
+  });
+
   it("rejects ambiguous commands, unlinked scenes and unexplained source lines", async () => {
     const root = createFixtureCheckout();
     const path = join(root, "docs/catalog/types/c4-context.md");

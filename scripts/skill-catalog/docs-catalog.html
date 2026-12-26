@@ -578,6 +578,22 @@
       .route-switch {
         display: none;
       }
+      .live-example {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .live-example iframe {
+        display: block;
+        width: 100%;
+        height: clamp(410px, 48vw, 660px);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+      .live-example .variant-title {
+        margin: 0;
+      }
       .variant-section {
         margin-top: 22px;
         min-width: 0;
@@ -1320,6 +1336,7 @@
           const ext = extensionOf(repoPath);
           if (ext === "json" || ext === "excalidraw") return "application/json;charset=utf-8";
           if (ext === "md") return "text/markdown;charset=utf-8";
+          if (ext === "html") return "text/html;charset=utf-8";
           if (ext === "svg") return "image/svg+xml;charset=utf-8";
           if (ext === "png") return "image/png";
           if (ext === "mjs" || ext === "js" || ext === "cjs") return "text/javascript;charset=utf-8";
@@ -1364,9 +1381,10 @@
 
         function makeRawLink(label, repoPath, anchor, cls = "action-link") {
           if (!canLinkRaw(repoPath)) return null;
-          const href = resolveHref(repoPath, anchor);
+          const github = RESOURCES.github && !repoPath.startsWith("native-plantuml/");
+          const href = github ? RESOURCES.github + repoPath + (anchor ? "#" + anchor : "") : resolveHref(repoPath, anchor);
           if (!href) return null;
-          const a = el("a", cls, label);
+          const a = el("a", cls, github ? "GitHub" : label);
           a.href = href;
           a.target = "_blank";
           a.rel = "noopener";
@@ -1786,7 +1804,17 @@
         if (IS_STANDALONE) statsParts.push("offline bundle");
         get("stats").textContent = statsParts.join(" · ");
 
+        if (RESOURCES.offline) {
+          const download = el("a", "btn-secondary", "Download offline catalog");
+          download.href = RESOURCES.offline;
+          download.download = "catalog-offline.html";
+          document.querySelector(".masthead").append(download);
+        }
+
         const routeSelect = get("route");
+        if (RESOURCES.demos.length) {
+          routeSelect.add(new Option("Live HTML examples", "live"));
+        }
         const nativeOption = routeSelect.querySelector('option[value="native"]');
         if (nativeOption && !hasAnyNative) {
           nativeOption.disabled = true;
@@ -1830,8 +1858,15 @@
           }
         }
 
+        function liveExamples(item) {
+          if (item.key === "html-svg") return RESOURCES.demos;
+          if (!item.manifestPath || !item.examples) return [];
+          return RESOURCES.demos.filter((demo) => item.examples.some((example) => example.path === demo.sourcePath));
+        }
+
         function matchesRoute(item, route) {
           if (route === "all") return true;
+          if (route === "live") return liveExamples(item.data).length > 0;
           if (item.kind === "category") {
             const routes = item.data.routes;
             if (route === "native") return itemHasNative(item);
@@ -1922,6 +1957,7 @@
           } else if (item.kind === "pack") {
             wrap.append(el("span", "mini-badge b-lib", "PACK"));
           }
+          if (liveExamples(item.data).length) wrap.append(el("span", "mini-badge b-html", "Live"));
           return wrap;
         }
 
@@ -2460,6 +2496,68 @@
           return detail;
         }
 
+        // Only the active example needs a frame. Offline documents live in the same file,
+        // and the viewer grants their scripts no access to the parent catalog.
+        let liveUrl;
+        function releaseLiveUrl() {
+          if (liveUrl) URL.revokeObjectURL(liveUrl);
+          liveUrl = undefined;
+        }
+
+        function appendLiveExamples(detail, item) {
+          const demos = liveExamples(item);
+          if (!demos.length) return;
+          const section = el("section", "variant-section live-example");
+          section.append(el("h3", "variant-title", "Interactive HTML/SVG"));
+          const controls = el("div", "pill-row");
+          const preview = el("div");
+          const links = el("div", "link-row");
+          const command = el("pre", "command-pre");
+          function show(demo) {
+            releaseLiveUrl();
+            const frame = document.createElement("iframe");
+            frame.title = demo.name;
+            frame.setAttribute("sandbox", "allow-scripts");
+            const open = el("a", "action-link", "Open in new tab");
+            open.target = "_blank";
+            open.rel = "noopener";
+            if (IS_STANDALONE) {
+              frame.srcdoc = RESOURCES.texts[demo.htmlPath];
+              liveUrl = URL.createObjectURL(new Blob([frame.srcdoc], { type: "text/html" }));
+              open.href = liveUrl;
+            } else {
+              frame.src = resolveUrl(demo.htmlPath);
+              open.href = frame.src;
+            }
+            preview.replaceChildren(frame);
+            command.textContent = demo.command;
+            const copy = el("button", "action-link", "Copy command");
+            copy.type = "button";
+            copy.onclick = () => copyText(demo.command, copy);
+            links.replaceChildren(
+              open,
+              makeDownloadControl("Download HTML", demo.htmlPath),
+              makeResourceControl("View source", demo.sourcePath, { title: demo.name }),
+              copy,
+            );
+            for (const button of controls.children) {
+              button.setAttribute("aria-pressed", String(button.value === demo.htmlPath));
+            }
+          }
+          for (const demo of demos) {
+            const button = el("button", "tab compact", demo.name);
+            button.type = "button";
+            button.value = demo.htmlPath;
+            button.onclick = () => {
+              if (button.getAttribute("aria-pressed") !== "true") show(demo);
+            };
+            controls.append(button);
+          }
+          section.append(demos.length > 1 ? controls : el("strong", "", demos[0].name), preview, links, command);
+          detail.append(section);
+          show(demos[0]);
+        }
+
         function renderRendererDetail(renderer) {
           const detail = el("article", "detail");
           const head = el("div", "detail-head");
@@ -2494,6 +2592,7 @@
             meta.append(chips);
           }
           detail.append(head, meta);
+          appendLiveExamples(detail, renderer);
 
           const sec = el("section", "variant-section");
           sec.append(el("h3", "variant-title", "Key capabilities"));
@@ -2751,6 +2850,7 @@
             meta.append(chips);
           }
           detail.append(head, meta);
+          appendLiveExamples(detail, lib);
 
           if (lib.examples.length) {
             const sec = el("section", "variant-section");
@@ -2968,6 +3068,7 @@
         }
 
         function render() {
+          releaseLiveUrl();
           const gen = ++renderGeneration;
           renderTabs();
           get("clear-search").hidden = !state.query;
