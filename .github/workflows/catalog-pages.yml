@@ -30,11 +30,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! command -v dot >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends graphviz
+          sudo apt-get update
+          packages=(graphviz)
+          # Ubuntu 26.04 ships patchwork, neato and nop2 in a separate plugin.
+          if apt-cache show libgvplugin-neato-layout8 >/dev/null 2>&1; then
+            packages+=(libgvplugin-neato-layout8)
           fi
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
           DOT_PATH=$(command -v dot)
+          for layout in patchwork neato nop2; do
+            "$DOT_PATH" -K"$layout" -Tpng -o "$RUNNER_TEMP/$layout.png" <<< 'graph { a [area=1, pos="0,0!"] }'
+            test -s "$RUNNER_TEMP/$layout.png"
+          done
           PLANTUML_DIR="$RUNNER_TEMP/plantuml"
           mkdir -p "$PLANTUML_DIR"
           curl -fsSL --retry 3 \
