@@ -291,6 +291,9 @@ describe("diagram catalog generation", () => {
     expect(html).toContain("football-tactics");
     expect(html).toContain("scene.writeHtml");
 
+    // T3 sizes its frame to the content. A height tied to that viewport causes a resize loop.
+    const styles = html.split("<style>")[1].split("</style>")[0];
+    expect(styles).not.toMatch(/\d+(?:d|l|s)?vh\b/);
     const docs = readFileSync(join(REPO_ROOT, "docs/catalog/index.html"), "utf8");
     const catalog = readCatalogBlock(html, "catalog-data");
     expect(catalog).toEqual(readCatalogBlock(docs, "catalog-data"));

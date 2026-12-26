@@ -232,7 +232,7 @@
         font-weight: 450;
       }
       .nav-list {
-        max-height: calc(100vh - 150px);
+        max-height: 720px;
         overflow-y: auto;
         overscroll-behavior-y: contain;
         scrollbar-gutter: stable;
@@ -985,7 +985,7 @@
       }
       dialog {
         max-width: min(95vw, 1480px);
-        max-height: min(92vh, 920px);
+        max-height: min(92%, 920px);
         padding: 0;
         border: 1px solid var(--line);
         border-radius: 10px;
@@ -1002,7 +1002,7 @@
       }
       #viewer-dialog {
         width: min(94vw, 980px);
-        height: min(88vh, 840px);
+        height: min(88%, 840px);
       }
       .modal-head {
         display: flex;
@@ -1036,7 +1036,7 @@
       #zoom img {
         display: block;
         max-width: 100%;
-        max-height: 76vh;
+        max-height: 720px;
         margin: 0 auto;
         padding: 10px;
         background: #ffffff;
@@ -1080,6 +1080,11 @@
           display: none;
         }
       }
+      @media (max-height: 760px) {
+        .nav-list {
+          max-height: 430px;
+        }
+      }
       @media (max-width: 900px) {
         .toolbar {
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1119,7 +1124,7 @@
         }
         #viewer-dialog {
           width: 96vw;
-          height: 90vh;
+          height: 90%;
         }
       }
     </style>
