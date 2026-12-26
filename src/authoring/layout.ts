@@ -1170,9 +1170,13 @@ export interface TreeLayoutSpec {
   sidecars?: SidecarSpec[];
 }
 
+export type TreeDirection = "horizontal" | "vertical" | "LR" | "TB";
+
 export interface TreeLayoutOptions {
   x?: number;
   y?: number;
+  /** Growth direction for `layout.mindMap`: `"horizontal"` / `"LR"` (default) or `"vertical"` / `"TB"`. */
+  direction?: TreeDirection;
   nodeWidth?: number;
   node_width?: number;
   nodeHeight?: number;
@@ -1553,9 +1557,10 @@ export const leftRightTree = horizontalTree;
 export const left_right_tree = horizontalTree;
 
 /**
- * Read one topic from left to right in compact pills. A parent sends all child
- * edges from one port just beyond its right edge, and every node carries a
- * semantic ID so interactive exports can collapse its branch.
+ * Read one topic in compact pills, left-to-right (`direction: "horizontal"` / `"LR"`,
+ * default) or top-to-bottom (`direction: "vertical"` / `"TB"`). A parent sends
+ * all child edges from one port 18 units outside its outgoing edge, and every
+ * node carries a semantic ID so interactive HTML exports can collapse its branch.
  */
 export function mindMap(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOptions = {}): TreeDiagram {
   return renderCompactHorizontalTree(scene, spec, options, "pill", {

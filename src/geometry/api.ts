@@ -16,7 +16,17 @@ export type {
 } from "../scene/types.js";
 export * from "./index.js";
 export { compactTreeCaption, compactTreeCard, layoutCompactTree } from "./compactTree.js";
-export { TREE_PORT_CURVE_SAMPLES, TREE_PORT_OFFSET, treePort, treePortPath, treePortRoute, type TreePortPath } from "./treePort.js";
+export {
+  TREE_PORT_CURVE_SAMPLES,
+  TREE_PORT_OFFSET,
+  treePort,
+  treePortPath,
+  treePortRoute,
+  verticalTreePort,
+  verticalTreePortPath,
+  verticalTreePortRoute,
+  type TreePortPath,
+} from "./treePort.js";
 
 // Public calls own their budgets. Internal callers use the same functions
 // through their implementation modules when forwarding a valid capability.

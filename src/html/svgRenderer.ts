@@ -564,7 +564,7 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
     return { element, key, binding, role, result };
   });
 
-  const { reflow, foldControls, boundEdges, unboundEdges, unboundCrossEdges, unboundStems } = computeFoldAnalysis(
+  const { reflow, foldControls, foldControlSides, boundEdges, unboundEdges, unboundCrossEdges, unboundStems } = computeFoldAnalysis(
     elementById,
     paintedBounds,
     semantics,
@@ -576,9 +576,13 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
       allBounds.add([px + 10, py + 10]);
     }
   }
-  // Folding hides a connector with its child in every reflow mode; only the
-  // horizontal reflow re-routes the connectors of its own tree.
-  const reroutedEdges = new Set(reflow?.mode === "horizontal" ? (reflow.edges ?? []).map((edge) => edge.key) : []);
+  // Folding hides a connector with its child in every reflow mode; horizontal
+  // and top-down tree reflows re-route the connectors of their own tree.
+  const reroutedEdges = new Set(
+    reflow?.mode === "horizontal" || reflow?.mode === "top-down"
+      ? (reflow.edges ?? []).map((edge) => edge.key)
+      : [],
+  );
 
   const layers = layerData.map(({ element, key, binding, role, result }) => {
     if (!result.content) return "";
@@ -692,6 +696,7 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
         objects: semantics.objects, roles: semantics.roles, adjacency: semantics.adjacency, branches: semantics.branches,
         ...(edgeEndpoints ? { edgeEndpoints } : {}),
         ...(foldControls ? { foldControls } : {}),
+        ...(foldControlSides ? { foldControlSides } : {}),
         ...(reflow ? { reflow } : {}),
         ...(readingStart ? { readingStart } : {}),
       }],

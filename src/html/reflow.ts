@@ -2,6 +2,7 @@ import { TREE_PORT_OFFSET } from "../geometry/treePort.js";
 import type { ResolvedBindings } from "./bindings.js";
 import type { NormalizedElement, NormalizedLine } from "./normalize.js";
 import type {
+  HtmlFoldControlSide,
   HtmlFoldReflowData,
   HtmlFoldReflowMode,
   HtmlHorizontalReflowEdge,
@@ -34,9 +35,13 @@ export interface TreeEdgeOwnership {
 export interface FoldAnalysisResult extends TreeEdgeOwnership {
   reflow?: HtmlFoldReflowData;
   foldControls?: Record<string, [number, number]>;
+  foldControlSides?: Record<string, HtmlFoldControlSide>;
 }
 
 const r2 = (value: number) => Math.round(value * 100) / 100;
+/** Minimum vertical clearance below a parent for a bottom port button (center at +18, r=10 -> +28). */
+const BOTTOM_PORT_CLEARANCE = TREE_PORT_OFFSET + 12;
+const BAND_OVERLAP_TOL = 4;
 
 function isFiniteBox(box: PaintedBox | undefined): box is PaintedBox {
   return Boolean(
@@ -163,6 +168,70 @@ function isRightSideBranch(
   });
 }
 
+function computeHorizontalBands(
+  keys: ReadonlySet<string>,
+  directChildren: ReadonlyMap<string, string[]>,
+  nodeBoxes: ReadonlyMap<string, PaintedBox>,
+): Map<string, [number, number]> {
+  const bands = new Map<string, [number, number]>();
+  const visiting = new Set<string>();
+  function measure(key: string): [number, number] {
+    const cached = bands.get(key);
+    if (cached) return cached;
+    const box = nodeBoxes.get(key)!;
+    if (visiting.has(key)) return [box.left, box.right];
+    visiting.add(key);
+    let bandLeft = box.left;
+    let bandRight = box.right;
+    for (const childKey of directChildren.get(key) ?? []) {
+      if (!keys.has(childKey)) continue;
+      const childBand = measure(childKey);
+      bandLeft = Math.min(bandLeft, childBand[0]);
+      bandRight = Math.max(bandRight, childBand[1]);
+    }
+    visiting.delete(key);
+    const band: [number, number] = [bandLeft, bandRight];
+    bands.set(key, band);
+    return band;
+  }
+  for (const key of keys) measure(key);
+  return bands;
+}
+
+function hasDisjointHorizontalBands(
+  childKeys: readonly string[],
+  xBands: ReadonlyMap<string, [number, number]>,
+  nodeBoxes: ReadonlyMap<string, PaintedBox>,
+): boolean {
+  if (childKeys.length < 2) return true;
+  const sorted = [...childKeys].sort((a, b) => {
+    const ba = xBands.get(a)!;
+    const bb = xBands.get(b)!;
+    return ba[0] - bb[0] || nodeBoxes.get(a)!.left - nodeBoxes.get(b)!.left || a.localeCompare(b);
+  });
+  for (let i = 1; i < sorted.length; i += 1) {
+    if (xBands.get(sorted[i])![0] < xBands.get(sorted[i - 1])![1] - BAND_OVERLAP_TOL) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isBottomSideColumnBranch(
+  parentBox: PaintedBox,
+  childKeys: readonly string[],
+  nodeBoxes: ReadonlyMap<string, PaintedBox>,
+  xBands: ReadonlyMap<string, [number, number]>,
+): boolean {
+  if (childKeys.length === 0) return false;
+  const allBelowWithPortRoom = childKeys.every((childKey) => {
+    const childBox = nodeBoxes.get(childKey);
+    return Boolean(childBox && childBox.top >= parentBox.bottom + BOTTOM_PORT_CLEARANCE);
+  });
+  if (!allBelowWithPortRoom) return false;
+  return hasDisjointHorizontalBands(childKeys, xBands, nodeBoxes);
+}
+
 function computeVerticalReflow(
   elementById: ReadonlyMap<string, NormalizedElement>,
   paintedBounds: ReadonlyMap<string, PaintedBox>,
@@ -287,29 +356,41 @@ function computeVerticalReflow(
   };
 }
 
-function matchUnboundHorizontalLine(
+function matchUnboundTreeLine(
   el: NormalizedLine,
   treeNodeSet: ReadonlySet<string>,
   nodeBoxes: ReadonlyMap<string, PaintedBox>,
   foldControls: Readonly<Record<string, [number, number]>>,
+  foldControlSides: Readonly<Record<string, HtmlFoldControlSide>>,
   semantics: ResolvedBindings,
 ): { kind: "stem"; owner: string } | { kind: "edge"; from: string; to: string } | undefined {
   if (el.points.length < 2) return undefined;
   const start = el.points[0];
   const end = el.points[el.points.length - 1];
 
-  // Check stem first: short horizontal line between a parent's right-middle and its fold port P.
+  // Check stem first: short straight line between a parent's outgoing edge midpoint and its fold port P.
   if (el.linkedElements.length < 2) {
     for (const [ownerKey, [px, py]] of Object.entries(foldControls)) {
       if (!treeNodeSet.has(ownerKey)) continue;
       const pBox = nodeBoxes.get(ownerKey);
       if (!pBox) continue;
-      const nearY = Math.abs(start[1] - py) <= 6 && Math.abs(end[1] - py) <= 6;
-      if (!nearY) continue;
-      const forward = Math.abs(start[0] - pBox.right) <= 8 && Math.abs(end[0] - px) <= 8;
-      const reverse = Math.abs(end[0] - pBox.right) <= 8 && Math.abs(start[0] - px) <= 8;
-      if (forward || reverse) {
-        return { kind: "stem", owner: ownerKey };
+      const side = foldControlSides[ownerKey] ?? "right";
+      if (side === "bottom") {
+        const nearX = Math.abs(start[0] - px) <= 6 && Math.abs(end[0] - px) <= 6;
+        if (!nearX) continue;
+        const forward = Math.abs(start[1] - pBox.bottom) <= 8 && Math.abs(end[1] - py) <= 8;
+        const reverse = Math.abs(end[1] - pBox.bottom) <= 8 && Math.abs(start[1] - py) <= 8;
+        if (forward || reverse) {
+          return { kind: "stem", owner: ownerKey };
+        }
+      } else {
+        const nearY = Math.abs(start[1] - py) <= 6 && Math.abs(end[1] - py) <= 6;
+        if (!nearY) continue;
+        const forward = Math.abs(start[0] - pBox.right) <= 8 && Math.abs(end[0] - px) <= 8;
+        const reverse = Math.abs(end[0] - pBox.right) <= 8 && Math.abs(start[0] - px) <= 8;
+        if (forward || reverse) {
+          return { kind: "stem", owner: ownerKey };
+        }
       }
     }
   }
@@ -329,7 +410,7 @@ function matchUnboundHorizontalLine(
     }
   }
 
-  // Geometric match: starts near parent's fold port P (or right-middle) and ends near child's left-middle.
+  // Geometric match: starts near parent's fold port P (or outgoing edge midpoint) and ends near child's incoming edge midpoint.
   for (const childKey of treeNodeSet) {
     const parentKey = semantics.parents.get(childKey);
     if (!parentKey || !treeNodeSet.has(parentKey)) continue;
@@ -337,13 +418,24 @@ function matchUnboundHorizontalLine(
     const cBox = nodeBoxes.get(childKey);
     if (!pBox || !cBox) continue;
     const port = foldControls[parentKey];
-    const pMidY = (pBox.top + pBox.bottom) / 2;
-    const cMidY = (cBox.top + cBox.bottom) / 2;
+    const side = foldControlSides[parentKey] ?? "right";
     const nearPort = port ? Math.hypot(start[0] - port[0], start[1] - port[1]) <= 12 : false;
-    const nearRight = Math.hypot(start[0] - pBox.right, start[1] - pMidY) <= 10;
-    const nearChild = Math.hypot(end[0] - cBox.left, end[1] - cMidY) <= 12;
-    if ((nearPort || nearRight) && nearChild) {
-      return { kind: "edge", from: parentKey, to: childKey };
+    if (side === "bottom") {
+      const pMidX = (pBox.left + pBox.right) / 2;
+      const cMidX = (cBox.left + cBox.right) / 2;
+      const nearBottom = Math.hypot(start[0] - pMidX, start[1] - pBox.bottom) <= 10;
+      const nearChild = Math.hypot(end[0] - cMidX, end[1] - cBox.top) <= 12;
+      if ((nearPort || nearBottom) && nearChild) {
+        return { kind: "edge", from: parentKey, to: childKey };
+      }
+    } else {
+      const pMidY = (pBox.top + pBox.bottom) / 2;
+      const cMidY = (cBox.top + cBox.bottom) / 2;
+      const nearRight = Math.hypot(start[0] - pBox.right, start[1] - pMidY) <= 10;
+      const nearChild = Math.hypot(end[0] - cBox.left, end[1] - cMidY) <= 12;
+      if ((nearPort || nearRight) && nearChild) {
+        return { kind: "edge", from: parentKey, to: childKey };
+      }
     }
   }
   return undefined;
@@ -360,11 +452,20 @@ function linePoints(
   return undefined;
 }
 
-/** A path that leaves the parent's right-middle and passes its port carries the parent's stem. */
-function startsWithStem(points: NormalizedLine["points"] | undefined, parent: PaintedBox | undefined): boolean {
+/** A path that leaves the parent's outgoing edge midpoint and passes its port carries the parent's stem. */
+function startsWithStem(
+  points: NormalizedLine["points"] | undefined,
+  parent: PaintedBox | undefined,
+  side: HtmlFoldControlSide = "right",
+): boolean {
   if (!points || points.length < 3 || !parent) return false;
-  const midY = (parent.top + parent.bottom) / 2;
   const [start, port] = points;
+  if (side === "bottom") {
+    const midX = (parent.left + parent.right) / 2;
+    return Math.abs(start[0] - midX) <= 1 && Math.abs(start[1] - parent.bottom) <= 1
+      && Math.abs(port[0] - midX) <= 1 && Math.abs(port[1] - parent.bottom - TREE_PORT_OFFSET) <= 1;
+  }
+  const midY = (parent.top + parent.bottom) / 2;
   return Math.abs(start[0] - parent.right) <= 1 && Math.abs(start[1] - midY) <= 1
     && Math.abs(port[0] - parent.right - TREE_PORT_OFFSET) <= 1 && Math.abs(port[1] - midY) <= 1;
 }
@@ -378,6 +479,7 @@ function classifyTreeEdges(
   elementById: ReadonlyMap<string, NormalizedElement>,
   nodeBoxes: ReadonlyMap<string, PaintedBox>,
   foldControls: Readonly<Record<string, [number, number]>>,
+  foldControlSides: Readonly<Record<string, HtmlFoldControlSide>>,
   semantics: ResolvedBindings,
 ): TreeEdgeOwnership {
   const ownership: TreeEdgeOwnership = {
@@ -405,19 +507,23 @@ function classifyTreeEdges(
     }
     ownership.boundEdges.set(edgeKey, link);
     const ids = semantics.bindings.get(edgeKey)?.elementIds ?? [];
-    if (startsWithStem(linePoints(elementById, ids), nodeBoxes.get(link.from))) ownership.stemEdges.add(edgeKey);
+    if (startsWithStem(linePoints(elementById, ids), nodeBoxes.get(link.from), foldControlSides[link.from])) {
+      ownership.stemEdges.add(edgeKey);
+    }
   }
 
   for (const [id, el] of elementById) {
     if (semantics.byElement.has(id)) continue;
     if (el.type !== "line" && el.type !== "arrow") continue;
-    const matched = matchUnboundHorizontalLine(el, treeNodes, nodeBoxes, foldControls, semantics);
+    const matched = matchUnboundTreeLine(el, treeNodes, nodeBoxes, foldControls, foldControlSides, semantics);
     if (matched?.kind === "stem") {
       ownership.unboundStems.set(id, matched.owner);
     } else if (matched) {
       const key = `u:${id}`;
       ownership.unboundEdges.set(id, { key, from: matched.from, to: matched.to });
-      if (startsWithStem(el.points, nodeBoxes.get(matched.from))) ownership.stemEdges.add(key);
+      if (startsWithStem(el.points, nodeBoxes.get(matched.from), foldControlSides[matched.from])) {
+        ownership.stemEdges.add(key);
+      }
     } else {
       const linkedKeys = el.linkedElements
         .map((linked) => semantics.byElement.get(linked))
@@ -515,7 +621,6 @@ function computeHorizontalReflow(
     return ba[0] - bb[0] || nodeBoxes.get(a)!.top - nodeBoxes.get(b)!.top || a.localeCompare(b);
   });
 
-  const BAND_OVERLAP_TOL = 4;
   if (mode === "auto") {
     // Reject overlapping sibling/root vertical bands (e.g. side-by-side horizontal trees).
     for (let i = 1; i < roots.length; i += 1) {
@@ -638,10 +743,220 @@ function computeHorizontalReflow(
   };
 }
 
+function computeTopDownReflow(
+  paintedBounds: ReadonlyMap<string, PaintedBox>,
+  nodeBoxes: ReadonlyMap<string, PaintedBox>,
+  directChildren: ReadonlyMap<string, string[]>,
+  bottomFoldControls: Readonly<Record<string, [number, number]>>,
+  semantics: ResolvedBindings,
+  branchEntries: ReadonlyArray<[string, string[]]>,
+  ownership: TreeEdgeOwnership,
+  mode: "auto" | "vertical" | "top-down",
+): HtmlFoldReflowData | undefined {
+  const empty = undefined;
+
+  const bottomOwners = Object.keys(bottomFoldControls);
+  if (bottomOwners.length === 0) return empty;
+
+  if (mode === "auto") {
+    // Every collapsible branch with non-edge children must be a bottom-side column-tree owner;
+    // rejects mixed-orientation diagrams (e.g. indentedTree + vertical mind-map).
+    for (const [parentKey] of branchEntries) {
+      const kids = directChildren.get(parentKey) ?? [];
+      if (kids.length === 0) continue;
+      if (!Object.prototype.hasOwnProperty.call(bottomFoldControls, parentKey)) {
+        return empty;
+      }
+    }
+  }
+
+  const treeNodeSet = new Set<string>();
+  for (const owner of bottomOwners) {
+    treeNodeSet.add(owner);
+    for (const desc of semantics.branches[owner] ?? []) {
+      const b = semantics.bindings.get(desc);
+      if (b && b.target.kind !== "edge" && nodeBoxes.has(desc)) {
+        treeNodeSet.add(desc);
+      }
+    }
+  }
+  if (treeNodeSet.size === 0) return empty;
+  // A link outside the parent structure keeps its endpoints while siblings would
+  // move, so automatic reflow falls back to hiding folded branches in place.
+  if (mode === "auto" && [...ownership.crossLinked].some((key) => treeNodeSet.has(key))) return empty;
+
+  const bandMap = new Map<string, [number, number]>();
+  const sortedChildrenMap = new Map<string, string[]>();
+  const visiting = new Set<string>();
+
+  function measureBand(key: string): [number, number] {
+    const cached = bandMap.get(key);
+    if (cached) return cached;
+    const box = nodeBoxes.get(key)!;
+    if (visiting.has(key)) return [box.left, box.right];
+    visiting.add(key);
+
+    const rawKids = (directChildren.get(key) ?? []).filter((k) => treeNodeSet.has(k));
+    const measuredKids = rawKids.map((k) => ({ key: k, band: measureBand(k), box: nodeBoxes.get(k)! }));
+    measuredKids.sort((a, b) => a.band[0] - b.band[0] || a.box.left - b.box.left || a.key.localeCompare(b.key));
+    sortedChildrenMap.set(key, measuredKids.map((item) => item.key));
+
+    let bandLeft = box.left;
+    let bandRight = box.right;
+    for (const item of measuredKids) {
+      bandLeft = Math.min(bandLeft, item.band[0]);
+      bandRight = Math.max(bandRight, item.band[1]);
+    }
+    visiting.delete(key);
+    const band: [number, number] = [bandLeft, bandRight];
+    bandMap.set(key, band);
+    return band;
+  }
+
+  const roots: string[] = [];
+  for (const key of treeNodeSet) {
+    const parent = semantics.parents.get(key);
+    if (!parent || !treeNodeSet.has(parent)) {
+      roots.push(key);
+    }
+  }
+  for (const root of roots) measureBand(root);
+  roots.sort((a, b) => {
+    const ba = bandMap.get(a)!;
+    const bb = bandMap.get(b)!;
+    return ba[0] - bb[0] || nodeBoxes.get(a)!.left - nodeBoxes.get(b)!.left || a.localeCompare(b);
+  });
+
+  if (mode === "auto") {
+    for (let i = 1; i < roots.length; i += 1) {
+      if (bandMap.get(roots[i])![0] < bandMap.get(roots[i - 1])![1] - BAND_OVERLAP_TOL) {
+        return empty;
+      }
+    }
+    for (const kids of sortedChildrenMap.values()) {
+      for (let i = 1; i < kids.length; i += 1) {
+        if (bandMap.get(kids[i])![0] < bandMap.get(kids[i - 1])![1] - BAND_OVERLAP_TOL) {
+          return empty;
+        }
+      }
+    }
+  }
+
+  const branchSpans: Record<string, [number, number]> = {};
+  for (const owner of bottomOwners) {
+    if (!treeNodeSet.has(owner)) continue;
+    const box = nodeBoxes.get(owner)!;
+    const band = bandMap.get(owner);
+    if (band && (band[1] - band[0]) > (box.right - box.left) + 1) {
+      branchSpans[owner] = [r2(band[0]), r2(band[1])];
+    }
+  }
+  // If no branch's subtree horizontal band is wider than the branch node itself
+  // (e.g. a narrow single-column chain or equal-width side-by-side columns), skip reflow.
+  if (Object.keys(branchSpans).length === 0) return empty;
+
+  const edges: HtmlHorizontalReflowEdge[] = [];
+  const treeBoundEdges = new Set<string>();
+  const treeLines = new Set<string>();
+  const inTree = (link: { from: string; to: string }) => treeNodeSet.has(link.from) && treeNodeSet.has(link.to);
+  const reflowEdge = (key: string, link: { from: string; to: string }): HtmlHorizontalReflowEdge =>
+    ({ key, from: link.from, to: link.to, ...(ownership.stemEdges.has(key) ? { stem: true as const } : {}) });
+  for (const [key, link] of ownership.boundEdges) {
+    if (!inTree(link)) continue;
+    treeBoundEdges.add(key);
+    edges.push(reflowEdge(key, link));
+  }
+  for (const [id, link] of ownership.unboundEdges) {
+    if (!inTree(link)) continue;
+    treeLines.add(id);
+    edges.push(reflowEdge(link.key, link));
+  }
+  for (const [id, owner] of ownership.unboundStems) {
+    if (treeNodeSet.has(owner)) treeLines.add(id);
+  }
+
+  let treeLeft = Infinity;
+  let treeTop = Infinity;
+  let treeRight = -Infinity;
+  let treeBottom = -Infinity;
+  for (const key of treeNodeSet) {
+    const box = nodeBoxes.get(key)!;
+    treeLeft = Math.min(treeLeft, box.left);
+    treeTop = Math.min(treeTop, box.top);
+    treeRight = Math.max(treeRight, box.right);
+    treeBottom = Math.max(treeBottom, box.bottom);
+    const port = bottomFoldControls[key];
+    if (port) {
+      treeLeft = Math.min(treeLeft, port[0] - 10);
+      treeRight = Math.max(treeRight, port[0] + 10);
+      treeBottom = Math.max(treeBottom, port[1] + 10);
+    }
+  }
+  const bandLeft = Math.min(...roots.map((rk) => bandMap.get(rk)![0]));
+  const bandRight = Math.max(...roots.map((rk) => bandMap.get(rk)![1]));
+
+  let otherRight = -Infinity;
+  const SEP_TOL = 2;
+  const fitsTreeBand = (box: PaintedBox) => {
+    if (box.bottom <= treeTop + SEP_TOL || box.top >= treeBottom - SEP_TOL) return true;
+    return (
+      box.top <= treeTop + SEP_TOL
+      && box.bottom >= treeBottom - SEP_TOL
+      && box.left <= treeLeft + SEP_TOL
+      && box.right >= treeRight - SEP_TOL
+    );
+  };
+
+  for (const [otherKey, otherBinding] of semantics.bindings) {
+    if (treeNodeSet.has(otherKey) || treeBoundEdges.has(otherKey)) continue;
+    for (const id of otherBinding.elementIds) {
+      const box = paintedBounds.get(id);
+      if (!isFiniteBox(box)) continue;
+      if (mode === "auto" && !fitsTreeBand(box)) return empty;
+      otherRight = Math.max(otherRight, box.right);
+    }
+  }
+  for (const [id, box] of paintedBounds) {
+    if (semantics.byElement.has(id) || treeLines.has(id)) continue;
+    if (!isFiniteBox(box)) continue;
+    if (mode === "auto" && !fitsTreeBand(box)) return empty;
+    otherRight = Math.max(otherRight, box.right);
+  }
+
+  const nodes: Record<string, HtmlHorizontalReflowNode> = {};
+  for (const key of treeNodeSet) {
+    const box = nodeBoxes.get(key)!;
+    const band = bandMap.get(key) ?? [box.left, box.right];
+    const port = bottomFoldControls[key];
+    nodes[key] = {
+      box: [r2(box.left), r2(box.top), r2(box.right), r2(box.bottom)],
+      band: [r2(band[0]), r2(band[1])],
+      children: sortedChildrenMap.get(key) ?? [],
+      ...(port ? { port } : {}),
+    };
+  }
+
+  const edgeEndpoints = Object.keys(semantics.edgeEndpoints).length > 0
+    ? { ...semantics.edgeEndpoints }
+    : undefined;
+
+  return {
+    mode: "top-down",
+    branchSpans,
+    ...(edgeEndpoints ? { edgeEndpoints } : {}),
+    roots,
+    nodes,
+    edges,
+    treeBand: [r2(bandLeft), r2(bandRight)],
+    treeVerticalBand: [r2(treeTop), r2(treeBottom)],
+    ...(otherRight > -Infinity ? { otherRight: r2(otherRight) } : {}),
+  };
+}
+
 /**
  * Analyze collapsible branches on a rendered page to compute:
- * - right-side chevron fold button positions for left-to-right branch owners, and
- * - vertical or horizontal fold reflow metadata when the hierarchy is separable.
+ * - right-side or bottom-side chevron fold button positions for LR or TB column-tree owners, and
+ * - vertical, horizontal, or top-down fold reflow metadata when the hierarchy is separable.
  */
 export function computeFoldAnalysis(
   elementById: ReadonlyMap<string, NormalizedElement>,
@@ -660,32 +975,117 @@ export function computeFoldAnalysis(
   const directChildren = buildDirectChildrenMap(semantics, nodeBoxes);
 
   const foldControls: Record<string, [number, number]> = {};
+  const foldControlSides: Record<string, HtmlFoldControlSide> = {};
+  const rightFoldControls: Record<string, [number, number]> = {};
+  const bottomFoldControls: Record<string, [number, number]> = {};
+
   for (const [parentKey] of branchEntries) {
     const pBox = nodeBoxes.get(parentKey);
     if (!pBox) continue;
     const kids = directChildren.get(parentKey) ?? [];
     if (isRightSideBranch(pBox, kids, nodeBoxes)) {
-      foldControls[parentKey] = [
+      const port: [number, number] = [
         r2(pBox.right + TREE_PORT_OFFSET),
         r2((pBox.top + pBox.bottom) / 2),
       ];
+      foldControls[parentKey] = port;
+      foldControlSides[parentKey] = "right";
+      rightFoldControls[parentKey] = port;
     }
   }
+
+  // Detect top-down column-tree owners per connected component so a single-child
+  // branch inside a vertically stacked indentedTree is never misclassified.
+  const nonEdgeTreeKeys = new Set<string>();
+  for (const [parentKey, descendants] of branchEntries) {
+    if (nodeBoxes.has(parentKey)) nonEdgeTreeKeys.add(parentKey);
+    for (const d of descendants) {
+      const b = semantics.bindings.get(d);
+      if (b && b.target.kind !== "edge" && nodeBoxes.has(d)) nonEdgeTreeKeys.add(d);
+    }
+  }
+  const xBands = computeHorizontalBands(nonEdgeTreeKeys, directChildren, nodeBoxes);
+  const componentRootOf = (key: string): string => {
+    let cur = key;
+    const seen = new Set<string>();
+    while (semantics.parents.has(cur) && !seen.has(cur)) {
+      seen.add(cur);
+      const next = semantics.parents.get(cur)!;
+      if (!nodeBoxes.has(next)) break;
+      cur = next;
+    }
+    return cur;
+  };
+  const ownersByComponent = new Map<string, string[]>();
+  for (const [parentKey] of branchEntries) {
+    if (!nodeBoxes.has(parentKey)) continue;
+    const kids = directChildren.get(parentKey) ?? [];
+    if (kids.length === 0) continue;
+    const rootKey = componentRootOf(parentKey);
+    const list = ownersByComponent.get(rootKey) ?? [];
+    list.push(parentKey);
+    ownersByComponent.set(rootKey, list);
+  }
+  for (const owners of ownersByComponent.values()) {
+    if (owners.some((k) => foldControlSides[k] === "right")) continue;
+    const allBottomColumn = owners.every((k) => {
+      const pBox = nodeBoxes.get(k);
+      const kids = directChildren.get(k) ?? [];
+      return Boolean(pBox && isBottomSideColumnBranch(pBox, kids, nodeBoxes, xBands));
+    });
+    if (!allBottomColumn) continue;
+    for (const parentKey of owners) {
+      const pBox = nodeBoxes.get(parentKey)!;
+      const port: [number, number] = [
+        r2((pBox.left + pBox.right) / 2),
+        r2(pBox.bottom + TREE_PORT_OFFSET),
+      ];
+      foldControls[parentKey] = port;
+      foldControlSides[parentKey] = "bottom";
+      bottomFoldControls[parentKey] = port;
+    }
+  }
+
   const hasFoldControls = Object.keys(foldControls).length > 0;
-  const ownership = classifyTreeEdges(elementById, nodeBoxes, foldControls, semantics);
-  const unflowed: FoldAnalysisResult = { ...ownership, ...(hasFoldControls ? { foldControls } : {}) };
+  const hasBottomControls = Object.keys(bottomFoldControls).length > 0;
+  const ownership = classifyTreeEdges(elementById, nodeBoxes, foldControls, foldControlSides, semantics);
+  const unflowed: FoldAnalysisResult = {
+    ...ownership,
+    ...(hasFoldControls ? { foldControls } : {}),
+    ...(hasBottomControls ? { foldControlSides } : {}),
+  };
 
   if (mode === "none") return unflowed;
 
-  if (mode === "auto" || mode === "vertical") {
-    const vertical = computeVerticalReflow(
-      elementById,
+  if ((mode === "auto" || mode === "vertical" || mode === "top-down") && hasBottomControls) {
+    const topDown = computeTopDownReflow(
       paintedBounds,
-      coreBounds,
+      nodeBoxes,
+      directChildren,
+      bottomFoldControls,
       semantics,
       branchEntries,
+      ownership,
       mode,
     );
+    if (topDown) return { ...unflowed, reflow: topDown };
+    if (mode === "top-down") return unflowed;
+  }
+
+  if (mode === "auto" || mode === "vertical") {
+    const stackedBranchEntries = hasBottomControls
+      ? branchEntries.filter(([parentKey]) => foldControlSides[parentKey] !== "bottom")
+      : branchEntries;
+    const vertical = stackedBranchEntries.length > 0
+      ? computeVerticalReflow(
+          elementById,
+          paintedBounds,
+          coreBounds,
+          semantics,
+          stackedBranchEntries,
+          mode,
+        )
+      : undefined;
     if (vertical) return { ...unflowed, reflow: vertical };
     if (mode === "vertical") return unflowed;
   }
@@ -695,7 +1095,7 @@ export function computeFoldAnalysis(
       paintedBounds,
       nodeBoxes,
       directChildren,
-      foldControls,
+      rightFoldControls,
       semantics,
       branchEntries,
       ownership,

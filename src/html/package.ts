@@ -13,6 +13,7 @@ import type {
   HtmlArtifactPage,
   HtmlDiagramArtifact,
   HtmlDocumentOptions,
+  HtmlFoldControlSide,
   HtmlFragmentOptions,
   HtmlInitialSelection,
   HtmlObjectDetails,
@@ -257,6 +258,7 @@ function renderToolbar(opts: {
 
 function renderFoldControlsSvg(
   foldControls: Record<string, [number, number]> | undefined,
+  foldControlSides: Record<string, HtmlFoldControlSide> | undefined,
   objects: Record<string, HtmlObjectDetails>,
   ui: ViewerStrings,
   hasReflow: boolean,
@@ -276,11 +278,21 @@ function renderFoldControlsSvg(
     const label = title ? `${ui.collapseBranch} ${title}` : ui.collapseBranch;
     const cx = r2(px);
     const cy = r2(py);
-    const expPath = `M${r2(cx + 1.8)} ${r2(cy - 4)}L${r2(cx - 2.2)} ${cy}L${r2(cx + 1.8)} ${r2(cy + 4)}`;
-    const colPath = `M${r2(cx - 1.8)} ${r2(cy - 4)}L${r2(cx + 2.2)} ${cy}L${r2(cx - 1.8)} ${r2(cy + 4)}`;
-    // A point range at the owner's mid-height makes a vertical reflow move the button with its owner.
+    const side: HtmlFoldControlSide = foldControlSides && hasOwnKey(foldControlSides, key)
+      ? foldControlSides[key]
+      : "right";
+    const isBottom = side === "bottom";
+    // Right-side ports use left (<) / right (>) chevrons; bottom-side ports use up (^) / down (v) chevrons.
+    const expPath = isBottom
+      ? `M${r2(cx - 4)} ${r2(cy + 1.8)}L${cx} ${r2(cy - 2.2)}L${r2(cx + 4)} ${r2(cy + 1.8)}`
+      : `M${r2(cx + 1.8)} ${r2(cy - 4)}L${r2(cx - 2.2)} ${cy}L${r2(cx + 1.8)} ${r2(cy + 4)}`;
+    const colPath = isBottom
+      ? `M${r2(cx - 4)} ${r2(cy - 1.8)}L${cx} ${r2(cy + 2.2)}L${r2(cx + 4)} ${r2(cy - 1.8)}`
+      : `M${r2(cx - 1.8)} ${r2(cy - 4)}L${r2(cx + 2.2)} ${cy}L${r2(cx - 1.8)} ${r2(cy + 4)}`;
+    const sideAttr = isBottom ? ` data-ld-fold-side="bottom"` : "";
+    // A point range at the button's Y makes a vertical reflow move the button with its owner.
     const yAttr = hasReflow ? ` data-ld-y="${cy},${cy}"` : "";
-    return `<g class="ld-fold-btn" data-ld-fold-btn="${escapeHtml(key)}" data-locus-object="${escapeHtml(key)}"${yAttr} role="button" tabindex="0" aria-expanded="true" aria-label="${escapeHtml(label)}">`
+    return `<g class="ld-fold-btn" data-ld-fold-btn="${escapeHtml(key)}"${sideAttr} data-locus-object="${escapeHtml(key)}"${yAttr} role="button" tabindex="0" aria-expanded="true" aria-label="${escapeHtml(label)}">`
       + `<circle class="ld-fold-hit" cx="${cx}" cy="${cy}" r="14" fill="transparent" stroke="transparent"/>`
       + `<circle class="ld-fold-bg" cx="${cx}" cy="${cy}" r="10"/>`
       + `<path class="ld-fold-glyph ld-fold-glyph-exp" d="${expPath}" fill="none"/>`
@@ -406,7 +418,7 @@ function renderPageBlock(
 
   const cleanObjects = sanitizePageObjects(page.objects);
   const foldControlsSvg = opts.interactive
-    ? renderFoldControlsSvg(page.foldControls, cleanObjects, opts.ui, Boolean(page.reflow))
+    ? renderFoldControlsSvg(page.foldControls, page.foldControlSides, cleanObjects, opts.ui, Boolean(page.reflow))
     : "";
   const renderedSvg = foldControlsSvg
     ? namespacedSvg.replace(/<\/svg>\s*$/, `${foldControlsSvg}</svg>`)

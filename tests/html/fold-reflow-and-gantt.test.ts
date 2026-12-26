@@ -217,7 +217,13 @@ function parseViewBox(svg: any): [number, number, number, number] {
 
 function parseTranslateY(el: any): number {
   const tr = el.getAttribute("transform") || "";
-  const m = /translate\(0\s+(-?\d+(?:\.\d+)?)\)/.exec(tr);
+  const m = /translate\((-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\)/.exec(tr);
+  return m ? Number(m[2]) : 0;
+}
+
+function parseTranslateX(el: any): number {
+  const tr = el.getAttribute("transform") || "";
+  const m = /translate\((-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\)/.exec(tr);
   return m ? Number(m[1]) : 0;
 }
 
@@ -1485,5 +1491,308 @@ describe("Folding a real layout.mindMap", () => {
     }
     foldAll.dispatchEvent("click");
     expect(nested.nodeEl("a1").classList.contains("ld-folded")).toBe(false);
+  });
+});
+
+describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')", () => {
+  const node = (id: string, title: string, ...children: layout.TreeNodeSpec[]): layout.TreeNodeSpec => ({ id, title, children });
+  const branching = () => node("topic", "Platform Architecture",
+    node("a", "Data Layer", node("a1", "Postgres Cluster"), node("a2", "Redis Cache")),
+    node("b", "Compute Layer", node("b1", "Worker Pool")),
+    node("c", "Edge Gateway"));
+
+  function renderVertical(
+    root: layout.TreeNodeSpec,
+    options: {
+      direction?: "vertical" | "TB";
+      foldReflow?: "none";
+      locale?: "en" | "ru";
+      details?: Array<{ target: { kind: "node"; id: string }; summary: string }>;
+      extra?: (scene: Scene, tree: layout.TreeDiagram) => void;
+    } = {},
+  ) {
+    const scene = new Scene({ target: "t3-html", seed: 7 });
+    const tree = layout.mindMap(scene, { root }, { direction: options.direction ?? "vertical" });
+    options.extra?.(scene, tree);
+    const { artifact, diagnostics } = scene.renderHtml({
+      title: "Vertical Mind Map",
+      ...(options.foldReflow ? { foldReflow: options.foldReflow } : {}),
+      ...(options.details ? { details: options.details } : {}),
+    });
+    expect(diagnostics).toEqual([]);
+    const html = toHtmlDocument(artifact, { target: "t3", locale: options.locale ?? "en" });
+    const doc = createDomFromHtml(html);
+    const svg = doc.querySelector("svg.ld-svg");
+    const nodeEl = (id: string) => svg.querySelector(`g[data-locus-object="node:${id}"]`);
+    const edgeTo = (id: string) => svg.querySelector(`[data-ld-edge-to="node:${id}"]`);
+    const button = (id: string) => svg.querySelector(`[data-ld-fold-btn="node:${id}"]`);
+    return { scene, tree, artifact, html, doc, svg, nodeEl, edgeTo, button };
+  }
+
+  it("renders bottom-side Ø20 up/down chevron controls at P = (midX, bottom+18) with full a11y and stops propagation", () => {
+    const view = renderVertical(branching(), {
+      details: [{ target: { kind: "node", id: "a" }, summary: "Storage and caching tiers" }],
+    });
+    const page = view.artifact.pages[0];
+    expect(page.reflow?.mode).toBe("top-down");
+    expect(page.foldControlSides).toEqual({
+      "node:topic": "bottom",
+      "node:a": "bottom",
+      "node:b": "bottom",
+    });
+
+    const r2 = (n: number) => Math.round(n * 100) / 100;
+    for (const id of ["topic", "a", "b"]) {
+      const box = view.tree.nodes[id].bounds;
+      const expectedPort = [r2(box.left + box.width / 2), r2(box.bottom + 18)];
+      expect(page.foldControls![`node:${id}`]).toEqual(expectedPort);
+      const btn = view.button(id);
+      expect(btn.getAttribute("data-ld-fold-side")).toBe("bottom");
+      expect(btn.getAttribute("role")).toBe("button");
+      expect(btn.getAttribute("tabindex")).toBe("0");
+      expect(btn.getAttribute("aria-expanded")).toBe("true");
+      // Up chevron (^) when expanded: apex at cy - 2.2; down chevron (v) when collapsed: apex at cy + 2.2
+      const [cx, cy] = expectedPort;
+      const expGlyph = btn.querySelector(".ld-fold-glyph-exp");
+      const colGlyph = btn.querySelector(".ld-fold-glyph-col");
+      expect(expGlyph.getAttribute("d")).toBe(`M${r2(cx - 4)} ${r2(cy + 1.8)}L${cx} ${r2(cy - 2.2)}L${r2(cx + 4)} ${r2(cy + 1.8)}`);
+      expect(colGlyph.getAttribute("d")).toBe(`M${r2(cx - 4)} ${r2(cy - 1.8)}L${cx} ${r2(cy + 2.2)}L${r2(cx + 4)} ${r2(cy - 1.8)}`);
+      expect(btn.querySelector(".ld-fold-hit").getAttribute("r")).toBe("14");
+      expect(btn.querySelector(".ld-fold-bg").getAttribute("r")).toBe("10");
+    }
+    // Leaves receive no fold buttons
+    for (const leaf of ["a1", "a2", "b1", "c"]) {
+      expect(view.button(leaf)).toBeNull();
+    }
+
+    // Localized RU labels & static HTML omitting controls
+    const ruHtml = toHtmlDocument(view.artifact, { target: "t3", locale: "ru" });
+    expect(ruHtml).toContain('aria-label="Свернуть ветку Data Layer"');
+    const staticHtml = toHtmlDocument(view.artifact, { target: "t3", interactive: false });
+    expect(staticHtml).not.toContain("ld-fold-controls");
+
+    // Clicking chevron toggles branch with stopPropagation without opening details drawer
+    const drawer = view.doc.querySelector(".ld-drawer");
+    expect(drawer.hidden).toBe(true);
+    let stopped = false;
+    view.button("a").dispatchEvent("click", { stopPropagation() { stopped = true; } });
+    expect(stopped).toBe(true);
+    expect(drawer.hidden).toBe(true);
+    expect(view.button("a").getAttribute("aria-expanded")).toBe("false");
+    expect(view.button("a").getAttribute("aria-label")).toBe("Expand branch Data Layer");
+
+    // Enter & Space keyboard activation works
+    let prevented = false;
+    view.button("a").dispatchEvent("keydown", { key: "Enter", preventDefault() { prevented = true; } });
+    expect(prevented).toBe(true);
+    expect(view.button("a").getAttribute("aria-expanded")).toBe("true");
+    view.button("a").dispatchEvent("keydown", { key: " " });
+    expect(view.button("a").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("compacts horizontal sibling bands with zero dead gaps, preserves vertical stems, shrinks viewBox width & height, and restores bit-for-bit", () => {
+    const view = renderVertical(branching(), { direction: "TB" });
+    const reflow = view.artifact.pages[0].reflow!;
+    expect(reflow.mode).toBe("top-down");
+    expect(reflow.edges!.every((e) => e.stem)).toBe(true);
+
+    const origVb = parseViewBox(view.svg);
+    const origW = view.svg.getAttribute("width");
+    const origH = view.svg.getAttribute("height");
+    const pathOf = (id: string) => view.edgeTo(id).querySelector("path");
+    const origEdgeB = pathOf("b").getAttribute("d");
+    const origEdgeC = pathOf("c").getAttribute("d");
+    const origEdgeB1 = pathOf("b1").getAttribute("d");
+
+    const topicBox = view.tree.nodes.topic.bounds;
+    const aBox = view.tree.nodes.a.bounds;
+    const a1Box = view.tree.nodes.a1.bounds;
+    const a2Box = view.tree.nodes.a2.bounds;
+    const bBox = view.tree.nodes.b.bounds;
+    const b1Box = view.tree.nodes.b1.bounds;
+    const cBox = view.tree.nodes.c.bounds;
+
+    const aOrigBandW = Math.max(aBox.right, a2Box.right) - Math.min(aBox.left, a1Box.left);
+    const aSavedW = aOrigBandW - aBox.width;
+    expect(aSavedW).toBeGreaterThan(80);
+    const origGapAB = Math.min(bBox.left, b1Box.left) - Math.max(aBox.right, a2Box.right);
+    const origGapBC = cBox.left - Math.max(bBox.right, b1Box.right);
+
+    // 1. Collapse A ("Data Layer") -> A shrinks to its own width at bandLeft with zero left gap;
+    //    B (and B1) and C shift left by exact aSavedW preserving origGapAB & origGapBC;
+    //    Topic re-centers horizontally over the compacted row!
+    view.button("a").dispatchEvent("click");
+    expect(view.nodeEl("a1").classList.contains("ld-folded")).toBe(true);
+    expect(view.nodeEl("a2").classList.contains("ld-folded")).toBe(true);
+    expect(view.edgeTo("a1").classList.contains("ld-folded")).toBe(true);
+    expect(view.edgeTo("a2").classList.contains("ld-folded")).toBe(true);
+    expect(view.button("a").classList.contains("ld-folded")).toBe(false);
+
+    const dxA = -parseTranslateX(view.nodeEl("a"));
+    const dxB = -parseTranslateX(view.nodeEl("b"));
+    const dxB1 = -parseTranslateX(view.nodeEl("b1"));
+    const dxC = -parseTranslateX(view.nodeEl("c"));
+    const dxTopic = -parseTranslateX(view.nodeEl("topic"));
+
+    // A moves flush to bandLeft (= a1Box.left), zero dead left gap
+    expect(aBox.left - dxA).toBeCloseTo(a1Box.left, 1);
+    // B subtree & C pack tightly left by exact aSavedW
+    expect(dxB).toBeCloseTo(aSavedW, 1);
+    expect(dxB1).toBeCloseTo(aSavedW, 1);
+    expect(dxC).toBeCloseTo(aSavedW, 1);
+    // Exact original gaps preserved between A -> B's band and B's band -> C
+    expect((Math.min(bBox.left, b1Box.left) - dxB) - (aBox.right - dxA)).toBeCloseTo(origGapAB, 1);
+    expect((cBox.left - dxC) - (Math.max(bBox.right, b1Box.right) - dxB)).toBeCloseTo(origGapBC, 1);
+    // Chevron buttons move identically with their owners
+    expect(parseTranslateX(view.button("a"))).toBeCloseTo(-dxA, 1);
+    expect(parseTranslateX(view.button("b"))).toBeCloseTo(-dxB, 1);
+    expect(parseTranslateX(view.button("topic"))).toBeCloseTo(-dxTopic, 1);
+    // Topic stays centered horizontally over visible row [aLeft .. cRight]
+    const newRowMid = ((aBox.left - dxA) + (cBox.right - dxC)) / 2;
+    expect(topicBox.centerX - dxTopic).toBeCloseTo(newRowMid, 1);
+
+    // Untouched subtree edge B -> B1 moves rigidly without rewriting its path
+    expect(pathOf("b1").getAttribute("d")).toBe(origEdgeB1);
+    expect(parseTranslateX(view.edgeTo("b1"))).toBeCloseTo(-dxB, 1);
+
+    // Topic -> B re-routes as vertical stem + vertical-tangent cubic from shifted P_topic to shifted B top-middle
+    const r = (n: number) => Math.round(n * 100) / 100;
+    const x0 = topicBox.centerX - dxTopic;
+    const portY = topicBox.bottom + 18;
+    const x1B = bBox.centerX - dxB;
+    const midY = (portY + bBox.top) / 2;
+    expect(pathOf("b").getAttribute("d")).toBe(
+      `M${r(x0)} ${r(topicBox.bottom)}L${r(x0)} ${r(portY)}C${r(x0)} ${r(midY)} ${r(x1B)} ${r(midY)} ${r(x1B)} ${r(bBox.top)}`,
+    );
+
+    // ViewBox width shrinks by aSavedW while height stays unchanged (B1 is still visible on row 2)
+    const vbAfterA = parseViewBox(view.svg);
+    expect(vbAfterA[2]).toBeCloseTo(origVb[2] - aSavedW, 1);
+    expect(vbAfterA[3]).toBeCloseTo(origVb[3], 1);
+
+    // 2. Also collapse B -> row 2 is completely hidden, so BOTH width AND height shrink!
+    view.button("b").dispatchEvent("click");
+    expect(view.nodeEl("b1").classList.contains("ld-folded")).toBe(true);
+    expect(view.edgeTo("b1").classList.contains("ld-folded")).toBe(true);
+    const vbAfterAB = parseViewBox(view.svg);
+    expect(vbAfterAB[2]).toBeLessThanOrEqual(vbAfterA[2] + 0.1);
+    // Height shrinks because row 2 (b1Box.bottom) drops off, leaving clearance down to b's bottom chevron (bBox.bottom + 28)
+    const expectedShrinkY = b1Box.bottom - (bBox.bottom + 28);
+    expect(expectedShrinkY).toBeGreaterThan(50);
+    expect(vbAfterAB[3]).toBeCloseTo(origVb[3] - expectedShrinkY, 1);
+    expect(Number(view.svg.getAttribute("width"))).toBeCloseTo(vbAfterAB[2], 1);
+    expect(Number(view.svg.getAttribute("height"))).toBeCloseTo(vbAfterAB[3], 1);
+
+    // 3. Re-expand A & B -> bit-for-bit restoration of transforms, paths, width, height, and viewBox!
+    view.button("b").dispatchEvent("click");
+    view.button("a").dispatchEvent("click");
+    for (const id of ["topic", "a", "b", "b1", "c"]) {
+      expect(view.nodeEl(id).getAttribute("transform")).toBeNull();
+    }
+    expect(pathOf("b").getAttribute("d")).toBe(origEdgeB);
+    expect(pathOf("c").getAttribute("d")).toBe(origEdgeC);
+    expect(pathOf("b1").getAttribute("d")).toBe(origEdgeB1);
+    expect(parseViewBox(view.svg)).toEqual(origVb);
+    expect(view.svg.getAttribute("width")).toBe(origW);
+    expect(view.svg.getAttribute("height")).toBe(origH);
+  });
+
+  it("handles single-child vertical chains, foldReflow: 'none', cross-link fallback, fold-all, and mixed indentedTree scenes", () => {
+    // A. Single-child vertical chain with non-growing widths: no reflow needed, hides descendants & connectors cleanly
+    const chain = renderVertical(node("topic", "Platform Root", node("a", "Service Tier", node("a1", "Worker"))));
+    expect(chain.artifact.pages[0].reflow).toBeUndefined();
+    expect(chain.artifact.pages[0].foldControlSides).toEqual({ "node:topic": "bottom", "node:a": "bottom" });
+    chain.button("a").dispatchEvent("click");
+    expect(chain.nodeEl("a1").classList.contains("ld-folded")).toBe(true);
+    expect(chain.edgeTo("a1").classList.contains("ld-folded")).toBe(true);
+    expect(chain.edgeTo("a").classList.contains("ld-folded")).toBe(false);
+    chain.button("topic").dispatchEvent("click");
+    expect(chain.edgeTo("a").classList.contains("ld-folded")).toBe(true);
+    expect(chain.button("a").classList.contains("ld-folded")).toBe(true);
+    expect(chain.button("topic").classList.contains("ld-folded")).toBe(false);
+
+    // B. foldReflow: 'none' keeps bottom chevrons & connector hiding without moving nodes
+    const still = renderVertical(branching(), { foldReflow: "none" });
+    expect(still.artifact.pages[0].reflow).toBeUndefined();
+    const stillOrigVb = parseViewBox(still.svg);
+    still.button("a").dispatchEvent("click");
+    expect(still.nodeEl("a1").classList.contains("ld-folded")).toBe(true);
+    expect(still.edgeTo("a1").classList.contains("ld-folded")).toBe(true);
+    expect(parseTranslateX(still.nodeEl("b"))).toBe(0);
+    expect(parseViewBox(still.svg)).toEqual(stillOrigVb);
+
+    // C. Cross-link between sibling branches disables auto reflow and falls back to hide-in-place
+    const linked = renderVertical(branching(), {
+      extra: (scene, tree) => {
+        const a = tree.nodes.a.bounds, b = tree.nodes.b.bounds;
+        const line = scene.line([[a.right, a.centerY], [b.left, b.centerY]], { roundness: null });
+        scene.registerBinding({
+          target: { kind: "edge", id: "sync" },
+          title: "Sync",
+          elementIds: [String(line.id)],
+          anchorId: String(line.id),
+          endpoints: { from: "a", to: "b" },
+        });
+      },
+    });
+    expect(linked.artifact.pages[0].reflow).toBeUndefined();
+    linked.button("a").dispatchEvent("click");
+    expect(parseTranslateX(linked.nodeEl("b"))).toBe(0);
+    expect(linked.nodeEl("a1").classList.contains("ld-folded")).toBe(true);
+    expect(linked.edgeTo("a1").classList.contains("ld-folded")).toBe(true);
+
+    // Unbound native-bound cross-link also disables auto reflow and folds with its hidden endpoint
+    const unboundCross = renderVertical(branching(), {
+      extra: (scene, tree) => {
+        layout.connect(scene, tree.nodes.a1, tree.nodes.b, { from: "right", to: "left", bindings: true });
+      },
+    });
+    expect(unboundCross.artifact.pages[0].reflow).toBeUndefined();
+    const crossGroup = unboundCross.svg.querySelector("[data-ld-edge-ends]");
+    expect(crossGroup).toBeTruthy();
+    unboundCross.button("a").dispatchEvent("click");
+    expect(parseTranslateX(unboundCross.nodeEl("b"))).toBe(0);
+    expect(crossGroup.classList.contains("ld-folded")).toBe(true);
+
+    // D. Fold-all keeps first level visible, folds nested owners, and is absent on shallow 1-level maps
+    const shallow = renderVertical(node("topic", "Topic", node("x", "X"), node("y", "Y")));
+    expect(shallow.doc.querySelector("[data-ld-branches-toggle]")).toBeNull();
+
+    const nested = renderVertical(branching());
+    const foldAll = nested.doc.querySelector("[data-ld-branches-toggle]");
+    expect(foldAll).toBeTruthy();
+    const nestedOrigVb = parseViewBox(nested.svg);
+    foldAll.dispatchEvent("click");
+    expect(nested.button("topic").getAttribute("aria-expanded")).toBe("true");
+    for (const id of ["a", "b", "c"]) expect(nested.nodeEl(id).classList.contains("ld-folded")).toBe(false);
+    for (const id of ["a", "b"]) expect(nested.button(id).getAttribute("aria-expanded")).toBe("false");
+    for (const id of ["a1", "a2", "b1"]) {
+      expect(nested.nodeEl(id).classList.contains("ld-folded")).toBe(true);
+      expect(nested.edgeTo(id).classList.contains("ld-folded")).toBe(true);
+    }
+    expect(parseViewBox(nested.svg)[2]).toBeLessThan(nestedOrigVb[2]);
+    expect(parseViewBox(nested.svg)[3]).toBeLessThan(nestedOrigVb[3]);
+    foldAll.dispatchEvent("click");
+    expect(parseViewBox(nested.svg)).toEqual(nestedOrigVb);
+
+    // E. Mixed scene: indentedTree above vertical mind-map keeps 1D vertical reflow and moves bottom chevrons with owners
+    const mixedScene = new Scene({ target: "t3-html", seed: 9 });
+    layout.indentedTree(mixedScene, {
+      id: "repo", name: "repo/", kind: "folder", children: [
+        { id: "src", name: "src/", kind: "folder", children: [{ id: "main", name: "main.ts", kind: "file" }] },
+        { id: "docs", name: "docs/", kind: "folder" },
+      ],
+    }, { x: 20, y: 20, rowHeight: 40 });
+    layout.mindMap(mixedScene, { root: branching() }, { direction: "vertical", x: 20, y: 260 });
+    const mixedRes = mixedScene.renderHtml({ title: "Mixed Vertical" });
+    expect(mixedRes.diagnostics).toEqual([]);
+    expect(mixedRes.artifact.pages[0].reflow?.mode).toBe("vertical");
+    const mixedSvg = createDomFromHtml(toHtmlDocument(mixedRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+    mixedSvg.querySelector('[data-locus-hit="node:repo"]').dispatchEvent("click");
+    for (const id of ["topic", "a", "b"]) {
+      const ownerShift = parseTranslateY(mixedSvg.querySelector(`g[data-locus-object="node:${id}"]`));
+      expect(ownerShift).toBeLessThan(0);
+      expect(parseTranslateY(mixedSvg.querySelector(`[data-ld-fold-btn="node:${id}"]`))).toBe(ownerShift);
+    }
   });
 });

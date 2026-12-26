@@ -1,7 +1,17 @@
 import { describe, expect, test } from 'vitest';
 import { readingTreeProblem } from '../../src/source/readingTree.js';
 import { compactTreeCaption, compactTreeCard, layoutCompactTree } from '../../src/geometry/compactTree.js';
-import { TREE_PORT_CURVE_SAMPLES, TREE_PORT_OFFSET, treePort, treePortPath, treePortRoute } from '../../src/geometry/treePort.js';
+import {
+  TREE_PORT_CURVE_SAMPLES,
+  TREE_PORT_OFFSET,
+  treePort,
+  treePortPath,
+  treePortRoute,
+  verticalTreePort,
+  verticalTreePortPath,
+  verticalTreePortRoute,
+} from '../../src/geometry/treePort.js';
+import * as geometryApi from '../../src/geometry/api.js';
 
 const ids = ['root', 'top', 'middle', 'bottom', 'a', 'b', 'c', 'deep'];
 const nodes = ids.map((id, i) => ({id, width: 200, height: 72 + i * 3}));
@@ -72,6 +82,26 @@ describe('compact reading trees', () => {
     expect(() => treePort({...parent, width: 0})).toThrow(/positive/);
     expect(() => treePortRoute(parent, child, {samples: 0})).toThrow(/samples/);
     expect(() => treePortPath(parent, child, -1)).toThrow(/lead-in/);
+  });
+  test('describes the vertical port path with vertical end tangents and exports it from geometry API', () => {
+    const parent = {x: 100, y: 0, width: 100, height: 40}, child = {x: 0, y: 120, width: 80, height: 30};
+    expect(verticalTreePort(parent)).toEqual({x: 150, y: 40 + TREE_PORT_OFFSET});
+    const path = verticalTreePortPath(parent, child);
+    expect(path).toEqual({
+      start: {x: 150, y: 40}, port: {x: 150, y: 58}, control1: {x: 150, y: 89}, control2: {x: 40, y: 89},
+      curveEnd: {x: 40, y: 120}, end: {x: 40, y: 120},
+    });
+    expect(verticalTreePortRoute(parent, child, {samples: 2})).toEqual([[150, 40], [150, 58], [95, 89], [40, 120]]);
+    expect(verticalTreePortRoute(parent, child, {samples: 1, leadIn: 20})).toEqual([[150, 40], [150, 58], [40, 100], [40, 120]]);
+    const fullRoute = verticalTreePortRoute(parent, child);
+    expect(fullRoute).toHaveLength(2 + TREE_PORT_CURVE_SAMPLES);
+    for (let i = 1; i < fullRoute.length; i++) expect(fullRoute[i][1]).toBeGreaterThan(fullRoute[i - 1][1]);
+    expect(() => verticalTreePort({...parent, height: 0})).toThrow(/positive/);
+    expect(() => verticalTreePortRoute(parent, child, {samples: 0})).toThrow(/samples/);
+    expect(() => verticalTreePortPath(parent, child, -1)).toThrow(/lead-in/);
+    expect(geometryApi.verticalTreePort).toBe(verticalTreePort);
+    expect(geometryApi.verticalTreePortPath).toBe(verticalTreePortPath);
+    expect(geometryApi.verticalTreePortRoute).toBe(verticalTreePortRoute);
   });
   test('fits each original text run and retains a long outcome on a separate row', () => {
     const slot = (role: string, text: string, fontSize: number) => ({role, text, fontSize, fontFamily: 2, lineHeight: 1.25});
