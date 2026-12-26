@@ -770,18 +770,17 @@ function computeHorizontalReflow(
     return ba[0] - bb[0] || nodeBoxes.get(a)!.top - nodeBoxes.get(b)!.top || a.localeCompare(b);
   });
 
-  if (mode === "auto") {
-    // Reject overlapping sibling/root vertical bands (e.g. side-by-side horizontal trees).
-    for (let i = 1; i < roots.length; i += 1) {
-      if (bandMap.get(roots[i])![0] < bandMap.get(roots[i - 1])![1] - BAND_OVERLAP_TOL) {
-        return empty;
-      }
+  // Reject overlapping sibling/root vertical bands in both auto and explicit horizontal
+  // mode so side-by-side horizontal trees are never stacked out of the SVG viewBox.
+  for (let i = 1; i < roots.length; i += 1) {
+    if (bandMap.get(roots[i])![0] < bandMap.get(roots[i - 1])![1] - BAND_OVERLAP_TOL) {
+      return empty;
     }
-    for (const kids of sortedChildrenMap.values()) {
-      for (let i = 1; i < kids.length; i += 1) {
-        if (bandMap.get(kids[i])![0] < bandMap.get(kids[i - 1])![1] - BAND_OVERLAP_TOL) {
-          return empty;
-        }
+  }
+  for (const kids of sortedChildrenMap.values()) {
+    for (let i = 1; i < kids.length; i += 1) {
+      if (bandMap.get(kids[i])![0] < bandMap.get(kids[i - 1])![1] - BAND_OVERLAP_TOL) {
+        return empty;
       }
     }
   }
@@ -981,14 +980,18 @@ function computeTopDownReflow(
     return ba[0] - bb[0] || nodeBoxes.get(a)!.left - nodeBoxes.get(b)!.left || a.localeCompare(b);
   });
 
-  if (mode === "auto") {
-    // Reject multiple independent top-down trees so collapsing one column never shifts another horizontally.
-    if (roots.length !== 1) return empty;
-    for (const kids of sortedChildrenMap.values()) {
-      for (let i = 1; i < kids.length; i += 1) {
-        if (bandMap.get(kids[i])![0] < bandMap.get(kids[i - 1])![1] - BAND_OVERLAP_TOL) {
-          return empty;
-        }
+  // Reject multiple independent top-down trees in auto mode so collapsing one column never shifts another horizontally,
+  // and reject overlapping root/sibling X-bands in explicit top-down mode too so vertically stacked trees are never pushed past viewBox.
+  if (mode === "auto" && roots.length !== 1) return empty;
+  for (let i = 1; i < roots.length; i += 1) {
+    if (bandMap.get(roots[i])![0] < bandMap.get(roots[i - 1])![1] - BAND_OVERLAP_TOL) {
+      return empty;
+    }
+  }
+  for (const kids of sortedChildrenMap.values()) {
+    for (let i = 1; i < kids.length; i += 1) {
+      if (bandMap.get(kids[i])![0] < bandMap.get(kids[i - 1])![1] - BAND_OVERLAP_TOL) {
+        return empty;
       }
     }
   }

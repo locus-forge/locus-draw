@@ -1740,6 +1740,24 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
     stackedSvg.querySelector('[data-ld-fold-btn="node:top-root"]').dispatchEvent("click");
     expect(parseViewBox(stackedSvg)[3]).toBeCloseTo(stackedOrigH, 2);
 
+    // Explicit foldReflow: "top-down" rejects vertically stacked trees whose X-bands overlap so folding the lower root never shifts it outside viewBox
+    const stackedBranching = new Scene({ target: "t3-html", seed: 38 });
+    layout.mindMap(
+      stackedBranching,
+      { root: node("u-root", "Upper", node("u1", "U1"), node("u2", "U2"), node("u3", "U3")) },
+      { direction: "vertical", x: 20, y: 20, nodeWidth: 140 },
+    );
+    layout.mindMap(
+      stackedBranching,
+      { root: node("l-root", "Lower", node("l1", "L1"), node("l2", "L2"), node("l3", "L3")) },
+      { direction: "vertical", x: 20, y: 260, nodeWidth: 140 },
+    );
+    const stackedForcedTd = stackedBranching.renderHtml({ title: "Stacked Forced TopDown", foldReflow: "top-down" });
+    expect(stackedForcedTd.artifact.pages[0].reflow).toBeUndefined();
+    const stackedTdSvg = createDomFromHtml(toHtmlDocument(stackedForcedTd.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+    stackedTdSvg.querySelector('[data-ld-fold-btn="node:l-root"]').dispatchEvent("click");
+    expect(parseTranslateX(stackedTdSvg.querySelector('[data-ld-fold-btn="node:l-root"]'))).toBe(0);
+
     // B. foldReflow: 'none' keeps bottom chevrons & connector hiding without moving nodes
     const still = renderVertical(branching(), { foldReflow: "none" });
     expect(still.artifact.pages[0].reflow).toBeUndefined();
