@@ -143,10 +143,17 @@ function createDomFromHtml(html: string) {
   const stack: any[] = [doc];
   const tokenRe = /<(script|style)\b([^>]*)>([\s\S]*?)<\/\1>|<\/([A-Za-z][A-Za-z0-9:-]*)\s*>|<([A-Za-z][A-Za-z0-9:-]*)((?:\s+[A-Za-z_:][A-Za-z0-9_.:-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*(\/?)>|([^<]+)/gi;
 
+  const decodeEntities = (val: string) =>
+    val
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&amp;/g, "&");
   const parseAttrs = (raw: string): Record<string, string> => {
     const out: Record<string, string> = {};
     for (const m of raw.matchAll(/\s+([A-Za-z_:][A-Za-z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g)) {
-      out[m[1]] = m[2] ?? m[3] ?? "";
+      out[m[1]] = decodeEntities(m[2] ?? m[3] ?? "");
     }
     return out;
   };
@@ -2043,6 +2050,25 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
       const origBackD = backArrowPath.getAttribute("d");
       backSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
       expect(backArrowPath.getAttribute("d")).toBe(origBackD);
+
+      // Disambiguates secondaryEdges & parentId when both `x` and `node:x` exist in the same mind-map
+      const ambigScene = new Scene({ target: "t3-html", seed: 31 });
+      layout.mindMap(
+        ambigScene,
+        {
+          root: node("r", "Root", node("x", "Plain X"), node("a", "Branch A", node("node:x", "Prefixed X")), node("b", "Target B")),
+          secondaryEdges: [{ from: "node:x", to: "b", label: "Prefixed Watch" }],
+        },
+        { direction },
+      );
+      const ambigRes = ambigScene.renderHtml({ title: `Ambig ${direction}` });
+      const ambigSecKey = Object.keys(ambigRes.artifact.pages[0].objects).find((k) => k.startsWith("edge:secondary-"))!;
+      expect(ambigRes.artifact.pages[0].edgeEndpoints?.[ambigSecKey]?.slice().sort()).toEqual(["node:b", "node:node:x"]);
+      const ambigSvg = createDomFromHtml(toHtmlDocument(ambigRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+      ambigSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+      for (const el of ambigSvg.querySelectorAll(`[data-locus-object="${ambigSecKey}"]`)) {
+        expect(el.classList.contains("ld-folded")).toBe(true);
+      }
     }
 
     // Reverse-drawn unbound parent-child arrows (child -> parent) with wide/tall children (340px)
@@ -2111,6 +2137,24 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
         expect(dupExtra).toBeTruthy();
         expect(dupExtra.classList.contains("ld-folded")).toBe(true);
       }
+
+      // Legacy v1 HtmlDiagramArtifact compatibility: raw space-separated data-ld-edge-ends with '%' and '%20' IDs
+      // neither throws URIError on hydration nor corrupts literal '%20' node keys
+      const legScene = new Scene({ target: "t3-html", seed: 35 });
+      const lp = legScene.rect(0, 0, 120, 40);
+      const lc1 = legScene.rect(200, 0, 120, 40);
+      const lc2 = legScene.rect(200, 80, 120, 40);
+      legScene.group([lp]).withBindingTarget(lp).withSemanticId({ kind: "node", id: "root", title: "Root" });
+      legScene.group([lc1]).withBindingTarget(lc1).withSemanticId({ kind: "node", id: "50%", title: "50%", parentId: "root" });
+      legScene.group([lc2]).withBindingTarget(lc2).withSemanticId({ kind: "node", id: "foo%20bar", title: "Literal %20", parentId: "root" });
+      const legRes = legScene.renderHtml({ title: "Legacy Artifact", foldReflow: "none" });
+      legRes.artifact.pages[0].svg = legRes.artifact.pages[0].svg.replace(
+        '<g class="ld-hits">',
+        '<g class="ld-legacy-cross" data-ld-edge-ends="node:50% node:foo%20bar"><path d="M0 0L10 10"/></g><g class="ld-hits">',
+      );
+      const legSvg = createDomFromHtml(toHtmlDocument(legRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+      legSvg.querySelector('[data-locus-hit="node:root"]').dispatchEvent("click");
+      expect(legSvg.querySelector(".ld-legacy-cross").classList.contains("ld-folded")).toBe(true);
     }
   });
 });

@@ -1096,8 +1096,14 @@ const VIEWER_SCRIPT = `(() => {
       for (const e of objEls) e.classList.toggle("ld-folded", f.has(ga(e, "data-locus-object")));
       for (const e of unboundEdgeEls) e.classList.toggle("ld-folded", f.has(ga(e, "data-ld-edge-to")));
       for (const e of unboundCrossEls) {
-        const ends = (ga(e, "data-ld-edge-ends") || "").split(" ").filter(Boolean).map(decodeURIComponent);
-        e.classList.toggle("ld-folded", ends.some((k) => f.has(k)));
+        const raw = ga(e, "data-ld-edge-ends") || "";
+        let ends;
+        if (raw.charCodeAt(0) === 91) {
+          try { ends = JSON.parse(raw); } catch { ends = []; }
+        } else {
+          ends = raw.split(" ").filter(Boolean);
+        }
+        e.classList.toggle("ld-folded", Array.isArray(ends) && ends.some((k) => f.has(k)));
       }
       for (const e of stemEls) e.classList.toggle("ld-folded", f.has(ga(e, "data-ld-stem-owner")));
       for (const pk of brKeys) {

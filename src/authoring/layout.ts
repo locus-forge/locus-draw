@@ -1579,7 +1579,7 @@ export function mindMap(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutO
           title,
           elementIds,
           anchorId: arrowId,
-          endpoints: { from: edge.from, to: edge.to },
+          endpoints: { from: `node:${edge.from}`, to: `node:${edge.to}` },
         });
       });
       return routed;

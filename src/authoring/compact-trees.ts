@@ -652,7 +652,11 @@ export function renderCompactHorizontalTree(
 
     if (!firstNodeEl && els[0]) firstNodeEl = els[0];
     if (mindMap) {
-      node.block.withSemanticId({ kind: "node", id: node.spec.id, title: node.spec.title, parentId: parent?.spec.id });
+      const rawParentId = parent?.spec.id;
+      const parentId = rawParentId !== undefined && /^(?:node|edge|area):/.test(rawParentId)
+        ? `node:${rawParentId}`
+        : rawParentId;
+      node.block.withSemanticId({ kind: "node", id: node.spec.id, title: node.spec.title, parentId });
     }
     nodes[node.spec.id] = node.block;
     for (const child of node.children) drawNode(child, node);
