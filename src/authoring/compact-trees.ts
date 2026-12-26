@@ -19,7 +19,7 @@ import type {
   TreeNodeSpec,
   TreePrimaryEdge,
 } from "./layout.js";
-import { TREE_PORT_OFFSET, treePortRoute } from "../geometry/treePort.js";
+import { TREE_PORT_OFFSET, treePortRoute, verticalTreePortRoute } from "../geometry/treePort.js";
 
 export type TreeNodeStyle = "open-leaf" | "pill" | "slim-card" | "card";
 export type TreeLeafStyle = "open" | "pill";
@@ -186,6 +186,7 @@ interface CompactNode {
   height: number;
   x: number;
   y: number;
+  subtreeWidth: number;
   subtreeHeight: number;
   children: CompactNode[];
   block?: PlacedBlock;
@@ -233,6 +234,17 @@ export function renderCompactHorizontalTree(
   if (mindMap && (style !== "pill" || !hooks.connectBound)) {
     throw new Error("A mind map draws pills and needs a bound connector.");
   }
+  const rawDirection = options.direction ?? "horizontal";
+  if (
+    mindMap
+    && rawDirection !== "horizontal"
+    && rawDirection !== "vertical"
+    && rawDirection !== "LR"
+    && rawDirection !== "TB"
+  ) {
+    throw new Error(`Unsupported mind map direction: ${String(rawDirection)}. Use "horizontal", "vertical", "LR", or "TB".`);
+  }
+  const verticalMindMap = mindMap && (rawDirection === "vertical" || rawDirection === "TB");
   const leafStyle: TreeLeafStyle = mindMap ? "pill" : options.leafStyle ?? options.leaf_style ?? (style === "open-leaf" ? "open" : "pill");
   const iconMode: TreeIconMode = options.icons ?? (style === "slim-card" ? "all" : "none");
   const palette = options.branchPalette ?? DEFAULT_BRANCH_PALETTE;
@@ -242,8 +254,8 @@ export function renderCompactHorizontalTree(
 
   const isOpenLeaf = style === "open-leaf" && leafStyle === "open";
   const levelGap = options.levelGap ?? options.level_gap ?? (mindMap ? 64 : style === "open-leaf" ? 72 : style === "slim-card" ? 52 : 58);
-  const leafGap = options.leafGap ?? options.leaf_gap ?? (mindMap ? 12 : isOpenLeaf ? 10 : style === "slim-card" ? 10 : 11);
-  const siblingGap = options.siblingGap ?? options.sibling_gap ?? options.rowGap ?? options.row_gap ?? (mindMap ? 20 : isOpenLeaf ? 24 : style === "slim-card" ? 22 : 26);
+  const leafGap = options.leafGap ?? options.leaf_gap ?? (verticalMindMap ? 16 : mindMap ? 12 : isOpenLeaf ? 10 : style === "slim-card" ? 10 : 11);
+  const siblingGap = options.siblingGap ?? options.sibling_gap ?? options.rowGap ?? options.row_gap ?? (verticalMindMap ? 24 : mindMap ? 20 : isOpenLeaf ? 24 : style === "slim-card" ? 22 : 26);
   if (mindMap && ![levelGap, leafGap, siblingGap].every((gap) => Number.isFinite(gap) && gap >= 0)) {
     throw new Error("Mind map gaps must be finite and non-negative.");
   }
@@ -254,6 +266,7 @@ export function renderCompactHorizontalTree(
 
   const seenIds = new Set<string>();
   const columnMaxWidths: number[] = [];
+  const rowMaxHeights: number[] = [];
   // A mind map fits each pill to the Helvetica title it draws, as the roadmap tree does.
   const measureTitle = (text: string, size: number) => mindMap && scene.style !== "handwritten"
     ? measureText(text, { size, metrics: "helvetica" })
@@ -321,6 +334,7 @@ export function renderCompactHorizontalTree(
       width = Math.max(width, options.nodeWidth);
     }
     columnMaxWidths[depth] = Math.max(columnMaxWidths[depth] ?? 0, width);
+    rowMaxHeights[depth] = Math.max(rowMaxHeights[depth] ?? 0, height);
 
     return {
       spec: nodeSpec,
@@ -331,6 +345,7 @@ export function renderCompactHorizontalTree(
       height,
       x: 0,
       y: 0,
+      subtreeWidth: width,
       subtreeHeight: height,
       children,
     };
@@ -348,54 +363,105 @@ export function renderCompactHorizontalTree(
   };
   normalizeWidths(root);
 
-  const computeHeight = (node: CompactNode): number => {
-    if (node.children.length === 0) {
-      node.subtreeHeight = node.height;
+  if (verticalMindMap) {
+    const computeWidth = (node: CompactNode): number => {
+      if (node.children.length === 0) {
+        node.subtreeWidth = node.width;
+        return node.subtreeWidth;
+      }
+      let total = 0;
+      for (let i = 0; i < node.children.length; i += 1) {
+        const child = node.children[i];
+        if (i > 0) {
+          const prev = node.children[i - 1];
+          total += prev.isLeaf && child.isLeaf ? leafGap : siblingGap;
+        }
+        total += computeWidth(child);
+      }
+      node.subtreeWidth = Math.max(node.width, total);
+      return node.subtreeWidth;
+    };
+    computeWidth(root);
+
+    const rowTops: number[] = [];
+    let cursorY = originY;
+    for (let d = 0; d < rowMaxHeights.length; d += 1) {
+      rowTops.push(cursorY);
+      cursorY += rowMaxHeights[d] + levelGap;
+    }
+
+    const placeVerticalNode = (node: CompactNode, bandLeft: number) => {
+      node.x = bandLeft + (node.subtreeWidth - node.width) / 2;
+      const rowH = rowMaxHeights[node.depth] ?? node.height;
+      node.y = (rowTops[node.depth] ?? originY) + (rowH - node.height) / 2;
+
+      let childrenW = 0;
+      for (let i = 0; i < node.children.length; i += 1) {
+        if (i > 0) {
+          const prev = node.children[i - 1];
+          childrenW += prev.isLeaf && node.children[i].isLeaf ? leafGap : siblingGap;
+        }
+        childrenW += node.children[i].subtreeWidth;
+      }
+      let childX = bandLeft + Math.max(0, (node.subtreeWidth - childrenW) / 2);
+      for (let i = 0; i < node.children.length; i += 1) {
+        const child = node.children[i];
+        placeVerticalNode(child, childX);
+        const next = node.children[i + 1];
+        childX += child.subtreeWidth + (next ? (child.isLeaf && next.isLeaf ? leafGap : siblingGap) : 0);
+      }
+    };
+    placeVerticalNode(root, originX);
+  } else {
+    const computeHeight = (node: CompactNode): number => {
+      if (node.children.length === 0) {
+        node.subtreeHeight = node.height;
+        return node.subtreeHeight;
+      }
+      let total = 0;
+      for (let i = 0; i < node.children.length; i += 1) {
+        const child = node.children[i];
+        if (i > 0) {
+          const prev = node.children[i - 1];
+          total += prev.isLeaf && child.isLeaf ? leafGap : siblingGap;
+        }
+        total += computeHeight(child);
+      }
+      node.subtreeHeight = Math.max(node.height, total);
       return node.subtreeHeight;
-    }
-    let total = 0;
-    for (let i = 0; i < node.children.length; i += 1) {
-      const child = node.children[i];
-      if (i > 0) {
-        const prev = node.children[i - 1];
-        total += prev.isLeaf && child.isLeaf ? leafGap : siblingGap;
-      }
-      total += computeHeight(child);
-    }
-    node.subtreeHeight = Math.max(node.height, total);
-    return node.subtreeHeight;
-  };
-  computeHeight(root);
+    };
+    computeHeight(root);
 
-  const columnLefts: number[] = [];
-  let cursorX = originX;
-  for (let d = 0; d < columnMaxWidths.length; d += 1) {
-    columnLefts.push(cursorX);
-    const gap = style === "open-leaf" && d === 0 ? Math.max(levelGap, 80) : levelGap;
-    cursorX += columnMaxWidths[d] + gap;
+    const columnLefts: number[] = [];
+    let cursorX = originX;
+    for (let d = 0; d < columnMaxWidths.length; d += 1) {
+      columnLefts.push(cursorX);
+      const gap = style === "open-leaf" && d === 0 ? Math.max(levelGap, 80) : levelGap;
+      cursorX += columnMaxWidths[d] + gap;
+    }
+
+    const placeNode = (node: CompactNode, topY: number) => {
+      node.x = columnLefts[node.depth] ?? originX;
+      node.y = topY + (node.subtreeHeight - node.height) / 2;
+
+      let childrenH = 0;
+      for (let i = 0; i < node.children.length; i += 1) {
+        if (i > 0) {
+          const prev = node.children[i - 1];
+          childrenH += prev.isLeaf && node.children[i].isLeaf ? leafGap : siblingGap;
+        }
+        childrenH += node.children[i].subtreeHeight;
+      }
+      let childY = topY + Math.max(0, (node.subtreeHeight - childrenH) / 2);
+      for (let i = 0; i < node.children.length; i += 1) {
+        const child = node.children[i];
+        placeNode(child, childY);
+        const next = node.children[i + 1];
+        childY += child.subtreeHeight + (next ? (child.isLeaf && next.isLeaf ? leafGap : siblingGap) : 0);
+      }
+    };
+    placeNode(root, originY);
   }
-
-  const placeNode = (node: CompactNode, topY: number) => {
-    node.x = columnLefts[node.depth] ?? originX;
-    node.y = topY + (node.subtreeHeight - node.height) / 2;
-
-    let childrenH = 0;
-    for (let i = 0; i < node.children.length; i += 1) {
-      if (i > 0) {
-        const prev = node.children[i - 1];
-        childrenH += prev.isLeaf && node.children[i].isLeaf ? leafGap : siblingGap;
-      }
-      childrenH += node.children[i].subtreeHeight;
-    }
-    let childY = topY + Math.max(0, (node.subtreeHeight - childrenH) / 2);
-    for (let i = 0; i < node.children.length; i += 1) {
-      const child = node.children[i];
-      placeNode(child, childY);
-      const next = node.children[i + 1];
-      childY += child.subtreeHeight + (next ? (child.isLeaf && next.isLeaf ? leafGap : siblingGap) : 0);
-    }
-  };
-  placeNode(root, originY);
 
   // Draw all nodes first, then place connectors behind the first node element
   const nodes: Record<string, PlacedBlock> = {};
@@ -586,7 +652,11 @@ export function renderCompactHorizontalTree(
 
     if (!firstNodeEl && els[0]) firstNodeEl = els[0];
     if (mindMap) {
-      node.block.withSemanticId({ kind: "node", id: node.spec.id, title: node.spec.title, parentId: parent?.spec.id });
+      const rawParentId = parent?.spec.id;
+      const parentId = rawParentId !== undefined && /^(?:node|edge|area):/.test(rawParentId)
+        ? `node:${rawParentId}`
+        : rawParentId;
+      node.block.withSemanticId({ kind: "node", id: node.spec.id, title: node.spec.title, parentId });
     }
     nodes[node.spec.id] = node.block;
     for (const child of node.children) drawNode(child, node);
@@ -605,8 +675,9 @@ export function renderCompactHorizontalTree(
     if (mindMap) {
       // Every child edge leaves through the parent's single port (see geometry/treePort.ts).
       const box = { x: node.x, y: node.y, width: node.width, height: node.height };
+      const route = verticalMindMap ? verticalTreePortRoute : treePortRoute;
       for (const child of node.children) {
-        const points = treePortRoute(box, { x: child.x, y: child.y, width: child.width, height: child.height }) as PointTuple[];
+        const points = route(box, { x: child.x, y: child.y, width: child.width, height: child.height }) as PointTuple[];
         const arrow = hooks.connectBound!(scene, node.block!, child.block!, points, {
           color: MIND_MAP_EDGE,
           strokeWidth: node.depth === 0 ? 1.8 : 1.5,

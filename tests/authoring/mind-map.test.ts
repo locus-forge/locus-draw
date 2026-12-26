@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { assertNativeBindings, layout, Scene } from "../../src/index.js";
 import { writeTreeSpecDiagram } from "../../src/authoring/tree-spec.js";
-import { TREE_PORT_OFFSET, treePort } from "../../src/geometry/treePort.js";
+import { TREE_PORT_OFFSET, treePort, verticalTreePort } from "../../src/geometry/treePort.js";
 
 const root: layout.TreeNodeSpec = {
   id: "topic", title: "Statistical tests", children: [
@@ -82,6 +82,83 @@ describe("mind map", () => {
       const elements = JSON.parse(readFileSync(out, "utf8")).elements as Array<Record<string, unknown>>;
       expect(elements.filter(e => e.type === "arrow")).toHaveLength(6);
       expect(layout.planTreeLayout({ root }).family).toBe("tree");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("supports top-down vertical direction ('vertical' and 'TB') with bottom ports and native bindings", () => {
+    for (const direction of ["vertical", "TB"] as const) {
+      const scene = new Scene();
+      const tree = layout.mindMap(scene, { root }, { direction });
+      assertNativeBindings(scene.elements);
+      expect(tree.primaryEdges.map(e => `${e.from}>${e.to}`)).toEqual([
+        "topic>scope", "scope>tools", "scope>terms", "topic>numeric", "topic>drift", "drift>batch",
+      ]);
+
+      for (const { from, to, arrow } of tree.primaryEdges) {
+        const parent = tree.nodes[from].bounds, child = tree.nodes[to].bounds;
+        const port = verticalTreePort({ x: parent.left, y: parent.top, width: parent.width, height: parent.height });
+        const points = absolute(arrow);
+        expect(points[0]).toEqual([port.x, parent.bottom]);
+        expect(points[1]).toEqual([port.x, parent.bottom + TREE_PORT_OFFSET]);
+        expect(points.at(-1)![0]).toBeCloseTo(child.left + child.width / 2, 6);
+        expect(points.at(-1)![1]).toBeCloseTo(child.top, 6);
+        expect(arrow).toMatchObject({ startArrowhead: null, endArrowhead: null, roundness: null });
+        expect(arrow.startBinding).toMatchObject({ fixedPoint: [0.5001, 1] });
+        expect(arrow.endBinding).toMatchObject({ fixedPoint: [0.5001, 0] });
+      }
+
+      const { topic, scope, numeric, drift, tools, terms, batch } = tree.nodes;
+      // Depth rows stack top-to-bottom with default levelGap = 64
+      expect(scope.bounds.top).toBe(numeric.bounds.top);
+      expect(numeric.bounds.top).toBe(drift.bounds.top);
+      expect(scope.bounds.top - topic.bounds.bottom).toBe(64);
+      expect(tools.bounds.top).toBe(terms.bounds.top);
+      expect(terms.bounds.top).toBe(batch.bounds.top);
+      expect(tools.bounds.top - scope.bounds.bottom).toBe(64);
+
+      // Sibling subtrees pack left-to-right without horizontal overlap
+      expect(tools.bounds.right).toBeLessThan(terms.bounds.left);
+      expect(terms.bounds.right).toBeLessThan(numeric.bounds.left);
+      expect(numeric.bounds.right).toBeLessThan(drift.bounds.left);
+      expect(numeric.bounds.right).toBeLessThan(batch.bounds.left);
+
+      // Parents center horizontally over their children's band
+      const scopeBandMid = (tools.bounds.left + terms.bounds.right) / 2;
+      expect(scope.bounds.centerX).toBeCloseTo(scopeBandMid, 6);
+      const topicBandMid = (Math.min(tools.bounds.left, scope.bounds.left) + Math.max(drift.bounds.right, batch.bounds.right)) / 2;
+      expect(topic.bounds.centerX).toBeCloseTo(topicBandMid, 6);
+
+      // Leaves have no outgoing port
+      expect(tree.primaryEdges.some(e => ["tools", "terms", "numeric", "batch"].includes(e.from))).toBe(false);
+    }
+
+    // "LR" matches default horizontal layout; invalid direction or narrow levelGap throws
+    const lr = layout.mindMap(new Scene(), { root }, { direction: "LR" });
+    expect(lr.nodes.scope.bounds.left - lr.nodes.topic.bounds.right).toBe(64);
+    expect(() => layout.mindMap(new Scene(), { root }, { direction: "vertical", levelGap: 20 })).toThrow(/level gap/);
+    expect(() => layout.mindMap(new Scene(), { root }, { direction: "diagonal" as layout.TreeDirection })).toThrow(/direction/i);
+  });
+
+  it("draws a vertical mind map from a tree spec with options.direction", () => {
+    const dir = mkdtempSync(join(tmpdir(), "locus-draw-vertical-mind-map-"));
+    try {
+      const out = join(dir, "vertical-mind-map.excalidraw");
+      const result = writeTreeSpecDiagram({
+        title: "Statistics",
+        layout: "mind-map",
+        options: { direction: "vertical" },
+        root,
+      }, out);
+      expect(result.layout).toBe("mind-map");
+      const elements = JSON.parse(readFileSync(out, "utf8")).elements as Array<Record<string, unknown>>;
+      const arrows = elements.filter(e => e.type === "arrow");
+      expect(arrows).toHaveLength(6);
+      for (const arrow of arrows) {
+        expect(arrow.startBinding).toMatchObject({ fixedPoint: [0.5001, 1] });
+        expect(arrow.endBinding).toMatchObject({ fixedPoint: [0.5001, 0] });
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -285,7 +285,7 @@ function printTreeSpecUsage(): void {
 
 The JSON spec uses { title, subtitle, layout, root, secondaryEdges, sidecars, options }.
 Use this command when a weak/local model should fill data instead of writing a full script.
-The default auto layout uses a top-down tree. Choose roadmap-tree for a central topic with branches on both sides, mind-map for one topic that grows to the right in pills, horizontal-tree for compact left-to-right open-leaf trees, wbs-tree for top-down groups with stacked leaves, indented-task-tree for narrow task lists, or process-flow for alternating rows.
+The default auto layout uses a top-down tree. Choose roadmap-tree for a central topic with branches on both sides, mind-map for one topic in pills (left-to-right by default, or top-down with options.direction "vertical"), horizontal-tree for compact left-to-right open-leaf trees, wbs-tree for top-down groups with stacked leaves, indented-task-tree for narrow task lists, or process-flow for alternating rows.
 `);
 }
 

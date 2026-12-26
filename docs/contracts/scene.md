@@ -433,19 +433,28 @@ migration. They take visual records/neutral computational elements, never Map
 custom data. Prefer the typed `buildScene`, `inspectPresentation` and
 `reconcilePresentation` seams for new consumers.
 
-### Left-to-right tree ports
+### Tree ports (horizontal and vertical)
 
-`/geometry` exports one port formula for Map's reading tree, `layout.mindMap`
+`/geometry` exports shared port geometry for Map's reading tree, `layout.mindMap`
 and the HTML viewer. A box with visible children has one outgoing port at
-`treePort(box)`, which is `TREE_PORT_OFFSET` (18) scene units beyond its
-right edge at mid-height. `treePortPath(parent, child, leadIn?)` returns the
-stem start, port, cubic control points and child's left middle. Both control
-points keep a horizontal tangent. `treePortRoute` samples the same path as
-polyline points (`TREE_PORT_CURVE_SAMPLES`, 16 by default). An optional
-`leadIn` ends the curve early and adds a straight approach, for example under
-an edge caption. `layoutCompactTree` returns these routes. A leaf has no port.
-A viewer may draw a round fold button centered on the port, but scenes store no
-button.
+`TREE_PORT_OFFSET` (18) scene units outside its outgoing edge:
+
+- Horizontal (`LR`): `treePort(box)` sits 18 units beyond the right edge at
+  mid-height. `treePortPath(parent, child, leadIn?)` returns the stem start,
+  port, cubic control points with horizontal end tangents, and child's left
+  middle. `treePortRoute` samples the path as polyline points
+  (`TREE_PORT_CURVE_SAMPLES`, 16 by default).
+- Vertical (`TB`): `verticalTreePort(box)` sits 18 units below the bottom edge
+  at mid-width. `verticalTreePortPath(parent, child, leadIn?)` returns the
+  vertical stem start, port, cubic control points with vertical end tangents,
+  and child's top middle. `verticalTreePortRoute` samples the same path as
+  polyline points.
+
+An optional `leadIn` ends the curve early and adds a straight approach, for
+example under an edge caption. `layoutCompactTree` returns horizontal port
+routes. A leaf has no port. A viewer may draw a round fold button centered on
+the port (`<`/`>` for right-side ports, `^`/`v` for bottom-side ports), but
+scenes store no button.
 
 ## Standalone commands
 
