@@ -26,8 +26,10 @@ export interface TreeEdgeOwnership {
   unboundCrossEdges: Map<string, string[]>;
   /** Unbound stem element ID -> owner node. */
   unboundStems: Map<string, string>;
-  /** Edge keys whose path starts with the parent's stem to its port. */
+  /** Edge keys whose path starts (or ends, if drawn child->parent) with the parent's stem to its port. */
   stemEdges: Set<string>;
+  /** Edge keys whose authored points run from child to parent. */
+  reverseEdges: Set<string>;
   /** Tree nodes touched by an edge that does not follow a parent link. */
   crossLinked: Set<string>;
 }
@@ -469,7 +471,7 @@ function matchUnboundTreeLine(
     }
   }
 
-  // Geometric match: starts near parent's fold port P (or outgoing edge midpoint) and ends near child's incoming edge midpoint.
+  // Geometric match: connects parent's fold port P (or outgoing edge midpoint) and child's incoming edge midpoint in either draw direction.
   for (const childKey of treeNodeSet) {
     const parentKey = semantics.parents.get(childKey);
     if (!parentKey || !treeNodeSet.has(parentKey)) continue;
@@ -478,21 +480,26 @@ function matchUnboundTreeLine(
     if (!pBox || !cBox) continue;
     const port = foldControls[parentKey];
     const side = foldControlSides[parentKey] ?? "right";
-    const nearPort = port ? Math.hypot(start[0] - port[0], start[1] - port[1]) <= 12 : false;
+    const nearPortPt = (pt: readonly [number, number]) =>
+      port ? Math.hypot(pt[0] - port[0], pt[1] - port[1]) <= 12 : false;
     if (side === "bottom") {
       const pMidX = (pBox.left + pBox.right) / 2;
       const cMidX = (cBox.left + cBox.right) / 2;
-      const nearBottom = Math.hypot(start[0] - pMidX, start[1] - pBox.bottom) <= 10;
-      const nearChild = Math.hypot(end[0] - cMidX, end[1] - cBox.top) <= 12;
-      if ((nearPort || nearBottom) && nearChild) {
+      const nearParentPt = (pt: readonly [number, number]) =>
+        nearPortPt(pt) || Math.hypot(pt[0] - pMidX, pt[1] - pBox.bottom) <= 10;
+      const nearChildPt = (pt: readonly [number, number]) =>
+        Math.hypot(pt[0] - cMidX, pt[1] - cBox.top) <= 12;
+      if ((nearParentPt(start) && nearChildPt(end)) || (nearParentPt(end) && nearChildPt(start))) {
         return { kind: "edge", from: parentKey, to: childKey };
       }
     } else {
       const pMidY = (pBox.top + pBox.bottom) / 2;
       const cMidY = (cBox.top + cBox.bottom) / 2;
-      const nearRight = Math.hypot(start[0] - pBox.right, start[1] - pMidY) <= 10;
-      const nearChild = Math.hypot(end[0] - cBox.left, end[1] - cMidY) <= 12;
-      if ((nearPort || nearRight) && nearChild) {
+      const nearParentPt = (pt: readonly [number, number]) =>
+        nearPortPt(pt) || Math.hypot(pt[0] - pBox.right, pt[1] - pMidY) <= 10;
+      const nearChildPt = (pt: readonly [number, number]) =>
+        Math.hypot(pt[0] - cBox.left, pt[1] - cMidY) <= 12;
+      if ((nearParentPt(start) && nearChildPt(end)) || (nearParentPt(end) && nearChildPt(start))) {
         return { kind: "edge", from: parentKey, to: childKey };
       }
     }
@@ -511,22 +518,38 @@ function linePoints(
   return undefined;
 }
 
-/** A path that leaves the parent's outgoing edge midpoint and passes its port carries the parent's stem. */
+/** A path that leaves (or arrives at, if drawn child->parent) the parent's outgoing edge midpoint via its port carries the parent's stem. */
 function startsWithStem(
   points: NormalizedLine["points"] | undefined,
   parent: PaintedBox | undefined,
   side: HtmlFoldControlSide = "right",
 ): boolean {
   if (!points || points.length < 3 || !parent) return false;
-  const [start, port] = points;
-  if (side === "bottom") {
-    const midX = (parent.left + parent.right) / 2;
-    return Math.abs(start[0] - midX) <= 1 && Math.abs(start[1] - parent.bottom) <= 1
-      && Math.abs(port[0] - midX) <= 1 && Math.abs(port[1] - parent.bottom - TREE_PORT_OFFSET) <= 1;
-  }
-  const midY = (parent.top + parent.bottom) / 2;
-  return Math.abs(start[0] - parent.right) <= 1 && Math.abs(start[1] - midY) <= 1
-    && Math.abs(port[0] - parent.right - TREE_PORT_OFFSET) <= 1 && Math.abs(port[1] - midY) <= 1;
+  const checkPair = (edgePt: readonly [number, number], portPt: readonly [number, number]) => {
+    if (side === "bottom") {
+      const midX = (parent.left + parent.right) / 2;
+      return Math.abs(edgePt[0] - midX) <= 1 && Math.abs(edgePt[1] - parent.bottom) <= 1
+        && Math.abs(portPt[0] - midX) <= 1 && Math.abs(portPt[1] - parent.bottom - TREE_PORT_OFFSET) <= 1;
+    }
+    const midY = (parent.top + parent.bottom) / 2;
+    return Math.abs(edgePt[0] - parent.right) <= 1 && Math.abs(edgePt[1] - midY) <= 1
+      && Math.abs(portPt[0] - parent.right - TREE_PORT_OFFSET) <= 1 && Math.abs(portPt[1] - midY) <= 1;
+  };
+  return checkPair(points[0], points[1]) || checkPair(points[points.length - 1], points[points.length - 2]);
+}
+
+function isReverseLine(
+  points: NormalizedLine["points"] | undefined,
+  parent: PaintedBox | undefined,
+  child: PaintedBox | undefined,
+): boolean {
+  if (!points || points.length < 2 || !parent || !child) return false;
+  const pCx = (parent.left + parent.right) / 2;
+  const pCy = (parent.top + parent.bottom) / 2;
+  const cCx = (child.left + child.right) / 2;
+  const cCy = (child.top + child.bottom) / 2;
+  const s = points[0];
+  return Math.hypot(s[0] - cCx, s[1] - cCy) < Math.hypot(s[0] - pCx, s[1] - pCy);
 }
 
 /**
@@ -542,7 +565,7 @@ function classifyTreeEdges(
   semantics: ResolvedBindings,
 ): TreeEdgeOwnership {
   const ownership: TreeEdgeOwnership = {
-    boundEdges: new Map(), unboundEdges: new Map(), unboundCrossEdges: new Map(), unboundStems: new Map(), stemEdges: new Set(), crossLinked: new Set(),
+    boundEdges: new Map(), unboundEdges: new Map(), unboundCrossEdges: new Map(), unboundStems: new Map(), stemEdges: new Set(), reverseEdges: new Set(), crossLinked: new Set(),
   };
   const treeNodes = new Set<string>();
   for (const [child, parent] of semantics.parents) {
@@ -566,8 +589,12 @@ function classifyTreeEdges(
     }
     ownership.boundEdges.set(edgeKey, link);
     const ids = semantics.bindings.get(edgeKey)?.elementIds ?? [];
-    if (startsWithStem(linePoints(elementById, ids), nodeBoxes.get(link.from), foldControlSides[link.from])) {
+    const pts = linePoints(elementById, ids);
+    if (startsWithStem(pts, nodeBoxes.get(link.from), foldControlSides[link.from])) {
       ownership.stemEdges.add(edgeKey);
+    }
+    if (isReverseLine(pts, nodeBoxes.get(link.from), nodeBoxes.get(link.to))) {
+      ownership.reverseEdges.add(edgeKey);
     }
   }
 
@@ -582,6 +609,9 @@ function classifyTreeEdges(
       ownership.unboundEdges.set(id, { key, from: matched.from, to: matched.to });
       if (startsWithStem(el.points, nodeBoxes.get(matched.from), foldControlSides[matched.from])) {
         ownership.stemEdges.add(key);
+      }
+      if (isReverseLine(el.points, nodeBoxes.get(matched.from), nodeBoxes.get(matched.to))) {
+        ownership.reverseEdges.add(key);
       }
     } else {
       const linkedKeys = el.linkedElements
@@ -635,8 +665,8 @@ function computeHorizontalReflow(
   }
   if (treeNodeSet.size === 0) return empty;
   // A link outside the parent structure keeps its endpoints while siblings would
-  // move, so automatic reflow falls back to hiding folded branches in place.
-  if (mode === "auto" && [...ownership.crossLinked].some((key) => treeNodeSet.has(key))) return empty;
+  // move, so tree reflow falls back to hiding folded branches in place.
+  if ([...ownership.crossLinked].some((key) => treeNodeSet.has(key))) return empty;
 
   const bandMap = new Map<string, [number, number]>();
   const sortedChildrenMap = new Map<string, string[]>();
@@ -713,8 +743,13 @@ function computeHorizontalReflow(
   const treeBoundEdges = new Set<string>();
   const treeLines = new Set<string>();
   const inTree = (link: { from: string; to: string }) => treeNodeSet.has(link.from) && treeNodeSet.has(link.to);
-  const reflowEdge = (key: string, link: { from: string; to: string }): HtmlHorizontalReflowEdge =>
-    ({ key, from: link.from, to: link.to, ...(ownership.stemEdges.has(key) ? { stem: true as const } : {}) });
+  const reflowEdge = (key: string, link: { from: string; to: string }): HtmlHorizontalReflowEdge => ({
+    key,
+    from: link.from,
+    to: link.to,
+    ...(ownership.stemEdges.has(key) ? { stem: true as const } : {}),
+    ...(ownership.reverseEdges.has(key) ? { rev: true as const } : {}),
+  });
   for (const [key, link] of ownership.boundEdges) {
     if (!inTree(link)) continue;
     treeBoundEdges.add(key);
@@ -841,8 +876,8 @@ function computeTopDownReflow(
   }
   if (treeNodeSet.size === 0) return empty;
   // A link outside the parent structure keeps its endpoints while siblings would
-  // move, so automatic reflow falls back to hiding folded branches in place.
-  if (mode === "auto" && [...ownership.crossLinked].some((key) => treeNodeSet.has(key))) return empty;
+  // move, so tree reflow falls back to hiding folded branches in place.
+  if ([...ownership.crossLinked].some((key) => treeNodeSet.has(key))) return empty;
 
   const bandMap = new Map<string, [number, number]>();
   const sortedChildrenMap = new Map<string, string[]>();
@@ -915,8 +950,13 @@ function computeTopDownReflow(
   const treeBoundEdges = new Set<string>();
   const treeLines = new Set<string>();
   const inTree = (link: { from: string; to: string }) => treeNodeSet.has(link.from) && treeNodeSet.has(link.to);
-  const reflowEdge = (key: string, link: { from: string; to: string }): HtmlHorizontalReflowEdge =>
-    ({ key, from: link.from, to: link.to, ...(ownership.stemEdges.has(key) ? { stem: true as const } : {}) });
+  const reflowEdge = (key: string, link: { from: string; to: string }): HtmlHorizontalReflowEdge => ({
+    key,
+    from: link.from,
+    to: link.to,
+    ...(ownership.stemEdges.has(key) ? { stem: true as const } : {}),
+    ...(ownership.reverseEdges.has(key) ? { rev: true as const } : {}),
+  });
   for (const [key, link] of ownership.boundEdges) {
     if (!inTree(link)) continue;
     treeBoundEdges.add(key);
@@ -1025,7 +1065,7 @@ export function computeFoldAnalysis(
   mode: HtmlFoldReflowMode = "auto",
 ): FoldAnalysisResult {
   const empty: FoldAnalysisResult = {
-    boundEdges: new Map(), unboundEdges: new Map(), unboundCrossEdges: new Map(), unboundStems: new Map(), stemEdges: new Set(), crossLinked: new Set(),
+    boundEdges: new Map(), unboundEdges: new Map(), unboundCrossEdges: new Map(), unboundStems: new Map(), stemEdges: new Set(), reverseEdges: new Set(), crossLinked: new Set(),
   };
   const branchEntries = Object.entries(semantics.branches).filter(([, list]) => list.length > 0);
   if (branchEntries.length === 0) return empty;

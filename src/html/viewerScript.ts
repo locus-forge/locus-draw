@@ -857,7 +857,10 @@ const VIEWER_SCRIPT = `(() => {
           for (const g of groups) {
             setTx(g, 0);
             for (const mp of g.mainPaths) sa(mp.el, "d", d);
-            for (const hd of g.heads) setTx(hd, hd.end === "start" ? dyP : dyC);
+            for (const hd of g.heads) {
+              const atParent = edge.rev ? hd.end === "end" : hd.end === "start";
+              setTx(hd, atParent ? dyP : dyC);
+            }
           }
           for (const lbl of labels) setTx(lbl, (dyP + dyC) / 2);
         }
@@ -1015,7 +1018,10 @@ const VIEWER_SCRIPT = `(() => {
           for (const g of groups) {
             setTxXY(g, 0, 0);
             for (const mp of g.mainPaths) sa(mp.el, "d", d);
-            for (const hd of g.heads) setTxXY(hd, hd.end === "start" ? dxP : dxC, 0);
+            for (const hd of g.heads) {
+              const atParent = edge.rev ? hd.end === "end" : hd.end === "start";
+              setTxXY(hd, atParent ? dxP : dxC, 0);
+            }
           }
           for (const lbl of labels) setTxXY(lbl, (dxP + dxC) / 2, 0);
         }

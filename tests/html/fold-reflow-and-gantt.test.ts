@@ -1991,8 +1991,11 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
       );
       const { artifact, diagnostics } = scene.renderHtml({ title: `Mind map ${direction} secondary` });
       expect(diagnostics).toEqual([]);
-      // Secondary edge is a cross-link, so auto reflow falls back cleanly to hide-in-place
+      // Secondary edge is a cross-link, so both auto AND explicit tree reflow fall back cleanly to hide-in-place
       expect(artifact.pages[0].reflow).toBeUndefined();
+      const explicitMode = direction === "vertical" ? "top-down" : "horizontal";
+      const explicitCross = scene.renderHtml({ title: `Mind map ${direction} explicit`, foldReflow: explicitMode });
+      expect(explicitCross.artifact.pages[0].reflow).toBeUndefined();
       const secKey = Object.keys(artifact.pages[0].objects).find((k) => k.startsWith("edge:secondary-"));
       expect(secKey).toBeTruthy();
       expect(artifact.pages[0].edgeEndpoints?.[secKey!]?.slice().sort()).toEqual(["node:a1", "node:b"]);
@@ -2015,6 +2018,27 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
       for (const el of secEls) {
         expect(el.classList.contains("ld-folded")).toBe(false);
       }
+    }
+
+    // Reverse-drawn unbound parent-child connectors (child -> parent) hide when their parent folds in both orientations
+    for (const vertical of [false, true]) {
+      const revScene = new Scene({ target: "t3-html", seed: 33 });
+      const pRect = revScene.rect(0, 0, 120, 40);
+      const cRect = vertical ? revScene.rect(0, 110, 120, 40) : revScene.rect(200, 0, 120, 40);
+      revScene.group([pRect]).withBindingTarget(pRect).withSemanticId({ kind: "node", id: "p", title: "Parent" });
+      revScene.group([cRect]).withBindingTarget(cRect).withSemanticId({ kind: "node", id: "c", title: "Child", parentId: "p" });
+      if (vertical) {
+        revScene.line([[60, 110], [60, 58], [60, 40]], { roundness: null });
+      } else {
+        revScene.line([[200, 20], [138, 20], [120, 20]], { roundness: null });
+      }
+      const revRes = revScene.renderHtml({ title: "Reverse Unbound" });
+      expect(revRes.artifact.pages[0].foldControls?.["node:p"]).toEqual(vertical ? [60, 58] : [138, 20]);
+      const revSvg = createDomFromHtml(toHtmlDocument(revRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+      const revEdge = revSvg.querySelector('[data-ld-edge-to="node:c"]');
+      expect(revEdge).toBeTruthy();
+      revSvg.querySelector('[data-ld-fold-btn="node:p"]').dispatchEvent("click");
+      expect(revEdge.classList.contains("ld-folded")).toBe(true);
     }
   });
 });

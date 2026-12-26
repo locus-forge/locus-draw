@@ -34,6 +34,8 @@ export interface HtmlHorizontalReflowEdge {
   key: string;
   /** The path starts with the parent's straight stem from its outgoing edge midpoint to the port. */
   stem?: true;
+  /** The authored line's first point sits at the child rather than the parent. */
+  rev?: true;
 }
 
 export interface HtmlFoldReflowData {
