@@ -285,7 +285,8 @@ function computeVerticalReflow(
   coreBounds: ReadonlyMap<string, PaintedBox>,
   semantics: ResolvedBindings,
   branchEntries: ReadonlyArray<[string, string[]]>,
-  mode: "auto" | "vertical",
+  ownership: TreeEdgeOwnership,
+  bottomFoldControls: Readonly<Record<string, [number, number]>>,
 ): HtmlFoldReflowData | undefined {
   const nonEdgeKeys: string[] = [];
   for (const [key, binding] of semantics.bindings) {
@@ -293,11 +294,11 @@ function computeVerticalReflow(
       nonEdgeKeys.push(key);
     }
   }
-  const unboundItems: Array<{ el: NormalizedElement | undefined; box: PaintedBox }> = [];
+  const unboundItems: Array<{ id: string; el: NormalizedElement | undefined; box: PaintedBox }> = [];
   for (const [id, box] of paintedBounds) {
     if (semantics.byElement.has(id)) continue;
     if (!isFiniteBox(box)) continue;
-    unboundItems.push({ el: elementById.get(id), box });
+    unboundItems.push({ id, el: elementById.get(id), box });
   }
 
   const branchSpans: Record<string, [number, number]> = {};
@@ -332,62 +333,73 @@ function computeVerticalReflow(
     }
 
     const pCenterY = (pCore.top + pCore.bottom) / 2;
-    if (!(dBottom > pCore.bottom + 1)) continue;
+    const bottomPort = bottomFoldControls[parentKey];
+    const spanStart = bottomPort && dBottom > bottomPort[1] + 11
+      ? Math.max(pCore.bottom, bottomPort[1] + 10)
+      : pCore.bottom;
+    if (!(dBottom > spanStart + 1)) continue;
 
-    if (mode === "auto") {
-      // Every descendant must lie strictly below the branch header (rejects
-      // horizontal trees, radial graphs, and enclosing container boxes).
-      if (dTop < pCore.top - 1 || dTop < pCore.bottom - BORDER_TOL || dCenterYMin <= pCenterY + 1) {
-        continue;
-      }
-
-      // Check 2D separability: unrelated bound objects or unbound elements may
-      // sit strictly above or below the collapse band, or be an enclosing frame
-      // that contains the branch BOTH vertically and horizontally, or a spanning
-      // vertical guide line inside the branch's horizontal extent. A tall
-      // sibling beside the tree fails horizontal containment and disqualifies
-      // auto reflow so unrelated content is never resized.
-      const family = new Set<string>([parentKey, ...descendants, ...ancestorsOf(parentKey, semantics.parents)]);
-      const fitsBand = (box: PaintedBox, isVerticalGuide: boolean) => {
-        if (box.bottom <= pCore.bottom + SEP_TOL || box.top >= dBottom - SEP_TOL) return true;
-        const verticallySpans = box.top <= pCore.top + SEP_TOL && box.bottom >= dBottom - SEP_TOL;
-        if (!verticallySpans) return false;
-        if (isVerticalGuide) {
-          return box.left >= branchLeft - 8 && box.right <= branchRight + 8;
-        }
-        return box.left <= branchLeft + SEP_TOL && box.right >= branchRight - SEP_TOL;
-      };
-
-      let separated = true;
-      for (const otherKey of nonEdgeKeys) {
-        if (family.has(otherKey)) continue;
-        const otherBinding = semantics.bindings.get(otherKey);
-        if (!otherBinding) continue;
-        for (const id of otherBinding.elementIds) {
-          const box = paintedBounds.get(id);
-          if (!isFiniteBox(box)) continue;
-          const el = elementById.get(id);
-          const isVerticalGuide = el?.type === "line" && (box.right - box.left) <= Math.max(6, el.strokeWidth + 4);
-          if (!fitsBand(box, isVerticalGuide)) {
-            separated = false;
-            break;
-          }
-        }
-        if (!separated) break;
-      }
-      if (separated) {
-        for (const { el, box } of unboundItems) {
-          const isVerticalGuide = el?.type === "line" && (box.right - box.left) <= Math.max(6, el.strokeWidth + 4);
-          if (!fitsBand(box, isVerticalGuide)) {
-            separated = false;
-            break;
-          }
-        }
-      }
-      if (!separated) continue;
+    // Every descendant must lie strictly below the branch header (rejects
+    // horizontal trees, radial graphs, and enclosing container boxes).
+    if (dTop < pCore.top - 1 || dTop < pCore.bottom - BORDER_TOL || dCenterYMin <= pCenterY + 1) {
+      continue;
     }
 
-    branchSpans[parentKey] = [r2(pCore.bottom), r2(dBottom)];
+    // Check 2D band occupancy in both "auto" and explicit "vertical" modes so a
+    // full-width 1D collapse never squashes visible sibling columns or foreign shapes:
+    // non-family bound objects or visible unbound elements must sit strictly above or
+    // below the collapse band, or be an enclosing frame/vertical guide of the branch.
+    const descendantSet = new Set<string>(descendants);
+    const family = new Set<string>([parentKey, ...descendants, ...ancestorsOf(parentKey, semantics.parents)]);
+    const foldsWithBranch = (elementId: string): boolean => {
+      const uEdge = ownership.unboundEdges.get(elementId);
+      if (uEdge && descendantSet.has(uEdge.to)) return true;
+      const uStem = ownership.unboundStems.get(elementId);
+      if (uStem && descendantSet.has(uStem)) return true;
+      const uCross = ownership.unboundCrossEdges.get(elementId);
+      if (uCross && uCross.some((k) => descendantSet.has(k))) return true;
+      return false;
+    };
+    const fitsBand = (box: PaintedBox, isVerticalGuide: boolean) => {
+      if (box.bottom <= spanStart + SEP_TOL || box.top >= dBottom - SEP_TOL) return true;
+      const verticallySpans = box.top <= pCore.top + SEP_TOL && box.bottom >= dBottom - SEP_TOL;
+      if (!verticallySpans) return false;
+      if (isVerticalGuide) {
+        return box.left >= branchLeft - 8 && box.right <= branchRight + 8;
+      }
+      return box.left <= branchLeft + SEP_TOL && box.right >= branchRight - SEP_TOL;
+    };
+
+    let separated = true;
+    for (const otherKey of nonEdgeKeys) {
+      if (family.has(otherKey)) continue;
+      const otherBinding = semantics.bindings.get(otherKey);
+      if (!otherBinding) continue;
+      for (const id of otherBinding.elementIds) {
+        const box = paintedBounds.get(id);
+        if (!isFiniteBox(box)) continue;
+        const el = elementById.get(id);
+        const isVerticalGuide = el?.type === "line" && (box.right - box.left) <= Math.max(6, el.strokeWidth + 4);
+        if (!fitsBand(box, isVerticalGuide)) {
+          separated = false;
+          break;
+        }
+      }
+      if (!separated) break;
+    }
+    if (separated) {
+      for (const { id, el, box } of unboundItems) {
+        if (foldsWithBranch(id)) continue;
+        const isVerticalGuide = el?.type === "line" && (box.right - box.left) <= Math.max(6, el.strokeWidth + 4);
+        if (!fitsBand(box, isVerticalGuide)) {
+          separated = false;
+          break;
+        }
+      }
+    }
+    if (!separated) continue;
+
+    branchSpans[parentKey] = [r2(spanStart), r2(dBottom)];
   }
 
   if (Object.keys(branchSpans).length === 0) return undefined;
@@ -1144,7 +1156,8 @@ export function computeFoldAnalysis(
           coreBounds,
           semantics,
           stackedBranchEntries,
-          mode,
+          ownership,
+          bottomFoldControls,
         )
       : undefined;
     if (vertical) return { ...unflowed, reflow: vertical };

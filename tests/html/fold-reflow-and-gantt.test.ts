@@ -1852,11 +1852,32 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
   });
 
   it("keeps explicit foldReflow: 'vertical' for 1D band spans and never squashes foreign rectangles beside a top-down tree", () => {
-    // 1. Explicit foldReflow: "vertical" stays 1D vertical even on a vertical mind-map or mixed page
+    // 1. Explicit foldReflow: "vertical" stays 1D vertical even on a vertical mind-map or mixed page,
+    //    never squashing side-by-side sibling nodes (b1 height 38) or shifting chevrons into their owners.
     const vScene = new Scene({ target: "t3-html", seed: 23 });
-    layout.mindMap(vScene, { root: branching() }, { direction: "vertical" });
+    const vTree = layout.mindMap(vScene, { root: branching() }, { direction: "vertical" });
     const vExplicitVert = vScene.renderHtml({ title: "Explicit Vertical", foldReflow: "vertical" });
     expect(vExplicitVert.artifact.pages[0].reflow?.mode).toBe("vertical");
+    // Side-by-side branches a & b share row 2, so neither gets a destructive 1D span; root topic spans the full tree cleanly.
+    expect(Object.keys(vExplicitVert.artifact.pages[0].reflow?.branchSpans ?? {})).toEqual(["node:topic"]);
+    const vVertSvg = createDomFromHtml(toHtmlDocument(vExplicitVert.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+    const b1Rect = vVertSvg.querySelector('g[data-locus-object="node:b1"]').querySelector("rect");
+    const origB1H = Number(b1Rect.getAttribute("height"));
+    expect(origB1H).toBeCloseTo(vTree.nodes.b1.bounds.height, 2);
+    vVertSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+    expect(Number(b1Rect.getAttribute("height"))).toBe(origB1H);
+    for (const id of ["topic", "a", "b"]) {
+      expect(parseTranslateY(vVertSvg.querySelector(`[data-ld-fold-btn="node:${id}"]`))).toBe(
+        parseTranslateY(vVertSvg.querySelector(`g[data-locus-object="node:${id}"]`)),
+      );
+    }
+    // Collapsing root topic in explicit vertical mode keeps topic's bottom chevron attached and unclipped inside viewBox
+    vVertSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+    vVertSvg.querySelector('[data-ld-fold-btn="node:topic"]').dispatchEvent("click");
+    expect(parseTranslateY(vVertSvg.querySelector('[data-ld-fold-btn="node:topic"]'))).toBe(0);
+    const vTopicCollapsedVb = parseViewBox(vVertSvg);
+    expect(vTopicCollapsedVb[1] + vTopicCollapsedVb[3]).toBeGreaterThanOrEqual(vTree.nodes.topic.bounds.bottom + 28);
+
     const vExplicitTopDown = vScene.renderHtml({ title: "Explicit Top-Down", foldReflow: "top-down" });
     expect(vExplicitTopDown.artifact.pages[0].reflow?.mode).toBe("top-down");
 
@@ -1867,10 +1888,18 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
       ],
     }, { x: 20, y: 20, rowHeight: 40 });
     layout.mindMap(mixedScene, { root: branching() }, { direction: "vertical", x: 20, y: 240 });
-    expect(mixedScene.renderHtml({ title: "Mixed Vertical Explicit", foldReflow: "vertical" }).artifact.pages[0].reflow?.mode).toBe("vertical");
+    const mixedExplicitVert = mixedScene.renderHtml({ title: "Mixed Vertical Explicit", foldReflow: "vertical" });
+    expect(mixedExplicitVert.artifact.pages[0].reflow?.mode).toBe("vertical");
+    const mixedExplicitSvg = createDomFromHtml(toHtmlDocument(mixedExplicitVert.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+    mixedExplicitSvg.querySelector('[data-locus-hit="node:repo"]').dispatchEvent("click");
+    for (const id of ["topic", "a", "b"]) {
+      const ownerShift = parseTranslateY(mixedExplicitSvg.querySelector(`g[data-locus-object="node:${id}"]`));
+      expect(ownerShift).toBeLessThan(0);
+      expect(parseTranslateY(mixedExplicitSvg.querySelector(`[data-ld-fold-btn="node:${id}"]`))).toBe(ownerShift);
+    }
 
     // 2. Side-by-side foreign rectangle beside a vertical mind-map:
-    //    - In "auto": rejects 2D top-down reflow (safe hide-in-place) and keeps foreign rect untouched.
+    //    - In "auto" AND explicit "vertical": rejects occupied bands so neither b1 nor the foreign 120x60 rect is squashed.
     //    - In explicit "top-down": never resizes foreign rect to 0 height or clips it.
     const sideScene = new Scene({ target: "t3-html", seed: 25 });
     const sideTree = layout.mindMap(sideScene, { root: branching() }, { direction: "vertical" });
@@ -1879,6 +1908,17 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
 
     const autoRes = sideScene.renderHtml({ title: "Side Rect Auto" });
     expect(autoRes.artifact.pages[0].reflow).toBeUndefined();
+
+    const vertSideRes = sideScene.renderHtml({ title: "Side Rect Vertical", foldReflow: "vertical" });
+    expect(vertSideRes.artifact.pages[0].reflow).toBeUndefined();
+    const vertSideSvg = createDomFromHtml(toHtmlDocument(vertSideRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+    vertSideSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+    const vertSideForeign = vertSideSvg.querySelectorAll("rect").find((r: any) => r.getAttribute("width") === "120");
+    expect(Number(vertSideForeign.getAttribute("height"))).toBe(60);
+    expect(Number(vertSideSvg.querySelector('g[data-locus-object="node:b1"]').querySelector("rect").getAttribute("height"))).toBeCloseTo(
+      sideTree.nodes.b1.bounds.height,
+      2,
+    );
 
     const forcedRes = sideScene.renderHtml({ title: "Side Rect Top-Down", foldReflow: "top-down" });
     expect(forcedRes.artifact.pages[0].reflow?.mode).toBe("top-down");
@@ -1921,6 +1961,21 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
     fitBtn.dispatchEvent("click");
     view.button("topic").dispatchEvent("click");
     expect(parseViewBox(view.svg)).toEqual(origVb);
+
+    // Nested partial fold preserves manual zoom: fold A -> zoom + -> fold root -> expand root (A still folded)
+    view.button("a").dispatchEvent("click");
+    zoomInBtn.dispatchEvent("click");
+    const nestedZoomedVb = parseViewBox(view.svg);
+    view.button("topic").dispatchEvent("click");
+    expect(parseViewBox(view.svg)[2]).toBeLessThan(nestedZoomedVb[2]);
+    view.button("topic").dispatchEvent("click");
+    const nestedRestoredVb = parseViewBox(view.svg);
+    for (let i = 0; i < 4; i += 1) {
+      expect(nestedRestoredVb[i]).toBeCloseTo(nestedZoomedVb[i], 2);
+    }
+    // Expanding A afterwards keeps the user's manual zoom width
+    view.button("a").dispatchEvent("click");
+    expect(parseViewBox(view.svg)[2]).toBeCloseTo(nestedZoomedVb[2], 2);
   });
 
   it("binds mindMap secondaryEdges (arrow + label) so folding an endpoint hides both in horizontal and vertical modes", () => {

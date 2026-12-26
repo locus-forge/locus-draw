@@ -1,5 +1,6 @@
 import { isColorRole } from "../authoring/colors.js";
 import type { ColorRole } from "../authoring/colors.js";
+import { TREE_PORT_OFFSET } from "../geometry/treePort.js";
 import { getViewerStrings, resolveViewerLocale, type ViewerStrings } from "./i18n.js";
 import {
   assertSafeRenderedSvg,
@@ -290,8 +291,9 @@ function renderFoldControlsSvg(
       ? `M${r2(cx - 4)} ${r2(cy - 1.8)}L${cx} ${r2(cy + 2.2)}L${r2(cx + 4)} ${r2(cy - 1.8)}`
       : `M${r2(cx - 1.8)} ${r2(cy - 4)}L${r2(cx + 2.2)} ${cy}L${r2(cx - 1.8)} ${r2(cy + 4)}`;
     const sideAttr = isBottom ? ` data-ld-fold-side="bottom"` : "";
-    // A point range at the button's Y makes a vertical reflow move the button with its owner.
-    const yAttr = hasReflow ? ` data-ld-y="${cy},${cy}"` : "";
+    // Anchor vertical reflow displacement to the owner's border Y so a bottom button never shifts into its folded owner.
+    const ownerY = isBottom ? r2(cy - TREE_PORT_OFFSET) : cy;
+    const yAttr = hasReflow ? ` data-ld-y="${ownerY},${ownerY}"` : "";
     return `<g class="ld-fold-btn" data-ld-fold-btn="${escapeHtml(key)}"${sideAttr} data-locus-object="${escapeHtml(key)}"${yAttr} role="button" tabindex="0" aria-expanded="true" aria-label="${escapeHtml(label)}">`
       + `<circle class="ld-fold-hit" cx="${cx}" cy="${cy}" r="14" fill="transparent" stroke="transparent"/>`
       + `<circle class="ld-fold-bg" cx="${cx}" cy="${cy}" r="10"/>`

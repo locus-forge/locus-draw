@@ -694,24 +694,33 @@ const VIEWER_SCRIPT = `(() => {
       const changed = Math.abs(nextBw - effBw) > 0.01 || Math.abs(nextBh - effBh) > 0.01
         || (!active && (effBw !== bw || effBh !== bh));
       if (changed) {
-        const atFit = !savedZoom && Math.abs(cur.w - effBw) <= 0.5;
-        if (!atFit && active && !savedZoom) {
-          savedZoom = { x: cur.x, y: cur.y, w: cur.w, h: cur.h };
+        const atFit = !savedZoom && effBw / cur.w <= 1.01;
+        if (!atFit && !savedZoom) {
+          savedZoom = { x: cur.x, y: cur.y, w: cur.w };
         }
         effBw = active ? nextBw : bw;
         effBh = active ? nextBh : bh;
         if (origSvgW !== null) sa(svg, "width", active ? String(r2(effBw)) : origSvgW);
         if (origSvgH !== null) sa(svg, "height", active ? String(r2(effBh)) : origSvgH);
-        if (!active && savedZoom) {
-          Object.assign(cur, savedZoom);
-          savedZoom = null;
-        } else if (atFit) {
+        if (atFit) {
           cur.x = bx;
           cur.y = by;
           cur.w = effBw;
           cur.h = effBh;
+        } else if (savedZoom) {
+          cur.x = savedZoom.x;
+          cur.y = savedZoom.y;
+          cur.w = savedZoom.w;
         }
         applyVb();
+        if (
+          savedZoom
+          && Math.abs(cur.w - savedZoom.w) <= 0.01
+          && Math.abs(cur.x - savedZoom.x) <= 0.01
+          && Math.abs(cur.y - savedZoom.y) <= 0.01
+        ) {
+          savedZoom = null;
+        }
       }
     }
 
