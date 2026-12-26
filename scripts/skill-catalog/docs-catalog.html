@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="report-type" content="catalog" />
     <title>Locus Draw Diagram Catalog</title>
     <style>
       :root {
@@ -15,6 +16,8 @@
         --accent: #126652;
         --accent-soft: #e4f3ee;
         --code: #eef3f2;
+        --badge-native-bg: #e8eef3;
+        --badge-native-fg: #395062;
         --badge-puml-bg: #e7f2f8;
         --badge-puml-fg: #1c5778;
         --badge-js-bg: #f6efe2;
@@ -23,6 +26,9 @@
         --badge-html-fg: #146347;
         --badge-lib-bg: #f0eaf8;
         --badge-lib-fg: #543382;
+        --route-native: #657a8c;
+        --route-draw: #26806a;
+        --route-js: #9e6b24;
         --shadow: 0 1px 3px rgba(19, 42, 56, 0.08);
         font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         color: var(--ink);
@@ -38,6 +44,8 @@
           --accent: #7fdcb8;
           --accent-soft: #1d3c34;
           --code: #1d332f;
+          --badge-native-bg: #23323d;
+          --badge-native-fg: #b8cde0;
           --badge-puml-bg: #1b3444;
           --badge-puml-fg: #9fd2ee;
           --badge-js-bg: #3b2f1c;
@@ -46,14 +54,26 @@
           --badge-html-fg: #92e3bc;
           --badge-lib-bg: #2f2342;
           --badge-lib-fg: #cdb4f5;
+          --route-native: #8fa6ba;
+          --route-draw: #54b99d;
+          --route-js: #d4a659;
           --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
         }
       }
       * {
         box-sizing: border-box;
       }
+      [hidden] {
+        display: none !important;
+      }
       body {
         margin: 0;
+      }
+      .embedded body {
+        background: transparent;
+      }
+      .embedded .shell {
+        padding-inline: 0;
       }
       a {
         color: var(--accent);
@@ -63,8 +83,14 @@
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-size: 0.88em;
       }
+      :not(pre) > code {
+        overflow-wrap: anywhere;
+      }
+      main {
+        min-width: 0;
+      }
       .shell {
-        max-width: 1520px;
+        max-width: 1560px;
         margin: 0 auto;
         padding: 24px clamp(14px, 3vw, 40px) 48px;
       }
@@ -96,7 +122,7 @@
       }
       .toolbar {
         display: grid;
-        grid-template-columns: minmax(220px, 1.8fr) minmax(160px, 0.9fr) minmax(160px, 0.9fr);
+        grid-template-columns: minmax(220px, 1.8fr) minmax(160px, 0.9fr) minmax(180px, 0.95fr);
         gap: 10px;
         margin-top: 16px;
         align-items: end;
@@ -112,7 +138,8 @@
         position: relative;
       }
       .search-wrap input,
-      .field select {
+      .field select,
+      .gallery-search input {
         width: 100%;
         font: inherit;
         color: var(--ink);
@@ -121,7 +148,8 @@
         border-radius: 7px;
         padding: 8px 11px;
       }
-      .search-wrap input {
+      .search-wrap input,
+      .gallery-search input {
         padding-right: 34px;
       }
       .clear-btn {
@@ -142,11 +170,16 @@
         background: var(--code);
         color: var(--ink);
       }
-      .tabs {
+      .tabs,
+      .pill-row {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
         margin-top: 14px;
+      }
+      .pill-row {
+        margin-top: 0;
+        gap: 6px;
       }
       .tab {
         border: 1px solid var(--line);
@@ -167,9 +200,13 @@
         border-color: var(--accent);
         color: var(--accent);
       }
+      .tab.compact {
+        padding: 4px 10px;
+        font-size: 0.8rem;
+      }
       .layout {
         display: grid;
-        grid-template-columns: clamp(210px, 20%, 275px) minmax(0, 1fr);
+        grid-template-columns: clamp(210px, 19%, 275px) minmax(0, 1fr);
         gap: clamp(16px, 2vw, 28px);
         align-items: start;
         margin-top: 18px;
@@ -177,6 +214,7 @@
       .sidebar {
         position: sticky;
         top: 14px;
+        min-width: 0;
         border-right: 1px solid var(--line);
         padding-right: 12px;
       }
@@ -189,12 +227,15 @@
         margin-bottom: 8px;
       }
       .sidebar-head .count {
+        margin: 0 6px 0 auto;
         color: var(--muted);
         font-weight: 450;
       }
       .nav-list {
         max-height: calc(100vh - 150px);
         overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-gutter: stable;
         scrollbar-width: thin;
         scrollbar-color: var(--muted) var(--code);
       }
@@ -220,6 +261,7 @@
         text-decoration: none;
         font-size: 0.88rem;
         line-height: 1.3;
+        overflow-wrap: anywhere;
       }
       .nav-item:hover {
         background: var(--code);
@@ -241,6 +283,10 @@
         padding: 1px 4px;
         border-radius: 3px;
         letter-spacing: 0.02em;
+      }
+      .b-native {
+        background: var(--badge-native-bg);
+        color: var(--badge-native-fg);
       }
       .b-puml {
         background: var(--badge-puml-bg);
@@ -270,7 +316,11 @@
         font-size: 0.9rem;
         color: var(--muted);
       }
-      .btn-secondary {
+      .btn-secondary,
+      .btn-mini {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
         border: 1px solid var(--line);
         background: var(--panel);
         color: var(--ink);
@@ -278,14 +328,45 @@
         padding: 5px 11px;
         font: inherit;
         font-size: 0.84rem;
+        text-decoration: none;
         cursor: pointer;
+        line-height: 1.25;
       }
-      .btn-secondary:hover {
+      .btn-mini {
+        padding: 3px 8px;
+        font-size: 0.78rem;
+        border-radius: 5px;
+      }
+      .btn-secondary:hover,
+      .btn-mini:hover {
         background: var(--code);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn-mini[aria-pressed="true"] {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .action-link {
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+        padding: 0;
+        font: inherit;
+        font-size: 0.86rem;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+        text-align: left;
+      }
+      .action-link:hover {
+        opacity: 0.82;
       }
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
         gap: 16px;
       }
       .card {
@@ -303,6 +384,8 @@
       }
       .card-thumb {
         display: grid;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        overflow: hidden;
         place-items: center;
         height: 176px;
         padding: 10px;
@@ -310,7 +393,13 @@
         border-bottom: 1px solid var(--line);
         cursor: pointer;
       }
+      .card-thumb.banner-thumb {
+        padding: 0;
+        background: var(--code);
+      }
       .card-thumb img {
+        min-height: 0;
+        min-width: 0;
         max-width: 100%;
         max-height: 100%;
         width: 100%;
@@ -402,6 +491,11 @@
         margin-top: auto;
         padding-top: 4px;
       }
+      .detail-head .chips,
+      .detail-meta .chips {
+        margin-top: 0;
+        padding-top: 0;
+      }
       .chip {
         border: 1px solid var(--line);
         background: var(--code);
@@ -411,6 +505,9 @@
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-size: 0.74rem;
         cursor: pointer;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        text-align: left;
       }
       .chip:hover {
         border-color: var(--accent);
@@ -420,14 +517,16 @@
         display: inline-block;
         font-size: 0.73rem;
         font-weight: 650;
-        padding: 2px 7px;
+        padding: 2px 8px;
         border-radius: 999px;
       }
       .detail {
+        min-width: 0;
+        max-width: 100%;
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 10px;
-        padding: 20px clamp(16px, 2.5vw, 28px);
+        padding: 20px clamp(14px, 2.4vw, 28px);
         box-shadow: var(--shadow);
       }
       .detail-head {
@@ -449,30 +548,64 @@
       .detail-meta {
         margin-top: 12px;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
         gap: 8px;
-        max-width: 92ch;
+        max-width: 96ch;
       }
       .detail-meta p {
         font-size: 0.94rem;
+        overflow-wrap: anywhere;
       }
       .detail-meta strong {
         color: var(--ink);
       }
+      .detail-meta summary,
+      .sidebar-head {
+        cursor: pointer;
+      }
+      .detail-meta summary {
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .sidebar-head::after {
+        content: "▾";
+      }
+      .sidebar:not([open]) .sidebar-head::after {
+        content: "▸";
+      }
+      .route-switch {
+        display: none;
+      }
       .variant-section {
         margin-top: 22px;
+        min-width: 0;
+        max-width: 100%;
       }
       .variant-title {
         font-family: Georgia, "Times New Roman", serif;
         font-weight: 400;
-        font-size: 1.3rem;
+        font-size: 1.32rem;
         margin-bottom: 10px;
       }
       .route-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      .route-grid[data-cols="1"] {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .route-grid[data-cols="2"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .route-grid[data-cols="3"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
       .route-card {
+        min-width: 0;
         border: 1px solid var(--line);
         border-top: 3px solid var(--accent);
         border-radius: 8px;
@@ -480,19 +613,36 @@
         background: var(--paper);
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 11px;
       }
-      .route-card[data-route="plantuml"] {
-        border-top-color: #2f759a;
+      .route-card[data-route="native"] {
+        border-top-color: var(--route-native);
+      }
+      .route-card[data-route="draw"] {
+        border-top-color: var(--route-draw);
       }
       .route-card[data-route="js"] {
-        border-top-color: #9e6b24;
+        border-top-color: var(--route-js);
+      }
+      .route-head {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .route-head h4 {
+        font-size: 1.05rem;
+        line-height: 1.25;
+      }
+      .route-caption {
+        font-size: 0.82rem;
+        color: var(--muted);
       }
       .preview-btn {
         display: grid;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
         place-items: center;
         width: 100%;
-        height: clamp(210px, 24vw, 320px);
+        height: clamp(190px, 21vw, 310px);
         padding: 10px;
         border: 1px solid var(--line);
         border-radius: 6px;
@@ -505,12 +655,61 @@
         width: 100%;
         height: 100%;
         object-fit: contain;
+        min-height: 0;
+      }
+      .preview-fallback {
+        display: grid;
+        place-items: center;
+        height: 140px;
+        border: 1px dashed var(--line);
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        padding: 12px;
+        text-align: center;
       }
       .link-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px 14px;
-        font-size: 0.88rem;
+        align-items: center;
+        gap: 7px 13px;
+        font-size: 0.86rem;
+      }
+      .block-panel {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .block-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px 10px;
+      }
+      .block-title-wrap {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .block-title {
+        font-size: 0.86rem;
+        font-weight: 650;
+        color: var(--ink);
+      }
+      .repo-path {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.74rem;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .block-tools {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        align-items: center;
       }
       pre {
         margin: 0;
@@ -518,20 +717,128 @@
         border-radius: 6px;
         border: 1px solid var(--line);
         background: var(--code);
-        overflow-x: auto;
-        font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: var(--ink);
+        overflow: auto;
+        font: 12.5px/1.52 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        tab-size: 2;
+      }
+      pre.command-pre {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
       }
-      .note-box {
-        font-size: 0.86rem;
+      pre.source-inline {
+        max-height: 13.5rem;
+        white-space: pre;
+      }
+      .guide-inline {
+        position: relative;
+        min-width: 0;
+        max-width: 100%;
+        max-height: 13.5rem;
+        overflow: auto;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 6px;
+        padding: 10px 12px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--muted) var(--code);
+      }
+      .guide-prose {
+        overflow-wrap: anywhere;
+        font-size: 0.88rem;
+        line-height: 1.55;
+      }
+      .guide-prose h1,
+      .guide-prose h2,
+      .guide-prose h3,
+      .guide-prose h4 {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-weight: 650;
+        line-height: 1.3;
+        margin: 0.9em 0 0.45em;
+      }
+      .guide-prose > :first-child {
+        margin-top: 0;
+      }
+      .guide-prose h1 {
+        font-size: 1.16em;
+      }
+      .guide-prose h2 {
+        font-size: 1.05em;
+      }
+      .guide-prose h3,
+      .guide-prose h4 {
+        font-size: 0.96em;
+      }
+      .guide-prose p,
+      .guide-prose pre,
+      .guide-prose table,
+      .guide-prose ul,
+      .guide-prose ol,
+      .guide-prose blockquote {
+        margin: 0.45em 0 0.75em;
+      }
+      .guide-prose pre {
+        font-size: 12px;
+        max-height: 20rem;
+      }
+      .guide-prose ul,
+      .guide-prose ol {
+        padding-left: 20px;
+      }
+      .guide-prose blockquote {
+        border-left: 3px solid var(--line);
+        padding-left: 10px;
         color: var(--muted);
+      }
+      .guide-prose table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.84rem;
+      }
+      .guide-prose th,
+      .guide-prose td {
+        text-align: left;
+        vertical-align: top;
+        padding: 5px 7px;
+        border-bottom: 1px solid var(--line);
+      }
+      .guide-prose th {
+        color: var(--muted);
+        font-weight: 650;
+      }
+      .anchor-hit {
+        background: var(--accent-soft);
+        border-left: 3px solid var(--accent);
+        padding: 3px 8px;
+        border-radius: 0 5px 5px 0;
+      }
+      .note-box {
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+      .detail-list {
+        margin: 8px 0 0;
+        padding-left: 20px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+        gap: 6px;
+        font-size: 0.9rem;
+      }
+      .detail-list li {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .detail-table-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+        margin-top: 10px;
       }
       .detail-table {
         width: 100%;
         border-collapse: collapse;
-        margin-top: 10px;
-        font-size: 0.88rem;
+        font-size: 0.87rem;
       }
       .detail-table th,
       .detail-table td {
@@ -544,36 +851,133 @@
         color: var(--muted);
         font-weight: 650;
       }
+      .props-details {
+        margin-top: 6px;
+        font-size: 0.82rem;
+      }
+      .props-details summary {
+        cursor: pointer;
+        color: var(--accent);
+        font-weight: 550;
+      }
+      .props-list {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 3px;
+        color: var(--muted);
+      }
+      .example-cards {
+        display: grid;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .example-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 11px 13px;
+        background: var(--paper);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .example-card-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .gallery-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 14px;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+      }
+      .gallery-search {
+        position: relative;
+        flex: 1 1 220px;
+        min-width: 0;
+        max-width: min(360px, 100%);
+      }
+      .gallery-search input {
+        padding: 6px 32px 6px 10px;
+        font-size: 0.86rem;
+      }
+      .gallery-status {
+        font-size: 0.82rem;
+        color: var(--muted);
+        white-space: nowrap;
+      }
       .icon-gallery {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(146px, 100%), 1fr));
         gap: 10px;
-        margin-top: 10px;
+        margin-top: 12px;
       }
       .icon-tile {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 6px;
-        padding: 10px 8px;
+        padding: 10px 8px 9px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #ffffff;
-        color: #132a38;
+        background: var(--paper);
         text-align: center;
       }
-      .icon-tile img {
-        width: 44px;
-        height: 44px;
+      .icon-preview-btn {
+        display: grid;
+        place-items: center;
+        width: 66px;
+        height: 66px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #ffffff;
+        cursor: zoom-in;
+      }
+      .icon-preview-btn img {
+        width: 46px;
+        height: 46px;
         object-fit: contain;
       }
-      .icon-tile span {
-        font-size: 0.75rem;
+      .icon-label {
+        font-size: 0.8rem;
+        font-weight: 600;
         line-height: 1.25;
+        color: var(--ink);
         overflow-wrap: anywhere;
       }
+      .icon-id {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.7rem;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .icon-group-tag {
+        font-size: 0.67rem;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--code);
+        color: var(--muted);
+      }
+      .icon-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+        margin-top: auto;
+        padding-top: 2px;
+      }
       .empty {
-        padding: 40px 20px;
+        padding: 36px 20px;
         text-align: center;
         color: var(--muted);
         border: 1px dashed var(--line);
@@ -581,45 +985,113 @@
       }
       dialog {
         max-width: min(95vw, 1480px);
-        max-height: min(92vh, 900px);
-        padding: 14px;
+        max-height: min(92vh, 920px);
+        padding: 0;
         border: 1px solid var(--line);
         border-radius: 10px;
         background: var(--panel);
         color: var(--ink);
+        overflow: hidden;
+      }
+      dialog[open] {
+        display: flex;
+        flex-direction: column;
       }
       dialog::backdrop {
         background: rgba(12, 22, 26, 0.72);
       }
+      #viewer-dialog {
+        width: min(94vw, 980px);
+        height: min(88vh, 840px);
+      }
       .modal-head {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 14px;
-        margin-bottom: 10px;
+        gap: 10px 14px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+        flex-shrink: 0;
       }
-      dialog img {
+      .modal-title-group {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .zoom-body {
+        padding: 14px;
+        overflow: auto;
+        display: grid;
+        place-items: center;
+      }
+      #zoom img {
         display: block;
         max-width: 100%;
         max-height: 76vh;
         margin: 0 auto;
+        padding: 10px;
         background: #ffffff;
         border-radius: 6px;
         object-fit: contain;
       }
+      .dialog-body {
+        padding: 16px 18px;
+        overflow: auto;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      .dialog-body .code-dialog-pre {
+        white-space: pre;
+        overflow: auto;
+        max-height: none;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .dialog-body .guide-prose {
+        font-size: 0.94rem;
+        max-width: 82ch;
+      }
       button:focus-visible,
       input:focus-visible,
       select:focus-visible,
-      a:focus-visible {
+      a:focus-visible,
+      summary:focus-visible,
+      [tabindex]:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
       }
+      @media (max-width: 1180px) {
+        .route-grid[data-cols="3"] {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .route-grid[data-cols="3"] .route-switch {
+          display: flex;
+        }
+        .route-grid[data-cols="3"] .route-card:not(.selected) {
+          display: none;
+        }
+      }
       @media (max-width: 900px) {
         .toolbar {
-          grid-template-columns: 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .field:first-child {
+          grid-column: 1 / -1;
+        }
+        .field {
+          min-width: 0;
         }
         .layout {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
         }
         .sidebar {
           position: static;
@@ -629,6 +1101,25 @@
         }
         .nav-list {
           max-height: 15rem;
+        }
+      }
+      @media (max-width: 820px) {
+        .route-grid[data-cols="2"] .route-switch {
+          display: flex;
+        }
+        .route-grid[data-cols="2"] .route-card:not(.selected) {
+          display: none;
+        }
+        .route-grid[data-cols="2"],
+        .route-grid[data-cols="3"] {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .shell {
+          padding: 16px 12px 32px;
+        }
+        #viewer-dialog {
+          width: 96vw;
+          height: 90vh;
         }
       }
     </style>
@@ -642,7 +1133,7 @@
 
       <section class="toolbar" aria-label="Search and filter catalog">
         <div class="field">
-          <label for="search">Search names, reader questions, guidance, tags, or APIs</label>
+          <label for="search">Search diagrams, techniques, icons and APIs</label>
           <div class="search-wrap">
             <input
               id="search"
@@ -665,7 +1156,8 @@
           <label for="route">Authoring route</label>
           <select id="route">
             <option value="all">All routes</option>
-            <option value="plantuml">PlantUML</option>
+            <option value="native">Native PlantUML</option>
+            <option value="plantuml">PlantUML (Draw transfer)</option>
             <option value="js">JavaScript / TypeScript</option>
             <option value="both">Both PlantUML &amp; JS</option>
             <option value="js-only">JavaScript-only</option>
@@ -677,13 +1169,13 @@
       <div class="tabs" id="kind-tabs" role="group" aria-label="Catalog sections"></div>
 
       <div class="layout">
-        <aside class="sidebar">
-          <div class="sidebar-head">
+        <details class="sidebar" open>
+          <summary class="sidebar-head">
             <span>Catalog index</span>
             <span class="count" id="match-count" role="status"></span>
-          </div>
+          </summary>
           <nav class="nav-list" id="nav" aria-label="Matching catalog items"></nav>
-        </aside>
+        </details>
 
         <main id="stage">
           <div class="content-bar">
@@ -697,490 +1189,1124 @@
       </div>
     </div>
 
-    <dialog id="zoom">
+    <dialog id="zoom" aria-labelledby="zoom-title">
       <div class="modal-head">
-        <strong id="zoom-title"></strong>
-        <button type="button" id="zoom-close" class="btn-secondary">Close</button>
+        <div class="modal-title-group">
+          <strong id="zoom-title"></strong>
+          <span class="repo-path" id="zoom-path"></span>
+        </div>
+        <div class="modal-actions">
+          <span id="zoom-extra-actions" class="modal-actions"></span>
+          <button type="button" id="zoom-close" class="btn-secondary">Close</button>
+        </div>
       </div>
-      <img id="zoom-image" alt="" />
+      <div class="zoom-body">
+        <img id="zoom-image" alt="" />
+      </div>
+    </dialog>
+
+    <dialog id="viewer-dialog" aria-labelledby="viewer-title">
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <strong id="viewer-title"></strong>
+          <span class="repo-path" id="viewer-path"></span>
+        </div>
+        <div class="modal-actions">
+          <span id="viewer-extra-actions" class="modal-actions"></span>
+          <button type="button" id="viewer-close" class="btn-secondary">Close</button>
+        </div>
+      </div>
+      <div class="dialog-body" id="viewer-body"></div>
     </dialog>
 
     <script type="application/json" id="catalog-data">
       /* CATALOG_DATA */
     </script>
+    <script type="application/json" id="catalog-resources">
+      /* CATALOG_RESOURCES */
+    </script>
     <script>
-      const CATALOG = JSON.parse(document.getElementById("catalog-data").textContent);
-      const BASE = "../../";
-      const get = (id) => document.getElementById(id);
+      (() => {
+        "use strict";
 
-      function el(tag, cls, text) {
-        const node = document.createElement(tag);
-        if (cls) node.className = cls;
-        if (text !== undefined) node.textContent = text;
-        return node;
-      }
-
-      function repoHref(repoPath, anchor) {
-        return BASE + repoPath + (anchor ? "#" + anchor : "");
-      }
-
-      function link(text, repoPath, anchor) {
-        const a = el("a", "", text);
-        a.href = repoHref(repoPath, anchor);
-        a.target = "_blank";
-        a.rel = "noopener";
-        return a;
-      }
-
-      function badge(text, cls) {
-        return el("span", "badge " + cls, text);
-      }
-
-      function openZoom(title, src) {
-        get("zoom-title").textContent = title;
-        const img = get("zoom-image");
-        img.src = src;
-        img.alt = title;
-        get("zoom").showModal();
-      }
-
-      function decodeHash(raw) {
-        const stripped = raw.startsWith("#") ? raw.slice(1) : raw;
-        try {
-          return decodeURIComponent(stripped);
-        } catch {
-          return stripped;
+        if (window.self !== window.top) {
+          document.documentElement.classList.add("embedded");
         }
-      }
 
-      function clearUrlHash() {
-        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-      }
+        const get = (id) => document.getElementById(id);
+        const CATALOG = JSON.parse(get("catalog-data").textContent);
+        const RESOURCES = JSON.parse(get("catalog-resources").textContent);
+        const sidebar = document.querySelector(".sidebar");
+        const narrow = matchMedia("(max-width: 900px)");
+        sidebar.open = !narrow.matches;
+        narrow.addEventListener("change", () => { sidebar.open = !narrow.matches; });
 
-      function buildSearchText(parts) {
-        return parts.filter(Boolean).join(" ").toLowerCase();
-      }
+        const IS_STANDALONE = RESOURCES.mode === "standalone";
+        const CAN_FETCH = !IS_STANDALONE && ["http:", "https:"].includes(location.protocol);
+        const fetchedTextCache = new Map();
+        let renderGeneration = 0;
+        let dialogGeneration = 0;
 
-      const items = [
-        ...CATALOG.categories.map((item) => ({
-          id: "type:" + item.key,
-          hash: item.key,
-          kind: "category",
-          group: item.family,
-          name: item.name,
-          summary: item.readerQuestion,
-          searchText: buildSearchText([
-            item.key,
-            item.name,
-            item.family,
-            item.readerQuestion,
-            item.whenToUse,
-            ...item.examples.flatMap((ex) => [
-              ex.label,
-              ex.plantuml?.whenToUse,
-              ex.plantuml?.limits,
-              ex.js?.whenToUse,
-              ex.js?.limits,
-            ]),
-            ...item.apiHints,
-            ...item.tags,
-          ]),
-          apiHints: item.apiHints,
-          data: item,
-        })),
-        ...CATALOG.commonCases.map((item) => ({
-          id: "pattern:" + item.key,
-          hash: "pattern-" + item.key,
-          kind: "pattern",
-          group: "Common cases · " + item.group,
-          name: item.name,
-          summary: item.description,
-          searchText: buildSearchText([
-            item.key,
-            item.name,
-            item.group,
-            item.description,
-            ...item.apiHints,
-            ...item.tags,
-          ]),
-          apiHints: item.apiHints,
-          data: item,
-        })),
-        ...CATALOG.renderers.map((item) => ({
-          id: "renderer:" + item.key,
-          hash: "renderer-" + item.key,
-          kind: "renderer",
-          group: "Renderers & outputs",
-          name: item.name,
-          summary: item.summary,
-          searchText: buildSearchText([
-            item.key,
-            item.name,
-            item.kind,
-            item.summary,
-            ...item.themes,
-            ...item.bullets,
-            ...item.apiHints,
-            ...item.tags,
-          ]),
-          apiHints: item.apiHints,
-          data: item,
-        })),
-        ...CATALOG.libraries.map((item) => ({
-          id: "library:" + item.key,
-          hash: "library-" + item.key,
-          kind: "library",
-          group: "Libraries (v1)",
-          name: item.name,
-          summary: item.description,
-          searchText: buildSearchText([
-            item.key,
-            item.name,
-            item.description,
-            ...item.packs.flatMap((p) => [p.name, p.description, ...p.groups]),
-            ...item.themes.flatMap((t) => [t.name, t.summary]),
-            ...item.components.flatMap((c) => [c.name, c.kind, c.summary, ...c.props.map((p) => p.name)]),
-            ...item.examples.flatMap((e) => [e.name, e.summary]),
-            ...item.apiHints,
-            ...item.tags,
-          ]),
-          apiHints: item.apiHints,
-          data: item,
-        })),
-        ...CATALOG.customPacks.map((item) => ({
-          id: "pack:" + item.key,
-          hash: "pack-" + item.key,
-          kind: "pack",
-          group: "Custom icon packs",
-          name: item.name,
-          summary: item.description,
-          searchText: buildSearchText([
-            item.key,
-            item.pack,
-            item.name,
-            item.description,
-            ...item.groups,
-            ...(item.keywords || []),
-            ...item.apiHints,
-            ...item.tags,
-          ]),
-          apiHints: item.apiHints,
-          data: item,
-        })),
-      ];
+        function el(tag, cls, text) {
+          const node = document.createElement(tag);
+          if (cls) node.className = cls;
+          if (text !== undefined) node.textContent = text;
+          return node;
+        }
 
-      const state = {
-        query: "",
-        kind: "all",
-        family: "all",
-        route: "all",
-        selectedHash: "",
-      };
+        function resolveUrl(repoPath) {
+          if (!repoPath) return null;
+          if (RESOURCES.mode === "docs") return RESOURCES.base + repoPath;
+          return RESOURCES.urls[repoPath] ?? null;
+        }
 
-      const { counts } = CATALOG;
-      get("stats").textContent =
-        `${counts.categories} diagram categories · ${counts.commonCases} common-case patterns · ${counts.renderers} renderers · ${counts.libraries} Library v1 · ${counts.customPacks} custom packs`;
+        function resolveHref(repoPath, anchor) {
+          const url = resolveUrl(repoPath);
+          return url && anchor ? url + "#" + anchor : url;
+        }
 
-      const familySelect = get("family");
-      for (const family of CATALOG.families) {
-        const option = document.createElement("option");
-        option.value = family;
-        option.textContent = family;
-        familySelect.append(option);
-      }
+        function hasText(repoPath) {
+          return Object.hasOwn(RESOURCES.texts, repoPath);
+        }
 
-      const tabDefs = [
-        ["all", `All (${items.length})`],
-        ["category", `Diagram types (${counts.categories})`],
-        ["pattern", `Common cases (${counts.commonCases})`],
-        ["renderer", `Renderers & HTML/SVG (${counts.renderers})`],
-        ["library", `Libraries & Packs (${counts.libraries + counts.customPacks})`],
-      ];
+        function hasGuide(repoPath) {
+          return Object.hasOwn(RESOURCES.guides, repoPath);
+        }
 
-      function renderTabs() {
-        const container = get("kind-tabs");
-        container.replaceChildren();
-        for (const [value, label] of tabDefs) {
-          const btn = el("button", "tab", label);
-          btn.type = "button";
-          btn.setAttribute("aria-pressed", String(state.kind === value));
-          btn.onclick = () => {
-            state.kind = value;
-            if (value !== "all" && value !== "category") {
-              state.family = "all";
-              familySelect.value = "all";
+        function canFetchUrl(repoPath) {
+          return CAN_FETCH && Boolean(resolveUrl(repoPath));
+        }
+
+        function canOpenInDialog(repoPath) {
+          return hasGuide(repoPath) || hasText(repoPath) || canFetchUrl(repoPath);
+        }
+
+        function canLinkRaw(repoPath) {
+          if (IS_STANDALONE) return false;
+          const url = resolveUrl(repoPath);
+          return Boolean(url && !url.startsWith("data:"));
+        }
+
+        async function loadText(repoPath) {
+          if (hasText(repoPath)) return RESOURCES.texts[repoPath];
+          if (fetchedTextCache.has(repoPath)) return fetchedTextCache.get(repoPath);
+          if (!canFetchUrl(repoPath)) return null;
+          const url = resolveUrl(repoPath);
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const text = await response.text();
+          fetchedTextCache.set(repoPath, text);
+          return text;
+        }
+
+        function basenameOf(repoPath) {
+          return String(repoPath || "").split("/").pop() || "file";
+        }
+
+        function extensionOf(repoPath) {
+          const base = basenameOf(repoPath);
+          const dot = base.lastIndexOf(".");
+          return dot > 0 ? base.slice(dot + 1).toLowerCase() : "";
+        }
+
+        function mimeForPath(repoPath) {
+          const ext = extensionOf(repoPath);
+          if (ext === "json" || ext === "excalidraw") return "application/json;charset=utf-8";
+          if (ext === "md") return "text/markdown;charset=utf-8";
+          if (ext === "svg") return "image/svg+xml;charset=utf-8";
+          if (ext === "png") return "image/png";
+          if (ext === "mjs" || ext === "js" || ext === "cjs") return "text/javascript;charset=utf-8";
+          return "text/plain;charset=utf-8";
+        }
+
+        function disambiguatedFilename(prefix, repoPath) {
+          const base = basenameOf(repoPath);
+          if (!prefix) return base;
+          return base.startsWith(prefix + "-") || base.startsWith(prefix + ".") ? base : `${prefix}-${base}`;
+        }
+
+        function triggerBlobDownload(content, repoPath, downloadName) {
+          const blob = new Blob([content], { type: mimeForPath(repoPath || downloadName) });
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = downloadName || basenameOf(repoPath);
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+        }
+
+        function makeDownloadControl(label, repoPath, downloadName, cls = "action-link") {
+          const name = downloadName || basenameOf(repoPath);
+          if (hasText(repoPath)) {
+            const btn = el("button", cls, label);
+            btn.type = "button";
+            btn.onclick = () => triggerBlobDownload(RESOURCES.texts[repoPath], repoPath, name);
+            return btn;
+          }
+          const url = resolveUrl(repoPath);
+          if (url) {
+            const a = el("a", cls, label);
+            a.href = url;
+            a.download = name;
+            return a;
+          }
+          return null;
+        }
+
+        function makeRawLink(label, repoPath, anchor, cls = "action-link") {
+          if (!canLinkRaw(repoPath)) return null;
+          const href = resolveHref(repoPath, anchor);
+          if (!href) return null;
+          const a = el("a", cls, label);
+          a.href = href;
+          a.target = "_blank";
+          a.rel = "noopener";
+          return a;
+        }
+
+        function makeResourceControl(label, repoPath, { anchor = "", title = "", downloadName = "", preferGuide = true, cls = "action-link" } = {}) {
+          if (!repoPath) return null;
+          if (canOpenInDialog(repoPath)) {
+            const btn = el("button", cls, label);
+            btn.type = "button";
+            btn.onclick = () =>
+              openResourceDialog({
+                title: title || label,
+                repoPath,
+                anchor,
+                downloadName: downloadName || basenameOf(repoPath),
+                preferGuide,
+              });
+            return btn;
+          }
+          return makeRawLink(label, repoPath, anchor, cls);
+        }
+
+        function formatRepoPath(repoPath, anchor) {
+          const span = el("span", "repo-path");
+          const full = repoPath + (anchor ? "#" + anchor : "");
+          const segments = full.split("/");
+          segments.forEach((segment, index) => {
+            if (index > 0) span.append("/", document.createElement("wbr"));
+            span.append(segment);
+          });
+          return span;
+        }
+
+        function appendInlineFormatted(parent, text) {
+          const parts = String(text || "").split(/(`[^`]+`)/g);
+          for (const part of parts) {
+            if (part.length > 2 && part.startsWith("`") && part.endsWith("`")) {
+              parent.append(el("code", "", part.slice(1, -1)));
+            } else if (part) {
+              parent.append(document.createTextNode(part));
             }
-            state.selectedHash = "";
-            if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-            render();
-          };
-          container.append(btn);
+          }
         }
-      }
 
-      function matchesRoute(item, route) {
-        if (route === "all") return true;
-        if (item.kind === "category") {
-          const routes = item.data.routes;
-          if (route === "plantuml") return routes.includes("plantuml");
-          if (route === "js") return routes.includes("js");
-          if (route === "both") return routes.includes("plantuml") && routes.includes("js");
-          if (route === "js-only") return routes.length === 1 && routes[0] === "js";
-          if (route === "html") return Boolean(item.data.supportsHtmlExport);
+        function flashButtonText(button, temporaryLabel) {
+          if (!button) return;
+          const original = button.dataset.origLabel || button.textContent;
+          button.dataset.origLabel = original;
+          button.textContent = temporaryLabel;
+          clearTimeout(Number(button.dataset.flashTimer || 0));
+          const timer = setTimeout(() => {
+            button.textContent = original;
+          }, 1600);
+          button.dataset.flashTimer = String(timer);
         }
-        if (item.kind === "pattern") {
-          return route === "js" || route === "js-only" || route === "html";
-        }
-        if (item.kind === "renderer") {
-          if (route === "html") return item.data.key === "html-svg";
-          if (route === "both") return item.data.key === "excalidraw-export";
-          if (route === "plantuml") return item.data.key === "native-plantuml" || item.data.key === "excalidraw-export";
-          if (route === "js") return item.data.key !== "native-plantuml";
-          if (route === "js-only") return item.data.key === "html-svg";
-          return false;
-        }
-        if (item.kind === "library" || item.kind === "pack") {
-          return route === "js" || route === "js-only";
-        }
-        return false;
-      }
 
-      function filteredItems() {
-        const terms = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        return items.filter((item) => {
-          if (state.kind === "library") {
-            if (item.kind !== "library" && item.kind !== "pack") return false;
-          } else if (state.kind !== "all" && item.kind !== state.kind) {
+        async function copyText(text, button) {
+          try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+              await navigator.clipboard.writeText(text);
+              flashButtonText(button, "Copied");
+              return true;
+            }
+          } catch {
+            // Fall through to execCommand fallback.
+          }
+          try {
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.append(area);
+            area.select();
+            const ok = document.execCommand("copy");
+            area.remove();
+            flashButtonText(button, ok ? "Copied" : "Copy failed");
+            return ok;
+          } catch {
+            flashButtonText(button, "Copy failed");
             return false;
           }
-          if (state.family !== "all") {
-            if (item.kind !== "category" || item.data.family !== state.family) return false;
-          }
-          if (!matchesRoute(item, state.route)) return false;
-          for (const term of terms) {
-            if (!item.searchText.includes(term)) return false;
-          }
-          return true;
-        });
-      }
+        }
 
-      function makeApiChip(hint) {
-        const chip = el("button", "chip", hint);
-        chip.type = "button";
-        chip.title = `Filter catalog by "${hint}"`;
-        chip.onclick = (event) => {
-          event.stopPropagation();
-          state.query = hint;
-          state.kind = "all";
-          state.family = "all";
-          state.route = "all";
-          state.selectedHash = "";
-          get("search").value = hint;
-          get("family").value = "all";
-          get("route").value = "all";
-          if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-          render();
+        function renderTrustedGuideHtml(container, repoPath, anchor, { highlight = false } = {}) {
+          const prose = el("div", "guide-prose");
+          prose.innerHTML = RESOURCES.guides[repoPath];
+          container.replaceChildren(prose);
+          if (!anchor) return;
+          // Scope sections to their own pane. The same guide may appear in several columns.
+          const target = prose.querySelector(`[data-section="${CSS.escape(anchor)}"]`);
+          if (!target) return;
+          if (highlight) target.classList.add("anchor-hit");
+          requestAnimationFrame(() => {
+            const offset = target.getBoundingClientRect().top - container.getBoundingClientRect().top;
+            container.scrollTop = Math.max(0, container.scrollTop + offset - 8);
+          });
+        }
+
+        function getNativeEntry(sourcePath) {
+          return RESOURCES.native[sourcePath];
+        }
+
+        function getPackIcons(pack) {
+          return RESOURCES.icons[pack.manifestPath] ?? pack.sampleAssets;
+        }
+
+        function isJsPattern(pattern) {
+          return pattern.sourcePath.endsWith(".mjs");
+        }
+
+        function badge(text, cls) {
+          return el("span", "badge " + cls, text);
+        }
+
+        function openZoom({ title, src, repoPath = "", downloadName = "" }) {
+          if (!src) return;
+          get("zoom-title").textContent = title;
+          const pathNode = get("zoom-path");
+          pathNode.replaceChildren();
+          if (repoPath) pathNode.append(formatRepoPath(repoPath));
+
+          const extra = get("zoom-extra-actions");
+          extra.replaceChildren();
+          const dlName = downloadName || basenameOf(repoPath || "diagram.png");
+          if (repoPath && hasText(repoPath)) {
+            const btn = el("button", "btn-secondary", "Download");
+            btn.type = "button";
+            btn.onclick = () => triggerBlobDownload(RESOURCES.texts[repoPath], repoPath, dlName);
+            extra.append(btn);
+          } else {
+            const a = el("a", "btn-secondary", "Download");
+            a.href = src;
+            a.download = dlName;
+            extra.append(a);
+          }
+          const rawLink = makeRawLink("Raw file", repoPath, "", "btn-secondary");
+          if (rawLink) extra.append(rawLink);
+
+          const img = get("zoom-image");
+          img.src = src;
+          img.alt = title;
+          get("zoom").showModal();
+        }
+
+        function openResourceDialog({ title, repoPath, anchor = "", downloadName = "", preferGuide = true }) {
+          const dialog = get("viewer-dialog");
+          const body = get("viewer-body");
+          const extra = get("viewer-extra-actions");
+          const reqId = ++dialogGeneration;
+
+          get("viewer-title").textContent = title || basenameOf(repoPath);
+          const pathNode = get("viewer-path");
+          pathNode.replaceChildren(formatRepoPath(repoPath, anchor));
+          extra.replaceChildren();
+          body.replaceChildren();
+          body.scrollTop = 0;
+
+          const dlName = downloadName || basenameOf(repoPath);
+          const guideAvailable = preferGuide && hasGuide(repoPath);
+          let viewMode = guideAvailable ? "guide" : "text";
+          let resolvedText = hasText(repoPath) ? RESOURCES.texts[repoPath] : fetchedTextCache.get(repoPath) ?? null;
+
+          function renderDialogControls() {
+            extra.replaceChildren();
+            if (guideAvailable && (resolvedText !== null || canFetchUrl(repoPath))) {
+              const toggleBtn = el("button", "btn-secondary", viewMode === "guide" ? "Raw source" : "Rendered guide");
+              toggleBtn.type = "button";
+              toggleBtn.onclick = () => {
+                viewMode = viewMode === "guide" ? "text" : "guide";
+                renderDialogView();
+              };
+              extra.append(toggleBtn);
+            }
+            if (resolvedText !== null || canFetchUrl(repoPath)) {
+              const copyBtn = el("button", "btn-secondary", "Copy");
+              copyBtn.type = "button";
+              copyBtn.onclick = async () => {
+                try {
+                  const text = resolvedText !== null ? resolvedText : await loadText(repoPath);
+                  if (text !== null) {
+                    resolvedText = text;
+                    await copyText(text, copyBtn);
+                  }
+                } catch {
+                  flashButtonText(copyBtn, "Copy failed");
+                }
+              };
+              extra.append(copyBtn);
+            }
+            if (resolvedText !== null) {
+              const dlBtn = el("button", "btn-secondary", "Download");
+              dlBtn.type = "button";
+              dlBtn.onclick = () => triggerBlobDownload(resolvedText, repoPath, dlName);
+              extra.append(dlBtn);
+            } else {
+              const dlCtrl = makeDownloadControl("Download", repoPath, dlName, "btn-secondary");
+              if (dlCtrl) extra.append(dlCtrl);
+            }
+            const rawLink = makeRawLink("Raw file", repoPath, anchor, "btn-secondary");
+            if (rawLink) extra.append(rawLink);
+          }
+
+          function renderDialogView() {
+            renderDialogControls();
+            body.scrollTop = 0;
+            if (viewMode === "guide" && guideAvailable) {
+              renderTrustedGuideHtml(body, repoPath, anchor, { highlight: Boolean(anchor) });
+              return;
+            }
+            if (resolvedText !== null) {
+              const pre = el("pre", "code-dialog-pre", resolvedText);
+              pre.tabIndex = 0;
+              pre.setAttribute("aria-label", title || repoPath);
+              body.replaceChildren(pre);
+              return;
+            }
+            if (canFetchUrl(repoPath)) {
+              body.replaceChildren(el("p", "note-box", "Loading " + repoPath + "..."));
+              loadText(repoPath)
+                .then((text) => {
+                  if (reqId !== dialogGeneration) return;
+                  resolvedText = text;
+                  renderDialogView();
+                })
+                .catch((err) => {
+                  if (reqId !== dialogGeneration) return;
+                  const box = el("div", "empty");
+                  box.append(el("p", "", `Could not load ${repoPath} (${err.message}).`));
+                  const fallback = makeRawLink("Open file directly", repoPath, anchor, "btn-secondary");
+                  if (fallback) {
+                    const wrap = el("p");
+                    wrap.style.marginTop = "10px";
+                    wrap.append(fallback);
+                    box.append(wrap);
+                  }
+                  body.replaceChildren(box);
+                });
+              return;
+            }
+            const box = el("div", "empty");
+            box.append(el("p", "", "This file is not embedded in the current bundle."));
+            const direct = makeRawLink("Open file directly", repoPath, anchor, "btn-secondary");
+            if (direct) {
+              const wrap = el("p");
+              wrap.style.marginTop = "10px";
+              wrap.append(direct);
+              box.append(wrap);
+            }
+            body.replaceChildren(box);
+          }
+
+          if (!dialog.open) dialog.showModal();
+          renderDialogView();
+        }
+
+        function decodeHash(raw) {
+          const stripped = raw.startsWith("#") ? raw.slice(1) : raw;
+          try {
+            return decodeURIComponent(stripped);
+          } catch {
+            return stripped;
+          }
+        }
+
+        function clearUrlHash() {
+          if (location.hash) history.replaceState(null, "", location.href.split("#")[0]);
+        }
+
+        function buildSearchText(parts) {
+          return parts.filter(Boolean).join(" ").toLowerCase();
+        }
+
+        function packIconSearchTerms(pack) {
+          const icons = getPackIcons(pack);
+          return icons.flatMap((icon) => [icon.id, icon.label, icon.group, ...(icon.keywords || [])]);
+        }
+
+        const items = [
+          ...CATALOG.categories.map((item) => ({
+            id: "type:" + item.key,
+            hash: item.key,
+            kind: "category",
+            group: item.family,
+            name: item.name,
+            summary: item.readerQuestion,
+            searchText: buildSearchText([
+              item.key,
+              item.name,
+              item.family,
+              item.readerQuestion,
+              item.whenToUse,
+              ...item.examples.flatMap((ex) => [
+                ex.label,
+                ex.slug,
+                ex.plantuml?.whenToUse,
+                ex.plantuml?.limits,
+                ex.js?.whenToUse,
+                ex.js?.limits,
+              ]),
+              ...item.apiHints,
+              ...item.tags,
+            ]),
+            apiHints: item.apiHints,
+            data: item,
+          })),
+          ...CATALOG.commonCases.map((item) => ({
+            id: "pattern:" + item.key,
+            hash: "pattern-" + item.key,
+            kind: "pattern",
+            group: "Common cases · " + item.group,
+            name: item.name,
+            summary: item.description,
+            searchText: buildSearchText([
+              item.key,
+              item.name,
+              item.group,
+              item.description,
+              ...item.apiHints,
+              ...item.tags,
+            ]),
+            apiHints: item.apiHints,
+            data: item,
+          })),
+          ...CATALOG.renderers.map((item) => ({
+            id: "renderer:" + item.key,
+            hash: "renderer-" + item.key,
+            kind: "renderer",
+            group: "Renderers & outputs",
+            name: item.name,
+            summary: item.summary,
+            searchText: buildSearchText([
+              item.key,
+              item.name,
+              item.kind,
+              item.summary,
+              ...item.themes,
+              ...item.bullets,
+              ...item.apiHints,
+              ...item.tags,
+            ]),
+            apiHints: item.apiHints,
+            data: item,
+          })),
+          ...CATALOG.libraries.map((item) => ({
+            id: "library:" + item.key,
+            hash: "library-" + item.key,
+            kind: "library",
+            group: "Libraries (v1)",
+            name: item.name,
+            summary: item.description,
+            searchText: buildSearchText([
+              item.key,
+              item.name,
+              item.description,
+              ...item.packs.flatMap((p) => [p.name, p.description, ...(p.groups || []), ...packIconSearchTerms(p)]),
+              ...item.themes.flatMap((t) => [t.name, t.summary]),
+              ...item.components.flatMap((c) => [c.name, c.kind, c.summary, ...(c.props || []).map((p) => p.name)]),
+              ...item.examples.flatMap((e) => [e.name, e.summary]),
+              ...item.apiHints,
+              ...item.tags,
+            ]),
+            apiHints: item.apiHints,
+            data: item,
+          })),
+          ...CATALOG.customPacks.map((item) => ({
+            id: "pack:" + item.key,
+            hash: "pack-" + item.key,
+            kind: "pack",
+            group: "Custom icon packs",
+            name: item.name,
+            summary: item.description,
+            searchText: buildSearchText([
+              item.key,
+              item.pack,
+              item.name,
+              item.description,
+              ...item.groups,
+              ...(item.keywords || []),
+              ...packIconSearchTerms(item),
+              ...item.apiHints,
+              ...item.tags,
+            ]),
+            apiHints: item.apiHints,
+            data: item,
+          })),
+        ];
+
+        function itemHasNative(item) {
+          if (item.kind === "category") {
+            return item.data.examples.some((ex) => ex.plantuml && Boolean(getNativeEntry(ex.plantuml.sourcePath)));
+          }
+          return false;
+        }
+
+        const hasAnyNative = items.some(itemHasNative);
+
+        const state = {
+          query: "",
+          kind: "all",
+          family: "all",
+          route: "all",
+          selectedHash: "",
         };
-        return chip;
-      }
 
-      function miniBadgesFor(item) {
-        const wrap = el("span", "mini-badges");
-        if (item.kind === "category") {
-          if (item.data.routes.includes("plantuml")) wrap.append(el("span", "mini-badge b-puml", "PUML"));
-          if (item.data.routes.includes("js")) wrap.append(el("span", "mini-badge b-js", "JS"));
-        } else if (item.kind === "pattern") {
-          wrap.append(el("span", "mini-badge b-js", "JS"));
-        } else if (item.kind === "renderer") {
-          wrap.append(el("span", "mini-badge b-html", item.data.key === "html-svg" ? "HTML" : "OUT"));
-        } else if (item.kind === "library") {
-          wrap.append(el("span", "mini-badge b-lib", "LIB v1"));
-        } else if (item.kind === "pack") {
-          wrap.append(el("span", "mini-badge b-lib", "PACK"));
+        const { counts } = CATALOG;
+        const statsParts = [
+          `${counts.categories} diagram categories`,
+          `${counts.commonCases} common-case patterns`,
+          `${counts.renderers} renderers`,
+          `${counts.libraries} Library v1`,
+          `${counts.customPacks} custom packs`,
+        ];
+        if (hasAnyNative) statsParts.push("includes native PlantUML");
+        if (IS_STANDALONE) statsParts.push("offline bundle");
+        get("stats").textContent = statsParts.join(" · ");
+
+        const routeSelect = get("route");
+        const nativeOption = routeSelect.querySelector('option[value="native"]');
+        if (nativeOption && !hasAnyNative) {
+          nativeOption.disabled = true;
+          nativeOption.textContent = "Native PlantUML (unavailable)";
         }
-        return wrap;
-      }
 
-      function selectItem(hash) {
-        state.selectedHash = hash;
-        if (location.hash.slice(1) !== hash) location.hash = hash;
-        render();
-        if (get("stage").getBoundingClientRect().top < 0) {
-          get("stage").scrollIntoView({ block: "start" });
+        const familySelect = get("family");
+        for (const family of CATALOG.families) {
+          const option = document.createElement("option");
+          option.value = family;
+          option.textContent = family;
+          familySelect.append(option);
         }
-      }
 
-      function renderSidebar(visible) {
-        const nav = get("nav");
-        nav.replaceChildren();
-        get("match-count").textContent = `${visible.length} shown`;
-        let currentGroup = "";
-        for (const item of visible) {
-          if (item.group !== currentGroup) {
-            currentGroup = item.group;
-            nav.append(el("h3", "", currentGroup));
+        const tabDefs = [
+          ["all", `All (${items.length})`],
+          ["category", `Diagram types (${counts.categories})`],
+          ["pattern", `Common cases (${counts.commonCases})`],
+          ["renderer", `Renderers & HTML/SVG (${counts.renderers})`],
+          ["library", `Libraries & Packs (${counts.libraries + counts.customPacks})`],
+        ];
+
+        function renderTabs() {
+          const container = get("kind-tabs");
+          container.replaceChildren();
+          for (const [value, label] of tabDefs) {
+            const btn = el("button", "tab", label);
+            btn.type = "button";
+            btn.setAttribute("aria-pressed", String(state.kind === value));
+            btn.onclick = () => {
+              state.kind = value;
+              if (value !== "all" && value !== "category") {
+                state.family = "all";
+                familySelect.value = "all";
+              }
+              state.selectedHash = "";
+              clearUrlHash();
+              render();
+            };
+            container.append(btn);
           }
-          const a = el("a", "nav-item");
-          a.href = "#" + item.hash;
-          if (state.selectedHash === item.hash) a.setAttribute("aria-current", "page");
-          a.append(el("span", "", item.name), miniBadgesFor(item));
-          a.onclick = (event) => {
+        }
+
+        function matchesRoute(item, route) {
+          if (route === "all") return true;
+          if (item.kind === "category") {
+            const routes = item.data.routes;
+            if (route === "native") return itemHasNative(item);
+            if (route === "plantuml") return routes.includes("plantuml");
+            if (route === "js") return routes.includes("js");
+            if (route === "both") return routes.includes("plantuml") && routes.includes("js");
+            if (route === "js-only") return routes.length === 1 && routes[0] === "js";
+            if (route === "html") return Boolean(item.data.supportsHtmlExport);
+          }
+          if (item.kind === "pattern") {
+            const js = isJsPattern(item.data);
+            if (route === "plantuml") return !js;
+            if (route === "js") return js;
+            if (route === "js-only") return js;
+            if (route === "html") return Boolean(item.data.supportsHtmlExport);
+            return false;
+          }
+          if (item.kind === "renderer") {
+            if (route === "native") return hasAnyNative && item.data.key === "native-plantuml";
+            if (route === "html") return item.data.key === "html-svg";
+            if (route === "both") return item.data.key === "excalidraw-export";
+            if (route === "plantuml") return item.data.key === "native-plantuml" || item.data.key === "excalidraw-export";
+            if (route === "js") return item.data.key !== "native-plantuml";
+            if (route === "js-only") return item.data.key === "html-svg";
+            return false;
+          }
+          if (item.kind === "library" || item.kind === "pack") {
+            return route === "js" || route === "js-only";
+          }
+          return false;
+        }
+
+        function filteredItems() {
+          const terms = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+          return items.filter((item) => {
+            if (state.kind === "library") {
+              if (item.kind !== "library" && item.kind !== "pack") return false;
+            } else if (state.kind !== "all" && item.kind !== state.kind) {
+              return false;
+            }
+            if (state.family !== "all") {
+              if (item.kind !== "category" || item.data.family !== state.family) return false;
+            }
+            if (!matchesRoute(item, state.route)) return false;
+            for (const term of terms) {
+              if (!item.searchText.includes(term)) return false;
+            }
+            return true;
+          });
+        }
+
+        function makeApiChip(hint) {
+          const chip = el("button", "chip", hint);
+          chip.type = "button";
+          chip.title = `Filter catalog by "${hint}"`;
+          chip.onclick = (event) => {
+            event.stopPropagation();
+            state.query = hint;
+            state.kind = "all";
+            state.family = "all";
+            state.route = "all";
+            state.selectedHash = "";
+            get("search").value = hint;
+            familySelect.value = "all";
+            routeSelect.value = "all";
+            clearUrlHash();
+            render();
+          };
+          return chip;
+        }
+
+        function miniBadgesFor(item) {
+          const wrap = el("span", "mini-badges");
+          if (item.kind === "category") {
+            if (itemHasNative(item)) wrap.append(el("span", "mini-badge b-native", "NAT"));
+            if (item.data.routes.includes("plantuml")) wrap.append(el("span", "mini-badge b-puml", "PUML"));
+            if (item.data.routes.includes("js")) wrap.append(el("span", "mini-badge b-js", "JS"));
+          } else if (item.kind === "pattern") {
+            wrap.append(
+              isJsPattern(item.data)
+                ? el("span", "mini-badge b-js", "JS")
+                : el("span", "mini-badge b-puml", "PUML"),
+            );
+          } else if (item.kind === "renderer") {
+            wrap.append(el("span", "mini-badge b-html", item.data.key === "html-svg" ? "HTML" : "OUT"));
+          } else if (item.kind === "library") {
+            wrap.append(el("span", "mini-badge b-lib", "LIB v1"));
+          } else if (item.kind === "pack") {
+            wrap.append(el("span", "mini-badge b-lib", "PACK"));
+          }
+          return wrap;
+        }
+
+        function selectItem(hash) {
+          state.selectedHash = hash;
+          if (narrow.matches) sidebar.open = false;
+          if (decodeHash(location.hash) !== hash) location.hash = hash;
+          render();
+          if (narrow.matches || get("stage").getBoundingClientRect().top < 0) {
+            get("stage").scrollIntoView({ block: "start" });
+          }
+        }
+
+        function renderSidebar(visible) {
+          const nav = get("nav");
+          nav.replaceChildren();
+          get("match-count").textContent = `${visible.length} shown`;
+          let currentGroup = "";
+          let activeLink = null;
+          for (const item of visible) {
+            if (item.group !== currentGroup) {
+              currentGroup = item.group;
+              nav.append(el("h3", "", currentGroup));
+            }
+            const a = el("a", "nav-item");
+            a.href = "#" + item.hash;
+            if (state.selectedHash === item.hash) {
+              a.setAttribute("aria-current", "page");
+              activeLink = a;
+            }
+            a.append(el("span", "", item.name), miniBadgesFor(item));
+            a.onclick = (event) => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              selectItem(item.hash);
+            };
+            nav.append(a);
+          }
+          if (activeLink) {
+            const bounds = nav.getBoundingClientRect();
+            const target = activeLink.getBoundingClientRect();
+            if (target.top < bounds.top) nav.scrollTop += target.top - bounds.top;
+            else if (target.bottom > bounds.bottom) nav.scrollTop += target.bottom - bounds.bottom;
+          }
+        }
+
+        function renderBannerThumb(kicker, codeText, footerText) {
+          const banner = el("div", "renderer-banner");
+          banner.append(
+            el("span", "kicker", kicker),
+            el("code", "", codeText),
+            el("span", "card-family", footerText),
+          );
+          return banner;
+        }
+
+        function renderCard(item) {
+          const card = el("article", "card");
+          const thumb = el("div", "card-thumb");
+          thumb.onclick = () => selectItem(item.hash);
+
+          function image(path, label) {
+            const img = document.createElement("img");
+            img.src = resolveUrl(path);
+            img.alt = label;
+            img.loading = "lazy";
+            return img;
+          }
+          const data = item.data;
+          if (item.kind === "category" || item.kind === "pattern") {
+            thumb.append(image(data.primaryPngPath || data.pngPath, item.name));
+          } else if (item.kind === "renderer") {
+            thumb.classList.add("banner-thumb");
+            thumb.append(renderBannerThumb(data.kind, data.apiHints.slice(0, 3).join(" · "),
+              "Themes: " + data.themes.join(", ")));
+          } else {
+            const packs = item.kind === "library" ? data.packs : [data];
+            const samples = packs.flatMap((pack) => pack.sampleAssets).slice(0, 8);
+            if (samples.length) {
+              const strip = el("div", "icon-strip");
+              for (const asset of samples) strip.append(image(asset.path, asset.label));
+              thumb.append(strip);
+            } else if (item.kind === "library") {
+              thumb.classList.add("banner-thumb");
+              thumb.append(renderBannerThumb(
+                `Library v${data.schemaVersion}`,
+                data.components.map((c) => c.name).slice(0, 4).join(" · ") || data.name,
+                data.themes.length ? "Themes: " + data.themes.map((t) => t.name).join(", ") : data.description,
+              ));
+            }
+          }
+
+          const body = el("div", "card-body");
+          const top = el("div", "card-top");
+          top.append(el("span", "card-family", item.group), miniBadgesFor(item));
+
+          const title = el("h3", "card-title");
+          const titleLink = el("a", "", item.name);
+          titleLink.href = "#" + item.hash;
+          titleLink.onclick = (event) => {
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             selectItem(item.hash);
           };
-          nav.append(a);
-        }
-      }
+          title.append(titleLink);
 
-      function renderCard(item) {
-        const card = el("article", "card");
-        const thumb = el("div", "card-thumb");
-        thumb.onclick = () => selectItem(item.hash);
+          const desc = el("p", "card-desc", item.summary);
+          body.append(top, title, desc);
 
-        if (item.kind === "category" && item.data.primaryPngPath) {
-          const img = document.createElement("img");
-          img.src = repoHref(item.data.primaryPngPath);
-          img.alt = item.name;
-          img.loading = "lazy";
-          thumb.append(img);
-        } else if (item.kind === "pattern") {
-          const img = document.createElement("img");
-          img.src = repoHref(item.data.pngPath);
-          img.alt = item.name;
-          img.loading = "lazy";
-          thumb.append(img);
-        } else if (item.kind === "renderer") {
-          const banner = el("div", "renderer-banner");
-          banner.append(
-            el("span", "kicker", item.data.kind),
-            el("code", "", item.data.apiHints.slice(0, 3).join(" · ")),
-            el("span", "card-family", "Themes: " + item.data.themes.join(", ")),
-          );
-          thumb.style.padding = "0";
-          thumb.append(banner);
-        } else if (item.kind === "library") {
-          const strip = el("div", "icon-strip");
-          const samples = item.data.packs.flatMap((p) => p.sampleAssets).slice(0, 8);
-          for (const asset of samples) {
-            const img = document.createElement("img");
-            img.src = repoHref(asset.path);
-            img.alt = asset.label;
-            img.loading = "lazy";
-            strip.append(img);
+          if (item.apiHints.length) {
+            const chips = el("div", "chips");
+            for (const hint of item.apiHints.slice(0, 4)) chips.append(makeApiChip(hint));
+            body.append(chips);
           }
-          thumb.append(strip);
-        } else if (item.kind === "pack") {
-          const strip = el("div", "icon-strip");
-          for (const asset of item.data.sampleAssets.slice(0, 8)) {
-            const img = document.createElement("img");
-            img.src = repoHref(asset.path);
-            img.alt = asset.label;
-            img.loading = "lazy";
-            strip.append(img);
+
+          card.append(thumb, body);
+          return card;
+        }
+
+        function renderInlineSourcePanel(sourcePath, titleLabel, gen) {
+          const panel = el("div", "block-panel");
+          const head = el("div", "block-head");
+          const title = el("div", "block-title-wrap");
+          title.append(el("span", "block-title", titleLabel), formatRepoPath(sourcePath));
+          const tools = el("div", "block-tools");
+          const filename = basenameOf(sourcePath);
+          const open = makeResourceControl("Expand", sourcePath, { title: filename, cls: "btn-mini" });
+          if (open && canOpenInDialog(sourcePath)) tools.append(open);
+          const download = makeDownloadControl("Download", sourcePath, filename, "btn-mini");
+          if (download) tools.append(download);
+          const raw = makeRawLink("Raw", sourcePath, "", "btn-mini");
+          if (raw) tools.append(raw);
+          head.append(title, tools);
+          panel.append(head);
+          if (!canOpenInDialog(sourcePath)) return panel;
+          const pre = el("pre", "source-inline", "Loading…");
+          pre.tabIndex = 0;
+          pre.setAttribute("aria-label", `Source ${filename}`);
+          panel.append(pre);
+          loadText(sourcePath).then((text) => {
+            if (gen !== renderGeneration) return;
+            pre.textContent = text;
+            const copy = el("button", "btn-mini", "Copy");
+            copy.type = "button";
+            copy.onclick = () => copyText(text, copy);
+            tools.prepend(copy);
+          }).catch((err) => {
+            pre.textContent = `Could not load ${sourcePath} (${err.message}).`;
+          });
+          return panel;
+        }
+
+        function renderInlineGuidePanel(guideEntries, panelLabel) {
+          const availableEntries = guideEntries.filter(Boolean);
+          if (!availableEntries.length) return null;
+
+          const embeddedEntries = availableEntries.filter((entry) => hasGuide(entry.path));
+          if (!embeddedEntries.length) {
+            // If no pre-rendered HTML guide is present, link or open via dialog for the primary guide.
+            const primary = availableEntries[0];
+            if (!canOpenInDialog(primary.path) && !canLinkRaw(primary.path)) return null;
+            const panel = el("div", "block-panel");
+            const head = el("div", "block-head");
+            const titleWrap = el("div", "block-title-wrap");
+            titleWrap.append(el("span", "block-title", panelLabel || primary.label), formatRepoPath(primary.path, primary.anchor));
+            const tools = el("div", "block-tools");
+            for (const entry of availableEntries) {
+              const ctrl = makeResourceControl(entry.label, entry.path, {
+                anchor: entry.anchor || "",
+                title: entry.title || entry.label,
+                cls: "btn-mini",
+              });
+              if (ctrl) tools.append(ctrl);
+            }
+            head.append(titleWrap, tools);
+            panel.append(head);
+            return panel;
           }
-          thumb.append(strip);
+
+          let activeIndex = 0;
+          const panel = el("div", "block-panel");
+          const head = el("div", "block-head");
+          const titleWrap = el("div", "block-title-wrap");
+          const titleEl = el("span", "block-title", panelLabel || "Packaged reference");
+          const pathHolder = el("span");
+          titleWrap.append(titleEl, pathHolder);
+          const tools = el("div", "block-tools");
+          head.append(titleWrap, tools);
+
+          const tabBar = embeddedEntries.length > 1 ? el("div", "pill-row") : null;
+          const bodyBox = el("div", "guide-inline");
+          bodyBox.tabIndex = 0;
+
+          function renderActiveGuide() {
+            const current = embeddedEntries[activeIndex];
+            pathHolder.replaceChildren(formatRepoPath(current.path, current.anchor));
+            bodyBox.setAttribute("aria-label", current.title || current.label);
+            bodyBox.scrollTop = 0;
+            renderTrustedGuideHtml(bodyBox, current.path, current.anchor, { highlight: Boolean(current.anchor) });
+
+            tools.replaceChildren();
+            const expandBtn = el("button", "btn-mini", "Expand");
+            expandBtn.type = "button";
+            expandBtn.onclick = () =>
+              openResourceDialog({
+                title: current.title || current.label,
+                repoPath: current.path,
+                anchor: current.anchor || "",
+                downloadName: current.downloadName || basenameOf(current.path),
+                preferGuide: true,
+              });
+            tools.append(expandBtn);
+
+            if (hasText(current.path)) {
+              const dlBtn = el("button", "btn-mini", "Download .md");
+              dlBtn.type = "button";
+              dlBtn.onclick = () =>
+                triggerBlobDownload(
+                  RESOURCES.texts[current.path],
+                  current.path,
+                  current.downloadName || basenameOf(current.path),
+                );
+              tools.append(dlBtn);
+            } else {
+              const dlCtrl = makeDownloadControl(
+                "Download .md",
+                current.path,
+                current.downloadName || basenameOf(current.path),
+                "btn-mini",
+              );
+              if (dlCtrl) tools.append(dlCtrl);
+            }
+            const raw = makeRawLink("Raw", current.path, current.anchor || "", "btn-mini");
+            if (raw) tools.append(raw);
+
+            if (tabBar) {
+              tabBar.replaceChildren();
+              embeddedEntries.forEach((entry, idx) => {
+                const btn = el("button", "btn-mini", entry.shortLabel || entry.label);
+                btn.type = "button";
+                btn.setAttribute("aria-pressed", String(idx === activeIndex));
+                btn.onclick = () => {
+                  activeIndex = idx;
+                  renderActiveGuide();
+                };
+                tabBar.append(btn);
+              });
+            }
+          }
+
+          panel.append(head);
+          if (tabBar) panel.append(tabBar);
+          panel.append(bodyBox);
+          renderActiveGuide();
+          return panel;
         }
 
-        const body = el("div", "card-body");
-        const top = el("div", "card-top");
-        top.append(el("span", "card-family", item.group), miniBadgesFor(item));
+        function renderRouteCard(routeKey, route, variantLabel, downloadPrefix, gen) {
+          const { pngPath, scenePath, sourcePath, command, whenToUse, limits, pagePath: walkthroughPath } = route;
+          const native = routeKey === "native";
+          const js = routeKey === "js";
+          const [heading, caption] = {
+            native: ["Native PlantUML", "PNG rendered directly by PlantUML"],
+            draw: ["PlantUML (Draw transfer)", "PlantUML transferred to editable Excalidraw"],
+            js: ["JavaScript / TypeScript", "Programmatic Excalidraw scene"],
+          }[routeKey];
+          const commandPurpose = native ? "render PNG" : js && !route.writesPng ? "Excalidraw scene" : "scene and PNG";
+          const guides = [{
+            label: native ? "Native PNG guide" : route.guideAnchor ? "Guide section" : "Reference",
+            path: route.guidePath,
+            anchor: route.guideAnchor,
+            title: `${variantLabel} · ${heading} guide`,
+          }];
+          if (native) guides.push({ label: "Type reference", path: route.referencePath });
+          const card = el("section", "route-card");
+          card.dataset.route = routeKey;
+          card.setAttribute("aria-label", heading);
 
-        const title = el("h3", "card-title");
-        const titleLink = el("a", "", item.name);
-        titleLink.href = "#" + item.hash;
-        titleLink.onclick = (event) => {
-          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          selectItem(item.hash);
-        };
-        title.append(titleLink);
+          const head = el("header", "route-head");
+          head.append(el("h4", "", heading));
+          if (caption) head.append(el("p", "route-caption", caption));
+          card.append(head);
 
-        const desc = el("p", "card-desc", item.summary);
-        body.append(top, title, desc);
-
-        if (item.apiHints.length) {
-          const chips = el("div", "chips");
-          for (const hint of item.apiHints.slice(0, 4)) chips.append(makeApiChip(hint));
-          body.append(chips);
-        }
-
-        card.append(thumb, body);
-        return card;
-      }
-
-      function renderCategoryDetail(cat) {
-        const detail = el("article", "detail");
-        const head = el("div", "detail-head");
-        const left = el("div");
-        left.append(el("p", "card-family", cat.family), el("h2", "", cat.name));
-        const badges = el("div", "chips");
-        if (cat.routes.includes("plantuml")) badges.append(badge("PlantUML", "b-puml"));
-        if (cat.routes.includes("js")) badges.append(badge("JavaScript / TS", "b-js"));
-        if (cat.supportsHtmlExport) badges.append(badge("HTML/SVG compatible", "b-html"));
-        head.append(left, badges);
-
-        const meta = el("div", "detail-meta");
-        const q = el("p");
-        q.append(el("strong", "", "Reader's question: "), cat.readerQuestion);
-        const w = el("p");
-        w.append(el("strong", "", "When to use it: "), cat.whenToUse);
-        meta.append(q, w);
-        if (cat.apiHints.length) {
-          const chips = el("div", "chips");
-          for (const hint of cat.apiHints) chips.append(makeApiChip(hint));
-          meta.append(chips);
-        }
-        detail.append(head, meta);
-
-        for (const example of cat.examples) {
-          const sec = el("section", "variant-section");
-          if (cat.examples.length > 1) sec.append(el("h3", "variant-title", example.label));
-          const routeGrid = el("div", "route-grid");
-          for (const [routeKey, label] of [
-            ["plantuml", "PlantUML route"],
-            ["js", "JavaScript / TypeScript route"],
-          ]) {
-            const route = example[routeKey];
-            if (!route) continue;
-            const rc = el("section", "route-card");
-            rc.dataset.route = routeKey;
-            rc.append(el("h4", "", label));
-
-            const pngUrl = repoHref(route.pngPath);
-            const variantLabel = cat.examples.length > 1 ? `${cat.name} · ${example.label}` : cat.name;
+          const pngSrc = resolveUrl(pngPath);
+          const pngDownloadName = disambiguatedFilename(downloadPrefix, pngPath);
+          const fullTitle = `${variantLabel} · ${heading}`;
+          if (pngSrc) {
             const previewBtn = el("button", "preview-btn");
             previewBtn.type = "button";
-            previewBtn.setAttribute("aria-label", `Zoom ${variantLabel} (${label})`);
-            previewBtn.onclick = () => openZoom(`${variantLabel} · ${label}`, pngUrl);
+            previewBtn.setAttribute("aria-label", `Zoom image — ${fullTitle}`);
+            previewBtn.onclick = () =>
+              openZoom({
+                title: fullTitle,
+                src: pngSrc,
+                repoPath: pngPath,
+                downloadName: pngDownloadName,
+              });
             const img = document.createElement("img");
-            img.src = pngUrl;
-            img.alt = `${variantLabel} — ${label}`;
+            img.src = pngSrc;
+            img.alt = fullTitle;
             previewBtn.append(img);
+            card.append(previewBtn);
+          } else {
+            card.append(el("div", "preview-fallback", "Preview image unavailable in this bundle."));
+          }
 
-            const links = el("div", "link-row");
-            links.append(
-              link("Walkthrough", route.pagePath),
-              link("Reference", route.guidePath),
-              link("Source", route.sourcePath),
-              link("Scene (.excalidraw)", route.scenePath),
-              link("PNG", route.pngPath),
+          // Action links bar
+          const links = el("div", "link-row");
+          const pngDl = makeDownloadControl("Download PNG", pngPath, pngDownloadName, "action-link");
+          if (pngDl) links.append(pngDl);
+
+          if (routeKey !== "native" && scenePath) {
+            const sceneDl = makeDownloadControl(
+              "Scene (.excalidraw)",
+              scenePath,
+              disambiguatedFilename(downloadPrefix, scenePath),
+              "action-link",
             );
+            if (sceneDl) links.append(sceneDl);
+          }
 
-            const cmd = el("pre", "", route.command);
-            rc.append(previewBtn, links, cmd);
+          if (sourcePath) {
+            const ext = extensionOf(sourcePath);
+            const srcDl = makeDownloadControl(
+              ext ? `Source (.${ext})` : "Source",
+              sourcePath,
+              basenameOf(sourcePath),
+              "action-link",
+            );
+            if (srcDl) links.append(srcDl);
+          }
 
-            if (route.whenToUse && route.whenToUse !== cat.whenToUse) {
-              const routeUse = el("p", "note-box");
-              routeUse.append(el("strong", "", "Route guidance: "), route.whenToUse);
-              rc.append(routeUse);
+          if (walkthroughPath) {
+            const wt = makeResourceControl("Walkthrough", walkthroughPath, {
+              title: `${variantLabel} · Walkthrough`,
+              cls: "action-link",
+            });
+            if (wt) links.append(wt);
+          }
+
+          for (const g of guides || []) {
+            if (!g || !g.path) continue;
+            const gCtrl = makeResourceControl(g.label, g.path, {
+              anchor: g.anchor || "",
+              title: g.title || `${variantLabel} · ${g.label}`,
+              downloadName: g.downloadName || basenameOf(g.path),
+              cls: "action-link",
+            });
+            if (gCtrl) links.append(gCtrl);
+          }
+
+          if (links.childNodes.length) card.append(links);
+
+          // Command block
+          if (command) {
+            const cmdBlock = el("div", "block-panel");
+            const cmdHead = el("div", "block-head");
+            cmdHead.append(
+              el("span", "block-title", commandPurpose ? `Command (${commandPurpose})` : "Command"),
+            );
+            const cmdTools = el("div", "block-tools");
+            const copyCmd = el("button", "btn-mini", "Copy command");
+            copyCmd.type = "button";
+            copyCmd.onclick = () => copyText(command, copyCmd);
+            cmdTools.append(copyCmd);
+            cmdHead.append(cmdTools);
+
+            const pre = el("pre", "command-pre", command);
+            pre.tabIndex = 0;
+            pre.setAttribute("aria-label", `Command for ${fullTitle}`);
+            cmdBlock.append(cmdHead, pre);
+
+            if (native) {
+              cmdBlock.append(el("p", "note-box", `Run beside the downloaded ${basenameOf(sourcePath)} file.`));
             }
-            if (route.limits) {
-              const lim = el("p", "note-box");
-              lim.append(el("strong", "", "Limits: "), route.limits);
-              rc.append(lim);
-            }
-            if (routeKey === "js") {
+            if (js && !route.writesPng) {
+              const noPng = el("p", "note-box");
+              noPng.append(
+                "This script writes an ",
+                el("code", "", ".excalidraw"),
+                " scene without rendering a PNG. Export PNG via ",
+                el("code", "", "scene.export(outDir)"),
+                ", or pure-Node interactive HTML/SVG via ",
+                el("code", "", "scene.writeHtml(path)"),
+                " or ",
+                el("code", "", "scene.toHtml()"),
+                ".",
+              );
+              cmdBlock.append(noPng);
+            } else if (js) {
               const htmlNote = el("p", "note-box");
               htmlNote.append(
                 "Also exportable to zero-Chromium interactive HTML/SVG via ",
@@ -1189,319 +2315,760 @@
                 el("code", "", "scene.toHtml()"),
                 ".",
               );
-              rc.append(htmlNote);
+              cmdBlock.append(htmlNote);
             }
-            routeGrid.append(rc);
+            card.append(cmdBlock);
           }
-          sec.append(routeGrid);
-          detail.append(sec);
-        }
-        return detail;
-      }
 
-      function renderPatternDetail(pattern) {
-        const detail = el("article", "detail");
-        const head = el("div", "detail-head");
-        const left = el("div");
-        left.append(el("p", "card-family", "Common-case pattern · " + pattern.group), el("h2", "", pattern.name));
-        const badges = el("div", "chips");
-        badges.append(pattern.supportsHtmlExport ? badge("JavaScript / TS", "b-js") : badge("PlantUML", "b-plantuml"));
-        head.append(left, badges);
-
-        const meta = el("div", "detail-meta");
-        meta.append(el("p", "", pattern.description));
-        if (pattern.apiHints.length) {
-          const chips = el("div", "chips");
-          for (const hint of pattern.apiHints) chips.append(makeApiChip(hint));
-          meta.append(chips);
-        }
-        detail.append(head, meta);
-
-        const sec = el("section", "variant-section");
-        const rc = el("section", "route-card");
-        rc.dataset.route = pattern.supportsHtmlExport ? "js" : "plantuml";
-        const pngUrl = repoHref(pattern.pngPath);
-        const previewBtn = el("button", "preview-btn");
-        previewBtn.type = "button";
-        previewBtn.onclick = () => openZoom(pattern.name, pngUrl);
-        const img = document.createElement("img");
-        img.src = pngUrl;
-        img.alt = pattern.name;
-        previewBtn.append(img);
-
-        const links = el("div", "link-row");
-        links.append(
-          link("Guide section", pattern.guidePath, pattern.guideAnchor),
-          link("Source", pattern.sourcePath),
-          ...(pattern.scenePath ? [link("Scene (.excalidraw)", pattern.scenePath)] : []),
-          link("PNG", pattern.pngPath),
-        );
-
-        rc.append(previewBtn, links, el("pre", "", pattern.command));
-        sec.append(rc);
-        detail.append(sec);
-        return detail;
-      }
-
-      function renderRendererDetail(renderer) {
-        const detail = el("article", "detail");
-        const head = el("div", "detail-head");
-        const left = el("div");
-        left.append(el("p", "card-family", renderer.kind), el("h2", "", renderer.name));
-        const badges = el("div", "chips");
-        for (const theme of renderer.themes) badges.append(badge(theme, "b-html"));
-        head.append(left, badges);
-
-        const meta = el("div", "detail-meta");
-        meta.append(el("p", "", renderer.summary));
-        const links = el("div", "link-row");
-        links.append(link("Skill guide", renderer.guidePath, renderer.guideAnchor));
-        if (renderer.contractPath) links.append(link("Package contract", renderer.contractPath));
-        meta.append(links);
-
-        if (renderer.apiHints.length) {
-          const chips = el("div", "chips");
-          for (const hint of renderer.apiHints) chips.append(makeApiChip(hint));
-          meta.append(chips);
-        }
-        detail.append(head, meta);
-
-        const sec = el("section", "variant-section");
-        sec.append(el("h3", "variant-title", "Key capabilities"));
-        const ul = document.createElement("ul");
-        for (const bullet of renderer.bullets) {
-          const li = document.createElement("li");
-          li.textContent = bullet;
-          ul.append(li);
-        }
-        sec.append(ul);
-        detail.append(sec);
-        return detail;
-      }
-
-      function renderLibraryDetail(lib) {
-        const detail = el("article", "detail");
-        const head = el("div", "detail-head");
-        const left = el("div");
-        left.append(
-          el("p", "card-family", `Locus Draw Library v${lib.schemaVersion} · ${lib.version}`),
-          el("h2", "", lib.name),
-        );
-        const badges = el("div", "chips");
-        badges.append(badge("Library v1", "b-lib"));
-        for (const pack of lib.packs) badges.append(badge(`${pack.name} (${pack.assetCount} icons)`, "b-html"));
-        head.append(left, badges);
-
-        const meta = el("div", "detail-meta");
-        meta.append(el("p", "", lib.description));
-        const links = el("div", "link-row");
-        links.append(link("library.json", lib.manifestPath));
-        if (lib.guidancePath) links.append(link("SKILL.md", lib.guidancePath));
-        if (lib.readmePath) links.append(link("README.md", lib.readmePath));
-        for (const ex of lib.examples) links.append(link(`Example: ${ex.name}`, ex.path));
-        meta.append(links);
-        if (lib.apiHints.length) {
-          const chips = el("div", "chips");
-          for (const hint of lib.apiHints) chips.append(makeApiChip(hint));
-          meta.append(chips);
-        }
-        detail.append(head, meta);
-
-        if (lib.components.length) {
-          const sec = el("section", "variant-section");
-          sec.append(el("h3", "variant-title", "Components"));
-          const table = el("table", "detail-table");
-          table.innerHTML =
-            "<thead><tr><th>Component</th><th>Kind</th><th>Summary</th><th>Returns</th></tr></thead>";
-          const tbody = document.createElement("tbody");
-          for (const comp of lib.components) {
-            const tr = document.createElement("tr");
-            const nameTd = document.createElement("td");
-            nameTd.append(el("code", "", comp.name));
-            tr.append(
-              nameTd,
-              el("td", "", comp.kind),
-              el("td", "", comp.summary),
-              el("td", "", comp.returns),
-            );
-            tbody.append(tr);
+          // Route guidance and limits
+          if (whenToUse) {
+            const routeUse = el("p", "note-box");
+            routeUse.append(el("strong", "", "Route guidance: "));
+            appendInlineFormatted(routeUse, whenToUse);
+            card.append(routeUse);
           }
-          table.append(tbody);
-          sec.append(table);
-          detail.append(sec);
+          if (limits) {
+            const lim = el("p", "note-box");
+            lim.append(el("strong", "", "Limits: "));
+            appendInlineFormatted(lim, limits);
+            card.append(lim);
+          }
+
+          // Inline source block
+          if (sourcePath) {
+            card.append(renderInlineSourcePanel(sourcePath, "Source", gen));
+          }
+
+          // Inline guide block
+          const guidePanel = renderInlineGuidePanel(guides || [], "Packaged reference");
+          if (guidePanel) card.append(guidePanel);
+
+          return card;
         }
 
-        if (lib.themes.length) {
+        function renderCategoryDetail(cat, gen) {
+          const detail = el("article", "detail");
+          const head = el("div", "detail-head");
+          const left = el("div");
+          left.append(el("p", "card-family", cat.family), el("h2", "", cat.name));
+          const badges = el("div", "chips");
+          const catHasNative = cat.examples.some(
+            (ex) => ex.plantuml && Boolean(getNativeEntry(ex.plantuml.sourcePath)),
+          );
+          if (catHasNative) badges.append(badge("Native PlantUML", "b-native"));
+          if (cat.routes.includes("plantuml")) badges.append(badge("PlantUML", "b-puml"));
+          if (cat.routes.includes("js")) badges.append(badge("JavaScript / TS", "b-js"));
+          if (cat.supportsHtmlExport) badges.append(badge("HTML/SVG compatible", "b-html"));
+          head.append(left, badges);
+
+          const meta = el("div", "detail-meta");
+          const q = el("p");
+          q.append(el("strong", "", "Reader's question: "));
+          appendInlineFormatted(q, cat.readerQuestion);
+          const guidance = el("details");
+          const text = el("p");
+          appendInlineFormatted(text, cat.whenToUse);
+          guidance.append(el("summary", "", "When to use it"), text);
+          meta.append(q, guidance);
+          if (cat.apiHints.length) {
+            const chips = el("div", "chips");
+            for (const hint of cat.apiHints) chips.append(makeApiChip(hint));
+            meta.append(chips);
+          }
+          detail.append(head, meta);
+
+          for (const example of cat.examples) {
+            const sec = el("section", "variant-section");
+            if (cat.examples.length > 1) sec.append(el("h3", "variant-title", example.label));
+            const variantLabel = cat.examples.length > 1 ? `${cat.name} · ${example.label}` : cat.name;
+            const columns = [];
+            const { plantuml, js } = example;
+            const native = plantuml && getNativeEntry(plantuml.sourcePath);
+            if (native) {
+              const original = { ...native, sourcePath: plantuml.sourcePath, referencePath: plantuml.guidePath,
+                pagePath: plantuml.pagePath };
+              columns.push(renderRouteCard("native", original, variantLabel, example.slug, gen));
+            }
+            for (const [key, route] of [["draw", plantuml], ["js", js]]) {
+              if (!route) continue;
+              const whenToUse = route.whenToUse === cat.whenToUse ? "" : route.whenToUse;
+              columns.push(renderRouteCard(key, { ...route, whenToUse }, variantLabel, example.slug, gen));
+            }
+
+            const grid = el("div", "route-grid");
+            grid.dataset.cols = String(columns.length);
+            if (columns.length > 1) {
+              const row = el("div", "route-switch pill-row");
+              row.setAttribute("role", "group");
+              row.setAttribute("aria-label", "Compare previews");
+              for (const column of columns) {
+                const label = { native: "Native", draw: "Draw transfer", js: "JavaScript" }[column.dataset.route];
+                const button = el("button", "tab compact", label);
+                button.type = "button";
+                button.onclick = () => {
+                  for (const c of columns) c.classList.toggle("selected", c === column);
+                  for (const b of row.children) b.setAttribute("aria-pressed", String(b === button));
+                };
+                row.append(button);
+              }
+              row.firstElementChild.click();
+              grid.append(row);
+            }
+            grid.append(...columns);
+            sec.append(grid);
+            detail.append(sec);
+          }
+          return detail;
+        }
+
+        function renderPatternDetail(pattern, gen) {
+          const detail = el("article", "detail");
+          const head = el("div", "detail-head");
+          const left = el("div");
+          left.append(
+            el("p", "card-family", "Common-case pattern · " + pattern.group),
+            el("h2", "", pattern.name),
+          );
+          const js = isJsPattern(pattern);
+          const badges = el("div", "chips");
+          badges.append(js ? badge("JavaScript / TS", "b-js") : badge("PlantUML", "b-puml"));
+          if (pattern.supportsHtmlExport) badges.append(badge("HTML/SVG compatible", "b-html"));
+          head.append(left, badges);
+
+          const meta = el("div", "detail-meta");
+          const desc = el("p");
+          appendInlineFormatted(desc, pattern.description);
+          meta.append(desc);
+          if (!pattern.scenePath) {
+            meta.append(el("p", "note-box", "Run this starter to create an editable scene. The catalog includes its source and PNG."));
+          }
+          if (pattern.apiHints.length) {
+            const chips = el("div", "chips");
+            for (const hint of pattern.apiHints) chips.append(makeApiChip(hint));
+            meta.append(chips);
+          }
+          detail.append(head, meta);
+
           const sec = el("section", "variant-section");
-          sec.append(el("h3", "variant-title", "Themes"));
-          const ul = document.createElement("ul");
-          for (const theme of lib.themes) {
+          sec.append(renderRouteCard(js ? "js" : "draw", pattern, pattern.name, pattern.key, gen));
+          detail.append(sec);
+          return detail;
+        }
+
+        function renderRendererDetail(renderer) {
+          const detail = el("article", "detail");
+          const head = el("div", "detail-head");
+          const left = el("div");
+          left.append(el("p", "card-family", renderer.kind), el("h2", "", renderer.name));
+          const badges = el("div", "chips");
+          for (const theme of renderer.themes) badges.append(badge(theme, "b-html"));
+          head.append(left, badges);
+
+          const meta = el("div", "detail-meta");
+          const summary = el("p");
+          appendInlineFormatted(summary, renderer.summary);
+          meta.append(summary);
+
+          const links = el("div", "link-row");
+          const guideCtrl = makeResourceControl("Skill guide", renderer.guidePath, {
+            anchor: renderer.guideAnchor || "",
+            title: `${renderer.name} · Skill guide`,
+          });
+          if (guideCtrl) links.append(guideCtrl);
+          if (renderer.contractPath) {
+            const contractCtrl = makeResourceControl("Package contract", renderer.contractPath, {
+              title: `${renderer.name} · Package contract`,
+            });
+            if (contractCtrl) links.append(contractCtrl);
+          }
+          if (links.childNodes.length) meta.append(links);
+
+          if (renderer.apiHints.length) {
+            const chips = el("div", "chips");
+            for (const hint of renderer.apiHints) chips.append(makeApiChip(hint));
+            meta.append(chips);
+          }
+          detail.append(head, meta);
+
+          const sec = el("section", "variant-section");
+          sec.append(el("h3", "variant-title", "Key capabilities"));
+          const ul = el("ul", "detail-list");
+          for (const bullet of renderer.bullets) {
             const li = document.createElement("li");
-            li.append(el("code", "", theme.name), " — ", theme.summary, " (", link(theme.module, theme.module), ")");
+            appendInlineFormatted(li, bullet);
             ul.append(li);
           }
           sec.append(ul);
           detail.append(sec);
-        }
 
-        for (const pack of lib.packs) {
-          const sec = el("section", "variant-section");
-          sec.append(
-            el("h3", "variant-title", `Pack: ${pack.name} (${pack.assetCount} assets)`),
-            el("p", "note-box", pack.description),
-          );
-          const gallery = el("div", "icon-gallery");
-          for (const asset of pack.sampleAssets) {
-            const tile = el("div", "icon-tile");
-            const img = document.createElement("img");
-            img.src = repoHref(asset.path);
-            img.alt = asset.label;
-            tile.append(img, el("span", "", asset.label));
-            gallery.append(tile);
+          if (renderer.guidePath && hasGuide(renderer.guidePath)) {
+            const guideSec = el("section", "variant-section");
+            guideSec.append(el("h3", "variant-title", "Skill guide excerpt"));
+            const guidePanel = renderInlineGuidePanel(
+              [
+                {
+                  label: "Skill guide",
+                  path: renderer.guidePath,
+                  anchor: renderer.guideAnchor || "",
+                  title: `${renderer.name} · Skill guide`,
+                },
+              ],
+              "Authoring guide",
+            );
+            if (guidePanel) {
+              guideSec.append(guidePanel);
+              detail.append(guideSec);
+            }
           }
-          sec.append(gallery);
-          detail.append(sec);
-        }
-        return detail;
-      }
 
-      function renderPackDetail(pack) {
-        const detail = el("article", "detail");
-        const head = el("div", "detail-head");
-        const left = el("div");
-        left.append(
-          el("p", "card-family", `Custom asset pack · ${pack.assetCount} SVG icons`),
-          el("h2", "", pack.name),
-        );
-        const badges = el("div", "chips");
-        badges.append(badge(`pack: ${pack.pack}`, "b-lib"));
-        for (const group of pack.groups) badges.append(badge(group, "b-puml"));
-        head.append(left, badges);
-
-        const meta = el("div", "detail-meta");
-        meta.append(el("p", "", pack.description));
-        const links = el("div", "link-row");
-        links.append(link("manifest.json", pack.manifestPath));
-        if (pack.readmePath) links.append(link("README.md", pack.readmePath));
-        meta.append(links);
-        if (pack.apiHints.length) {
-          const chips = el("div", "chips");
-          for (const hint of pack.apiHints) chips.append(makeApiChip(hint));
-          meta.append(chips);
-        }
-        detail.append(head, meta);
-
-        const sec = el("section", "variant-section");
-        sec.append(el("h3", "variant-title", "Sample icons"));
-        const gallery = el("div", "icon-gallery");
-        for (const asset of pack.sampleAssets) {
-          const tile = el("div", "icon-tile");
-          const img = document.createElement("img");
-          img.src = repoHref(asset.path);
-          img.alt = asset.label;
-          tile.append(img, el("span", "", asset.label));
-          gallery.append(tile);
-        }
-        sec.append(gallery);
-        detail.append(sec);
-        return detail;
-      }
-
-      function render() {
-        renderTabs();
-        get("clear-search").hidden = !state.query;
-        const visible = filteredItems();
-        renderSidebar(visible);
-
-        const selected = state.selectedHash
-          ? items.find((item) => item.hash === state.selectedHash)
-          : null;
-
-        const view = get("view");
-        const backBtn = get("back-to-grid");
-        if (selected) {
-          backBtn.hidden = false;
-          get("crumb").textContent = `${selected.group} / ${selected.name}`;
-          if (selected.kind === "category") view.replaceChildren(renderCategoryDetail(selected.data));
-          else if (selected.kind === "pattern") view.replaceChildren(renderPatternDetail(selected.data));
-          else if (selected.kind === "renderer") view.replaceChildren(renderRendererDetail(selected.data));
-          else if (selected.kind === "library") view.replaceChildren(renderLibraryDetail(selected.data));
-          else view.replaceChildren(renderPackDetail(selected.data));
-          return;
+          return detail;
         }
 
-        backBtn.hidden = true;
-        const queryNote = state.query.trim() ? ` matching "${state.query.trim()}"` : "";
-        get("crumb").textContent = `Showing ${visible.length} item${visible.length === 1 ? "" : "s"}${queryNote}`;
+        function renderIconGallery(pack, { headingText = "", description = "" } = {}) {
+          const sec = el("section", "variant-section");
+          const icons = getPackIcons(pack);
+          const totalCount = pack.assetCount || icons.length;
 
-        if (!visible.length) {
-          view.replaceChildren(
-            el("div", "empty", "No catalog entries match the current search and filters."),
+          const headRow = el("div", "block-head");
+          headRow.append(
+            el("h3", "variant-title", headingText || `Icons (${icons.length}${totalCount > icons.length ? ` of ${totalCount}` : ""})`),
           );
-          return;
-        }
-        const grid = el("div", "grid");
-        for (const item of visible) grid.append(renderCard(item));
-        view.replaceChildren(grid);
-      }
+          if (pack.manifestPath) {
+            const manifestTools = el("div", "block-tools");
+            const manifestCtrl = makeResourceControl("manifest.json", pack.manifestPath, {
+              title: `${pack.name || pack.pack || "Pack"} · manifest.json`,
+              preferGuide: false,
+              cls: "btn-mini",
+            });
+            if (manifestCtrl) manifestTools.append(manifestCtrl);
+            if (manifestTools.childNodes.length) headRow.append(manifestTools);
+          }
+          sec.append(headRow);
 
-      get("search").addEventListener("input", (event) => {
-        state.query = event.target.value;
-        state.selectedHash = "";
-        clearUrlHash();
-        render();
-      });
-      get("clear-search").onclick = () => {
-        state.query = "";
-        get("search").value = "";
-        get("search").focus();
-        render();
-      };
-      familySelect.onchange = () => {
-        state.family = familySelect.value;
-        if (state.family !== "all" && state.kind !== "all" && state.kind !== "category") {
-          state.kind = "category";
+          if (description) sec.append(el("p", "note-box", description));
+          if (totalCount > icons.length) {
+            sec.append(
+              el(
+                "p",
+                "note-box",
+                `Showing ${icons.length} sample icons of ${totalCount} total (full icon manifest not loaded in this mode).`,
+              ),
+            );
+          }
+
+          const groups = [
+            ...new Set([
+              ...pack.groups,
+              ...icons.map((icon) => icon.group).filter(Boolean),
+            ]),
+          ].sort((a, b) => a.localeCompare(b, "en"));
+
+          let filterQuery = "";
+          let activeGroup = "all";
+
+          const toolbar = el("div", "gallery-toolbar");
+          const searchWrap = el("div", "gallery-search");
+          const searchInput = document.createElement("input");
+          searchInput.type = "search";
+          searchInput.placeholder = `Search ${icons.length} icons by name, id, or keyword...`;
+          searchInput.autocomplete = "off";
+          searchInput.setAttribute("aria-label", `Search icons in ${pack.name || pack.pack || "pack"}`);
+          const clearBtn = el("button", "clear-btn", "×");
+          clearBtn.type = "button";
+          clearBtn.setAttribute("aria-label", "Clear icon search");
+          clearBtn.hidden = true;
+          searchWrap.append(searchInput, clearBtn);
+
+          const groupPills = el("div", "pill-row");
+          const status = el("span", "gallery-status");
+          status.setAttribute("role", "status");
+
+          toolbar.append(searchWrap);
+          if (groups.length) toolbar.append(groupPills);
+          toolbar.append(status);
+          sec.append(toolbar);
+
+          const galleryGrid = el("div", "icon-gallery");
+          sec.append(galleryGrid);
+
+          function renderGroupPills() {
+            if (!groups.length) return;
+            groupPills.replaceChildren();
+            const countsByGroup = new Map();
+            for (const icon of icons) {
+              if (icon.group) countsByGroup.set(icon.group, (countsByGroup.get(icon.group) || 0) + 1);
+            }
+            const defs = [
+              ["all", `All (${icons.length})`],
+              ...groups.map((group) => [group, `${group} (${countsByGroup.get(group) || 0})`]),
+            ];
+            for (const [value, label] of defs) {
+              const btn = el("button", "tab compact", label);
+              btn.type = "button";
+              btn.setAttribute("aria-pressed", String(activeGroup === value));
+              btn.onclick = () => {
+                activeGroup = value;
+                renderGroupPills();
+                renderTiles();
+              };
+              groupPills.append(btn);
+            }
+          }
+
+          function renderTiles() {
+            clearBtn.hidden = !filterQuery;
+            const terms = filterQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            const matched = icons.filter((icon) => {
+              if (activeGroup !== "all" && icon.group !== activeGroup) return false;
+              if (!terms.length) return true;
+              const haystack = buildSearchText([
+                icon.id,
+                icon.label,
+                icon.group,
+                ...(icon.keywords || []),
+              ]);
+              return terms.every((term) => haystack.includes(term));
+            });
+
+            status.textContent = `${matched.length} of ${icons.length} icons`;
+            galleryGrid.replaceChildren();
+
+            if (!matched.length) {
+              const empty = el("div", "empty", "No icons match the current filter.");
+              empty.style.gridColumn = "1 / -1";
+              galleryGrid.append(empty);
+              return;
+            }
+
+            for (const icon of matched) {
+              const tile = el("div", "icon-tile");
+              const src = resolveUrl(icon.path);
+              const label = icon.label || icon.id;
+              const ext = extensionOf(icon.path);
+              const filename = basenameOf(icon.path);
+
+              if (src) {
+                const previewBtn = el("button", "icon-preview-btn");
+                previewBtn.type = "button";
+                previewBtn.setAttribute("aria-label", `Zoom ${label}`);
+                previewBtn.onclick = () =>
+                  openZoom({
+                    title: `${label} (${icon.id})`,
+                    src,
+                    repoPath: icon.path,
+                    downloadName: filename,
+                  });
+                const img = document.createElement("img");
+                img.src = src;
+                img.alt = label;
+                previewBtn.append(img);
+                tile.append(previewBtn);
+              }
+
+              tile.append(el("span", "icon-label", label), el("code", "icon-id", icon.id));
+              if (icon.group && activeGroup === "all") {
+                tile.append(el("span", "icon-group-tag", icon.group));
+              }
+
+              const actions = el("div", "icon-actions");
+              const copyIdBtn = el("button", "btn-mini", "Copy ID");
+              copyIdBtn.type = "button";
+              copyIdBtn.onclick = () => copyText(icon.id, copyIdBtn);
+              actions.append(copyIdBtn);
+
+              const dlLabel = ext ? `Download ${ext.toUpperCase()}` : "Download";
+              const dlCtrl = makeDownloadControl(dlLabel, icon.path, filename, "btn-mini");
+              if (dlCtrl) actions.append(dlCtrl);
+              tile.append(actions);
+              galleryGrid.append(tile);
+            }
+          }
+
+          searchInput.addEventListener("input", () => {
+            filterQuery = searchInput.value;
+            renderTiles();
+          });
+          clearBtn.onclick = () => {
+            filterQuery = "";
+            searchInput.value = "";
+            searchInput.focus();
+            renderTiles();
+          };
+
+          renderGroupPills();
+          renderTiles();
+          return sec;
         }
-        state.selectedHash = "";
-        clearUrlHash();
-        render();
-      };
-      get("route").onchange = () => {
-        state.route = get("route").value;
-        state.selectedHash = "";
-        clearUrlHash();
-        render();
-      };
-      get("back-to-grid").onclick = () => {
-        state.selectedHash = "";
-        clearUrlHash();
-        render();
-      };
-      window.addEventListener("hashchange", () => {
-        const hash = decodeHash(location.hash);
-        state.selectedHash = items.some((item) => item.hash === hash) ? hash : "";
-        render();
-      });
-      window.addEventListener("keydown", (event) => {
-        if (
-          event.key === "/" &&
-          document.activeElement?.tagName !== "INPUT" &&
-          document.activeElement?.tagName !== "TEXTAREA"
-        ) {
-          event.preventDefault();
+
+        function renderLibraryDetail(lib) {
+          const detail = el("article", "detail");
+          const head = el("div", "detail-head");
+          const left = el("div");
+          left.append(
+            el("p", "card-family", `Locus Draw Library v${lib.schemaVersion} · ${lib.version}`),
+            el("h2", "", lib.name),
+          );
+          const badges = el("div", "chips");
+          badges.append(badge("Library v1", "b-lib"));
+          for (const pack of lib.packs) {
+            badges.append(badge(`${pack.name} (${pack.assetCount} icons)`, "b-html"));
+          }
+          head.append(left, badges);
+
+          const meta = el("div", "detail-meta");
+          const desc = el("p");
+          appendInlineFormatted(desc, lib.description);
+          meta.append(desc);
+
+          const links = el("div", "link-row");
+          const manifestCtrl = makeResourceControl("library.json", lib.manifestPath, {
+            title: `${lib.name} · library.json`,
+            preferGuide: false,
+          });
+          if (manifestCtrl) links.append(manifestCtrl);
+          if (lib.guidancePath) {
+            const skillCtrl = makeResourceControl("SKILL.md", lib.guidancePath, {
+              title: `${lib.name} · SKILL.md`,
+            });
+            if (skillCtrl) links.append(skillCtrl);
+          }
+          if (lib.readmePath) {
+            const readmeCtrl = makeResourceControl("README.md", lib.readmePath, {
+              title: `${lib.name} · README.md`,
+            });
+            if (readmeCtrl) links.append(readmeCtrl);
+          }
+          if (links.childNodes.length) meta.append(links);
+
+          if (lib.apiHints.length) {
+            const chips = el("div", "chips");
+            for (const hint of lib.apiHints) chips.append(makeApiChip(hint));
+            meta.append(chips);
+          }
+          detail.append(head, meta);
+
+          if (lib.examples.length) {
+            const sec = el("section", "variant-section");
+            sec.append(el("h3", "variant-title", "Examples"));
+            const wrap = el("div", "example-cards");
+            for (const ex of lib.examples) {
+              const card = el("div", "example-card");
+              const exHead = el("div", "example-card-head");
+              const leftHead = el("div", "block-title-wrap");
+              leftHead.append(el("strong", "", ex.name), formatRepoPath(ex.path));
+              const tools = el("div", "block-tools");
+              const openCtrl = makeResourceControl("View source", ex.path, {
+                title: `${lib.name} · ${ex.name}`,
+                preferGuide: false,
+                cls: "btn-mini",
+              });
+              if (openCtrl) tools.append(openCtrl);
+              const dlCtrl = makeDownloadControl("Download", ex.path, basenameOf(ex.path), "btn-mini");
+              if (dlCtrl) tools.append(dlCtrl);
+              const rawCtrl = makeRawLink("Raw", ex.path, "", "btn-mini");
+              if (rawCtrl) tools.append(rawCtrl);
+              exHead.append(leftHead, tools);
+              card.append(exHead);
+              if (ex.summary) {
+                const p = el("p", "note-box");
+                appendInlineFormatted(p, ex.summary);
+                card.append(p);
+              }
+              wrap.append(card);
+            }
+            sec.append(wrap);
+            detail.append(sec);
+          }
+
+          if (lib.components.length) {
+            const sec = el("section", "variant-section");
+            sec.append(el("h3", "variant-title", "Components"));
+            const tableWrap = el("div", "detail-table-wrap");
+            const table = el("table", "detail-table");
+            const thead = document.createElement("thead");
+            const headRow = document.createElement("tr");
+            for (const colTitle of ["Component", "Kind", "Summary", "Returns", "Module"]) {
+              headRow.append(el("th", "", colTitle));
+            }
+            thead.append(headRow);
+            const tbody = document.createElement("tbody");
+            for (const comp of lib.components) {
+              const tr = document.createElement("tr");
+              const nameTd = document.createElement("td");
+              nameTd.append(el("code", "", comp.name));
+
+              const summaryTd = document.createElement("td");
+              appendInlineFormatted(summaryTd, comp.summary);
+              if ((comp.props || []).length) {
+                const propsDet = el("details", "props-details");
+                propsDet.append(el("summary", "", `Props (${comp.props.length})`));
+                const ul = el("ul", "props-list");
+                for (const prop of comp.props) {
+                  const li = document.createElement("li");
+                  li.append(el("code", "", prop.name));
+                  if (prop.required) li.append(" (required)");
+                  if (prop.type) li.append(": ", el("code", "", prop.type));
+                  if (prop.description) li.append(" — ", prop.description);
+                  ul.append(li);
+                }
+                propsDet.append(ul);
+                summaryTd.append(propsDet);
+              }
+
+              const modTd = document.createElement("td");
+              const modCtrl = makeResourceControl(basenameOf(comp.module), comp.module, {
+                title: `${lib.name} · ${comp.name}`,
+                preferGuide: false,
+              });
+              if (modCtrl) modTd.append(modCtrl);
+              else modTd.append(formatRepoPath(comp.module));
+
+              tr.append(
+                nameTd,
+                el("td", "", comp.kind),
+                summaryTd,
+                el("td", "", comp.returns),
+                modTd,
+              );
+              tbody.append(tr);
+            }
+            table.append(thead, tbody);
+            tableWrap.append(table);
+            sec.append(tableWrap);
+            detail.append(sec);
+          }
+
+          if (lib.themes.length) {
+            const sec = el("section", "variant-section");
+            sec.append(el("h3", "variant-title", "Themes"));
+            const ul = el("ul", "detail-list");
+            for (const theme of lib.themes) {
+              const li = document.createElement("li");
+              li.append(el("code", "", theme.name), " — ", theme.summary);
+              const modCtrl = makeResourceControl(theme.module, theme.module, {
+                title: `${lib.name} · ${theme.name}`,
+                preferGuide: false,
+              });
+              if (modCtrl) {
+                li.append(" (", modCtrl, ")");
+              } else {
+                li.append(" (", formatRepoPath(theme.module), ")");
+              }
+              ul.append(li);
+            }
+            sec.append(ul);
+            detail.append(sec);
+          }
+
+          const libGuides = [];
+          if (lib.guidancePath && hasGuide(lib.guidancePath)) {
+            libGuides.push({
+              label: "SKILL.md",
+              shortLabel: "SKILL.md",
+              path: lib.guidancePath,
+              title: `${lib.name} · SKILL.md`,
+            });
+          }
+          if (lib.readmePath && hasGuide(lib.readmePath)) {
+            libGuides.push({
+              label: "README.md",
+              shortLabel: "README.md",
+              path: lib.readmePath,
+              title: `${lib.name} · README.md`,
+            });
+          }
+          if (libGuides.length) {
+            const gSec = el("section", "variant-section");
+            gSec.append(el("h3", "variant-title", "Library documentation"));
+            const panel = renderInlineGuidePanel(libGuides, "Library guide");
+            if (panel) {
+              gSec.append(panel);
+              detail.append(gSec);
+            }
+          }
+
+          for (const pack of lib.packs) {
+            detail.append(
+              renderIconGallery(pack, {
+                headingText: `Pack: ${pack.name} (${pack.assetCount} assets)`,
+                description: pack.description,
+              }),
+            );
+          }
+          return detail;
+        }
+
+        function renderPackDetail(pack) {
+          const detail = el("article", "detail");
+          const head = el("div", "detail-head");
+          const left = el("div");
+          left.append(
+            el("p", "card-family", `Custom asset pack · ${pack.assetCount} icons`),
+            el("h2", "", pack.name),
+          );
+          const badges = el("div", "chips");
+          badges.append(badge(`pack: ${pack.pack}`, "b-lib"));
+          for (const group of pack.groups) badges.append(badge(group, "b-puml"));
+          head.append(left, badges);
+
+          const meta = el("div", "detail-meta");
+          meta.append(el("p", "", pack.description));
+          const links = el("div", "link-row");
+          const manifestCtrl = makeResourceControl("manifest.json", pack.manifestPath, {
+            title: `${pack.name} · manifest.json`,
+            preferGuide: false,
+          });
+          if (manifestCtrl) links.append(manifestCtrl);
+          if (pack.readmePath) {
+            const readmeCtrl = makeResourceControl("README.md", pack.readmePath, {
+              title: `${pack.name} · README.md`,
+            });
+            if (readmeCtrl) links.append(readmeCtrl);
+          }
+          if (links.childNodes.length) meta.append(links);
+
+          if (pack.apiHints.length) {
+            const chips = el("div", "chips");
+            for (const hint of pack.apiHints) chips.append(makeApiChip(hint));
+            meta.append(chips);
+          }
+          detail.append(head, meta);
+
+          detail.append(
+            renderIconGallery(pack, {
+              headingText: `Icon gallery (${pack.assetCount} icons)`,
+            }),
+          );
+
+          if (pack.readmePath && hasGuide(pack.readmePath)) {
+            const gSec = el("section", "variant-section");
+            gSec.append(el("h3", "variant-title", "Pack notes"));
+            const panel = renderInlineGuidePanel(
+              [
+                {
+                  label: "README.md",
+                  path: pack.readmePath,
+                  title: `${pack.name} · README.md`,
+                },
+              ],
+              "Pack README",
+            );
+            if (panel) {
+              gSec.append(panel);
+              detail.append(gSec);
+            }
+          }
+
+          return detail;
+        }
+
+        function render() {
+          const gen = ++renderGeneration;
+          renderTabs();
+          get("clear-search").hidden = !state.query;
+          const visible = filteredItems();
+          renderSidebar(visible);
+
+          const selected = state.selectedHash
+            ? items.find((item) => item.hash === state.selectedHash)
+            : null;
+
+          const view = get("view");
+          const backBtn = get("back-to-grid");
+          if (selected) {
+            backBtn.hidden = false;
+            get("crumb").textContent = `${selected.group} / ${selected.name}`;
+            if (selected.kind === "category") view.replaceChildren(renderCategoryDetail(selected.data, gen));
+            else if (selected.kind === "pattern") view.replaceChildren(renderPatternDetail(selected.data, gen));
+            else if (selected.kind === "renderer") view.replaceChildren(renderRendererDetail(selected.data));
+            else if (selected.kind === "library") view.replaceChildren(renderLibraryDetail(selected.data));
+            else view.replaceChildren(renderPackDetail(selected.data));
+            return;
+          }
+
+          backBtn.hidden = true;
+          const queryNote = state.query.trim() ? ` matching "${state.query.trim()}"` : "";
+          get("crumb").textContent = `Showing ${visible.length} item${visible.length === 1 ? "" : "s"}${queryNote}`;
+
+          if (!visible.length) {
+            view.replaceChildren(
+              el("div", "empty", "No catalog entries match the current search and filters."),
+            );
+            return;
+          }
+          const grid = el("div", "grid");
+          for (const item of visible) grid.append(renderCard(item));
+          view.replaceChildren(grid);
+        }
+
+        get("search").addEventListener("input", (event) => {
+          state.query = event.target.value;
+          state.selectedHash = "";
+          clearUrlHash();
+          render();
+        });
+        get("clear-search").onclick = () => {
+          state.query = "";
+          get("search").value = "";
           get("search").focus();
-        }
-      });
-      get("zoom-close").onclick = () => get("zoom").close();
-      get("zoom").addEventListener("click", (event) => {
-        if (event.target === get("zoom")) get("zoom").close();
-      });
+          render();
+        };
+        familySelect.onchange = () => {
+          state.family = familySelect.value;
+          if (state.family !== "all" && state.kind !== "all" && state.kind !== "category") {
+            state.kind = "category";
+          }
+          state.selectedHash = "";
+          clearUrlHash();
+          render();
+        };
+        routeSelect.onchange = () => {
+          state.route = routeSelect.value;
+          state.selectedHash = "";
+          clearUrlHash();
+          render();
+        };
+        get("back-to-grid").onclick = () => {
+          state.selectedHash = "";
+          clearUrlHash();
+          render();
+        };
+        window.addEventListener("hashchange", () => {
+          const hash = decodeHash(location.hash);
+          if (hash === state.selectedHash) return;
+          state.selectedHash = items.some((item) => item.hash === hash) ? hash : "";
+          render();
+        });
+        window.addEventListener("keydown", (event) => {
+          const activeTag = document.activeElement?.tagName;
+          const dialogOpen = get("zoom").open || get("viewer-dialog").open;
+          if (
+            event.key === "/" &&
+            !dialogOpen &&
+            activeTag !== "INPUT" &&
+            activeTag !== "TEXTAREA" &&
+            activeTag !== "SELECT" &&
+            !document.activeElement?.isContentEditable
+          ) {
+            event.preventDefault();
+            get("search").focus();
+          }
+        });
+        get("zoom-close").onclick = () => get("zoom").close();
+        get("zoom").addEventListener("click", (event) => {
+          if (event.target === get("zoom")) get("zoom").close();
+        });
+        get("viewer-close").onclick = () => get("viewer-dialog").close();
+        get("viewer-dialog").addEventListener("click", (event) => {
+          if (event.target === get("viewer-dialog")) get("viewer-dialog").close();
+        });
 
-      const initialHash = decodeHash(location.hash);
-      if (items.some((item) => item.hash === initialHash)) {
-        state.selectedHash = initialHash;
-      }
-      render();
+        const initialHash = decodeHash(location.hash);
+        if (items.some((item) => item.hash === initialHash)) {
+          state.selectedHash = initialHash;
+        }
+        render();
+      })();
     </script>
   </body>
 </html>
