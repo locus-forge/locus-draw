@@ -1795,4 +1795,171 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
       expect(parseTranslateY(mixedSvg.querySelector(`[data-ld-fold-btn="node:${id}"]`))).toBe(ownerShift);
     }
   });
+
+  it("never misclassifies tall single-chain indentedTree or independent two-column stacks as top-down reflow", () => {
+    // 1. Single-chain indentedTree with rowHeight: 50 must stay 1D vertical reflow (zero horizontal shift, no bottom chevrons)
+    const tallChainScene = new Scene({ target: "t3-html", seed: 17 });
+    layout.indentedTree(
+      tallChainScene,
+      {
+        id: "repo",
+        name: "repo/",
+        kind: "folder",
+        children: [
+          {
+            id: "src",
+            name: "src/",
+            kind: "folder",
+            children: [{ id: "file", name: "index.ts", kind: "file" }],
+          },
+        ],
+      },
+      { x: 20, y: 20, rowHeight: 50 },
+    );
+    const tallRes = tallChainScene.renderHtml({ title: "Tall Indented Chain" });
+    expect(tallRes.diagnostics).toEqual([]);
+    expect(tallRes.artifact.pages[0].foldControls).toBeUndefined();
+    expect(tallRes.artifact.pages[0].reflow?.mode).toBe("vertical");
+    const tallSvg = createDomFromHtml(toHtmlDocument(tallRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+    tallSvg.querySelector('[data-locus-hit="node:src"]').dispatchEvent("click");
+    expect(parseTranslateX(tallSvg.querySelector('g[data-locus-object="node:src"]'))).toBe(0);
+    expect(tallSvg.querySelector('g[data-locus-object="node:file"]').classList.contains("ld-folded")).toBe(true);
+
+    // 2. Two independent vertical columns where column 1's child is wider (150 vs 120):
+    //    must NOT trigger auto top-down reflow or shift column 2 horizontally (neither disconnected nor connected)
+    for (const withConnectors of [false, true]) {
+      const twoCols = new Scene({ target: "t3-html", seed: 19 });
+      const a = twoCols.rect(15, 0, 120, 40);
+      const a1 = twoCols.rect(0, 104, 150, 40);
+      const b = twoCols.rect(200, 0, 120, 40);
+      const b1 = twoCols.rect(200, 104, 120, 40);
+      const ba = twoCols.group([a]).withBindingTarget(a).withSemanticId({ kind: "node", id: "a", title: "A" });
+      const ba1 = twoCols.group([a1]).withBindingTarget(a1).withSemanticId({ kind: "node", id: "a1", title: "A1", parentId: "a" });
+      const bb = twoCols.group([b]).withBindingTarget(b).withSemanticId({ kind: "node", id: "b", title: "B" });
+      const bb1 = twoCols.group([b1]).withBindingTarget(b1).withSemanticId({ kind: "node", id: "b1", title: "B1", parentId: "b" });
+      if (withConnectors) {
+        layout.connect(twoCols, ba, ba1, { from: "bottom", to: "top", bindings: true });
+        layout.connect(twoCols, bb, bb1, { from: "bottom", to: "top", bindings: true });
+      }
+      const res = twoCols.renderHtml({ title: "Two Independent Columns" });
+      expect(res.artifact.pages[0].reflow).toBeUndefined();
+      if (!withConnectors) expect(res.artifact.pages[0].foldControls).toBeUndefined();
+      const svg = createDomFromHtml(toHtmlDocument(res.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+      svg.querySelector('[data-locus-hit="node:a"]').dispatchEvent("click");
+      expect(parseTranslateX(svg.querySelector('g[data-locus-object="node:b"]'))).toBe(0);
+      expect(svg.querySelector('g[data-locus-object="node:a1"]').classList.contains("ld-folded")).toBe(true);
+    }
+  });
+
+  it("keeps explicit foldReflow: 'vertical' for 1D band spans and never squashes foreign rectangles beside a top-down tree", () => {
+    // 1. Explicit foldReflow: "vertical" stays 1D vertical even on a vertical mind-map or mixed page
+    const vScene = new Scene({ target: "t3-html", seed: 23 });
+    layout.mindMap(vScene, { root: branching() }, { direction: "vertical" });
+    const vExplicitVert = vScene.renderHtml({ title: "Explicit Vertical", foldReflow: "vertical" });
+    expect(vExplicitVert.artifact.pages[0].reflow?.mode).toBe("vertical");
+    const vExplicitTopDown = vScene.renderHtml({ title: "Explicit Top-Down", foldReflow: "top-down" });
+    expect(vExplicitTopDown.artifact.pages[0].reflow?.mode).toBe("top-down");
+
+    const mixedScene = new Scene({ target: "t3-html", seed: 24 });
+    layout.indentedTree(mixedScene, {
+      id: "repo", name: "repo/", kind: "folder", children: [
+        { id: "src", name: "src/", kind: "folder", children: [{ id: "main", name: "main.ts", kind: "file" }] },
+      ],
+    }, { x: 20, y: 20, rowHeight: 40 });
+    layout.mindMap(mixedScene, { root: branching() }, { direction: "vertical", x: 20, y: 240 });
+    expect(mixedScene.renderHtml({ title: "Mixed Vertical Explicit", foldReflow: "vertical" }).artifact.pages[0].reflow?.mode).toBe("vertical");
+
+    // 2. Side-by-side foreign rectangle beside a vertical mind-map:
+    //    - In "auto": rejects 2D top-down reflow (safe hide-in-place) and keeps foreign rect untouched.
+    //    - In explicit "top-down": never resizes foreign rect to 0 height or clips it.
+    const sideScene = new Scene({ target: "t3-html", seed: 25 });
+    const sideTree = layout.mindMap(sideScene, { root: branching() }, { direction: "vertical" });
+    const foreignY = sideTree.nodes.a1.bounds.top - 10;
+    sideScene.rect(sideTree.bounds.right + 40, foreignY, 120, 60, { color: "#475569", backgroundColor: "#f8fafc" });
+
+    const autoRes = sideScene.renderHtml({ title: "Side Rect Auto" });
+    expect(autoRes.artifact.pages[0].reflow).toBeUndefined();
+
+    const forcedRes = sideScene.renderHtml({ title: "Side Rect Top-Down", foldReflow: "top-down" });
+    expect(forcedRes.artifact.pages[0].reflow?.mode).toBe("top-down");
+    const forcedSvg = createDomFromHtml(toHtmlDocument(forcedRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+    const foreignRect = forcedSvg.querySelectorAll("rect").find((r: any) => r.getAttribute("width") === "120" && r.getAttribute("height") === "60");
+    expect(foreignRect).toBeTruthy();
+    // Collapse both A and B so row 2 hides completely; foreign rect must retain exact height=60 and stay inside viewBox!
+    forcedSvg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+    forcedSvg.querySelector('[data-ld-fold-btn="node:b"]').dispatchEvent("click");
+    expect(Number(foreignRect.getAttribute("height"))).toBe(60);
+    const vbAfter = parseViewBox(forcedSvg);
+    expect(vbAfter[1] + vbAfter[3]).toBeGreaterThanOrEqual(foreignY + 60);
+    expect(vbAfter[0] + vbAfter[2]).toBeGreaterThanOrEqual(sideTree.bounds.right + 160);
+  });
+
+  it("restores exact manual zoom viewBox [x, y, w, h] after collapsing and re-expanding root", () => {
+    const view = renderVertical(branching());
+    const zoomInBtn = view.doc.querySelector('[data-ld-zoom="in"]');
+    const fitBtn = view.doc.querySelector('[data-ld-zoom="fit"]');
+    const origVb = parseViewBox(view.svg);
+
+    // Zoom in once, record exact zoomed viewBox
+    zoomInBtn.dispatchEvent("click");
+    const zoomedVb = parseViewBox(view.svg);
+    expect(zoomedVb[2]).toBeLessThan(origVb[2] - 10);
+
+    // Collapse root (shrinks effBw well below zoomedVb[2]), then expand root -> exact zoomedVb restored!
+    view.button("topic").dispatchEvent("click");
+    const collapsedVb = parseViewBox(view.svg);
+    expect(collapsedVb[2]).toBeLessThan(zoomedVb[2]);
+
+    view.button("topic").dispatchEvent("click");
+    const restoredVb = parseViewBox(view.svg);
+    for (let i = 0; i < 4; i += 1) {
+      expect(restoredVb[i]).toBeCloseTo(zoomedVb[i], 2);
+    }
+
+    // Clicking Fit while folded clears saved zoom so expanding stays at Fit
+    view.button("topic").dispatchEvent("click");
+    fitBtn.dispatchEvent("click");
+    view.button("topic").dispatchEvent("click");
+    expect(parseViewBox(view.svg)).toEqual(origVb);
+  });
+
+  it("binds mindMap secondaryEdges (arrow + label) so folding an endpoint hides both in horizontal and vertical modes", () => {
+    for (const direction of ["horizontal", "vertical"] as const) {
+      const scene = new Scene({ target: "t3-html", seed: 29 });
+      layout.mindMap(
+        scene,
+        {
+          root: branching(),
+          secondaryEdges: [{ from: "a1", to: "b", label: "Watch" }],
+        },
+        { direction },
+      );
+      const { artifact, diagnostics } = scene.renderHtml({ title: `Mind map ${direction} secondary` });
+      expect(diagnostics).toEqual([]);
+      // Secondary edge is a cross-link, so auto reflow falls back cleanly to hide-in-place
+      expect(artifact.pages[0].reflow).toBeUndefined();
+      const secKey = Object.keys(artifact.pages[0].objects).find((k) => k.startsWith("edge:secondary-"));
+      expect(secKey).toBeTruthy();
+      expect(artifact.pages[0].edgeEndpoints?.[secKey!]?.slice().sort()).toEqual(["node:a1", "node:b"]);
+
+      const svg = createDomFromHtml(toHtmlDocument(artifact, { target: "t3" })).querySelector("svg.ld-svg");
+      const secEls = svg.querySelectorAll(`[data-locus-object="${secKey}"]`);
+      // Includes arrow paint group, label paint group, and hit group
+      expect(secEls.length).toBeGreaterThanOrEqual(3);
+      expect(secEls.some((el: any) => Boolean(el.querySelector("path")))).toBe(true);
+      expect(secEls.some((el: any) => Boolean(el.querySelector("text")))).toBe(true);
+
+      // Folding A hides A1 AND hides both the secondary arrow and its "Watch" label
+      svg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+      for (const el of secEls) {
+        expect(el.classList.contains("ld-folded")).toBe(true);
+      }
+
+      // Expanding A restores both arrow and label
+      svg.querySelector('[data-ld-fold-btn="node:a"]').dispatchEvent("click");
+      for (const el of secEls) {
+        expect(el.classList.contains("ld-folded")).toBe(false);
+      }
+    }
+  });
 });

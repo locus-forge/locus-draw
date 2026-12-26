@@ -232,6 +232,53 @@ function isBottomSideColumnBranch(
   return hasDisjointHorizontalBands(childKeys, xBands, nodeBoxes);
 }
 
+/**
+ * Verify that a parent->child pair is joined by a bottom-port connector
+ * (leaving near the parent's bottom-middle or vertical port and arriving near
+ * the child's top-middle). This rejects `indentedTree` left-gutter L-trunks and
+ * disconnected vertical stacks even when row spacing is tall.
+ */
+function hasBottomPortConnector(
+  parentKey: string,
+  childKey: string,
+  pBox: PaintedBox,
+  cBox: PaintedBox,
+  lineElements: readonly NormalizedLine[],
+  semantics: ResolvedBindings,
+): boolean {
+  const pMidX = (pBox.left + pBox.right) / 2;
+  const portY = pBox.bottom + TREE_PORT_OFFSET;
+  const cMidX = (cBox.left + cBox.right) / 2;
+  const nearParent = (pt: readonly [number, number]) =>
+    Math.hypot(pt[0] - pMidX, pt[1] - pBox.bottom) <= 10
+    || Math.hypot(pt[0] - pMidX, pt[1] - portY) <= 12;
+  const nearChild = (pt: readonly [number, number]) =>
+    Math.hypot(pt[0] - cMidX, pt[1] - cBox.top) <= 12;
+
+  for (const el of lineElements) {
+    if (el.points.length < 2) continue;
+    const edgeKey = semantics.byElement.get(el.id);
+    if (edgeKey) {
+      const ep = semantics.edgeEndpoints[edgeKey];
+      if (ep && ep.length === 2 && !(ep.includes(parentKey) && ep.includes(childKey))) {
+        continue;
+      }
+    } else if (el.linkedElements.length === 2) {
+      const a = semantics.byElement.get(el.linkedElements[0]);
+      const b = semantics.byElement.get(el.linkedElements[1]);
+      if (a && b && !((a === parentKey && b === childKey) || (a === childKey && b === parentKey))) {
+        continue;
+      }
+    }
+    const start = el.points[0];
+    const end = el.points[el.points.length - 1];
+    if ((nearParent(start) && nearChild(end)) || (nearParent(end) && nearChild(start))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function computeVerticalReflow(
   elementById: ReadonlyMap<string, NormalizedElement>,
   paintedBounds: ReadonlyMap<string, PaintedBox>,
@@ -751,7 +798,7 @@ function computeTopDownReflow(
   semantics: ResolvedBindings,
   branchEntries: ReadonlyArray<[string, string[]]>,
   ownership: TreeEdgeOwnership,
-  mode: "auto" | "vertical" | "top-down",
+  mode: "auto" | "top-down",
 ): HtmlFoldReflowData | undefined {
   const empty = undefined;
 
@@ -828,11 +875,8 @@ function computeTopDownReflow(
   });
 
   if (mode === "auto") {
-    for (let i = 1; i < roots.length; i += 1) {
-      if (bandMap.get(roots[i])![0] < bandMap.get(roots[i - 1])![1] - BAND_OVERLAP_TOL) {
-        return empty;
-      }
-    }
+    // Reject multiple independent top-down trees so collapsing one column never shifts another horizontally.
+    if (roots.length !== 1) return empty;
     for (const kids of sortedChildrenMap.values()) {
       for (let i = 1; i < kids.length; i += 1) {
         if (bandMap.get(kids[i])![0] < bandMap.get(kids[i - 1])![1] - BAND_OVERLAP_TOL) {
@@ -896,6 +940,7 @@ function computeTopDownReflow(
   const bandRight = Math.max(...roots.map((rk) => bandMap.get(rk)![1]));
 
   let otherRight = -Infinity;
+  let otherBottom = -Infinity;
   const SEP_TOL = 2;
   const fitsTreeBand = (box: PaintedBox) => {
     if (box.bottom <= treeTop + SEP_TOL || box.top >= treeBottom - SEP_TOL) return true;
@@ -914,6 +959,7 @@ function computeTopDownReflow(
       if (!isFiniteBox(box)) continue;
       if (mode === "auto" && !fitsTreeBand(box)) return empty;
       otherRight = Math.max(otherRight, box.right);
+      if (box.top < treeBottom - SEP_TOL) otherBottom = Math.max(otherBottom, box.bottom);
     }
   }
   for (const [id, box] of paintedBounds) {
@@ -921,6 +967,7 @@ function computeTopDownReflow(
     if (!isFiniteBox(box)) continue;
     if (mode === "auto" && !fitsTreeBand(box)) return empty;
     otherRight = Math.max(otherRight, box.right);
+    if (box.top < treeBottom - SEP_TOL) otherBottom = Math.max(otherBottom, box.bottom);
   }
 
   const nodes: Record<string, HtmlHorizontalReflowNode> = {};
@@ -950,6 +997,7 @@ function computeTopDownReflow(
     treeBand: [r2(bandLeft), r2(bandRight)],
     treeVerticalBand: [r2(treeTop), r2(treeBottom)],
     ...(otherRight > -Infinity ? { otherRight: r2(otherRight) } : {}),
+    ...(otherBottom > -Infinity ? { otherBottom: r2(otherBottom) } : {}),
   };
 }
 
@@ -1026,12 +1074,22 @@ export function computeFoldAnalysis(
     list.push(parentKey);
     ownersByComponent.set(rootKey, list);
   }
+  const lineElements: NormalizedLine[] = [];
+  for (const el of elementById.values()) {
+    if (el.type === "line" || el.type === "arrow") lineElements.push(el);
+  }
   for (const owners of ownersByComponent.values()) {
     if (owners.some((k) => foldControlSides[k] === "right")) continue;
     const allBottomColumn = owners.every((k) => {
       const pBox = nodeBoxes.get(k);
       const kids = directChildren.get(k) ?? [];
-      return Boolean(pBox && isBottomSideColumnBranch(pBox, kids, nodeBoxes, xBands));
+      return Boolean(
+        pBox
+        && isBottomSideColumnBranch(pBox, kids, nodeBoxes, xBands)
+        && kids.every((childKey) =>
+          hasBottomPortConnector(k, childKey, pBox, nodeBoxes.get(childKey)!, lineElements, semantics),
+        ),
+      );
     });
     if (!allBottomColumn) continue;
     for (const parentKey of owners) {
@@ -1057,7 +1115,7 @@ export function computeFoldAnalysis(
 
   if (mode === "none") return unflowed;
 
-  if ((mode === "auto" || mode === "vertical" || mode === "top-down") && hasBottomControls) {
+  if ((mode === "auto" || mode === "top-down") && hasBottomControls) {
     const topDown = computeTopDownReflow(
       paintedBounds,
       nodeBoxes,
@@ -1073,7 +1131,10 @@ export function computeFoldAnalysis(
   }
 
   if (mode === "auto" || mode === "vertical") {
-    const stackedBranchEntries = hasBottomControls
+    // Explicit `foldReflow: "vertical"` always applies 1D vertical band-span reflow;
+    // in `"auto"`, skip bottom-side column-tree owners so cross-linked or side-by-side
+    // top-down trees fall back cleanly to hide-in-place instead of partial 1D vertical reflow.
+    const stackedBranchEntries = mode === "auto" && hasBottomControls
       ? branchEntries.filter(([parentKey]) => foldControlSides[parentKey] !== "bottom")
       : branchEntries;
     const vertical = stackedBranchEntries.length > 0

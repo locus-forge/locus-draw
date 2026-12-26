@@ -48,6 +48,8 @@ export interface HtmlFoldReflowData {
   treeVerticalBand?: [number, number];
   /** Rightmost X of non-tree elements above/below/enclosing a top-down tree so viewBox width never clips them. */
   otherRight?: number;
+  /** Bottommost Y of non-tree elements not strictly below a top-down tree so viewBox height never clips them. */
+  otherBottom?: number;
 }
 
 export interface SemanticTarget {

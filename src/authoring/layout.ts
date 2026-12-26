@@ -1566,8 +1566,24 @@ export function mindMap(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutO
   return renderCompactHorizontalTree(scene, spec, options, "pill", {
     placeSidecars: (s, n, sidecars, b, opts) =>
       placeTreeSidecars(s, n, sidecars, b, routeOptionsFromTreeLayout(opts)),
-    routeSecondaryEdges: (s, diag, edges, opts) =>
-      routeEdges(s, diag, edges, routeOptionsFromTreeLayout(opts)),
+    routeSecondaryEdges: (s, diag, edges, opts) => {
+      const routed = routeEdges(s, diag, edges, routeOptionsFromTreeLayout(opts));
+      // Bind each secondary cross-link (arrow + optional label) with its semantic
+      // endpoints so HTML folding treats it as a cross-link and hides it when either end folds.
+      routed.forEach((edge, index) => {
+        const arrowId = String(edge.arrow.id);
+        const elementIds = edge.label ? [arrowId, String(edge.label.id)] : [arrowId];
+        const title = edges[index]?.label || `${edge.from} -> ${edge.to}`;
+        s.registerBinding({
+          target: { kind: "edge", id: `secondary-${edge.from}-${edge.to}-${arrowId}` },
+          title,
+          elementIds,
+          anchorId: arrowId,
+          endpoints: { from: edge.from, to: edge.to },
+        });
+      });
+      return routed;
+    },
     connectBound: (s, source, target, points, paint) => {
       const plan = prepareBindingPlan(s, source, target, points);
       const arrow = s.arrow(points, {

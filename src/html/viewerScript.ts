@@ -152,8 +152,7 @@ const VIEWER_SCRIPT = `(() => {
     const [bx, by, bw, bh] = parseVb(svg, data.viewBox);
     let effBw = bw;
     let effBh = bh;
-    let savedZoomX = null;
-    let savedZoomY = null;
+    let savedZoom = null;
     const origSvgW = ga(svg, "width");
     const origSvgH = ga(svg, "height");
     const origVbAttr = ga(svg, "viewBox");
@@ -258,8 +257,7 @@ const VIEWER_SCRIPT = `(() => {
     }
 
     function zoomBy(m) {
-      savedZoomX = null;
-      savedZoomY = null;
+      savedZoom = null;
       actualActive = false;
       actualPanned = false;
       const cx = cur.x + cur.w / 2;
@@ -273,8 +271,7 @@ const VIEWER_SCRIPT = `(() => {
 
     for (const b of qa(st, "[data-ld-zoom]")) {
       on(b, "click", () => {
-        savedZoomX = null;
-        savedZoomY = null;
+        savedZoom = null;
         const a = b.dataset.ldZoom;
         if (a === "in") zoomBy(1.25);
         else if (a === "out") zoomBy(0.8);
@@ -316,8 +313,7 @@ const VIEWER_SCRIPT = `(() => {
         try { st.setPointerCapture?.(e.pointerId); } catch {}
       }
       if (drag.moved) {
-        savedZoomX = null;
-        savedZoomY = null;
+        savedZoom = null;
         if (actualActive) actualPanned = true;
         const r = svg.getBoundingClientRect();
         cur.x = drag.ox - dx * (cur.w / (r.width || 1));
@@ -483,6 +479,7 @@ const VIEWER_SCRIPT = `(() => {
     const hTreeBand = isTreeReflow && Array.isArray(reflowCfg.treeBand) && reflowCfg.treeBand.length === 2 ? reflowCfg.treeBand : null;
     const hTreeVBand = isTopDownReflow && Array.isArray(reflowCfg.treeVerticalBand) && reflowCfg.treeVerticalBand.length === 2 ? reflowCfg.treeVerticalBand : null;
     const hOtherRight = isTopDownReflow && typeof reflowCfg.otherRight === "number" && Number.isFinite(reflowCfg.otherRight) ? reflowCfg.otherRight : null;
+    const hOtherBottom = isTopDownReflow && typeof reflowCfg.otherBottom === "number" && Number.isFinite(reflowCfg.otherBottom) ? reflowCfg.otherBottom : null;
     const hNodeItems = Object.create(null);
     const hEdgeGroups = Object.create(null);
     const hEdgeLabels = Object.create(null);
@@ -697,25 +694,22 @@ const VIEWER_SCRIPT = `(() => {
       const changed = Math.abs(nextBw - effBw) > 0.01 || Math.abs(nextBh - effBh) > 0.01
         || (!active && (effBw !== bw || effBh !== bh));
       if (changed) {
-        const atFit = Math.abs(cur.w - effBw) <= 0.5;
-        if (!atFit && active) {
-          if (savedZoomX === null) savedZoomX = cur.x;
-          if (savedZoomY === null) savedZoomY = cur.y;
+        const atFit = !savedZoom && Math.abs(cur.w - effBw) <= 0.5;
+        if (!atFit && active && !savedZoom) {
+          savedZoom = { x: cur.x, y: cur.y, w: cur.w, h: cur.h };
         }
         effBw = active ? nextBw : bw;
         effBh = active ? nextBh : bh;
         if (origSvgW !== null) sa(svg, "width", active ? String(r2(effBw)) : origSvgW);
         if (origSvgH !== null) sa(svg, "height", active ? String(r2(effBh)) : origSvgH);
-        if (atFit) {
+        if (!active && savedZoom) {
+          Object.assign(cur, savedZoom);
+          savedZoom = null;
+        } else if (atFit) {
           cur.x = bx;
           cur.y = by;
           cur.w = effBw;
           cur.h = effBh;
-          savedZoomX = null;
-          savedZoomY = null;
-        } else if (!active) {
-          if (savedZoomX !== null) { cur.x = savedZoomX; savedZoomX = null; }
-          if (savedZoomY !== null) { cur.y = savedZoomY; savedZoomY = null; }
         }
         applyVb();
       }
@@ -885,7 +879,9 @@ const VIEWER_SCRIPT = `(() => {
           }
           for (const lbl of hEdgeLabels[edge.key] || []) setTxXY(lbl, 0, 0);
         }
-        if (hOtherItems.length && hTreeVBand) applyBandShift(hOtherItems, () => 0, false);
+        if (hOtherItems.length && hTreeVBand) {
+          for (const item of hOtherItems) setTx(item, 0);
+        }
         applyReflowSize(0, 0, false);
         return;
       }
@@ -1021,13 +1017,16 @@ const VIEWER_SCRIPT = `(() => {
       if (hOtherRight !== null && hTreeBand) {
         totalShiftX = Math.max(0, Math.min(totalShiftX, hTreeBand[1] - hOtherRight));
       }
-      const totalShiftY = hTreeVBand && maxVisBot > -Infinity ? Math.max(0, hTreeVBand[1] - maxVisBot) : 0;
+      let totalShiftY = hTreeVBand && maxVisBot > -Infinity ? Math.max(0, hTreeVBand[1] - maxVisBot) : 0;
+      if (hOtherBottom !== null && hTreeVBand) {
+        totalShiftY = Math.max(0, Math.min(totalShiftY, hTreeVBand[1] - hOtherBottom));
+      }
       const activeY = totalShiftY > 0.01;
+      // Only translate elements strictly below the tree rigidly; never resize foreign shapes beside/enclosing it.
       if (hOtherItems.length && hTreeVBand) {
-        const s0 = hTreeVBand[1] - totalShiftY;
-        const s1 = hTreeVBand[1];
-        const sf = (y) => (y >= s1 ? totalShiftY : y > s0 ? y - s0 : 0);
-        applyBandShift(hOtherItems, sf, activeY);
+        for (const item of hOtherItems) {
+          if (item.top >= hTreeVBand[1] - 2) setTx(item, activeY ? totalShiftY : 0);
+        }
       }
       applyReflowSize(totalShiftX, totalShiftY, totalShiftX > 0.01 || activeY);
     }

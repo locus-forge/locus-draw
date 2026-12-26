@@ -1725,7 +1725,7 @@
       "key": "mind-map",
       "name": "Mind map",
       "family": "Relationships and dependencies",
-      "readerQuestion": "Which subtopics belong to each part of one topic, read from left to right? Pills with one branch port per parent, ready to fold in HTML.",
+      "readerQuestion": "Which subtopics belong to each part of one topic, read left to right (default) or top to bottom (`direction: \"vertical\"`)? Pills with one branch port per parent, ready to fold in HTML.",
       "whenToUse": "Choose a mind map when a reader explores one topic as a compact tree of pills and an interactive view may fold branches. Pass the declarative `{ root }` tree and `direction: \"horizontal\" | \"vertical\"` (aliases `\"LR\" | \"TB\"`, default `\"horizontal\"`) to `layout.mindMap(...)`—the preset handles pill sizing, stems, branch ports, curves, bindings, and HTML fold controls so you never need to style or route them by hand. Each node with children sends all of its curves from one port 18 units outside its outgoing edge (right edge in horizontal mode, bottom edge in vertical mode), so the eye finds every child of that node in one place.",
       "routes": [
         "js"
