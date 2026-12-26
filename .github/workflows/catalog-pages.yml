@@ -1,0 +1,121 @@
+name: Catalog Pages
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test catalog site
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    concurrency:
+      group: catalog-pages-build-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare native PlantUML and Graphviz
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v dot >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends graphviz
+          fi
+          DOT_PATH=$(command -v dot)
+          PLANTUML_DIR="$RUNNER_TEMP/plantuml"
+          mkdir -p "$PLANTUML_DIR"
+          curl -fsSL --retry 3 \
+            'https://github.com/plantuml/plantuml/releases/download/v1.2026.6/plantuml-1.2026.6.jar' \
+            -o "$PLANTUML_DIR/plantuml.jar"
+          printf '#!/usr/bin/env bash\nset -euo pipefail\nexec java -Djava.awt.headless=true -jar %q "$@"\n' \
+            "$PLANTUML_DIR/plantuml.jar" > "$PLANTUML_DIR/plantuml"
+          chmod +x "$PLANTUML_DIR/plantuml"
+          echo "GRAPHVIZ_DOT=$DOT_PATH" >> "$GITHUB_ENV"
+          echo "LOCUS_DRAW_PLANTUML=$PLANTUML_DIR/plantuml" >> "$GITHUB_ENV"
+          GRAPHVIZ_DOT="$DOT_PATH" "$PLANTUML_DIR/plantuml" -version
+      - name: Locate Chrome for catalog browser tests
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+          test -n "$CHROME"
+          echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
+      - name: Install dependencies, check docs catalog, and build catalog site
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run catalog:check
+          npm run catalog:site
+          npm run catalog:site:check
+      - name: Run catalog tests against the Pages artifact
+        env:
+          DRAW_CATALOG_TEST_SITE: build/catalog-site
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --no-install vitest run tests/assets/diagram-catalog*.test.ts
+      - name: Upload catalog site as Pages artifact
+        timeout-minutes: 5
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/catalog-site
+
+  deploy:
+    name: Deploy catalog site to GitHub Pages
+    needs: build
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.DRAW_CATALOG_PAGES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify commit is still tip of main
+        id: verify-head
+        timeout-minutes: 2
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          HEAD_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
+          test -n "$HEAD_SHA"
+          if [[ "$HEAD_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "::notice::Skipping stale Pages deployment: main is at ${HEAD_SHA}, expected ${EXPECTED_SHA}."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.verify-head.outputs.current == 'true'
+        timeout-minutes: 12
+        uses: actions/deploy-pages@v5

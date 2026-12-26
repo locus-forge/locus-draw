@@ -69,9 +69,47 @@ npm run catalog:offline
 node scripts/build-skill-catalog.mjs --standalone --out build/catalog-offline.html
 ```
 
-With no arguments, `node scripts/build-skill-catalog.mjs` still runs the native
-comparison build. Set `LOCUS_DRAW_PLANTUML` to the PlantUML executable if it
+The native comparison build includes the interactive HTML examples.
+With no arguments, `node scripts/build-skill-catalog.mjs` runs the same build.
+For interactive examples without PlantUML, add `--with-demos` to the explicit
+`--standalone` command. Set `LOCUS_DRAW_PLANTUML` to the PlantUML executable if it
 is not on PATH. The default destination is `catalog.html` on the Locus report
 shelf, normally `.reports/catalog.html` in the main checkout. Pass `--out` or
 a positional filename to choose another destination. Relative output paths
 start at the current working directory.
+
+## Build the GitHub Pages catalog
+
+Use a trusted Git checkout. The full build runs the two library examples
+listed in [the resource collector](../../scripts/skill-catalog/catalog-files.mjs)
+and renders native PlantUML previews. Install Java, PlantUML and Graphviz
+for those previews. From the repository root, run the following commands.
+
+```sh
+npm ci --no-audit --no-fund
+npm run catalog:check
+npm run catalog:site
+npm run catalog:site:check
+```
+
+The site is in `build/catalog-site/`. Publish only that directory. Its URLs
+work under a project subpath such as `/locus-draw/`. The v1 `catalog.json`
+retains repository paths. The HTML maps them to the site's own files and
+links to GitHub at the build commit. The **Live HTML examples** filter shows
+entries with working previews. **HTML/SVG exportable** also covers examples
+that users can export themselves.
+
+Open `downloads/catalog-offline.html` to use the full catalog without a
+server. To skip native previews, pass `-- --no-plantuml` to both site commands.
+Use `-- --out-dir <directory>` for a separate, empty destination. The build
+refuses to replace a directory containing unrelated files.
+
+The [Catalog Pages workflow](../../.github/workflows/catalog-pages.yml)
+checks the site on pull requests and uploads the Pages artifact. A PR
+cannot deploy it. After publication is approved, choose **GitHub Actions**
+as the Pages source and set the repository variable `DRAW_CATALOG_PAGES`
+to `true`. Run **Checks** manually on `main` for the first deployment.
+Subsequent updates to `main` deploy only after the Linux and Windows checks,
+the site build and the browser tests pass. The deploy job verifies that
+`main` still points to the tested commit. Clearing the variable pauses
+future deployments and leaves the last published site in place.

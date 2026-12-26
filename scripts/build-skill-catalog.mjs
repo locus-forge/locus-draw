@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkCatalogSite, generateCatalogSite } from "./skill-catalog/catalog-site.mjs";
 import {
   REPO_ROOT,
   generateDocsCatalog,
   generateStandaloneCatalog,
 } from "./skill-catalog/catalog-lib.mjs";
 
+export { checkCatalogSite, generateCatalogSite };
 export {
   GENERATED_DOCS_CATALOG_PATHS,
   REPO_ROOT,
@@ -23,14 +25,17 @@ const USAGE = `Usage: node scripts/build-skill-catalog.mjs [options] [output.htm
 Modes:
   --docs                      Generate README.md, catalog.json and index.html under docs/catalog (pure Node, no PlantUML).
   --check                     Verify docs/catalog/ is up to date with shipped categories, common cases, and custom packs.
-  --standalone                Build an offline single-file HTML comparison bundle (embedded PNGs & scenes).
-  (default, no mode flag)     Backward-compatible alias for --standalone --with-plantuml (writes .reports/catalog.html or [output.html]).
+  --standalone                Build a self-contained catalog with embedded PNGs, scenes, icons and guides.
+  --site                      Build the static site, interactive examples and offline download in build/catalog-site.
+  --check-site                Verify an existing site against the checkout. Use the same PlantUML setting as --site.
+  (default, no mode flag)     Backward-compatible alias for --standalone --with-plantuml --with-demos (writes .reports/catalog.html or [output.html]).
 
 Options:
-  --out-dir <dir>             Output directory for --docs or --check (default: docs/catalog).
+  --out-dir <dir>             Output directory for the docs or site modes.
   --out <file>                Output HTML file for --standalone.
-  --with-plantuml             Render live native PlantUML PNGs in --standalone mode.
-  --no-plantuml               Skip native PlantUML rendering in default standalone mode.
+  --with-plantuml             Render native PlantUML PNGs (default for --site).
+  --no-plantuml               Omit native PlantUML previews.
+  --with-demos                Build and embed the two interactive library examples in the standalone file.
   --root <dir>                Repository root override (default: checkout root).
   -h, --help                  Show this help message.
 `;
@@ -41,20 +46,17 @@ export function parseCatalogArgs(argv) {
   let outFile;
   let root = REPO_ROOT;
   let withPlantuml;
+  let withDemos = false;
   let help = false;
   const positional = [];
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === "--docs") {
-      if (mode && mode !== "docs") throw new Error(`Conflicting modes: --${mode} and --docs`);
-      mode = "docs";
-    } else if (arg === "--check") {
-      if (mode && mode !== "check") throw new Error(`Conflicting modes: --${mode} and --check`);
-      mode = "check";
-    } else if (arg === "--standalone") {
-      if (mode && mode !== "standalone") throw new Error(`Conflicting modes: --${mode} and --standalone`);
-      mode = "standalone";
+    if (["--docs", "--check", "--standalone", "--site", "--check-site"].includes(arg)) {
+      if (mode && mode !== arg.slice(2)) throw new Error(`Conflicting modes: --${mode} and ${arg}`);
+      mode = arg.slice(2);
+    } else if (arg === "--with-demos") {
+      withDemos = true;
     } else if (arg === "--with-plantuml") {
       withPlantuml = true;
     } else if (arg === "--no-plantuml") {
@@ -82,31 +84,29 @@ export function parseCatalogArgs(argv) {
   }
 
   const effectiveMode = mode ?? "standalone";
-  if ((effectiveMode === "docs" || effectiveMode === "check") && positional.length) {
-    throw new Error(`Positional output file is only valid in --standalone mode (use --out-dir for --${effectiveMode}).`);
+  const site = effectiveMode === "site" || effectiveMode === "check-site";
+  if (effectiveMode !== "standalone" && (positional.length || outFile)) {
+    throw new Error(`Output files are only valid in --standalone mode (use --out-dir for --${effectiveMode}).`);
   }
-  if ((effectiveMode === "docs" || effectiveMode === "check") && outFile) {
-    throw new Error(`--out is only valid in --standalone mode (use --out-dir for --${effectiveMode}).`);
+  if (!site && effectiveMode !== "standalone" && withPlantuml !== undefined) {
+    throw new Error("--with-plantuml/--no-plantuml are only valid in --standalone or site modes.");
   }
-  if ((effectiveMode === "docs" || effectiveMode === "check") && withPlantuml !== undefined) {
-    throw new Error(`--with-plantuml/--no-plantuml are only valid in --standalone mode.`);
+  if (effectiveMode !== "standalone" && withDemos) {
+    throw new Error("--with-demos is only valid in --standalone mode. The site always includes live examples.");
   }
   if (effectiveMode === "standalone" && outDir) {
-    throw new Error("--out-dir is only valid with --docs or --check (use --out for --standalone).");
+    throw new Error("--out-dir is only valid for docs and site modes (use --out for --standalone).");
   }
 
-  // Default invocation with no mode flag preserves the documented maintainer flow
-  // (`node scripts/build-skill-catalog.mjs [output.html]`), which includes PlantUML native PNGs.
-  // Explicit `--standalone` is pure-Node unless `--with-plantuml` is passed.
-  const effectiveWithPlantuml =
-    withPlantuml !== undefined ? withPlantuml : mode === null;
-
+  // The original no-mode invocation is the full comparison report. Explicit --standalone
+  // keeps the fast, pure-Node path unless the operator opts in to extra rendering.
   return {
     mode: effectiveMode,
     outDir,
     outputPath: outFile ?? positional[0],
     root: resolve(root),
-    withPlantuml: effectiveWithPlantuml,
+    withPlantuml: withPlantuml ?? (site || mode === null),
+    withDemos: withDemos || site || mode === null,
     help,
   };
 }
@@ -132,10 +132,18 @@ export async function runCli(argv = process.argv.slice(2)) {
     return;
   }
 
+  if (options.mode === "site" || options.mode === "check-site") {
+    const check = options.mode === "check-site";
+    const result = await (check ? checkCatalogSite : generateCatalogSite)(options);
+    console.log(`${check ? "Validated" : "Generated"} catalog site (${result.counts.categories} categories): ${result.outDir}`);
+    return;
+  }
+
   const result = await generateStandaloneCatalog({
     root: options.root,
     outputPath: options.outputPath,
     withPlantuml: options.withPlantuml,
+    withDemos: options.withDemos,
   });
   const { categories, commonCases, libraries, customPacks } = result.counts;
   console.log(
