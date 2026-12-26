@@ -2091,6 +2091,25 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
       // Fold Root: reverse connector to B hides cleanly
       revSvg.querySelector('[data-ld-fold-btn="node:r"]').dispatchEvent("click");
       expect(revEdge.classList.contains("ld-folded")).toBe(true);
+
+      // Duplicate unbound port-to-port line (empty linkedElements) also hides when its parent folds in auto, none, and explicit modes
+      const dupScene = new Scene({ target: "t3-html", seed: 34 });
+      const dp = dupScene.rect(0, 0, 120, 40);
+      const dc = vertical ? dupScene.rect(0, 110, 120, 40) : dupScene.rect(200, 0, 120, 40);
+      dupScene.group([dp]).withBindingTarget(dp).withSemanticId({ kind: "node", id: "p", title: "P" });
+      dupScene.group([dc]).withBindingTarget(dc).withSemanticId({ kind: "node", id: "c", title: "C", parentId: "p" });
+      const pts: Array<[number, number]> = vertical ? [[60, 40], [60, 58], [60, 110]] : [[120, 20], [138, 20], [200, 20]];
+      dupScene.line(pts, { roundness: null });
+      dupScene.line(pts, { roundness: null });
+      for (const mode of ["auto", "none", vertical ? "top-down" : "horizontal"] as const) {
+        const dupRes = dupScene.renderHtml({ title: "Dup Unbound", foldReflow: mode });
+        const dupSvg = createDomFromHtml(toHtmlDocument(dupRes.artifact, { target: "t3" })).querySelector("svg.ld-svg");
+        dupSvg.querySelector('[data-ld-fold-btn="node:p"]').dispatchEvent("click");
+        expect(dupSvg.querySelector('[data-ld-edge-to="node:c"]').classList.contains("ld-folded")).toBe(true);
+        const dupExtra = dupSvg.querySelector('[data-ld-edge-ends]');
+        expect(dupExtra).toBeTruthy();
+        expect(dupExtra.classList.contains("ld-folded")).toBe(true);
+      }
     }
   });
 });

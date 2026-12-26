@@ -670,6 +670,10 @@ function classifyTreeEdges(
       if (isReverseLine(el.points, nodeBoxes.get(matched.from), nodeBoxes.get(matched.to), port, side)) {
         ownership.reverseEdges.add(key);
       }
+    } else if (matched) {
+      const ends = [matched.from, matched.to];
+      markCross(ends);
+      ownership.unboundCrossEdges.set(id, ends);
     } else {
       const linkedKeys = el.linkedElements
         .map((linked) => semantics.byElement.get(linked))
