@@ -1,6 +1,6 @@
 import type { NativeFixedPointBinding } from "./bindings.js";
 import { BLUE, GRAY } from "./colors.js";
-import { setElementFitOverflow } from "./htmlMeta.js";
+import { mergeElementMeta, setElementFitOverflow } from "./htmlMeta.js";
 import { nodeCard } from "./node.js";
 import { DEFAULT_ROUTED_CORNER_RADIUS, roundedPolyline, samePoint } from "./polyline.js";
 import type { Scene } from "./scene.js";
@@ -1170,9 +1170,13 @@ export interface TreeLayoutSpec {
   sidecars?: SidecarSpec[];
 }
 
+export type TreeDirection = "horizontal" | "vertical" | "LR" | "TB";
+
 export interface TreeLayoutOptions {
   x?: number;
   y?: number;
+  /** Growth direction for `layout.mindMap`: `"horizontal"` / `"LR"` (default) or `"vertical"` / `"TB"`. */
+  direction?: TreeDirection;
   nodeWidth?: number;
   node_width?: number;
   nodeHeight?: number;
@@ -1211,6 +1215,7 @@ export type TreeLayoutFamily =
   | "process-flow"
   | "horizontal-tree"
   | "roadmap-tree"
+  | "mind-map"
   | "wbs-tree"
   | "indented-task-tree";
 export type TreeLayoutRequest = TreeLayoutFamily | "left-right-tree" | "auto";
@@ -1551,6 +1556,47 @@ export const horizontal_tree = horizontalTree;
 export const leftRightTree = horizontalTree;
 export const left_right_tree = horizontalTree;
 
+/**
+ * Read one topic in compact pills, left-to-right (`direction: "horizontal"` / `"LR"`,
+ * default) or top-to-bottom (`direction: "vertical"` / `"TB"`). A parent sends
+ * all child edges from one port 18 units outside its outgoing edge, and every
+ * node carries a semantic ID so interactive HTML exports can collapse its branch.
+ */
+export function mindMap(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOptions = {}): TreeDiagram {
+  return renderCompactHorizontalTree(scene, spec, options, "pill", {
+    placeSidecars: (s, n, sidecars, b, opts) =>
+      placeTreeSidecars(s, n, sidecars, b, routeOptionsFromTreeLayout(opts)),
+    routeSecondaryEdges: (s, diag, edges, opts) => {
+      const routed = routeEdges(s, diag, edges, routeOptionsFromTreeLayout(opts));
+      // Bind each secondary cross-link (arrow + optional label) with its semantic
+      // endpoints so HTML folding treats it as a cross-link and hides it when either end folds.
+      routed.forEach((edge, index) => {
+        const arrowId = String(edge.arrow.id);
+        const elementIds = edge.label ? [arrowId, String(edge.label.id)] : [arrowId];
+        const title = edges[index]?.label || `${edge.from} -> ${edge.to}`;
+        s.registerBinding({
+          target: { kind: "edge", id: `secondary-${edge.from}-${edge.to}-${arrowId}` },
+          title,
+          elementIds,
+          anchorId: arrowId,
+          endpoints: { from: `node:${edge.from}`, to: `node:${edge.to}` },
+        });
+      });
+      return routed;
+    },
+    connectBound: (s, source, target, points, paint) => {
+      const plan = prepareBindingPlan(s, source, target, points);
+      const arrow = s.arrow(points, {
+        ...paint, roundness: null, roughness: 0, startArrowhead: null, endArrowhead: null,
+      });
+      commitBindingPlan(arrow, plan);
+      return arrow;
+    },
+  }, "mind-map");
+}
+
+export const mind_map = mindMap;
+
 export function processFlow(scene: Scene, spec: TreeLayoutSpec, options: TreeLayoutOptions = {}): TreeDiagram {
   const nodeWidth = options.nodeWidth ?? options.node_width ?? 340;
   const nodeHeight = options.nodeHeight ?? options.node_height ?? 124;
@@ -1812,6 +1858,7 @@ export function routeEdges(
       strokeWidth: options.strokeWidth ?? options.stroke_width ?? 1.5,
       dashed: kind !== "primary",
     });
+    mergeElementMeta(arrow, { secondaryEdge: true });
     const label = edge.label ? secondaryEdgeLabel(scene, edge.label, gutterX, route.labelY, lane, options.color ?? GRAY) : undefined;
     return { from: edge.from, to: edge.to, kind, arrow, label, lane };
   });

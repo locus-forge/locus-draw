@@ -1,6 +1,15 @@
 import { renderedTextWidth, wrapNativeText } from '../presentation/cards/text.js';
 import type { Box, Position, Size } from '../graph-layout/types.js';
 import { readingTreeProblem, type TreeEdge } from '../source/readingTree.js';
+import { TREE_PORT_OFFSET, treePortRoute } from './treePort.js';
+
+// Space between a parent and its children: the port stem plus a horizontal
+// curve run that keeps a fan of sibling curves readable.
+const CURVE_RUN = 46;
+// A captioned edge keeps its curve clear of the port button (radius 10) and
+// approaches the child in a straight line beneath the caption.
+const CAPTIONED_CURVE_RUN = 40;
+const CAPTION_MARGIN = 7;
 
 interface TextSlot { role: string; text: string; fontSize: number; fontFamily: number; lineHeight: number }
 interface PlacedSlot extends Box { text: string }
@@ -52,7 +61,10 @@ interface Branch extends TreeEdge { caption?: Size }
 interface TreeNode extends Size { id: string }
 interface Placement { boxes: Map<string, Box>; routes: Map<string, { points: number[][]; caption?: Position }> }
 
-/** Pack sibling intervals around the current ancestor path. All geometry is in scene units. */
+/**
+ * Pack sibling intervals around the current ancestor path. All geometry is in scene units.
+ * Each route is a polyline: a stem to the parent's port, then sampled cubic points.
+ */
 export function layoutCompactTree(rootId: string, nodes: readonly TreeNode[], edges: readonly Branch[],
   collapsed: ReadonlySet<string>, pins: ReadonlyMap<string, Position> = new Map(), origin: Position = {x: 0, y: 0}): Placement {
   const problem = readingTreeProblem({ rootId, edgeIds: edges.map(e => e.id) }, nodes.map(n => n.id), edges);
@@ -79,7 +91,7 @@ export function layoutCompactTree(rootId: string, nodes: readonly TreeNode[], ed
   function columns(id: string, x: number) {
     left.set(id, x);
     for (const e of children.get(id)!) {
-      const gapX = e.caption ? e.caption.width + 24 : 34;
+      const gapX = TREE_PORT_OFFSET + (e.caption ? CAPTIONED_CURVE_RUN + e.caption.width + 2 * CAPTION_MARGIN : CURVE_RUN);
       columns(e.to, x + byId.get(id)!.width + gapX);
     }
   }
@@ -124,17 +136,16 @@ export function layoutCompactTree(rootId: string, nodes: readonly TreeNode[], ed
   }
   const root = pack(rootId);
   place(root, pins.has(rootId) ? 0 : origin.y - root.top);
+  // Every child edge leaves its parent through one shared port (see treePort.ts).
   for (const [id, box] of boxes) {
-    const outgoing = children.get(id)!;
-    outgoing.forEach((edge, i) => {
+    for (const edge of children.get(id)!) {
       const child = boxes.get(edge.to);
-      if (!child) return;
-      const startX = box.x + box.width, startY = box.y + box.height * ((i + 1) / (outgoing.length + 1));
+      if (!child) continue;
+      const caption = edge.caption;
+      const points = treePortRoute(box, child, { leadIn: caption ? caption.width + 2 * CAPTION_MARGIN : 0 });
       const endY = child.y + child.height / 2;
-      const bendX = startX + 12;
-      const points = [[startX, startY], [bendX, endY], [child.x, endY]];
-      routes.set(edge.id, { points, ...(edge.caption && { caption: { x: child.x - 7 - edge.caption.width, y: endY - 5 - edge.caption.height } }) });
-    });
+      routes.set(edge.id, { points, ...(caption && { caption: { x: child.x - CAPTION_MARGIN - caption.width, y: endY - 5 - caption.height } }) });
+    }
   }
   return { boxes, routes };
 }

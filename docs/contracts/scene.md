@@ -2,10 +2,10 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
+updated: "2026-12-25T23:01:01Z"
+source_commit: "331de57a6bb7"
 update_event: "sync"
-context: "changes=XL files=243"
+context: "changes=L files=21"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
@@ -432,6 +432,29 @@ primitives used by existing Map inspectors and export consumers during this
 migration. They take visual records/neutral computational elements, never Map
 custom data. Prefer the typed `buildScene`, `inspectPresentation` and
 `reconcilePresentation` seams for new consumers.
+
+### Tree ports (horizontal and vertical)
+
+`/geometry` exports shared port geometry for Map's reading tree, `layout.mindMap`
+and the HTML viewer. A box with visible children has one outgoing port at
+`TREE_PORT_OFFSET` (18) scene units outside its outgoing edge:
+
+- Horizontal (`LR`): `treePort(box)` sits 18 units beyond the right edge at
+  mid-height. `treePortPath(parent, child, leadIn?)` returns the stem start,
+  port, cubic control points with horizontal end tangents, and child's left
+  middle. `treePortRoute` samples the path as polyline points
+  (`TREE_PORT_CURVE_SAMPLES`, 16 by default).
+- Vertical (`TB`): `verticalTreePort(box)` sits 18 units below the bottom edge
+  at mid-width. `verticalTreePortPath(parent, child, leadIn?)` returns the
+  vertical stem start, port, cubic control points with vertical end tangents,
+  and child's top middle. `verticalTreePortRoute` samples the same path as
+  polyline points.
+
+An optional `leadIn` ends the curve early and adds a straight approach, for
+example under an edge caption. `layoutCompactTree` returns horizontal port
+routes. A leaf has no port. A viewer may draw a round fold button centered on
+the port (`<`/`>` for right-side ports, `^`/`v` for bottom-side ports), but
+scenes store no button.
 
 ## Standalone commands
 

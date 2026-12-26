@@ -13,7 +13,7 @@ import {
   dedupePoints, normalizeScene, type Arrowhead, type NormalizedElement, type NormalizedImage, type NormalizedLine,
   type NormalizedShape, type NormalizedText,
 } from "./normalize.js";
-import { computeFoldReflow, type PaintedBox } from "./reflow.js";
+import { computeFoldAnalysis, type PaintedBox } from "./reflow.js";
 import { escapeXml, namespaceSvgIds } from "./sanitize.js";
 import type { HtmlDiagramArtifact, HtmlObjectDetails, HtmlRenderResult, HtmlThemeMode, RenderHtmlOptions } from "./types.js";
 
@@ -182,14 +182,28 @@ function dashPattern(element: NormalizedElement): number[] | undefined {
   if (element.strokeStyle === "dotted") return [0, 3 * element.strokeWidth];
 }
 
-function svgPath(d: string, stroke: string, fill: string, width: number, dash?: number[]): string {
+function svgPath(
+  d: string,
+  stroke: string,
+  fill: string,
+  width: number,
+  dash?: number[],
+  extra?: Record<string, string | number | undefined>,
+): string {
   return `<path${attrs({
     d, stroke, fill, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round",
     "stroke-dasharray": dash?.join(" "),
+    ...extra,
   })}/>`;
 }
 
-function roughMarkup(drawable: Drawable, transform: Transform, bounds: Extents, dash?: number[]) {
+function roughMarkup(
+  drawable: Drawable,
+  transform: Transform,
+  bounds: Extents,
+  dash?: number[],
+  extra?: Record<string, string | number | undefined>,
+) {
   return drawable.sets.map((set) => {
     const { stroke, fill = "none", strokeWidth, fillWeight } = drawable.options;
     const isLine = set.type === "path";
@@ -199,7 +213,7 @@ function roughMarkup(drawable: Drawable, transform: Transform, bounds: Extents, 
     if (!visible(paint) || ((isLine || isHatch) && width === 0)) return "";
     bounds.include(pathExtents(roughPaths(set), transform), width / 2);
     return svgPath(generator.opsToPath(set), isLine || isHatch ? paint : "none", isLine || isHatch ? "none" : paint,
-      width, isLine ? dash : undefined);
+      width, isLine ? dash : undefined, extra);
   }).join("");
 }
 
@@ -262,11 +276,12 @@ function paintElement(
         const d = pathData(head);
         const headFill = kind === "triangle" || kind === "diamond" ? stroke
           : kind.endsWith("_outline") ? context.staticBackground ?? (context.sketchPalette === "paper" ? "#fff" : "var(--ld-bg)") : "none";
+        const headExtra = { "data-ld-arrowhead": start ? "start" : "end" };
         if (sketch) {
-          content += roughMarkup(generator.path(d, { ...roughOptions, fill: headFill, fillStyle: "solid" }), transform, bounds);
+          content += roughMarkup(generator.path(d, { ...roughOptions, fill: headFill, fillStyle: "solid" }), transform, bounds, undefined, headExtra);
         } else {
           bounds.include(pathExtents([head], transform), strokeRadius);
-          content += svgPath(d, stroke, headFill, strokeWidth);
+          content += svgPath(d, stroke, headFill, strokeWidth, undefined, headExtra);
         }
       }
       break;
@@ -546,19 +561,48 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
       }
     }
     if (element.type === "text" && result.content !== "") minFontSize = Math.min(minFontSize, element.fontSize);
-    return { key, binding, role, result };
+    return { element, key, binding, role, result };
   });
 
-  const reflow = computeFoldReflow(elementById, paintedBounds, semantics, options.foldReflow);
+  const { reflow, foldControls, foldControlSides, boundEdges, unboundEdges, unboundCrossEdges, unboundStems } = computeFoldAnalysis(
+    elementById,
+    paintedBounds,
+    semantics,
+    options.foldReflow,
+  );
+  if (foldControls) {
+    for (const [px, py] of Object.values(foldControls)) {
+      allBounds.add([px - 10, py - 10]);
+      allBounds.add([px + 10, py + 10]);
+    }
+  }
+  // Folding hides a connector with its child in every reflow mode; horizontal
+  // and top-down tree reflows re-route the connectors of their own tree.
+  const reroutedEdges = new Set(
+    reflow?.mode === "horizontal" || reflow?.mode === "top-down"
+      ? (reflow.edges ?? []).map((edge) => edge.key)
+      : [],
+  );
 
-  const layers = layerData.map(({ key, binding, role, result }) => {
+  const layers = layerData.map(({ element, key, binding, role, result }) => {
     if (!result.content) return "";
+    const isLine = element.type === "line" || element.type === "arrow";
+    const boundHorizontalEdge = key !== undefined && boundEdges.has(key) && reroutedEdges.has(key);
+    const unboundEdge = key === undefined ? unboundEdges.get(element.id) : undefined;
+    const unboundCrossEnds = key === undefined ? unboundCrossEdges.get(element.id) : undefined;
+    const unboundStemOwner = key === undefined ? unboundStems.get(element.id) : undefined;
     return `<g${attrs({
       "data-locus-object": key,
       "data-locus-kind": binding?.target.kind,
       "data-locus-role": role,
       "data-locus-parent": key !== undefined ? semantics.parents.get(key) : undefined,
       "data-ld-y": reflow ? yRangeAttr(result.bounds) : undefined,
+      "data-ld-edge": boundHorizontalEdge && isLine ? key
+        : unboundEdge && reroutedEdges.has(unboundEdge.key) ? unboundEdge.key : undefined,
+      "data-ld-edge-to": unboundEdge?.to,
+      "data-ld-edge-ends": unboundCrossEnds?.length ? JSON.stringify(unboundCrossEnds) : undefined,
+      "data-ld-edge-label": boundHorizontalEdge && !isLine ? key : undefined,
+      "data-ld-stem-owner": unboundStemOwner,
       transform: result.transform,
       opacity: result.opacity === 1 ? undefined : result.opacity,
     })}>${result.content}</g>`;
@@ -580,6 +624,7 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
     if (binding.target.kind === "edge" && anchor?.hitPath) {
       const hitAttributes = attrs(baseHitAttrs);
       const d = anchor.hitPath;
+      const isHorizBoundEdge = boundEdges.has(key) && reroutedEdges.has(key);
       const paths = `<path${attrs({ d, stroke: "transparent", "stroke-width": 14, "pointer-events": "stroke", fill: "none" })}/>`
         + `<path${attrs({ d, class: "ld-hit-outline", "stroke-width": 2, "pointer-events": "none", fill: "none" })}/>`;
       const labels = binding.elementIds.filter((id) => painted.get(id)?.hitPath === undefined).map((id) => {
@@ -589,11 +634,13 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
           x, y, width, height, rx: 3, fill: "transparent", stroke: "transparent",
           "data-ld-y": reflow ? yRangeAttr(labelBounds) : undefined,
           "data-ld-rigid": reflow ? "1" : undefined,
+          "data-ld-edge-label": isHorizBoundEdge ? key : undefined,
         })}/>`;
       }).join("");
       return `<g${hitAttributes}>${tooltip}<g${attrs({
         transform: anchor.transform,
         "data-ld-y": reflow ? yRangeAttr(anchor.bounds) : undefined,
+        "data-ld-edge": isHorizBoundEdge ? key : undefined,
       })}>${paths}</g>${labels}</g>`;
     }
 
@@ -648,6 +695,8 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
         id: "page-1", svg, width, height, viewBox, minFontSize: Number.isFinite(minFontSize) ? minFontSize : 0,
         objects: semantics.objects, roles: semantics.roles, adjacency: semantics.adjacency, branches: semantics.branches,
         ...(edgeEndpoints ? { edgeEndpoints } : {}),
+        ...(foldControls ? { foldControls } : {}),
+        ...(foldControlSides ? { foldControlSides } : {}),
         ...(reflow ? { reflow } : {}),
         ...(readingStart ? { readingStart } : {}),
       }],
