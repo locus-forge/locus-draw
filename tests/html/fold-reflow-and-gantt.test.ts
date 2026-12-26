@@ -2036,6 +2036,27 @@ describe("Folding a real vertical layout.mindMap (direction: 'vertical' / 'TB')"
     for (let i = 0; i < 4; i += 1) {
       expect(restoredActualVb[i]).toBeCloseTo(pannedActualVb[i], 2);
     }
+
+    // Wide map (> 8 * 390px, hitting the 8x max-zoom clamp in 1:1 mode) also restores exact panned X/Y after fold-all -> expand-all
+    const wideChildren = Array.from({ length: 28 }, (_, idx) =>
+      node(`b${idx}`, `Subsystem ${idx}`, node(`c${idx}`, `Component ${idx}`)),
+    );
+    const wideView = renderVertical(node("wide-root", "Enterprise Platform", ...wideChildren));
+    expect(parseViewBox(wideView.svg)[2]).toBeGreaterThan(390 * 8 + 400);
+    const wideStage = wideView.doc.querySelector(".ld-stage");
+    wideStage.clientWidth = 390;
+    wideView.doc.querySelector('[data-ld-zoom="actual"]').dispatchEvent("click");
+    wideStage.dispatchEvent("pointerdown", { button: 0, pointerId: 3, clientX: 350, clientY: 200 });
+    wideStage.dispatchEvent("pointermove", { pointerId: 3, clientX: 30, clientY: 50 });
+    wideStage.dispatchEvent("pointerup", { pointerId: 3 });
+    const pannedWideVb = parseViewBox(wideView.svg);
+    const wideFoldAll = wideView.doc.querySelector("[data-ld-branches-toggle]");
+    wideFoldAll.dispatchEvent("click");
+    wideFoldAll.dispatchEvent("click");
+    const restoredWideVb = parseViewBox(wideView.svg);
+    for (let i = 0; i < 4; i += 1) {
+      expect(restoredWideVb[i]).toBeCloseTo(pannedWideVb[i], 2);
+    }
   });
 
   it("binds mindMap secondaryEdges (arrow + label) so folding an endpoint hides both in horizontal and vertical modes", () => {

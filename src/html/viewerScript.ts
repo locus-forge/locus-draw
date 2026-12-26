@@ -192,12 +192,13 @@ const VIEWER_SCRIPT = `(() => {
       st.dataset.ldZoomed = z > 1.01 ? "true" : "false";
       sa(fitB, "aria-pressed", String(z <= 1.01));
       if (actB) {
-        const tw = Math.min(effBw, Math.max(1, stageContentWidth() || effBw));
+        const tw = clamp(Math.min(effBw, Math.max(1, stageContentWidth() || effBw)), Math.max(1, effBw / 8), effBw);
         sa(actB, "aria-pressed", String(z > 1.01 && Math.abs(cur.w - tw) <= 2));
       }
     }
 
-    function applyActual(tw, keepCenter) {
+    function applyActual(rawTw, keepCenter) {
+      const tw = clamp(rawTw, Math.max(1, effBw / 8), effBw);
       const th = tw * (effBh / effBw);
       let nx;
       let ny;
@@ -253,7 +254,7 @@ const VIEWER_SCRIPT = `(() => {
             applyActual(tw, actualPanned);
           }
         } else if (actB) {
-          const tw = Math.min(effBw, Math.max(1, sw));
+          const tw = clamp(Math.min(effBw, Math.max(1, sw)), Math.max(1, effBw / 8), effBw);
           sa(actB, "aria-pressed", String(effBw / cur.w > 1.01 && Math.abs(cur.w - tw) <= 2));
         }
       } finally {
