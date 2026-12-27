@@ -74,7 +74,7 @@ export async function withExportPage<K extends keyof Entries, T>(
       }
     };
     const openPage = async () => {
-      const opened = await launched.newPage({ viewport: { width: 1600, height: 1000 } });
+      const opened = await launched.newPage();
       opened.on("pageerror", (error) => failures.push(error.message));
       await opened.route("**/*", (route) =>
         new URL(route.request().url()).origin === server.origin ? route.continue() : route.abort());

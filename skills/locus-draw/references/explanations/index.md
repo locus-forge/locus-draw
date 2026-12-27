@@ -62,7 +62,11 @@ node -p 'require("@locus-forge/locus-draw/package.json").version'
 ```
 
 Use `unknown` for an unresolved authoring version. A rebuild leaves that
-history intact. For a new example put `[Product] [build version] · [purpose] · [composition]`
+history intact. Check the exporter first. When the host already supplies build
+credits (for example Locus Map PNGs and Viewer), keep the source record and
+verify the generated caption. Do not repeat it in the scene.
+For a new standalone example without automatic credits, put
+`[Product] [build version] · [purpose] · [composition]`
 outside the reading path. Credit each producing product where relevant.
 Omit unknown visible versions. Use unbound text or a supported footer,
 preserving existing text and separate draft or revision notices. Put the

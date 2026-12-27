@@ -61,7 +61,7 @@ export interface SceneQualityReport {
 }
 
 export interface QualityCheckOptions {
-  /** Expected rendered display width in px for effective readability check (default 728). */
+  /** Optional display width in pixels. Unspecified display axes do not shrink the drawing. */
   targetDisplayWidth?: number;
   /** Optional expected rendered display height in px for aspect-preserving readability check. */
   targetDisplayHeight?: number;
@@ -277,7 +277,7 @@ export function inspectSceneQuality(
 ): SceneQualityReport {
   const elements = input.elements ?? [];
   const files = "files" in input && input.files ? input.files : {};
-  const targetWidth = options.targetDisplayWidth ?? 728;
+  const displayWidth = positiveFiniteOption(options.targetDisplayWidth, "targetDisplayWidth");
   const targetHeight = positiveFiniteOption(options.targetDisplayHeight, "targetDisplayHeight");
   const maxWidth = positiveFiniteOption(options.frameBudget?.maxWidth, "frameBudget.maxWidth");
   const maxHeight = positiveFiniteOption(options.frameBudget?.maxHeight, "frameBudget.maxHeight");
@@ -391,6 +391,7 @@ export function inspectSceneQuality(
   const scaleHeight = fittedSequenceFrame !== null
     ? fittedSequenceFrame.height
     : Math.max(1, sceneBounds.height);
+  const targetWidth = displayWidth ?? scaleWidth;
   const widthScale = targetWidth / scaleWidth;
   const heightScale = targetHeight !== undefined ? targetHeight / scaleHeight : Number.POSITIVE_INFINITY;
   const scaleAtTarget = Math.min(1, widthScale, heightScale);
@@ -458,10 +459,14 @@ export function inspectSceneQuality(
   const findings: QualityFinding[] = [];
   let penalty = 0;
 
-  // 1. Area per node
+  // 1. Space between branches counts toward area. On an open canvas it is
+  // a prompt to inspect spacing, never a reason to fold the reading path.
+  const widthConstrained = displayWidth !== undefined || maxWidth !== undefined;
+  const heightConstrained = targetHeight !== undefined || maxHeight !== undefined;
+  const hasFrame = widthConstrained && heightConstrained;
   const areaWarn = options.annotatedCards ? 70_000 : 48_000;
   const areaFail = options.annotatedCards ? 110_000 : 75_000;
-  if (areaPerNodePx2 > areaFail) {
+  if (hasFrame && areaPerNodePx2 > areaFail) {
     penalty += 25;
     findings.push({
       code: "AREA_PER_NODE",
@@ -471,19 +476,19 @@ export function inspectSceneQuality(
       details: { areaPerNodePx2, estimatedNodeCount },
     });
   } else if (areaPerNodePx2 > areaWarn) {
-    penalty += 10;
+    if (widthConstrained || heightConstrained) penalty += 10;
     findings.push({
       code: "AREA_PER_NODE",
       severity: "warn",
       message: `Elevated canvas area per node (${areaPerNodePx2.toLocaleString()} px²/node).`,
-      suggestion: "Consider compact single-line nodes or tighter level/sibling spacing.",
+      suggestion: "Check for redundant padding. Keep the space needed to separate branches and returns.",
       details: { areaPerNodePx2, estimatedNodeCount },
     });
   }
 
-  // 2. Aspect ratio
+  // 2. Shape alone is not a defect. Check only the constrained axis.
   const minAspect = estimatedNodeCount >= 18 ? 0.4 : 0.55;
-  if (aspectRatio < minAspect || aspectRatio > 2.8) {
+  if ((heightConstrained && aspectRatio < minAspect) || (widthConstrained && aspectRatio > 2.8)) {
     penalty += 15;
     findings.push({
       code: "ASPECT_RATIO_EXTREME",
@@ -494,13 +499,13 @@ export function inspectSceneQuality(
         : "Use horizontal branching or WBS columns to reduce vertical stretch.",
       details: { aspectRatio, width, height },
     });
-  } else if (aspectRatio > 2.35) {
+  } else if (widthConstrained && aspectRatio > 2.35) {
     penalty += 6;
     findings.push({
       code: "ASPECT_RATIO_EXTREME",
       severity: "warn",
       message: `Wide aspect ratio (${aspectRatio}:1) may shrink text when scaled into narrow panes.`,
-      suggestion: "Limit horizontal branch count to ≤ 4 columns or switch to open-leaf / indentedTaskTree.",
+      suggestion: "Check legibility at the requested width. Preserve the branches and the reading order.",
       details: { aspectRatio, width, height },
     });
   }

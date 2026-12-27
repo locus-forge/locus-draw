@@ -4,8 +4,27 @@
 [look up a named diagram](index.md). Keep the requested level, reading direction
 and boundaries. Give each view one question a reader can answer from the drawing.
 
-- **Hard composition invariants:** keep 1:1 stable element IDs across views (never duplicate a node under fake IDs to dodge crossing arrows); pick one reading axis upfront (`LR` for sequential pipelines, 2–3 level decisions, and 4–8 entity schemas; `TD` for hierarchies, vertical owner columns, and tall schemas) and hold it consistent.
+- Keep one identity per participant across views. Never invent aliases to avoid crossings. Choose the reading axis from the relationship and keep it consistent.
 - **Family modeling guides:** pair cross-view composition below with [architecture craft](craft-architecture.md), [flowchart and workflow craft](craft-flowchart.md), [data model craft](craft-data-model.md), [state machine craft](craft-state-machine.md), and [schedule craft](craft-schedule.md).
+
+## Choose the reading axis
+
+Start from a relationship a reader can trace, before choosing a template or coordinates.
+Respect an explicit direction, a faithful redraw and the conventions of the requested notation.
+
+| What the reader follows | What position means |
+| --- | --- |
+| Successive checks or transformations | Start at the top. Continue down through the main stages. A right-hand worker can take a job and return a result to the requesting stage. Put an alternative outcome beside its decision. |
+| A short horizontal progression or a timeline | Move right when the reader follows ordered phases or time on the horizontal axis. Keep the next phase on that axis. |
+| Messages between participants | Use a sequence. Time runs down, participants occupy distinct lifelines and messages cross them. |
+| Several inputs, shared owners and feedback | Let inputs converge where the decision is made. Group peer branches around that owner. Return results to their real consumers. Preserve cycles without inventing a serial order. |
+| Repeated comparisons | Use a matrix when the reader can name both axes and compare like cells. Repeated marks can also represent equal quantities. |
+
+**Anti-pattern — repeated tiles that hide distinct roles.** If a worker, a decision and a store look interchangeable and the path turns just to fill the next cell, redraw it.
+For example, five successive stages plus four supporting roles do not imply three rows of three.
+Measure the content and set the gaps for actual exchanges. A fine grid can align edges, ports and text.
+Neither that pitch nor a preview window sets a row capacity, an aspect ratio or a target number of cards.
+Recheck with one more stage. It should extend the relevant path without redistributing unrelated branches just to keep a rectangle.
 
 ## Combine views
 
@@ -34,8 +53,8 @@ Identify the part that the detail expands.
 
 Keep participants, operations and implementation details at the right level
 (for example, label a CLI call `build`, showing `legacyBuild()` only when
-internal route implementation is requested). Use a dashed boundary for a real
-ownership or runtime limit (`Shop backend · one Node.js process`), keep stores
+internal route implementation is requested). Use a dashed boundary when it distinguishes ownership or runtime scopes.
+Omit an outer box that only repeats the name of the one system shown. Keep stores
 cylindrical near their writers, place entry at the top or left, center
 role/name/known technology/responsibility on each card, and label calls with
 actions and known protocols while keeping outcome-changing guards visible.

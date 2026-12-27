@@ -100,7 +100,7 @@ Example widths, two-section counts and family defaults are illustrative. Size th
 its actual groups and measured children. Preserve requested spatial relationships; independent
 columns can share a canvas without a tree root.
 
-Before drawing, choose one reading direction (`LR` for sequential pipelines, 2–3 level decision trees, and 4–8 entity models; `TD` for hierarchies, vertical owner swimlanes, and tall schemas—hold it consistent across the view and balance rank widths instead of stretching 15+ siblings across one strip) and choose a layout family, recording the reason in your working notes or final answer:
+Before drawing, [choose one reading axis](../composition-types/view-conventions.md#choose-the-reading-axis) for the view. Balance wide ranks without stretching many siblings across one strip. Choose a layout family and record the reason in your working notes or final answer.
 
 - `tree` for real top-down hierarchy.
 - `roadmap-tree` for a compact two-sided hierarchy around one topic.
@@ -146,7 +146,8 @@ For an annotation without a flow arrow, use a [callout and leader line](callouts
 ## Grid with half-steps
 
 Use this layout for overviews with parallel branches when card alignment and
-connector paths need to be predictable. Set the grid before drawing cards.
+connector paths need to be predictable. Choose guides after tracing the path.
+Use them to align related cards without wrapping stages to fit a square.
 
 1. **Set the center guides.** Choose column and row steps separately. Use the
    measured cards and reserve room for connectors and labels. For each axis,
