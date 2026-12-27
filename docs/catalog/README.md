@@ -98,6 +98,7 @@ Choose the question your diagram should answer. Each page links to its source, p
 ## Common cases
 
 - [Open-leaf tree](common-cases/compact-tree-open-leaf.md) — Follow the billing release plan from the root to the leaves. The borderless leaves keep each task on one line.
+- [Trace a job and its receipt](common-cases/delivery-receipt.md) — Follow a job down to the gateway, then trace its receipt through the dispatcher to the ledger.
 - [Horizontal tree with notes](common-cases/horizontal-tree.md) — Read the hierarchy from left to right. The side notes align with their subjects without widening every card.
 - [Indented task checklist](common-cases/indented-task-tree.md) — Trace task status through indentation, vector glyphs and parent rollups in a narrow column.
 - [Three routes between the same ports](common-cases/offset-routing.md) — Compare a direct diagonal, the default shallow curve and a rounded orthogonal path. Only the path option changes.

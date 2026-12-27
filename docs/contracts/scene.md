@@ -382,8 +382,9 @@ PNG is a separate operation. The pure `rasterDimensions` helper exported by
 `/scene` is passed to the official `getDimensions` callback, before the SDK assigns
 canvas dimensions. It returns exact rounded pixel dimensions and the explicit
 scale; checks area by division; throws `RASTER_LIMIT` without allocating a canvas
-buffer or silently reducing quality. Standalone keeps scale1/padding24, and Map
-keeps its scale1 intermediate raster and1600×1000 framing. This refusal does not
+buffer or silently reducing quality. Standalone export uses the scene bounds at
+scale 1 with 24 units of padding. A consumer may request a different scale explicitly.
+An export refusal does not
 invalidate a saved document and produces no successful PNG result.
 
 Cold inspection does not trigger a fresh layout or spend its candidate/grid

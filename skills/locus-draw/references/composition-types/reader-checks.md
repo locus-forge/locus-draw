@@ -13,7 +13,7 @@ Before delivery, verify both tiers against the rendered PNG or HTML/SVG view at 
 - **Hard acceptance failures (must fix in source before delivery):**
   - **Unanswerable from the visible canvas:** the reader's question or chosen [view's question](view-conventions.md) cannot be answered from the visible drawing alone, or required facts/guards live only inside closed `Details` / Inspector drawers (an omission note does not satisfy required content).
   - **Missing run/trace mechanics (when the view follows a request, run, or data path):** missing initiator or starting state, broken main path to the effect, missing state owner/updater, missing final guard before an external effect, unmarked conditional integrations, or unattributed records/readers. *(Static Context or Container views owe none of these unless asked—never add a note just to say a topic is absent.)*
-  - **Broken spatial contract:** lost reading axes, grouping, chronology, adjacency, page boundaries, shared conclusions, or requested click targets compared to the request or reference sketch.
+  - **Broken spatial contract:** lost reading axes, grouping, chronology, adjacency, page boundaries, shared conclusions, or requested click targets. Hide redundant headings and trace the main handoffs. Rework any path that reverses only to fill cells. Preserve genuine branches and feedback.
   - **Illegible delivery scale:** unreadable text, clipped labels, or arrow-through-label collisions at the requested fixed image size (or at reading zoom across every region of a pannable canvas after using Fit for orientation).
 - **Readability and framing checks (refine within iteration budget):**
   - Editorial emphasis, branch outcomes, and arrow directions read unambiguously without tracing through unrelated boxes.
@@ -28,12 +28,32 @@ Before delivery, verify both tiers against the rendered PNG or HTML/SVG view at 
 ### Pre-handover checklist
 
 1. **Canvas-alone answer:** state the answer to the user's question using only words and arrows visible on the rendered image.
-2. **End-to-end trace:** walk every entry trigger through branches, guards, retries, and returns to its terminal outcome with no unintended shortcuts.
+2. **End-to-end trace:** find the start without the source. Follow the main path down or to the right before tracing branches, guards, retries and returns. Check for shortcuts.
+   - If the next forward step requires scanning unrelated rows, jumping across the page or doubling back, reposition the branch and retest. Keep a requested reading order.
+   - At a decision, follow the result to the next actor. Stop if you have to jump to an earlier caller and guess the answer. Label the verdict or show the actual return.
+   - For a change, trace the proposed route first. Check that the new handoff and the next action advance along the chosen axis. Hide the proposal and retrace the existing routes.
 3. **Scale & zoom inspection:** inspect fixed deliverables at exact target pixel width, or pan across every column/continuation of a growing canvas at reading zoom.
 4. **Spatial & notation fidelity:** confirm requested orientation, boundaries, card roles, and language survived simplification.
+   - For C4 components, compare the peer rectangles. Check for a shared width and height, no clipped text and no stretching to fill a branch. Exclude other roles and boundary frames.
 5. **Legend & annotation restraint:** verify every symbol/line style in the legend appears in the drawing and annotations do not mix direct leaders with numbered pin legends.
 6. **Editable scene check (when `.excalidraw` is delivered):** confirm key connectors stay bound (`assertNativeBindings` or editor check) or note known unbound template arrows honestly.
 7. **Honest reporting:** report only checks actually performed, name any unverified revision or scope trade-off, and rebuild repairs from source.
+
+## Independent reading before handover
+
+When authorized, use one independent reader for a new explanation or a change of meaning. For each image, ask a neutral question without providing the intended answer, previous feedback or source material.
+Ask the reader to point to evidence, flag ambiguities and identify what the picture cannot establish. Record the first response before comparing it with the source and the author's intent.
+Read related views together only after the individual readings. A change in shared identity, ownership or meaning reopens every affected view.
+A cosmetic repair needs a focused check. A self-check is not independent. If no independent reader is authorized, report that gap and respect any required review.
+
+## When two readings seem plausible
+
+If a service passes a decision from Ledger to Dispatcher, label the data flow “decision via Service” when the intermediate call is outside this view.
+If the label is `submit()`, draw `Service → Dispatcher` when Service calls that method. For message order, use lifelines and show where the decision returns before the next call.
+
+A chart of confirmed and outstanding seats can show a late booking during cancellation. To establish who can release a hold, trace the messages through the final response.
+If both questions matter, connect the two representations with the same booking and event. A missing response must not look like a confirmed cancellation.
+Keep consequential guards next to the exchange. Leave page counters and repeated deck headings to the host unless the requested format needs them.
 
 ## Reader walkthrough cases
 
@@ -48,7 +68,8 @@ These examples exercise the existing acceptance checks, not a universal diagram 
 | Fixed slide or print image | Check the delivered image at the requested size. A readable zoomed scene does not satisfy unreadable fixed output. |
 | Explicit nested pages or another reading order | Preserve that structure in the selected viewer. Trace page links and the requested order; defaults must not rotate or flatten it. |
 | PNG exceeds the export raster limit | Report `RASTER_LIMIT` and requested dimensions. Use the export options below only if the delivery allows them; retain a required PNG as unmet otherwise. Do not hide the failure by splitting the source. |
-| Ten sequential events, layout open | Compare TB with a clear snake when compactness helps; verify every transition. Do not generalize this chain choice to independent columns or an explicitly chosen layout. |
+| Ten sequential events, layout open | Follow one downward path at reading size. Let it extend beyond the viewport. |
+| Component change | Can you name the entry, the existing alternatives, where the new route joins, and who applies the result? A list of component names cannot answer this. |
 
 ## Raster export limits
 

@@ -2,10 +2,10 @@
 title: Getting started
 type: guide
 status: active
-updated: "2026-12-27T22:00:45Z"
-source_commit: "ce678ceb80b7"
+updated: "2026-12-27T23:21:09Z"
+source_commit: "854f4ed3a0b1"
 update_event: "user_request"
-context: "changes=XL files=654"
+context: "changes=XL files=41"
 description: "Create an editable reservation sequence, export PNG and SVG, and revise a message."
 ---
 
@@ -96,6 +96,9 @@ node reservation.mjs out/reservation-2
 
 Compare the two previews. Verify the longer request stays clear of the
 lifelines and the reply still points back to the client.
+
+For a larger diagram, let the canvas grow. Keep real stages in reading order
+and leave space for branches and responses. Check the result at reading zoom.
 
 ## Next steps
 

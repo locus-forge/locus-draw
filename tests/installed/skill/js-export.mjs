@@ -70,6 +70,33 @@ assert.deepEqual(updated[0], original[0]);
 assert.deepEqual(updated.at(-1), [1709, 625]);
 assert.notDeepEqual(original.slice(1, -1), updated.slice(1, -1));
 
+// Read the packaged example through grouped titles and bindings. Exported IDs can vary.
+const delivery = await run("delivery-receipt", await readFile(new URL("delivery-receipt.mjs", example), "utf8"));
+assert.deepEqual(delivery.diagnostics, []);
+const deliveryCards = delivery.scene.elements.filter(e => e.type === "rectangle");
+function cardFor(title) {
+  const label = delivery.scene.elements.find(e => e.type === "text" && e.text === title);
+  const card = deliveryCards.find(e => e.groupIds.some(id => label?.groupIds.includes(id)));
+  assert.ok(card, `Missing grouped card: ${title}`);
+  return card;
+}
+const scheduler = cardFor("Scheduler");
+const dispatcher = cardFor("Dispatcher");
+const gateway = cardFor("Gateway");
+assert.ok(scheduler.y + scheduler.height < dispatcher.y);
+assert.ok(dispatcher.y + dispatcher.height < gateway.y);
+assert.ok(cardFor("Retry worker").x > dispatcher.x + dispatcher.width);
+const handoffs = delivery.scene.elements.filter(e => e.type === "arrow" && e.endArrowhead);
+for (const [from, to] of [
+  ["Scheduler", "Dispatcher"], ["Dispatcher", "Gateway"], ["Retry worker", "Dispatcher"],
+  ["Gateway", "Dispatcher"], ["Dispatcher", "Job ledger"],
+]) {
+  const start = cardFor(from).id;
+  const end = cardFor(to).id;
+  assert.ok(handoffs.some(e => e.startBinding?.elementId === start && e.endBinding?.elementId === end),
+    `Missing handoff: ${from} → ${to}`);
+}
+
 const manual = await run("manual", `
 import { Scene } from "@locus-forge/locus-draw";
 const scene = new Scene();
@@ -281,4 +308,4 @@ for (const [variant, inventory, action] of [
     }
   }
 }
-console.log("Installed JS export passed: source move, manual points, width diagnostic, PNG, SVG reuse, pure-Node HTML, resvg, branch ports, callout and reservation views.");
+console.log("Installed JS export passed: source move, delivery path and return, manual points, width diagnostic, PNG, SVG reuse, pure-Node HTML, resvg, branch ports, callout and reservation views.");

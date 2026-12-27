@@ -2,10 +2,10 @@
 title: How the Locus Draw skill works
 type: overview
 status: active
-updated: "2026-12-27T22:00:44Z"
-source_commit: "ce678ceb80b7"
+updated: "2026-12-27T23:21:09Z"
+source_commit: "854f4ed3a0b1"
 update_event: "user_request"
-context: "changes=XL files=654"
+context: "changes=XL files=41"
 description: "Choose a JavaScript example and verify the outputs the reader needs."
 ---
 
@@ -60,6 +60,11 @@ Open the file in Excalidraw, follow the request to PostgreSQL and check
 that the arrows follow their cards when moved. For a rendered image too,
 use `await scene.export("out/loans")` at the end of the module. Inspect
 `scene.png` at reading size and check `diagnostics.json` before sharing it.
+
+For a change inside one container, [trace the affected paths](../../../skills/locus-draw/references/composition-types/craft-architecture.md#component-changes).
+Give all peer components one rectangle size. Place the changed route first.
+Connect alternatives at their real handoffs. Check the path to the effect and
+the return to the state owner at reading zoom.
 
 ## A task tree rebuilt from data
 

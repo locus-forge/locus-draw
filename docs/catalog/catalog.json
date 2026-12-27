@@ -4,7 +4,7 @@
   "counts": {
     "categories": 55,
     "jsRoutes": 58,
-    "commonCases": 11,
+    "commonCases": 12,
     "renderers": 2,
     "libraries": 3,
     "customPacks": 5
@@ -29,6 +29,7 @@
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/c4-context/draw-code.png",
       "apiHints": [
+        "AssetRegistry.bundled",
         "connectRouted",
         "layout.connectRouted",
         "path: \"straight\"",
@@ -71,7 +72,7 @@
             "scenePath": "skills/locus-draw/assets/types/c4-container/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/c4-container/draw-code.mjs\" c4-container-js.excalidraw",
             "whenToUse": "Show the runtime units and persistent stores inside one system, with responsibilities on cards and protocols on links. Use C4 role shapes and architecture craft for deployability boundaries, protocol labels, and service I/O checks. Keep the native database cylinder when the role is storage.",
-            "limits": "Manual composition keeps the dashed system boundary, role text, bound connectors, and store silhouette under your control. For a cylinder, group a closed body, curved rim and centered text with an invisible rectangular binding target. Check the label clearance after changing the text."
+            "limits": "Manual composition keeps the dashed system boundary, role text, bound connectors, and store silhouette under your control. For a cylinder, group a closed body, curved rim and centered text with an invisible rectangular binding target. Check the label clearance after changing the text. The opt-in container template accepts two to six internal containers in fixed positions. Its editable arrows are unbound and its cards have template styling. When an icon is explicitly needed on those cards, pass `AssetRegistry.bundled(\"tech\")` and the exact bare ID `database-sql` for SQL storage. No lookup is needed."
           }
         },
         {
@@ -84,7 +85,7 @@
             "pngPath": "skills/locus-draw/assets/types/c4-component/draw-code.png",
             "scenePath": "skills/locus-draw/assets/types/c4-component/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/c4-component/draw-code.mjs\" c4-component-js.excalidraw",
-            "whenToUse": "Show how components collaborate within a running container and where that container sits in its system. Give each component a short responsibility, place external dependencies beyond the system boundary, and apply architecture craft for boundary and edge hygiene.",
+            "whenToUse": "Show how components collaborate within a running container and where that container sits in its system. Give each component a short responsibility, keep other runtimes outside the container and place external systems beyond the system boundary. For changes, trace the affected routes and place the changed route first. Give all components one measured frame size.",
             "limits": "Manual composition requires clearance for both dashed boundaries. Keep the protocol and action clear of their edges. Group the component labels with the frame when binding arrows."
           }
         }
@@ -2339,6 +2340,33 @@
         "js",
         "javascript",
         "compact-tree-open-leaf"
+      ]
+    },
+    {
+      "key": "delivery-receipt",
+      "name": "Trace a job and its receipt",
+      "group": "Common cases",
+      "description": "Follow a job down to the gateway, then trace its receipt through the dispatcher to the ledger.",
+      "guidePath": "docs/catalog/common-cases/delivery-receipt.md",
+      "guideAnchor": "",
+      "sourcePath": "skills/locus-draw/assets/common-cases/delivery-receipt.mjs",
+      "pngPath": "skills/locus-draw/assets/common-cases/delivery-receipt.png",
+      "scenePath": "skills/locus-draw/assets/common-cases/delivery-receipt.excalidraw",
+      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/common-cases/delivery-receipt.mjs\" out/delivery-receipt",
+      "writesPng": true,
+      "supportsHtmlExport": true,
+      "apiHints": [
+        "connectRouted",
+        "layout.connectRouted",
+        "nodeCard",
+        "Scene",
+        "scene.export"
+      ],
+      "tags": [
+        "common-cases",
+        "js",
+        "javascript",
+        "delivery-receipt"
       ]
     },
     {

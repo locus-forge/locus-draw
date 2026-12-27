@@ -70,5 +70,15 @@ Use clean strokes and square corners. Preserve a supplied palette. Otherwise use
 dark blue people with centered silhouettes, blue systems and containers, light
 blue components and slate external systems. Center each boundary name above
 its scope. Connect the actual entities across boundaries. The
-[strict container grid](semantic-templates.md#c4container-internal-structure)
+[opt-in container template](semantic-templates.md#c4container-internal-structure)
 has its own palette and unbound arrows.
+
+Use one size for the components in each C4 view.
+
+1. Measure the names and short responsibilities at one readable font size.
+   Choose one width, wrap at that width and use the tallest required content
+   plus padding for the shared height. Trim repetition before enlarging all cards.
+2. Reuse the same rectangular frame dimensions for every component. Set status
+   with text and a visual cue. For extra connections, move ports or neighbors.
+3. Compare the component frames in the saved scene. Width and height must match.
+   Inspect the longest label and the path separately.

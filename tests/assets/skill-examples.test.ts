@@ -35,6 +35,18 @@ describe("rebuilt skill examples", () => {
 });
 
 describe("C4 visual grammar in JavaScript", () => {
+  it("keeps peer components equal and in delivery order", () => {
+    const { elements } = JSON.parse(asset("c4-component/draw-code.excalidraw").toString());
+    const ids = ["job-input", "message-formatter", "delivery-adapter"];
+    const frames = ids.map(id => elements.find((e: { id: string }) => e.id === id));
+    const { width, height } = frames[0];
+    for (const [i, frame] of frames.entries()) {
+      expect(frame).toMatchObject({ type: "rectangle", roundness: null, width, height });
+      if (i > 0) expect(frame.y).toBeGreaterThan(frames[i - 1].y + height);
+    }
+  });
+
+
   it.each([
     {
       kind: "context",
@@ -61,10 +73,10 @@ describe("C4 visual grammar in JavaScript", () => {
       kind: "component",
       boundaries: 2,
       colors: ["#85BBF0", "#576B7D"],
-      roles: ["[system]", "[container]", "«component»", "«component»", "«component»", "«external_system»"],
+      roles: ["«component»", "«component»", "«component»", "[system]", "[container]", "«external_system»"],
       connections: [
         ["job-input", "message-formatter", "Passes message"],
-        ["message-formatter", "delivery-adapter", "Passes prepared content"],
+        ["message-formatter", "delivery-adapter", "Passes prepared\ncontent"],
         ["delivery-adapter", "sms-gateway", "Sends prepared content\n[HTTPS]"],
       ],
     },

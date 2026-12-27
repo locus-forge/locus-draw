@@ -44,7 +44,7 @@ export async function exportWithChromium(input: ExportInput, { chromiumPath, tim
     browser = session;
     const render = async () => {
       const failures: string[] = [];
-      const page = await session.newPage({ viewport: { width: 1600, height: 1000 } });
+      const page = await session.newPage();
       page.on("pageerror", (error) => failures.push(error.message));
       await page.route("**/*", (route) =>
         new URL(route.request().url()).origin === server.origin ? route.continue() : route.abort());
