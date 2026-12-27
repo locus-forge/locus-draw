@@ -24,6 +24,25 @@ describe("choosing an explanation in the Draw skill", () => {
     }
   });
 
+  it("keeps type choice and reader checks reachable in the compact procedure", () => {
+    const main = read("SKILL.md");
+    expect([...main].length).toBeLessThanOrEqual(8000);
+    const body = main.split("\n---\n")[1];
+    expect(body.split("\n").filter(line => [...line].length > 200)).toEqual([]);
+    const steps = main.split("## Instructions\n")[1].split(/^\d+\. \*\*/m).slice(1);
+    expect(steps).toHaveLength(5);
+    expect(steps[0]).toContain("(references/explanations/index.md)");
+    expect(steps[1]).toContain("(references/composition-types/view-conventions.md)");
+    for (const route of ["composition-types/craft-flowchart", "diagrams-js/layout"]) {
+      expect(read(`references/${route}.md`)).toContain("view-conventions.md#choose-the-reading-axis");
+    }
+    expect(read("references/composition-types/view-conventions.md")).toContain("## Choose the reading axis");
+    expect(steps[4]).toContain("(references/composition-types/reader-checks.md)");
+    for (const step of steps) {
+      expect(step).toMatch(/\*\*Result\*\*[\s\S]*\*\*Next\*\*/);
+    }
+  });
+
   it("groups every reference under the single index and mirrors the authoring guides", () => {
     const entries = readdirSync(referencesRoot, { withFileTypes: true });
     expect(entries.filter(entry => entry.isFile()).map(entry => entry.name)).toEqual(["index.md"]);

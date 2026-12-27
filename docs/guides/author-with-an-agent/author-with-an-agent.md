@@ -2,10 +2,10 @@
 title: How the Locus Draw skill works
 type: overview
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T23:05:12Z"
+source_commit: "3a4dcd274138"
+update_event: "user_request"
+context: "changes=L files=19"
 description: "Separate three authoring inputs and identify the skill default."
 ---
 
@@ -21,7 +21,7 @@ agent then builds, inspects the PNG or scene and hands the files over.
 The [overview source](resources/author-with-an-agent.mjs) uses Draw's JS API
 with `style: "handwritten"` for Excalifont text and keeps the authored card fills.
 Its three inputs distinguish plain PlantUML, PlantUML with Draw extensions
-(`LM_Details(...)`, `LM_Sources(...)` and grid placement), and JavaScript/TypeScript.
+(`LM_Details(...)`, `LM_Sources(...)` and optional position adjustments), and JavaScript/TypeScript.
 The skill recommends JS/TS when no request or saved preference selects a route.
 Supporting details remain in the build's JSON sidecar for a consuming application.
 Each connector is bound to its endpoint cards in the [editable scene](resources/draw-overview.excalidraw).
@@ -64,6 +64,12 @@ When Locus Map hands over the question, view and requirements, the agent works
 from that input. Map keeps the document and its clickable Inspector. Draw keeps
 details and citations in the source for Map to display.
 
+For a change to an existing system, the agent traces the current routes,
+places the changed path first, checks the [reading direction](../../../skills/locus-draw/references/composition-types/view-conventions.md#choose-the-reading-axis)
+and [shows where the proposal joins the current components](../../../skills/locus-draw/references/composition-types/craft-architecture.md#component-changes).
+The reader should be able to follow the main route without searching across
+rows of cards.
+
 ## An editable C4 diagram
 
 Request: “Show the web app, order API, and database in one shop so I can move
@@ -77,7 +83,7 @@ editable Excalidraw elements.
 
 Open `shop.png` and trace the request from the web app through the API to the
 database. If the layout needs an adjustment, edit the source or use
-[grid placement](../../../skills/locus-draw/references/diagrams-plantuml/layout.md) and
+[optional position adjustments](../../../skills/locus-draw/references/diagrams-plantuml/layout.md) and
 rebuild into a new directory.
 
 | Output for a single page named `shop` | Purpose |

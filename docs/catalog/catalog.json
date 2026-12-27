@@ -5,7 +5,7 @@
     "categories": 55,
     "plantumlRoutes": 49,
     "jsRoutes": 58,
-    "commonCases": 29,
+    "commonCases": 30,
     "renderers": 3,
     "libraries": 3,
     "customPacks": 5
@@ -65,7 +65,7 @@
             "scenePath": "skills/locus-draw/assets/types/c4-context/plantuml.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/c4-context/plantuml.puml\" \\\n  --out-dir out/c4-context-plantuml --chromium \"$CHROMIUM_PATH\"",
             "whenToUse": "Show who uses one system and which outside systems it depends on. Put the system in focus between the person who starts the work and the external services it calls. Use action labels to make those calls readable, and apply architecture craft for level choice and external boundaries.",
-            "limits": "The C4 library owns the person glyph and card sizing. Check the grid for transferred aliases before moving a card. The JavaScript pair composes a centered person silhouette and uses separate ports for the two external calls."
+            "limits": "The C4 library owns the person glyph and card sizing. Use a transferred alias for an optional position adjustment. The JavaScript pair composes a centered person silhouette and uses separate ports for the two external calls."
           },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-c4-context.md",
@@ -89,7 +89,7 @@
             "scenePath": "skills/locus-draw/assets/types/c4-container/plantuml.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/c4-container/plantuml.puml\" \\\n  --out-dir out/c4-container-plantuml --chromium \"$CHROMIUM_PATH\"",
             "whenToUse": "Show deployable units and persistent stores inside one system boundary. Put the technology on the unit and the protocol on the relationship, and apply architecture craft for the deployability test, infrastructure disambiguation, and service I/O audit.",
-            "limits": "C4 determines the geometry of the boundary and its contents. Grid placement can address named cards but cannot move a populated boundary as a unit. The JavaScript pair manually composes the dashed boundary and the PostgreSQL cylinder. It binds the SQL connection to the grouped store."
+            "limits": "C4 places the boundary and its contents. An optional position adjustment can move a named card but cannot move a populated boundary as a unit. The JavaScript pair manually composes the dashed boundary and the PostgreSQL cylinder. It binds the SQL connection to the grouped store."
           },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-c4-container.md",
@@ -99,7 +99,7 @@
             "scenePath": "skills/locus-draw/assets/types/c4-container/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/c4-container/draw-code.mjs\" c4-container-js.excalidraw",
             "whenToUse": "Show the runtime units and persistent stores inside one system, with responsibilities on cards and protocols on links. Use C4 role shapes and architecture craft for deployability boundaries, protocol labels, and service I/O checks. Keep the native database cylinder when the role is storage.",
-            "limits": "Manual composition keeps the dashed system boundary, role text, bound connectors, and store silhouette under your control. For a cylinder, group a closed body, curved rim and centered text with an invisible rectangular binding target. Check the label clearance after changing the text. The PlantUML route lays out the boundary automatically. For a strict container grid, use two to six internal containers. Its editable arrows are unbound and its cards have template styling. When an icon is explicitly needed on those cards, pass `AssetRegistry.bundled(\"tech\")` and the exact bare ID `database-sql` for SQL storage. No lookup is needed."
+            "limits": "Manual composition keeps the dashed system boundary, role text, bound connectors, and store silhouette under your control. For a cylinder, group a closed body, curved rim and centered text with an invisible rectangular binding target. Check the label clearance after changing the text. The PlantUML route lays out the boundary automatically. The opt-in container template accepts two to six internal containers in fixed positions. Its editable arrows are unbound and its cards have template styling. When an icon is explicitly needed on those cards, pass `AssetRegistry.bundled(\"tech\")` and the exact bare ID `database-sql` for SQL storage. No lookup is needed."
           }
         },
         {
@@ -112,8 +112,8 @@
             "pngPath": "skills/locus-draw/assets/types/c4-component/plantuml.png",
             "scenePath": "skills/locus-draw/assets/types/c4-component/plantuml.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/c4-component/plantuml.puml\" \\\n  --out-dir out/c4-component-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show how components divide responsibility inside a container and how that container sits inside its system. Put outside dependencies beyond the system boundary, and apply architecture craft for boundary and edge hygiene.",
-            "limits": "Only include technology you can name accurately. For placement, use the individual aliases from the grid sidecar. These are C4 responsibility boundaries. The JavaScript pair composes the nested dashed frames manually and keeps the same actions and protocol."
+            "whenToUse": "Show how components divide responsibility inside a container and how that container sits inside its system. Keep other runtimes outside the container and external systems beyond the system boundary. For changes, trace existing routes before choosing the reading direction.",
+            "limits": "Only include technology you can name accurately. For new components, match the number of label lines and use a shared minimum width. Check the rendered sizes because longer labels can still expand. Keep a supplied source intact on transfer. The JavaScript pair composes the nested dashed frames manually and keeps the same actions and protocol."
           },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-c4-component.md",
@@ -122,7 +122,7 @@
             "pngPath": "skills/locus-draw/assets/types/c4-component/draw-code.png",
             "scenePath": "skills/locus-draw/assets/types/c4-component/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/c4-component/draw-code.mjs\" c4-component-js.excalidraw",
-            "whenToUse": "Show how components collaborate within a running container and where that container sits in its system. Give each component a short responsibility, place external dependencies beyond the system boundary, and apply architecture craft for boundary and edge hygiene.",
+            "whenToUse": "Show how components collaborate within a running container and where that container sits in its system. Give each component a short responsibility, keep other runtimes outside the container and place external systems beyond the system boundary. For changes, trace the affected routes and place the changed route first. Give all components one measured frame size.",
             "limits": "Manual composition requires clearance for both dashed boundaries. Keep the protocol and action clear of their edges. Group the component labels with the frame when binding arrows. The PlantUML route calculates the boundary geometry."
           }
         }
@@ -3021,6 +3021,32 @@
         "common-cases",
         "plantuml",
         "crossing"
+      ]
+    },
+    {
+      "key": "delivery-receipt",
+      "name": "Trace a job and its receipt",
+      "group": "Common cases",
+      "description": "Follow a job down to the gateway, then trace its receipt through the dispatcher to the ledger.",
+      "guidePath": "docs/catalog/common-cases/delivery-receipt.md",
+      "guideAnchor": "",
+      "sourcePath": "skills/locus-draw/assets/common-cases/delivery-receipt.mjs",
+      "pngPath": "skills/locus-draw/assets/common-cases/delivery-receipt.png",
+      "scenePath": "skills/locus-draw/assets/common-cases/delivery-receipt.excalidraw",
+      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/common-cases/delivery-receipt.mjs\" out/delivery-receipt",
+      "writesPng": true,
+      "supportsHtmlExport": true,
+      "apiHints": [
+        "connectRouted",
+        "layout.connectRouted",
+        "nodeCard",
+        "Scene",
+        "scene.export"
+      ],
+      "tags": [
+        "common-cases",
+        "js",
+        "delivery-receipt"
       ]
     },
     {

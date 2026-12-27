@@ -35,6 +35,19 @@ describe("rebuilt skill examples", () => {
 });
 
 describe("C4 visual grammar across authoring routes", () => {
+  it.each([
+    ["draw-code", ["job-input", "message-formatter", "delivery-adapter"]],
+    ["plantuml", ["job_input", "formatter", "delivery_adapter"].map(id => `entity:notifications.worker.${id}/shape`)],
+  ] as const)("keeps peer components equal and in delivery order in %s", (route, ids) => {
+    const { elements } = JSON.parse(asset(`c4-component/${route}.excalidraw`).toString());
+    const frames = ids.map(id => elements.find((e: { id: string }) => e.id === id));
+    const { width, height } = frames[0];
+    for (const [i, frame] of frames.entries()) {
+      expect(frame).toMatchObject({ type: "rectangle", roundness: null, width, height });
+      if (i > 0) expect(frame.y).toBeGreaterThan(frames[i - 1].y + height);
+    }
+  });
+
   it.each(["context", "container", "component"])("preserves C4 %s roles, messages and ownership", kind => {
     const load = (route: string) => JSON.parse(asset(`c4-${kind}/${route}.excalidraw`).toString());
     const source = load("plantuml").elements;

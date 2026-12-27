@@ -20,7 +20,9 @@ Pull requests into `dev` run fast CI checks (source syntax, secrets, build,
 assets check, and catalog check) and rely on the local `.githooks/pre-push`
 hook (`npm run validate`) for the full test suite. Pull requests into `main`,
 pushes to `main`, and manual `Checks` runs execute the full Linux + Windows
-archive and consumer checks.
+archive and consumer checks. Pull requests also build and test the static
+catalog. See `examples/skill-checks/README.md` in the checkout. Pages
+deployment is opt-in and restricted to a verified commit on `main`.
 
 Run `npm ci --no-audit --no-fund`, `npm run release:check` and
 `npm run public:check` on the final source before release. Test the actual archive in a clean

@@ -18,6 +18,22 @@ function makeCanvasScene(width: number, height: number, fontSize = 14): Scene {
 }
 
 describe("inspectSceneQuality fixed-frame budget and fit overflow", () => {
+  it.each([[300, 4000], [4000, 300]])("keeps an open %i by %i canvas at reading scale", (width, height) => {
+    const scene = makeCanvasScene(width, height);
+    const report = inspectSceneQuality(scene, { nodeCount: 5 });
+    expect(report.ok).toBe(true);
+    expect(report.metrics.effectiveFontAtTargetWidth).toBe(14);
+    expect(report.findings.some(f => f.code === "ASPECT_RATIO_EXTREME")).toBe(false);
+    expect(report.findings.find(f => f.code === "AREA_PER_NODE")?.severity).toBe("warn");
+    const fixed = inspectSceneQuality(scene, { targetDisplayWidth: 700, targetDisplayHeight: 500 });
+    expect(fixed.findings.some(f => f.code === "ASPECT_RATIO_EXTREME")).toBe(true);
+    expect(fixed.findings.some(f => f.code === "EFFECTIVE_READABILITY_FLOOR")).toBe(true);
+    const oneAxis = inspectSceneQuality(scene, width > height ? { targetDisplayHeight: 500 } : { targetDisplayWidth: 700 });
+    expect(oneAxis.ok).toBe(true);
+    expect(oneAxis.metrics.effectiveFontAtTargetWidth).toBe(14);
+    expect(oneAxis.findings.some(f => f.code === "ASPECT_RATIO_EXTREME")).toBe(false);
+  });
+
   it("accounts for targetDisplayHeight in aspect-preserving readability scaling", () => {
     const scene = makeCanvasScene(1600, 1200, 14);
 
@@ -49,8 +65,13 @@ describe("inspectSceneQuality fixed-frame budget and fit overflow", () => {
     expect(scaledFinding?.severity).toBe("fail");
     expect(scaledFinding?.details).toMatchObject({ limitingAxis: "height" });
 
-    // Default width (728) + targetDisplayHeight 900: width scale 728/1600 = 0.455 < 900/1200 -> 14 * 0.455 = 6.4px (width-limited)
+    const heightOnly = inspectSceneQuality(scene, { targetDisplayHeight: 900, nodeCount: 20 });
+    expect(heightOnly.metrics.effectiveFontAtTargetWidth).toBe(10.5);
+    expect(() => inspectSceneQuality(scene, { targetDisplayWidth: 0 })).toThrow(/targetDisplayWidth/);
+
+    // Explicit width (728) + targetDisplayHeight 900: width scale 728/1600 = 0.455 < 900/1200 -> 14 * 0.455 = 6.4px (width-limited)
     const widthLimitedReport = inspectSceneQuality(scene, {
+      targetDisplayWidth: 728,
       targetDisplayHeight: 900,
       nodeCount: 20,
     });

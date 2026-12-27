@@ -1,4 +1,9 @@
-# Place named PlantUML elements on the Draw grid
+# Adjust individual positions after transfer
+
+Keep the source composition on transfer. For a new directed view, follow the
+[reading direction](../composition-types/view-conventions.md#choose-the-reading-axis)
+in the source. The coordinates below are optional corrections to individual
+positions. They do not define the arrangement of a new diagram.
 
 Build the [unmodified source](authoring.md) first and inspect the page's
 `<stem>.grid.json`. Add a record only for an element that should move.

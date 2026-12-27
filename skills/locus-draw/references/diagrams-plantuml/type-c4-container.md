@@ -26,6 +26,6 @@ Rel(web, api, "Requests a loan", "HTTPS")
 
 ## Limits
 
-C4 determines the geometry of the boundary and its contents. Grid placement
-can address named cards but cannot move a populated boundary as a unit.
+C4 places the boundary and its contents. An optional [position adjustment](layout.md)
+can move a named card but cannot move a populated boundary as a unit.
 The [JavaScript pair](../diagrams-js/type-c4-container.md) manually composes the dashed boundary and the PostgreSQL cylinder. It binds the SQL connection to the grouped store.

@@ -1,6 +1,6 @@
 {
   "name": "@locus-forge/locus-draw",
-  "version": "0.9.11",
+  "version": "0.9.12",
   "description": "Locus Forge Locus Draw: TypeScript engine for editable Excalidraw diagrams, layout, cards, and bundled SVG assets.",
   "type": "module",
   "license": "MIT",
@@ -144,7 +144,9 @@
     "assets:check": "tsx scripts/generate-asset-catalog.ts --check",
     "catalog:generate": "node scripts/build-skill-catalog.mjs --docs",
     "catalog:check": "node scripts/build-skill-catalog.mjs --check",
-    "catalog:offline": "node scripts/build-skill-catalog.mjs --standalone --with-plantuml",
+    "catalog:offline": "node scripts/build-skill-catalog.mjs --standalone --with-plantuml --with-demos",
+    "catalog:site": "node scripts/build-skill-catalog.mjs --site",
+    "catalog:site:check": "node scripts/build-skill-catalog.mjs --check-site",
     "benchmark:asset-search": "npm run build && node scripts/benchmark-asset-search.mjs",
     "distribution:asset-search": "npm run build && node scripts/check-asset-search-distribution.mjs",
     "verify:asset-search": "npm run benchmark:asset-search && npm run distribution:asset-search",

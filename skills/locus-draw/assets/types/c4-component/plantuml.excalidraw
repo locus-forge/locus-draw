@@ -8,8 +8,8 @@
       "type": "rectangle",
       "x": 0,
       "y": 0,
-      "width": 1346,
-      "height": 334,
+      "width": 333,
+      "height": 801,
       "angle": 0,
       "strokeColor": "transparent",
       "backgroundColor": "#FFFFFF",
@@ -40,7 +40,7 @@
     {
       "id": "title:0/text",
       "type": "text",
-      "x": 593.15896875,
+      "x": 86.35546875,
       "y": 11.7049265625,
       "width": 153.2890625,
       "height": 16.099999999999998,
@@ -85,8 +85,8 @@
       "type": "rectangle",
       "x": 7,
       "y": 44.4883,
-      "width": 1002.48,
-      "height": 276,
+      "width": 312,
+      "height": 613.86,
       "angle": 0,
       "strokeColor": "#444444",
       "backgroundColor": "transparent",
@@ -120,7 +120,7 @@
     {
       "id": "cluster:notifications/text",
       "type": "text",
-      "x": 439.76734375,
+      "x": 94.52734375,
       "y": 68.43668749999999,
       "width": 136.9453125,
       "height": 18.4,
@@ -166,7 +166,7 @@
     {
       "id": "cluster:notifications/text-2",
       "type": "text",
-      "x": 485.9040625,
+      "x": 140.6640625,
       "y": 86.793365625,
       "width": 44.671875,
       "height": 13.799999999999999,
@@ -214,8 +214,8 @@
       "type": "rectangle",
       "x": 31,
       "y": 123.4883,
-      "width": 954.48,
-      "height": 173,
+      "width": 264,
+      "height": 510.86,
       "angle": 0,
       "strokeColor": "#444444",
       "backgroundColor": "transparent",
@@ -249,7 +249,7 @@
     {
       "id": "cluster:notifications.worker/text",
       "type": "text",
-      "x": 440.80640625,
+      "x": 95.56640625,
       "y": 147.4366875,
       "width": 134.8671875,
       "height": 18.4,
@@ -295,7 +295,7 @@
     {
       "id": "cluster:notifications.worker/text-2",
       "type": "text",
-      "x": 480.2234484375,
+      "x": 134.9834484375,
       "y": 165.793365625,
       "width": 56.033203125,
       "height": 13.799999999999999,
@@ -342,8 +342,8 @@
       "id": "entity:notifications.worker.job_input/shape",
       "type": "rectangle",
       "x": 47,
-      "y": 194.5083,
-      "width": 167.8408,
+      "y": 194.4883,
+      "width": 232,
       "height": 85.9531,
       "angle": 0,
       "strokeColor": "#78A8D8",
@@ -383,8 +383,8 @@
     {
       "id": "entity:notifications.worker.job_input/text",
       "type": "text",
-      "x": 94.56009843749999,
-      "y": 205.969565625,
+      "x": 126.63959843749998,
+      "y": 205.949565625,
       "width": 72.720703125,
       "height": 13.799999999999999,
       "angle": 0,
@@ -429,8 +429,8 @@
     {
       "id": "entity:notifications.worker.job_input/text-2",
       "type": "text",
-      "x": 98.00638750000002,
-      "y": 220.58948750000002,
+      "x": 130.0859375,
+      "y": 220.5694875,
       "width": 65.828125,
       "height": 18.4,
       "angle": 0,
@@ -475,8 +475,8 @@
     {
       "id": "entity:notifications.worker.job_input/text-3",
       "type": "text",
-      "x": 60.1069234375,
-      "y": 255.6780265625,
+      "x": 92.1865234375,
+      "y": 255.65802656249997,
       "width": 141.626953125,
       "height": 16.099999999999998,
       "angle": 0,
@@ -521,9 +521,9 @@
     {
       "id": "entity:notifications.worker.formatter/shape",
       "type": "rectangle",
-      "x": 375.84,
-      "y": 194.5083,
-      "width": 198.1582,
+      "x": 47,
+      "y": 356.4483,
+      "width": 232,
       "height": 85.9531,
       "angle": 0,
       "strokeColor": "#78A8D8",
@@ -567,8 +567,8 @@
     {
       "id": "entity:notifications.worker.formatter/text",
       "type": "text",
-      "x": 438.5586984375,
-      "y": 205.969565625,
+      "x": 126.63959843749998,
+      "y": 367.909565625,
       "width": 72.720703125,
       "height": 13.799999999999999,
       "angle": 0,
@@ -613,8 +613,8 @@
     {
       "id": "entity:notifications.worker.formatter/text-2",
       "type": "text",
-      "x": 405.56363124999996,
-      "y": 220.58948750000002,
+      "x": 93.64453125,
+      "y": 382.5294875,
       "width": 138.7109375,
       "height": 18.4,
       "angle": 0,
@@ -659,8 +659,8 @@
     {
       "id": "entity:notifications.worker.formatter/text-3",
       "type": "text",
-      "x": 391.26089687499996,
-      "y": 255.6780265625,
+      "x": 79.341796875,
+      "y": 417.6180265625,
       "width": 167.31640625,
       "height": 16.099999999999998,
       "angle": 0,
@@ -705,9 +705,9 @@
     {
       "id": "entity:notifications.worker.delivery_adapter/shape",
       "type": "rectangle",
-      "x": 788,
-      "y": 194.5083,
-      "width": 181.4785,
+      "x": 47,
+      "y": 532.3983,
+      "width": 232,
       "height": 85.9531,
       "angle": 0,
       "strokeColor": "#78A8D8",
@@ -751,8 +751,8 @@
     {
       "id": "entity:notifications.worker.delivery_adapter/text",
       "type": "text",
-      "x": 842.3788984375,
-      "y": 205.969565625,
+      "x": 126.63959843749998,
+      "y": 543.8595656250001,
       "width": 72.720703125,
       "height": 13.799999999999999,
       "angle": 0,
@@ -797,8 +797,8 @@
     {
       "id": "entity:notifications.worker.delivery_adapter/text-2",
       "type": "text",
-      "x": 819.6025312500001,
-      "y": 220.58948750000002,
+      "x": 103.86328125,
+      "y": 558.4794875,
       "width": 118.2734375,
       "height": 18.4,
       "angle": 0,
@@ -843,8 +843,8 @@
     {
       "id": "entity:notifications.worker.delivery_adapter/text-3",
       "type": "text",
-      "x": 804.01903515625,
-      "y": 255.6780265625,
+      "x": 88.27973515625001,
+      "y": 593.5680265625,
       "width": 149.4404296875,
       "height": 16.099999999999998,
       "angle": 0,
@@ -889,8 +889,8 @@
     {
       "id": "entity:sms_gateway/shape",
       "type": "rectangle",
-      "x": 1203.48,
-      "y": 210.9983,
+      "x": 98.44,
+      "y": 734.3483,
       "width": 129.127,
       "height": 52.9766,
       "angle": 0,
@@ -931,8 +931,8 @@
     {
       "id": "entity:sms_gateway/text",
       "type": "text",
-      "x": 1217.6851015625,
-      "y": 222.45956562499998,
+      "x": 112.6451015625,
+      "y": 745.809565625,
       "width": 100.716796875,
       "height": 13.799999999999999,
       "angle": 0,
@@ -977,8 +977,8 @@
     {
       "id": "entity:sms_gateway/text-2",
       "type": "text",
-      "x": 1216.91459375,
-      "y": 237.0794875,
+      "x": 111.87459375,
+      "y": 760.4294874999999,
       "width": 102.2578125,
       "height": 18.4,
       "angle": 0,
@@ -1023,10 +1023,10 @@
     {
       "id": "link:notifications.worker.job_input->notifications.worker.formatter/arrow",
       "type": "arrow",
-      "x": 215.15,
-      "y": 237.4883,
-      "width": 160.26000000000002,
-      "height": 0,
+      "x": 163,
+      "y": 280.9183,
+      "width": 0,
+      "height": 75.13999999999999,
       "angle": 0,
       "strokeColor": "#52647A",
       "backgroundColor": "transparent",
@@ -1063,19 +1063,19 @@
           0
         ],
         [
-          160.26000000000002,
-          0
+          0,
+          75.13999999999999
         ]
       ],
       "lastCommittedPoint": null,
       "startBinding": {
         "elementId": "entity:notifications.worker.job_input/shape",
-        "focus": 0.0000802763367479612,
+        "focus": 0,
         "gap": 1
       },
       "endBinding": {
         "elementId": "entity:notifications.worker.formatter/shape",
-        "focus": -0.00008027633674687938,
+        "focus": 0,
         "gap": 1
       },
       "startArrowhead": null,
@@ -1085,8 +1085,8 @@
     {
       "id": "link:notifications.worker.job_input->notifications.worker.formatter/label",
       "type": "text",
-      "x": 250.1495734375,
-      "y": 223.949565625,
+      "x": 168.3095734375,
+      "y": 312.909565625,
       "width": 91.376953125,
       "height": 13.799999999999999,
       "angle": 0,
@@ -1132,10 +1132,10 @@
     {
       "id": "link:notifications.worker.formatter->notifications.worker.delivery_adapter/arrow",
       "type": "arrow",
-      "x": 574.47,
-      "y": 237.4883,
-      "width": 213.30999999999995,
-      "height": 0,
+      "x": 163,
+      "y": 442.5283,
+      "width": 0,
+      "height": 89.52000000000004,
       "angle": 0,
       "strokeColor": "#52647A",
       "backgroundColor": "transparent",
@@ -1172,19 +1172,19 @@
           0
         ],
         [
-          213.30999999999995,
-          0
+          0,
+          89.52000000000004
         ]
       ],
       "lastCommittedPoint": null,
       "startBinding": {
         "elementId": "entity:notifications.worker.formatter/shape",
-        "focus": 0.00008027633674687938,
+        "focus": 0,
         "gap": 1
       },
       "endBinding": {
         "elementId": "entity:notifications.worker.delivery_adapter/shape",
-        "focus": -0.00008027633674586988,
+        "focus": 0,
         "gap": 1
       },
       "startArrowhead": null,
@@ -1194,9 +1194,9 @@
     {
       "id": "link:notifications.worker.formatter->notifications.worker.delivery_adapter/label",
       "type": "text",
-      "x": 614.372065625,
-      "y": 223.949565625,
-      "width": 133.41796875,
+      "x": 169.4580484375,
+      "y": 474.859565625,
+      "width": 90.720703125,
       "height": 13.799999999999999,
       "angle": 0,
       "strokeColor": "#000000",
@@ -1228,23 +1228,70 @@
           "to": "notifications.worker.delivery_adapter"
         }
       },
-      "text": "Passes prepared content",
+      "text": "Passes prepared",
       "fontSize": 12,
       "fontFamily": 2,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
-      "originalText": "Passes prepared content",
+      "originalText": "Passes prepared",
+      "autoResize": true,
+      "lineHeight": 1.15
+    },
+    {
+      "id": "link:notifications.worker.formatter->notifications.worker.delivery_adapter/label-2",
+      "type": "text",
+      "x": 195.136709375,
+      "y": 488.992465625,
+      "width": 39.36328125,
+      "height": 13.799999999999999,
+      "angle": 0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group:link:notifications.worker.formatter->notifications.worker.delivery_adapter"
+      ],
+      "frameId": null,
+      "index": "aR",
+      "roundness": null,
+      "seed": 590869998,
+      "version": 1,
+      "versionNonce": 130396464,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "plantuml": {
+          "kind": "link",
+          "part": "label",
+          "from": "notifications.worker.formatter",
+          "to": "notifications.worker.delivery_adapter"
+        }
+      },
+      "text": "content",
+      "fontSize": 12,
+      "fontFamily": 2,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "originalText": "content",
       "autoResize": true,
       "lineHeight": 1.15
     },
     {
       "id": "link:notifications.worker.delivery_adapter->sms_gateway/arrow",
       "type": "arrow",
-      "x": 969.57,
-      "y": 237.4883,
-      "width": 233.51999999999987,
-      "height": 0,
+      "x": 163,
+      "y": 618.4683,
+      "width": 0,
+      "height": 115.61000000000001,
       "angle": 0,
       "strokeColor": "#52647A",
       "backgroundColor": "transparent",
@@ -1257,7 +1304,7 @@
         "group:link:notifications.worker.delivery_adapter->sms_gateway"
       ],
       "frameId": null,
-      "index": "aR",
+      "index": "aS",
       "roundness": null,
       "seed": 1996448112,
       "version": 1,
@@ -1281,19 +1328,19 @@
           0
         ],
         [
-          233.51999999999987,
-          0
+          0,
+          115.61000000000001
         ]
       ],
       "lastCommittedPoint": null,
       "startBinding": {
         "elementId": "entity:notifications.worker.delivery_adapter/shape",
-        "focus": 0.00008027633674677206,
+        "focus": 0,
         "gap": 1
       },
       "endBinding": {
         "elementId": "entity:sms_gateway/shape",
-        "focus": -0.00006417927915424964,
+        "focus": -0.00005421019616244958,
         "gap": 1
       },
       "startArrowhead": null,
@@ -1303,8 +1350,8 @@
     {
       "id": "link:notifications.worker.delivery_adapter->sms_gateway/label",
       "type": "text",
-      "x": 1035.8667015625,
-      "y": 209.949565625,
+      "x": 173.38670156249998,
+      "y": 676.809565625,
       "width": 128.091796875,
       "height": 13.799999999999999,
       "angle": 0,
@@ -1319,7 +1366,7 @@
         "group:link:notifications.worker.delivery_adapter->sms_gateway"
       ],
       "frameId": null,
-      "index": "aS",
+      "index": "aT",
       "roundness": null,
       "seed": 697477203,
       "version": 1,
@@ -1350,8 +1397,8 @@
     {
       "id": "link:notifications.worker.delivery_adapter->sms_gateway/label-2",
       "type": "text",
-      "x": 1076.9116734375,
-      "y": 224.082465625,
+      "x": 214.4316734375,
+      "y": 690.9424656250001,
       "width": 46.001953125,
       "height": 13.799999999999999,
       "angle": 0,
@@ -1366,7 +1413,7 @@
         "group:link:notifications.worker.delivery_adapter->sms_gateway"
       ],
       "frameId": null,
-      "index": "aT",
+      "index": "aU",
       "roundness": null,
       "seed": 74399160,
       "version": 1,
