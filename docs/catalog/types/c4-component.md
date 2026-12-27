@@ -2,10 +2,10 @@
 title: "C4 Component"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T22:30:06Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=44"
 description: "Which components handle the request inside the container, and which calls cross its boundary?"
 ---
 
@@ -14,6 +14,11 @@ description: "Which components handle the request inside the container, and whic
 [Diagram examples](../README.md)
 
 Which components handle the request inside the container, and which calls cross its boundary?
+
+Follow the message from Job Input down to Delivery Adapter. All three
+components share one rectangle size within each drawing. The call to the
+external SMS Gateway crosses both boundaries. Its destination has a separate
+role and can be smaller.
 
 | PlantUML | JavaScript |
 | --- | --- |
@@ -40,19 +45,13 @@ Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/c4-component/plan
 
 | Lines | What they do |
 | --- | --- |
-| 1–2 | Opens a UML diagram and loads C4's component library and boundary helpers. |
-| 4–6 | Titles the delivery story, favors left-to-right reading, and disables shadows. |
-| 7 | Gives outside systems a muted fill. |
-| 8 | Overrides C4's default `#666666` gray relation labels with crisp black text and slate-gray arrows. |
-| 10–11 | Opens the system boundary and nests the running worker inside it. |
-| 12 | Names Job Input and gives it the ingress responsibility. An empty technology slot keeps the description in the fourth argument. |
-| 13 | Gives Message Formatter the content preparation responsibility. |
-| 14 | Gives Delivery Adapter the outbound responsibility. |
-| 15–17 | Closes both boundaries before declaring the external SMS Gateway. |
-| 19 | Routes the input message to the formatter. |
-| 20 | Passes prepared content from the formatter to the adapter. |
-| 21 | Crosses both boundaries from Delivery Adapter to SMS Gateway over HTTPS. |
-| 22 | Closes the diagram. |
+| 1–2 | Open the diagram and load the C4 component library. |
+| 4–7 | Title the diagram, turn off shadows and distinguish the external system and the arrows. |
+| 9–13 | Set one minimum width for components. The three short descriptions each fit on one line, so the frames also have the same height. |
+| 15–21 | Nest the worker inside the system and name the three responsibilities in delivery order. Leave the technology slot empty so the descriptions occupy the fourth argument. |
+| 22 | Place the external SMS Gateway outside the worker and the system. |
+| 24–26 | Pass the message down the chain. Wrap the middle label inside the worker and mark only the external call with HTTPS. |
+| 27 | Close the diagram. |
 
 ## JavaScript
 
@@ -73,10 +72,10 @@ Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/c4-component/draw
 
 | Lines | What they do |
 | --- | --- |
-| 1–7 | Seed the scene, choose the C4 connector ink and center each editable text line in its allocated width. |
-| 9–19 | Name the enclosing system and nest the worker container inside it. Use dashed boundaries and a centered scope label for each. |
+| 1–8 | Seed the scene, choose one component size and center editable text in its allocated width. |
+| 10–19 | Name the enclosing system and nest the worker container inside it. Use dashed boundaries and a centered scope label for each. |
 | 21–38 | Use the light C4 component palette for the worker internals. Give the external system a slate frame and white text. Bind arrows to each movable group’s frame. |
-| 40–44 | Place three components inside the worker. The gateway lies beyond both boundaries. |
-| 46–57 | Bind the arrow to the two frames and use a solid triangular tip. Leave space for the boundary crossings before centering the final action and protocol. |
+| 40–46 | Position each component below the previous one. Size the boundaries around the path and place the gateway beyond both. |
+| 48–57 | Bind each arrow from bottom to top with a solid triangular tip. Place its label beside the line and clear of the boundaries. |
 | 59–63 | Preserve the full action labels and attach HTTPS only to the external call. |
 | 65–67 | Check the card and connector geometry, validate the native arrow bindings and save the editable scene. |

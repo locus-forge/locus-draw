@@ -54,7 +54,7 @@ A successful build writes:
 | `<id>.png` | Official PNG export of the scene with 24 units of padding |
 | `diagnostics.json` | Import/layout diagnostics and official conversion/restore checks |
 
-The PNG uses scene bounds; it is **not** Map's fixed 1600×1000 Fit image.
+The PNG uses scene bounds. Leave room for branches and returns.
 `checks` records `officialScene`, `officialRestore`, `rendererVersion`, element
 count and PNG byte count. These checks do not certify final readability, facts,
 reader understanding or an interactive edit/save cycle. Inspect the actual image.

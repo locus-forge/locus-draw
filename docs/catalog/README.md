@@ -100,6 +100,7 @@ Choose a question to compare editable Draw outputs. Each page links to its sourc
 - [Place a compact fork](common-cases/compact-research.md) — Use two wide research cards around a central guide. Their centers are 360 units apart, leaving a 40-unit gap for two 320-unit cards.
 - [Open-leaf tree](common-cases/compact-tree-open-leaf.md) — Follow the billing release plan from the root to the leaves. The borderless leaves keep each task on one line.
 - [Recognize a crossing](common-cases/crossing.md) — Follow the copy above the reviewer. The short route crosses the incoming review request once.
+- [Trace a job and its receipt](common-cases/delivery-receipt.md) — Follow a job down to the gateway, then trace its receipt through the dispatcher to the ledger.
 - [Route below the reviewer](common-cases/detour.md) — Move both interior waypoints below the reviewer. The copy takes a longer route but clears the request.
 - [Let Draw choose ports](common-cases/fork-auto.md) — Trace the split from the research question. Automatic attachment shortens the path but puts both ends near corners on the team card.
 - [Choose the fork ports](common-cases/fork-ports.md) — Assign top and bottom midpoints on the two research cards. Check that both branches now read downwards.

@@ -46,9 +46,7 @@ export async function buildDrawing(
     };
     const failures: string[] = [];
     const openPage = async () => {
-      const opened = await launched.newPage({
-        viewport: { width: 1600, height: 1000 },
-      });
+      const opened = await launched.newPage();
       opened.on("pageerror", (error) => failures.push(error.message));
       // Layout, fonts and conversion must be supplied by this installation.
       await opened.route("**/*", (route) =>

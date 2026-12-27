@@ -20,7 +20,7 @@ A dash means that only one method has a guide for that type.
 | Task | JavaScript or TypeScript | PlantUML |
 | --- | --- | --- |
 | Write and build | [Compose a scene](diagrams-js/authoring.md) | [Transfer or render natively](diagrams-plantuml/authoring.md) |
-| Position elements | [Arrange cards and route links](diagrams-js/layout.md) | [Place named elements on a grid](diagrams-plantuml/layout.md) |
+| Position elements | [Arrange cards and route links](diagrams-js/layout.md) | [Adjust individual positions after transfer](diagrams-plantuml/layout.md) |
 | Set appearance | [Fonts, cards and connectors](diagrams-js/style.md) | [Style includes and contrast](diagrams-plantuml/style.md) |
 | Check the output | [Inspect a scene](diagrams-js/checks.md) | [Verify pages and transfer](diagrams-plantuml/checks.md) |
 | Trace a request | [Sequence in JavaScript](diagrams-js/type-sequence.md) | [Sequence in PlantUML](diagrams-plantuml/type-sequence.md) |
