@@ -16,7 +16,7 @@
    forward steps with `next.bounds.top > current.bounds.bottom` (or
    `next.bounds.left > current.bounds.right` for left to right). Exclude
    side calls, replies and retries. Move misplaced blocks before routing.
-   Check the [reading direction](../composition-types/view-conventions.md#reading-direction)
+   Check the [reading direction](../composition-types/view-conventions.md#choose-the-reading-axis)
    again on the image.
 
 The scheduler queues a job, the dispatcher sends it, and the gateway returns
@@ -105,8 +105,8 @@ Example widths, two-section counts and family defaults are illustrative. Size th
 its actual groups and measured children. Preserve requested spatial relationships; independent
 columns can share a canvas without a tree root.
 
-Choose a layout family that preserves the [reading direction](../composition-types/view-conventions.md#reading-direction).
-Keep the main path continuous when it grows.
+Choose a layout family that preserves the reading axis. Keep the main path
+continuous as it grows. Allow more space for branches where they split or join.
 
 - `tree` for real top-down hierarchy.
 - `roadmap-tree` for a compact two-sided hierarchy around one topic.

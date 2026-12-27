@@ -13,7 +13,7 @@ distinct. Equal component dimensions do not dictate where the components go.
    state owner or external effect.
 2. Name the forward steps the reader asked about, from trigger through the
    changed handoff to the effect. Place these components first, each below
-   the previous one. For a left-to-right [reading direction](view-conventions.md#reading-direction),
+   the previous one. For a left-to-right [reading direction](view-conventions.md#choose-the-reading-axis),
    place each to the right. Keep each shared component once.
    - Place helpers beside their callers. If a decision enables the next step,
      show who receives the verdict. Two calls from the requester cannot show it.

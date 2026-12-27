@@ -6,7 +6,7 @@ Show how components divide responsibility inside a container and how that
 container sits inside its system. Keep other runtimes outside the container
 and external systems beyond the system boundary. For changes,
 [trace existing routes](../composition-types/craft-architecture.md#component-changes)
-before choosing the [reading direction](../composition-types/view-conventions.md#reading-direction).
+before choosing the [reading direction](../composition-types/view-conventions.md#choose-the-reading-axis).
 
 ## Related types
 

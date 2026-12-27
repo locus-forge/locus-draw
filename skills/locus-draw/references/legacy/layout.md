@@ -3,7 +3,7 @@
 [Legacy sources](index.md)
 
 Decide the story, directed relationships and the roles before placement.
-For a directed view, follow the [reading direction](../composition-types/view-conventions.md#reading-direction).
+For a directed view, follow the [reading direction](../composition-types/view-conventions.md#choose-the-reading-axis).
 Let long paths continue down the canvas at reading scale. Place supporting
 objects near the steps they serve.
 

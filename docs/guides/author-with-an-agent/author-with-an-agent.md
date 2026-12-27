@@ -2,10 +2,10 @@
 title: How the Locus Draw skill works
 type: overview
 status: active
-updated: "2026-12-27T22:08:12Z"
-source_commit: "ce678ceb80b7"
+updated: "2026-12-27T23:05:12Z"
+source_commit: "3a4dcd274138"
 update_event: "user_request"
-context: "changes=XL files=32"
+context: "changes=L files=19"
 description: "Separate three authoring inputs and identify the skill default."
 ---
 
@@ -64,8 +64,8 @@ When Locus Map hands over the question, view and requirements, the agent works
 from that input. Map keeps the document and its clickable Inspector. Draw keeps
 details and citations in the source for Map to display.
 
-For a change to an existing system, the agent traces the current routes first.
-It checks the [reading direction](../../../skills/locus-draw/references/composition-types/view-conventions.md#reading-direction)
+For a change to an existing system, the agent traces the current routes,
+places the changed path first, checks the [reading direction](../../../skills/locus-draw/references/composition-types/view-conventions.md#choose-the-reading-axis)
 and [shows where the proposal joins the current components](../../../skills/locus-draw/references/composition-types/craft-architecture.md#component-changes).
 The reader should be able to follow the main route without searching across
 rows of cards.
