@@ -6,7 +6,7 @@ Where is each dependency on the value chain, and which capability is evolving? F
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-wardley.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [dependency graph](type-dependency.md) when the links matter independently of component maturity.
 
 ## Minimal source
 

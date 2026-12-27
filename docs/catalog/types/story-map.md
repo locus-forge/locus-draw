@@ -2,10 +2,10 @@
 title: "Story map"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:16Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Which stories complete the first release of a booking journey? Activities with a first-release cut."
 ---
 
@@ -15,43 +15,13 @@ description: "Which stories complete the first release of a booking journey? Act
 
 Which stories complete the first release of a booking journey? Activities with a first-release cut.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![Story map from PlantUML](../../../skills/locus-draw/assets/types/story-map/plantuml.png) | ![Story map from JavaScript](../../../skills/locus-draw/assets/types/story-map/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/story-map/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/story-map/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/story-map/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-story-map.md) | [Source](../../../skills/locus-draw/assets/types/story-map/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/story-map/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/story-map/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-story-map.md) |
+![Story map](../../../skills/locus-draw/assets/types/story-map/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/story-map/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/story-map/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/story-map/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-story-map.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-story-map.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/story-map/plantuml.puml" \
-  --out-dir out/story-map-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read the [complete source](../../../skills/locus-draw/assets/types/story-map/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1 | Open the Salt source. |
-| 2–3 | Divide the map into narrative steps and release rows. |
-| 4 | Read the activities across the top. |
-| 5 | A first-release slice includes a basic story for every activity. |
-| 6–8 | Label the release cut and put later stories below it. |
-| 9 | Close the source. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-story-map.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -60,7 +30,7 @@ node "$skill_dir/assets/types/story-map/draw-code.mjs" story-map.excalidraw
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/story-map/draw-code.mjs) alongside this table.
 

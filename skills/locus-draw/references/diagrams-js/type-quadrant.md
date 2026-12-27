@@ -6,7 +6,7 @@ Which changes combine low effort with high impact? Two numerical thresholds and 
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-quadrant.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [scatter plot](type-scatter.md) when there are no decision thresholds.
 
 ## Minimal source
 

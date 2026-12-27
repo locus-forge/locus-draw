@@ -1,6 +1,6 @@
 # Architecture diagram craft
 
-Use this guide alongside [C4 composition and ownership](view-conventions.md#c4-composition-and-ownership) for [architecture](index.md#architecture), high-level system, and container/component views on either the JavaScript or PlantUML route. Default to the shallowest C4 level (Context → Container → Component) that answers the reader's question.
+Use this guide alongside [C4 composition and ownership](view-conventions.md#c4-composition-and-ownership) for [architecture](index.md#architecture), high-level system, and container/component views. Default to the shallowest C4 level (Context → Container → Component) that answers the reader's question.
 
 ## Hard and structural rules
 
@@ -8,7 +8,7 @@ Use this guide alongside [C4 composition and ownership](view-conventions.md#c4-c
 - **Apply the deployability test on Container views:** *"Can I deploy, restart, or scale this independently?"* Yes = container or store node; no = internal code detail (omit or move to a Component view).
 - **Connect entities, never boundary frames:** draw relationships between the concrete actors, services, and stores inside or outside a dashed boundary, never to the boundary box itself.
 - **Keep static dependencies single-edge per pair where required:** in [strict `c4.container`](../diagrams-js/semantic-templates.md#c4container-internal-structure) (2–6 containers, ≤ 8 unique unordered relationships), merge request/reply into one dominant dependency and trace call order in a separate [sequence](index.md#sequence) view.
-- **Override C4-PlantUML's low-contrast gray labels:** after `!include <C4/...>`, include `draw-style.iuml` or set `UpdateRelStyle("#000000", "#52647A")` ([PlantUML ink and contrast](../diagrams-plantuml/style.md#ink-and-contrast)); for custom JS C4 notation, follow [standard C4 cards](../diagrams-js/style.md#standard-c4-cards).
+- Keep labels legible against their backgrounds and follow the [standard C4 card conventions](../diagrams-js/style.md#standard-c4-cards).
 
 ## Disambiguating common infrastructure
 
@@ -42,4 +42,4 @@ Use this guide alongside [C4 composition and ownership](view-conventions.md#c4-c
 3. **Boundary clarity:** dashed boundaries name real runtime or ownership scopes (`Shop backend · one Node.js process`), and stores use cylinders near their writers.
 4. **Protocol & verb labels:** every cross-boundary arrow carries a concise action verb (and known protocol) clear of borders and sibling lines.
 5. **Edge budget:** open views stay within ~15–20 edges (or ≤ 8 on strict `c4.container`), splitting extra flows into a paired sequence or data-flow view.
-6. **Contrast check:** relation text renders in crisp dark ink (`#000000` / `#0f172a`), not C4-PlantUML's default `#666666` gray.
+6. **Contrast check:** relation text renders in crisp dark ink (`#000000` / `#0f172a`).

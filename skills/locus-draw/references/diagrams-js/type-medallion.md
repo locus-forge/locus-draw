@@ -6,7 +6,7 @@ What quality and access rule applies at each data tier? Bronze, silver and gold 
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-medallion.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [data flow](type-data-flow.md) when the payload and destination matter more than data quality tiers.
 
 ## Minimal source
 

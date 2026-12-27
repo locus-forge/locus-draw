@@ -8,7 +8,7 @@ horizontal rules carry the running balance between bars.
 
 ## Related types
 
-Use a [bar chart](../diagrams-plantuml/type-bar.md) for independent values or a
+Use a [bar chart](type-bar.md) for independent values or a
 [Sankey](type-sankey.md) when a quantity splits into multiple paths.
 
 ## Minimal source
@@ -46,7 +46,3 @@ The script composes rectangles, rules, and text manually. It takes a positive
 opening balance and safe integer contributions in one unit. Use a small number
 of short labels at the example's fixed spacing. Geometry and labels recalculate
 when the source runs. Editing a bar in Excalidraw leaves adjacent rules in place.
-
-The PlantUML stacked-chart probe failed on a zero-height segment. A hand-drawn
-DOT bridge transferred, and changing a contribution required recalculating its
-geometry by hand. Use JavaScript for the data-driven route.

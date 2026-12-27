@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, renameSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../skills/locus-draw/assets/", import.meta.url));
@@ -15,7 +15,7 @@ const render = [];
 const run = (...args) => execFileSync(process.execPath, args, { stdio: "inherit" });
 for (const path of readdirSync(root, { recursive: true }).sort()) {
   const source = path.replaceAll("\\", "/");
-  if (!/\.(?:mjs|puml)$/.test(source) || !source.includes("/") || source.endsWith("/measure.mjs")) continue;
+  if (!source.endsWith(".mjs")) continue;
   const matches = filters.filter(f => source === f || source.startsWith(f + "/"));
   if (filters.length && !matches.length) continue;
   for (const match of matches) selected.add(match);
@@ -24,21 +24,11 @@ for (const path of readdirSync(root, { recursive: true }).sort()) {
   const dest = join(out, base);
   mkdirSync(dirname(dest), { recursive: true });
   const svg = source.includes("/svg-reuse/");
-  if (source.endsWith(".puml")) {
-    const transfer = source.startsWith("types/") || svg;
-    run("dist/bin/locus-draw.js", "build", "--source", input, "--out-dir", dest + ".build",
-      "--chromium", process.env.CHROMIUM_PATH,
-      ...(!transfer ? ["--mode", "legacy", "--style", "default"] : svg ? ["--svg", "--style", "handwritten"] : []));
-    if (source.startsWith("types/")) {
-      const native = execFileSync(process.env.LOCUS_DRAW_PLANTUML ?? "plantuml", ["--no-error-image", "-tpng", "-pipe"], {
-        cwd: dirname(input), input: readFileSync(input), maxBuffer: 16 * 1024 * 1024,
-      });
-      if (!native.length) throw new Error(`Missing native preview for ${source}`);
-      writeFileSync(join(dirname(dest), "native.png"), native);
-    }
-  } else if (source.startsWith("common-cases/") || svg) {
+  if (source.startsWith("common-cases/") || svg) {
     const fragment = join(dirname(dest), "fragment.svg");
-    const args = svg ? [existsSync(fragment) ? fragment : join(dirname(input), "fragment.svg")] : [];
+    const args = source === "examples/svg-reuse/reuse.mjs"
+      ? [existsSync(fragment) ? fragment : join(dirname(input), "fragment.svg")]
+      : [];
     run(input, ...args, dest + ".build");
   } else {
     run(input, dest + ".excalidraw");

@@ -250,7 +250,7 @@
       "type": "rectangle",
       "x": 94,
       "y": 588,
-      "width": 193,
+      "width": 95,
       "height": 30
     },
     {
@@ -2976,16 +2976,16 @@
       "type": "text",
       "x": 126,
       "y": 594,
-      "width": 149,
+      "width": 51,
       "height": 18,
       "fontSize": 15,
       "fontFamily": 5,
-      "text": "plantuml-transfer/",
+      "text": "html/",
       "textAlign": "left",
       "verticalAlign": "top",
       "baseline": 13,
       "containerId": null,
-      "originalText": "plantuml-transfer/",
+      "originalText": "html/",
       "lineHeight": 1.2
     },
     {
@@ -3014,7 +3014,7 @@
       "link": null,
       "locked": false,
       "type": "ellipse",
-      "x": 283.5,
+      "x": 185.5,
       "y": 599.5,
       "width": 7,
       "height": 7
@@ -4291,12 +4291,12 @@
       "height": 32.24,
       "fontSize": 13,
       "fontFamily": 5,
-      "text": "Executable entry compiled into\ndist/bin/ for build and settings.",
+      "text": "Starts the CLI for settings,\nassets and diagram examples.",
       "textAlign": "left",
       "verticalAlign": "top",
       "baseline": 11,
       "containerId": null,
-      "originalText": "Executable entry compiled into\ndist/bin/ for build and settings.",
+      "originalText": "Starts the CLI for settings,\nassets and diagram examples.",
       "lineHeight": 1.24
     },
     {
@@ -4733,12 +4733,12 @@
       "height": 18,
       "fontSize": 15,
       "fontFamily": 5,
-      "text": "PlantUML transfer",
+      "text": "Interactive HTML",
       "textAlign": "left",
       "verticalAlign": "top",
       "baseline": 13,
       "containerId": null,
-      "originalText": "PlantUML transfer",
+      "originalText": "Interactive HTML",
       "lineHeight": 1.2
     },
     {
@@ -4771,12 +4771,12 @@
       "height": 32.24,
       "fontSize": 13,
       "fontFamily": 5,
-      "text": "Converts PlantUML layouts\ninto editable Excalidraw scenes.",
+      "text": "Renders scenes and details\nas self-contained HTML views.",
       "textAlign": "left",
       "verticalAlign": "top",
       "baseline": 11,
       "containerId": null,
-      "originalText": "Converts PlantUML layouts\ninto editable Excalidraw scenes.",
+      "originalText": "Renders scenes and details\nas self-contained HTML views.",
       "lineHeight": 1.24
     },
     {
@@ -4803,9 +4803,9 @@
       "link": null,
       "locked": false,
       "type": "arrow",
-      "x": 287,
+      "x": 189,
       "y": 603,
-      "width": 128,
+      "width": 226,
       "height": 0,
       "points": [
         [
@@ -4813,7 +4813,7 @@
           0
         ],
         [
-          128,
+          226,
           0
         ]
       ],
@@ -5011,12 +5011,12 @@
       "height": 32.24,
       "fontSize": 13,
       "fontFamily": 5,
-      "text": "Guides agents from reader question\nto diagram type and route.",
+      "text": "Guides agents from a reader’s\nquestion to a diagram type.",
       "textAlign": "left",
       "verticalAlign": "top",
       "baseline": 11,
       "containerId": null,
-      "originalText": "Guides agents from reader question\nto diagram type and route.",
+      "originalText": "Guides agents from a reader’s\nquestion to a diagram type.",
       "lineHeight": 1.24
     },
     {
@@ -5110,9 +5110,9 @@
       "locked": false,
       "type": "rectangle",
       "x": 415,
-      "y": 859,
+      "y": 867,
       "width": 420,
-      "height": 88
+      "height": 72
     },
     {
       "id": "mKjMelydgb6D3UjeyM6R",
@@ -5141,7 +5141,7 @@
       "locked": false,
       "type": "ellipse",
       "x": 431,
-      "y": 871,
+      "y": 879,
       "width": 24,
       "height": 24
     },
@@ -5170,7 +5170,7 @@
       "locked": false,
       "type": "text",
       "x": 431,
-      "y": 876.025,
+      "y": 884.025,
       "width": 24,
       "height": 14.95,
       "fontSize": 13,
@@ -5208,7 +5208,7 @@
       "locked": false,
       "type": "text",
       "x": 465,
-      "y": 874,
+      "y": 882,
       "width": 354,
       "height": 18,
       "fontSize": 15,
@@ -5246,17 +5246,17 @@
       "locked": false,
       "type": "text",
       "x": 465,
-      "y": 901,
+      "y": 909,
       "width": 354,
-      "height": 32.24,
+      "height": 16.12,
       "fontSize": 13,
       "fontFamily": 5,
-      "text": "Builds the offline comparison\ncatalog from shipped references.",
+      "text": "Builds the diagram catalog from guides and examples.",
       "textAlign": "left",
       "verticalAlign": "top",
       "baseline": 11,
       "containerId": null,
-      "originalText": "Builds the offline comparison\ncatalog from shipped references.",
+      "originalText": "Builds the diagram catalog from guides and examples.",
       "lineHeight": 1.24
     },
     {

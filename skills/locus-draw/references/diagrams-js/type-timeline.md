@@ -2,11 +2,11 @@
 
 ## When to use it
 
-Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events. Apply [schedule and Gantt craft](../composition-types/craft-schedule.md) for timeframe coherence and route selection.
+Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events. Apply [schedule and Gantt craft](../composition-types/craft-schedule.md) for axis scale and milestone spacing.
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-timeline.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [Gantt chart](type-gantt.md) for tasks with durations or a [Git graph](type-git-graph.md) for ancestry.
 
 ## Minimal source
 

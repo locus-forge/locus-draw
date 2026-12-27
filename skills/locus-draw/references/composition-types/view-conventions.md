@@ -33,16 +33,15 @@ Identify the part that the detail expands.
   separately running databases and services outside it.
 
 Keep participants, operations and implementation details at the right level
-(for example, label a CLI call `build`, showing `legacyBuild()` only when
-internal route implementation is requested). Use a dashed boundary for a real
+(for example, label a CLI call `settings`, showing `settingsMain()` only when
+the implementation is requested). Use a dashed boundary for a real
 ownership or runtime limit (`Shop backend · one Node.js process`), keep stores
 cylindrical near their writers, place entry at the top or left, center
 role/name/known technology/responsibility on each card, and label calls with
 actions and known protocols while keeping outcome-changing guards visible.
 See [architecture craft](craft-architecture.md) for the deployability test,
 infrastructure disambiguation, and service I/O audit, plus
-[C4 in JavaScript](../diagrams-js/type-c4-container.md) or
-[C4 in PlantUML](../diagrams-plantuml/type-c4-container.md) for route syntax.
+[C4 in JavaScript](../diagrams-js/type-c4-container.md) for a minimal source.
 
 ## Processes and flows
 

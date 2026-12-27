@@ -65,6 +65,5 @@ frame (including default export padding); call
 (or its `toObject()` / `toSnapshot()` copy) to verify fitted message and note
 readability at any intended viewing width (such as `728 px` or `1280 px`). Raw
 reloaded `.excalidraw` JSON omits in-memory metadata and falls back to the
-generic content-bounds check. The message arrows are editable and unbound. Use
-the [PlantUML route](../diagrams-plantuml/type-sequence.md) for richer sequence notation
-such as alternatives and loops, subject to transfer support.
+generic content-bounds check. The message arrows are editable and unbound.
+For alternatives or loops, use [manual composition](layout.md) and label the guards explicitly.

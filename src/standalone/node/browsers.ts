@@ -1,10 +1,26 @@
-import { isExecutable, toolCache } from "./tools.js";
+import { access, constants, stat } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { delimiter, isAbsolute, join, relative, resolve } from "node:path";
 import { DrawSourceError } from "../../source/errors.js";
 
 export type BrowserLocation = { path: string; source: "explicit" | "managed" | "system" };
+
+export function toolCache() {
+  const home = homedir();
+  const base = process.platform === "win32" ? process.env.LOCALAPPDATA :
+    process.platform === "darwin" ? join(home, "Library", "Caches") : process.env.XDG_CACHE_HOME;
+  return join(base && isAbsolute(base) ? base : join(home, ".cache"), "locus-draw");
+}
+
+async function isExecutable(path: string) {
+  try {
+    await access(path, constants.X_OK);
+    return (await stat(path)).isFile();
+  } catch {
+    return false;
+  }
+}
 
 export const browserCache = () => join(toolCache(), "chromium");
 
@@ -72,5 +88,5 @@ export async function launchBrowser(candidates: BrowserLocation[], timeout: numb
 
 export function browserRequired(message = "No compatible browser found.") {
   return new DrawSourceError([{ code: "BROWSER_REQUIRED", path: "/chromium",
-    message: message + " Pass --chromium or CHROMIUM_PATH, or run locus-draw setup chromium." }]);
+    message: message + " Set chromiumPath or CHROMIUM_PATH, or run locus-draw setup chromium." }]);
 }

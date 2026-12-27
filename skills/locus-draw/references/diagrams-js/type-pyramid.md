@@ -8,8 +8,7 @@ edge of each tier, where the leader meets the corresponding width.
 
 ## Related types
 
-The [PlantUML pyramid](../diagrams-plantuml/type-pyramid.md) shows the same reliability
-ranks. Use a [Sankey](type-sankey.md) if the quantity splits and merges.
+Use a [Sankey](type-sankey.md) if the quantity splits and merges.
 
 ## Minimal source
 

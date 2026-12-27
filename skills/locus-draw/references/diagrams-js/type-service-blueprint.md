@@ -6,7 +6,7 @@ What does a customer see during booking and which hidden work supplies the resul
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-service-blueprint.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [journey](type-journey.md) for customer experience or a [swimlane](type-swimlane.md) for an internal handoff.
 
 ## Minimal source
 

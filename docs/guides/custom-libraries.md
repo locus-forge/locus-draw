@@ -2,35 +2,28 @@
 title: Custom asset packs and domain libraries
 type: guide
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
-update_event: "sync"
-context: "changes=XL files=371 task=T-26"
+updated: "2026-12-27T22:00:45Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=654"
 description: "Shows how to combine custom SVG/PNG asset packs, plain JS card helpers, and thin companion skills with Locus Draw."
 ---
 
 # Custom asset packs and domain libraries
 
-Locus Draw stays lightweight by design: there is no runtime plugin loader or
-inheritance hierarchy to maintain. Domain teams bundle their extensions in a
-portable **Locus Draw Library** (`library.json`, `schemaVersion: 1`) combining
-four composable layers (see the full
-[Locus Draw Library contract](../contracts/library/library.md)):
+A [Locus Draw Library](../contracts/library/library.md) groups reusable
+JavaScript components, theme tokens, icon packs and optional agent guidance.
+Only `library.json` is required. Register the library to discover its
+contents, then import the trusted modules you need in your `.mjs` file.
 
-1. **Custom SVG/PNG asset packs (`packs/<name>/`)** — local directories (with or
-   without a `manifest.json`) surfaced automatically when the library is
-   registered or loaded directly via `AssetRegistry`.
-2. **Plain JS card and connector helpers (`components/*.mjs`)** — ordinary ES
-   modules built on `fitCard` / `nodeCard` that return `PlacedBlock` values with
-   `.withBindingTarget(...)` so Draw's native routing and binding work out of
-   the box.
-3. **Frozen theme tokens (`themes/*.mjs`)** — plain `Object.freeze(...)` palette
-   and spacing tokens accepted via an optional `theme` prop.
-4. **Thin companion skills (`SKILL.md`)** — short (~30–80 line) domain rule
-   files that declare vocabulary, pack icons, and card helpers while delegating
-   layout, routing, export, and visual verification to `locus-draw`.
+1. Store domain artwork under `packs/<name>/`.
+2. Use `components/*.mjs` for card and connector helpers. For native bindings,
+   return `PlacedBlock` values with a frame set through `.withBindingTarget(frame)`.
+3. Store shared palette and spacing values in `themes/*.mjs`. Components can
+   accept these as an optional `theme` property.
+4. Use `SKILL.md` for domain rules. Link to Draw for layout, routing and export.
 
-For runnable references covering external packs and full custom libraries, see:
+The following examples live in the source checkout. To use them from an npm project, copy the selected directories under `examples/custom-libraries/` in that project.
 
 - [examples/custom-libraries/football-tactics/](../../examples/custom-libraries/football-tactics/README.md) — 16 monochrome football SVGs + PNG club crest, JS card helpers, and companion skill.
 - [examples/custom-libraries/prioritized-gantt/](../../examples/custom-libraries/prioritized-gantt/README.md) — collapsible `P0`/`P1`/`P2` priority swimlanes, proportional task progress bars, decision milestones (`◆`), bound dependency arrows, and `split-right` HTML export.
@@ -60,11 +53,10 @@ to `scene.placeAsset(...)`.
 
 ### Wire libraries and packs into settings
 
-Register a structured **Locus Draw Library** directory once in
-`.locus/locus.draw.json` (project scope) or `~/.locus-draw/settings.json`
-(user scope), or place it in a conventional location
-(`.locus/draw/library/library.json` or `~/.locus-draw/library/library.json`)
-for automatic discovery:
+For this example, keep `football-tactics/` under `examples/custom-libraries/`
+at the project root. Merge the following keys into the project profile
+`.locus/locus.draw.json`. The relative path starts in `.locus/`. If the
+project has no `.git` directory, pass `--project .` from its root.
 
 ```json
 {
@@ -79,8 +71,10 @@ for automatic discovery:
 }
 ```
 
-- Paths resolve relative to the profile file's directory; `~/` expands against
-  the home directory.
+- For a personal registration use `~/.locus-draw/settings.json` and adjust
+  the path relative to that file. A `~/` prefix expands to your home directory.
+- For automatic discovery, put `library.json` in `.locus/draw/library/` or
+  `~/.locus-draw/library/` with the files it references.
 - Project entries override user entries with the same `name`.
 - Packs declared inside a library's `library.json` automatically appear in
   `locus-draw assets` and `AssetRegistry.fromConfig()`. Full pack precedence
@@ -99,40 +93,54 @@ for automatic discovery:
 
 ### Discover libraries and packs from the CLI
 
-Use the read-only discovery commands to inspect libraries statically (without
-executing library JavaScript) and browse icons in small batches:
+Run these discovery commands from the project root. They inspect the
+manifest without executing library JavaScript.
 
-```bash
-locus-draw settings
-locus-draw library list
-locus-draw library show football-tactics --json
-locus-draw assets packs
-locus-draw assets --pack football groups
-locus-draw assets --pack football list --group players --limit 16 --offset 0
-locus-draw assets --pack football show player_jersey
-locus-draw assets search "whistle" --pack football --limit 5
-locus-draw assets search "inductor" --pack science --group physics-mechanics-em --limit 5
+```sh
+npx --no-install locus-draw settings --project .
+npx --no-install locus-draw library list --project .
+npx --no-install locus-draw library show football-tactics --project . --json
+npx --no-install locus-draw assets packs --project .
+npx --no-install locus-draw assets --pack football groups --project .
+npx --no-install locus-draw assets --pack football list --group players --limit 16 --offset 0 --project .
+npx --no-install locus-draw assets --pack football show player_jersey --project .
+npx --no-install locus-draw assets search "whistle" --pack football --limit 5 --project .
 ```
 
-### Load packs and embed images in JS/TS
+### Load packs and embed images in JavaScript
+
+Save the example as `team.mjs` and run `node team.mjs` from the project
+root. `AssetRegistry.fromConfig()` includes `core` and all configured packs by
+default. Pass `packs` to request an exact selection.
+
+```js
+import { AssetRegistry, Scene } from "@locus-forge/locus-draw";
+import { resolveSettings } from "@locus-forge/locus-draw/settings";
+
+const { style } = await resolveSettings({ project: "." });
+const assetRegistry = await AssetRegistry.fromConfig({ project: ".", packs: ["football"] });
+const scene = new Scene({ style: style.value, assetRegistry });
+scene.placeAsset("football:player_jersey", 40, 40, 28, { tint: "#1d4ed8" });
+scene.placeAsset("football:team_crest", 100, 40, 48);
+scene.write("team.excalidraw");
+```
+
+To load a pack directly without a profile, use its directory relative to the
+working directory. A prefix distinguishes icons with the same ID.
 
 ```js
 import { AssetRegistry, Scene } from "@locus-forge/locus-draw";
 
-// Option A: load bundled + all configured packs from .locus/locus.draw.json
-const configured = await AssetRegistry.fromConfig();
-
-// Option B: load a pack explicitly and merge with bundled core icons
-const custom = AssetRegistry.loadPack("./pack");
-const merged = AssetRegistry.merge(
+const pack = "./examples/custom-libraries/football-tactics/packs/football";
+const custom = AssetRegistry.loadPack(pack);
+const assetRegistry = AssetRegistry.merge(
   AssetRegistry.bundled("core"),
   { registry: custom, prefix: "football" },
 );
-
-const scene = new Scene({ style: "handwritten", assetRegistry: merged });
-scene.placeAsset("football:player_jersey", 40, 40, 28, { tint: "#1d4ed8" });
-scene.placeAsset("football:team_crest", 100, 40, 48); // PNG auto-detected
-scene.embedImage("./pack/team_crest.png", 180, 40, 48, 48);
+const scene = new Scene({ assetRegistry });
+scene.placeAsset("football:player_jersey", 40, 40, 28);
+scene.embedImage(pack + "/team_crest.png", 100, 40, 48, 48);
+scene.write("team-direct.excalidraw");
 ```
 
 `AssetRegistry.fromDirectory(dir)` loads both `.svg` and `.png` files by
@@ -165,7 +173,7 @@ export function tacticNoteCard(scene, x, y, { id = "note", title, bullets = [], 
     metrics: scene.textMetrics,
   });
 
-  // Frame height comes from measured wrapped text rather than hardcoded dimensions.
+  // Use the wrapped text height to size the frame.
   const frame = scene.rect(x, y, fitted.width, fitted.height, { color: accent, strokeWidth: 2 });
   frame.backgroundColor = "#eff6ff";
   const elements = [frame];
@@ -197,17 +205,11 @@ directly to the frame with `bindings: true`, and callers can invoke
 `validateDiagram(...)` and `assertNativeBindings(scene.elements)` explicitly to
 verify layout clearance and native bindings before export.
 
-## Layer 3: Thin companion skills
+## Layer 3: Companion skills
 
-When working with coding agents, keep your domain skill thin and additive:
+List the team's icon IDs, card helpers, connector kinds, colors and preferred
+terms in the companion skill. Point authors to `locus-draw library show` and
+`locus-draw settings` to find the installed modules and packs.
 
-1. Point the agent to the configured pack (`locus-draw assets --pack <name> list`)
-   and helper module (`libraries` in `locus-draw settings`).
-2. State domain-specific visual grammar (colors, card helpers, connector kinds,
-   and standard terminology).
-3. Defer setup, routing, export (`scene.export`), and visual verification to
-   `locus-draw` rather than copying Draw's instructions.
-
-Draw's own skill (`skills/locus-draw/SKILL.md`) explicitly prefers configured
-`assetPacks`, `libraries`, and active companion domain skills over Draw's
-default card styles and bundled icons.
+Use the [Draw skill](../../skills/locus-draw/SKILL.md) for setup, layout,
+routing, export and visual checks. Keep domain-specific rules in the library.

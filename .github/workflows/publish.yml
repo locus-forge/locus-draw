@@ -282,12 +282,10 @@ jobs:
           node js-export.mjs
           cp "$GITHUB_WORKSPACE/tests/installed/assets/browser.mjs" browser-icons.mjs
           node browser-icons.mjs
-          node_modules/.bin/locus-draw compile \
-            --source "node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.puml" \
-            --out source.map.json
-          node_modules/.bin/locus-draw build \
-            --source "node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.puml" \
-            --out-dir out --chromium "$CHROMIUM_PATH" --mode legacy
+          cp "$GITHUB_WORKSPACE/tests/installed/source/probe.mjs" source-probe.mjs
+          node source-probe.mjs
+          cp "$GITHUB_WORKSPACE/tests/installed/markdown/probe.mjs" markdown-probe.mjs
+          node markdown-probe.mjs
       - name: Scan unpacked archive with gitleaks
         env:
           TARBALL_NAME: ${{ steps.pack.outputs.tarball_name }}
@@ -300,7 +298,7 @@ jobs:
           entries=(*)
           [[ ${#entries[@]} == 1 && ${entries[0]} == package && -d package && ! -L package ]]
           cd package
-          gitleaks dir --config "$GITHUB_WORKSPACE/.gitleaks.toml" --redact --no-banner .
+          gitleaks dir --redact --no-banner .
       - name: Summarize dry-run verification
         if: steps.meta.outputs.dry_run == 'true'
         env:
@@ -340,28 +338,11 @@ jobs:
         with:
           name: draw-release-candidate
           path: ${{ runner.temp }}/draw-archive
-      - name: Prepare native PlantUML and Graphviz
-        shell: pwsh
-        run: |
-          $jarDir = New-Item -ItemType Directory "$env:RUNNER_TEMP/plantuml-jar"
-          Invoke-WebRequest 'https://github.com/plantuml/plantuml/releases/download/v1.2026.6/plantuml-1.2026.6.jar' -OutFile "$jarDir/plantuml.jar"
-          jpackage --type app-image --win-console --name PlantUML --dest "$env:RUNNER_TEMP" --input "$jarDir" --main-jar plantuml.jar --runtime-image "$env:JAVA_HOME"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $dot = Get-Command dot.exe -ErrorAction SilentlyContinue
-          if (!$dot) {
-            choco install graphviz -y --no-progress
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $dot = Get-Item "$env:ProgramFiles/Graphviz/bin/dot.exe"
-          }
-          $dotPath = if ($dot -is [System.IO.FileInfo]) { $dot.FullName } else { $dot.Source }
-          "GRAPHVIZ_DOT=$dotPath" >> $env:GITHUB_ENV
-          "LOCUS_DRAW_PLANTUML=$env:RUNNER_TEMP/PlantUML/PlantUML.exe" >> $env:GITHUB_ENV
-      - name: Verify installed archive with native cmd.exe
+      - name: Verify the installed JavaScript example in a path with spaces
         shell: pwsh
         env:
           TARBALL_NAME: ${{ needs.verify.outputs.tarball_name }}
         run: |
-          $probe = (Resolve-Path tests/installed/windows-transfer.mjs).Path
           $archive = (Resolve-Path "$env:RUNNER_TEMP/draw-archive/$env:TARBALL_NAME").Path
           npm run test:skill-install -- "$archive"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -370,7 +351,10 @@ jobs:
           '{"name":"draw-windows-consumer","private":true}' | Set-Content package.json
           npm install --omit=dev --ignore-scripts --no-audit --no-fund "$archive"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node "$probe" node_modules/@locus-forge/locus-draw/dist js
+          node node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.mjs sample.excalidraw
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $scene = Get-Content -Raw sample.excalidraw | ConvertFrom-Json
+          if ($scene.type -ne "excalidraw" -or !$scene.elements.Count) { throw "Missing editable diagram" }
 
   publish:
     name: Publish via npm Trusted Publishing (OIDC)

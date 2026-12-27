@@ -9,7 +9,7 @@ import { checkCatalogSite, generateCatalogSite, parseCatalogArgs } from "../../s
 
 const root = mkdtempSync(join(tmpdir(), "draw-catalog-site-"));
 const site = join(root, "site");
-const options = { outDir: site, withPlantuml: false };
+const options = { outDir: site };
 const executablePath = [process.env.CHROMIUM_PATH, chromium.executablePath()]
   .find((file) => file && existsSync(file));
 
@@ -20,8 +20,8 @@ beforeAll(async () => {
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 it("keeps the public v1 index, serves relative URLs and excludes working directories", async () => {
-  expect(parseCatalogArgs(["--site"])).toMatchObject({ mode: "site", withPlantuml: true, withDemos: true });
-  expect(parseCatalogArgs(["--check-site", "--no-plantuml"])).toMatchObject({ mode: "check-site", withPlantuml: false });
+  expect(parseCatalogArgs(["--site"])).toMatchObject({ mode: "site", withDemos: true });
+  expect(parseCatalogArgs(["--check-site"])).toMatchObject({ mode: "check-site", withDemos: true });
   expect(() => parseCatalogArgs(["--site", "--standalone"])).toThrow(/Conflicting modes/);
   expect(() => parseCatalogArgs(["--check-site", "--out", "foo.html"])).toThrow(/--standalone/);
   expect(() => parseCatalogArgs(["--site", "--out-dir"])).toThrow(/requires/);
@@ -32,7 +32,10 @@ it("keeps the public v1 index, serves relative URLs and excludes working directo
   const match = /id="catalog-resources">([\s\S]*?)<\/script>/.exec(html)!;
   const resources = JSON.parse(match[1]);
   expect(resources.mode).toBe("site");
-  expect(resources.native).toEqual({});
+  for (const [path, url] of Object.entries(resources.urls)) {
+    if (path.startsWith("skills/locus-draw/assets/")) expect(path).toMatch(/\.(mjs|png|excalidraw|svg)$/);
+    if (path.endsWith("fragment.svg")) expect(url).toBe("./downloads/fragment.svg.txt");
+  }
   expect(resources.demos).toHaveLength(2);
   expect(resources.offline).toBe("./downloads/catalog-offline.html");
   expect(resources.github).toMatch(/^https:\/\/github\.com\/locus-forge\/locus-draw\/blob\/[0-9a-f]+\/$/);
@@ -86,7 +89,7 @@ async function exerciseDemos(page: Page) {
 }
 
 it.skipIf(!executablePath)("opens both interactive examples under a project subpath and from the offline download", async () => {
-  // CI exercises its actual Pages artifact. Local tests also work without a PlantUML installation.
+  // CI exercises its actual Pages artifact, including the offline download.
   const published = process.env.DRAW_CATALOG_TEST_SITE ? resolve(process.env.DRAW_CATALOG_TEST_SITE) : site;
   const errors: string[] = [];
   const mime = { ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png" };
@@ -119,20 +122,27 @@ it.skipIf(!executablePath)("opens both interactive examples under a project subp
       return route.abort();
     });
     await page.goto(base);
-    await page.locator("#route").selectOption("live");
+    await page.locator("#output").selectOption("live");
     expect(await page.locator("#view .card").count()).toBe(3);
     await page.locator('#view a[href="#renderer-html-svg"]').click();
     await exerciseDemos(page);
     await page.goto(base + "#sequence");
-    const transfer = page.locator('[data-route="draw"]');
-    await transfer.locator(".source-inline").filter({ hasText: "@startuml" }).waitFor();
-    await transfer.locator(".preview-btn img").evaluate((img: HTMLImageElement) => img.decode());
-    if (process.env.DRAW_CATALOG_TEST_SITE) {
-      const native = page.locator('[data-route="native"]');
-      await native.locator(".preview-btn img").evaluate((img: HTMLImageElement) => img.decode());
-      expect(await native.locator('[download$=".excalidraw"]').count()).toBe(0);
-      expect(await native.locator(".anchor-hit").textContent()).toBe("Native PNG");
-    }
+    const example = page.locator(".scene-card");
+    await example.locator(".source-inline").filter({ hasText: "sequence.interaction" }).waitFor();
+    await example.locator(".preview-btn img").evaluate((img: HTMLImageElement) => img.decode());
+    const [source] = await Promise.all([
+      page.waitForEvent("download"),
+      example.getByRole("link", { name: "Source (.mjs)", exact: true }).click(),
+    ]);
+    expect(source.suggestedFilename()).toBe("sequence-draw-code.mjs");
+    expect(readFileSync(await source.path(), "utf8")).toContain("buildDiagramSpec");
+    await page.goto(base + "#pattern-fragment");
+    const [fragment] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("link", { name: "Download SVG", exact: true }).click(),
+    ]);
+    expect(fragment.suggestedFilename()).toBe("fragment.svg");
+    expect(readFileSync(await fragment.path(), "utf8")).toContain("<svg");
     const [download] = await Promise.all([
       page.waitForEvent("download"),
       page.getByRole("link", { name: "Download offline catalog" }).click(),

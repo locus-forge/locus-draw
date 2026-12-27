@@ -6,7 +6,7 @@ Which columns form a composite key and which foreign key points to the account? 
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-db-schema.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use an [entity relationship diagram](type-entity-relationship.md) for the logical model before choosing column types and indexes.
 
 ## Minimal source
 

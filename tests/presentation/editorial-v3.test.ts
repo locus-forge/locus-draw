@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { expect, it } from 'vitest';
-import { parsePlantumlSource, printPlantumlSource, toDrawing, type DiagramSource } from '../../src/source/index.js';
-import { buildDrawing } from '../../src/standalone/node/build.js';
+import { parseDiagramSourceText, toDrawing, type DiagramSource } from '../../src/source/index.js';
+import { exportPresentation } from './export-scene.js';
 import { resolvedLegend } from '../../src/presentation/page.js';
 import { createLayoutRuntime } from '../../src/graph-layout/engines-node.js';
 import { semanticElementId } from '../../src/presentation/identity.js';
@@ -23,25 +23,14 @@ const source: DiagramSource = {
   layout: { mode: 'grid', cells: { editor: [0,0], gate: [0,1], store: [0,2], tool: [1,0], report: [1,1], service: [1,2] } },
 };
 
-it('round-trips a decision annotation and rejects ambiguous, repeated and unknown targets with locations', () => {
-  const printed = printPlantumlSource(source);
-  expect(printed).toContain('LM_Decision(gate)');
-  const parsed = parsePlantumlSource(printed).source;
-  expect(printPlantumlSource(parsed)).toBe(printed);
+it('preserves decisions through JSON admission and rejects incompatible profiles', () => {
+  const parsed = parseDiagramSourceText(JSON.stringify(source));
   expect(toDrawing(parsed).nodes).toEqual(toDrawing(source).nodes);
   const decision = toDrawing(parsed).nodes.find(node => node.id === 'gate')!;
   expect(decision.kind).toBe('decision');
   expect(Object.hasOwn(decision.technical, 'type')).toBe(false);
-  const annotation = printed.split('\n').findIndex(line => line === 'LM_Decision(gate)') + 1;
-  for (const [invalid, code, line] of [
-    [printed.replace('editorial-v3', 'editorial-v2'), 'PROFILE_KIND', annotation],
-    [printed.replace('LM_Decision(gate)', 'LM_Decision(missing)'), 'LM_TARGET_UNKNOWN', annotation],
-    [printed.replace('LM_Decision(gate)', 'LM_Decision(gate)\nLM_Decision(gate)'), 'LM_DUPLICATE', annotation + 1],
-    [printed.replace('LM_Decision(gate)', 'LM_Decision(store)'), 'PROFILE_KIND', annotation],
-    [printed.replace('LM_Decision(gate)', 'LM_Decision(report)'), 'PROFILE_KIND', annotation],
-    [printed.replace('LM_Decision(gate)', 'LM_Decision(tool)'), 'PROFILE_KIND', annotation],
-  ] as const) expect(() => parsePlantumlSource(invalid)).toThrowError(expect.objectContaining({
-    diagnostics: expect.arrayContaining([expect.objectContaining({ code, line })]),
+  expect(() => toDrawing({ ...source, profile: 'editorial-v2' })).toThrowError(expect.objectContaining({
+    diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'PROFILE_KIND' })]),
   }));
 });
 
@@ -104,7 +93,7 @@ it('explains shared dashes in the exported page key and keeps native hatched sam
 const chromiumPath = process.env.CHROMIUM_PATH ?? chromium.executablePath();
 it.skipIf(!existsSync(chromiumPath)).each(['default', 'handwritten'] as const)(
   'exports the %s page with official restored bindings and a painted external swatch', async style => {
-    const result = await buildDrawing(source, { chromiumPath, style });
+    const result = await exportPresentation(source, { chromiumPath, style });
     expect(result.checks.officialRestore).toBe(true);
     expect(result.checks.pngBytes).toBeGreaterThan(1000);
     const arrow = result.scene.elements.find(item => item.id === 'lm:edge:approve:arrow');

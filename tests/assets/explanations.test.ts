@@ -24,18 +24,16 @@ describe("choosing an explanation in the Draw skill", () => {
     }
   });
 
-  it("groups every reference under the single index and mirrors the authoring guides", () => {
+  it("groups every reference under the single index and links the JavaScript authoring guides", () => {
     const entries = readdirSync(referencesRoot, { withFileTypes: true });
     expect(entries.filter(entry => entry.isFile()).map(entry => entry.name)).toEqual(["index.md"]);
     const index = read("references/index.md");
     for (const entry of entries.filter(entry => entry.isDirectory())) {
       expect(index).toContain(`(${entry.name}/`);
     }
-    for (const route of ["diagrams-js", "diagrams-plantuml"]) {
-      for (const page of ["authoring", "layout", "style", "checks"]) {
-        expect(index).toContain(`(${route}/${page}.md)`);
-        expect(read(`references/${route}/${page}.md`)).toMatch(/^# /);
-      }
+    for (const page of ["authoring", "layout", "style", "checks"]) {
+      expect(index).toContain(`(diagrams-js/${page}.md)`);
+      expect(read(`references/diagrams-js/${page}.md`)).toMatch(/^# /);
     }
   });
 

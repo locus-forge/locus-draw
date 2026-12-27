@@ -2,10 +2,10 @@
 title: "Flowchart"
 type: guide
 status: active
-updated: "2026-12-15T23:00:38Z"
-source_commit: "b2d3b871389a"
+updated: "2026-12-27T21:54:13Z"
+source_commit: "ce678ceb80b7"
 update_event: "user_request"
-context: "changes=L files=27"
+context: "changes=XL files=629"
 description: "Which outcome sends a request back for another attempt? One decision and retry loop."
 ---
 
@@ -15,48 +15,13 @@ description: "Which outcome sends a request back for another attempt? One decisi
 
 Which outcome sends a request back for another attempt? One decision and retry loop.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![Flowchart from PlantUML](../../../skills/locus-draw/assets/types/branching-process/plantuml.png) | ![Flowchart from JavaScript](../../../skills/locus-draw/assets/types/branching-process/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/branching-process/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/branching-process/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/branching-process/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-branching-process.md) | [Source](../../../skills/locus-draw/assets/types/branching-process/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/branching-process/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/branching-process/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-branching-process.md) |
+![Flowchart](../../../skills/locus-draw/assets/types/branching-process/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/branching-process/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/branching-process/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/branching-process/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-branching-process.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-branching-process.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/branching-process/plantuml.puml" \
-  --out-dir out/branching-process-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/branching-process/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1–2 | Starts and titles the activity diagram. |
-| 4–7 | Sets flat strokes, common text and arrow color. |
-| 8–11 | Styles ordinary action cards with a shared fill, border, and text color. |
-| 12–15 | Gives decision diamonds distinct colors and styles the start and stop nodes. |
-| 16 | Closes the activity style block. |
-| 18–19 | Starts the flow and records the parcel scan before the loop. |
-| 20 | Opens the repeat region so the scan is outside the retry. |
-| 21 | Checks the delivery address on every pass. |
-| 22 | Puts the request and wait on the back edge using `backward`. |
-| 23 | Tests the address. Invalid takes the correction branch and returns to the check. Valid exits the loop. |
-| 24–26 | Sends the parcel to Dispatch, terminates, and closes the diagram. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-branching-process.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -65,7 +30,7 @@ node "$skill_dir/assets/types/branching-process/draw-code.mjs" branching-process
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/branching-process/draw-code.mjs) with these line numbers.
 

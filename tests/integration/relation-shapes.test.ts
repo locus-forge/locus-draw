@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {parsePlantumlSource, printPlantumlSource, validateDiagramSource, toDrawing, RELATION_SHAPES} from '../../src/source/index.js';
+import {parseDiagramSourceText, validateDiagramSource, toDrawing, RELATION_SHAPES} from '../../src/source/index.js';
 import type {DiagramSource, RelationShape} from '../../src/source/types.js';
 import {buildScene} from '../../src/scene/index.js';
 import {createLayoutRuntime} from '../../src/graph-layout/engines-node.js';
@@ -18,33 +18,27 @@ describe('relation shapes through the public source/scene/geometry boundary',()=
     it(`round trips ${routing} with ${JSON.stringify(relations)}`,()=>{
       const value = source();value.layout.routing=routing as RelationShape;value.relations=relations as any;
       if (relations===undefined) delete value.relations;
-      const text=printPlantumlSource(value), parsed=parsePlantumlSource(text).source;
+      const parsed=parseDiagramSourceText(JSON.stringify(value));
       expect(parsed.layout.routing).toBe(routing);
       expect(parsed.relations?.map(item=>Object.hasOwn(item,'shape') ? item.shape : null)??[])
         .toEqual(relations?.map((item:any)=>Object.hasOwn(item,'shape') ? item.shape : null)??[]);
-      expect(printPlantumlSource(parsed)).toBe(text);
+      expect(parsed).toEqual(value);
       expect(toDrawing(parsed).layout.presentation!.routing).toBe(routing);
       expect(toDrawing(parsed).layout.presentation!.relations['a-b']?.shape).toBe((relations?.[0] as any)?.shape);
     });
   }
-  it('retains PlantUML defaults and order-independent explicit priority',()=>{
-    const text=printPlantumlSource(source()).replace('skinparam linetype ortho\n','').replace(/LM_Shape[^\n]*\n/gu,'');
-    expect(parsePlantumlSource(text).source.layout.routing).toBeUndefined();
-    expect(toDrawing(parsePlantumlSource(text).source).layout.presentation!.routing).toBe('curved');
-    expect(parsePlantumlSource(text.replace('title Parcel transfer','skinparam linetype polyline\ntitle Parcel transfer')).source.layout.routing).toBe('straight');
-    for (const body of ['LM_LineShape(rounded)\nskinparam linetype polyline','skinparam linetype polyline\nLM_LineShape(rounded)'])
-      expect(parsePlantumlSource(text.replace('title Parcel transfer',body+'\ntitle Parcel transfer')).source.layout.routing).toBe('rounded');
+  it('defaults to curves and keeps explicit per-relation overrides',()=>{
+    const value=source('straight');
+    delete value.layout.routing;
+    const presentation=toDrawing(value).layout.presentation!;
+    expect(presentation.routing).toBe('curved');
+    expect(presentation.relations['a-b'].shape).toBe('straight');
   });
-  it('refuses unknown shapes, IDs, duplicate overrides, and straight waypoints',()=>{
-    const value=source();const text=printPlantumlSource(value);
-    for (const [statement,code] of [['LM_Shape("a-b", spline)','LM_DUPLICATE'],['LM_Shape("missing", curved)','LM_TARGET_UNKNOWN'],['LM_Shape(a, curved)','LM_TARGET_UNKNOWN']]) {
-      const result=codes(()=>parsePlantumlSource(text.replace('@enduml',statement+'\n@enduml')));
-      expect(result).toContain(code);
-    }
+  it('refuses unknown shapes and straight waypoints',()=>{
+    const value=source();
     expect(codes(()=>validateDiagramSource({...value,relations:[{...value.relations![0],shape:'spline'}]}))).toContain('INVALID_VALUE');
     value.relations![0].shape='straight';value.relations![0].route={waypoints:[{x:500,y:200}]};
     expect(codes(()=>validateDiagramSource(value))).toContain('SHAPE_ROUTE_CONFLICT');
-    expect(codes(()=>parsePlantumlSource(text.replace('LM_Shape("a-b", curved)','LM_Shape("a-b", straight)\nLM_Route("a-b", "500,200")')))).toContain('SHAPE_ROUTE_CONFLICT');
   });
   for (const profile of ['c4-reference-v1','editorial-v1'] as const) for (const mode of ['auto','grid','explicit'] as const) for (const shape of RELATION_SHAPES) {
     it(`builds and cold-inspects ${profile}/${mode}/${shape}`,async()=>{

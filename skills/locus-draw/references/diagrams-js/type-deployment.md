@@ -6,7 +6,7 @@ Which host runs each replica and which port connects them? Two zones, hosts and 
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-deployment.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [C4 container diagram](type-c4-container.md) for service responsibilities independent of their hosts.
 
 ## Minimal source
 

@@ -2,49 +2,30 @@
 title: Semantic redraw
 type: guide
 status: active
-updated: "2026-11-23T23:12:59Z"
-source_commit: "0249a0755469"
-update_event: "cleanup"
-context: "changes=XL files=116"
+updated: "2026-12-27T22:00:44Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=654"
 description: "Documents how to redraw an existing architecture and recover compatible input."
 ---
 
-# Semantic Redraw (C4 / PlantUML / component maps)
+# Semantic redraw of an architecture
 
-Read this when the input is a C4, PlantUML, component map, or skill-chain source
-that must become an **editable** Excalidraw architecture diagram.
+Use a JavaScript module to turn an existing C4 view, component map or skill
+chain into an editable Excalidraw diagram. Preserve the original actors,
+boundaries, dependencies and flow direction. Keep durable state visible
+when it explains how the system works.
 
-Semantic redraw means: read the source, extract the **real architecture** it
-describes (actors, boundaries, components, primary flow, durable state), and
-redraw *that* as editable Excalidraw. It does **not** mean drawing a generic
-"source -> redraw -> output" diagram about the conversion process itself. The
-picture should look like the system, not like the pipeline that produced it.
+## Choose the grouping first
 
-If a weak or local model will draft the redraw, keep it in TypeScript but make
-the TypeScript graph-shaped. It should create named blocks with
-`layout.node(...)`, compose them with `layout.row(...)` / `layout.column(...)`,
-wrap groups with `layout.section(...)`, and connect semantic names with
-`layout.connect(...)`. The model should not hand-place every pixel or connect
-children by numeric indexes.
-
-## Method: derive the grouping first
-
-The hard, valuable step is the logical grouping, not placing rectangles. Before
-writing any layout code, read the source and fix three things:
-
-1. **Boundaries → sections.** List the boundaries / systems the source defines
-   (C4 `System_Boundary` / `Container_Boundary`, PlantUML packages, sub-graphs).
-   Each becomes one `layout.section(...)`.
-2. **Containers → cards.** List the containers inside each boundary (C4
-   `Container`, components, services). Each becomes one `iconPanel`/`card`.
-3. **Grouping axis.** Choose what orders the sections — lifecycle phases, layers,
-   or owners — and keep it consistent. The example below groups by lifecycle
-   phase (`Intent → Source truth → Delivery → Quality / ship`).
-
-Only once the grouping is fixed do you place sections and draw the flow. Keep the
-grouping honest: a section earns its size from the multiple cards inside it; a
-lone surface (a single durable store, a single actor) is drawn as a bare node,
-not wrapped in a stretched full-width container.
+1. List the boundaries in the source. Decide whether phases, layers or owners
+   best explain them. Use the same ordering principle throughout.
+2. List the services, actors and stores within each boundary. Give each
+   a named `layout.node` block and a short statement of its role.
+3. Compose related blocks with `layout.row` and `layout.column`. Place groups
+   in `layout.section`. A single actor or store can stand alone.
+4. Connect named blocks with `layout.connect`. Check direction and labels
+   against the original relationships.
 
 ## Render the bundled skill-chain diagram
 
@@ -56,40 +37,25 @@ direction and crosses a phase boundary only when the source supports it.
 npx --no-install locus-draw example architecture-semantic-redraw --out-dir out/skill-chain
 ```
 
-## Weak/local TypeScript retry loop
+## Check the module
 
-For semantic redraws, the weak model's job is to write a small TypeScript graph
-program, not raw Excalidraw JSON and not a coordinate canvas. Keep the source
-restricted:
+Run the `.mjs` file in a project with Draw installed. Correct unknown icon
+IDs, duplicate variables and missing endpoints in the source. Inspect the
+result for misplaced sections, unreadable labels and paths crossing cards.
+Rebuild after each change.
 
-- Create cards with `layout.node(scene, { title, iconId, bullets })`.
-- Compose groups with `layout.row({ ... })` and `layout.column({ ... })`.
-- Wrap real groups with `layout.section(scene, { title, x, y, children: [group] })`.
-- Connect named blocks with `layout.connect(scene, source.card, target.card, { label })`.
-- Do not use numeric child indexes such as `source[0]` or `band[3]`.
-- Do not invent icon ids. Unknown ids must fail so the model can fix them.
-- Do not manually draw raw arrows through card bounds; use `layout.connect`.
+## Data-only redraw specifications
 
-Validation loop:
+The `semantic-redraw-spec` command accepts existing data-only specifications.
+For a model that must produce this JSON shape, use the
+[compatibility prompt](#compatibility-prompt-for-semantic-redraw-spec).
 
-1. Extract the generated TypeScript source.
-2. Run it with the package already installed.
-3. Collect concise hard errors such as unknown icon id, missing named object,
-   duplicate variable, or invalid relationship.
-4. Feed those errors back to the model.
-5. Retry from the TypeScript source.
+Choose one representation per card.
 
-`semantic-redraw-spec` remains a compatibility CLI for older data-only specs,
-but it is not the preferred weak-model prompt format. Its ready-made prompt
-template is the [compatibility prompt](#compatibility-prompt-for-semantic-redraw-spec)
-below; copy it only when that JSON compatibility path is explicitly required.
-
-When that JSON compatibility path is required, a card has two disjoint forms:
-
-- Legacy: omit `figure`, choose an allowed `iconId`, and provide 1–3 bullets.
-- Semantic: choose exactly one of `card | bullets | badge | actor | store |
-  queue | decision | note`; do not provide an icon, coordinates, raw color, or
-  style.
+- For an icon panel, omit `figure`, choose an allowed `iconId` and provide 1–3 bullets.
+- For a semantic card, set `figure` to `card`, `bullets`, `badge`, `actor`,
+  `store`, `queue`, `decision` or `note`. The renderer owns icons, coordinates,
+  colors and styles.
 
 The document may choose one optional root `palette`:
 `semantic-neutral | change-diff | high-contrast | c4-blue`. The renderer maps
@@ -128,47 +94,32 @@ other decorations are renderer-owned. Omitting `figure` preserves the legacy
 icon-panel grammar. Color never replaces these written cues, decision labels,
 or relationship dash patterns. The redraw adds no automatic legend.
 
-## When exact fidelity matters more than editing: SVG embed
+## Annotate an existing SVG
 
-If the reader needs the exact PlantUML rendering rather than an editable model,
-render the source to SVG with your C4 tool, then embed that image and annotate
-around it instead of redrawing it:
+To preserve a finished illustration as a single image, load the SVG from
+the working directory and add native annotations around it. Save this as
+`annotate.mjs` next to `architecture.svg` and run `node annotate.mjs` there.
 
-```ts
-// scene.embedSvg(path, x, y, w, h) places the rendered source as one image.
+```js
+import { Scene } from "@locus-forge/locus-draw";
+
+const scene = new Scene();
 scene.embedSvg("architecture.svg", 40, 118, 1180, 994);
-scene.text(40, 24, "Architecture (rendered baseline)", { size: 28, width: 1180, align: "center" });
+scene.text(40, 24, "Architecture review", { size: 28, width: 1180, align: "center" });
+scene.write("review.excalidraw");
 ```
 
-The embedded image is faithful but not structurally editable — use it for review
-overlays, not when the reader needs to move boxes.
-
-## Choosing between approaches
-
-- **Semantic redraw** when the reader needs to edit or discuss the architecture
-  shape; the output should resemble the source system, one section per boundary
-  and one card per container.
-- **SVG embed** when the reader needs exact PlantUML visual fidelity.
-- **Restricted TypeScript graph code** when a weak/local model should draft the
-  architecture: named `layout.node` cards, `layout.row`/`column` composition,
-  `layout.section` boundaries, and `layout.connect` relationships.
-- **`semantic-redraw-spec`** only for compatibility with older data-only specs.
-- **`tree-spec`** (see [tree specifications](../guides/javascript-authoring.md#tree-layout-and-data-only-specs)) as a fallback for pure
-  hierarchy/process data when a CLI JSON path is explicitly needed.
+The image moves as one object. Use semantic redraw when readers need to
+move the individual cards or edit relationships. For a pure hierarchy or
+a sequence of process steps, see
+[tree specifications](../guides/javascript-authoring.md#tree-layout-and-data-only-specs).
 
 ## Compatibility prompt for `semantic-redraw-spec`
 
-Copy the text inside the block only when the JSON compatibility path is
-explicitly required:
+Use this prompt only when the consumer expects a data-only specification.
 
 ```text
-Compatibility fallback prompt: use this only when the
-`semantic-redraw-spec` JSON CLI path is explicitly required. For new weak/local
-semantic redraw workflows, prefer restricted TypeScript graph code with
-`layout.node(...)`, `layout.row(...)` / `layout.column(...)`,
-`layout.section(...)`, and `layout.connect(...)`.
-
-You generate a diagram source spec, not executable code.
+Produce one JSON document for the semantic-redraw-spec command.
 
 Task:
 Create a semantic redraw source spec for an editable Excalidraw architecture

@@ -1,4 +1,4 @@
-# JavaScript/TypeScript composition and layout
+# JavaScript composition and layout
 
 ## Custom composition
 
@@ -7,7 +7,7 @@ Build child nodes first, distribute them, then wrap them in a
 assets are embedded into the `.excalidraw` `files` automatically when you place
 them.
 
-```ts
+```js
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AssetRegistry, Scene, layout } from "@locus-forge/locus-draw";
@@ -45,8 +45,7 @@ assert.ok(out.elements.length > 0);
 assert.ok(Object.keys(out.files ?? {}).length > 0);
 ```
 
-Save the example as `diagram.ts` and run it with your project's TypeScript
-runner. The same code runs as `diagram.mjs` with Node.js. Open
+Save the example as `diagram.mjs` and run `node diagram.mjs`. Open
 `out/foundational.excalidraw` in Excalidraw to inspect it.
 
 ### Containers and sections
@@ -142,6 +141,38 @@ pass `reservedTopBand` to `layout.tree(...)` or `layout.processFlow(...)`. This 
   hand-drawn reverse arrow through the primary trunk.
 
 For an annotation without a flow arrow, use a [callout and leader line](callouts.md#callouts-and-leader-lines).
+
+## Split and rejoin two branches
+
+Use separate ports for parallel work. A `slot` is a fraction along a card edge.
+It increases from left to right on horizontal edges and from top to bottom on
+vertical edges. A side alone selects the midpoint. Match the slots to the order
+of the branches at both the split and the join to avoid crossing the arrows.
+
+```js
+import { Scene, assertNativeBindings, layout, nodeCard } from "@locus-forge/locus-draw";
+
+const scene = new Scene({ seed: 42 });
+const card = (id, title, x, y) => nodeCard(scene, { id, title, x, y, width: 184 }).block;
+const request = card("request", "Check request", 120, 0);
+const merge = card("merge", "Merge checks", 120, 268);
+const branches = [
+  [card("stock", "Check stock", 0, 134), 0.25],
+  [card("payment", "Check payment", 240, 134), 0.75],
+];
+for (const [branch, slot] of branches) {
+  layout.connect(scene, request, branch, { from: { side: "bottom", slot }, to: "top", bindings: true });
+  layout.connect(scene, branch, merge, { from: "bottom", to: { side: "top", slot }, bindings: true });
+}
+assertNativeBindings(scene.elements, { requireBoundArrows: true });
+await scene.export(process.argv[2] ?? "out/branches");
+```
+
+For a horizontal merge, assign slots on the left edge in order from the upper
+producer to the lower one. When a card blocks the route, pass its block in
+`obstacles`. Compare the shortest clear route with a detour such as
+`{ path: "outer", outerSide: "bottom", outerGap: 48 }`. Keep room for the
+arrowhead and the label. Give each return its own destination and label.
 
 ## Grid with half-steps
 
@@ -270,25 +301,23 @@ cross-links in `secondaryEdges`, and weak/non-hierarchy notes in `sidecars`:
 }
 ```
 
-### TypeScript path
+### Build a tree from data
 
 When a script should rebuild the tree from data, use the same TreeSpec
 reader and renderer as the CLI. This script takes the `spec.json` above and
 preserves its options, asset pack, seed, title, and subtitle.
 
-```ts
+```js
 import { readTreeSpec, writeTreeSpecDiagram } from "@locus-forge/locus-draw";
 
 const [input = "spec.json", output = "out/tree.excalidraw"] = process.argv.slice(2);
 writeTreeSpecDiagram(readTreeSpec(input), output);
 ```
 
-Save the script as `diagram.mjs` or `diagram.ts` and run the matching command.
+Save the script as `diagram.mjs` beside `spec.json` and run it from that directory.
 
 ```sh
 node diagram.mjs spec.json out/tree.excalidraw
-# In a TypeScript project with tsx installed
-npx --no-install tsx diagram.ts spec.json out/tree.excalidraw
 ```
 
 For a tree per team or release, build each TreeSpec from your data. Give each

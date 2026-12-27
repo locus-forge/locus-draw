@@ -6,7 +6,7 @@ Which groups of causes could explain slow check-in? Two cause groups for one obs
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-fishbone.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [dependency graph](type-dependency.md) to show confirmed links between components.
 
 ## Minimal source
 

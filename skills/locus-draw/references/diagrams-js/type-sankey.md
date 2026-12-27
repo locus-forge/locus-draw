@@ -39,10 +39,8 @@ scene.write("sankey.excalidraw");
 
 ## Limits
 
-The script composes three columns manually for one split, a small list of
-parallel branches with distinct IDs, and one merge. Use positive whole
-minutes and short labels. Re-run the source after changing values. Shapes
-and captions remain individually editable in Excalidraw.
-
-The PlantUML DOT probe transferred filled ribbons with hand-authored paths.
-The JavaScript route calculates their thickness and positions from the data.
+The script manually composes one split into two branches. Use positive whole
+minutes and short labels. Ribbon thickness and positions follow the input
+values when the script runs. For a merge, align the ends of the ribbons with
+a final bar whose height matches their sum. Shapes and captions remain
+individually editable in Excalidraw.

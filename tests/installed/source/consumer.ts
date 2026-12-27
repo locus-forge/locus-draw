@@ -1,8 +1,7 @@
-import { parseDiagramSourceText, parsePlantumlSource, validateDiagramSource, DrawSourceError,
-  type DiagramSource, type SourceDiagnostic, type PlantumlSourceResult } from '@locus-forge/locus-draw/source';
+import { parseDiagramSourceText, validateDiagramSource, DrawSourceError,
+  type DiagramSource, type SourceDiagnostic } from '@locus-forge/locus-draw/source';
 const candidate: unknown = {};
 const source: Readonly<DiagramSource> = validateDiagramSource(candidate);
-const parsed: PlantumlSourceResult = parsePlantumlSource('');
 const json: Readonly<DiagramSource> = parseDiagramSourceText('');
 const label: string = source.nodes[0].label;
 if (source.layout.mode === 'grid') {
@@ -20,4 +19,4 @@ source.title = 'Changed';
 const invalid: DiagramSource['layout'] = { mode: 'auto', routing: 'spline' };
 // @ts-expect-error Source admission returns source data, not a Map compilation result.
 source.model;
-void [parsed, json, label, errors, invalid];
+void [json, label, errors, invalid];

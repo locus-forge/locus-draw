@@ -38,4 +38,4 @@ scene.write("state-machine.excalidraw");
 
 ## Limits
 
-This is manual composition for one flat lifecycle. Endpoints stay bound, while transition labels remain separate text elements—adjust label positions if a transition moves in the editor. The [PlantUML pair](../diagrams-plantuml/type-state-machine.md) uses native state notation and lays out composite states automatically.
+This is manual composition for one flat lifecycle. Endpoints stay bound, while transition labels remain separate text elements—adjust label positions if a transition moves in the editor.

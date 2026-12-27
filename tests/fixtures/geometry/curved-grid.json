@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "profile": "c4-reference-v1",
+  "language": "en",
+  "nodes": [
+    {
+      "id": "node0",
+      "label": "iiiiiiiiiiiiiii .. iiii_... xiiiiiiiiiiiii",
+      "kind": "component",
+      "body": "iiiiiiiiiiii.... xii . ii........ . iiii___...........\nxxxxxxxxiiiiiiiiiiiiiii_... i............ ii.. ii......... ii.. xiiiiii.....",
+      "technology": "iiiiiii.................. . iiii.........",
+      "tag": null
+    },
+    {
+      "id": "node1",
+      "label": "ii_..... xxiiiiiiiiiiii. iiiiiiiiiiiiiii....",
+      "kind": "component",
+      "body": "ii................. iiiiiiiiiiiiiii .... iiiii........ iiiiii..\nxiii__.......... xxiiiii__............... .... iii..........",
+      "technology": "iiiiiii_..................",
+      "tag": null
+    },
+    {
+      "id": "node2",
+      "label": "xiiiiiiiiiiiiiii___.. .... xi_.......",
+      "kind": "component",
+      "body": "xxxxiiiiiiiiiiii. ................ iiiiiiiiiiiiiii.\nxiiiiiiiiiiiii...... xxiiiiiiiiiiiiiii___.",
+      "technology": "xxiiii______. . iiiiiiii...................",
+      "tag": null
+    },
+    {
+      "id": "node3",
+      "label": "iiiiiiiiiiiii_... .. xxiiiiiiiiiiiiiii.. xi_.......",
+      "kind": "component",
+      "body": "iii iiiiiiiiiiiii... iiiiiiiii.. xi.............\nxiiiiiiiiiiiii... .. xiiiiiiiiiiii.... i__................. ii.. iiiiiiiiii.",
+      "technology": "xiiii................",
+      "tag": null
+    },
+    {
+      "id": "node4",
+      "label": "................ i...............",
+      "kind": "component",
+      "body": "iiiii................. iiiiiiiiiiiiiii.... .. xiiiiiiiiii...\nxiiiiiiiiiiiii... iiiiiiiiiiiiiii_... xx_.....",
+      "technology": "iiiiiiiii.....................",
+      "tag": null
+    },
+    {
+      "id": "node5",
+      "label": "iii_.......... xiii........ .. xiiiiiiiiii.. xxiiiiiiiiiiii.",
+      "kind": "component",
+      "body": "iiiiii. ii.. xxiiiiiiiii__.................\nii................. .. .......................",
+      "technology": "iiiiiii__.................... . i............",
+      "tag": null
+    },
+    {
+      "id": "node6",
+      "label": "................. xiiiiiiiiiiiii",
+      "kind": "component",
+      "body": "xxiiiiiiiiii______.. ii.. xxiiiiiiiiiiiiiii... xiiiiiiiiii.\nxiiiiiiiiiiiiiii. .... xi............. xi...............",
+      "technology": "iiiiiiiiiii.......... . iiiiii_..................",
+      "tag": null
+    },
+    {
+      "id": "node7",
+      "label": "x__.................... ............. .. xxiiiii",
+      "kind": "component",
+      "body": "xxiiiii. ii.. ........ ii.. iiiiiiiiiiii.................\niii........ xiiiiiiiiiiiiiii___. .. xxiiiii. iiii... i.....",
+      "technology": "iiiiii......... . xxxxiiiiii.",
+      "tag": null
+    },
+    {
+      "id": "node8",
+      "label": "................. ................",
+      "kind": "component",
+      "body": "xxxxiiiiiiiiiiiiiii xiii_....... xiiiiiiiiiiiii... .. iiiiiiiiiiiii_...\nxiiiiiiiii iiiiiiiiii. .... iiiiiiiiiiiiiii....",
+      "technology": "iiiiiiii.......................... . xiiiiii_....",
+      "tag": null
+    },
+    {
+      "id": "node9",
+      "label": "xxiiiiiiiiii______.",
+      "kind": "external",
+      "body": "i................ i............ iiiiii.\nxiiiiiiiiii iiiiiiiiiiiiiii iiiiiii______.. . iiiii..................",
+      "external": true,
+      "tag": null
+    },
+    {
+      "id": "node10",
+      "label": "iiiiiiiiiiii ................ i............",
+      "kind": "external",
+      "body": "iiiiiiiiiiiii_... xi_.......... .. xiii_.......\nxxxxxiiiiiiiiiiiiiii iiiiiiiiiiiii. ii__.......... xxiiiiiiiiii___.",
+      "external": true,
+      "tag": null
+    },
+    {
+      "id": "node11",
+      "label": "iiiiiiiiiiiiiii___. xiiiiiiiiii..",
+      "kind": "store",
+      "body": "x__...... .. xxiiiiiiii___...........\nii_. xxxxxxxxxiiiiiiiiiiiiiii.. xxiiiiiiiiiiiiiii.. xi..........",
+      "technology": "xiiiiii_. . xiiiiii.....",
+      "external": true,
+      "tag": null
+    }
+  ],
+  "relations": [
+    {
+      "id": "flow0",
+      "from": "node0",
+      "to": "node1",
+      "label": "xi_....... xiii........",
+      "technology": "xxiiiii__..............."
+    },
+    {
+      "id": "flow1",
+      "from": "node0",
+      "to": "node2",
+      "label": "xi............. xxxxiiiiiiiiiiiiiii..",
+      "technology": "i............"
+    },
+    {
+      "id": "flow2",
+      "from": "node0",
+      "to": "node3",
+      "label": "xxi_____.... iiiiiiiiiiiiiii...",
+      "technology": "ii........."
+    },
+    {
+      "id": "flow3",
+      "from": "node0",
+      "to": "node4",
+      "label": "................ iiiiiiiiiiiiiii...",
+      "technology": "iiiiiii....."
+    },
+    {
+      "id": "flow4",
+      "from": "node1",
+      "to": "node5",
+      "label": "xiiiiiiiiiiiiiii___. xiiiiiiiiiiiii..",
+      "technology": "iii__........."
+    },
+    {
+      "id": "flow5",
+      "from": "node2",
+      "to": "node6",
+      "label": "xxxiiiiiiiiiiiiiii. xiiiiiiiiiiiii..",
+      "technology": "iiiii_..................... . xiiiii.................."
+    },
+    {
+      "id": "flow6",
+      "from": "node3",
+      "to": "node7",
+      "label": "_....... iii........ .. xxiiiii"
+    },
+    {
+      "id": "flow7",
+      "from": "node4",
+      "to": "node3",
+      "label": "xiiiiiiiiii.. .. xxxiiiiiiiiii.",
+      "technology": "iiiii........ . iiiiii........................."
+    },
+    {
+      "id": "flow8",
+      "from": "node4",
+      "to": "node7",
+      "label": "i................. iiiiiiiiiiiiiii....\niiiiiiiiiii.......... xi_....... iii.........."
+    },
+    {
+      "id": "flow9",
+      "from": "node4",
+      "to": "node8",
+      "label": "xiiiiiiiiiiiiiii.. .. xxxiiiiiiiiii.",
+      "technology": "xxiiiiii__.........."
+    },
+    {
+      "id": "flow10",
+      "from": "node0",
+      "to": "node8",
+      "label": "xi_....... xxiiiiiiiiiiiiiii... xx_.... iiii..... i.....",
+      "technology": "iiiiiiiii.........................."
+    },
+    {
+      "id": "flow11",
+      "from": "node0",
+      "to": "node11",
+      "label": "xxiii_.... xiii........ .. xxxxiiiiiiiiiiiiiii.",
+      "technology": "iiiiii_.... . iiiiiiiiiiiiii__..............."
+    },
+    {
+      "id": "flow12",
+      "from": "node5",
+      "to": "node9",
+      "label": "xxiiiiiiiiiiiiiii___. i_..........",
+      "technology": "xiiiii...... . xiiii................"
+    },
+    {
+      "id": "flow13",
+      "from": "node8",
+      "to": "node10",
+      "label": "xiiiiiiiiiiiii... .. ...........",
+      "technology": "i............ iiii.... . xxii_..."
+    }
+  ],
+  "areas": [
+    {
+      "id": "zone",
+      "title": "iiiiii............... ii.......... . xxxxiiiiiiiiiiiiiii.. xiiiiiiiiiiiii . iiii..... xi_____. xiii_.....",
+      "nodes": [
+        "node0",
+        "node1",
+        "node2",
+        "node3",
+        "node4",
+        "node5",
+        "node6",
+        "node7",
+        "node8"
+      ],
+      "subtitle": "[container]"
+    }
+  ],
+  "layout": {
+    "mode": "grid",
+    "cells": {
+      "node0": [
+        0,
+        2
+      ],
+      "node1": [
+        1,
+        0
+      ],
+      "node2": [
+        1,
+        1
+      ],
+      "node3": [
+        1,
+        2
+      ],
+      "node4": [
+        1,
+        3
+      ],
+      "node5": [
+        2,
+        0
+      ],
+      "node6": [
+        2,
+        1
+      ],
+      "node7": [
+        2,
+        2
+      ],
+      "node8": [
+        2,
+        3
+      ],
+      "node9": [
+        3,
+        0
+      ],
+      "node10": [
+        3,
+        3
+      ],
+      "node11": [
+        0,
+        4
+      ]
+    },
+    "gap": [
+      96,
+      80
+    ]
+  },
+  "page": {
+    "legend": {
+      "mode": "declared",
+      "items": [
+        {
+          "id": "component",
+          "label": "ii................. xxxxiiiiiiiiiiiiiii..",
+          "sample": {
+            "node": "node0"
+          }
+        },
+        {
+          "id": "external",
+          "label": "iiii_.......... iiiiiiiiiiiiiii..",
+          "sample": {
+            "node": "node9"
+          }
+        },
+        {
+          "id": "files",
+          "label": "iiiiiiiiiiiiiii___. xiiiiiiiiii..",
+          "sample": {
+            "node": "node11"
+          }
+        },
+        {
+          "id": "boundary",
+          "label": "xiii.......... ii.. xi_____. xxxxiiiiiiiiiiiiiii..",
+          "sample": {
+            "area": "zone"
+          }
+        }
+      ],
+      "title": "Обозначения",
+      "position": "bottom-right"
+    },
+    "footer": "ii______. ii.. iiiiiiiiii... xxxiiiiiiiiiiiiiii___.. xxiiiii. i..... i..... xxiiiiiiiiii... ii.. iiiiiiiiii........... .. iiiiii_....... ii.... .... i.......... xxi_____.\nxxiiiii___.. xxxxiiiiiiiiiiiiiii... iiii. iiiiiiiiiiii .. xxiiiiiiiiii... xiiiiiiiiiii.................. xxii__................. xii................. xxxxxiiiiiiiiiiii_..... xxiiiiiiiiii.."
+  },
+  "id": "parcel-grid",
+  "title": "Parcel processing",
+  "question": "Which stage receives a parcel?"
+}

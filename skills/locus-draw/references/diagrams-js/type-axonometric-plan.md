@@ -9,7 +9,7 @@ zones, and shaded sides show the height of furniture.
 ## Related types
 
 Use an [exploded axonometric](type-exploded.md) to separate assembly parts
-along an axis. Use a [nested diagram](../diagrams-plantuml/type-nested.md) to show
+along an axis. Use a [nested diagram](type-nested.md) to show
 containment without specifying positions on a floor.
 
 ## Minimal source
@@ -33,12 +33,8 @@ scene.write("axonometric-plan-minimal.excalidraw");
 
 ## Limits
 
-This example manually composes adjacent rectangular zones of equal depth and
-a rectangular bench on one slab. Use positive dimensions and place tags where
-they fit. The example checks zone containment and draws objects in source
-order. Multiple objects with overlapping projections need an explicit depth
-order. Walls, doors, and multiple floors require additional geometry.
-
-The PlantUML DOT probe transferred the two zones and the bench faces from
-explicit polygons. Here, changing a zone width recalculates the shared edge
-and carries the bench with its zone on the next run.
+The manual projection above draws two adjacent zones of equal depth.
+If a width changes, recalculate the adjacent origin so the shared edge stays
+aligned. Add furniture as separate projected faces. Check that each object
+fits inside its zone and draw overlapping objects in depth order. Walls,
+doors and multiple floors require additional geometry.

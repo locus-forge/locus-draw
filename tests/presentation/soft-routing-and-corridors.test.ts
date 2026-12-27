@@ -109,7 +109,7 @@ describe('soft routing defaults and fallback', () => {
         message: expect.stringContaining('rounded default routing'),
       }),
     ]);
-    expect(diagnostics[0].message).toContain('LM_LineShape(rounded)');
+    expect(diagnostics[0].message).toContain('layout.routing="rounded"');
   });
 });
 

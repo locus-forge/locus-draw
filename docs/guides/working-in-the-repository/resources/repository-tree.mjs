@@ -13,7 +13,7 @@ const repository = {
         { name: "layout.ts" },
         { name: "primitives.ts" },
       ] },
-      { name: "plantuml-transfer/" },
+      { name: "html/" },
       { name: "standalone/" },
     ] },
     { name: "skills/", children: [
@@ -25,7 +25,7 @@ const repository = {
             { name: "type-file-tree.md" },
             { id: "omitted-js-types", name: "…", kind: "none" },
           ] },
-          { name: "diagrams-plantuml/" },
+          { name: "composition-types/" },
         ] },
         { name: "assets/", children: [
           { name: "types/", children: [

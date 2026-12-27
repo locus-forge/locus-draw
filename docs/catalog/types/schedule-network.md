@@ -2,10 +2,10 @@
 title: "Schedule network"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:16Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Which dependency path sets the finish time and how much slack remains? Two paths with stated durations and slack."
 ---
 
@@ -15,43 +15,13 @@ description: "Which dependency path sets the finish time and how much slack rema
 
 Which dependency path sets the finish time and how much slack remains? Two paths with stated durations and slack.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![Schedule network from PlantUML](../../../skills/locus-draw/assets/types/schedule-network/plantuml.png) | ![Schedule network from JavaScript](../../../skills/locus-draw/assets/types/schedule-network/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/schedule-network/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/schedule-network/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/schedule-network/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-schedule-network.md) | [Source](../../../skills/locus-draw/assets/types/schedule-network/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/schedule-network/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/schedule-network/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-schedule-network.md) |
+![Schedule network](../../../skills/locus-draw/assets/types/schedule-network/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/schedule-network/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/schedule-network/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/schedule-network/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-schedule-network.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-schedule-network.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/schedule-network/plantuml.puml" \
-  --out-dir out/schedule-network-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read the [complete source](../../../skills/locus-draw/assets/types/schedule-network/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1 | Open the UML source. |
-| 2 | Read the network from the start milestone to completion. |
-| 3–7 | Declare durations for both parallel paths and the shared final activity. |
-| 8–10 | Highlight the controlling path: four days plus one equals five. |
-| 11–16 | Copy can finish two days later without delaying verification. |
-| 17 | Close the source. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-schedule-network.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -60,7 +30,7 @@ node "$skill_dir/assets/types/schedule-network/draw-code.mjs" schedule-network.e
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/schedule-network/draw-code.mjs) alongside this table.
 

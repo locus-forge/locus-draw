@@ -1,5 +1,5 @@
-import { browserRequired, browserCandidates, launchBrowser, type BrowserLocation } from "./browsers.js";
-import type { Browser, Page } from "playwright-core";
+import { browserRequired, browserCandidates, launchBrowser } from "./browsers.js";
+import type { Browser } from "playwright-core";
 import { DrawSourceError, type SourceDiagnostic } from "../../source/index.js";
 import { startExportClient } from "./clientServer.js";
 
@@ -10,10 +10,7 @@ export interface BrowserOptions {
   timeoutMs?: number;
 }
 
-type Entries = Pick<Window, "__drawTransfer" | "__drawExport">;
-type EntryInputs = { [K in keyof Entries]: Parameters<Entries[K]>[0] };
-type EntryResults = { [K in keyof Entries]: Awaited<ReturnType<Entries[K]>> };
-type EntryCall<K extends keyof Entries> = (input: EntryInputs[K]) => Promise<EntryResults[K]>;
+type ExportInput = Parameters<typeof import("../browser/exportDrawingBrowser.js").exportDrawingScene>[0];
 
 function sourceDiagnostic(value: unknown): value is SourceDiagnostic {
   return !!value && typeof value === "object"
@@ -22,18 +19,13 @@ function sourceDiagnostic(value: unknown): value is SourceDiagnostic {
     && "message" in value && typeof value.message === "string";
 }
 
-export function browserFailure({ code, message, diagnostics }: { code: unknown; message: string; diagnostics: unknown }) {
+function browserFailure({ code, message, diagnostics }: { code: unknown; message: string; diagnostics: unknown }) {
   return Array.isArray(diagnostics) && diagnostics.every(sourceDiagnostic)
     ? new DrawSourceError(diagnostics)
     : fail(typeof code === "string" && code ? code : "BROWSER_BUILD_FAILED", "/browser", message);
 }
 
-/**
- * Check the browser options before any other work, with the codes and
- * messages of `buildDrawing`: `BROWSER_REQUIRED` and `BROWSER_TIMEOUT`.
- * Returns all configured candidates in priority order.
- */
-export async function checkBrowserOptions({ chromiumPath, timeoutMs }: BrowserOptions & { timeoutMs: number }) {
+async function checkBrowserOptions({ chromiumPath, timeoutMs }: BrowserOptions & { timeoutMs: number }) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 300000)
     throw fail("BROWSER_TIMEOUT", "/timeout", "Timeout must be a positive integer no greater than 300000 ms.");
   const candidates = await browserCandidates(chromiumPath);
@@ -41,54 +33,26 @@ export async function checkBrowserOptions({ chromiumPath, timeoutMs }: BrowserOp
   return candidates;
 }
 
-/**
- * Open the prebuilt export page in one finite headless Chromium and hand
- * `work` a `call(input)` that runs `window[entry](input)` on that page, each
- * call under its own deadline. Requests outside the page's loopback origin
- * are aborted; a page error fails the session. The browser and the server
- * are closed when `work` settles.
- *
- * This is the session `buildDrawing` runs inline for `__drawBuild`; the
- * PlantUML transfer uses it for `__drawTransfer`.
- */
-export async function withExportPage<K extends keyof Entries, T>(
-  { chromiumPath, timeoutMs = 60000, entry }: BrowserOptions & { entry: K },
-  work: (call: EntryCall<K>, location: BrowserLocation) => Promise<T>,
-): Promise<T> {
+/** Render one snapshot in an isolated browser. Limit all page work to one deadline. */
+export async function exportWithChromium(input: ExportInput, { chromiumPath, timeoutMs = 60000 }: BrowserOptions) {
   const candidates = await checkBrowserOptions({ chromiumPath, timeoutMs });
   const server = await startExportClient();
   let browser: Browser | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const { session: launched, location } = await launchBrowser(candidates, timeoutMs);
-    browser = launched;
-    const failures: string[] = [];
-    const withinDeadline = async <R>(task: () => Promise<R>): Promise<R> => {
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const deadline = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(fail("BROWSER_TIMEOUT", "/browser", "The finite browser build deadline expired.")), timeoutMs);
-      });
-      try {
-        return await Promise.race([task(), deadline]);
-      } finally {
-        clearTimeout(timer);
-      }
-    };
-    const openPage = async () => {
-      const opened = await launched.newPage({ viewport: { width: 1600, height: 1000 } });
-      opened.on("pageerror", (error) => failures.push(error.message));
-      await opened.route("**/*", (route) =>
+    const { session, location } = await launchBrowser(candidates, timeoutMs);
+    browser = session;
+    const render = async () => {
+      const failures: string[] = [];
+      const page = await session.newPage({ viewport: { width: 1600, height: 1000 } });
+      page.on("pageerror", (error) => failures.push(error.message));
+      await page.route("**/*", (route) =>
         new URL(route.request().url()).origin === server.origin ? route.continue() : route.abort());
-      await opened.goto(server.url, { waitUntil: "load", timeout: timeoutMs });
-      await opened.waitForFunction((name) => typeof window[name] === "function", entry, { timeout: timeoutMs });
-      return opened;
-    };
-    let page: Page | undefined;
-    const call: EntryCall<K> = (input) => withinDeadline<EntryResults[K]>(async () => {
-      page ??= await openPage();
-      const result = await page.evaluate(async ({ name, value }) => {
+      await page.goto(server.url, { waitUntil: "load", timeout: timeoutMs });
+      await page.waitForFunction(() => typeof window.__drawExport === "function", undefined, { timeout: timeoutMs });
+      const result = await page.evaluate(async (value) => {
         try {
-          const entries: { [E in keyof Entries]: EntryCall<E> } = window;
-          return { ok: true as const, result: await entries[name as K](value as EntryInputs[K]) };
+          return { ok: true as const, result: await window.__drawExport(value) };
         } catch (error) {
           return {
             ok: false as const,
@@ -97,14 +61,21 @@ export async function withExportPage<K extends keyof Entries, T>(
             diagnostics: error && typeof error === "object" && "diagnostics" in error ? error.diagnostics : undefined,
           };
         }
-      }, { name: entry, value: input });
+      }, input);
       if (!result.ok) throw browserFailure(result);
       if (failures.length) throw fail("BROWSER_BUILD_FAILED", "/browser", failures.join("\n"));
-      // Playwright serializes the selected entry’s resolved value at the page boundary.
-      return result.result as EntryResults[K];
+      return {
+        ...result.result,
+        png: Buffer.from(result.result.png, "base64"),
+        checks: { ...result.result.checks, renderer: "chromium" as const, browserSource: location.source },
+      };
+    };
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(fail("BROWSER_TIMEOUT", "/browser", "The browser export deadline expired.")), timeoutMs);
     });
-    return await work(call, location);
+    return await Promise.race([render(), deadline]);
   } finally {
+    clearTimeout(timer);
     try {
       await browser?.close();
     } finally {

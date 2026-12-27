@@ -46,7 +46,6 @@ jobs:
           test "$(git rev-parse --is-shallow-repository)" = false
           gitleaks git --redact --no-banner .
           gitleaks dir --redact --no-banner .
-          bash scripts/check-gitleaks-scene.sh
 
   package:
     name: Build and archive consumer
@@ -120,8 +119,10 @@ jobs:
           node browser-icons.mjs
           cp "$GITHUB_WORKSPACE/tests/installed/assets/discovery.mjs" .
           node discovery.mjs "$GITHUB_WORKSPACE/examples/custom-libraries"
-          node_modules/.bin/locus-draw compile --source "node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.puml" --out source.map.json
-          node_modules/.bin/locus-draw build --source "node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.puml" --out-dir out --chromium "$CHROMIUM_PATH" --mode legacy
+          cp "$GITHUB_WORKSPACE/tests/installed/source/probe.mjs" source-probe.mjs
+          node source-probe.mjs
+          cp "$GITHUB_WORKSPACE/tests/installed/markdown/probe.mjs" markdown-probe.mjs
+          node markdown-probe.mjs
       - name: Scan the actual unpacked archive
         if: steps.mode.outputs.full == 'true'
         run: |
@@ -135,7 +136,7 @@ jobs:
           entries=(*)
           [[ ${#entries[@]} == 1 && ${entries[0]} == package && -d package && ! -L package ]]
           cd package
-          "$RUNNER_TEMP/ci-tools/gitleaks" dir --config "$GITHUB_WORKSPACE/.gitleaks.toml" --redact --no-banner .
+          "$RUNNER_TEMP/ci-tools/gitleaks" dir --redact --no-banner .
 
       - name: Record dependency advisories
         if: always() && steps.mode.outputs.full == 'true'
@@ -168,7 +169,7 @@ jobs:
           if-no-files-found: ignore
 
   windows:
-    name: Windows Graphviz and archive
+    name: Windows archive consumer
     needs: package
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     runs-on: windows-latest
@@ -189,30 +190,9 @@ jobs:
         with:
           name: draw-windows-candidate
           path: ${{ runner.temp }}/draw-archive
-      - name: Prepare native PlantUML and Graphviz
+      - name: Verify the installed JavaScript example in a path with spaces
         shell: pwsh
         run: |
-          $jarDir = New-Item -ItemType Directory "$env:RUNNER_TEMP/plantuml-jar"
-          Invoke-WebRequest 'https://github.com/plantuml/plantuml/releases/download/v1.2026.6/plantuml-1.2026.6.jar' -OutFile "$jarDir/plantuml.jar"
-          jpackage --type app-image --win-console --name PlantUML --dest "$env:RUNNER_TEMP" --input "$jarDir" --main-jar plantuml.jar --runtime-image "$env:JAVA_HOME"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $dot = Get-Command dot.exe -ErrorAction SilentlyContinue
-          if (!$dot) {
-            choco install graphviz -y --no-progress
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $dot = Get-Item "$env:ProgramFiles/Graphviz/bin/dot.exe"
-          }
-          $dotPath = if ($dot -is [System.IO.FileInfo]) { $dot.FullName } else { $dot.Source }
-          "GRAPHVIZ_DOT=$dotPath" >> $env:GITHUB_ENV
-          "LOCUS_DRAW_PLANTUML=$env:RUNNER_TEMP/PlantUML/PlantUML.exe" >> $env:GITHUB_ENV
-      - name: Run the checkout and installed archive with native cmd.exe
-        shell: pwsh
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node --import tsx tests/installed/windows-transfer.mjs src ts
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $probe = (Resolve-Path tests/installed/windows-transfer.mjs).Path
           $archive = (Get-ChildItem "$env:RUNNER_TEMP/draw-archive/*.tgz").FullName
           npm run test:skill-install -- "$archive"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -221,7 +201,10 @@ jobs:
           '{"name":"draw-windows-consumer","private":true}' | Set-Content package.json
           npm install --omit=dev --ignore-scripts --no-audit --no-fund "$archive"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node "$probe" node_modules/@locus-forge/locus-draw/dist js
+          node node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/examples/minimal.mjs sample.excalidraw
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $scene = Get-Content -Raw sample.excalidraw | ConvertFrom-Json
+          if ($scene.type -ne "excalidraw" -or !$scene.elements.Count) { throw "Missing editable diagram" }
 
   catalog-pages:
     name: Catalog site and Pages

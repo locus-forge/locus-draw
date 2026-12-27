@@ -2,10 +2,10 @@
 title: "Slim annotated cards"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:12Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Use an icon and a second line only where the metadata adds information beyond the title."
 ---
 
@@ -15,12 +15,11 @@ description: "Use an icon and a second line only where the metadata adds informa
 
 Use an icon and a second line only where the metadata adds information beyond the title.
 
-| JavaScript |
-| --- |
-| ![Slim annotated cards from JavaScript](../../../skills/locus-draw/assets/common-cases/slim-annotated-tree.png) |
-| [Source](../../../skills/locus-draw/assets/common-cases/slim-annotated-tree.mjs) · [Scene](../../../skills/locus-draw/assets/common-cases/slim-annotated-tree.excalidraw) · [PNG](../../../skills/locus-draw/assets/common-cases/slim-annotated-tree.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/tree-authoring.md) |
+![Slim annotated cards](../../../skills/locus-draw/assets/common-cases/slim-annotated-tree.png)
 
-From a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
+[Source](../../../skills/locus-draw/assets/common-cases/slim-annotated-tree.mjs) · [Scene](../../../skills/locus-draw/assets/common-cases/slim-annotated-tree.excalidraw) · [PNG](../../../skills/locus-draw/assets/common-cases/slim-annotated-tree.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/tree-authoring.md)
+
+From a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw), choose a new output directory. Set `CHROMIUM_PATH` to use a specific browser.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"

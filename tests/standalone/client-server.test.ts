@@ -9,10 +9,10 @@ describe("prebuilt export page server", () => {
   beforeEach(async () => {
     base = await mkdtemp(join(tmpdir(), "draw-client-test-"));
     page = join(base, "page");
-    await mkdir(join(page, "layout-runtime"), { recursive: true });
+    await mkdir(join(page, "fonts"), { recursive: true });
     await writeFile(join(page, "draw-client.json"), JSON.stringify({ entry: "client.html", excalidraw: "0.18.1" }));
     await writeFile(join(page, "client.html"), "<!doctype html><title>page</title>");
-    await writeFile(join(page, "layout-runtime/libavoid.wasm"), new Uint8Array([0, 97, 115, 109]));
+    await writeFile(join(page, "fonts/face.woff2"), new Uint8Array([119, 79, 70, 50]));
     await writeFile(join(page, "notes.unknown"), "not a page file");
     await writeFile(join(base, "secret.js"), "outside the page");
     await symlink(join(base, "secret.js"), join(page, "linked.js"));
@@ -20,7 +20,7 @@ describe("prebuilt export page server", () => {
   });
   afterEach(() => rm(base, { recursive: true, force: true }));
 
-  it("serves the page and its WASM on loopback only", async () => {
+  it("serves the page and its fonts on loopback only", async () => {
     const client = await startExportClient(page);
     try {
       expect(client.url).toBe(`${client.origin}/client.html`);
@@ -28,9 +28,9 @@ describe("prebuilt export page server", () => {
       const html = await fetch(client.url);
       expect(html.status).toBe(200);
       expect(html.headers.get("content-type")).toBe("text/html; charset=utf-8");
-      const wasm = await fetch(`${client.origin}/layout-runtime/libavoid.wasm`);
-      expect(wasm.headers.get("content-type")).toBe("application/wasm");
-      expect(new Uint8Array(await wasm.arrayBuffer())).toEqual(new Uint8Array([0, 97, 115, 109]));
+      const font = await fetch(`${client.origin}/fonts/face.woff2`);
+      expect(font.headers.get("content-type")).toBe("font/woff2");
+      expect(new Uint8Array(await font.arrayBuffer())).toEqual(new Uint8Array([119, 79, 70, 50]));
     } finally {
       await client.close();
     }

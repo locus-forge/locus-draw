@@ -4,8 +4,7 @@ Check the reader's task against the actual image. Trace the visible facts,
 connections, order, and guards at the requested scale. Check the scene
 separately when the reader needs editable shapes and connections.
 
-Check the technical output with the guide for [JavaScript](../diagrams-js/checks.md),
-[PlantUML](../diagrams-plantuml/checks.md) or [legacy sources](../legacy/diagnostics.md).
+Use the [scene checks](../diagrams-js/checks.md) to verify the technical output.
 
 ## Reader acceptance
 
@@ -22,7 +21,7 @@ Before delivery, verify both tiers against the rendered PNG or HTML/SVG view at 
 
 | Avoid | Prefer | Why |
 | --- | --- | --- |
-| Hiding a load-bearing branch guard inside `LM_Details` / HTML drawer | Putting the guard label on the arrow or a visible canvas note | Readers must recover the rule even when the inspector is closed. |
+| Hiding a load-bearing branch guard inside a closed HTML drawer | Putting the guard label on the arrow or a visible canvas note | Readers must recover the rule even when the inspector is closed. |
 | Adding a note `"No async retries in this C4 Context view"` | Omitting unasked behavioral disclaimers on static views | Keeps the canvas free of defensive meta-commentary. |
 | Approving a wide pannable board from its zoomed-out Fit thumbnail | Using Fit for layout orientation, then checking every region at 100% zoom | Catches tiny text, overlapping labels, and clipped distant columns. |
 
@@ -43,31 +42,26 @@ These examples exercise the existing acceptance checks, not a universal diagram 
 | Request | Author choice and reviewer check |
 | --- | --- |
 | Explain one request to a drawing tool | Can the reader identify who interprets the request, what the CLI receives and how the files reach the user? A diagram that starts at the renderer omits the caller. |
-| Show a build with optional placement | Trace the file with and without its placement comment. Both paths must pass through layout. Only the first moves the shape. |
+| Show a build with optional SVG export | Trace the same scene through both builds. Only the requested build writes SVG. Both write the scene and PNG. |
 | Show a cycle or several independent triggers | Trace one turn and its repeat condition, or follow each real trigger separately. A shared starting point could imply a dependency that does not exist. |
 | Adjacent columns on one growing canvas, downward chronology and side conclusions | Compose columns from measured children; keep complete series and shared result connections. Inspect all regions at reading zoom. Pagination, a forced tree root or hidden conclusions fail even with green geometry. |
 | Fixed slide or print image | Check the delivered image at the requested size. A readable zoomed scene does not satisfy unreadable fixed output. |
-| Explicit nested pages or another reading order | Preserve that structure using a supported route/consumer. Trace page links and the requested order; defaults must not rotate or flatten it. |
-| PNG exceeds the export raster limit | Report `RASTER_LIMIT` and requested dimensions. Use the route-specific export options below only if the delivery allows them; retain a required PNG as unmet otherwise. Do not hide the failure by splitting the source. |
+| Explicit nested pages or another reading order | Preserve that structure in the selected viewer. Trace page links and the requested order; defaults must not rotate or flatten it. |
+| PNG exceeds the export raster limit | Report `RASTER_LIMIT` and requested dimensions. Use the export options below only if the delivery allows them; retain a required PNG as unmet otherwise. Do not hide the failure by splitting the source. |
 | Ten sequential events, layout open | Compare TB with a clear snake when compactness helps; verify every transition. Do not generalize this chain choice to independent columns or an explicitly chosen layout. |
 
 ## Raster export limits
 
-Draw browser exports render a 1× PNG first: at most 8192 pixels per side and
-16,777,216 pixels in area. Measure the export bounds (including padding) separately;
-the refusal message gives limits, not the actual dimensions. `build`, legacy builds
-and `scene.export()` stop before publishing scene/SVG when that PNG fails, including
-with `--svg` or `{ svg: true }`. Standalone Draw has no reduced-overview PNG switch.
+Draw browser exports render a 1× PNG first. The limit is 8192 pixels per side
+and 16,777,216 pixels in area. Measure the export bounds including padding.
+The refusal message gives the limits. When the raster export fails,
+`scene.export()` stops before publishing any files, even with `{ svg: true }`.
 
-Choose only an alternative supported by the source route and the agreed delivery:
+If the agreed delivery allows another format, `scene.write()` saves an editable
+scene without browser rasterization. `scene.writeHtml()` creates a
+[standalone HTML/SVG view](../diagrams-js/authoring.md#export-self-contained-html).
+Check the supported features and inspect the result. Neither operation performs
+official browser restore.
 
-- **JS scene:** `scene.write()` saves the editable scene without browser rasterization;
-  `scene.writeHtml()` provides the [HTML/SVG route](../diagrams-js/authoring.md#export-self-contained-html).
-  Check its supported features and output; these calls do not prove official browser restore.
-- **Ordinary PlantUML:** [native SVG](../diagrams-plantuml/authoring.md#native-svg) uses `plantuml -tsvg`.
-  It keeps PlantUML rendering; Draw placement/detail directives remain comments there.
-- **Legacy Map source:** Map `build --source --multi-screen` produces its semantic
-  document and 1600×1000 overview PNG; verify its admission and all reading regions.
-
-A required full-size PNG remains unmet. Scaled-PNG or SVG-only browser export in
-standalone Draw would require an engine change, not a skill flag or hidden source split.
+A required full-size PNG remains unmet. Agree any change to its size, content or
+format with the user before splitting the drawing.

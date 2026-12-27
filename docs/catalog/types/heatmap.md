@@ -2,10 +2,10 @@
 title: "Heatmap"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:14Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Which row and column combinations have high, low, zero or missing values? Rectangular numeric data with explicit missing values."
 ---
 
@@ -15,18 +15,13 @@ description: "Which row and column combinations have high, low, zero or missing 
 
 Which row and column combinations have high, low, zero or missing values? Rectangular numeric data with explicit missing values.
 
-| JavaScript |
-| --- |
-| ![Heatmap from JavaScript](../../../skills/locus-draw/assets/types/heatmap/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/heatmap/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/heatmap/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/heatmap/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-heatmap.md) |
+![Heatmap](../../../skills/locus-draw/assets/types/heatmap/draw-code.png)
+
+[Source](../../../skills/locus-draw/assets/types/heatmap/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/heatmap/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/heatmap/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-heatmap.md)
+
+## JavaScript build
 
 Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-heatmap.md)
-
-### JavaScript build
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -35,7 +30,7 @@ node "$skill_dir/assets/types/heatmap/draw-code.mjs" heatmap.excalidraw
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read the [full source](../../../skills/locus-draw/assets/types/heatmap/draw-code.mjs) with these line numbers.
 

@@ -34,6 +34,4 @@ scene.write("context.excalidraw");
 
 This example uses manual composition. The `c4.container` template only
 models internal containers. New entities need measured widths, a free cell,
-and routes and labels that clear their neighbors. The
-[PlantUML pair](../diagrams-plantuml/type-c4-context.md) uses C4-PlantUML's built-in
-person glyph and automatic layout.
+and routes and labels that clear their neighbors.

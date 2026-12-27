@@ -1,16 +1,16 @@
 ---
 name: locus-draw
-description: "Create editable Excalidraw scenes, PNG/SVG images, and interactive HTML/SVG views from PlantUML or JS/TS. Reuse SVGs in scenes. Use for C4 architecture, flowcharts, processes, sequences, ERDs, state machines, trees, and schedules; not live UI, CAD, or slide decks."
+description: "Draw C4 architecture, UML classes, sequences, workflows, data models, charts, trees, and schedules in JavaScript. Create editable Excalidraw scenes, PNG or SVG images, and interactive HTML views. Reuse SVGs in scenes."
 ---
 
 # Locus Draw
 
-Use the [reference index](references/index.md) for a specific question, diagram or authoring method.
+Use the [reference index](references/index.md) for a specific diagram type, layout technique or export option.
 
 **Scope and boundaries:**
 - Focus on diagram semantics, managed layout, stable element IDs, editable `.excalidraw` scenes, static PNG/SVG images, and self-contained interactive HTML/SVG diagram views.
 - Not a general live UI/forms runtime, CAD drafting tool, native slide deck (`.pptx`), or video animation engine—when asked to cross this boundary, flag it explicitly rather than refusing silently.
-- Regeneration is one-way from `.puml` or `.mjs`/`.ts` source; manual shape edits in `.excalidraw` stay in that presentation scene and do not round-trip back into source.
+- Keep the JavaScript module (`.mjs`) as the source. Manual shape edits in `.excalidraw` stay in that scene. Rebuilds use the script.
 - Browser PNG export renders at 1× up to `8192 px` per side and `16,777,216 px` total area; check [raster export limits](references/composition-types/reader-checks.md#raster-export-limits) before promising huge single-image exports.
 
 ## 1. Identify the requested result
@@ -23,7 +23,7 @@ Use the [reference index](references/index.md) for a specific question, diagram 
 3. **Ground facts before drawing:** when workspace source code, routes, handlers, DB migrations/schemas, OpenAPI specs, ADRs, or runbooks are accessible, inspect them directly instead of drawing from memory. Ask 1–2 focused questions only when thin context or an unresolved choice changes the explanation (for example, “Do you want to follow one request or see which parts depend on each other?”). Never invent services, columns, states, or edges to round out a diagram—omit unknown optional fields and flag missing required facts explicitly.
 4. For a new drawing, continue to step 2. For a preview, build and check only the requested sample. Label any placeholders. For a reusable form, leave instance values blank.
 
-- For existing examples, find the relevant route in [diagram types](references/composition-types/index.md). Use the `type-<slug>.md` name to locate matching previews and sources in [the installed skill](references/setup/installation.md#locate-the-installed-skill). Check **Diagram examples** in the matching README if available. Report gaps.
+- For existing examples, find the relevant entry in [diagram types](references/composition-types/index.md). Use the `type-<slug>.md` name to locate matching previews and sources in [the installed skill](references/setup/installation.md#locate-the-installed-skill). Check **Diagram examples** in the matching README if available. Report gaps.
 - For code guidance, use the type page's **Minimal source** and **Limits** or the relevant [API template](references/diagrams-js/semantic-templates.md).
 - Skip installation and rendering when retrieval or explanation completes the request.
 
@@ -53,26 +53,17 @@ Use the [reference index](references/index.md) for a specific question, diagram 
 - **Ordinary workflow cards** — give each step an `action + object` title and 1–2 short bullets in the reader's language, separate decisions from input-producing actions, and label branch conditions or results. Measure every card's height strictly from its actual content (`nodeCard` / `fitCard`)—never equalize step heights across a column, wrap linear steps in heavy decorative phase boxes, or squash vertical branches onto one fixed screen; apply [flowchart and workflow craft](references/composition-types/craft-flowchart.md#ordinary-workflow-cards).
 - **Task, skill and capability trees** — start with a [two-sided roadmap tree](references/composition-types/index.md#roadmap-tree) when several branches share one central topic. Read outward from the root. For left-to-right reading, narrow lists or prerequisites, [choose another compact tree](references/diagrams-js/tree-authoring.md).
 
-## 3. Select the route
+## 3. Prepare the JavaScript source
 
-- For native PlantUML, use the type's PlantUML page and skip Draw setup.
-  - For a comparison, [choose the variants](references/composition-types/compare-variants.md) before rendering.
-  - Render each requested [PNG](references/diagrams-plantuml/authoring.md#native-png) or [SVG](references/diagrams-plantuml/authoring.md#native-svg) directly, then follow step 5.
-- If Draw is needed and missing, follow [package setup](references/setup/installation.md#install-draw) in the consuming project.
+1. Follow [package setup](references/setup/installation.md#install-draw) if Draw is missing. Run `npx --no-install locus-draw settings` in the consuming project.
+2. Follow an explicit style request first, then [project and user preferences](references/setup/settings.md). For `source: defaults`, use `style: "handwritten"`. Save preferences only on request.
+3. Check **Limits** on the type page. Use its minimal example for syntax. Keep all required facts when adapting the composition.
 
-1. Run `npx --no-install locus-draw settings` in the consuming project.
-2. Resolve `method` and `style` independently using [settings](references/setup/settings.md). For each, follow the explicit request, then project and user preferences.
-   - For keys with `source: defaults`, use `js` for `method` and `handwritten` for `style` (the CLI reports `text` and `plantuml` for compatibility).
-   - **Route-fit preference on unconfigured `method` (`source: defaults`):** when `plantuml` is available and the requested type has native PlantUML auto-layout versus manual-only JS composition ([ER](references/composition-types/index.md#er), [database schema](references/composition-types/index.md#db-schema), [state machine](references/composition-types/index.md#state), [Gantt](references/composition-types/index.md#gantt), or [UML class](references/composition-types/index.md#uml-class)) without interactive HTML/SVG or custom JS card requirements, prefer PlantUML transfer (`--style handwritten`), falling back cleanly to JavaScript when `plantuml` is unavailable.
-   - Save preferences only on request.
-3. Check **Limits** on the selected route’s page. Use minimal examples for syntax. Preserve the required facts even if you need a different composition.
-
-| Source or goal | Route |
+| Goal | Implementation |
 | --- | --- |
-| Existing `LM_*` macro calls or schema-v1 JSON | Use [legacy sources](references/legacy/index.md). |
-| Ordinary PlantUML, including [details and sources](references/diagrams-plantuml/details.md) in comments | [Transfer](references/diagrams-plantuml/authoring.md) the composition as written. Comment-only `LM_Details` and `LM_Sources` stay on this route. |
-| Author or redraw in JS/TS | Use [semantic templates](references/diagrams-js/semantic-templates.md) when the facts fit or [compose a scene](references/diagrams-js/authoring.md). Preserve roles, grouping and direction during conversion. |
-| Self-contained interactive HTML/SVG | Use `new Scene({ target: "t3-html" })` with `scene.toHtml()` or `scene.writeHtml()`. See [HTML export](references/diagrams-js/authoring.md#export-self-contained-html). |
+| Create or redraw a diagram | Choose a [semantic template](references/diagrams-js/semantic-templates.md) when the facts fit, or [compose a scene](references/diagrams-js/authoring.md). Preserve roles, grouping and direction. |
+| Share an editable scene and image | Use [scene export](references/diagrams-js/authoring.md#export-a-scene-and-png) for PNG and optional SVG. |
+| Deliver a self-contained interactive view | Use `new Scene({ target: "t3-html" })` with `scene.toHtml()` or `scene.writeHtml()`. See [HTML export](references/diagrams-js/authoring.md#export-self-contained-html). |
 | Place a finished SVG in another scene | Follow [SVG reuse](references/diagrams-js/authoring.md#reuse-an-svg-diagram). |
 
 - If `settings` reports libraries or packs, or a companion skill applies, inspect the relevant conventions. Otherwise skip library commands.
@@ -85,9 +76,7 @@ Use the [reference index](references/index.md) for a specific question, diagram 
 For new or substantially revised sources, [record the choice](references/explanations/index.md#source-record) in comments. Check the [build caption](references/explanations/index.md#build-caption) separately on new examples.
 
 1. For a requested comparison, follow [Explore diagram variants](references/composition-types/compare-variants.md). Otherwise build one suitable design.
-2. Apply the selected route's guides directly—set the style before measuring and keep [C4 roles and boundaries](references/composition-types/view-conventions.md#c4-composition-and-ownership) intact:
-   - **JavaScript or TypeScript:** [layout and routing](references/diagrams-js/layout.md), [style and colors](references/diagrams-js/style.md), [callouts](references/diagrams-js/callouts.md), and [scene checks](references/diagrams-js/checks.md).
-   - **PlantUML:** [grid placement](references/diagrams-plantuml/layout.md), [style includes and contrast](references/diagrams-plantuml/style.md), and [transfer checks](references/diagrams-plantuml/checks.md).
+2. Set [style and colors](references/diagrams-js/style.md) before measuring. Follow [layout and routing](references/diagrams-js/layout.md), [callouts](references/diagrams-js/callouts.md), and [scene checks](references/diagrams-js/checks.md). Keep [C4 roles and boundaries](references/composition-types/view-conventions.md#c4-composition-and-ownership) intact.
 3. Preserve requested symbols. For an unfamiliar icon, check [common IDs](references/setup/icon-catalog.md) before a bounded English search. Keep the requested language on the canvas.
 4. Test the longest label with the chosen font. Define real links, keep the entry visible and trace the path to the outcome. Label actions, branch outcomes and payloads.
 5. Build the requested output and inspect the diagnostics. For living data, shared components or JS scripts over 150 nonblank lines, follow [the JS split rules](references/diagrams-js/modular-architecture.md).
@@ -111,6 +100,6 @@ For new or substantially revised sources, [record the choice](references/explana
 
 For a quick sketch, stop at the first clear result. Normally, review once and make any necessary corrections together. For a presentation or publication, take a second pass only if it would materially improve the result.
 
-One visual review and any corrections made together count as one iteration. Respect the user's limit for this drawing. Rerun automated checks after changes. They do not count as visual reviews. Because `OUTPUT_EXISTS` requires a fresh directory on each build attempt, iterate in a temporary scratch subfolder (such as `out/attempt-1`) and publish only the accepted output beside the deliverable rather than leaving numbered attempt directories behind.
+One visual review and any corrections made together count as one iteration. Respect the user's limit for this drawing. Rerun automated checks after changes. They do not count as visual reviews. By default, `scene.export()` requires a fresh directory for each attempt (`OUTPUT_EXISTS`). Iterate in a temporary scratch subfolder (such as `out/attempt-1`) and publish only the accepted output beside the deliverable rather than leaving numbered attempt directories behind.
 
 Accept minor bends or uneven spacing when labels are readable, connections and directions are clear, and the drawing meets the request. If layout preferences remain disputed after two visual passes, hand over the clean editable `.excalidraw` scene and invite direct adjustment in Excalidraw rather than regenerating in a loop. Report any remaining material issues and say if the revised image was not visually checked.

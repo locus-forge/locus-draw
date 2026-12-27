@@ -2,10 +2,10 @@
 title: "Polar chart"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:15Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "How does one measure vary around a cycle? One series around four cyclic categories."
 ---
 
@@ -15,18 +15,13 @@ description: "How does one measure vary around a cycle? One series around four c
 
 How does one measure vary around a cycle? One series around four cyclic categories.
 
-| JavaScript |
-| --- |
-| ![Polar chart from JavaScript](../../../skills/locus-draw/assets/types/polar/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/polar/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/polar/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/polar/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-polar.md) |
+![Polar chart](../../../skills/locus-draw/assets/types/polar/draw-code.png)
+
+[Source](../../../skills/locus-draw/assets/types/polar/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/polar/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/polar/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-polar.md)
+
+## JavaScript build
 
 Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-polar.md)
-
-### JavaScript build
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -35,7 +30,7 @@ node "$skill_dir/assets/types/polar/draw-code.mjs" polar-js.excalidraw
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/polar/draw-code.mjs). Demand is
 expressed as a percentage of the daily peak, with zero at the center and

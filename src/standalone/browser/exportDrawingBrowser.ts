@@ -1,4 +1,3 @@
-import { convertToExcalidrawElements, exportToCanvas, restore, restoreElements } from "@excalidraw/excalidraw";
 import { loadSceneFonts } from "../../scene/browser.js";
 import { renderScenePng } from "./renderScenePng.js";
 import { renderSceneSvg } from "./renderSceneSvg.js";
@@ -8,6 +7,8 @@ import type { ExcalidrawArrowElement, ExcalidrawLinearElement, ExcalidrawElement
 import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
 import type { ExcalidrawSceneObject } from "../../authoring/scene.js";
+
+const { convertToExcalidrawElements, exportToCanvas, restore, restoreElements } = await import("@excalidraw/excalidraw");
 
 const ends = ["startBinding", "endBinding"] as const;
 function bindingError(arrow: ExcalidrawLinearElement, field: (typeof ends)[number]): never {

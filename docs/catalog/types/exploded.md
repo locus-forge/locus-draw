@@ -2,10 +2,10 @@
 title: "Exploded axonometric"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:14Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "In what order do the separated parts fit together? Rectangular parts along a common vertical axis."
 ---
 
@@ -15,18 +15,13 @@ description: "In what order do the separated parts fit together? Rectangular par
 
 In what order do the separated parts fit together? Rectangular parts along a common vertical axis.
 
-| JavaScript |
-| --- |
-| ![Exploded axonometric from JavaScript](../../../skills/locus-draw/assets/types/exploded/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/exploded/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/exploded/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/exploded/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-exploded.md) |
+![Exploded axonometric](../../../skills/locus-draw/assets/types/exploded/draw-code.png)
+
+[Source](../../../skills/locus-draw/assets/types/exploded/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/exploded/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/exploded/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-exploded.md)
+
+## JavaScript build
 
 Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-exploded.md)
-
-### JavaScript build
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -35,7 +30,7 @@ node "$skill_dir/assets/types/exploded/draw-code.mjs" exploded.excalidraw
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [the sensor enclosure source](../../../skills/locus-draw/assets/types/exploded/draw-code.mjs)
 with these line numbers.

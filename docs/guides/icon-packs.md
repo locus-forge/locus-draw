@@ -2,16 +2,19 @@
 title: Bundled icon packs
 type: overview
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T22:00:45Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=654"
 description: "Find icons by meaning and move from search results to the matching registry."
 ---
 
 # Find and reuse icons
 
-[Browse all ten packs](../../assets/README.md) for sample artwork and optional pack setup. The CLI searches built-in and configured packs. A JavaScript scene uses its own registry.
+Draw ships four packs. Six more are available in the source checkout.
+[Browse all ten packs](../../assets/README.md) for sample artwork and setup.
+The CLI searches built-in and configured packs. A JavaScript scene resolves
+IDs from its own registry.
 
 ## Start with a known role
 
@@ -46,12 +49,15 @@ The canonical v3 `manifest.json` uses English `label` and `description` strings.
 
 `parseAssetManifest` accepts v2 input and normalizes the English fields in memory to v3. Supply the English values before migrating localized records. Reject mixed canonical schemas. Legacy v1 arrays and `bundledManifest()` preserve the identity projection. Lightweight [custom packs](custom-libraries.md) continue to accept simple strings, term arrays and legacy English fields. For lightweight v1 only, existing `labels.en` and `descriptions.en` take precedence over flat values. Keep a flat English fallback when only a different translation is present. Draw leaves external files unchanged. Back up your source before updating it with your own tooling.
 
-`assets --pack tech export ./tech-catalog` writes the canonical manifest, CSV, `PROVENANCE.md` and SVGs. Export is optional for local inspection.
+`locus-draw assets --pack tech export ./tech-catalog` writes the canonical manifest, CSV, `PROVENANCE.md` and SVGs. Export is optional for local inspection.
 
-## TypeScript
+## Use an icon in JavaScript
 
-```ts
-import { AssetRegistry } from "@locus-forge/locus-draw";
+Run this `.mjs` module from the project directory. It selects a known tech
+icon and writes a scene with the icon embedded.
+
+```js
+import { AssetRegistry, Scene } from "@locus-forge/locus-draw";
 import {
   getAssetDescriptor,
   searchAssets,
@@ -73,13 +79,22 @@ const suggestions = searchAssets("load balancer", {
   group: "backend-cloud-net",
   limit: 5,
 });
-const selected = suggestions[0]; // inspect before choosing
-const descriptor = getAssetDescriptor(selected.pack, selected.id);
+for (const match of suggestions) {
+  console.log(getAssetDescriptor(match.pack, match.id));
+}
+
+const scene = new Scene({ assetRegistry: tech });
+scene.placeAsset("load-balancer", 40, 40, 64, { tint: "#1d4ed8" });
+scene.write("load-balancer.excalidraw");
 ```
 
 All bundled SVGs authored with `currentColor` (the 12 `arch_*` outlines plus all 64 `general` and 64 `tech` monochrome icons) support monochrome tinting via `scene.placeAsset(id, x, y, size, { tint: "#1d4ed8" })` and browser `loadIconFile(id, "#1d4ed8")`.
 
-The JS search API covers built-ins. A default scene includes only core. Load the pack that supplied the result and resolve the exact ID before placement.
+`searchAssets` covers built-in packs. A default scene resolves `core`.
+To use other packs, choose the matching registry as above. For configured
+packs, use `AssetRegistry.fromConfig({ project: "." })` from the project
+root. It includes `core` and the configured packs. Pass
+`{ project: ".", packs: ["tech", "general"] }` for an explicit selection.
 
 ## Groups
 
@@ -107,7 +122,7 @@ When writing generic diagrams, prefer `general` for universal people/process/tim
 - `vector_database` -> `data_vector_database_02-22`
 - `data_catalog` -> `data_data_catalog_02-10`
 
-Full ids, short aliases, group/name lookup, and numeric codes are accepted:
+Use full IDs, short aliases, group and name, or numeric codes with the `core` registry above.
 
 ```ts
 core.resolve("agents_robot_agent_01-01");
@@ -123,8 +138,7 @@ the name. For example, use `labeled_dataset` or
 
 ## Asset discovery in scripts
 
-Inside a generator, resolve and list ids through the registry instead of
-guessing paths:
+A generator can discover IDs directly through the registry.
 
 ```ts
 import { AssetRegistry } from "@locus-forge/locus-draw";

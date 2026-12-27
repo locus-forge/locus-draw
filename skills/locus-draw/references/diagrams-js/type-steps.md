@@ -6,7 +6,7 @@ How does a new editor publish a verified change? Three numbered actions with ico
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-steps.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [branching process](type-branching-process.md) when the next action depends on a decision.
 
 ## Minimal source
 

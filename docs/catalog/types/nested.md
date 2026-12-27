@@ -2,10 +2,10 @@
 title: "Nested"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:15Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Which team and system own each service, and where does a request leave that boundary? Two levels of containment."
 ---
 
@@ -15,43 +15,13 @@ description: "Which team and system own each service, and where does a request l
 
 Which team and system own each service, and where does a request leave that boundary? Two levels of containment.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![Nested from PlantUML](../../../skills/locus-draw/assets/types/nested/plantuml.png) | ![Nested from JavaScript](../../../skills/locus-draw/assets/types/nested/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/nested/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/nested/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/nested/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-nested.md) | [Source](../../../skills/locus-draw/assets/types/nested/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/nested/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/nested/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-nested.md) |
+![Nested](../../../skills/locus-draw/assets/types/nested/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/nested/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/nested/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/nested/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-nested.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-nested.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/nested/plantuml.puml" \
-  --out-dir out/nested-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read the [complete source](../../../skills/locus-draw/assets/types/nested/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1 | Open the UML source. |
-| 2 | Read outward from the checkout worker to the tax provider. |
-| 3–7 | Put the worker inside Billing, itself inside Commerce. |
-| 8–10 | Give the tax provider its own external boundary. |
-| 11 | The request crosses both the billing and commerce boundaries. |
-| 12 | Close the source. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-nested.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -60,7 +30,7 @@ node "$skill_dir/assets/types/nested/draw-code.mjs" nested-js.excalidraw
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/nested/draw-code.mjs) with these line numbers.
 

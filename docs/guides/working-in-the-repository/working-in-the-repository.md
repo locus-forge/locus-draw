@@ -2,10 +2,10 @@
 title: Working in the Locus Draw repository
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T22:00:45Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=654"
 description: "Illustrated map and workflows for the Locus Draw source checkout."
 ---
 
@@ -28,29 +28,27 @@ contracts. In a source checkout, see **Find the code and tests** in
 ## Work from a checkout
 
 Run `npm ci` from the repository root with a Node.js version supported by
-`package.json`. The package's `prepare` script builds `dist/`. Follow the
-[runtime setup](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build)
-to set `CHROMIUM_PATH` for image export and make PlantUML available for
-PlantUML sources.
+`package.json`. The package's `prepare` script builds `dist/`. Run
+`node dist/bin/locus-draw.js doctor` to check the available renderers.
+See [runtime setup](../../../skills/locus-draw/references/setup/installation.md)
+to select a specific Chromium executable.
 
 ### Build a diagram
 
-![Authoring a diagram with Locus Draw, from a PlantUML or JS/TS source through export, inspection, and revision](resources/author-workflow.png)
+![Choose a JavaScript template or a custom scene, inspect the outputs and revise the source](resources/author-workflow.png)
 
 [Workflow source](resources/author-workflow.mjs) ·
 [Rebuild an editable copy](#rebuild-these-figures)
 
-Build the bundled reservation sequence with the checkout's CLI. Use a fresh
-output directory each time.
+Run the bundled reservation sequence from the repository root.
 
 ```sh
-node dist/bin/locus-draw.js build \
-  --source skills/locus-draw/assets/types/sequence/plantuml.puml \
-  --out-dir examples/out/checkout-reservation
+node skills/locus-draw/assets/types/sequence/draw-code.mjs examples/out/reservation.excalidraw
 ```
 
-Open `plantuml.excalidraw` and `plantuml.png` in the output directory.
-For programmatic composition, use the
+Open `examples/out/reservation.excalidraw` in Excalidraw. Compare the
+message order with the [sequence walkthrough](../../catalog/types/sequence.md).
+For image and HTML export, use the
 [JavaScript and TypeScript guide](../javascript-authoring.md).
 
 ### Change Draw or its guidance

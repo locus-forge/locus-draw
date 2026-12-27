@@ -2,21 +2,21 @@
 title: Locus Draw documentation
 type: index
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T22:00:45Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=654"
 description: "Directs readers to authoring guides, interface contracts and system design."
 ---
 
 # Locus Draw documentation
 
-Locus Draw renders text diagrams to PNG and editable Excalidraw. The JS/TS API
-can also export an authored scene and a PNG with `Scene.export()`.
+Use JavaScript to create editable Excalidraw scenes, images or interactive HTML.
+The guides cover authoring and export. The contracts describe the APIs for applications.
 
 ## Draw a diagram
 
-- [Draw from PlantUML](guides/draw-a-diagram.md) — install the package, write a source and open the result.
+- [Draw a first diagram](guides/draw-a-diagram.md) — install the package, write a source and open the result.
 - [Author in JavaScript or TypeScript](guides/javascript-authoring.md) — pick a template, compose a diagram or set the appearance.
 - [Draw with an agent](guides/author-with-an-agent/author-with-an-agent.md) — follow the skill from the reader's purpose to the handover.
 - [Use the bundled icons](guides/icon-packs.md) — inspect, search and place the four built-in packs and configured icons.
@@ -28,7 +28,6 @@ can also export an authored scene and a PNG with `Scene.export()`.
 
 - [Package and commands](contracts/package.md) — installation surface, CLI and exports.
 - [Locus Draw Library](contracts/library/library.md) — portable library directory layout, `library.json` v1 manifest, conventional discovery, and read-only CLI.
-- [Legacy C4 macros](../skills/locus-draw/references/legacy/plantuml-macros.md), [JSON source schema](../skills/locus-draw/references/legacy/source-schema.md) and [CLI outputs](../skills/locus-draw/references/legacy/build-and-preview.md) — maintain existing sources.
 - [JS/TS API](contracts/api.md) and [semantic templates](contracts/semantic-templates.md) — functions, input fields and editable scene limits.
 - [Semantic redraw](contracts/semantic-redraw.md) — reproduce an existing architecture as an editable view.
 - [Source admission](contracts/source.md), [scene conversion](contracts/scene.md) and [shared graph layout](contracts/graph-layout.md) — application integration.
@@ -36,9 +35,9 @@ can also export an authored scene and a PNG with `Scene.export()`.
 ## Understand how Draw works
 
 - [Working in the repository](guides/working-in-the-repository/working-in-the-repository.md) — find the source and skill, build from a checkout, and verify changes.
-- [From source to scene](system-design/source-to-scene/source-to-scene.md) — component boundaries and the PlantUML transfer sequence.
+- [From source to scene](system-design/source-to-scene/source-to-scene.md) — component boundaries and the JavaScript export sequence.
 - [Diagram layout and appearance](system-design/layout-rendering/layout-rendering.md) — how layouts, cards and connections support reading order.
-- [Process-band design](system-design/flow-band/flow-band.md) and the [DSL lexicon](system-design/dsl-lexicon.md) — the `flow.band` contract and checked field names.
+- [Process-band design](system-design/flow-band/flow-band.md) and the [template vocabulary](system-design/template-vocabulary.md) — the `flow.band` contract and checked field names.
 
 See [contributing](../CONTRIBUTING.md), [security](../SECURITY.md) and the
 [documentation rules](AGENTS.md) for this checkout.

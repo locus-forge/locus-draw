@@ -8,10 +8,9 @@
       "label": "User",
       "role": "Describes the result",
       "kind": "actor",
-      "details": "The user attaches booking.puml to the request and asks for two files. A developer who has the file can also run Draw directly.",
+      "details": "The user wants a picture of the booking request and the editable scene behind it.",
       "sources": [
-        "README.md:3-10",
-        "README.md:126-142"
+        "docs/system-design/source-to-scene/resources/maps/booking.mjs:1-21"
       ]
     },
     {
@@ -19,47 +18,40 @@
       "label": "AI agent",
       "role": "Uses the Draw skill",
       "kind": "external-system",
-      "details": "The agent reads the request, checks the attachment and uses the Draw skill to choose an authoring method. Here the agent keeps the supplied PlantUML file and checks both outputs before sharing them.",
+      "details": "The agent checks which component receives the request and which outputs the reader wants. It keeps the JavaScript file for future revisions.",
       "sources": [
-        "skills/locus-draw/SKILL.md:10-18",
-        "skills/locus-draw/SKILL.md:68-85",
-        "skills/locus-draw/SKILL.md:105-118"
+        "skills/locus-draw/SKILL.md:1-22"
       ]
     },
     {
-      "id": "cli",
-      "label": "locus-draw CLI",
-      "role": "Command-line tool",
+      "id": "script",
+      "label": "booking.mjs",
+      "role": "Runs in Node.js",
       "kind": "application",
-      "details": "The agent runs locus-draw build --source booking.puml --out-dir out. The CLI reads a source path. Its build subcommand selects transfer for ordinary PlantUML. Open the PlantUML workflow to follow one page.",
+      "details": "The script creates the form, the API and their bound arrow. It chooses a new directory for the export.",
       "sources": [
-        "src/bin/locus-draw.ts:1-4",
-        "src/cli/main.ts:4-13",
-        "src/cli/source.ts:118-139"
+        "docs/system-design/source-to-scene/resources/maps/booking.mjs:1-21"
       ]
     },
     {
-      "id": "plantuml",
-      "label": "PlantUML",
-      "role": "Lays out the diagram",
-      "kind": "external-system",
-      "details": "Draw runs the local PlantUML executable. It returns SVG pages with the geometry Draw will use for the editable elements.",
+      "id": "draw",
+      "label": "Locus Draw",
+      "role": "Builds the scene",
+      "kind": "application",
+      "details": "The library constructs the scene in memory. Export starts from a snapshot so later edits cannot affect the pending export.",
       "sources": [
-        "src/plantuml-transfer/runner.ts:285-302",
-        "src/plantuml-transfer/runner.ts:329-360"
+        "src/authoring/scene.ts:520-531"
       ]
     },
     {
       "id": "browser",
       "label": "Browser exporter",
       "role": "Excalidraw in Chromium",
-      "details": "Draw's browser client restores the converted elements with Excalidraw. A changed position or arrow binding stops the build before publication.",
+      "kind": "application",
+      "details": "The Excalidraw client restores the snapshot, checks identities and bound arrow ends and renders a PNG of the restored scene.",
       "sources": [
-        "src/standalone/browser/browserClient.ts:60-64",
-        "src/plantuml-transfer/browser.ts:14-30",
-        "src/plantuml-transfer/browser.ts:46-62"
-      ],
-      "kind": "application"
+        "src/standalone/browser/exportDrawingBrowser.ts:46-88"
+      ]
     }
   ],
   "messages": [
@@ -67,101 +59,104 @@
       "id": "prompt",
       "from": "user",
       "to": "agent",
-      "label": "Prompt + booking.puml",
-      "details": "The user supplies a diagram of a booking form calling an API. The agent interprets the prompt. Only the source path and build options go to the command-line tool.",
+      "label": "Ask for both files",
+      "details": "The request names the result. The agent checks which services the example should show.",
       "sources": [
-        "skills/locus-draw/SKILL.md:10-18",
-        "README.md:3-10"
+        "docs/system-design/source-to-scene/resources/maps/booking.mjs:1-21"
       ]
     },
     {
       "id": "source",
       "from": "agent",
       "to": "agent",
-      "label": "Reuse booking.puml",
-      "details": "The agent chooses PlantUML because the attachment already describes the booking form and API. The build command receives a file path. The user’s prompt stays with the agent.",
+      "label": "Write booking.mjs",
+      "details": "The agent uses a short JavaScript program to describe the two endpoints and the label on their connecting arrow.",
       "sources": [
-        "README.md:18-28",
-        "skills/locus-draw/SKILL.md:75-85",
-        "src/cli/source.ts:118-139"
+        "docs/system-design/source-to-scene/resources/maps/booking.mjs:1-21"
       ]
     },
     {
-      "id": "build",
+      "id": "run",
       "from": "agent",
-      "to": "cli",
-      "label": "Run locus-draw build",
-      "details": "The agent runs locus-draw build --source booking.puml --out-dir out. The CLI reads the file and requires a new output folder.",
+      "to": "script",
+      "label": "Run with Node.js",
+      "details": "The output argument names a new directory. The script imports Draw directly.",
       "sources": [
-        "README.md:126-142",
-        "src/cli/source.ts:118-137",
-        "src/standalone/node/transfer.ts:44-58"
+        "docs/system-design/source-to-scene/resources/maps/booking.mjs:1-21"
       ]
     },
     {
-      "id": "layout",
-      "from": "cli",
-      "to": "plantuml",
-      "label": "Lay out the source",
-      "details": "Draw expands the permitted includes and checks the source records before asking PlantUML for SVG output.",
+      "id": "compose",
+      "from": "script",
+      "to": "draw",
+      "label": "Add cards and arrow",
+      "details": "The two cards have stable IDs. The arrow attaches to the right side of the form and the left side of the API.",
       "sources": [
-        "src/standalone/node/transfer.ts:60-71",
-        "src/plantuml-transfer/runner.ts:285-301"
+        "docs/system-design/source-to-scene/resources/maps/booking.mjs:1-21"
       ]
     },
     {
-      "id": "svg",
-      "from": "plantuml",
-      "to": "cli",
-      "label": "SVG with positions",
+      "id": "ready",
+      "from": "draw",
+      "to": "script",
+      "label": "Bound elements",
       "reply": true,
-      "details": "The SVG describes the form, API and arrow. Draw converts them to editable elements. The optional placement line in booking.puml tells Draw to move the API rectangle after conversion.",
+      "details": "The script checks the endpoints before requesting image export.",
       "sources": [
-        "src/standalone/node/transfer.ts:73-80"
+        "docs/system-design/source-to-scene/resources/maps/booking.mjs:1-21"
       ]
     },
     {
-      "id": "transfer",
-      "from": "cli",
-      "to": "cli",
-      "label": "Convert SVG to shapes",
-      "details": "Draw converts the SVG into editable shapes, labels and connectors in Node.js. It applies any requested grid move before sending the page to the browser.",
+      "id": "export",
+      "from": "script",
+      "to": "draw",
+      "label": "Call scene.export()",
+      "details": "The export takes a snapshot and selects the renderer. This request follows the Chromium path.",
       "sources": [
-        "src/standalone/node/transfer.ts:73-85"
+        "src/authoring/scene.ts:520-531"
       ]
     },
     {
       "id": "restore",
-      "from": "cli",
+      "from": "draw",
       "to": "browser",
-      "label": "Restore the scene and render the PNG",
-      "details": "The CLI sends the placed page to Draw's browser client. It keeps the grid and any attached details in Node.js.",
+      "label": "Restore and render",
+      "details": "Draw sends the snapshot to the packaged export page in a local browser.",
       "sources": [
-        "src/standalone/node/transfer.ts:74-85",
-        "src/standalone/browser/browserClient.ts:63-64"
+        "src/standalone/node/exportDrawing.ts:19-30"
       ]
     },
     {
       "id": "render",
       "from": "browser",
-      "to": "cli",
-      "label": "Checked scene and PNG",
+      "to": "draw",
+      "label": "Scene and PNG",
       "reply": true,
-      "details": "The browser returns the restored scene and a PNG of those same elements. Draw checks any attached details before writing the files.",
+      "details": "The exporter verifies arrow bindings after restore. A changed binding stops this export.",
       "sources": [
-        "src/plantuml-transfer/browser.ts:46-62",
-        "src/standalone/node/transfer.ts:87-102"
+        "src/standalone/browser/exportDrawingBrowser.ts:46-88"
       ]
     },
     {
-      "id": "paths",
-      "from": "cli",
-      "to": "agent",
-      "label": "Saved file paths",
+      "id": "publish",
+      "from": "draw",
+      "to": "script",
+      "label": "Finish writing files",
       "reply": true,
-      "details": "The CLI writes the files under out and prints a JSON summary with the output directory and page filenames. It also writes a grid report and diagnostics.",
+      "details": "The promise resolves after the publisher writes the editable scene, image and diagnostics together.",
       "sources": [
-        "src/standalone/node/transfer.ts:118-138"
+        "src/standalone/node/exportDrawing.ts:38-48"
+      ]
+    },
+    {
+      "id": "return",
+      "from": "script",
+      "to": "agent",
+      "label": "Exit successfully",
+      "reply": true,
+      "details": "The script awaits the export. The agent can now inspect the files in the requested output directory.",
+      "sources": [
+        "docs/system-design/source-to-scene/resources/maps/booking.mjs:1-21"
       ]
     },
     {
@@ -169,49 +164,43 @@
       "from": "agent",
       "to": "agent",
       "label": "Check both files",
-      "details": "The agent checks the PNG for a readable layout and opens the editable drawing to verify that its shapes and arrow match the request. Both checks happen before the handoff.",
+      "details": "Check the label and arrow direction in the image. Move a card in the editable scene and confirm that the connector follows.",
       "sources": [
-        "skills/locus-draw/SKILL.md:105-118",
-        "README.md:139-142"
+        "docs/system-design/source-to-scene/resources/maps/booking.mjs:1-21"
       ]
     },
     {
       "id": "deliver",
       "from": "agent",
       "to": "user",
-      "label": "PNG and editable file",
+      "label": "Deliver both files",
       "reply": true,
-      "details": "The agent checks the image and the editable scene, then shares booking.png and booking.excalidraw. The user can edit shapes and arrows in Excalidraw.",
+      "details": "The user receives scene.png for sharing and scene.excalidraw for editing.",
       "sources": [
-        "skills/locus-draw/SKILL.md:105-118",
-        "README.md:139-142"
+        "src/standalone/node/exportDrawing.ts:38-48"
       ]
     }
   ],
-  "footer": "Locus Map 0.6.5  ·  Draw e1ac701  ·  Solid arrows show calls. Dashed arrows show replies. A bent arrow shows an internal action.",
+  "footer": "Solid arrows show calls. Dashed arrows show replies. A bent arrow shows an internal action.",
   "notes": [
     {
       "id": "scene",
       "message": "source",
-      "label": "Alternative · JavaScript / TypeScript",
-      "content": "With booking data, the agent can use the Scene API\nin a script and skip the CLI.",
-      "details": "This choice happens before the CLI call. If the user supplies data for a new drawing, the agent can write a JavaScript or TypeScript program that imports Scene. The script can save an editable file, package HTML or export a PNG and an editable scene.",
+      "label": "Choose the output",
+      "content": "Use scene.export() for both files.\nUse scene.write() for the editable scene alone.",
+      "details": "Choose the method before running the script. The companion map shows how direct writes, HTML and rendered exports differ.",
       "sources": [
-        "README.md:25-31",
-        "README.md:102-124",
-        "src/authoring/scene.ts:492-540",
-        "skills/locus-draw/SKILL.md:75-85"
+        "src/authoring/scene.ts:491-531"
       ]
     },
     {
       "id": "outputs",
       "message": "files",
       "label": "Files to check",
-      "content": "booking.png   ·   Image for sharing\nbooking.excalidraw   ·   Editable drawing",
-      "details": "The CLI reports the output directory and filenames. The two requested files are out/booking.png and out/booking.excalidraw. The grid and diagnostics stay in the output folder.",
+      "content": "scene.png   ·   Image for sharing\nscene.excalidraw   ·   Editable drawing",
+      "details": "The output directory also contains diagnostics.json. The renderer field records whether the browser or the static renderer produced the image.",
       "sources": [
-        "src/standalone/node/transfer.ts:118-138",
-        "README.md:139-142"
+        "src/standalone/node/exportDrawing.ts:38-48"
       ]
     }
   ]

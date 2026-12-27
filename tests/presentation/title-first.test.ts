@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { toDrawing, parsePlantumlSource, printPlantumlSource, type DiagramSource } from '../../src/source/index.js';
+import { toDrawing, parseDiagramSourceText, type DiagramSource } from '../../src/source/index.js';
 import { buildScene, presentation } from '../../src/scene/index.js';
 import { drawingModel } from '../../src/scene/input.js';
 import { createLayoutRuntime } from '../../src/graph-layout/engines-node.js';
@@ -18,7 +18,7 @@ const nodes: DiagramSource['nodes'] = [
 it.each(profiles)('%s preserves canonical facts and measures each tier in both font styles', async profile => {
   const source: DiagramSource = { schemaVersion: 1, id: 'review', title: 'Review', profile, nodes, language: 'ru',
     layout: { mode: 'grid', cells: Object.fromEntries(nodes.map((n,i) => [n.id,[Math.floor(i / 4),i % 4]])) } };
-  const input = toDrawing(parsePlantumlSource(printPlantumlSource(source)).source);
+  const input = toDrawing(parseDiagramSourceText(JSON.stringify(source)));
   expect(input.nodes[0].technical.type).toBe('Component');
   const legend = presentation.nativeLegend(drawingModel(input));
   expect(legend.roles).toContainEqual(expect.objectContaining({ glyph: 'person', strokeStyle: 'dashed', label: expect.stringContaining('Внешний') }));
