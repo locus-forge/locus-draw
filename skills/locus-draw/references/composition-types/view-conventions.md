@@ -4,8 +4,20 @@
 [look up a named diagram](index.md). Keep the requested level, reading direction
 and boundaries. Give each view one question a reader can answer from the drawing.
 
-- **Hard composition invariants:** keep 1:1 stable element IDs across views (never duplicate a node under fake IDs to dodge crossing arrows); pick one reading axis upfront (`LR` for sequential pipelines, 2–3 level decisions, and 4–8 entity schemas; `TD` for hierarchies, vertical owner columns, and tall schemas) and hold it consistent.
+- Keep one identity per participant across views. Never invent aliases to avoid crossings. Choose the reading axis from the relationship and keep it consistent.
 - **Family modeling guides:** pair cross-view composition below with [architecture craft](craft-architecture.md), [flowchart and workflow craft](craft-flowchart.md), [data model craft](craft-data-model.md), [state machine craft](craft-state-machine.md), and [schedule craft](craft-schedule.md).
+
+## Choose the reading axis
+
+Trace a staged data path before placing components. By default, put the entry at the top and let the path grow down.
+Align successive owners. Place workers and configuration beside the owner they serve. Route responses back to that owner.
+Keep a requested direction, a faithful reference or another axis justified by the task, such as a horizontal timeline.
+A static dependency view does not require a serial path.
+
+A fine pitch helps align ports and gaps. It never sets a row capacity or the aspect ratio.
+For example, five stages and four supporting roles can occupy five levels with side connections.
+Folding the stages into three rows of three loses the direction of work.
+Keep genuine owner-by-stage matrices, comparisons and lifelines. Name what each axis means.
 
 ## Combine views
 
@@ -34,8 +46,8 @@ Identify the part that the detail expands.
 
 Keep participants, operations and implementation details at the right level
 (for example, label a CLI call `build`, showing `legacyBuild()` only when
-internal route implementation is requested). Use a dashed boundary for a real
-ownership or runtime limit (`Shop backend · one Node.js process`), keep stores
+internal route implementation is requested). Use a dashed boundary when it distinguishes ownership or runtime scopes.
+Omit an outer box that only repeats the name of the one system shown. Keep stores
 cylindrical near their writers, place entry at the top or left, center
 role/name/known technology/responsibility on each card, and label calls with
 actions and known protocols while keeping outcome-changing guards visible.
