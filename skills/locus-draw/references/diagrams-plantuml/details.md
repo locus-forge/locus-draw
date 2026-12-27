@@ -25,7 +25,7 @@ inside one include subregion and free of diagram boundary lines. Use one
 optional `:line` or `:start-end`. Quote a value containing a comma.
 Use Markdown links in details for URLs.
 
-Resolve names as for [grid placement](layout.md), with the same page
+Resolve names as for [position adjustments](layout.md), with the same page
 rules. A name refers to the element address, such as
 `library_loans.loan_api`, or a unique suffix such as `loan_api`. A visible
 label is not the address. Links and unnamed Activity steps cannot carry

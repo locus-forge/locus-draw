@@ -14,7 +14,7 @@ For an image in native notation go directly to [PNG](#native-png) or [SVG](#nati
 - **`--style handwritten` is font-only:** `--style handwritten` switches transferred text to Excalifont without changing colors or wrapping. After `!include <C4/...>`, also `!include draw-style.iuml` (or call `UpdateRelStyle("#000000", "#52647A")`) so C4 relation text does not render in low-contrast `#666666` gray ([PlantUML styling](style.md)).
 - **`SANDBOX` local-only includes:** PlantUML runs with no network or parent-directory file access; URLs, variable-computed `!include` paths, `!import`, external `!theme … from`, and `<img>` are refused (`PLANTUML_INCLUDE_REFUSED`).
 - **`@startdot` uses Graphviz directly:** DOT diagrams require `dot` (`GRAPHVIZ_DOT` or `PATH`) and Graphviz attributes; `!include draw-style.iuml` is invalid inside `@startdot`.
-- **Grid placement scope:** `'draw: place <alias> at (col, row)` moves individual named grid items reported in `<stem>.grid.json`—it cannot reposition sequence lifelines or move a populated C4/DOT boundary as a unit.
+- **Position adjustments:** inspect the native layout first. [Move a named element](layout.md) only to repair a specific relationship or honor explicit placement. Preserve sequence lifelines and populated boundaries.
 
 ## Source comments
 

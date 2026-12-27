@@ -2,11 +2,11 @@
 title: Getting started
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
-description: "Install and build a diagram with release 0.4.0."
+updated: "2026-12-27T22:08:13Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=32"
+description: "Build a diagram, inspect the result and adjust the reading path."
 ---
 
 # Getting started
@@ -115,11 +115,10 @@ System_Ext(payments, "Payments", "Processes payments")
 Rel(shop, payments, "requests payment")
 ```
 
-Rebuild into `out/shop-2` and check that the new action is visible. Changing a
-label changes what readers see; changing an alias also requires updating the
-relation endpoints, so keep IDs stable when you only revise wording. If the
-placement needs a stronger reading direction, add `LAYOUT_LEFT_RIGHT()` and rebuild
-before reaching for a manual grid.
+Rebuild into `out/shop-2` and check that the new action is visible. Keep IDs
+stable when you revise wording. Changing an alias also requires updating the
+relation endpoints. Start at the top and follow the path down. Use
+`LAYOUT_LEFT_RIGHT()` when the path reads more clearly from left to right.
 
 ## 5. Add a reader question and details
 
@@ -168,10 +167,10 @@ Draw's PNG and layout checks still come only from `build`.
 
 ## 7. Control layout after inspection
 
-- Add a direction or `LM_MainPath` hints for automatic placement before assigning
-  coordinates.
-- If a composition needs a grid, give every node one `LM_Cell`; cells cannot be
-  mixed with `LM_Position`.
+- Start with automatic placement. Use `LM_MainPath` to keep the main handoffs
+  together. Let branches grow beyond the viewport.
+- When maintaining a source with explicit cells, give each node one `LM_Cell`.
+  Keep `LM_Position` in a separate placement mode.
 - Leave ports and waypoints out until the rendered result shows a problem.
 - Four line shapes exist: `curved` (primary default), `rounded` (soft bends for
   dense grids), `straight`, and `orthogonal` (explicit opt-in for sharp 90° corners).

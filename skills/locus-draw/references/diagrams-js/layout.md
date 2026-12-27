@@ -2,57 +2,65 @@
 
 ## Custom composition
 
-Build child nodes first, distribute them, then wrap them in a
-`layout.section(...)` so the frame is computed from the children. Bundled SVG
-assets are embedded into the `.excalidraw` `files` automatically when you place
-them.
+1. For a directed drawing with open placement, list the forward steps that
+   answer the question. For a change, use the route through the change.
+   Place this path first. Start at the top and derive each next position
+   from the previous block's bottom plus label clearance. Continue past the
+   viewport. Use left to right when it reads more clearly.
+2. Add branches at their handoffs. Position each helper relative to its
+   caller. Never assign every card a row and column or reuse one set of
+   coordinates across unrelated branches. Leave unused space open.
+3. Trace state-changing results back to their owners. Reserve space for
+   returns. Keep paired arrows in the same port order at both ends.
+4. Fit boundaries around the children. In the script, check consecutive
+   forward steps with `next.bounds.top > current.bounds.bottom` (or
+   `next.bounds.left > current.bounds.right` for left to right). Exclude
+   side calls, replies and retries. Move misplaced blocks before routing.
+   Check the [reading direction](../composition-types/view-conventions.md#choose-the-reading-axis)
+   again on the image.
 
-```ts
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { AssetRegistry, Scene, layout } from "@locus-forge/locus-draw";
+The scheduler queues a job, the dispatcher sends it, and the gateway returns
+a receipt. Leave the left side of the path clear for that return. A retry
+worker can join the dispatcher from the right without moving the main path.
 
-const scene = new Scene({ seed: 42, assetRegistry: AssetRegistry.bundled() });
+```js
+import { Scene, layout, nodeCard } from "@locus-forge/locus-draw";
 
-// Title + subtitle set the frame; start the body below them.
-scene.text(40, 24, "Service request flow", { size: 28, width: 1160, align: "center" });
-scene.text(40, 60, "Two measured sections, icon nodes inside each, arrows for the request path.", { size: 15, color: "#475569", width: 1160, align: "center" });
-
-// Build named nodes, compose them into rows, then wrap each row in a measured section.
-const edge = layout.row({
-  client: layout.iconWithLabel(scene, "api_connector", 0, 0, { label: "Client" }),
-  gateway: layout.iconWithLabel(scene, "function_router", 0, 0, { label: "Gateway" }),
-  service: layout.iconWithLabel(scene, "robot_agent", 0, 0, { label: "Service" }),
-}, { gap: 110 });
-layout.section(scene, { title: "Edge", x: 40, y: 90, minWidth: 1160, minHeight: 200, children: [edge] });
-layout.connect(scene, edge.client, edge.gateway);
-layout.connect(scene, edge.gateway, edge.service);
-
-const data = layout.row({
-  store: layout.iconWithLabel(scene, "historical_database", 0, 0, { label: "Store" }),
-  lake: layout.iconWithLabel(scene, "data_lake", 0, 0, { label: "Lake" }),
-  metrics: layout.iconWithLabel(scene, "monitoring_dashboard", 0, 0, { label: "Metrics" }),
-}, { gap: 110 });
-layout.section(scene, { title: "Data", x: 40, y: 340, minWidth: 1160, minHeight: 200, children: [data] });
-layout.connect(scene, data.store, data.lake);
-layout.connect(scene, data.lake, data.metrics);
-layout.connect(scene, edge.service, data.store, { dashed: true });
-
-scene.write("out/foundational.excalidraw");
-const out = JSON.parse(readFileSync("out/foundational.excalidraw", "utf8"));
-assert.equal(out.type, "excalidraw");
-assert.ok(out.elements.length > 0);
-assert.ok(Object.keys(out.files ?? {}).length > 0);
+const scene = new Scene({ style: "handwritten", seed: 42 });
+const schedule = nodeCard(scene, { id: "schedule", title: "Scheduler", x: 160, y: 20, width: 186 });
+const dispatch = nodeCard(scene, {
+  id: "dispatch", title: "Dispatcher", width: 226,
+  x: schedule.bounds.centerX - 113, y: schedule.bounds.bottom + 80,
+});
+const gateway = nodeCard(scene, {
+  id: "gateway", title: "Gateway", width: 166,
+  x: dispatch.bounds.centerX - 83, y: dispatch.bounds.bottom + 105,
+});
+const retry = nodeCard(scene, {
+  id: "retry", title: "Retry worker", width: 184,
+  x: dispatch.bounds.right + 168, y: dispatch.bounds.top - 34,
+});
+const down = { from: "bottom", to: "top", bindings: true, labelSize: 16, labelWidth: 108 };
+layout.connectRouted(scene, schedule.block, dispatch.block, { ...down, label: "Queues job" });
+layout.connectRouted(scene, dispatch.block, gateway.block, { ...down, label: "Sends job" });
+layout.connectRouted(scene, retry.block, dispatch.block, {
+  from: "left", to: "right", bindings: true, label: "Retries job", labelSize: 16, labelWidth: 104,
+});
+layout.connectRouted(scene, gateway.block, dispatch.block, {
+  from: "left", to: "left", bindings: true, outerGap: 122, label: "Receipt", labelSize: 16, labelWidth: 80,
+});
+scene.write("delivery.excalidraw");
 ```
 
-Save the example as `diagram.ts` and run it with your project's TypeScript
-runner. The same code runs as `diagram.mjs` with Node.js. Open
-`out/foundational.excalidraw` in Excalidraw to inspect it.
+Save as `diagram.mjs` and run `node diagram.mjs`. Inspect `delivery.excalidraw`
+at reading size. Bundled SVGs used in a scene are embedded in its `files`.
 
 ### Containers and sections
 
-- For named node/box diagrams, prefer `diagram.flow(...)` before scene-level
-  helpers. For custom scenes with text or icon cards, prefer `nodeCard(scene, ...)`
+- Preserve a real ownership or runtime boundary even around one component.
+  Apply the group-size guidance below only to optional visual groupings.
+- Use `diagram.flow(...)` only when the reading path fits its placement rules.
+  For custom scenes with text or icon cards, prefer `nodeCard(scene, ...)`
   (pass `iconId`, optional `iconLayout: "header" | "left-column"`, and `card.block`
   into `layout.row`, `layout.column`, `layout.section`, `layout.fitPanel`, and
   `layout.connect` / `layout.connectRouted`) or `layout.node(scene, { title, iconId, bullets })`
@@ -64,11 +72,13 @@ runner. The same code runs as `diagram.mjs` with Node.js. Open
   nested containers, sections, phases, swimlanes, or parent regions with child
   blocks inside, use `layout.section(...)` or `layout.fitPanel(...)` so the
   parent is computed from real child bounds plus padding and a title band.
-- A container earns its width from its children: group **3+ related child blocks** sharing a real ownership or runtime boundary (do not box a single node or a lone pair—a lone actor or durable surface should look like one node, not a full-width band). Keep container nesting **≤ 2 levels**, drop `minWidth`/`minHeight` so the frame hugs its content, or draw the bare node and connect to it. See [flowchart and workflow craft](../composition-types/craft-flowchart.md) for density and decluttering rules.
-- **Measure card height strictly from content:** size workflow and custom cards
-  from their actual wrapped title, bullets, and chips via `nodeCard` or
-  `fitCard`/`fitText`. Never pass a uniform hardcoded height or stretch shorter
-  cards to equalize a column or parallel branch.
+- For optional groups, keep **3+ related child blocks** and **≤ 2 levels**
+  of nesting. Omit `minWidth` and `minHeight` so the frame follows its children.
+  See [flowchart and workflow craft](../composition-types/craft-flowchart.md).
+- **Size cards by role.** Measure ordinary workflow steps individually with
+  `nodeCard` or `fitCard`/`fitText`. Never stretch them to equalize a column.
+  For [C4 components](style.md#standard-c4-cards), measure the set once and
+  reuse its shared width and height. The spacing can vary between handoffs.
 - **Skip decorative phase boxes and single-screen squashing:** when a vertical
   reading spine and side branches already show phase order, omit heavy
   rectangular zone boxes around linear steps (reserve `layout.section` /
@@ -89,26 +99,21 @@ For annotated directory trees, code/config walkthroughs, and side-rail notes, co
 
 See [File tree in JavaScript](type-file-tree.md) for the bound callout-rail composition and [Windowed walkthrough with numbered badges](callouts.md#windowed-walkthrough-with-numbered-badges) for the arrow-free dense layout.
 
-For one long sequential chain with layout left open (for example ten events), compare a
-top-down path with a clearly ordered wrapped/snake layout when the delivery benefits from compactness.
-Keep each transition unambiguous at reading scale. This is a chain-specific choice, not a column,
-width or pagination rule for other diagrams; an explicit user layout takes precedence.
-
 ### Layout family choice
 
 Example widths, two-section counts and family defaults are illustrative. Size the composition from
 its actual groups and measured children. Preserve requested spatial relationships; independent
 columns can share a canvas without a tree root.
 
-Before drawing, [choose one reading axis](../composition-types/view-conventions.md#choose-the-reading-axis) for the view. Balance wide ranks without stretching many siblings across one strip. Choose a layout family and record the reason in your working notes or final answer.
+Choose a layout family that preserves the reading axis. Keep the main path
+continuous as it grows. Allow more space for branches where they split or join.
 
 - `tree` for real top-down hierarchy.
 - `roadmap-tree` for a compact two-sided hierarchy around one topic.
 - `mind-map` for one topic in pills with one branch port per parent (`direction: "horizontal" | "vertical"`, aliases `"LR" | "TB"`, default `"horizontal"`).
 - `horizontal-tree` for left-to-right concept trees with compact leaf spacing.
 - `wide-tree` for deep vertical hierarchy that needs wider panels.
-- `process-flow` only when alternating rows suit the reader, for example a
-  compact print layout where every turn keeps the sequence clear.
+- `process-flow` for explicitly requested alternating rows.
 - `pipeline`/`swimlane` for phase ownership.
 - `contract comparison` for two formats or two responsibilities.
 
@@ -142,38 +147,6 @@ pass `reservedTopBand` to `layout.tree(...)` or `layout.processFlow(...)`. This 
   hand-drawn reverse arrow through the primary trunk.
 
 For an annotation without a flow arrow, use a [callout and leader line](callouts.md#callouts-and-leader-lines).
-
-## Grid with half-steps
-
-Use this layout for overviews with parallel branches when card alignment and
-connector paths need to be predictable. Choose guides after tracing the path.
-Use them to align related cards without wrapping stages to fit a square.
-
-1. **Set the center guides.** Choose column and row steps separately. Use the
-   measured cards and reserve room for connectors and labels. For each axis,
-   compute the center as `origin + level * step`. Place the card by subtracting
-   half its width and half its height from its center.
-2. **Keep the main paths aligned.** Use whole levels for ordinary placement.
-   Use an explicit `±0.5` level offset when a shared or side card belongs
-   between two guides. A half-step is half the spacing between guides on that
-   axis. Keep a branch that reads down in one column.
-3. **Connect measured card edges.** Align ports for a straight handoff. Leave
-   the path unset for a shallow curve between offset cards. This example
-   connects a card to a lower card with straight approaches at both ports.
-
-   ```js
-   layout.connect(scene, currentCard, nextCard, {
-     from: "bottom",
-     to: "top",
-   });
-   ```
-
-   Pass the intended sides for other directions. Increase clearance if card
-   sizes or labels leave too little room for a connection. Set
-   `path: "orthogonal"` when the line must follow an orthogonal corridor.
-4. **Inspect the scene or PNG.** Check alignment in both axes, arrow direction,
-   readable labels, and clearance around cards. Fix placement or ports in the
-   source and regenerate.
 
 ## Tree layout and data-only specs
 
@@ -213,8 +186,8 @@ separate from rendering scripts — see
   (`iconLayout: "left-column"`) when wide icon cards and right-hand `sidecars`
   are explicitly needed.
 - `process-flow` — explicitly chosen rows alternating left-to-right and right-to-left.
-  For a long chain, choose the reading direction and available space first.
-- a custom pipeline / swimlane — when phases, owners, or environments matter more than ancestry (draw it directly with `layout.section(...)` + `layout.row(...)`; see the foundational example in [custom composition](#custom-composition)).
+- A custom pipeline or swimlane when phases or owners matter more than ancestry.
+  Use `layout.section(...)` for a real group and attach handoffs at the relevant steps.
 
 Run `inspectSceneQuality(scene)` from `@locus-forge/locus-draw` after building
 a tree to catch bloated `AREA_PER_NODE`, shrunken effective font sizes,
@@ -230,13 +203,13 @@ a measured top-down tree, including for long chains:
 locus-draw tree-spec spec.json --layout auto --out diagram.excalidraw
 ```
 
-Choose wrapped rows explicitly when the turns help the reader follow the intended sequence:
+For an explicit request for alternating rows, use the following command.
 
 ```bash
 locus-draw tree-spec spec.json --layout process-flow --out diagram.excalidraw
 ```
 
-Force a left-to-right hierarchy when the source is a wide conceptual tree:
+For a left-to-right hierarchy, select `horizontal-tree`.
 
 ```bash
 locus-draw tree-spec spec.json --layout horizontal-tree --out diagram.excalidraw
@@ -298,9 +271,8 @@ the data changes. To place the tree into a scene that already has other
 elements, use `layout.planTreeLayout` to choose a family and pass the resolved
 options to the matching function, such as `layout.roadmapTree` for `roadmap-tree`.
 
-`layout.processFlow(...)` takes the same `root` / `secondaryEdges` / `sidecars`
-data as `layout.tree(...)`; rows snake so the primary sequence stays compact
-while provenance and feedback arrows route through outer lanes.
+`layout.processFlow(...)` accepts the same `root`, `secondaryEdges` and `sidecars`
+as `layout.tree(...)`. It reverses direction on alternate rows.
 
 Keep provenance, restore, audit, and feedback relationships as `secondaryEdges`
 or `sidecars`. Do not hand-draw a long reverse arrow through the main trunk.

@@ -25,6 +25,6 @@ Rel(visitor, portal, "Submits details")
 
 ## Limits
 
-The C4 library owns the person glyph and card sizing. Check the
-[grid](layout.md) for transferred aliases before moving a card.
+The C4 library owns the person glyph and card sizing. Use a transferred alias
+for an optional [position adjustment](layout.md).
 The [JavaScript pair](../diagrams-js/type-c4-context.md) composes a centered person silhouette and uses separate ports for the two external calls.

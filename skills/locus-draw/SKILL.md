@@ -5,8 +5,8 @@ description: "Create editable Excalidraw scenes, PNG/SVG images, and interactive
 
 # Locus Draw
 
-Draw produces diagrams and editable scenes. UI runtimes, CAD, slide files and video are out of scope.
-Source regeneration is one-way. Manual edits in an exported scene stay there. Protect them before rebuilding.
+Draw creates editable diagrams. UI runtimes, CAD, slide files and video are out of scope.
+Manual scene edits stay in the export. Save a copy before rebuilding.
 
 ## Instructions
 
@@ -24,10 +24,11 @@ Source regeneration is one-way. Manual edits in an exported scene stay there. Pr
 
 2. **Choose the view before the layout.** On a faithful redraw keep axes, groups, order, adjacency, conclusions and click targets. A style sample sets appearance only.
    When a system or question changes, keep explicit constraints and reconsider the composition. Never infer scope from repeated sample items.
-   Trace stages down by default. Put helpers alongside. Preserve branches, loops and requested axes. Snap for alignment. Never pack repeated tiles to fill a frame. Allow pan unless fixed.
+   Follow the main path down, or right when clearer. Keep branches, returns and requested axes. Allow panning. Never pack cards into a grid to fit a screen.
    Use a sequence for message order, swimlanes for ownership, a branching flow for choices and a chart for quantities. Link complementary views by the same entity or event.
-   - **Read** For a diagram → [type lookup](references/composition-types/index.md) → Choose the type and relevant craft guide. Free illustrations need no type.
+   - **Read** For a diagram → [type lookup](references/composition-types/index.md) → Choose the type and craft guide. Skip for free illustrations.
    - **Read** For systems or processes → [view conventions](references/composition-types/view-conventions.md) → Label calls from the actual caller and data by payload.
+   - **Read** For C4 components → [architecture](references/composition-types/craft-architecture.md#component-changes) → Use one rectangle size. Place the changed route first, then the alternatives.
    - **Read** For steps → [workflow cards](references/composition-types/craft-flowchart.md#ordinary-workflow-cards) → Measure each card. Show the condition at its branch.
    - **Read** For alternative designs → [compare variants](references/composition-types/compare-variants.md) → Hold the facts and explicit constraints fixed.
    - **Result** Reading path, shared identities, visual evidence and scope per diagram.
@@ -39,7 +40,7 @@ Source regeneration is one-way. Manual edits in an exported scene stay there. Pr
    Prefer trusted components, themes and packs. Discovery never authorizes importing untrusted modules.
    - **Read** When Draw is missing → [installation](references/setup/installation.md) → Resolve the package in the consuming project.
    - **Read** For Draw preferences → [settings](references/setup/settings.md) → Apply overrides and the route-fit rules.
-   - **Read** For actual `LM_*` calls or schema-v1 JSON → [legacy sources](references/legacy/index.md) → Preserve their route. Comment-only details remain ordinary PlantUML.
+   - **Read** For `LM_*` calls or schema-v1 JSON → [legacy sources](references/legacy/index.md) → Preserve their route. Comment-only details remain ordinary PlantUML.
    - **Read** For PlantUML → [transfer or native](references/diagrams-plantuml/authoring.md) → Check type limits and preserve the composition.
    - **Read** For JS/TS or interactive HTML/SVG → [authoring](references/diagrams-js/authoring.md) → Use a fitting template or Scene. Check HTML export and SVG reuse where relevant.
    - **Result** Supported method, style and deliverables.
@@ -55,7 +56,7 @@ Source regeneration is one-way. Manual edits in an exported scene stay there. Pr
    - **Result** Requested scenes and exports, plus build diagnostics.
    - **Next** Fix build faults in source and use a fresh output directory. Continue to 5 with the actual output.
 
-5. **Check what the reader can recover.** Read each view alone with details closed. Trace each required branch and return. Check totals, claims, symbols and links against sources.
+5. **Check what the reader can recover.** Read each view alone with details closed. Trace the entry, branches, effect and returns. Check totals, claims, symbols and links against sources.
    Use Fit for orientation, then inspect every region at reading zoom or at the requested fixed size. Verify editable bindings separately. Mark samples and unknowns.
    - **Read** Before delivery → [reader checks](references/composition-types/reader-checks.md) → Apply the acceptance checks and resolve competing interpretations.
    - **Gate** For substantive explanations get a fresh reading when authorized. Collect visible evidence before revealing intent or sources. Then check all affected views and constraints.
@@ -64,7 +65,7 @@ Source regeneration is one-way. Manual edits in an exported scene stay there. Pr
 
 ## When to stop
 
-Stop at the requested preview or comparison. For a quick sketch stop at the first clear result. Respect the user's limit. Normally group repairs into one visual pass.
+Stop at the requested preview or comparison. For a quick sketch, stop at the first clear result. Respect user limits. Group repairs into one visual pass.
 For publication use a second pass only for material improvements. Recheck repairs and linked views that share the fault. Automated checks do not count as visual passes.
 Keep attempts in temporary folders to avoid `OUTPUT_EXISTS`. Keep accepted illustrations beside the document. Accept minor bends with clear directions and readable labels.
-After two passes report remaining issues and offer an editable scene for disputed layout. Say which revision was inspected. Never claim an independent check that did not occur.
+After two passes report remaining issues and offer the editable scene. Name the revision checked. Report only actual checks.

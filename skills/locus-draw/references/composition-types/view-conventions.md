@@ -9,7 +9,9 @@ and boundaries. Give each view one question a reader can answer from the drawing
 
 ## Choose the reading axis
 
-Start from a relationship a reader can trace, before choosing a template or coordinates.
+For a directed view, identify the initiator and effect before choosing a template or coordinates.
+Place the path that answers the question first. Keep independent starts separate.
+Use left to right when clearer. A static inventory needs no invented sequence.
 Respect an explicit direction, a faithful redraw and the conventions of the requested notation.
 
 | What the reader follows | What position means |
@@ -22,8 +24,8 @@ Respect an explicit direction, a faithful redraw and the conventions of the requ
 
 **Anti-pattern — repeated tiles that hide distinct roles.** If a worker, a decision and a store look interchangeable and the path turns just to fill the next cell, redraw it.
 For example, five successive stages plus four supporting roles do not imply three rows of three.
-Measure the content and set the gaps for actual exchanges. A fine grid can align edges, ports and text.
-Neither that pitch nor a preview window sets a row capacity, an aspect ratio or a target number of cards.
+Align related edges, ports and labels locally. Allow space for returns.
+Size the canvas around the drawing, even when it extends beyond the screen.
 Recheck with one more stage. It should extend the relevant path without redistributing unrelated branches just to keep a rectangle.
 
 ## Combine views
@@ -51,15 +53,21 @@ Identify the part that the detail expands.
 - **Component** opens one container. Keep owned libraries inside it and
   separately running databases and services outside it.
 
+For new C4 component views, use the same rectangular shape, width and height
+for all peer components, including proposed ones. Fit the longest necessary
+label before placing them. Give branches their own space. Never stretch a card
+to span its connections. Keep people, external systems, stores and boundaries
+in their own notation. Preserve a supplied layout on a faithful transfer.
+
 Keep participants, operations and implementation details at the right level
 (for example, label a CLI call `build`, showing `legacyBuild()` only when
 internal route implementation is requested). Use a dashed boundary when it distinguishes ownership or runtime scopes.
 Omit an outer box that only repeats the name of the one system shown. Keep stores
-cylindrical near their writers, place entry at the top or left, center
-role/name/known technology/responsibility on each card, and label calls with
+cylindrical near their writers. Center the role, name, known technology and
+responsibility on each card. Label calls with
 actions and known protocols while keeping outcome-changing guards visible.
 See [architecture craft](craft-architecture.md) for the deployability test,
-infrastructure disambiguation, and service I/O audit, plus
+infrastructure roles and the handoff checks. See
 [C4 in JavaScript](../diagrams-js/type-c4-container.md) or
 [C4 in PlantUML](../diagrams-plantuml/type-c4-container.md) for route syntax.
 
