@@ -82,8 +82,8 @@ Choose only an alternative supported by the source route and the agreed delivery
   Check its supported features and output; these calls do not prove official browser restore.
 - **Ordinary PlantUML:** [native SVG](../diagrams-plantuml/authoring.md#native-svg) uses `plantuml -tsvg`.
   It keeps PlantUML rendering; Draw placement/detail directives remain comments there.
-- **Legacy Map source:** Map `build --source --multi-screen` produces its semantic
-  document and 1600×1000 overview PNG; verify its admission and all reading regions.
+- **Legacy Map source** — verify the semantic document and inspect each region at reading zoom.
+  A preview frame is a property of the receiving application. Never size the source to match it.
 
 A required full-size PNG remains unmet. Scaled-PNG or SVG-only browser export in
 standalone Draw would require an engine change, not a skill flag or hidden source split.

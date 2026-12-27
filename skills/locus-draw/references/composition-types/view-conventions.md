@@ -9,15 +9,22 @@ and boundaries. Give each view one question a reader can answer from the drawing
 
 ## Choose the reading axis
 
-Trace a staged data path before placing components. By default, put the entry at the top and let the path grow down.
-Align successive owners. Place workers and configuration beside the owner they serve. Route responses back to that owner.
-Keep a requested direction, a faithful reference or another axis justified by the task, such as a horizontal timeline.
-A static dependency view does not require a serial path.
+Start from a relationship a reader can trace, before choosing a template or coordinates.
+Respect an explicit direction, a faithful redraw and the conventions of the requested notation.
 
-A fine pitch helps align ports and gaps. It never sets a row capacity or the aspect ratio.
-For example, five stages and four supporting roles can occupy five levels with side connections.
-Folding the stages into three rows of three loses the direction of work.
-Keep genuine owner-by-stage matrices, comparisons and lifelines. Name what each axis means.
+| What the reader follows | What position means |
+| --- | --- |
+| Successive checks or transformations | Start at the top. Continue down through the main stages. A right-hand worker can take a job and return a result to the requesting stage. Put an alternative outcome beside its decision. |
+| A short horizontal progression or a timeline | Move right when the reader follows ordered phases or time on the horizontal axis. Keep the next phase on that axis. |
+| Messages between participants | Use a sequence. Time runs down, participants occupy distinct lifelines and messages cross them. |
+| Several inputs, shared owners and feedback | Let inputs converge where the decision is made. Group peer branches around that owner. Return results to their real consumers. Preserve cycles without inventing a serial order. |
+| Repeated comparisons | Use a matrix when the reader can name both axes and compare like cells. Repeated marks can also represent equal quantities. |
+
+**Anti-pattern — repeated tiles that hide distinct roles.** If a worker, a decision and a store look interchangeable and the path turns just to fill the next cell, redraw it.
+For example, five successive stages plus four supporting roles do not imply three rows of three.
+Measure the content and set the gaps for actual exchanges. A fine grid can align edges, ports and text.
+Neither that pitch nor a preview window sets a row capacity, an aspect ratio or a target number of cards.
+Recheck with one more stage. It should extend the relevant path without redistributing unrelated branches just to keep a rectangle.
 
 ## Combine views
 

@@ -24,7 +24,7 @@ Source regeneration is one-way. Manual edits in an exported scene stay there. Pr
 
 2. **Choose the view before the layout.** On a faithful redraw keep axes, groups, order, adjacency, conclusions and click targets. A style sample sets appearance only.
    When a system or question changes, keep explicit constraints and reconsider the composition. Never infer scope from repeated sample items.
-   Trace staged flows top down by default. Put exchanges alongside. Snap for alignment. Never fold a path to fill a square. Keep requested axes and real matrices. Allow pan unless fixed.
+   Trace stages down by default. Put helpers alongside. Preserve branches, loops and requested axes. Snap for alignment. Never pack repeated tiles to fill a frame. Allow pan unless fixed.
    Use a sequence for message order, swimlanes for ownership, a branching flow for choices and a chart for quantities. Link complementary views by the same entity or event.
    - **Read** For a diagram → [type lookup](references/composition-types/index.md) → Choose the type and relevant craft guide. Free illustrations need no type.
    - **Read** For systems or processes → [view conventions](references/composition-types/view-conventions.md) → Label calls from the actual caller and data by payload.
