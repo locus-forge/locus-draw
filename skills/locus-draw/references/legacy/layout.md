@@ -3,9 +3,9 @@
 [Legacy sources](index.md)
 
 Decide the story, directed relationships and the roles before placement.
-For one directed flow without a requested orientation, start at the top and keep its outcome on the main path.
-Use the direction required by the view. Let long paths continue across the
-canvas at reading scale. Place supporting objects near the steps they serve.
+For a directed view, follow the [reading direction](../composition-types/view-conventions.md#reading-direction).
+Let long paths continue down the canvas at reading scale. Place supporting
+objects near the steps they serve.
 
 | Role | Place |
 | --- | --- |
@@ -23,8 +23,8 @@ Use the Locus Map skill to check document readiness and exceptions.
 
 For automatic placement, omit cells, positions and `LM_Row`. Build and inspect the consumer's actual image
 against the chosen direction. Add the smallest alignment hint that fixes a
-specific relationship. Use manual cells when rows and columns themselves
-explain the subject. Keep arrow direction clear and leave room for labels.
+specific relationship. Reserve manual cells for supplied coordinates or
+explicitly requested axes. Leave room for labels and any return.
 
 ## Manual cells and gaps
 

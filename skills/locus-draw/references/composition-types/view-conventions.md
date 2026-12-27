@@ -4,8 +4,23 @@
 [look up a named diagram](index.md). Keep the requested level, reading direction
 and boundaries. Give each view one question a reader can answer from the drawing.
 
-- **Hard composition invariants:** keep 1:1 stable element IDs across views (never duplicate a node under fake IDs to dodge crossing arrows); pick one reading axis upfront (`LR` for sequential pipelines, 2–3 level decisions, and 4–8 entity schemas; `TD` for hierarchies, vertical owner columns, and tall schemas) and hold it consistent.
+- Keep stable IDs across views. Reuse the same node for a shared responsibility.
+- For a directed view, [place the path first](#reading-direction).
 - **Family modeling guides:** pair cross-view composition below with [architecture craft](craft-architecture.md), [flowchart and workflow craft](craft-flowchart.md), [data model craft](craft-data-model.md), [state machine craft](craft-state-machine.md), and [schedule craft](craft-schedule.md).
+
+## Reading direction
+
+1. Find the initiator and the effect. Start at the top and advance down the page.
+   Use left to right for a clearer path or when requested. Respect a supplied
+   composition and the axes of the notation.
+2. Keep the next handoff ahead of the current one. Put each branch next to its
+   decision or join. Draw replies and retries back to their actual recipients.
+   Keep independent starts separate. A helper sits beside its caller.
+3. Size the canvas from measured content, even when it extends past the
+   screen. Leave space for labels and returns.
+
+Use rows and columns where they encode information, such as owners and dates,
+or when explicitly requested. Static inventories need no invented sequence.
 
 ## Combine views
 
@@ -32,11 +47,17 @@ Identify the part that the detail expands.
 - **Component** opens one container. Keep owned libraries inside it and
   separately running databases and services outside it.
 
+For new C4 component views, use the same rectangular shape, width and height
+for all peer components, including proposed ones. Fit the longest necessary
+label before placing them. Give branches their own space. Never stretch a card
+to span its connections. Keep people, external systems, stores and boundaries
+in their own notation. Preserve a supplied layout on a faithful transfer.
+
 Keep participants, operations and implementation details at the right level
 (for example, label a CLI call `build`, showing `legacyBuild()` only when
 internal route implementation is requested). Use a dashed boundary for a real
 ownership or runtime limit (`Shop backend · one Node.js process`), keep stores
-cylindrical near their writers, place entry at the top or left, center
+cylindrical near their writers, center
 role/name/known technology/responsibility on each card, and label calls with
 actions and known protocols while keeping outcome-changing guards visible.
 See [architecture craft](craft-architecture.md) for the deployability test,

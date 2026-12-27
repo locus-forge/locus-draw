@@ -2,10 +2,15 @@
 !include <C4/C4_Component>
 
 title SMS notification delivery
-LAYOUT_LEFT_RIGHT()
 skinparam shadowing false
 UpdateElementStyle("external_system", $bgColor="#576B7D")
 UpdateRelStyle("#000000", "#52647A")
+
+<style>
+.component {
+  MinimumWidth 212
+}
+</style>
 
 System_Boundary(notifications, "Notification Service") {
   Container_Boundary(worker, "Notification Worker") {
@@ -17,6 +22,6 @@ System_Boundary(notifications, "Notification Service") {
 System_Ext(sms_gateway, "SMS Gateway")
 
 Rel(job_input, formatter, "Passes message")
-Rel(formatter, delivery_adapter, "Passes prepared content")
+Rel(formatter, delivery_adapter, "Passes prepared\ncontent")
 Rel(delivery_adapter, sms_gateway, "Sends prepared content", "HTTPS")
 @enduml

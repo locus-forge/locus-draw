@@ -2,11 +2,11 @@
 title: Diagram layout and appearance
 type: system-design
 status: active
-updated: "2026-12-19T19:58:40Z"
-source_commit: "133065359008"
+updated: "2026-12-27T22:08:13Z"
+source_commit: "ce678ceb80b7"
 update_event: "user_request"
-context: "changes=L files=13"
-description: "Explains layout choices, card roles, proposed level offsets and connectors."
+context: "changes=XL files=32"
+description: "Explains how to place a main path, side branches and returns from measured cards."
 ---
 
 # Diagram layout and appearance
@@ -24,7 +24,7 @@ view selection and document workflow. See the
 | Compact top-down hierarchy | `tree` |
 | Deep hierarchy with longer text | `wide-tree` |
 | Hierarchy read by depth from left to right | `horizontal-tree` |
-| Long spine that should wrap into rows | `process-flow` |
+| Explicitly requested alternating rows | `process-flow` |
 | Explicit owner lanes and ordered stages | `flow.swimlane` or `flow.band`, within their respective contract |
 
 `layout.planTreeLayout(spec, options, "auto")` uses depth and breadth to choose
@@ -33,17 +33,21 @@ and test that the flow can be followed without tracing them. The
 [authoring guide](../../guides/javascript-authoring.md#tree-layout-and-data-only-specs)
 has a runnable tree spec.
 
-## Proposed authoring levels
+## Follow the main path
 
-Adjacent levels are one logical step apart. Choose a physical pitch per axis
-and check the resulting gap between measured card edges. An explicit `+0.5`
-or `-0.5` offsets a card by half a step. At `(0, 0)` the center of the card is
-on the first two guides. The x axis increases to the right and y increases down.
+Start at the top and move down through the handoffs. Use left to right when
+it better matches the requested view. Measure each card, leave room for its
+outgoing label and place the next card beyond that gap. Let the canvas grow.
 
-The [JS illustration](resources/authoring-figures.mjs) maps levels to scene
-coordinates.
+In the [delivery example](../../../skills/locus-draw/assets/common-cases/delivery-receipt.mjs),
+follow Scheduler → Dispatcher → Gateway. The retry worker enters at the
+dispatcher. The receipt returns on the left. The dispatcher logs it on the
+right. These branches need different amounts of space.
 
-![Full steps and an explicit half-step](resources/authoring-levels.png)
+![Delivery path with a side input, a receipt and a ledger](../../../skills/locus-draw/assets/common-cases/delivery-receipt.png)
+
+[Editable scene](../../../skills/locus-draw/assets/common-cases/delivery-receipt.excalidraw) ·
+[JavaScript placement](../../../skills/locus-draw/references/diagrams-js/layout.md#custom-composition)
 
 ## Connector routing and labels
 
@@ -53,11 +57,11 @@ coordinates.
 | Offset ports | A diagonal or shallow curve between the same endpoints |
 | Reserved bypass | A rounded elbow within the corridor |
 
-The [routing illustration](resources/connector-figures.mjs) uses the same
+The [routing illustration](../../../skills/locus-draw/assets/common-cases/offset-routing.mjs) uses the same
 center ports in each comparison. The shallow curve preserves horizontal
 approaches. The elbow follows an orthogonal corridor.
 
-![Diagonal, curve and elbow between identical ports](resources/offset-routing.png)
+![Diagonal, curve and elbow between identical ports](../../../skills/locus-draw/assets/common-cases/offset-routing.png)
 
 Center the action and optional technology near the arrow in the gap between
 cards. Reserve space for the longest line. Inspect the actual text bounds
@@ -74,7 +78,7 @@ in separate fields. Keep supporting details in the source model.
 For choice of title alignment, font and stroke, see
 [JS/TS appearance](../../guides/javascript-authoring.md#choose-the-appearance).
 The [C4 container example](../../../skills/locus-draw/references/diagrams-js/type-c4-container.md)
-shows the template appearance in a runnable example.
+shows the system boundary and the database cylinder.
 
 ## Check a change
 

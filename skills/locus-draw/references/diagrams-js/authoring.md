@@ -13,7 +13,7 @@ and [check the resulting scene](checks.md).
 
 **Hard rules and pre-build traps:**
 - **Set `style` before measuring:** pass `{ style: "handwritten", seed: 42 }` (or `{ target: "t3-html" }`) to `new Scene(...)` or `buildDiagramSpec(...)` first so text and card measurements match rendered fonts.
-- **Measure cards from content:** prefer `nodeCard(...)`, `fitCard(...)`, or `textBox(...)` over raw `scene.rect()` + manual `\n` breaks, and never equalize step heights across a column.
+- **Measure text before placing cards.** Use `nodeCard(...)`, `fitCard(...)` or `textBox(...)`. Let workflow steps grow independently. Give [C4 components](style.md#standard-c4-cards) one shared rectangle size.
 - **Bind to `card.block`:** `nodeCard` returns `PlacedNodeCard`; pass `card.block` (not `card`) to `layout.connectRouted(scene, src.block, dst.block, { bindings: true })` and `layout.section(...)`, keeping any custom grouped `bindingTarget` frame equal to its block bounds.
 - **Fresh output directory & renderer boundaries:** `scene.export(outDir)` refuses an existing folder (`OUTPUT_EXISTS`); iterate in a scratch directory (`out/attempt-1`). Official Excalidraw restore, CJK text, emoji, and WebP require Chromium (`resvg` outlines packaged Latin/Cyrillic fonts only).
 - **Preserve 1:1 semantic identity & HTML hygiene:** never duplicate a node under fake IDs (`aLog`/`bLog`), never call `scene.registerBinding(...)` twice for an auto-bound target (`HTML_DUPLICATE_BINDING`), and never string-patch `toHtmlDocument()` with `html.replace(...)`.
@@ -44,8 +44,8 @@ to see which views change after a rename or a different reply.
 ## Choose the API by meaning
 
 For a familiar C4 view, follow the [boundaries and store shape](../composition-types/view-conventions.md#c4-composition-and-ownership).
-The strict container template below has its own grid and palette. On a regular
-JS card, a known icon can go directly into the matching registry without discovery.
+For a new component view, [place the main path first](layout.md#custom-composition).
+On a regular JS card, use a known icon ID directly with the matching registry.
 
 ```js
 import { AssetRegistry, Scene } from "@locus-forge/locus-draw";
@@ -58,7 +58,7 @@ scene.write("orders.excalidraw");
 
 | What the reader needs | API | Limits & boundaries | Excalidraw arrows | HTML inspector bindings |
 | --- | --- | --- | --- | --- |
-| Strict internal container grid | `buildDiagramSpec({ template: "c4.container", ... })` | 1 system, 2–6 containers, ≤8 relationships (unique unordered pairs). Fixed left-aligned cards and label placement. | Editable, **unbound** | Auto-registered (system, containers, relationships) + `bindingsFromC4` |
+| Requested `c4.container` template | `buildDiagramSpec({ template: "c4.container", ... })` | 1 system, 2–6 containers, ≤8 relationships (unique unordered pairs). Fixed left-aligned cards and label placement. | Editable, **unbound** | Auto-registered (system, containers, relationships) + `bindingsFromC4` |
 | Ordered calls, handoffs, and returns | `buildDiagramSpec({ template: "sequence.interaction", ... })` | 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail notes, 0–8 `phases` dividers; warns (`LOW_READABILITY_SCALE`) when authored 13 px message or 12 px note labels scale below 9.5 px at 1280 px against the fitted HTML/SVG frame (live scene / `toObject()` / `toSnapshot()`; reloaded raw JSON uses the generic content-bounds check); no native concurrency, alternatives, or loops. | Editable, **unbound** | No dedicated adapter (participants auto-bind via `nodeCard`; no message/note/phase bindings) |
 | Horizontal owner-handoff DAG | `buildDiagramSpec({ template: "flow.swimlane", ... })` | Acyclic, 2–5 horizontal owner rows, 2–16 activities, 1–24 transitions. | Native **bound** | No dedicated adapter (activities auto-bind via `nodeCard`; no transition/lane bindings) |
 | Lanes across ordered stages, wrapping or feedback | `buildDiagramSpec({ template: "flow.band", ... })` | 2–6 lanes, 1–12 stages, 1–28 nodes, ≤40 edges, ≤3 bands; `primary` edges acyclic (`feedback` for cycles). **Hard stop:** do **not** use when cell occupancy `< 45–50%`, `> 50%` single-lane stages, or lanes are internal subsystems rather than concurrent owners (switch to `sequence.interaction` or custom composition). | Native **bound** | No dedicated adapter (automatic bindings for rectangular cards only; no edge/lane bindings) |
@@ -305,6 +305,9 @@ Do not transfer an edge `kind` across genres without checking its meaning.
 
 ## Where nodes go
 
+For a new directed scene, let the main path grow down the page. If a fixed
+template would wrap it or hide a handoff, use [custom composition](layout.md#custom-composition).
+
 For `diagram.flow`, insertion order determines the default left-to-right row.
 `graph.row("name", [ids])` declares explicit rows in call order. Every node should
 appear once; omitted nodes are appended in an extra row. `two-row-flow` splits
@@ -318,16 +321,16 @@ only for a meaningful secondary route. Feedback and provenance edges are dashed
 by default. This path does not promise arbitrary obstacle-free graph routing or
 native connectors that follow every manual move. Inspect the rendered result.
 
-Strict templates own their geometry: C4 uses a bounded grid, sequence lays out
+The fixed positions in `c4.container` belong only to that template.
+For a manual C4 view, [position each handoff](layout.md#custom-composition).
+The sequence template lays out
 participants and message order, swimlane places activities by ownership and flow,
 and band wraps lane/stage cells into bands. Authors supply semantic order and
 membership, not pixel coordinates. For hierarchies and long processes, describe
 the tree as data and choose a layout for the reader. The automatic planner
 keeps a top-down reading direction; see
 [tree specifications](layout.md#tree-layout-and-data-only-specs).
-For explicit sections and rows, use the
-[grid with half-steps](layout.md#grid-with-half-steps). Place
-cards from their measured content, then set ports and route clear connections.
+Place measured cards, set ports and route clear connections.
 When placing a label on a routed segment, measure the text and allow enough
 clearance to keep the label near the line.
 

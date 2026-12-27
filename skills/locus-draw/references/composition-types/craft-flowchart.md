@@ -4,7 +4,7 @@ Use this guide for [flowcharts](index.md#flowchart), linear or staged processes,
 
 ## Hard and structural rules
 
-- **Pick one reading axis upfront:** default to `LR` for sequential pipelines and 2–3 level decision branches; choose `TD` for deep hierarchies, vertical owner columns, or many parallel siblings. Never flip direction mid-diagram.
+- **Choose the [reading direction](view-conventions.md#reading-direction):** start at the top and continue down by default. Keep branch outcomes ahead of their decision and label any retry.
 - **Separate decisions from the action producing their input:** draw the check or action first (`Check delivery address`), then the decision (`Address valid?`), and label every outgoing branch with its condition and destination.
 - **Measure card height strictly from content (JS):** use `nodeCard` or `fitCard`/`fitText` so each card grows to fit its wrapped lines. Never equalize step heights across a column or hardcode uniform pixel boxes.
 - **Preserve 1:1 node identity:** never duplicate a shared service or sink under the same semantic ID (which triggers `HTML_DUPLICATE_BINDING`) or under fake distinct IDs (`aLog`, `bLog`, which misrepresent topology and split Inspector ownership).

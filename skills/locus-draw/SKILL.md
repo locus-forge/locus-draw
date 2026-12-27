@@ -33,9 +33,13 @@ Use the [reference index](references/index.md) for a specific question, diagram 
 
 1. For a redraw, preserve the reference composition. For a style sample, carry over only the requested visual features.
    - Keep reading axes, groups, order, adjacency, conclusions and click targets. Repetition in a sketch indicates a pattern unless the count is explicit.
-   - Let a pannable canvas grow on both axes. Respect fixed slides, print dimensions and requested page boundaries.
+   - Keep explicit layout and page constraints. Otherwise let the canvas grow at reading size. A single diagram can span many screens.
 2. For each diagram, look up its notation in [diagram types](references/composition-types/index.md). Use defaults only where the request leaves a choice.
-3. Decide what one item represents, what position means and which relationships are real.
+3. Decide what one item represents and which relationships are real. For a directed view, choose the entry and outcome before positioning anything.
+   - Start at the top and follow the main path down. Use left to right when it reads more clearly. Place branches at their handoffs and keep returns distinct.
+   - Let the path determine the layout. Do not fill a matrix of cards or shrink the drawing to fit one screen. Keep requested layouts and meaningful axes such as dates or owners.
+   - In a C4 component view, use [one rectangle size](references/composition-types/view-conventions.md#c4-composition-and-ownership) for all components. Keep their placement independent.
+   - For a component change, [trace the affected paths](references/composition-types/craft-architecture.md#component-changes). Place the changed route first, then add the existing alternatives.
 4. Choose the level of detail independently of the example. Keep required facts and anything that changes the reader's next action.
    - Title a concept with the relationship it explains and a procedure with the reader's action. Use distinct fields with known sources.
    - Omit unknown optional fields. Flag missing required facts.
@@ -87,7 +91,7 @@ For new or substantially revised sources, [record the choice](references/explana
 1. For a requested comparison, follow [Explore diagram variants](references/composition-types/compare-variants.md). Otherwise build one suitable design.
 2. Apply the selected route's guides directly—set the style before measuring and keep [C4 roles and boundaries](references/composition-types/view-conventions.md#c4-composition-and-ownership) intact:
    - **JavaScript or TypeScript:** [layout and routing](references/diagrams-js/layout.md), [style and colors](references/diagrams-js/style.md), [callouts](references/diagrams-js/callouts.md), and [scene checks](references/diagrams-js/checks.md).
-   - **PlantUML:** [grid placement](references/diagrams-plantuml/layout.md), [style includes and contrast](references/diagrams-plantuml/style.md), and [transfer checks](references/diagrams-plantuml/checks.md).
+   - **PlantUML:** [optional moves](references/diagrams-plantuml/layout.md), [styling](references/diagrams-plantuml/style.md) and [checks](references/diagrams-plantuml/checks.md).
 3. Preserve requested symbols. For an unfamiliar icon, check [common IDs](references/setup/icon-catalog.md) before a bounded English search. Keep the requested language on the canvas.
 4. Test the longest label with the chosen font. Define real links, keep the entry visible and trace the path to the outcome. Label actions, branch outcomes and payloads.
 5. Build the requested output and inspect the diagnostics. For living data, shared components or JS scripts over 150 nonblank lines, follow [the JS split rules](references/diagrams-js/modular-architecture.md).
@@ -99,7 +103,7 @@ For new or substantially revised sources, [record the choice](references/explana
    - Check totals, labels, language and legend against the source.
 2. For drafts, mark samples and unknowns. For blank forms, check that fields are clear and usable.
 3. Inspect every page or interactive view at its intended size. For a pannable canvas use Fit for orientation, then inspect each region at reading zoom.
-4. Read each view on its own. Trace required paths from entry to outcome, including any return to the caller. Follow each branch in the direction drawn and check for shortcuts around required steps. Verify payloads and requested click targets.
+4. Read each view on its own. If you must hunt for the start or reverse direction to advance, move the cards and recheck. Trace each branch, return and payload. Verify requested click targets.
 5. Apply the [reader checks](references/composition-types/reader-checks.md) at the intended size. Inspect the editable scene separately when requested.
    - Rebuild repairs from source. If a limit forces a split or loss of facts, explain the options and get agreement before changing scope.
 6. Report checks actually performed and any gaps. Deliver only the requested stage.
