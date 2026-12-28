@@ -9,10 +9,10 @@ and boundaries. Give each view one question a reader can answer from the drawing
 
 ## Choose the reading axis
 
-For a directed view, identify the initiator and effect before choosing a template or coordinates.
-Place the path that answers the question first. Keep independent starts separate.
-Use left to right when clearer. A static inventory needs no invented sequence.
-Respect an explicit direction, a faithful redraw and the conventions of the requested notation.
+Identify each path’s initiator and effect before layout. Static inventories need no sequence.
+If you remove a title or subtitle, keep essential roles beside their actions.
+Lead with the path that answers the question. Keep independent starts separate.
+Use left to right when clearer. Respect the requested direction, notation and redraw constraints.
 
 | What the reader follows | What position means |
 | --- | --- |
