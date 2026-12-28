@@ -32,5 +32,3 @@ scene.write("linear.excalidraw");
 The example manually composes one row. Keep enough spacing for the
 next card or shorten a caption before adding width. For longer data-driven
 flows, see [tree and process layout](layout.md#tree-layout-and-data-only-specs).
-The [PlantUML pair](../diagrams-plantuml/type-linear-process.md) lets PlantUML size the
-rectangles and uses a rectangular arrival node.

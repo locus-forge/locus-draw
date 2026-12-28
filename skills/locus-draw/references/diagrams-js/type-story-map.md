@@ -6,7 +6,7 @@ Which stories complete the first release of a booking journey? Activities with a
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-story-map.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [Kanban board](type-kanban.md) for work in progress or a [journey](type-journey.md) for the user’s experience.
 
 ## Minimal source
 

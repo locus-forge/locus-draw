@@ -37,7 +37,7 @@ async function main() {
       await copyFile(from, join(stage, name));
     }
     // Build the staged source into an empty dist, as `npm run build` does: compile, then the
-    // prebuilt export page that `build` serves. The build dependency link is never packaged.
+    // prebuilt export page used by the Chromium renderer. The build dependency link is never packaged.
     await symlink(join(root, "node_modules"), join(stage, "node_modules"), "dir");
     await exec(process.execPath, [join(stage, "scripts/build-browser-icons.mjs")], { ...options, cwd: stage });
     await exec(process.execPath, [join(root, "node_modules/typescript/bin/tsc"), "--project", join(stage, "tsconfig.json")], options);

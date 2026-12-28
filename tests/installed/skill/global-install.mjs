@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -31,7 +31,10 @@ try {
   assert.deepEqual(Object.keys(manifest.scripts), ["postinstall"]);
   assert.equal(JSON.parse(readFileSync(join(skill, ".locus-draw-managed.json"), "utf8")).packageVersion, manifest.version);
   const bundled = join(pkg, "skills", "locus-draw");
-  for (const file of ["SKILL.md", "references/index.md", "references/setup/installation.md", "assets/locus-map.puml"]) {
+  const installed = readdirSync(skill, { recursive: true }).filter(name => name !== ".locus-draw-managed.json");
+  assert.deepEqual(installed.sort(), readdirSync(bundled, { recursive: true }).sort());
+  for (const file of ["SKILL.md", "references/index.md", "references/setup/installation.md",
+    "assets/examples/minimal.mjs", "assets/types/uml-class/draw-code.mjs"]) {
     assert.deepEqual(readFileSync(join(skill, file)), readFileSync(join(bundled, file)), file);
   }
   console.log("Global npm installed the Draw skill and its resources. Local npm left both skill directories untouched.");

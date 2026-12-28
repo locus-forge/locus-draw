@@ -27,6 +27,7 @@ describe("locus-draw spec and example commands", () => {
     const data = JSON.parse(readFileSync(join(root, "out", "locus-draw-architecture.excalidraw"), "utf8"));
     expect(data.type).toBe("excalidraw");
     expect(data.elements.length).toBeGreaterThan(0);
+    expect(data.elements).toContainEqual(expect.objectContaining({ text: "JavaScript\n.mjs" }));
     expect(Object.keys(data.files).length).toBeGreaterThan(0);
 
     const semanticOut = join(root, "semantic");

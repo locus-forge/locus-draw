@@ -44,8 +44,7 @@ Give every node a unique `id` and a short, single-line `title`. This view
 omits icons and rejects notes, bullets and status fields. Choose a
 [task or annotated tree](tree-authoring.md) for that detail. The layout
 keeps each first-level branch together and distributes branches between the
-two sides. A single branch stays on one side. To prescribe which topics go
-on each side, use [PlantUML](../diagrams-plantuml/type-roadmap-tree.md).
+two sides. A single branch stays on one side. For fixed branch positions, compose the tree manually.
 
 For [JSON input](layout.md#tree-layout-and-data-only-specs), set
 `"layout": "roadmap-tree"` or pass `--layout roadmap-tree` to `locus-draw tree-spec`.

@@ -1,12 +1,12 @@
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { expect, it } from 'vitest';
-import { parsePlantumlSource, printPlantumlSource, toDrawing, type DiagramSource } from '../../src/source/index.js';
+import { parseDiagramSourceText, toDrawing, type DiagramSource } from '../../src/source/index.js';
 import { buildScene, presentation } from '../../src/scene/index.js';
 import { drawingModel } from '../../src/scene/input.js';
 import { measureRoute, terminalHead, headTouchesBox, strokeRadius } from '../../src/presentation/routeGeometry.js';
 import { inspectPresentation, reconcilePresentation } from '../../src/geometry/index.js';
-import { buildDrawing } from '../../src/standalone/node/build.js';
+import { exportPresentation } from './export-scene.js';
 import { createLayoutRuntime } from '../../src/graph-layout/engines-node.js';
 import { snapshot, moveNode, apply } from '../geometry/helpers.js';
 
@@ -42,7 +42,7 @@ it('measures only the two painted wings of an open head and scales short termina
 });
 
 it('compiles a typed gate and uses the authored emphasis for parallel edges and guide samples', async () => {
-  const input = toDrawing(parsePlantumlSource(printPlantumlSource(source)).source);
+  const input = toDrawing(parseDiagramSourceText(JSON.stringify(source)));
   expect(input.nodes[0].technical).not.toHaveProperty('type');
   expect(input.edges[0]).toMatchObject({displayText:'Checks pass',condition:'All required checks have passed'});
   const model=drawingModel(input), guide=presentation.nativeLegend(model);
@@ -128,7 +128,7 @@ it('admits a diagonal straight connection with explicit ports and refuses a pain
 
 const chromiumPath=process.env.CHROMIUM_PATH ?? chromium.executablePath();
 it.skipIf(!existsSync(chromiumPath)).each(['default','handwritten'] as const)('exports the %s warm C4 page with the official open arrow', async style => {
-  const result=await buildDrawing(source,{chromiumPath,style});
+  const result=await exportPresentation(source,{chromiumPath,style});
   expect(result.checks.officialRestore).toBe(true);
   expect(result.checks.pngBytes).toBeGreaterThan(1000);
   expect(result.scene.appState.viewBackgroundColor).toBe('#FBF8F2');

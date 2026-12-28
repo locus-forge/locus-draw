@@ -9,7 +9,7 @@ represents the score, and a closed line connects the scores for each option.
 ## Related types
 
 Use a [polar chart](type-polar.md) to show independent measurements at angular
-categories. Use a [bar chart](../diagrams-plantuml/type-bar.md) when precise comparison
+categories. Use a [bar chart](type-bar.md) when precise comparison
 of individual values matters more than the overall profile.
 
 ## Minimal source
@@ -45,10 +45,7 @@ node radar.mjs
 
 ## Limits
 
-This example uses manual composition with Draw's editable line and
-text primitives. Supply one finite score in the 0–10 range per dimension for
-each series. The label and legend spacing are sized for the five dimensions
-and two series shown. Reorder `dimensions` and rerun to move both series'
-vertices with their labels. The PlantUML `line` series uses Cartesian axes.
-The fixed-position DOT probe required recalculating polygon coordinates in
-the source when the axes moved.
+The example manually composes one series with three dimensions. Supply
+one finite score from 0 to 10 per dimension. Keep scores in the same order
+as `dimensions`. Check the spacing of labels and the legend when adding
+dimensions or another series.

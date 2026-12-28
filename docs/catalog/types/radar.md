@@ -2,10 +2,10 @@
 title: "Radar / Spider"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:15Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "How do two profiles compare on five equally scaled dimensions? Two series across five axes with a shared scale."
 ---
 
@@ -15,18 +15,13 @@ description: "How do two profiles compare on five equally scaled dimensions? Two
 
 How do two profiles compare on five equally scaled dimensions? Two series across five axes with a shared scale.
 
-| JavaScript |
-| --- |
-| ![Radar / Spider from JavaScript](../../../skills/locus-draw/assets/types/radar/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/radar/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/radar/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/radar/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-radar.md) |
+![Radar / Spider](../../../skills/locus-draw/assets/types/radar/draw-code.png)
+
+[Source](../../../skills/locus-draw/assets/types/radar/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/radar/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/radar/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-radar.md)
+
+## JavaScript build
 
 Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-radar.md)
-
-### JavaScript build
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -35,7 +30,7 @@ node "$skill_dir/assets/types/radar/draw-code.mjs" radar-js.excalidraw
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/radar/draw-code.mjs). Atlas and Birch
 share the same 0–10 score scale. Their scores are keyed by dimension name so

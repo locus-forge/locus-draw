@@ -6,7 +6,7 @@ Which pool is consumed, what is produced, and which factor modulates this step? 
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-sbgn.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [data flow](type-data-flow.md) for a software pipeline or a [loop](type-loop.md) for a feedback cycle.
 
 ## Minimal source
 

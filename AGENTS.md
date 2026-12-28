@@ -20,7 +20,7 @@ worktree, also check the primary checkout listed by `git worktree list`.
 | `README.md` | Product entry points and install instructions. | tracked |
 | `AGENTS.md` | This repository map and working rules. | tracked |
 | `src/` | TypeScript library and CLI. | tracked |
-| `skills/locus-draw/` | Installed skill, language and layout references, and source starters. | tracked |
+| `skills/locus-draw/` | Installed skill, JavaScript and layout references, and source starters. | tracked |
 | `docs/` | Guides, contracts and layout design. Follow [the documentation rules](docs/AGENTS.md). | tracked |
 | `examples/skill-checks/` | [Example rebuild instructions](examples/skill-checks/README.md) and [ten blind authoring scenarios](examples/skill-checks/blind/README.md). | tracked |
 | `examples/custom-libraries/` | [Football tactics](examples/custom-libraries/football-tactics/README.md) and [ADR-015 experiment card](examples/custom-libraries/experiment-card/README.md) custom library examples. | tracked |
@@ -38,7 +38,7 @@ worktree, also check the primary checkout listed by `git worktree list`.
 | `CONTRIBUTING.md` | Contribution and integration rules. | tracked |
 | `SECURITY.md` | Vulnerability reporting. | tracked |
 | `LICENSE` | Repository license. | tracked |
-| `.gitleaks.toml` | Secret scanning rules for source history and unpacked archives. | tracked |
+| `.gitleaksignore` | One historical false positive for a generated scene identifier. | tracked |
 | `.gitignore` | Checkout exclusions. | tracked |
 | `.npmignore` | Package exclusions. | tracked |
 | `locus-draw.png` | Project overview linked from the README and shipped in the package. | tracked |
@@ -47,7 +47,7 @@ worktree, also check the primary checkout listed by `git worktree list`.
 | `.locus-map/` | Local Locus Map diagram workspace. | local |
 | `.tasks/` | Local tasks and their evidence. | local |
 | `.local/` | Local working output. | local |
-| `.reports/` | Local reports and comparison catalogs. | local |
+| `.reports/` | Local reports and offline catalogs. | local |
 | `dist/` | Compiled library and CLI. | generated |
 | `build/` | Build artifacts and npm archives. | generated |
 | `coverage/` | Test coverage output. | generated |
@@ -63,9 +63,8 @@ Use the action you want to change to find its owner in the source checkout.
 | Action | Source | Tests |
 | --- | --- | --- |
 | Add a CLI command or change flags, settings or styles | `src/cli/` | `tests/cli/` |
-| Transfer a PlantUML diagram, place elements on a grid or attach details | `src/plantuml-transfer/` | `tests/plantuml-transfer/` |
-| Admit a v1 source, compile it or print a preview | `src/source/`, `src/cli/source.ts` | `tests/source/`, `tests/cli/` |
-| Change Chromium startup, the packaged export client or file publication | `src/standalone/` | `tests/standalone/`, `tests/plantuml-transfer/build.test.ts` |
+| Validate JavaScript diagram data or project it into a scene input | `src/source/` | `tests/source/` |
+| Change Chromium startup, the packaged export client or file publication | `src/standalone/` | `tests/standalone/` |
 | Compose a scene in JS/TS, extend a template or change semantic redraw | `src/authoring/` | `tests/authoring/` |
 | Fit card text, search bundled icons or parse CommonMark | `src/card/`, `src/assets/`, `src/markdown/` | `tests/card/`, `tests/assets/`, `tests/markdown/` |
 | Build, present or inspect an application scene | `src/scene/`, `src/presentation/`, `src/geometry/` | `tests/scene/`, `tests/presentation/`, `tests/geometry/` |
@@ -81,7 +80,7 @@ for generation, packaging and distribution checks. `examples/skill-checks/`
 holds runnable authoring examples and rebuild instructions. Shared test inputs
 live in `tests/fixtures/`.
 
-The component diagram and PlantUML build sequence show how these modules work
+The component diagram and JavaScript export sequence show how these modules work
 together. [From source to scene](docs/system-design/source-to-scene/source-to-scene.md)
 
 ## Checks
@@ -106,13 +105,13 @@ and record delivery before closing the release.
 
 Keep [the reference index](skills/locus-draw/references/index.md) as the only root page in `references/`.
 Register each type in [the shared lookup](skills/locus-draw/references/composition-types/index.md).
-Use one reference page for each supported authoring route. For a type with two routes, use the same slug under `skills/locus-draw/references/diagrams-plantuml/` and
-`skills/locus-draw/references/diagrams-js/`. Keep four sections in each `type-<slug>.md` in order. Use **When to use it**, **Related types**, **Minimal source** and **Limits**. Identify manual composition. Link only to technical guidance and the two runtime includes from the installed skill.
+Use one JavaScript reference for each supported type under
+`skills/locus-draw/references/diagrams-js/`. Keep four sections in each `type-<slug>.md` in order. Use **When to use it**, **Related types**, **Minimal source** and **Limits**. Identify manual composition. Keep technical links inside the installed skill.
 
-Use one authored page per topic in [Diagram examples](docs/catalog/README.md). Place the full walkthrough and build commands there. Link each variant to its exact technical reference, source, scene and preview. Keep paired facts aligned. Store each output only beside its source under `skills/locus-draw/assets/`. The checkout checks reader pages and the installed probe validates the technical path separately from packaged files.
+Use one authored page per topic in [Diagram examples](docs/catalog/README.md). Place the full walkthrough and build commands there. Link each variant to its exact technical reference, source, scene and preview. Keep each preview aligned with its JavaScript source. Store each output only beside its source under `skills/locus-draw/assets/`. The checkout checks reader pages and the installed probe validates the technical path separately from packaged files.
 
 After updating the shipped type catalog, examples or guides, regenerate the
 tracked English catalog (`docs/catalog/`) with `npm run catalog:generate` and
 verify it with `npm run catalog:check`. Optionally refresh the offline
-comparison bundle at `.reports/catalog.html` with `npm run catalog:offline`
-([comparison catalog command](examples/skill-checks/README.md#update-the-active-comparison-catalog)).
+catalog at `.reports/catalog.html` with `npm run catalog:offline`
+([offline catalog command](examples/skill-checks/README.md#build-the-offline-diagram-catalog)).

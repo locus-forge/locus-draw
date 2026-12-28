@@ -34,12 +34,10 @@ describe("rebuilt skill examples", () => {
   });
 });
 
-describe("C4 visual grammar across authoring routes", () => {
-  it.each([
-    ["draw-code", ["job-input", "message-formatter", "delivery-adapter"]],
-    ["plantuml", ["job_input", "formatter", "delivery_adapter"].map(id => `entity:notifications.worker.${id}/shape`)],
-  ] as const)("keeps peer components equal and in delivery order in %s", (route, ids) => {
-    const { elements } = JSON.parse(asset(`c4-component/${route}.excalidraw`).toString());
+describe("C4 visual grammar in JavaScript", () => {
+  it("keeps peer components equal and in delivery order", () => {
+    const { elements } = JSON.parse(asset("c4-component/draw-code.excalidraw").toString());
+    const ids = ["job-input", "message-formatter", "delivery-adapter"];
     const frames = ids.map(id => elements.find((e: { id: string }) => e.id === id));
     const { width, height } = frames[0];
     for (const [i, frame] of frames.entries()) {
@@ -48,34 +46,65 @@ describe("C4 visual grammar across authoring routes", () => {
     }
   });
 
-  it.each(["context", "container", "component"])("preserves C4 %s roles, messages and ownership", kind => {
-    const load = (route: string) => JSON.parse(asset(`c4-${kind}/${route}.excalidraw`).toString());
-    const source = load("plantuml").elements;
-    const js = load("draw-code").elements;
-    const lines = (elements: Array<{ text?: string }>) =>
-      elements.flatMap(element => element.text?.split("\n") ?? []).sort();
-    expect(lines(js)).toEqual(lines(source));
-    const boundaries = (elements: Array<{ type: string; strokeStyle?: string }>) =>
-      elements.filter(e => e.type === "rectangle" && e.strokeStyle === "dashed");
-    expect(boundaries(js)).toHaveLength(boundaries(source).length);
-    for (const color of new Set(source.map((e: { backgroundColor: string }) => e.backgroundColor))) {
-      if (!color || color === "transparent" || color === "#FFFFFF" || color === "#000000") continue;
-      expect(js.some((element: { backgroundColor: string }) => element.backgroundColor === color)).toBe(true);
+
+  it.each([
+    {
+      kind: "context",
+      boundaries: 0,
+      colors: ["#08427B", "#1168BD", "#576B7D"],
+      roles: ["«person»", "«system»", "«external_system»", "«external_system»"],
+      connections: [
+        ["visitor", "permit-portal", "Submits visitor details"],
+        ["permit-portal", "identity-registry", "Requests identity verification"],
+        ["permit-portal", "mail-relay", "Sends the permit through"],
+      ],
+    },
+    {
+      kind: "container",
+      boundaries: 1,
+      colors: ["#2D6BA2"],
+      roles: ["[system]", "«container»", "«container»", "«container»"],
+      connections: [
+        ["reader-web", "loan-api", "Requests a loan\n[HTTPS]"],
+        ["loan-api", "loan-store", "Records the loan\n[SQL]"],
+      ],
+    },
+    {
+      kind: "component",
+      boundaries: 2,
+      colors: ["#85BBF0", "#576B7D"],
+      roles: ["«component»", "«component»", "«component»", "[system]", "[container]", "«external_system»"],
+      connections: [
+        ["job-input", "message-formatter", "Passes message"],
+        ["message-formatter", "delivery-adapter", "Passes prepared\ncontent"],
+        ["delivery-adapter", "sms-gateway", "Sends prepared content\n[HTTPS]"],
+      ],
+    },
+  ])("preserves $kind roles, messages and ownership", ({ kind, boundaries, colors, roles, connections }) => {
+    const { elements, files } = JSON.parse(asset(`c4-${kind}/draw-code.excalidraw`).toString());
+    const labels: string[] = elements.filter((e: { type: string }) => e.type === "text")
+      .map((e: { text: string }) => e.text);
+    expect(labels.filter(label => roles.includes(label))).toEqual(roles);
+    expect(elements.filter((e: { type: string; strokeStyle?: string }) =>
+      e.type === "rectangle" && e.strokeStyle === "dashed")).toHaveLength(boundaries);
+    for (const color of colors) {
+      expect(elements.some((e: { backgroundColor: string }) => e.backgroundColor === color)).toBe(true);
     }
-    const arrows = js.filter((e: { type: string }) => e.type === "arrow");
-    expect(arrows).toHaveLength(source.filter((e: { type: string }) => e.type === "arrow").length);
-    for (const arrow of arrows) {
-      expect(arrow.startBinding?.elementId).toBeTruthy();
-      expect(arrow.endBinding?.elementId).toBeTruthy();
+    const arrows = elements.filter((e: { type: string }) => e.type === "arrow");
+    expect(arrows).toHaveLength(connections.length);
+    connections.forEach(([from, to, caption], index) => {
+      const arrow = arrows[index];
+      expect(arrow.startBinding?.elementId).toBe(from);
+      expect(arrow.endBinding?.elementId).toBe(to);
       expect(arrow.endArrowhead).toBe("triangle");
-    }
-    expect(load("draw-code").files).toEqual({});
+      expect(labels).toContain(caption);
+    });
+    expect(files).toEqual({});
     if (kind === "container") {
-      const store = js.find((e: { id: string }) => e.id === "loan-store");
-      const curves = js.filter((e: { type: string; groupIds: string[] }) =>
+      const store = elements.find((e: { id: string }) => e.id === "loan-store");
+      const curves = elements.filter((e: { type: string; groupIds: string[] }) =>
         e.type === "line" && e.groupIds.includes(store.groupIds[0]));
       expect(curves).toHaveLength(2);
-      expect(arrows[1].endBinding.elementId).toBe(store.id);
     }
   });
 });

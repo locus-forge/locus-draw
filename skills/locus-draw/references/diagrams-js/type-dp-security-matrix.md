@@ -6,7 +6,7 @@ Which role may access each component and where is a rule missing? Allow, deny an
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-dp-security-matrix.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use an [integration diagram](type-dp-integration.md) for interfaces or a [heatmap](type-heatmap.md) for numeric measurements.
 
 ## Minimal source
 

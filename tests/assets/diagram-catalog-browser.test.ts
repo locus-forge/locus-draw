@@ -38,20 +38,34 @@ it.skipIf(!executablePath)("browses a single offline catalog with no checkout or
     )).toEqual([]);
     await page.locator("#search").fill("layout.indentedTree");
     await view.locator('a[href="#file-tree"]').click();
-    expect(await view.locator(".route-card").count()).toBe(1);
+    expect(await view.locator(".scene-card").count()).toBe(1);
     await page.locator("#back-to-grid").click();
     await page.locator("#clear-search").click();
-    await page.locator("#route").selectOption("both");
-    expect(await view.locator('a[href="#file-tree"]').count()).toBe(0);
+    await page.getByLabel("Output", { exact: true }).selectOption("scene");
+    expect(await view.locator('a[href="#file-tree"]').count()).toBe(1);
+    expect(await view.locator('a[href="#pattern-minimal-js"]').count()).toBe(0);
+    await page.locator("#output").selectOption("html");
+    expect(await view.locator('a[href="#pattern-reuse"]').count()).toBe(1);
+    expect(await view.locator('a[href="#pattern-minimal-js"]').count()).toBe(1);
     await view.locator('a[href="#sequence"]').click();
-    expect(await view.locator(".route-card").count()).toBe(2);
+    expect(await view.locator(".scene-card").count()).toBe(1);
     await view.locator(".preview-btn").first().click();
     await page.locator("#zoom-image").evaluate((image: HTMLImageElement) => image.decode());
     await page.locator("#zoom-close").click();
-    const transfer = view.locator('[data-route="draw"]');
-    expect(await transfer.locator(".source-inline").textContent()).toContain("@startuml");
-    await transfer.getByRole("button", { name: "Walkthrough", exact: true }).click();
+    const example = view.locator(".scene-card");
+    expect(await example.locator(".source-inline").textContent()).toContain("sequence.interaction");
+    const [source] = await Promise.all([
+      page.waitForEvent("download"),
+      example.getByRole("button", { name: "Source (.mjs)", exact: true }).click(),
+    ]);
+    expect(source.suggestedFilename()).toBe("sequence-draw-code.mjs");
+    expect(readFileSync(await source.path(), "utf8")).toContain("buildDiagramSpec");
+    await example.getByRole("button", { name: "Walkthrough", exact: true }).click();
     expect(await page.locator("#viewer-body .guide-prose").textContent()).toContain("Walk through the source");
+    const rows = page.locator("#viewer-body table tbody tr");
+    expect(await rows.count()).toBeGreaterThan(5);
+    expect(await rows.first().locator("th").textContent()).toBe("1");
+    expect(await rows.first().locator("td").textContent()).toContain("strict template builder");
     await page.locator("#viewer-close").click();
 
     const [download] = await Promise.all([
@@ -62,9 +76,19 @@ it.skipIf(!executablePath)("browses a single offline catalog with no checkout or
     expect(scene.type).toBe("excalidraw");
     expect(scene.elements.length).toBeGreaterThan(0);
 
-    await page.goto(url + "#pattern-minimal");
-    await view.locator(".detail-head").getByRole("heading", { name: "Shop context in PlantUML", exact: true }).waitFor();
+    await page.goto(url + "#pattern-minimal-js");
+    await view.locator(".detail-head").getByRole("heading", { name: "Shop context in JavaScript", exact: true }).waitFor();
     expect(await view.locator('[download$=".excalidraw"]').count()).toBe(0);
+
+    await page.goto(url + "#pattern-reuse");
+    await view.getByRole("heading", { name: "Place the fragment twice" }).first().waitFor();
+    expect(await view.getByText("HTML/SVG compatible").count()).toBe(1);
+    const [svg] = await Promise.all([
+      page.waitForEvent("download"),
+      view.getByRole("link", { name: "Download SVG" }).click(),
+    ]);
+    expect(svg.suggestedFilename()).toBe("reuse.svg");
+    expect(readFileSync(await svg.path(), "utf8")).toContain("<svg");
 
     await page.goto(url + "#pack-business-pack");
     await view.locator(".icon-gallery img").first().waitFor();
@@ -88,9 +112,14 @@ it.skipIf(!executablePath)("browses a single offline catalog with no checkout or
     await view.getByRole("heading", { name: "Self-contained HTML/SVG renderer" }).waitFor();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.goto(url + "#sequence");
-    await view.getByRole("button", { name: "JavaScript", exact: true }).click();
-    expect(await view.locator(".route-card:visible").count()).toBe(1);
-    expect(await view.locator(".route-card:visible").getAttribute("data-route")).toBe("js");
+    await view.getByRole("heading", { name: "Sequence", exact: true }).waitFor();
+    expect(await view.locator(".scene-card:visible").count()).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.goto(url + "#pyramid");
+    await view.getByRole("heading", { name: "Quantitative funnel", exact: true }).waitFor();
+    expect(await view.locator(".scene-card:visible").count()).toBe(2);
+    expect(await view.locator(".scene-card").last().locator(".command-pre").textContent()).toContain("--funnel");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     expect(errors).toEqual([]);
   } finally {
     await browser.close();

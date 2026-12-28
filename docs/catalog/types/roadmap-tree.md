@@ -2,10 +2,10 @@
 title: Roadmap tree
 type: guide
 status: active
-updated: "2026-12-19T19:58:40Z"
-source_commit: "133065359008"
-update_event: "created"
-context: "changes=L files=14"
+updated: "2026-12-27T21:54:16Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Explore on-call skills from a central topic in a two-sided roadmap tree."
 ---
 
@@ -17,53 +17,16 @@ Start at **On-call skills**. Follow **Investigation** to the left to find
 what to check. Follow **Response** to the right to find what to do.
 The curves group skills by topic. They imply no incident timeline.
 
-Use PlantUML to choose the side of each branch. Use JavaScript to balance
-changing branches automatically and keep the connections attached when
-you move nodes in Excalidraw. Both versions show the same 47 labels.
+`layout.roadmapTree` balances the branches as the 47 labels change.
+The connections stay attached when you move nodes in Excalidraw.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![Roadmap tree from PlantUML](../../../skills/locus-draw/assets/types/roadmap-tree/plantuml.png) | ![Roadmap tree from JavaScript](../../../skills/locus-draw/assets/types/roadmap-tree/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/roadmap-tree/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/roadmap-tree/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/roadmap-tree/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-roadmap-tree.md) | [Source](../../../skills/locus-draw/assets/types/roadmap-tree/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/roadmap-tree/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/roadmap-tree/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-roadmap-tree.md) |
+![Roadmap tree](../../../skills/locus-draw/assets/types/roadmap-tree/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/roadmap-tree/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/roadmap-tree/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/roadmap-tree/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-roadmap-tree.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-roadmap-tree.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/roadmap-tree/plantuml.puml" \
-  --out-dir out/roadmap-tree-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/roadmap-tree/plantuml.puml)
-from the center out. Each extra star adds one level. The underscore removes
-the frame from that label.
-
-| Lines | What they do |
-| --- | --- |
-| 1–3 | Start a mind map and set the typeface and size. |
-| 4–15 | Set text and line colors and round the three visible frames. |
-| 17–18 | Frame the root and start the right-hand Response branch. |
-| 19–22 | Group three tasks under Coordination. |
-| 23–28 | Show two ways to reduce load one level deeper than the other mitigation options. |
-| 29–40 | Group the remaining work under Updates, Recovery and Follow-up. |
-| 42–43 | Switch to the left and frame Investigation at the same depth as Response. |
-| 44–55 | Give Triage, Metrics and Logs three tasks each. |
-| 56–61 | Nest Query latency and Cache misses under Check dependencies in Traces. |
-| 62–66 | Add the Changes group and end the map. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-roadmap-tree.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -72,7 +35,7 @@ node "$skill_dir/assets/types/roadmap-tree/draw-code.mjs" roadmap-tree-js.excali
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/roadmap-tree/draw-code.mjs).
 To add a skill, add a child to its parent and rerun the script.

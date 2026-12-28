@@ -52,4 +52,4 @@ scene.write("components.excalidraw");
 
 ## Limits
 
-Manual composition requires clearance for both dashed boundaries. Keep the protocol and action clear of their edges. Group the component labels with the frame when binding arrows. The [PlantUML route](../diagrams-plantuml/type-c4-component.md) calculates the boundary geometry.
+Manual composition requires clearance for both dashed boundaries. Keep the protocol and action clear of their edges. Group the component labels with the frame when binding arrows.

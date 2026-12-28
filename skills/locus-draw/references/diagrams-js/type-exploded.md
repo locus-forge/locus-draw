@@ -8,7 +8,7 @@ show thickness, and a horizontal leader names each part.
 
 ## Related types
 
-Use a [layer stack](../diagrams-plantuml/type-layers.md) for logical tiers. Use an
+Use a [layer stack](type-layers.md) for logical tiers. Use an
 [axonometric plan](type-axonometric-plan.md) to show the placement of objects
 in a space.
 
@@ -39,13 +39,7 @@ scene.write("exploded-minimal.excalidraw");
 
 ## Limits
 
-This example manually composes shapes for centered rectangular slabs, one per
-level, with a vertical explosion. The tray is a solid slab in this illustration.
-Rounded corners, cavities, and assembly animation require additional geometry.
-After editing part dimensions, run the source to recalculate shared edges,
-guides, and leaders. Excalidraw stores the resulting lines and text as a group
-per part.
-
-The PlantUML DOT probe transferred nine editable faces, but required explicit
-vertices and leader endpoints. The JavaScript example derives those positions
-from part dimensions and order.
+The example uses manual composition for two rectangular slabs. Each part
+groups three faces and a label. After editing dimensions, recalculate the
+shared corners and check label positions. Rounded corners, cavities and
+assembly animation require additional geometry.

@@ -1,6 +1,6 @@
 # Separate data, rendering, and HTML chrome
 
-Use this scaling ladder alongside [JavaScript/TypeScript authoring](authoring.md) when a diagram has living data, shared components, or grows past a compact single-file script.
+Use this scaling ladder alongside [JavaScript authoring](authoring.md) when a diagram has living data, shared components, or grows past a compact single-file script.
 
 Keep editable diagram facts small and readable by separating **domain data**,
 **scene rendering/components**, and **HTML viewer chrome**. Place code on the

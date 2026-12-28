@@ -2,10 +2,10 @@
 title: "State machine"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:16Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Which event and guard allow a transition? One guarded state machine."
 ---
 
@@ -15,44 +15,13 @@ description: "Which event and guard allow a transition? One guarded state machin
 
 Which event and guard allow a transition? One guarded state machine.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![State machine from PlantUML](../../../skills/locus-draw/assets/types/state-machine/plantuml.png) | ![State machine from JavaScript](../../../skills/locus-draw/assets/types/state-machine/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/state-machine/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/state-machine/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/state-machine/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-state-machine.md) | [Source](../../../skills/locus-draw/assets/types/state-machine/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/state-machine/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/state-machine/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-state-machine.md) |
+![State machine](../../../skills/locus-draw/assets/types/state-machine/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/state-machine/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/state-machine/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/state-machine/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-state-machine.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-state-machine.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/state-machine/plantuml.puml" \
-  --out-dir out/state-machine-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/state-machine/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1–3 | Opens and titles the diagram and hides empty state descriptions. |
-| 4–6 | Declares Draft, In review and Published. The alias Review is used in transitions. |
-| 8 | Enters Draft from the initial marker. |
-| 9 | Submit moves Draft to In review. |
-| 10 | Request changes returns In review to Draft. |
-| 11 | Approve reaches Published when checks have passed. |
-| 12–13 | Links Published to the final marker and closes the diagram. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-state-machine.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -61,7 +30,7 @@ node "$skill_dir/assets/types/state-machine/draw-code.mjs" state-machine-js.exca
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/state-machine/draw-code.mjs) with these line numbers.
 

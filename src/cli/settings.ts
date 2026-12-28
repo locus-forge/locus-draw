@@ -3,7 +3,6 @@ import { lstat, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { DrawSourceError } from "../source/index.js";
-import { includeNameProblem } from "../plantuml-transfer/includes.js";
 import { hasErrorCode } from "./errors.js";
 import {
   LIBRARY_MANIFEST_FILENAME,
@@ -53,15 +52,10 @@ export type {
   ParsedLibraryManifest,
 } from "./library.js";
 
-/**
- * Draw preferences: how an agent draws (`text`: a PlantUML source, `js`: a
- * JavaScript scene) and which style it uses, plus optional custom `assetPacks`
- * and `libraries`. Values come from the project profile, then the user profile,
- * then these defaults; no profile file is created by Draw.
- */
-export const DEFAULT_SETTINGS = Object.freeze({ method: "text", style: "plantuml" });
-export const METHODS = Object.freeze(["text", "js"] as const);
-export const NAMED_STYLES = Object.freeze(["plantuml", "draw", "handwritten"]);
+/** Profiles override defaults field by field, with project preferences first. */
+export const DEFAULT_SETTINGS = Object.freeze({ method: "js", style: "default" });
+export const METHODS = Object.freeze(["js"] as const);
+export const NAMED_STYLES = Object.freeze(["default", "handwritten"] as const);
 /** The project profile path relative to the nearest Git root or `--project`. */
 export const PROJECT_PROFILE = ".locus/locus.draw.json";
 const LEGACY_PROJECT_PROFILE = ".locus-draw.json";
@@ -76,8 +70,8 @@ const PACK_NAME_PATTERN = /^[a-z0-9][a-z0-9_-]*$/;
 
 export const SETTINGS_HELP = [
   "[--project directory]",
-  `  Prints the effective preferences as JSON: method (${METHODS.join(" or ")}) and style (${NAMED_STYLES.join(", ")} or a .iuml path),`,
-  "  the source of each (project, user or defaults), the profile that set it, and any configured assetPacks or libraries. Defaults: method text, style plantuml.",
+  `  Prints the JavaScript style (${NAMED_STYLES.join(" or ")}), asset packs and libraries as JSON.`,
+  `  Includes the source and path of configured values. The defaults are method ${DEFAULT_SETTINGS.method} and style ${DEFAULT_SETTINGS.style}.`,
   `  Project: <project root>/${PROJECT_PROFILE}, or ${LEGACY_PROJECT_PROFILE} when it is absent.`,
   "  User: ~/.locus-draw/settings.json. The project root is the nearest directory with .git above",
   "  the current directory, or --project. Nothing is written.",
@@ -110,6 +104,21 @@ export function findProjectRootSync(start: string): string | undefined {
 }
 
 type DrawMethod = (typeof METHODS)[number];
+type DrawStyle = (typeof NAMED_STYLES)[number];
+
+function isDrawStyle(value: unknown): value is DrawStyle {
+  return NAMED_STYLES.some((style) => value === style);
+}
+
+// Old profiles could set the style independently of the method. Discard only
+// retired preferences here, without reading a file or exposing a new JS style.
+function isRetiredStyle(value: unknown): boolean {
+  if (value === "plantuml") return true;
+  if (typeof value !== "string" || isAbsolute(value) || value.includes("\0")) return false;
+  const name = basename(value);
+  return value.length > 5 && value.endsWith(".iuml") && name === name.trimStart()
+    && !/[\u0000-\u001f\u007f\u2028\u2029$%!]/u.test(name);
+}
 
 export interface AssetPackProfileEntry {
   name: string;
@@ -124,7 +133,7 @@ export interface LibraryProfileEntry {
 
 export interface DrawProfile {
   method?: DrawMethod;
-  style?: string;
+  style?: DrawStyle;
   assetPacks?: AssetPackProfileEntry[];
   libraries?: LibraryProfileEntry[];
 }
@@ -253,18 +262,12 @@ function parseProfileContent(text: string, path: string): DrawProfile {
     if (!PROFILE_KEYS.has(key))
       throw fail("SETTINGS_INVALID", pointer(key), `Unknown key ${JSON.stringify(key)}; a profile supports only method, style, assetPacks, and libraries.`, path);
   const method = Object.hasOwn(profile, "method") && "method" in profile ? profile.method : undefined;
-  const style = Object.hasOwn(profile, "style") && "style" in profile ? profile.style : undefined;
-  if (Object.hasOwn(profile, "method") && method !== "text" && method !== "js")
-    throw fail("SETTINGS_INVALID", "/method", `method must be ${METHODS.join(" or ")}.`, path);
-  if (Object.hasOwn(profile, "style")) {
-    const named = NAMED_STYLES.some((name) => name === style);
-    const file = typeof style === "string" && style.endsWith(".iuml") && style.length > 5 && !style.includes("\0") && !isAbsolute(style);
-    if (typeof style !== "string" || (!named && !file))
-      throw fail("SETTINGS_INVALID", "/style", `style must be ${NAMED_STYLES.join(" or ")}, or a .iuml path relative to the profile.`, path);
-    const problem = named ? undefined : includeNameProblem(basename(style));
-    if (problem)
-      throw fail("SETTINGS_INVALID", "/style", `The style file name ${JSON.stringify(basename(style))} cannot be included by name: ${problem}.`, path);
-  }
+  const requestedStyle = Object.hasOwn(profile, "style") && "style" in profile ? profile.style : undefined;
+  if (method !== undefined && method !== "js" && method !== "text")
+    throw fail("SETTINGS_INVALID", "/method", "method must be js.", path);
+  const style = requestedStyle === "draw" ? "default" : requestedStyle;
+  if (style !== undefined && !isDrawStyle(style) && !isRetiredStyle(style))
+    throw fail("SETTINGS_INVALID", "/style", `style must be ${NAMED_STYLES.join(" or ")}.`, path);
   const assetPacks = Object.hasOwn(profile, "assetPacks") && "assetPacks" in profile
     ? parseAssetPacks(profile.assetPacks, path)
     : undefined;
@@ -272,8 +275,8 @@ function parseProfileContent(text: string, path: string): DrawProfile {
     ? parseLibraries(profile.libraries, path)
     : undefined;
   return {
-    ...(method === "text" || method === "js" ? { method } : {}),
-    ...(typeof style === "string" ? { style } : {}),
+    ...(method === "js" ? { method } : {}),
+    ...(isDrawStyle(style) ? { style } : {}),
     ...(assetPacks !== undefined ? { assetPacks } : {}),
     ...(libraries !== undefined ? { libraries } : {}),
   };
@@ -286,9 +289,7 @@ function parseProfileContent(text: string, path: string): DrawProfile {
  * `libraries`; anything else is refused with the file's path:
  * `SETTINGS_UNREADABLE` (not a readable regular file), `SETTINGS_JSON` (not
  * JSON) or `SETTINGS_INVALID` (an unknown key or a wrong value, at its JSON
- * pointer). A style path must be relative to the profile and end in `.iuml`,
- * and its file name must work as a literal `!include` line (see
- * `includeNameProblem`), because `style add` prints that line.
+ * pointer).
  */
 export async function readProfile(path: string, { allowNonDirectoryParent = false } = {}): Promise<DrawProfile | undefined> {
   let text: string;
@@ -624,9 +625,7 @@ function mergeResolvedLevels(
     for (const level of levels) {
       const value = level.profile?.[key];
       if (value === undefined) continue;
-      const file = key === "style" && !NAMED_STYLES.some((name) => name === value)
-        ? resolve(dirname(level.path), value) : undefined;
-      return { value, source: level.source, path: level.path, ...(file ? { file } : {}) };
+      return { value, source: level.source, path: level.path };
     }
     return { value: DEFAULT_SETTINGS[key], source: "defaults" as const };
   };
@@ -696,10 +695,10 @@ function mergeResolvedLevels(
 /**
  * The effective preferences for a directory. Each value is taken from the
  * project profile, else the user profile, else {@link DEFAULT_SETTINGS}, and
- * reports its `source` and the `path` of the profile that set it; a style
- * path also gives the absolute `file` it names. `assetPacks` and `libraries`
- * merge project entries over user entries by name (including conventional
- * libraries and manifest-declared library packs) and are omitted when empty.
+ * reports its `source` and the `path` of the profile that set it.
+ * `assetPacks` and `libraries` merge project entries over user entries by name
+ * (including conventional libraries and manifest-declared library packs)
+ * and are omitted when empty.
  * `profiles` reports the active project and user paths, plus an ignored legacy
  * path when both project files exist. `project` is null outside a project.
  * Reads only.
@@ -815,11 +814,9 @@ export async function settingsMain(args: string[]) {
   return 0;
 }
 
-/** Explicit selection wins. PlantUML include styles retain their existing behavior. */
-export async function resolveBuildStyle(requested?: string): Promise<"default" | "handwritten"> {
-  if (requested !== undefined) {
-    if (requested === 'default' || requested === 'handwritten') return requested;
-    throw fail('CLI_ARGUMENT', '/style', 'Choose --style default or handwritten.');
-  }
-  return (await resolveSettings()).style.value === 'handwritten' ? 'handwritten' : 'default';
+/** An explicit style overrides both project and user preferences. */
+export async function resolveBuildStyle(requested?: string): Promise<DrawStyle> {
+  if (requested === undefined) return (await resolveSettings()).style.value;
+  if (isDrawStyle(requested)) return requested;
+  throw fail("CLI_ARGUMENT", "/style", `Choose ${NAMED_STYLES.join(" or ")} for the drawing style.`);
 }

@@ -87,12 +87,12 @@ function textLabel(x, y, text, { size = 15, color = muted, align = "left", width
 
 // Header
 scene.text(28, 16, "Authoring a diagram with Locus Draw", { size: 33, color: ink });
-scene.text(28, 61, "Start from PlantUML or JS/TS, inspect both outputs, and revise the source.", {
+scene.text(28, 61, "Choose a JavaScript starting point, export a scene and check the result.", {
   size: 18,
   color: muted,
 });
 
-// Background frame grouping the two authoring sources as the durable truth
+// Background frame grouping the two ways to compose a scene
 const sourceZoneRect = scene.rect(282, 106, 266, 376, {
   color: "#9aaeb8",
   backgroundColor: "#f8fbfc",
@@ -136,7 +136,7 @@ const diamondShape = scene.diamond(28, 218, 184, 152, {
   strokeWidth: 1.9,
   roughness: 0.6,
 });
-const diamondLabel = scene.text(48, 269, "Starting\npoint?", {
+const diamondLabel = scene.text(48, 269, "Start with\na template?", {
   width: 144,
   size: 19,
   color: amber.text,
@@ -147,29 +147,29 @@ scene.group([diamondShape, diamondLabel]);
 const startDiamond = new PlacedBlock([diamondShape, diamondLabel], boundsFor([diamondShape]))
   .withBindingTarget(diamondShape);
 
-// Upper track: PlantUML
-layout.pill(scene, 594, 112, "2. Build via CLI", {
+// Upper track: semantic template
+layout.pill(scene, 594, 112, "2. Build and export", {
   fontSize: 13,
   color: teal.stroke,
   backgroundColor: teal.soft,
   textColor: teal.text,
   cornerRadius: 8,
 });
-const pumlSource = rectCard(
+const templateSource = rectCard(
   298, 148, 234, 114,
-  "Write or reuse .puml",
-  "Keep plain PlantUML, or\nadd Draw grid and details.",
+  "Use a template",
+  "Define participants and\nmessages in a JS object.",
   teal,
 );
-const pumlBuild = rectCard(
+const templateBuild = rectCard(
   594, 148, 244, 114,
-  "Run locus-draw build",
-  "Writes scene, PNG, grid,\nand checks to a fresh dir.",
+  "Call buildDiagramSpec",
+  "Check result.ok, then call\nresult.scene.export().",
   teal,
 );
 
-// Lower track: JS/TS
-layout.pill(scene, 594, 298, "2. Export via JS / TS", {
+// Lower track: manual composition
+layout.pill(scene, 594, 298, "2. Export the scene", {
   fontSize: 13,
   color: indigo.stroke,
   backgroundColor: indigo.soft,
@@ -178,17 +178,17 @@ layout.pill(scene, 594, 298, "2. Export via JS / TS", {
 });
 const jsSource = rectCard(
   298, 334, 234, 114,
-  "Compose .mjs or .ts",
-  "Pick a strict template,\nlayout helper, or Scene.",
+  "Create a Scene",
+  "Place cards and connect\ntheir ports in JavaScript.",
   indigo,
 );
 const jsExport = rectCard(
   594, 334, 244, 114,
-  "Call Scene.export()",
-  "Exports scene, PNG, and\ndiagnostics via Chromium.",
+  "Call scene.export()",
+  "Write a scene, a PNG and\ndiagnostics together.",
   indigo,
 );
-scene.text(594, 456, "Or Scene.write() for .excalidraw only", {
+scene.text(594, 456, "Use scene.write() for the scene alone", {
   width: 266,
   size: 13.5,
   color: indigo.text,
@@ -227,7 +227,7 @@ const readyText = scene.text(922, 401, "Looks clear? Share the PNG\nand keep the
 scene.group([readyBox, readyText]);
 
 // Decision -> Authoring source connectors
-layout.connectRouted(scene, startDiamond, pumlSource, {
+layout.connectRouted(scene, startDiamond, templateSource, {
   from: "top",
   to: "left",
   path: "orthogonal",
@@ -236,7 +236,7 @@ layout.connectRouted(scene, startDiamond, pumlSource, {
   color: teal.stroke,
   strokeWidth: 1.8,
 });
-textLabel(132, 174, "Have .puml", { size: 15, color: teal.text });
+textLabel(132, 174, "Yes", { size: 15, color: teal.text });
 
 layout.connectRouted(scene, startDiamond, jsSource, {
   from: "bottom",
@@ -247,10 +247,10 @@ layout.connectRouted(scene, startDiamond, jsSource, {
   color: indigo.stroke,
   strokeWidth: 1.8,
 });
-textLabel(132, 400, "Custom layout\nor data", { size: 15, color: indigo.text });
+textLabel(132, 400, "No", { size: 15, color: indigo.text });
 
 // Source -> Build/Export connectors
-layout.connect(scene, pumlSource, pumlBuild, {
+layout.connect(scene, templateSource, templateBuild, {
   from: "right",
   to: "left",
   path: "straight",
@@ -268,10 +268,10 @@ layout.connect(scene, jsSource, jsExport, {
 });
 
 // Build/Export -> Inspection Hub connectors
-layout.connectRouted(scene, pumlBuild, inspectZone, {
+layout.connectRouted(scene, templateBuild, inspectZone, {
   from: "right",
-  to: "left",
-  path: "orthogonal",
+  to: { side: "left", slot: 0.2633 },
+  path: "straight",
   cornerRadius: 12,
   bindings: true,
   color: teal.stroke,
@@ -279,8 +279,8 @@ layout.connectRouted(scene, pumlBuild, inspectZone, {
 });
 layout.connectRouted(scene, jsExport, inspectZone, {
   from: "right",
-  to: "left",
-  path: "orthogonal",
+  to: { side: "left", slot: 0.758 },
+  path: "straight",
   cornerRadius: 12,
   bindings: true,
   color: indigo.stroke,
@@ -303,7 +303,7 @@ layout.connectRouted(scene, inspectZone, sourceZone, {
 });
 
 // Callout pill centered on the bottom feedback loop rail
-const loopText = "Needs changes? Revise source & rebuild into a fresh dir";
+const loopText = "Needs changes? Edit the script and export to a new folder.";
 const loopW = Math.ceil(measureText(loopText, { size: 14, family: 5 }).width) + 34;
 const loopCenterX = (sourceZone.bounds.centerX + inspectZone.bounds.centerX) / 2;
 const loopPill = layout.pill(scene, Math.round(loopCenterX - loopW / 2), 524, loopText, {
@@ -321,7 +321,7 @@ const loopPill = layout.pill(scene, Math.round(loopCenterX - loopW / 2), 524, lo
 scene.text(
   282,
   loopPill.bounds.bottom + 14,
-  "Source stays the truth: manual edits in .excalidraw stay on the canvas and do not sync back into .puml or JS/TS.",
+  "Keep the script for future builds. Manual edits in Excalidraw stay in the edited scene.",
   {
     width: 914,
     size: 15,

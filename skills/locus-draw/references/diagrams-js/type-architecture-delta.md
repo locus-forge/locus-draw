@@ -6,7 +6,7 @@ Which service and connection change when the indexer is replaced? Two snapshots 
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-architecture-delta.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use an [IT landscape](type-it-state.md) for one snapshot with ownership and migration status.
 
 ## Minimal source
 

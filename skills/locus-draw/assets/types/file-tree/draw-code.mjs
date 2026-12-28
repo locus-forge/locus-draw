@@ -36,7 +36,7 @@ const tree = layout.indentedTree(scene, {
             { id: "primitives-ts", name: "primitives.ts", kind: "file" },
           ],
         },
-        { id: "plantuml-transfer", name: "plantuml-transfer/", kind: "folder", highlighted: true },
+        { id: "html", name: "html/", kind: "folder", highlighted: true },
       ],
     },
     {
@@ -83,7 +83,7 @@ layout.calloutRail(scene, [
     anchor: tree.rows["cli-entry"].anchorBlock,
     number: 2,
     title: "CLI entry point",
-    body: "Executable entry compiled into dist/bin/ for build and settings.",
+    body: "Starts the CLI for settings, assets and diagram examples.",
   },
   {
     id: "note-3",
@@ -94,24 +94,24 @@ layout.calloutRail(scene, [
   },
   {
     id: "note-4",
-    anchor: tree.rows["plantuml-transfer"].anchorBlock,
+    anchor: tree.rows["html"].anchorBlock,
     number: 4,
-    title: "PlantUML transfer",
-    body: "Converts PlantUML layouts into editable Excalidraw scenes.",
+    title: "Interactive HTML",
+    body: "Renders scenes and details as self-contained HTML views.",
   },
   {
     id: "note-5",
     anchor: tree.rows["skill-md"].anchorBlock,
     number: 5,
     title: "Agent routing card",
-    body: "Guides agents from reader question to diagram type and route.",
+    body: "Guides agents from a reader’s question to a diagram type.",
   },
   {
     id: "note-6",
     anchor: tree.rows["build-catalog"].anchorBlock,
     number: 6,
     title: "Catalog generator",
-    body: "Builds the offline comparison catalog from shipped references.",
+    body: "Builds the diagram catalog from guides and examples.",
   },
 ], { x: railX, y: tree.block.bounds.top, width: 420, minGap: 12, bindings: true, showPathPill: false });
 

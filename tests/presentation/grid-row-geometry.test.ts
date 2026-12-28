@@ -1,6 +1,6 @@
 import {beforeAll, expect, it} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {parsePlantumlSource, buildWithDefaultRouting, toDrawing} from '../../src/source/index.js';
+import {parseDiagramSourceText, type DiagramSource, buildWithDefaultRouting, toDrawing} from '../../src/source/index.js';
 import {buildScene} from '../../src/scene/index.js';
 import {drawingModel} from '../../src/scene/input.js';
 import {createLayoutRuntime} from '../../src/graph-layout/engines-node.js';
@@ -73,9 +73,9 @@ it('preserves undeclared global growth beyond 64 units for an indivisible captio
   expect(arrow(scene).points).toHaveLength(2);
 });
 
-const readingClub = readFileSync(new URL('../fixtures/grid-row/reading-club.puml', import.meta.url), 'utf8');
-const publicScene = async (text: string) => {
-  const {result, diagnostics} = await buildWithDefaultRouting(parsePlantumlSource(text).source,
+const readingClub = parseDiagramSourceText(readFileSync(new URL('../fixtures/grid-row/reading-club.json', import.meta.url), 'utf8'));
+const publicScene = async (input: DiagramSource) => {
+  const {result, diagnostics} = await buildWithDefaultRouting(input,
     source => buildScene(toDrawing(source), {runtime}));
   expect(diagnostics).toEqual([]);
   return result;
@@ -97,25 +97,23 @@ it('keeps a public reading-club row above 5:1 straight without moving overlappin
   horizontalArrows(scene);
 });
 it('minimally shifts the shared short neighbour once for a public three-card row', async () => {
-  const description = Array(60).fill('p1').join('\\n');
-  const extra = `Component(index, "Book index", "Ready", "${description}")
-LM_Cell(index, 0, 2)
-Rel(discussion, index, "then")`;
-  const text = readingClub.replace('@enduml', `${extra}\n@enduml`);
-  const scene = await publicScene(text);
+  const source = structuredClone(readingClub);
+  if (source.layout.mode !== 'grid') throw new Error('Expected a grid fixture.');
+  source.nodes.push({ id: 'index', kind: 'component', label: 'Book index', technology: 'Ready', body: Array(60).fill('p1').join('\n') });
+  source.layout.cells.index = [0, 2];
+  source.relations!.push({ id: 'discussion-index', from: 'discussion', to: 'index', label: 'then' });
+  const scene = await publicScene(source);
   const tall = scene.layout.boxes.get('index')!, short = scene.layout.boxes.get('discussion')!;
   expect(tall.height / short.height).toBeGreaterThan(9);
   expect(short.y - tall.y).toBeCloseTo(tall.height * 0.1 - short.height * 0.9, 6);
   horizontalArrows(scene);
-  const reversed = text.replace('Rel(notes, discussion, "next")', '').replace('Rel(discussion, index, "then")',
-    'Rel(discussion, index, "then")\nRel(notes, discussion, "next")');
-  const again = await publicScene(reversed);
+  const again = await publicScene({ ...source, relations: source.relations!.toReversed() });
   for (const [id, box] of scene.layout.boxes) expect(again.layout.boxes.get(id)!.y).toBe(box.y);
   horizontalArrows(again);
 });
 
 it.each(['unlinked', 'ports', 'waypoints'])('retains top alignment for %s tall/short neighbours', kind => {
-  const model = drawingModel(toDrawing(parsePlantumlSource(readingClub).source));
+  const model = drawingModel(toDrawing(readingClub));
   const edge = model.edges[0];
   if (kind === 'unlinked') model.edges = [];
   if (kind === 'ports') model.layout.presentation!.relations[edge.id].ports = {from:{side:'right',at:0.5}};
@@ -126,7 +124,7 @@ it.each(['unlinked', 'ports', 'waypoints'])('retains top alignment for %s tall/s
 });
 
 it('preserves the explicit straight diagonal slot for a long indivisible public-source caption', () => {
-  const source = structuredClone(parsePlantumlSource(readingClub).source);
+  const source = structuredClone(readingClub);
   source.layout = {mode:'explicit', positions:{notes:{x:80,y:80},discussion:{x:976,y:80}}};
   source.relations[0].shape = 'straight';
   source.relations[0].label = 'ABCDEFGHIJKLMNOPQRST';

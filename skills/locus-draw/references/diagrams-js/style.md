@@ -17,8 +17,6 @@ font: `scene.text()` still defaults to Excalifont. For a configured or requested
 plain appearance, use `style: "default"`, pass `family: 2` to every text call,
 and use clean shapes as described below. If a template fixes its own typography,
 use `Scene` composition to honor the font choice before measuring the layout.
-For other selected appearances, customize the script below. A PlantUML `.iuml`
-file cannot style a JS scene directly; reproduce the requested appearance in JS.
 
 With `Scene`, choose typography, card appearance and connector appearance
 independently. Use one set of settings for the diagram and override individual
@@ -38,7 +36,7 @@ that preserves the request, and agree a required split. For a pannable canvas,
 keep text readable at working zoom and let the canvas grow in both dimensions
 without stacking or splitting requested adjacent groups.
 
-For a PlantUML-like appearance, start with clean strokes (`roughness = 0`)
+For crisp lines, start with clean strokes (`roughness = 0`)
 and the [visual grammar of the view](../composition-types/view-conventions.md). Excalifont can change the
 typeface while preserving the shapes and layout. On custom C4 cards, use
 `scene.text()` with `align: "center"` and the measured inner card width.

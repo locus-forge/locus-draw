@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build the export page that `locus-draw build` serves, so the installed CLI
+// Build the Excalidraw export page so an installed JavaScript application
 // needs neither Vite nor the browser-side npm dependencies at run time.
 // Run after `tsc`: the page entry is the compiled dist/standalone/browser/browserClient.js.
 import { appendFile, cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -24,15 +24,13 @@ if (!existsSync(join(entryDir, "browserClient.js")))
   throw new Error("Compile the package with tsc before building the export page.");
 
 // Serve the pinned editor’s font subsets locally, including the default JS typeface Excalifont.
-const { prepareLayoutAssets } = await import(join(root, "dist/graph-layout/prepare-assets.js"));
 const publicDir = await mkdtemp(join(tmpdir(), "locus-draw-client-public-"));
 const html = join(entryDir, "client.html");
 try {
-  await prepareLayoutAssets(join(publicDir, "layout-runtime"));
   await cp(join(excalidrawRoot, "dist/prod/fonts"), join(publicDir, "fonts"), { recursive: true });
   await cp(join(root, "src/standalone/Excalifont-LICENSE.txt"), join(publicDir, "fonts/Excalifont/LICENSE.txt"));
   await writeFile(html,
-    '<!doctype html><meta charset="utf-8"><title>Locus Draw build</title>\n'
+    '<!doctype html><meta charset="utf-8"><title>Locus Draw export</title>\n'
     + '<script type="module" src="./browserClient.js"></script>\n');
   await build({
     configFile: false,
@@ -70,8 +68,6 @@ try {
         onwarn(warning, warn) {
           if (warning.code !== "MODULE_LEVEL_DIRECTIVE") warn(warning);
         },
-        // Keep the LGPL library in its own replaceable file next to its licence.
-        output: { manualChunks: (id) => (id.includes("/node_modules/libavoid-js/") ? "libavoid" : undefined) },
       },
     },
   });

@@ -2,8 +2,8 @@ import { Scene, SCENE_EPOCH, assertNativeBindings, layout } from "@locus-forge/l
 
 const scene = new Scene({ seed: 42, now: SCENE_EPOCH, background: "#FFFFFF", style: "handwritten" });
 
-scene.text(0, 0, "From code to editable diagrams", { size: 36, color: "#19333C" });
-scene.text(0, 52, "Keep the source. Rebuild the scene. Share the PNG.", { size: 21, color: "#4E6972" });
+scene.text(0, 0, "From JavaScript to editable diagrams", { size: 36, color: "#19333C" });
+scene.text(0, 52, "Edit the script once. Rebuild every view from the same scene.", { size: 21, color: "#4E6972" });
 
 function card(x, y, width, height, title, description, fill, border, ink = "#19333C") {
   const box = scene.rect(x, y, width, height, {
@@ -15,12 +15,12 @@ function card(x, y, width, height, title, description, fill, border, ink = "#193
   return scene.group([box, heading, body]).withBindingTarget(box);
 }
 
-const text = card(0, 120, 350, 140, "PlantUML", "Reuse a plain .puml source.\nKeep its PlantUML layout.", "#ECF6F3", "#39796D");
-const extended = card(0, 300, 350, 166, "PlantUML + Draw", "LM_Details(...)\nLM_Sources(...)\nGrid placement and context.", "#ECF6F3", "#39796D");
-const code = card(0, 506, 350, 166, "JavaScript / TypeScript", "Default without a preference.\nBuild from data or templates.\nUse the Scene API.", "#ECF6F3", "#39796D");
-const draw = card(455, 308, 284, 174, "Locus Draw", "Compose, place and style.\nBuild editable elements.\nRender with Excalidraw.", "#FFF3BF", "#A67C00");
-const editable = card(829, 230, 316, 140, "Editable Excalidraw", "Open the .excalidraw file.\nRefine shapes and labels.", "#F0F3FA", "#606F98");
-const image = card(829, 440, 316, 140, "PNG for sharing", "Embed in docs and reports.\nRender the same scene.", "#F0F3FA", "#606F98");
+const data = card(0, 118, 336, 138, "Project data", "Read the facts from a file\nor declare them in code.", "#ECF6F3", "#39796D");
+const code = card(0, 302, 336, 138, "JavaScript source", "Use a template or compose\ncards and arrows directly.", "#ECF6F3", "#39796D");
+const draw = card(433, 195, 290, 165, "Locus Draw", "Build a Scene with\neditable objects and\nbound connectors.", "#FFF3BF", "#A67C00");
+const editable = card(820, 110, 322, 104, "Editable scene", "Open it in Excalidraw.", "#F0F3FA", "#606F98");
+const image = card(820, 248, 322, 104, "PNG or SVG", "Embed it in a document.", "#F0F3FA", "#606F98");
+const viewer = card(820, 386, 322, 104, "Interactive HTML", "Explore the diagram offline.", "#F0F3FA", "#606F98");
 
 function connect(from, to, fromSlot, toSlot) {
   const { arrow } = layout.connectRouted(scene, from, to, {
@@ -31,10 +31,10 @@ function connect(from, to, fromSlot, toSlot) {
   arrow.roughness = 1;
 }
 
-connect(text, draw, 0.5, 0.2);
-connect(extended, draw, 0.5, 0.5);
-connect(code, draw, 0.5, 0.8);
-connect(draw, editable, 0.25, 0.5);
-connect(draw, image, 0.75, 0.5);
+layout.connect(scene, data, code, { from: "bottom", to: "top", path: "straight", color: "#4E6972", bindings: true });
+connect(code, draw, 0.5, 0.5);
+connect(draw, editable, 0.2, 0.5);
+connect(draw, image, 0.5, 0.5);
+connect(draw, viewer, 0.8, 0.5);
 assertNativeBindings(scene.elements);
 await scene.export(process.argv[2] ?? "out/draw-overview");

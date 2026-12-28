@@ -5,14 +5,14 @@ import { PNG } from "pngjs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Scene } from "../../src/authoring/scene.js";
 import { BrowserLaunchError, browserCandidates } from "../../src/standalone/node/browsers.js";
-import { withExportPage } from "../../src/standalone/node/exportSession.js";
+import { exportWithChromium } from "../../src/standalone/node/exportSession.js";
 
 vi.mock(import("../../src/standalone/node/browsers.js"), async original => {
   const browsers = await original();
   return { ...browsers, browserCandidates: vi.fn(browsers.browserCandidates) };
 });
 vi.mock(import("../../src/standalone/node/exportSession.js"), async original => ({
-  ...await original(), withExportPage: vi.fn((await original()).withExportPage),
+  ...await original(), exportWithChromium: vi.fn((await original()).exportWithChromium),
 }));
 
 let root: string;
@@ -35,7 +35,7 @@ it("renders concurrent browserless PNG and outlined SVG exports with embedded fo
   const before = s.toJson();
   vi.stubEnv("CHROMIUM_PATH", join(root, "broken"));
   await Promise.all([render(s, "a"), render(s, "b")]);
-  expect(withExportPage).not.toHaveBeenCalled();
+  expect(exportWithChromium).not.toHaveBeenCalled();
   expect(browserCandidates).not.toHaveBeenCalled();
   expect(s.toJson()).toEqual(before);
   const a = await readFile(join(root, "a/scene.png"));
@@ -128,10 +128,10 @@ it("selects resvg only for auto with no browser or a failed automatic launch", a
   vi.mocked(browserCandidates).mockResolvedValueOnce([]);
   await s.export(join(root,"absent"));
   expect((await report("absent")).checks.renderer).toBe("resvg");
-  vi.mocked(withExportPage).mockRejectedValueOnce(new BrowserLaunchError("cannot start"));
+  vi.mocked(exportWithChromium).mockRejectedValueOnce(new BrowserLaunchError("cannot start"));
   await s.export(join(root,"fallback"));
   expect((await report("fallback")).diagnostics[0].code).toBe("BROWSER_FALLBACK_TO_RESVG");
-  vi.mocked(withExportPage).mockRejectedValueOnce(new Error("restore failed"));
+  vi.mocked(exportWithChromium).mockRejectedValueOnce(new Error("restore failed"));
   await expect(s.export(join(root,"refuse"))).rejects.toThrow("restore failed");
   vi.mocked(browserCandidates).mockResolvedValueOnce([]);
   await expect(s.export(join(root,"forced"), { renderer: "chromium" })).rejects.toThrow(/No compatible/);

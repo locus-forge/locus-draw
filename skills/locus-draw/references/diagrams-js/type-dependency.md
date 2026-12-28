@@ -6,7 +6,7 @@ Which libraries share a dependency and where is the build cycle? Directed graph 
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-dependency.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [sequence](type-sequence.md) to show when a client calls a dependency or a [schedule network](type-schedule-network.md) for task durations.
 
 ## Minimal source
 

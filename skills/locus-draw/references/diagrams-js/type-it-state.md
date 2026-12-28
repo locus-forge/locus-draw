@@ -6,7 +6,7 @@ Which team still owns a live legacy service, and what shared dependency would a 
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-it-state.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use an [architecture delta](type-architecture-delta.md) to separate the current estate from a proposed change.
 
 ## Minimal source
 

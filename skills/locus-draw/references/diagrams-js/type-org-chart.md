@@ -6,7 +6,7 @@ Who manages the support teams, and where should an incident be escalated? Direct
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-org-chart.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [task tree](type-task-tree.md) for work breakdown or a [swimlane](type-swimlane.md) for responsibility at each step.
 
 ## Minimal source
 

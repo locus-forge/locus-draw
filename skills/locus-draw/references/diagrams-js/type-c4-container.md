@@ -37,6 +37,6 @@ scene.write("containers.excalidraw");
 
 ## Limits
 
-Manual composition keeps the dashed system boundary, role text, bound connectors, and store silhouette under your control. For a cylinder, group a closed body, curved rim and centered text with an invisible rectangular binding target. Check the label clearance after changing the text. The [PlantUML route](../diagrams-plantuml/type-c4-container.md) lays out the boundary automatically.
+Manual composition keeps the dashed system boundary, role text, bound connectors, and store silhouette under your control. For a cylinder, group a closed body, curved rim and centered text with an invisible rectangular binding target. Check the label clearance after changing the text.
 
 The [opt-in container template](semantic-templates.md#c4container-internal-structure) accepts two to six internal containers in fixed positions. Its editable arrows are unbound and its cards have template styling. When an icon is explicitly needed on those cards, pass `AssetRegistry.bundled("tech")` and the exact bare ID `database-sql` for SQL storage. No lookup is needed.

@@ -2,7 +2,7 @@ import { rm } from "node:fs/promises";
 import type { ExcalidrawSceneObject } from "../../authoring/scene.js";
 import { DrawSourceError } from "../../source/errors.js";
 import { BrowserLaunchError } from "./browsers.js";
-import { withExportPage, type BrowserOptions } from "./exportSession.js";
+import { exportWithChromium, type BrowserOptions } from "./exportSession.js";
 import { publish } from "./publish.js";
 
 interface ExportOptions extends BrowserOptions {
@@ -19,11 +19,7 @@ async function render(scene: ExcalidrawSceneObject, { chromiumPath, timeoutMs = 
   let startupFailed = false;
   if (renderer !== "resvg") {
     try {
-      return await withExportPage({ chromiumPath, timeoutMs, entry: "__drawExport" }, async (call, browser) => {
-        const result = await call({ scene, svg });
-        return { ...result, png: Buffer.from(result.png, "base64"),
-          checks: { ...result.checks, renderer: "chromium", browserSource: browser.source } };
-      });
+      return await exportWithChromium({ scene, svg }, { chromiumPath, timeoutMs });
     } catch (error) {
       if (chromiumPath !== undefined || renderer !== "auto") throw error;
       if (error instanceof BrowserLaunchError) startupFailed = true;

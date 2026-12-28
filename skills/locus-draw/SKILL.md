@@ -1,12 +1,12 @@
 ---
 name: locus-draw
-description: "Create editable Excalidraw scenes, PNG/SVG images, and interactive HTML/SVG views from PlantUML or JS/TS. Reuse SVGs in scenes. Use for C4 architecture, flowcharts, processes, sequences, ERDs, state machines, trees, and schedules; not live UI, CAD, or slide decks."
+description: "Draw C4 architecture, UML classes, sequences, workflows, data models, charts, trees, and schedules in JavaScript. Create editable Excalidraw scenes, PNG or SVG images, and interactive HTML views. Reuse SVGs in scenes."
 ---
 
 # Locus Draw
 
 Draw creates editable diagrams. UI runtimes, CAD, slide files and video are out of scope.
-Manual scene edits stay in the export. Save a copy before rebuilding.
+Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in the export. Save a copy before rebuilding.
 
 ## Instructions
 
@@ -34,23 +34,21 @@ Manual scene edits stay in the export. Save a copy before rebuilding.
    - **Result** Reading path, shared identities, visual evidence and scope per diagram.
    - **Next** Proceed to 3 or return to 1 for missing evidence.
 
-3. **Select the authoring route.** For native PlantUML skip Draw setup. Otherwise run `npx --no-install locus-draw settings` in the consuming project once Draw is available.
-   Resolve method and style independently. Respect explicit requests, then project and user settings. Default to JS and handwritten with the auto-layout exception in settings.
+3. **Prepare the JavaScript source.** Run `npx --no-install locus-draw settings` in the consuming project once Draw is available.
+   Respect explicit style requests, then project and user settings. When neither sets the style, use `handwritten`.
    Save preferences only on request. For relevant libraries use `npx --no-install locus-draw library show <name> --json` and read `guidancePath` when present.
    Prefer trusted components, themes and packs. Discovery never authorizes importing untrusted modules.
    - **Read** When Draw is missing → [installation](references/setup/installation.md) → Resolve the package in the consuming project.
-   - **Read** For Draw preferences → [settings](references/setup/settings.md) → Apply overrides and the route-fit rules.
-   - **Read** For `LM_*` calls or schema-v1 JSON → [legacy sources](references/legacy/index.md) → Preserve their route. Comment-only details remain ordinary PlantUML.
-   - **Read** For PlantUML → [transfer or native](references/diagrams-plantuml/authoring.md) → Check type limits and preserve the composition.
-   - **Read** For JS/TS or interactive HTML/SVG → [authoring](references/diagrams-js/authoring.md) → Use a fitting template or Scene. Check HTML export and SVG reuse where relevant.
-   - **Result** Supported method, style and deliverables.
-   - **Next** Go to 4. Seek agreement before losing required facts or changing scope. For native PlantUML, render directly and go to 5.
+   - **Read** For Draw preferences → [settings](references/setup/settings.md) → Set the style before measuring.
+   - **Read** For JavaScript or interactive HTML/SVG → [authoring](references/diagrams-js/authoring.md) → Use a fitting template or Scene. Check HTML export and SVG reuse where relevant.
+   - **Result** JavaScript source plan, style and deliverables.
+   - **Next** Go to 4. Seek agreement before losing required facts or changing scope.
 
-4. **Compose and build.** Follow the selected route. Check for automatic credits before adding a visible caption.
+4. **Compose and build.** Run the `.mjs` module in the consuming project. Check for automatic credits before adding a visible caption.
    Keep symbols, guards and IDs. Measure the longest label. Omit redundant titles, page counts and frames that only name the host.
    - **Read** For new or substantially changed sources → [record the choice](references/explanations/index.md#source-record) → Add source comments.
    - **Read** For unfamiliar icons → [icon catalog](references/setup/icon-catalog.md) → Check known IDs before a narrow English search.
-   - **Read** For the chosen route → [authoring guides](references/index.md#choose-an-authoring-method) → Apply layout, style and output checks for that route.
+   - **Read** For composition → [layout](references/diagrams-js/layout.md) → Measure and connect real handoffs.
    - **Read** For shared components, changing data or JS over 150 nonblank lines → [module split](references/diagrams-js/modular-architecture.md) → Keep data and rendering separate.
    - **Read** Before promising a large PNG → [raster limits](references/composition-types/reader-checks.md#raster-export-limits) → Check dimensions and area at 1×.
    - **Result** Requested scenes and exports, plus build diagnostics.

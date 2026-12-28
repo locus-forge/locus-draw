@@ -6,7 +6,7 @@ Which work is blocked or at the work-in-progress limit? Dated snapshot with WIP 
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-kanban.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [Gantt chart](type-gantt.md) for planned dates or a [swimlane](type-swimlane.md) to explain handoffs.
 
 ## Minimal source
 

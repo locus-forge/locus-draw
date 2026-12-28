@@ -56,19 +56,16 @@ afterEach(() => {
 });
 
 describe("diagram catalog generation", () => {
-  it("eliminates manual Russian sidecar and reproduces docs/catalog byte for byte", async () => {
-    expect(existsSync(join(REPO_ROOT, "scripts/skill-catalog/descriptions.ru.json"))).toBe(false);
-
+  it("reproduces the JS catalog from the installed examples and reader guides", async () => {
     const outDir = temporaryRoot();
     const first = await generateDocsCatalog({ root: REPO_ROOT, outDir });
     const secondOutDir = temporaryRoot();
     await generateDocsCatalog({ root: REPO_ROOT, outDir: secondOutDir });
 
     expect(first.counts.categories).toBe(55);
-    expect(first.counts.plantumlRoutes).toBe(49);
     expect(first.counts.jsRoutes).toBe(58);
-    expect(first.counts.commonCases).toBeGreaterThanOrEqual(8);
-    expect(first.counts.renderers).toBe(3);
+    expect(first.counts.commonCases).toBeGreaterThanOrEqual(11);
+    expect(first.counts.renderers).toBe(2);
     expect(first.counts.libraries).toBeGreaterThanOrEqual(1);
     expect(first.counts.customPacks).toBeGreaterThanOrEqual(5);
 
@@ -95,19 +92,25 @@ describe("diagram catalog generation", () => {
       expect(cat.readerQuestion.trim().length, `${cat.key} readerQuestion`).toBeGreaterThan(10);
       expect(cat.whenToUse.trim().length, `${cat.key} whenToUse`).toBeGreaterThan(10);
       expect(existsSync(join(REPO_ROOT, cat.primaryPngPath)), `${cat.key} primaryPngPath`).toBe(true);
+      expect(cat.routes).toEqual(["js"]);
       for (const example of cat.examples) {
-        for (const route of ["plantuml", "js"] as const) {
-          if (!example[route]) continue;
-          expect(existsSync(join(REPO_ROOT, example[route].guidePath))).toBe(true);
-          expect(existsSync(join(REPO_ROOT, example[route].sourcePath))).toBe(true);
-          expect(existsSync(join(REPO_ROOT, example[route].pngPath))).toBe(true);
-          expect(existsSync(join(REPO_ROOT, example[route].scenePath))).toBe(true);
+        expect(Object.keys(example).sort()).toEqual(["js", "label", "slug"]);
+        expect(example.js.sourcePath).toBe(`skills/locus-draw/assets/types/${example.slug}/draw-code.mjs`);
+        expect(example.js.guidePath).toBe(`skills/locus-draw/references/diagrams-js/type-${example.slug}.md`);
+        for (const path of ["guidePath", "sourcePath", "pngPath", "scenePath", "pagePath"]) {
+          expect(existsSync(join(REPO_ROOT, example.js[path])), example.js[path]).toBe(true);
         }
+        expect(example.js.command).toContain(`node "$skill_dir/assets/types/${example.slug}/draw-code.mjs"`);
       }
     }
+    const types = catalog.categories.flatMap((cat) => cat.examples);
+    expect(types).toHaveLength(59);
+    expect(new Set(types.map((example) => example.js.sourcePath)).size).toBe(58);
+    expect(types.filter((example) => example.slug === "pyramid").map((example) => example.label))
+      .toEqual(["Ranked pyramid", "Quantitative funnel"]);
 
     const roadmap = catalog.categories.find((c: { key: string }) => c.key === "roadmap-tree");
-    expect(roadmap.apiHints).toEqual(expect.arrayContaining(["layout.roadmapTree", "@startmindmap"]));
+    expect(roadmap.apiHints).toContain("layout.roadmapTree");
 
     const fileTree = catalog.categories.find((c: { key: string }) => c.key === "file-tree");
     expect(fileTree).toBeDefined();
@@ -126,9 +129,11 @@ describe("diagram catalog generation", () => {
         "slim-annotated-tree",
         "wbs-task-tree",
         "windowed-badges",
+        "minimal-js",
+        "fragment",
+        "reuse",
       ]),
     );
-    expect(commonKeys).not.toContain("measure");
 
     for (const cc of catalog.commonCases) {
       expect(cc.name.trim().length, `${cc.key} name`).toBeGreaterThan(2);
@@ -136,11 +141,16 @@ describe("diagram catalog generation", () => {
       expect(existsSync(join(REPO_ROOT, cc.guidePath)), `${cc.key} guidePath`).toBe(true);
       expect(existsSync(join(REPO_ROOT, cc.sourcePath)), `${cc.key} sourcePath`).toBe(true);
       expect(existsSync(join(REPO_ROOT, cc.pngPath)), `${cc.key} pngPath`).toBe(true);
-      if (cc.group === "Compatibility starters") expect(cc.scenePath).toBeUndefined();
+      expect(cc.sourcePath).toMatch(/\.mjs$/);
+      if (cc.group === "Starter") expect(cc.scenePath).toBeUndefined();
       else expect(existsSync(join(REPO_ROOT, cc.scenePath)), `${cc.key} scenePath`).toBe(true);
       expect(cc.description.endsWith(":")).toBe(false);
     }
 
+    const reuse = catalog.commonCases.find((cc) => cc.key === "reuse");
+    expect(reuse.supportsHtmlExport).toBe(true);
+    expect(reuse.apiHints).toContain("scene.embedSvgData");
+    expect(catalog.renderers.map((renderer) => renderer.key)).toEqual(["html-svg", "excalidraw-export"]);
     const htmlRenderer = catalog.renderers.find((r: { key: string }) => r.key === "html-svg");
     expect(htmlRenderer).toBeDefined();
     expect(htmlRenderer.summary.endsWith(":")).toBe(false);
@@ -206,7 +216,7 @@ describe("diagram catalog generation", () => {
     for (const rel of [
       "skills/locus-draw/references/composition-types/index.md",
       "skills/locus-draw/references/diagrams-js/type-file-tree.md",
-      "skills/locus-draw/references/diagrams-plantuml/type-sequence.md",
+      "docs/catalog/types/sequence.md",
       "skills/locus-draw/references/diagrams-js/tree-authoring.md",
       "skills/locus-draw/references/diagrams-js/authoring.md",
       "scripts/skill-catalog/docs-catalog.html",
@@ -271,17 +281,15 @@ describe("diagram catalog generation", () => {
     ).rejects.toThrow(/generated content is stale/i);
   });
 
-  it("supports standalone pure-Node offline bundle generation without PlantUML", async () => {
+  it("embeds every JS example, preview, exported SVG and available scene for offline use", async () => {
     const outDir = temporaryRoot("diagram-catalog-standalone-");
     const outFile = join(outDir, "catalog-offline.html");
     const result = await generateStandaloneCatalog({
       root: REPO_ROOT,
       outputPath: outFile,
-      withPlantuml: false,
     });
 
     expect(result.output).toBe(outFile);
-    expect(result.withPlantuml).toBe(false);
     const html = readFileSync(outFile, "utf8");
     expect(html).toContain('<html lang="en">');
     expect(html).toContain("Locus Draw Diagram Catalog");
@@ -299,26 +307,30 @@ describe("diagram catalog generation", () => {
     expect(catalog).toEqual(readCatalogBlock(docs, "catalog-data"));
     const resources = readCatalogBlock(html, "catalog-resources");
     const local = readCatalogBlock(docs, "catalog-resources");
-    expect(local).toMatchObject({ mode: "docs", urls: {}, texts: {}, native: {} });
+    expect(local).toMatchObject({ mode: "docs", urls: {}, texts: {} });
     expect(resources.mode).toBe("standalone");
-    expect(resources.native).toEqual({});
     expect(resources.icons).toEqual(local.icons);
     const original = (path: string) => readFileSync(join(REPO_ROOT, path), "utf8").replace(/\r\n?/g, "\n");
     const bytes = (path: string) => Buffer.from(resources.urls[path].split(",")[1], "base64");
 
-    const routes = catalog.categories.flatMap((category) => category.examples.flatMap(
-      (example) => [example.plantuml, example.js].filter(Boolean),
-    ));
-    for (const entry of [...routes, ...catalog.commonCases]) {
+    const examples = catalog.categories.flatMap((category) => category.examples.map((example) => example.js));
+    for (const entry of [...examples, ...catalog.commonCases]) {
       expect(resources.texts[entry.sourcePath], entry.sourcePath).toBe(original(entry.sourcePath));
       expect(bytes(entry.pngPath).equals(readFileSync(join(REPO_ROOT, entry.pngPath))), entry.pngPath).toBe(true);
       if (entry.scenePath) {
         expect(bytes(entry.scenePath).toString(), entry.scenePath).toBe(original(entry.scenePath));
       }
-      if (entry.pagePath) expect(resources.guides[entry.pagePath]).toContain("<h1");
+      if (entry.svgPath) expect(bytes(entry.svgPath).toString()).toBe(original(entry.svgPath));
+      if (entry.pagePath) {
+        const guide = resources.guides[entry.pagePath];
+        expect(guide).toContain("<h1");
+        expect(guide).toContain('<tr><th scope="row">1');
+        expect(guide).not.toContain("| Lines |");
+      }
     }
-    expect(catalog.commonCases.filter((item) => !item.scenePath)).toHaveLength(5);
-    for (const entry of [...routes, ...catalog.commonCases, ...catalog.renderers]) {
+    expect(catalog.commonCases.filter((item) => !item.scenePath).map((item) => item.key)).toEqual(["minimal-js"]);
+    expect(catalog.commonCases.filter((item) => item.svgPath).map((item) => item.key)).toEqual(["fragment", "reuse"]);
+    for (const entry of [...examples, ...catalog.commonCases, ...catalog.renderers]) {
       expect(resources.texts[entry.guidePath]).toBe(original(entry.guidePath));
       if (entry.guideAnchor) expect(resources.guides[entry.guidePath]).toContain(`data-section="${entry.guideAnchor}"`);
     }
@@ -383,12 +395,13 @@ describe("diagram catalog generation", () => {
     const path = join(root, "docs/catalog/types/c4-context.md");
     const original = readFileSync(path, "utf8");
     for (const broken of [
-      original.replace("### JavaScript build", "### JavaScript build\n\n### Duplicate build"),
+      original.replace("## JavaScript build", "## JavaScript build\n\n## Duplicate build"),
+      original.replace('node "$skill_dir/', 'echo "$skill_dir/'),
       original.replace("[Scene]", "[Missing]"),
-      original.replace(/^\| 1 (?:.*)$/m, ""),
+      original.replace(/^\| 1(?:[–-]\d+)? \| .*$/m, ""),
       original.replace("draw-code.png", "missing.png"),
-      original.replace(/(\!\[[^\n]+?plantuml\.png\)) \| (\!\[[^\n]+?draw-code\.png\))/, "$2 | $1"),
-      original.replace("diagrams-plantuml/type-c4-context.md", "diagrams-js/type-c4-context.md"),
+      original.replace(/^!\[C4 Context\].*$/m, "$&\n\n$&"),
+      original.replace("diagrams-js/type-c4-context.md", "diagrams-js/type-c4-component.md"),
     ]) {
       expect(broken).not.toEqual(original);
       writeFileSync(path, broken);
@@ -396,19 +409,22 @@ describe("diagram catalog generation", () => {
     }
   });
 
-  it("rejects bad route links in composition-types/index.md and undeclared type pages on disk", async () => {
-    const badRouteRoot = createFixtureCheckout();
-    const indexPath = join(badRouteRoot, "skills/locus-draw/references/composition-types/index.md");
+  it("rejects broken type links, duplicate declarations and undeclared technical pages", async () => {
+    const badTypeRoot = createFixtureCheckout();
+    const indexPath = join(badTypeRoot, "skills/locus-draw/references/composition-types/index.md");
     const original = readFileSync(indexPath, "utf8");
     for (const broken of [
-      original.replace("../diagrams-plantuml/type-c4-context.md", "../diagrams-js/type-c4-context.md"),
-      original.replace("../diagrams-plantuml/type-c4-context.md", "plantuml/type-c4-context.md"),
-      original.replace("../diagrams-js/type-c4-context.md", "../diagrams-plantuml/type-c4-context.md"),
+      original.replace("../diagrams-js/type-c4-context.md", "diagrams-js/type-c4-context.md"),
+      original.replace("../diagrams-js/type-c4-context.md", "../diagrams-js/authoring.md"),
+      original.replace("../diagrams-js/type-c4-context.md", "../other/type-c4-context.md"),
     ]) {
       expect(broken).not.toEqual(original);
       writeFileSync(indexPath, broken, "utf8");
-      await expect(collectCatalogData({ root: badRouteRoot })).rejects.toThrow(/Unexpected route link/);
+      await expect(collectCatalogData({ root: badTypeRoot })).rejects.toThrow(/Unexpected type link/);
     }
+
+    writeFileSync(indexPath, original.replace("type-c4-context.md", "type-c4-component.md"));
+    await expect(collectCatalogData({ root: badTypeRoot })).rejects.toThrow(/Duplicate diagram type/);
 
     const extraTypeRoot = createFixtureCheckout();
     writeFileSync(
@@ -417,30 +433,39 @@ describe("diagram catalog generation", () => {
       "utf8",
     );
     await expect(collectCatalogData({ root: extraTypeRoot })).rejects.toThrow(
-      /Route reference mismatch for js/,
+      /Type reference mismatch/,
     );
   });
 
+  it("rejects orphaned assets, walkthroughs and generated files after removing an example", async () => {
+    const root = createFixtureCheckout();
+    const extra = join(root, "skills/locus-draw/assets/types/sequence/unused.source");
+    writeFileSync(extra, "Old source");
+    await expect(collectCatalogData({ root })).rejects.toThrow(/Unassociated skill asset .*unused.source/);
+    rmSync(extra);
+    for (const file of ["types/unused.md", "unused.html"]) {
+      const path = join(root, "docs/catalog", file);
+      writeFileSync(path, "Unlisted content");
+      await expect(collectCatalogData({ root })).rejects.toThrow(/Unassociated catalog file .*unused/);
+      rmSync(path);
+    }
+  });
+
   it("parses CLI modes and runs --check cleanly via subprocess", async () => {
-    expect(parseCatalogArgs(["--docs"])).toMatchObject({ mode: "docs", withPlantuml: false });
-    expect(parseCatalogArgs(["--check"])).toMatchObject({ mode: "check", withPlantuml: false });
-    expect(parseCatalogArgs(["--standalone"])).toMatchObject({
-      mode: "standalone",
-      withPlantuml: false,
-    });
-    expect(parseCatalogArgs(["--standalone", "--with-plantuml"])).toMatchObject({
-      mode: "standalone",
-      withPlantuml: true,
-    });
-    expect(parseCatalogArgs([])).toMatchObject({ mode: "standalone", withPlantuml: true });
+    expect(parseCatalogArgs(["--docs"])).toMatchObject({ mode: "docs", withDemos: false });
+    expect(parseCatalogArgs(["--check"])).toMatchObject({ mode: "check", withDemos: false });
+    expect(parseCatalogArgs(["--standalone"])).toMatchObject({ mode: "standalone", withDemos: false });
+    expect(parseCatalogArgs(["--standalone", "--with-demos"])).toMatchObject({ mode: "standalone", withDemos: true });
+    expect(parseCatalogArgs([])).toMatchObject({ mode: "standalone", withDemos: true });
     expect(parseCatalogArgs(["custom.html"])).toMatchObject({
       mode: "standalone",
       outputPath: "custom.html",
-      withPlantuml: true,
+      withDemos: true,
     });
     expect(() => parseCatalogArgs(["--docs", "--check"])).toThrow(/Conflicting modes/);
     expect(() => parseCatalogArgs(["--docs", "out.html"])).toThrow(/only valid in --standalone/);
-    expect(() => parseCatalogArgs(["--docs", "--with-plantuml"])).toThrow(/only valid in --standalone/);
+    expect(() => parseCatalogArgs(["--docs", "--with-demos"])).toThrow(/only valid in --standalone/);
+    expect(() => parseCatalogArgs(["--standalone", "--unknown"])).toThrow(/Unknown option/);
     expect(() => parseCatalogArgs(["--out-dir", "--check"])).toThrow(/--out-dir requires/);
 
     const stdout = execFileSync(

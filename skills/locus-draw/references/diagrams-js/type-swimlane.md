@@ -37,5 +37,3 @@ The [`flow.swimlane` template](semantic-templates.md#flowswimlane-bounded-owner-
 draws owner rows and advances horizontally. Use it when that reading direction is
 wanted. For owner columns, use the manual composition above. If an activity changes
 size or moves to another column, recheck the positions of the branch labels.
-The [PlantUML pair](../diagrams-plantuml/type-swimlane.md) uses the same columns and
-shows termination with activity stop symbols.

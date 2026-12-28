@@ -2,8 +2,8 @@
 
 Choose what the reader sees in the whole drawing or one part of it.
 A diagram type supplies specific conventions. Preserve a named type and
-consult its [route and limits](../composition-types/index.md). Compose other forms
-manually with [JS/TS](../diagrams-js/authoring.md). These prompts add no API types.
+consult its [example and limits](../composition-types/index.md). Compose other forms
+manually with [JavaScript](../diagrams-js/authoring.md). These prompts add no API types.
 [Return to the guide](index.md).
 
 - [UI wireframe](#ui-wireframe)

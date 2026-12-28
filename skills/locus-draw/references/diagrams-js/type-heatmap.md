@@ -8,8 +8,8 @@ more failed requests. A measured zero and a missing observation look different.
 
 ## Related types
 
-Use the [access matrix](../diagrams-plantuml/type-dp-security-matrix.md) for categorical
-policy decisions. Use a [bar chart](../diagrams-plantuml/type-bar.md) to compare counts
+Use the [access matrix](type-dp-security-matrix.md) for categorical
+policy decisions. Use a [bar chart](type-bar.md) to compare counts
 on a single categorical axis.
 
 ## Minimal source
@@ -29,6 +29,3 @@ Values must form a rectangle matching the named axes. A finite value uses the
 numeric scale. A null uses a gray cell and an em dash. Omit `range` to derive
 the scale from the measurements. Each rectangle and its value move together
 in the editor. Rebuild from the data to recalculate colors and the legend.
-
-A PlantUML table can display these same observations. This template additionally
-checks matrix dimensions and computes the legend and colors from the input.

@@ -1,6 +1,6 @@
-# JavaScript/TypeScript authoring
+# JavaScript authoring
 
-Write a JavaScript ES module (`.mjs`) or a TypeScript file (`.ts`) that imports
+Write a JavaScript ES module (`.mjs`) that imports
 the public Draw API from `@locus-forge/locus-draw`. The script writes an
 editable `.excalidraw` scene. Use [package setup](../setup/installation.md#install-draw) to
 install Draw locally, or [projects without local `node_modules`](../setup/installation.md#projects-without-local-node_modules)
@@ -61,14 +61,14 @@ scene.write("orders.excalidraw");
 | Requested `c4.container` template | `buildDiagramSpec({ template: "c4.container", ... })` | 1 system, 2–6 containers, ≤8 relationships (unique unordered pairs). Fixed left-aligned cards and label placement. | Editable, **unbound** | Auto-registered (system, containers, relationships) + `bindingsFromC4` |
 | Ordered calls, handoffs, and returns | `buildDiagramSpec({ template: "sequence.interaction", ... })` | 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail notes, 0–8 `phases` dividers; warns (`LOW_READABILITY_SCALE`) when authored 13 px message or 12 px note labels scale below 9.5 px at 1280 px against the fitted HTML/SVG frame (live scene / `toObject()` / `toSnapshot()`; reloaded raw JSON uses the generic content-bounds check); no native concurrency, alternatives, or loops. | Editable, **unbound** | No dedicated adapter (participants auto-bind via `nodeCard`; no message/note/phase bindings) |
 | Horizontal owner-handoff DAG | `buildDiagramSpec({ template: "flow.swimlane", ... })` | Acyclic, 2–5 horizontal owner rows, 2–16 activities, 1–24 transitions. | Native **bound** | No dedicated adapter (activities auto-bind via `nodeCard`; no transition/lane bindings) |
-| Lanes across ordered stages, wrapping or feedback | `buildDiagramSpec({ template: "flow.band", ... })` | 2–6 lanes, 1–12 stages, 1–28 nodes, ≤40 edges, ≤3 bands; `primary` edges acyclic (`feedback` for cycles). **Hard stop:** do **not** use when cell occupancy `< 45–50%`, `> 50%` single-lane stages, or lanes are internal subsystems rather than concurrent owners (switch to `sequence.interaction` or custom composition). | Native **bound** | No dedicated adapter (automatic bindings for rectangular cards only; no edge/lane bindings) |
+| Lanes across ordered stages, wrapping or feedback | `buildDiagramSpec({ template: "flow.band", ... })` | 2–6 lanes, 1–12 stages, 1–28 nodes, ≤40 edges, ≤3 bands; `primary` edges acyclic (`feedback` for cycles). **Hard stop:** do **not** use when cell occupancy `< 45–50%`, `> 50%` single-lane stages, or lanes are internal subsystems rather than concurrent owners (switch to `sequence.interaction` or custom composition). | Native **bound** | All nodes auto-bind, including decisions and actors. Edges and lanes need explicit bindings. |
 | Numeric measurements by row and column | [Heatmap template](type-heatmap.md) (`chart.heatmap`) | Rectangular finite numeric/`null` matrix, unique row/column names; derives positions, fills, and numeric legend. | None (matrix cells) | None (no adapter or auto-bindings) |
 | A small named graph outside these templates | `diagram.flow(scene, ...)` (alias `graphFlow`) | Measured rows (explicit or auto-split), not a general graph solver. | Editable, **unbound** | Auto-registered (nodes, notes, edges) + `bindingsFromFlow` |
 | A central topic with several branches of tasks or skills | [Roadmap tree](type-roadmap-tree.md) (`layout.roadmapTree`) | Distribute whole branches to the left and right | Curved membership lines | Bound endpoints |
 | One topic read from left to right with foldable branches | [Mind map](type-mind-map.md) (`layout.mindMap`) | Pill columns; one branch port per parent | Curves from the port | Bound endpoints + semantic node IDs with `parentId` |
 | A hierarchy or a long wrapped process | `layout.tree`, `layout.processFlow` | Same tree data; choose reading direction and whether to wrap (`layout.processFlow` requires `iconId` on every node). | Soft connectors | Icon cards auto-bind via `nodeCard` (iconless `layout.tree` pills need explicit bindings); enrich via `withSemanticId`, `bindings`, or `details` |
 | An annotated repository or directory tree | [File tree](type-file-tree.md) (`layout.indentedTree` + `layout.calloutRail`) | Native folder/file glyphs, collapsible `parentId` reflow, and callout cards; use [windowed badges](callouts.md#windowed-walkthrough-with-numbered-badges) for dense trees. | Bound callout leaders by default when anchor has a binding target | Auto-registered (rows + callout areas) + `bindingsFromTree` (`IndentedTreeResult` only) |
-| Domain-specific cards or reusable visual grammars | Explicit JS/TS imports from a `library.json` library + `Scene` + `layout.*` | Portable `PlacedBlock` components, frozen themes, and icon packs. | Native **bound** via `connectRouted(..., { bindings: true })` on valid endpoint frames | `block.withSemanticId(...)` (blocks) or `scene.registerBinding(...)` (new targets) for `parentId`, `breadcrumb`, `kindLabel`, `statusLabel` |
+| Domain-specific cards or reusable visual grammars | Explicit JavaScript imports from a `library.json` library + `Scene` + `layout.*` | Portable `PlacedBlock` components, frozen themes, and icon packs. | Native **bound** via `connectRouted(..., { bindings: true })` on valid endpoint frames | `block.withSemanticId(...)` (blocks) or `scene.registerBinding(...)` (new targets) for `parentId`, `breadcrumb`, `kindLabel`, `statusLabel` |
 | Vertical owner columns, nested sections, or editable redraw | `Scene` + `nodeCard` + `layout.*` (e.g. [vertical owner columns](type-swimlane.md)) | Explicit composition; full control over card widths, sections, and typography; some advanced geometry remains caller-controlled. | Native **bound** via `connectRouted(..., { bindings: true })` on valid endpoint frames | `nodeCard` auto-bindings (enrich via `withSemanticId` / `bindings` / `details`); `scene.registerBinding(...)` for new targets |
 | Larger graphs needing automatic placement or routing | `@locus-forge/locus-draw/graph-layout` (`layoutGraph`, `layoutComponent`, `layoutSequence`) | Returns renderer-independent geometry keyed by ID plus diagnostics (no `Scene`). `layoutGraph` takes measured nodes and needs an initialized runtime (optional Graphviz/libavoid peers) unless positions/routes are complete; `layoutComponent` and `layoutSequence` are engine-free. | Caller draws arrows in target `Scene` or renderer | Caller attaches bindings in the receiving `Scene` |
 
@@ -88,12 +88,12 @@ scene.write("orders.excalidraw");
   `layout.calloutRail`, and `nodeCard` auto-register bindings on `scene`;
   `bindingsFromC4`, `bindingsFromFlow`, and `bindingsFromTree` return optional
   `SceneBinding[]` arrays for the `bindings` render option. To enrich an
-  already auto-bound target (including sequence participants or swimlane
-  activities), pass `details`, `bindings`, or `block.withSemanticId(...)`;
+  already auto-bound target (including sequence participants, swimlane
+  activities and all band nodes), pass `details`, `bindings`, or `block.withSemanticId(...)`;
   reserve `scene.registerBinding(...)` for **new** targets that lack an
   automatic binding (calling it twice for the same target emits
-  `HTML_DUPLICATE_BINDING`), or use custom composition when full edge, lane,
-  message, or non-rectangular node inspector metadata is required.
+  `HTML_DUPLICATE_BINDING`), or add explicit bindings for band edges, lanes
+  and sequence messages.
 - **When a graph outgrows `c4.container` or `diagram.flow`:** For a small named
   graph, start with the declarations below. Because `diagram.flow` (`graphFlow`) lays out explicit or
   auto-split rows without a general graph solver, split larger graphs into
@@ -271,12 +271,18 @@ or rendering inline inside T3 chat without launching Chromium:
 
 ## Reuse an SVG diagram
 
-Build with `--svg` or call `await scene.export(outDir, { svg: true })` to obtain the fragment.
+Call `await scene.export(outDir, { svg: true })` to write the fragment to `scene.svg`.
 
 `scene.embedSvg(path, x, y, width, height)` stores the SVG bytes in the
-receiving scene and places an image at `(x, y)`. Match the dimensions' ratio
+receiving scene and places an image at `(x, y)`. Use `scene.embedSvgData(bytes, x, y, width, height)` for a buffer. Match the dimensions' ratio
 to the SVG's `viewBox`. Repeated placements can each be moved or resized independently. To change the fragment's shapes, arrows,
 or text, edit its source or scene, export it again, and rebuild the receiving scene.
+
+For interactive HTML, check `scene.renderHtml()` diagnostics and inspect each embedded image.
+Browser-exported SVGs can contain styles and metadata outside the supported HTML subset.
+If `HTML_INVALID_IMAGE` appears, regenerate a supported fragment with `{ renderer: "resvg", svg: true }`
+to outline the text, or embed a PNG. Use the last two `viewBox` numbers for width and height.
+The origin can be negative.
 
 ## Declare nodes and relationships
 
@@ -351,10 +357,10 @@ Open the scene in Excalidraw and inspect labels, crossings, clipping, and
 reading order. Use `await scene.export(outDir)` on the authored `Scene` to regenerate both files.
 
 When the diagram follows data, let the script read the data file and write one
-scene per input, as the [tree script](layout.md#typescript-path)
+scene per input, as the [tree script](layout.md#build-a-tree-from-data)
 does. Run it again when the data changes.
 
-Keep the JS/TS source as the authored truth. Regeneration uses that source and
+Keep the JavaScript source as the authored truth. Regeneration uses that source and
 does not merge manual canvas edits back into it. A hand-edited scene can be kept
 as a separate presentation artifact; there is no general scene-to-model
 round-trip. C4 and sequence template arrows are editable but unbound; swimlane

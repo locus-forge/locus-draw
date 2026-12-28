@@ -2,10 +2,10 @@
 title: "Deployment"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:13Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Which host runs each replica and which port connects them? Two zones, hosts and replicas connected by a named port."
 ---
 
@@ -15,43 +15,13 @@ description: "Which host runs each replica and which port connects them? Two zon
 
 Which host runs each replica and which port connects them? Two zones, hosts and replicas connected by a named port.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![Deployment from PlantUML](../../../skills/locus-draw/assets/types/deployment/plantuml.png) | ![Deployment from JavaScript](../../../skills/locus-draw/assets/types/deployment/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/deployment/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/deployment/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/deployment/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-deployment.md) | [Source](../../../skills/locus-draw/assets/types/deployment/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/deployment/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/deployment/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-deployment.md) |
+![Deployment](../../../skills/locus-draw/assets/types/deployment/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/deployment/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/deployment/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/deployment/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-deployment.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-deployment.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/deployment/plantuml.puml" \
-  --out-dir out/deployment-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/deployment/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1–2 | Opens the diagram and asks PlantUML to lay it out from left to right. |
-| 4–5 | Opens the Zone A boundary and places the host `vm-a` inside it. |
-| 6–8 | Places instance 1 of Orders API v2.4.1 on `vm-a` and closes the host and zone. |
-| 9–10 | Opens the Zone B boundary and places the host `vm-b` inside it. |
-| 11–13 | Places instance 2 of the same service version on `vm-b` and closes the host and zone. |
-| 15–16 | Connects instance 1 to instance 2 over HTTPS on port 443, then ends the diagram. The aliases identify the two ends. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-deployment.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -60,7 +30,7 @@ node "$skill_dir/assets/types/deployment/draw-code.mjs" deployment.excalidraw
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/deployment/draw-code.mjs) alongside this table.
 
