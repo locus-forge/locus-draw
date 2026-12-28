@@ -169,7 +169,7 @@ jobs:
           if-no-files-found: ignore
 
   windows:
-    name: Windows archive consumer
+    name: Windows Graphviz and archive
     needs: package
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     runs-on: windows-latest
@@ -205,6 +205,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $scene = Get-Content -Raw sample.excalidraw | ConvertFrom-Json
           if ($scene.type -ne "excalidraw" -or !$scene.elements.Count) { throw "Missing editable diagram" }
+      - name: Exercise automatic layout with the optional Graphviz and routing engines
+        shell: pwsh
+        run: |
+          $consumer = "$env:RUNNER_TEMP/Draw consumer 100%"
+          Copy-Item -LiteralPath tests/installed/presentation/runtime-check.mjs -Destination $consumer
+          Set-Location -LiteralPath $consumer
+          npm install --omit=dev --ignore-scripts --no-audit --no-fund '@hpcc-js/wasm-graphviz@1.29.2' 'libavoid-js@0.5.0-beta.5'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node runtime-check.mjs
 
   catalog-pages:
     name: Catalog site and Pages
