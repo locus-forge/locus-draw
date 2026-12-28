@@ -6,7 +6,7 @@ How do resolved tickets compare across queues on a common count scale? Nonnegati
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-bar.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [line chart](type-line.md) for change over time or a [waterfall](type-waterfall.md) for signed contributions to a total.
 
 ## Minimal source
 

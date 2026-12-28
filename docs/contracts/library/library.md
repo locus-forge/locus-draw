@@ -2,10 +2,10 @@
 title: Locus Draw Library contract
 type: overview
 status: active
-updated: "2026-12-22T20:18:03Z"
-source_commit: "5ff140acf63e"
+updated: "2026-12-27T22:00:43Z"
+source_commit: "ce678ceb80b7"
 update_event: "user_request"
-context: "changes=L files=13 task=T-29"
+context: "changes=XL files=654"
 description: "Defines the portable directory layout, library.json v1 manifest schema, component/theme contracts, conventional discovery, and read-only CLI for Locus Draw Libraries."
 ---
 
@@ -41,14 +41,14 @@ the reference implementation in the repository at
   metadata, and bundled `packs` in both `locus-draw assets` and
   `AssetRegistry.fromConfig()`.
 - **Backwards compatibility:** Existing `libraries` entries pointing directly to
-  loose `.mjs`, `.js`, `.cjs`, `.ts`, or `.md` files remain supported as
+  loose `.mjs`, `.js`, `.cjs`, `.ts`, `.mts`, `.cts` or `.md` files remain supported as
   `format: "legacy-file"`.
 
-**Non-goals in v1:** dynamic runtime card injection into `diagram.flow` or
-schema-v1 PlantUML/JSON profiles, a built-in remote package registry, general
-`.excalidrawlib` sidebar export (Excalidraw's v2 library format carries
-`libraryItems` without a scene `files` table for SVG/PNG image elements), and
-interactive scaffolding (`locus-draw library init` is deferred to v1.1).
+Import trusted helpers explicitly from a JavaScript module. Library v1
+provides no dynamic card injection into `diagram.flow` or diagram profiles,
+remote package registry, scaffolding command or general `.excalidrawlib`
+sidebar export. The editor's v2 library format carries `libraryItems`
+without a scene `files` table for SVG/PNG image elements.
 
 ## Portable directory layout
 
@@ -198,7 +198,7 @@ locus-draw library show <name> [--project DIR] [--json]
   `format`, `discovery`, `rootDir`, `manifestPath`, and `guidancePath` for
   structured libraries) and merges manifest-declared `packs` into `assetPacks`
   (annotated with `library: <name>`).
-- `locus-draw assets` (`packs`, `groups`, `list`, `show`, `search`) and
+- `locus-draw assets` (`packs`, `groups`, `list`, `show`, `search` and `search-many`) and
   `AssetRegistry.fromConfig()` / `AssetRegistry.fromConfigSync()` consume the
   unified pack list automatically.
 - Programmatic helpers `loadLibraryManifest`, `loadLibraryManifestSync`,

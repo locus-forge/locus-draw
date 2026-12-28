@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, dirname, extname, join } from "node:path";
+import { basename, extname, join } from "node:path";
 import { HtmlRenderer, Parser } from "commonmark";
 
 const PNG_HEADER = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -29,7 +29,6 @@ export function catalogResources(data, mode) {
     urls: {},
     texts: {},
     guides: {},
-    native: {},
     icons: data.internal.icons,
     demos: [],
   };
@@ -37,8 +36,13 @@ export function catalogResources(data, mode) {
 
 // Render prose as safe, portable HTML. The original Markdown stays available for download.
 // A relative Markdown link would resolve against the viewer instead of the source page.
-function renderGuide(markdown) {
-  const body = markdown.replace(/^---\n[\s\S]*?\n---\n/, "");
+function renderGuide(markdown, path) {
+  let body = markdown.replace(/^---\n[\s\S]*?\n---\n/, "");
+  if (path.startsWith("docs/catalog/")) {
+    // The surrounding card already provides the picture, downloads and navigation.
+    body = body.replace(/^\[Diagram examples\]\([^)]+\)\n\n/gm, "")
+      .replace(/^!\[.+\]\([^)]+\.png\)\n\n\[Source\].+\n\n/gm, "");
+  }
   const document = new Parser().parse(body);
   const walker = document.walker();
   const references = [];
@@ -55,26 +59,15 @@ function renderGuide(markdown) {
   renderer.attrs = (node) => node.type === "heading"
     ? [["data-section", slugifyHeading(lines[node.sourcepos[0][0] - 1].replace(/^#+\s+/, ""))]]
     : [];
-  return renderer.render(document);
-}
+  const html = renderer.render(document);
+  if (!path.startsWith("docs/catalog/types/")) return html;
 
-export function nativePreviews(data) {
-  const native = {};
-  const { guidePath, guideAnchor } = data.renderers.find((renderer) => renderer.key === "native-plantuml");
-  for (const category of data.categories) {
-    for (const { plantuml, slug } of category.examples) {
-      if (!plantuml || native[plantuml.sourcePath]) continue;
-      const { sourcePath } = plantuml;
-      const pngPath = `native-plantuml/${slug}-native.png`;
-      native[sourcePath] = {
-        pngPath,
-        command: `plantuml --no-error-image -tpng -pipe < ${basename(sourcePath)} > ${basename(pngPath)}`,
-        guidePath,
-        guideAnchor,
-      };
-    }
-  }
-  return native;
+  // CommonMark leaves the walkthrough table in a paragraph. Only wrap validated
+  // line ranges and text that has already passed through the safe renderer.
+  return html.replace(/<p>\| Lines \| What they do \|\n\| --- \| --- \|\n([\s\S]*?)<\/p>/g, (_, rows) => {
+    const lines = rows.replace(/^\| (\d+(?:[–-]\d+)?) \| (.+) \|$/gm, '<tr><th scope="row">$1</th><td>$2</td></tr>');
+    return "<table><thead><tr><th>Lines</th><th>What they do</th></tr></thead><tbody>" + lines + "</tbody></table>";
+  });
 }
 
 // Execute only these reviewed examples, never an arbitrary command from a manifest.
@@ -108,11 +101,7 @@ async function buildDemos(data, files) {
 }
 
 // Only package files identified by catalog entries. Never copy a checkout directory wholesale.
-export async function collectCatalogFiles(data, {
-  withPlantuml = false,
-  plantumlCommand = process.env.LOCUS_DRAW_PLANTUML || "plantuml",
-  withDemos = false,
-} = {}) {
+export async function collectCatalogFiles(data, { withDemos = false } = {}) {
   const { sanitizeSvgForSymbol } = await import("../../dist/html/sanitize.js");
   const root = await realpath(data.root);
   const files = new Map();
@@ -123,11 +112,7 @@ export async function collectCatalogFiles(data, {
     paths.add(`skills/locus-draw/${path}`);
   }
   for (const category of data.categories) {
-    for (const example of category.examples) {
-      for (const route of [example.plantuml, example.js]) {
-        if (route) paths.add(route.guidePath).add(route.pagePath);
-      }
-    }
+    for (const { js } of category.examples) paths.add(js.guidePath).add(js.pagePath);
   }
   for (const item of data.commonCases) paths.add(item.guidePath);
   for (const renderer of data.renderers) paths.add(renderer.guidePath).add(renderer.contractPath);
@@ -158,21 +143,11 @@ export async function collectCatalogFiles(data, {
       const svg = sanitizeSvgForSymbol(text);
       if (!svg.ok) throw new Error(`Invalid catalog SVG ${path}: ${svg.reason}`);
     }
-    if (extension === ".md") guides[path] = renderGuide(text);
+    if (extension === ".md") guides[path] = renderGuide(text, path);
     files.set(path, text);
   }
   const demos = withDemos ? await buildDemos(data, files) : [];
-  const native = withPlantuml ? nativePreviews(data) : {};
-  for (const [sourcePath, { pngPath }] of Object.entries(native)) {
-    const bytes = execFileSync(plantumlCommand, ["--no-error-image", "-tpng", "-pipe"], {
-      cwd: join(data.root, dirname(sourcePath)),
-      input: files.get(sourcePath),
-      maxBuffer: 16 * 1024 * 1024,
-      timeout: 60_000,
-    });
-    files.set(pngPath, assertPng(bytes, pngPath));
-  }
-  return { files, guides, native, demos };
+  return { files, guides, demos };
 }
 
 const embeddedTypes = {
@@ -181,10 +156,9 @@ const embeddedTypes = {
   ".excalidraw": "application/json",
 };
 
-export function embedFiles(data, { files, guides, native, demos }) {
+export function embedFiles(data, { files, guides, demos }) {
   const resources = catalogResources(data, "standalone");
   resources.guides = guides;
-  resources.native = native;
   resources.demos = demos;
   for (const [path, content] of files) {
     const mime = embeddedTypes[extname(path).toLowerCase()];

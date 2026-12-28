@@ -1,7 +1,7 @@
 // Purpose: Follow one prompt through calls, internal actions and replies.
 // Output: An interactive Locus Map sequence and its PNG.
 // Composition: Five lifelines. Only messages advance the sequence number.
-// Authoring version: Locus Draw 0.9.3 with Locus Map 0.6.5.
+// Built with the Draw Scene API and Locus Map.
 import { readFileSync } from "node:fs";
 import { Scene } from "@locus-forge/locus-draw";
 import { layoutSequence } from "@locus-forge/locus-draw/graph-layout";
@@ -68,7 +68,7 @@ for (const { message, content, ...note } of notes) {
   const path = paths.get(message);
   if (!path) throw new Error(`Unknown message for note ${note.id}: ${message}`);
   const row = path[0][1], tip = Math.max(...path.map(([x]) => x));
-  const x = Math.max(center("cli"), tip) + 38, y = row - 43, w = 482, h = 91, fold = 17;
+  const x = Math.max(center("script"), tip) + 38, y = row - 43, w = 482, h = 91, fold = 17;
   const style = { color: "#be9550", strokeWidth: 1.4, roughness: 0 };
   const paper = scene.line([[x, y], [x + w - fold, y], [x + w, y + fold],
     [x + w, y + h], [x, y + h], [x, y]],

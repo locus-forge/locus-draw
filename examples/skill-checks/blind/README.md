@@ -1,6 +1,6 @@
 # Blind authoring scenarios
 
-Give each author the prompt and an authoring method. The evaluator uses the answer to check the choice of diagram, the visible facts and how easily the reader can follow them.
+Give each author the prompt and the Draw skill. The evaluator uses the answer to check the choice of diagram, the visible facts and how easily the reader can follow them.
 
 | Scenario | Author | Evaluator |
 | --- | --- | --- |

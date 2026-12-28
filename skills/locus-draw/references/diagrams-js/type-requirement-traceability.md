@@ -6,7 +6,7 @@ Which requirements have implementation and verification evidence? One verified r
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-requirement-traceability.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [dependency graph](type-dependency.md) for technical dependencies or a [task tree](type-task-tree.md) for work breakdown.
 
 ## Minimal source
 

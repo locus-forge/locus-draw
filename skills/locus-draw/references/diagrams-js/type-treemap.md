@@ -6,7 +6,7 @@ What share of the total does each component occupy? Flat shares with short label
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-treemap.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [bar chart](type-bar.md) for precise comparisons or a [unit grid](type-unit-grid.md) for a single percentage.
 
 ## Minimal source
 

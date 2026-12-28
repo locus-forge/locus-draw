@@ -1,6 +1,0 @@
-@startuml
-hide footbox
-participant Client
-participant API
-Client -> API : Request
-@enduml

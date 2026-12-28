@@ -6,7 +6,7 @@ How does a user command become a stored event and a read model? One command, eve
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-event-modeling.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [sequence](type-sequence.md) for individual calls or a [state machine](type-state-machine.md) for one object’s lifecycle.
 
 ## Minimal source
 

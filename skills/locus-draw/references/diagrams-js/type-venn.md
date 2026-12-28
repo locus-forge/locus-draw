@@ -6,7 +6,7 @@ Which items belong to one set, the other set, or both? Two sets with qualitative
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-venn.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [nested diagram](type-nested.md) for strict containment or an [access matrix](type-dp-security-matrix.md) for many overlapping permissions.
 
 ## Minimal source
 

@@ -2,10 +2,10 @@
 title: "Sequence"
 type: guide
 status: active
-updated: "2026-12-19T00:05:22Z"
-source_commit: "d268e720a62a"
+updated: "2026-12-27T21:54:16Z"
+source_commit: "ce678ceb80b7"
 update_event: "user_request"
-context: "changes=M files=5"
+context: "changes=XL files=629"
 description: "Who calls whom and which response returns first? Calls and responses between named participants."
 ---
 
@@ -15,56 +15,17 @@ description: "Who calls whom and which response returns first? Calls and respons
 
 Who calls whom and which response returns first? Calls and responses between named participants.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![Sequence from PlantUML](../../../skills/locus-draw/assets/types/sequence/plantuml.png) | ![Sequence from JavaScript](../../../skills/locus-draw/assets/types/sequence/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/sequence/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/sequence/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/sequence/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-sequence.md) | [Source](../../../skills/locus-draw/assets/types/sequence/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/sequence/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/sequence/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-sequence.md) |
+![Sequence](../../../skills/locus-draw/assets/types/sequence/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
-
-## PlantUML
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-sequence.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/sequence/plantuml.puml" \
-  --out-dir out/sequence-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/sequence/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1–2 | Opens and titles the exchange. |
-| 4–6 | Uses flat fills and sets the shared font and size. |
-| 7–13 | Styles message arrows, lifelines, and the participant boxes and their text. |
-| 14 | Hides repeated boxes below the lifelines. |
-| 15 | Adds a counter to each message so order is visible even across repeated participants. |
-| 17 | Puts Client first and gives it the alias used in messages. |
-| 18 | Puts Reservation API second, between Client and Inventory. |
-| 19 | Puts Inventory third. |
-| 21 | Client starts by asking Reservation API to reserve a seat. |
-| 22 | Reservation API asks Inventory to hold the seat. |
-| 23 | Inventory returns a hold token to Reservation API with a dashed message. |
-| 24 | Reservation API uses the token in its second call to Inventory. |
-| 25 | Inventory confirms to Reservation API. |
-| 26 | Reservation API returns the reservation number to Client. |
-| 27 | Closes the diagram. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-sequence.md)
+[Source](../../../skills/locus-draw/assets/types/sequence/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/sequence/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/sequence/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-sequence.md)
 
 Follow the short open tips to Inventory. The hold and confirmation
 exchanges have separate strokes on its lifeline. Each dashed reply leads
 back to Reservation API.
 
-### JavaScript build
+## JavaScript build
+
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -73,7 +34,7 @@ node "$skill_dir/assets/types/sequence/draw-code.mjs" sequence-js.excalidraw
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/sequence/draw-code.mjs) with these line numbers.
 

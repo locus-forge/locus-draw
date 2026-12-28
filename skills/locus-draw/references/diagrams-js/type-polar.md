@@ -9,7 +9,7 @@ the center to the measurement's marker shows the value on a common scale.
 ## Related types
 
 Use a [radar chart](type-radar.md) to compare several profiles across shared
-dimensions. Use a [line chart](../diagrams-plantuml/type-line.md) for a sequence where
+dimensions. Use a [line chart](type-line.md) for a sequence where
 the beginning and end are separate.
 
 ## Minimal source
@@ -45,8 +45,6 @@ node polar.mjs
 
 This example manually composes one series with Draw's editable circles, lines
 and text. The shared scale starts at zero. Supply a finite value from 0 through
-100 or `null` for missing data. Zero and missing data both leave the category
+10 or `null` for missing data. Zero and missing data both leave the category
 spoke visible. Their labels distinguish the two states. The spacing is sized
-for four short window labels. The PlantUML `polar` series probe failed to
-parse. The fixed-position DOT probe preserved the rays with manually computed
-endpoints.
+for four short labels.

@@ -6,7 +6,7 @@ Which commits are the parents of a merge and which patch was copied? Merge paren
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-git-graph.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [timeline](type-timeline.md) for dated releases without commit ancestry.
 
 ## Minimal source
 

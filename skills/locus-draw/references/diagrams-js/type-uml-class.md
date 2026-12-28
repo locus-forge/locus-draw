@@ -6,7 +6,7 @@ How do attributes, operations, ownership and inheritance differ? Class compartme
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-uml-class.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use an [entity relationship diagram](type-entity-relationship.md) for keys and cardinalities or a [sequence](type-sequence.md) for calls between instances.
 
 ## Minimal source
 

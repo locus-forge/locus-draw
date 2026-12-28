@@ -2,11 +2,11 @@
 title: Diagram layout and appearance
 type: system-design
 status: active
-updated: "2026-12-27T22:08:13Z"
-source_commit: "ce678ceb80b7"
+updated: "2026-12-27T23:21:10Z"
+source_commit: "854f4ed3a0b1"
 update_event: "user_request"
-context: "changes=XL files=32"
-description: "Explains how to place a main path, side branches and returns from measured cards."
+context: "changes=XL files=41"
+description: "Explains how layout, port choice and label placement affect diagram readability."
 ---
 
 # Diagram layout and appearance
@@ -65,8 +65,8 @@ approaches. The elbow follows an orthogonal corridor.
 
 Center the action and optional technology near the arrow in the gap between
 cards. Reserve space for the longest line. Inspect the actual text bounds
-when the card width or relationship label changes. For text authoring, use
-[Draw routing controls](../../../skills/locus-draw/references/legacy/layout.md).
+when the card width or relationship label changes. See the
+[JavaScript routing controls](../../../skills/locus-draw/references/diagrams-js/layout.md#connections-and-routing).
 
 ## Card types and title alignment
 

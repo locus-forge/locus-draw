@@ -6,7 +6,7 @@ How much of one hundred audited tickets met their response target? One hundred e
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-unit-grid.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [treemap](type-treemap.md) to compare several shares or a [bar chart](type-bar.md) for independent counts.
 
 ## Minimal source
 

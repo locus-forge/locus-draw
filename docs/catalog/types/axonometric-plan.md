@@ -2,10 +2,10 @@
 title: "Axonometric plan"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:13Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Which zone contains an object on an oblique floor plan? Adjacent rectangular zones and a placed object."
 ---
 
@@ -15,18 +15,13 @@ description: "Which zone contains an object on an oblique floor plan? Adjacent r
 
 Which zone contains an object on an oblique floor plan? Adjacent rectangular zones and a placed object.
 
-| JavaScript |
-| --- |
-| ![Axonometric plan from JavaScript](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-axonometric-plan.md) |
+![Axonometric plan](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.png)
+
+[Source](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-axonometric-plan.md)
+
+## JavaScript build
 
 Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-axonometric-plan.md)
-
-### JavaScript build
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -35,7 +30,7 @@ node "$skill_dir/assets/types/axonometric-plan/draw-code.mjs" axonometric-plan.e
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [the fulfillment floor source](../../../skills/locus-draw/assets/types/axonometric-plan/draw-code.mjs)
 with these line numbers.

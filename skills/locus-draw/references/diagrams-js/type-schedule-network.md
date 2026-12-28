@@ -6,7 +6,7 @@ Which dependency path sets the finish time and how much slack remains? Two paths
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-schedule-network.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [Gantt chart](type-gantt.md) for calendar dates or a [task tree](type-task-tree.md) for a hierarchy without durations.
 
 ## Minimal source
 

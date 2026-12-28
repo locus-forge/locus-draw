@@ -3,10 +3,9 @@
   "title": "Locus Draw Diagram Catalog",
   "counts": {
     "categories": 55,
-    "plantumlRoutes": 49,
     "jsRoutes": 58,
-    "commonCases": 30,
-    "renderers": 3,
+    "commonCases": 12,
+    "renderers": 2,
     "libraries": 3,
     "customPacks": 5
   },
@@ -25,16 +24,11 @@
       "readerQuestion": "Who uses the system, what runs inside it, and which component calls outside its owner? C4 context, container and component views.",
       "whenToUse": "Show a system in scope with its users and outside collaborators. Read from the initiator through the system to the services it contacts. Apply architecture craft for level choice, external-system disambiguation, and edge budgets.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/c4-context/draw-code.png",
       "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "<C4/C4_Container>",
-        "<C4/C4_Context>",
         "AssetRegistry.bundled",
         "connectRouted",
         "layout.connectRouted",
@@ -47,26 +41,15 @@
         "c4-component",
         "c4-container",
         "c4-context",
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "c4-context",
           "label": "Context",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-c4-context.md",
-            "pagePath": "docs/catalog/types/c4-context.md",
-            "sourcePath": "skills/locus-draw/assets/types/c4-context/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/c4-context/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/c4-context/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/c4-context/plantuml.puml\" \\\n  --out-dir out/c4-context-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show who uses one system and which outside systems it depends on. Put the system in focus between the person who starts the work and the external services it calls. Use action labels to make those calls readable, and apply architecture craft for level choice and external boundaries.",
-            "limits": "The C4 library owns the person glyph and card sizing. Use a transferred alias for an optional position adjustment. The JavaScript pair composes a centered person silhouette and uses separate ports for the two external calls."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-c4-context.md",
             "pagePath": "docs/catalog/types/c4-context.md",
@@ -75,22 +58,12 @@
             "scenePath": "skills/locus-draw/assets/types/c4-context/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/c4-context/draw-code.mjs\" c4-context-js.excalidraw",
             "whenToUse": "Show a system in scope with its users and outside collaborators. Read from the initiator through the system to the services it contacts. Apply architecture craft for level choice, external-system disambiguation, and edge budgets.",
-            "limits": "This example uses manual composition. The `c4.container` template only models internal containers. New entities need measured widths, a free cell, and routes and labels that clear their neighbors. The PlantUML pair uses C4-PlantUML's built-in person glyph and automatic layout."
+            "limits": "This example uses manual composition. The `c4.container` template only models internal containers. New entities need measured widths, a free cell, and routes and labels that clear their neighbors."
           }
         },
         {
           "slug": "c4-container",
           "label": "Container",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-c4-container.md",
-            "pagePath": "docs/catalog/types/c4-container.md",
-            "sourcePath": "skills/locus-draw/assets/types/c4-container/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/c4-container/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/c4-container/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/c4-container/plantuml.puml\" \\\n  --out-dir out/c4-container-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show deployable units and persistent stores inside one system boundary. Put the technology on the unit and the protocol on the relationship, and apply architecture craft for the deployability test, infrastructure disambiguation, and service I/O audit.",
-            "limits": "C4 places the boundary and its contents. An optional position adjustment can move a named card but cannot move a populated boundary as a unit. The JavaScript pair manually composes the dashed boundary and the PostgreSQL cylinder. It binds the SQL connection to the grouped store."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-c4-container.md",
             "pagePath": "docs/catalog/types/c4-container.md",
@@ -99,22 +72,12 @@
             "scenePath": "skills/locus-draw/assets/types/c4-container/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/c4-container/draw-code.mjs\" c4-container-js.excalidraw",
             "whenToUse": "Show the runtime units and persistent stores inside one system, with responsibilities on cards and protocols on links. Use C4 role shapes and architecture craft for deployability boundaries, protocol labels, and service I/O checks. Keep the native database cylinder when the role is storage.",
-            "limits": "Manual composition keeps the dashed system boundary, role text, bound connectors, and store silhouette under your control. For a cylinder, group a closed body, curved rim and centered text with an invisible rectangular binding target. Check the label clearance after changing the text. The PlantUML route lays out the boundary automatically. The opt-in container template accepts two to six internal containers in fixed positions. Its editable arrows are unbound and its cards have template styling. When an icon is explicitly needed on those cards, pass `AssetRegistry.bundled(\"tech\")` and the exact bare ID `database-sql` for SQL storage. No lookup is needed."
+            "limits": "Manual composition keeps the dashed system boundary, role text, bound connectors, and store silhouette under your control. For a cylinder, group a closed body, curved rim and centered text with an invisible rectangular binding target. Check the label clearance after changing the text. The opt-in container template accepts two to six internal containers in fixed positions. Its editable arrows are unbound and its cards have template styling. When an icon is explicitly needed on those cards, pass `AssetRegistry.bundled(\"tech\")` and the exact bare ID `database-sql` for SQL storage. No lookup is needed."
           }
         },
         {
           "slug": "c4-component",
           "label": "Component",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-c4-component.md",
-            "pagePath": "docs/catalog/types/c4-component.md",
-            "sourcePath": "skills/locus-draw/assets/types/c4-component/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/c4-component/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/c4-component/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/c4-component/plantuml.puml\" \\\n  --out-dir out/c4-component-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show how components divide responsibility inside a container and how that container sits inside its system. Keep other runtimes outside the container and external systems beyond the system boundary. For changes, trace existing routes before choosing the reading direction.",
-            "limits": "Only include technology you can name accurately. For new components, match the number of label lines and use a shared minimum width. Check the rendered sizes because longer labels can still expand. Keep a supplied source intact on transfer. The JavaScript pair composes the nested dashed frames manually and keeps the same actions and protocol."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-c4-component.md",
             "pagePath": "docs/catalog/types/c4-component.md",
@@ -123,7 +86,7 @@
             "scenePath": "skills/locus-draw/assets/types/c4-component/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/c4-component/draw-code.mjs\" c4-component-js.excalidraw",
             "whenToUse": "Show how components collaborate within a running container and where that container sits in its system. Give each component a short responsibility, keep other runtimes outside the container and place external systems beyond the system boundary. For changes, trace the affected routes and place the changed route first. Give all components one measured frame size.",
-            "limits": "Manual composition requires clearance for both dashed boundaries. Keep the protocol and action clear of their edges. Group the component labels with the frame when binding arrows. The PlantUML route calculates the boundary geometry."
+            "limits": "Manual composition requires clearance for both dashed boundaries. Keep the protocol and action clear of their edges. Group the component labels with the frame when binding arrows."
           }
         }
       ]
@@ -135,13 +98,11 @@
       "readerQuestion": "Which service and connection change when the indexer is replaced? Two snapshots with explicit stable keys and a change ledger.",
       "whenToUse": "Which service and connection change when the indexer is replaced? Two snapshots with explicit stable keys and a change ledger.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/architecture-delta/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
@@ -149,26 +110,15 @@
       ],
       "tags": [
         "architecture-delta",
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "architecture-delta",
           "label": "Architecture delta",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-architecture-delta.md",
-            "pagePath": "docs/catalog/types/architecture-delta.md",
-            "sourcePath": "skills/locus-draw/assets/types/architecture-delta/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/architecture-delta/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/architecture-delta/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/architecture-delta/plantuml.puml\" \\\n  --out-dir out/architecture-delta-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which service and connection change when the indexer is replaced? This example answers that question with native PlantUML elements.",
-            "limits": "The bracketed keys match logical services between snapshots. Scene elements in the two snapshots have distinct identities."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-architecture-delta.md",
             "pagePath": "docs/catalog/types/architecture-delta.md",
@@ -189,40 +139,27 @@
       "readerQuestion": "Which team still owns a live legacy service, and what shared dependency would a migration affect? A live estate shared across two owners.",
       "whenToUse": "Which team still owns a live legacy service, and what shared dependency would a migration affect? A live estate shared across two owners.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/it-state/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
         "it-state",
+        "javascript",
         "js",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "it-state",
           "label": "IT current-state",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-it-state.md",
-            "pagePath": "docs/catalog/types/it-state.md",
-            "sourcePath": "skills/locus-draw/assets/types/it-state/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/it-state/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/it-state/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/it-state/plantuml.puml\" \\\n  --out-dir out/it-state-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which team still owns a live legacy service, and what shared dependency would a migration affect? This example answers that question with native PlantUML elements.",
-            "limits": "This is one current-state inventory. Ownership is stated in the boundary label. It does not imply a migration sequence."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-it-state.md",
             "pagePath": "docs/catalog/types/it-state.md",
@@ -243,13 +180,11 @@
       "readerQuestion": "Which team and system own each service, and where does a request leave that boundary? Two levels of containment.",
       "whenToUse": "Show which team and system own each service, and where a request leaves those nested boundaries. Compose inner containers first with `layout.section(...)`, wrap them in their outer boundary, and connect services across boundaries with natively bound arrows via `layout.connectRouted(...)`.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/nested/draw-code.png",
       "apiHints": [
-        "@startuml",
         "connectRouted",
         "layout.connectRouted",
         "layout.section",
@@ -257,27 +192,16 @@
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "nested",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "nested",
           "label": "Nested",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-nested.md",
-            "pagePath": "docs/catalog/types/nested.md",
-            "sourcePath": "skills/locus-draw/assets/types/nested/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/nested/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/nested/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/nested/plantuml.puml\" \\\n  --out-dir out/nested-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which team and system own each service, and where does a request leave that boundary? This example answers that question with native PlantUML elements.",
-            "limits": "Containment is spatial. Move the enclosing shapes and their contents together when editing the scene."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-nested.md",
             "pagePath": "docs/catalog/types/nested.md",
@@ -286,7 +210,7 @@
             "scenePath": "skills/locus-draw/assets/types/nested/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/nested/draw-code.mjs\" nested-js.excalidraw",
             "whenToUse": "Show which team and system own each service, and where a request leaves those nested boundaries. Compose inner containers first with `layout.section(...)`, wrap them in their outer boundary, and connect services across boundaries with natively bound arrows via `layout.connectRouted(...)`.",
-            "limits": "Containment is spatial: setting `group: false` on enclosing `layout.section` frames keeps leaf service cards 1-click draggable in Excalidraw with live rubber-banding arrows, while moving an outer boundary box requires marquee-selecting it together with its nested children. The PlantUML pair expresses the exact same `Commerce` / `Billing` / `Checkout worker` → `Partner` / `Tax service` ownership facts using native PlantUML packages."
+            "limits": "Containment is spatial: setting `group: false` on enclosing `layout.section` frames keeps leaf service cards 1-click draggable in Excalidraw with live rubber-banding arrows, while moving an outer boundary box requires marquee-selecting it together with its nested children."
           }
         }
       ]
@@ -298,40 +222,27 @@
       "readerQuestion": "Which layer owns each component and which calls cross those layers? Three abstraction levels.",
       "whenToUse": "Which layer owns each component and which calls cross those layers? Three abstraction levels.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/layers/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "layers",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "layers",
           "label": "Layer stack",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-layers.md",
-            "pagePath": "docs/catalog/types/layers.md",
-            "sourcePath": "skills/locus-draw/assets/types/layers/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/layers/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/layers/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/layers/plantuml.puml\" \\\n  --out-dir out/layers-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which layer owns each component and which calls cross those layers? This example answers that question with native PlantUML elements.",
-            "limits": "The packages represent abstraction levels. Their vertical separation has no quantitative scale."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-layers.md",
             "pagePath": "docs/catalog/types/layers.md",
@@ -352,40 +263,27 @@
       "readerQuestion": "How do orders move through a cluster from ingestion to a usable dataset? One data cluster and its boundary.",
       "whenToUse": "How do orders move through a cluster from ingestion to a usable dataset? One data cluster and its boundary. Apply architecture craft for component granularity, mediation checks, and edge budgets.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/high-level/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "high-level",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "high-level",
           "label": "High-Level",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-high-level.md",
-            "pagePath": "docs/catalog/types/high-level.md",
-            "sourcePath": "skills/locus-draw/assets/types/high-level/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/high-level/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/high-level/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/high-level/plantuml.puml\" \\\n  --out-dir out/high-level-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "How do orders move through a cluster from ingestion to a usable dataset? This example answers that question with native PlantUML elements. Apply architecture craft for component granularity, mediation checks, and edge budgets.",
-            "limits": "This overview shows a single cluster boundary and one processing path. It does not enumerate replicas or physical hosts."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-high-level.md",
             "pagePath": "docs/catalog/types/high-level.md",
@@ -406,40 +304,27 @@
       "readerQuestion": "What quality and access rule applies at each data tier? Bronze, silver and gold with named permissions.",
       "whenToUse": "What quality and access rule applies at each data tier? Bronze, silver and gold with named permissions.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/medallion/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "medallion",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "medallion",
           "label": "Medallion",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-medallion.md",
-            "pagePath": "docs/catalog/types/medallion.md",
-            "sourcePath": "skills/locus-draw/assets/types/medallion/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/medallion/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/medallion/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/medallion/plantuml.puml\" \\\n  --out-dir out/medallion-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "What quality and access rule applies at each data tier? This example answers that question with native PlantUML elements.",
-            "limits": "The transition labels state the quality gates. The diagram documents permissions but does not enforce them."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-medallion.md",
             "pagePath": "docs/catalog/types/medallion.md",
@@ -460,13 +345,11 @@
       "readerQuestion": "Where does each payload go, and which transfer bypasses storage? Labeled payloads with storage and a bypass.",
       "whenToUse": "Show a payload leaving a source, changing at a transform, and reaching storage or another consumer. Keep deliveries from the transform visibly distinct from reads from the store.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/data-flow/draw-code.png",
       "apiHints": [
-        "@startuml",
         "connectRouted",
         "layout.connectRouted",
         "path: \"orthogonal\"",
@@ -476,26 +359,15 @@
       ],
       "tags": [
         "data-flow",
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "data-flow",
           "label": "Data flow",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-data-flow.md",
-            "pagePath": "docs/catalog/types/data-flow.md",
-            "sourcePath": "skills/locus-draw/assets/types/data-flow/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/data-flow/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/data-flow/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/data-flow/plantuml.puml\" \\\n  --out-dir out/data-flow-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show where data originates, changes, persists, and is consumed. Label every edge with the payload. Give durable storage a recognizable shape.",
-            "limits": "The direction hints influence PlantUML's layout. To move a named shape after transfer, use the grid sidecar. The JavaScript pair uses a labeled storage card and places the directly fed Alert Service below the chain."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-data-flow.md",
             "pagePath": "docs/catalog/types/data-flow.md",
@@ -504,7 +376,7 @@
             "scenePath": "skills/locus-draw/assets/types/data-flow/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/data-flow/draw-code.mjs\" data-flow-js.excalidraw",
             "whenToUse": "Show a payload leaving a source, changing at a transform, and reaching storage or another consumer. Keep deliveries from the transform visibly distinct from reads from the store.",
-            "limits": "This is manual composition with a labeled rectangular storage card. The PlantUML pair uses a cylinder and places the alert branch above the chain. Keep the payload labels and edge direction when moving a node or extending a route."
+            "limits": "This is manual composition with a labeled rectangular storage card. Keep the payload labels and edge direction when moving a node or extending a route."
           }
         }
       ]
@@ -516,13 +388,11 @@
       "readerQuestion": "How do two producers reach two consumers through the data platform? Two incoming and two outgoing feeds.",
       "whenToUse": "How do two producers reach two consumers through the data platform? Two incoming and two outgoing feeds.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/dp-integration/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
@@ -530,26 +400,15 @@
       ],
       "tags": [
         "dp-integration",
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "dp-integration",
           "label": "DP integration",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-dp-integration.md",
-            "pagePath": "docs/catalog/types/dp-integration.md",
-            "sourcePath": "skills/locus-draw/assets/types/dp-integration/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/dp-integration/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/dp-integration/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/dp-integration/plantuml.puml\" \\\n  --out-dir out/dp-integration-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "How do two producers reach two consumers through the data platform? This example answers that question with native PlantUML elements.",
-            "limits": "The arrows identify integration interfaces. Their widths do not encode throughput."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-dp-integration.md",
             "pagePath": "docs/catalog/types/dp-integration.md",
@@ -570,38 +429,25 @@
       "readerQuestion": "Which role may access each component and where is a rule missing? Allow, deny and missing policy entries.",
       "whenToUse": "Which role may access each component and where is a rule missing? Allow, deny and missing policy entries.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/dp-security-matrix/draw-code.png",
       "apiHints": [
-        "@startsalt",
         "Scene",
         "scene.write"
       ],
       "tags": [
         "dp-security-matrix",
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "dp-security-matrix",
           "label": "DP security matrix",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-dp-security-matrix.md",
-            "pagePath": "docs/catalog/types/dp-security-matrix.md",
-            "sourcePath": "skills/locus-draw/assets/types/dp-security-matrix/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/dp-security-matrix/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/dp-security-matrix/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/dp-security-matrix/plantuml.puml\" \\\n  --out-dir out/dp-security-matrix-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which role may access each component and where is a rule missing? This example answers that question with a Salt grid with shared row and column headings.",
-            "limits": "No rule means the policy has no entry for that pair. DENY is an explicit authorization decision."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-dp-security-matrix.md",
             "pagePath": "docs/catalog/types/dp-security-matrix.md",
@@ -622,13 +468,11 @@
       "readerQuestion": "Which host runs each replica and which port connects them? Two zones, hosts and replicas connected by a named port.",
       "whenToUse": "Which host runs each replica and which port connects them? Two zones, hosts and replicas connected by a named port.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/deployment/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
@@ -636,26 +480,15 @@
       ],
       "tags": [
         "deployment",
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "deployment",
           "label": "Deployment",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-deployment.md",
-            "pagePath": "docs/catalog/types/deployment.md",
-            "sourcePath": "skills/locus-draw/assets/types/deployment/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/deployment/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/deployment/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/deployment/plantuml.puml\" \\\n  --out-dir out/deployment-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show where software instances run. Put each artifact inside its host node and each host inside its deployment zone. Label network connections with the protocol and port.",
-            "limits": "The example transfers two nested zone and host boundaries, two versioned artifacts, and a directed connection bound to both artifacts. Zone and host headings become regular editable text. Boundaries and contents are separate groups in Excalidraw. Select a boundary with its contents to move them together. The connection label is editable text beside the arrow. Reposition it if an endpoint move takes it too far from the arrow."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-deployment.md",
             "pagePath": "docs/catalog/types/deployment.md",
@@ -676,13 +509,11 @@
       "readerQuestion": "How do attributes, operations, ownership and inheritance differ? Class compartments, multiplicities and six relationship kinds.",
       "whenToUse": "How do attributes, operations, ownership and inheritance differ? Class compartments, multiplicities and six relationship kinds.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/uml-class/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"outer\"",
         "path: \"straight\"",
@@ -690,10 +521,9 @@
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "systems-and-data",
         "uml-class"
       ],
@@ -701,16 +531,6 @@
         {
           "slug": "uml-class",
           "label": "UML class",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-uml-class.md",
-            "pagePath": "docs/catalog/types/uml-class.md",
-            "sourcePath": "skills/locus-draw/assets/types/uml-class/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/uml-class/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/uml-class/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/uml-class/plantuml.puml\" \\\n  --out-dir out/uml-class-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show the static structure of an object model. Use separate compartments for the class name, attributes and operations. Read the relationship type from the line style and endpoint marker, and the multiplicity from the label at each end.",
-            "limits": "With PlantUML 1.2026.6, the six relationships in this example stay distinguishable by endpoint and line style. Transfer uses filled arrowheads for this example's association and dependency. Italic interface text becomes regular editable text. The explicit `«interface»` label and dashed realization link retain the interface meaning. Class boxes, dividers, member text and connectors remain editable. Multiplicity labels are separate text elements grouped with their relationship. Check their placement after moving a class or changing the layout."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-uml-class.md",
             "pagePath": "docs/catalog/types/uml-class.md",
@@ -731,13 +551,11 @@
       "readerQuestion": "Which columns form a composite key and which foreign key points to the account? Composite key, foreign key and index annotations.",
       "whenToUse": "Which columns form a composite key and which foreign key points to the account? Composite key, foreign key and index annotations. Apply data model craft for type consistency, column budgets, and join-table rules.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/db-schema/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
@@ -745,26 +563,15 @@
       ],
       "tags": [
         "db-schema",
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "systems-and-data"
       ],
       "examples": [
         {
           "slug": "db-schema",
           "label": "Database schema",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-db-schema.md",
-            "pagePath": "docs/catalog/types/db-schema.md",
-            "sourcePath": "skills/locus-draw/assets/types/db-schema/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/db-schema/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/db-schema/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/db-schema/plantuml.puml\" \\\n  --out-dir out/db-schema-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which columns form a composite key and which foreign key points to the account? This example answers that question with native PlantUML elements. Apply data model craft for type consistency, column budgets, and crow's-foot cardinality rules.",
-            "limits": "Keys and indexes are diagram annotations. The example does not generate a database migration. The transferred crow’s-foot strokes remain separate from the connector when you move an endpoint."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-db-schema.md",
             "pagePath": "docs/catalog/types/db-schema.md",
@@ -785,13 +592,11 @@
       "readerQuestion": "Which outcome sends a request back for another attempt? One decision and retry loop.",
       "whenToUse": "Show a check, a decision with named guards, and the action reached by each outcome. Trace the retry to the original check. Apply flowchart and workflow craft for card sizing, decision separation, and density limits.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/branching-process/draw-code.png",
       "apiHints": [
-        "@startuml",
         "connectRouted",
         "layout.connectRouted",
         "nodeCard",
@@ -801,27 +606,16 @@
       ],
       "tags": [
         "branching-process",
-        "dual-route",
         "flowchart",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "work-and-time"
       ],
       "examples": [
         {
           "slug": "branching-process",
           "label": "Flowchart",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-branching-process.md",
-            "pagePath": "docs/catalog/types/branching-process.md",
-            "sourcePath": "skills/locus-draw/assets/types/branching-process/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/branching-process/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/branching-process/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/branching-process/plantuml.puml\" \\\n  --out-dir out/branching-process-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show the action that produces a decision input, the decision itself, the labelled outcomes, and the exact step a retry returns to. Apply flowchart and workflow craft for decision separation, grouping thresholds, and density caps.",
-            "limits": "These Activity steps have no transferable aliases for placement or details. PlantUML places the loop and uses an explicit join. The JavaScript pair represents the same retry with a separate correction card and a rounded return into the check."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-branching-process.md",
             "pagePath": "docs/catalog/types/branching-process.md",
@@ -830,7 +624,7 @@
             "scenePath": "skills/locus-draw/assets/types/branching-process/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/branching-process/draw-code.mjs\" branching-process-js.excalidraw",
             "whenToUse": "Show a check, a decision with named guards, and the action reached by each outcome. Trace the retry to the original check. Apply flowchart and workflow craft for card sizing, decision separation, and density limits.",
-            "limits": "This is manual composition with content-measured `nodeCard` steps and bound `layout.connectRouted` connectors (any custom fixed-point retry `scene.arrow` must be rerun from source if connected frames move). `flow.swimlane` requires an acyclic graph. The PlantUML pair uses the Activity repeat construct with a join and automatic positioning."
+            "limits": "This is manual composition with content-measured `nodeCard` steps and bound `layout.connectRouted` connectors (any custom fixed-point retry `scene.arrow` must be rerun from source if connected frames move). `flow.swimlane` requires an acyclic graph."
           }
         }
       ]
@@ -842,23 +636,20 @@
       "readerQuestion": "Who calls whom and which response returns first? Calls and responses between named participants.",
       "whenToUse": "Give each participant a lifeline and place ordered calls, returns, self-messages, and optional phase dividers in successive time rows. Use `sequence.interaction` for bounded traces and ordered end-to-end handoffs without drawing a sparse grid. Use filled dots for individual contacts and a solid stroke on the lifeline for one exchange. Keep open arrowheads short so the tip and the contact remain distinct. The template defaults apply when building a new scene. For a step such as “Check both files”, give the message the same `from` and `to` participant. Put the filenames in a note whose `message` is that step’s ID. The template numbers calls and replies automatically, including self-messages. A note explains a step without adding another number. In a custom scene, `layoutSequence` supplies the path. Pass every point in `edgeGeometry` to the arrow, offset by the path origin. Keeping only the endpoints loses the bend and can hide a self-message on the lifeline. The caller draws the numbers, notes and contact marks. For a custom straight message longer than 64 units, add a point 32 units from each end on the same line. Set `roundness: null` and `endArrowhead: \"arrow\"`. The final segment limits the open tip to 16 units in Excalidraw 0.18.1. The matching first segment keeps the caption centered if the arrow later receives bound text. Keep the middle point of an offset caption and all corners of a self-message.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/sequence/draw-code.png",
       "apiHints": [
-        "@startuml",
         "buildDiagramSpec",
         "inspectSceneQuality",
         "scene.write",
         "template: \"sequence.interaction\""
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "sequence",
         "work-and-time"
       ],
@@ -866,16 +657,6 @@
         {
           "slug": "sequence",
           "label": "Sequence",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-sequence.md",
-            "pagePath": "docs/catalog/types/sequence.md",
-            "sourcePath": "skills/locus-draw/assets/types/sequence/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/sequence/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/sequence/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/sequence/plantuml.puml\" \\\n  --out-dir out/sequence-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show which participant sends each call or return, and what the next message is. Give each participant a lifeline and each message its own row. This is the catalog's Sequence type—use it for both plain PlantUML sequences and C4 runtime sequences (`!include <C4/C4_Sequence>`, the sequence form of a C4 Dynamic view). In plain PlantUML, put `autonumber` before the first message to number calls and replies. Use `Agent -> Agent : Check both files` for the local action. Put `note right: PNG and editable drawing` immediately after it to explain the action. A `loop` fragment would mean repetition. Keep participant names to 1–2 readable words, write forward calls as a short imperative with the operation or endpoint (`POST /reservations`, `Hold seat`), and write returns as a short noun phrase with the status or payload (`201 Reservation number`, `HoldToken`), reserving open-tip `->>` arrows for genuinely asynchronous messages. Cap one trace at roughly `15–18` messages, splitting longer exchanges across views by phase, outcome (happy path versus error recovery), or actor cluster (sequence conventions).",
-            "limits": "Sequence lifelines and message rows come from PlantUML. Participants can appear under `notOnGrid`; they cannot be moved with a placement record. In the exported scene, each participant's heading and lifeline share a group. The six message arrows bind to the lifelines, and their captions are separate text elements. Reposition those captions if you move the rows in Excalidraw. When using `!include <C4/C4_Sequence>`, C4-PlantUML defaults to `#666666` gray labels, narrow `150`px message wrapping, `1:` colons, and unnumbered `Rel_Back` arrows. Include `draw-style.iuml` after `!include <C4/C4_Sequence>` (or set `UpdateRelStyle(\"#000000\", \"#52647A\")`, `skinparam wrapWidth 185`, `skinparam maxMessageSize 185`, and horizontal participant margin `Margin 0 36`) so message text renders in crisp black, arrows and dashed lifelines stay balanced gray, `[techn]` stays on its own unbroken line without touching lifelines, and every `SHOW_INDEX()` step (including `Rel_Back`) uses circled step numbers (`①`, `②`, …). The JavaScript pair uses fixed template columns and unbound message arrows for the same six messages."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-sequence.md",
             "pagePath": "docs/catalog/types/sequence.md",
@@ -884,7 +665,7 @@
             "scenePath": "skills/locus-draw/assets/types/sequence/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/sequence/draw-code.mjs\" sequence-js.excalidraw",
             "whenToUse": "Give each participant a lifeline and place ordered calls, returns, self-messages, and optional phase dividers in successive time rows. Use `sequence.interaction` for bounded traces and ordered end-to-end handoffs without drawing a sparse grid. Use filled dots for individual contacts and a solid stroke on the lifeline for one exchange. Keep open arrowheads short so the tip and the contact remain distinct. The template defaults apply when building a new scene. For a step such as “Check both files”, give the message the same `from` and `to` participant. Put the filenames in a note whose `message` is that step’s ID. The template numbers calls and replies automatically, including self-messages. A note explains a step without adding another number. In a custom scene, `layoutSequence` supplies the path. Pass every point in `edgeGeometry` to the arrow, offset by the path origin. Keeping only the endpoints loses the bend and can hide a self-message on the lifeline. The caller draws the numbers, notes and contact marks. For a custom straight message longer than 64 units, add a point 32 units from each end on the same line. Set `roundness: null` and `endArrowhead: \"arrow\"`. The final segment limits the open tip to 16 units in Excalidraw 0.18.1. The matching first segment keeps the caption centered if the arrow later receives bound text. Keep the middle point of an offset caption and all corners of a self-message.",
-            "limits": "The template allows 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail notes, and 0–8 `phases` dividers. It arranges lifelines, phase bands, and line styles from participant order, message order, and `kind`. `buildDiagramSpec` emits a `LOW_READABILITY_SCALE` warning when authored `13 px` message labels or `12 px` notes scale below `9.5 px` at `1280 px` against the fitted HTML/SVG frame (including default export padding); call `inspectSceneQuality(result.scene, { targetDisplayWidth })` on the built scene (or its `toObject()` / `toSnapshot()` copy) to verify fitted message and note readability at any intended viewing width (such as `728 px` or `1280 px`). Raw reloaded `.excalidraw` JSON omits in-memory metadata and falls back to the generic content-bounds check. The message arrows are editable and unbound. Use the PlantUML route for richer sequence notation such as alternatives and loops, subject to transfer support."
+            "limits": "The template allows 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail notes, and 0–8 `phases` dividers. It arranges lifelines, phase bands, and line styles from participant order, message order, and `kind`. `buildDiagramSpec` emits a `LOW_READABILITY_SCALE` warning when authored `13 px` message labels or `12 px` notes scale below `9.5 px` at `1280 px` against the fitted HTML/SVG frame (including default export padding); call `inspectSceneQuality(result.scene, { targetDisplayWidth })` on the built scene (or its `toObject()` / `toSnapshot()` copy) to verify fitted message and note readability at any intended viewing width (such as `728 px` or `1280 px`). Raw reloaded `.excalidraw` JSON omits in-memory metadata and falls back to the generic content-bounds check. The message arrows are editable and unbound. For alternatives or loops, use manual composition and label the guards explicitly."
           }
         }
       ]
@@ -896,13 +677,11 @@
       "readerQuestion": "Which event and guard allow a transition? One guarded state machine.",
       "whenToUse": "Show how one subject changes over its lifetime. Draw each event or guard by its arrow, keep the return transition distinct from the forward path, and apply state machine craft for noun-state naming, composite states, and fan-in rules.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/state-machine/draw-code.png",
       "apiHints": [
-        "@startuml",
         "connectRouted",
         "layout.connect",
         "layout.connectRouted",
@@ -912,10 +691,9 @@
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "state",
         "state-machine",
         "work-and-time"
@@ -924,16 +702,6 @@
         {
           "slug": "state-machine",
           "label": "State machine",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-state-machine.md",
-            "pagePath": "docs/catalog/types/state-machine.md",
-            "sourcePath": "skills/locus-draw/assets/types/state-machine/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/state-machine/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/state-machine/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/state-machine/plantuml.puml\" \\\n  --out-dir out/state-machine-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show the states of one subject and the event or guard that allows each transition. Use distinct symbols for entry and completion, and apply state machine craft for noun-state naming, composite states, and perpetual-machine rules.",
-            "limits": "Direction hints place the three states across one row. The tested transfer leaves transition ends at state boxes unbound. The transitions and labels remain editable, so move their ends when rearranging a state. The JavaScript pair binds arrows at both ends and places transition text separately."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-state-machine.md",
             "pagePath": "docs/catalog/types/state-machine.md",
@@ -942,7 +710,7 @@
             "scenePath": "skills/locus-draw/assets/types/state-machine/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/state-machine/draw-code.mjs\" state-machine-js.excalidraw",
             "whenToUse": "Show how one subject changes over its lifetime. Draw each event or guard by its arrow, keep the return transition distinct from the forward path, and apply state machine craft for noun-state naming, composite states, and fan-in rules.",
-            "limits": "This is manual composition for one flat lifecycle. Endpoints stay bound, while transition labels remain separate text elements—adjust label positions if a transition moves in the editor. The PlantUML pair uses native state notation and lays out composite states automatically."
+            "limits": "This is manual composition for one flat lifecycle. Endpoints stay bound, while transition labels remain separate text elements—adjust label positions if a transition moves in the editor."
           }
         }
       ]
@@ -954,23 +722,20 @@
       "readerQuestion": "How does a new editor publish a verified change? Three numbered actions with icons.",
       "whenToUse": "How does a new editor publish a verified change? Three numbered actions with icons.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/steps/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "steps",
         "work-and-time"
       ],
@@ -978,16 +743,6 @@
         {
           "slug": "steps",
           "label": "Steps",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-steps.md",
-            "pagePath": "docs/catalog/types/steps.md",
-            "sourcePath": "skills/locus-draw/assets/types/steps/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/steps/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/steps/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/steps/plantuml.puml\" \\\n  --out-dir out/steps-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "How does a new editor publish a verified change? This example answers that question with native PlantUML elements.",
-            "limits": "Numbers encode order. The equal spacing carries no duration."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-steps.md",
             "pagePath": "docs/catalog/types/steps.md",
@@ -1006,23 +761,20 @@
       "name": "Timeline",
       "family": "Work and time",
       "readerQuestion": "Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events.",
-      "whenToUse": "Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events. Apply schedule and Gantt craft for timeframe coherence and route selection.",
+      "whenToUse": "Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events. Apply schedule and Gantt craft for axis scale and milestone spacing.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/timeline/draw-code.png",
       "apiHints": [
-        "@startgantt",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "timeline",
         "work-and-time"
       ],
@@ -1030,16 +782,6 @@
         {
           "slug": "timeline",
           "label": "Timeline",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-timeline.md",
-            "pagePath": "docs/catalog/types/timeline.md",
-            "sourcePath": "skills/locus-draw/assets/types/timeline/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/timeline/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/timeline/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/timeline/plantuml.puml\" \\\n  --out-dir out/timeline-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which releases share a date, and how long separates the next event? This example answers that question with dated milestones on a daily Gantt axis. Apply schedule and Gantt craft for timeframe coherence and milestone naming.",
-            "limits": "Each milestone occupies its own row. Its horizontal location is proportional to calendar days."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-timeline.md",
             "pagePath": "docs/catalog/types/timeline.md",
@@ -1047,7 +789,7 @@
             "pngPath": "skills/locus-draw/assets/types/timeline/draw-code.png",
             "scenePath": "skills/locus-draw/assets/types/timeline/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/timeline/draw-code.mjs\" timeline.excalidraw",
-            "whenToUse": "Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events. Apply schedule and Gantt craft for timeframe coherence and route selection.",
+            "whenToUse": "Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events. Apply schedule and Gantt craft for axis scale and milestone spacing.",
             "limits": "Manual composition. The scale covers March 2–10 only. Assign separate lanes for additional milestones on the same day."
           }
         }
@@ -1060,13 +802,11 @@
       "readerQuestion": "Who owns the next step after each decision? Owner columns with a cross-lane branch.",
       "whenToUse": "Give each owner a vertical column and read the work from top to bottom. Place decisions in the column of the person making them. Label each outgoing arrow so the reader can follow the handoff to the owner of that outcome, and apply flowchart and workflow craft for card sizing and branch rules.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/swimlane/draw-code.png",
       "apiHints": [
-        "@startuml",
         "connectRouted",
         "layout.connectRouted",
         "path: \"straight\"",
@@ -1074,10 +814,9 @@
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "swimlane",
         "work-and-time"
       ],
@@ -1085,16 +824,6 @@
         {
           "slug": "swimlane",
           "label": "Swimlane",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-swimlane.md",
-            "pagePath": "docs/catalog/types/swimlane.md",
-            "sourcePath": "skills/locus-draw/assets/types/swimlane/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/swimlane/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/swimlane/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/swimlane/plantuml.puml\" \\\n  --out-dir out/swimlane-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show who acts at each step and where work crosses ownership boundaries. Owner columns suit a top-down flow, especially when a branch returns work to an earlier owner. Apply flowchart and workflow craft for decision separation and density caps.",
-            "limits": "The lane and Activity nodes in this source have no editable position records. Keep geometry decisions in the PlantUML source. The JavaScript pair also uses vertical owner columns and shows end states as terminal activities."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-swimlane.md",
             "pagePath": "docs/catalog/types/swimlane.md",
@@ -1103,7 +832,7 @@
             "scenePath": "skills/locus-draw/assets/types/swimlane/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/swimlane/draw-code.mjs\" swimlane-js.excalidraw",
             "whenToUse": "Give each owner a vertical column and read the work from top to bottom. Place decisions in the column of the person making them. Label each outgoing arrow so the reader can follow the handoff to the owner of that outcome, and apply flowchart and workflow craft for card sizing and branch rules.",
-            "limits": "The `flow.swimlane` template draws owner rows and advances horizontally. Use it when that reading direction is wanted. For owner columns, use the manual composition above. If an activity changes size or moves to another column, recheck the positions of the branch labels. The PlantUML pair uses the same columns and shows termination with activity stop symbols."
+            "limits": "The `flow.swimlane` template draws owner rows and advances horizontally. Use it when that reading direction is wanted. For owner columns, use the manual composition above. If an activity changes size or moves to another column, recheck the positions of the branch labels."
           }
         }
       ]
@@ -1115,40 +844,27 @@
       "readerQuestion": "How does feedback from each release change the next hypothesis? One closed cycle and an evidence store.",
       "whenToUse": "How does feedback from each release change the next hypothesis? One closed cycle and an evidence store.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/loop/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "loop",
-        "plantuml",
         "work-and-time"
       ],
       "examples": [
         {
           "slug": "loop",
           "label": "Loop",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-loop.md",
-            "pagePath": "docs/catalog/types/loop.md",
-            "sourcePath": "skills/locus-draw/assets/types/loop/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/loop/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/loop/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/loop/plantuml.puml\" \\\n  --out-dir out/loop-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "How does feedback from each release change the next hypothesis? This example answers that question with native PlantUML elements.",
-            "limits": "The feedback arrow closes the loop. Dashed links explain the accumulating state and do not add stages."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-loop.md",
             "pagePath": "docs/catalog/types/loop.md",
@@ -1169,38 +885,25 @@
       "readerQuestion": "When does Review follow Draft, and on which date is Publish scheduled? Dated tasks, a dependency and a milestone.",
       "whenToUse": "Show scheduled dates and durations with bars on a common calendar scale. A milestone takes a position on the axis without occupying a time span. Apply schedule and Gantt craft for timeframe coherence, dependency-driven offsets, and critical-path restraint.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/gantt/draw-code.png",
       "apiHints": [
-        "@startgantt",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "gantt",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "work-and-time"
       ],
       "examples": [
         {
           "slug": "gantt",
           "label": "Gantt",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-gantt.md",
-            "pagePath": "docs/catalog/types/gantt.md",
-            "sourcePath": "skills/locus-draw/assets/types/gantt/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/gantt/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/gantt/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/gantt/plantuml.puml\" \\\n  --out-dir out/gantt-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show when tasks run, how long they take, and which tasks depend on earlier work. Use a milestone for a dated event with no duration, and apply schedule and Gantt craft for coherent timeframes, dependency-driven starts, and sectioning.",
-            "limits": "PlantUML calculates the bars from the source dates and dependency. The transferred scene contains editable drawing elements. Update and rebuild the source to recalculate the schedule. The JavaScript pair renders the same dates and durations from a fixed daily grid."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-gantt.md",
             "pagePath": "docs/catalog/types/gantt.md",
@@ -1209,7 +912,7 @@
             "scenePath": "skills/locus-draw/assets/types/gantt/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/gantt/draw-code.mjs\" gantt-js.excalidraw",
             "whenToUse": "Show scheduled dates and durations with bars on a common calendar scale. A milestone takes a position on the axis without occupying a time span. Apply schedule and Gantt craft for timeframe coherence, dependency-driven offsets, and critical-path restraint.",
-            "limits": "This is manual composition on a fixed calendar scale with derived dependency offsets and bound connectors. Changing Draft's start or duration shifts Review and reroutes the dependency when you rerun the source. Keep all dates within the displayed axis or extend the grid. The PlantUML pair calculates the calendar from project dates and dependencies automatically."
+            "limits": "This is manual composition on a fixed calendar scale with derived dependency offsets and bound connectors. Changing Draft's start or duration shifts Review and reroutes the dependency when you rerun the source. Keep all dates within the displayed axis or extend the grid."
           }
         }
       ]
@@ -1221,14 +924,11 @@
       "readerQuestion": "Who handles an item at each stage and what do they hand over? Linear or staged handoff with a named payload.",
       "whenToUse": "Show a fixed order of actions. Use one row or column for an uninterrupted short path, make the entry and result easy to distinguish, and apply flowchart and workflow craft for rich workflow cards and grouping restraint.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/linear-process/draw-code.png",
       "apiHints": [
-        "@startdot",
-        "@startuml",
         "buildDiagramSpec",
         "connectRouted",
         "layout.connectRouted",
@@ -1238,11 +938,10 @@
         "template: \"flow.band\""
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "linear-process",
-        "plantuml",
         "process",
         "staged-process",
         "work-and-time"
@@ -1251,16 +950,6 @@
         {
           "slug": "linear-process",
           "label": "Linear",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-linear-process.md",
-            "pagePath": "docs/catalog/types/linear-process.md",
-            "sourcePath": "skills/locus-draw/assets/types/linear-process/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/linear-process/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/linear-process/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/linear-process/plantuml.puml\" \\\n  --out-dir out/linear-process-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show a single uninterrupted path from an entry to a result. Give actions verb-led captions, keep the chain on one reading axis for a short flow, and apply flowchart and workflow craft for step naming and density caps.",
-            "limits": "The named rectangles can take placement and details records. Keep the links in source order even if you adjust a cell. The JavaScript pair uses an oval for the arrival event and explicit spacing between cards."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-linear-process.md",
             "pagePath": "docs/catalog/types/linear-process.md",
@@ -1269,22 +958,12 @@
             "scenePath": "skills/locus-draw/assets/types/linear-process/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/linear-process/draw-code.mjs\" linear-process-js.excalidraw",
             "whenToUse": "Show a fixed order of actions. Use one row or column for an uninterrupted short path, make the entry and result easy to distinguish, and apply flowchart and workflow craft for rich workflow cards and grouping restraint.",
-            "limits": "The example manually composes one row. Keep enough spacing for the next card or shorten a caption before adding width. For longer data-driven flows, see tree and process layout. The PlantUML pair lets PlantUML size the rectangles and uses a rectangular arrival node."
+            "limits": "The example manually composes one row. Keep enough spacing for the next card or shorten a caption before adding width. For longer data-driven flows, see tree and process layout."
           }
         },
         {
           "slug": "staged-process",
           "label": "Staged",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-staged-process.md",
-            "pagePath": "docs/catalog/types/staged-process.md",
-            "sourcePath": "skills/locus-draw/assets/types/staged-process/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/staged-process/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/staged-process/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/staged-process/plantuml.puml\" \\\n  --out-dir out/staged-process-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show which owner acts during each successive stage. Use one axis for time or stage order and the other for ownership. Name the artifact on a handoff arrow, give feedback a visible guard and a route back to the earlier stage, and apply flowchart and workflow craft for density and split triggers.",
-            "limits": "DOT needs Graphviz and uses DOT attributes for styling. A Draw PlantUML style include is invalid here. Transfer can use Graphviz node names for placement; a populated owner cluster cannot be moved as a unit. DOT uses implicit stage columns and a compact bottom return. The JavaScript pair uses numbered stages and template geometry."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-staged-process.md",
             "pagePath": "docs/catalog/types/staged-process.md",
@@ -1292,7 +971,7 @@
             "pngPath": "skills/locus-draw/assets/types/staged-process/draw-code.png",
             "scenePath": "skills/locus-draw/assets/types/staged-process/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/staged-process/draw-code.mjs\" staged-process-js.excalidraw",
-            "whenToUse": "Default end-to-end linear processes, handoffs, and quality gates to sequence (`sequence.interaction` or PlantUML `sequence`). Use `flow.band` only for a genuinely dense matrix where distinct concurrent owners act across ordered stages, stage and lane assignments are explicit input data, and a feedback path returns to an earlier stage. Name the artifact passed to another owner in the edge label, and apply flowchart and workflow craft for step cards and split triggers. Hard stop conditions — do NOT choose `flow.band` when any of these applies: 1. Matrix cell occupancy is `< 45–50%` (sparse diagonal staircase). 2. `> 50%` of stages have only `1` active lane (sequential chain disguised as a matrix). 3. Lanes are internal subsystems or ADRs of a single service rather than genuinely distinct concurrent owners or actors.",
+            "whenToUse": "Default end-to-end linear processes, handoffs, and quality gates to sequence (`sequence.interaction`). Use `flow.band` only for a genuinely dense matrix where distinct concurrent owners act across ordered stages, stage and lane assignments are explicit input data, and a feedback path returns to an earlier stage. Name the artifact passed to another owner in the edge label, and apply flowchart and workflow craft for step cards and split triggers. Hard stop conditions — do NOT choose `flow.band` when any of these applies: 1. Matrix cell occupancy is `< 45–50%` (sparse diagonal staircase). 2. `> 50%` of stages have only `1` active lane (sequential chain disguised as a matrix). 3. Lanes are internal subsystems or ADRs of a single service rather than genuinely distinct concurrent owners or actors.",
             "limits": "The template owns card widths, wrap placement, and ports. A single seven-stage band can trigger `ASPECT_RATIO` and leave sparse rows. For a handoff with one lane per stage, choose sequence instead. Inspect wide images at full size, or use wrapped bands / manual composition for narrower surfaces."
           }
         }
@@ -1305,38 +984,25 @@
       "readerQuestion": "Which work is blocked or at the work-in-progress limit? Dated snapshot with WIP limits and a blocker.",
       "whenToUse": "Which work is blocked or at the work-in-progress limit? Dated snapshot with WIP limits and a blocker.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/kanban/draw-code.png",
       "apiHints": [
-        "@startsalt",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "kanban",
-        "plantuml",
         "work-and-time"
       ],
       "examples": [
         {
           "slug": "kanban",
           "label": "Kanban",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-kanban.md",
-            "pagePath": "docs/catalog/types/kanban.md",
-            "sourcePath": "skills/locus-draw/assets/types/kanban/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/kanban/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/kanban/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/kanban/plantuml.puml\" \\\n  --out-dir out/kanban-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which work is blocked or at the work-in-progress limit? This example answers that question with a Salt grid with shared row and column headings.",
-            "limits": "The board is a dated snapshot. WIP counts exclude the heading and the empty positions."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-kanban.md",
             "pagePath": "docs/catalog/types/kanban.md",
@@ -1357,38 +1023,25 @@
       "readerQuestion": "At which stage does a customer need reassurance? Actions and qualitative sentiment by stage.",
       "whenToUse": "At which stage does a customer need reassurance? Actions and qualitative sentiment by stage.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/journey/draw-code.png",
       "apiHints": [
-        "@startsalt",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "journey",
         "js",
-        "plantuml",
         "work-and-time"
       ],
       "examples": [
         {
           "slug": "journey",
           "label": "User journey",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-journey.md",
-            "pagePath": "docs/catalog/types/journey.md",
-            "sourcePath": "skills/locus-draw/assets/types/journey/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/journey/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/journey/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/journey/plantuml.puml\" \\\n  --out-dir out/journey-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "At which stage does a customer need reassurance? This example answers that question with a Salt grid with shared row and column headings.",
-            "limits": "The sentiment row is qualitative. Column widths do not measure time or feeling."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-journey.md",
             "pagePath": "docs/catalog/types/journey.md",
@@ -1409,22 +1062,19 @@
       "readerQuestion": "What does a customer see during booking and which hidden work supplies the result? One visible-to-hidden boundary and handoff.",
       "whenToUse": "What does a customer see during booking and which hidden work supplies the result? One visible-to-hidden boundary and handoff.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/service-blueprint/draw-code.png",
       "apiHints": [
-        "@startdot",
         "layout.connect",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "service-blueprint",
         "work-and-time"
       ],
@@ -1432,16 +1082,6 @@
         {
           "slug": "service-blueprint",
           "label": "Service blueprint",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-service-blueprint.md",
-            "pagePath": "docs/catalog/types/service-blueprint.md",
-            "sourcePath": "skills/locus-draw/assets/types/service-blueprint/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/service-blueprint/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/service-blueprint/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/service-blueprint/plantuml.puml\" \\\n  --out-dir out/service-blueprint-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "What does a customer see during booking and which hidden work supplies the result? This example answers that question with a DOT graph laid out by Graphviz.",
-            "limits": "The cross-boundary arrow follows the confirmation reference. Stage columns express sequence, not duration. The arrow is bound to the table object; moving an individual cell label does not reroute the handoff."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-service-blueprint.md",
             "pagePath": "docs/catalog/types/service-blueprint.md",
@@ -1462,21 +1102,18 @@
       "readerQuestion": "Which stories complete the first release of a booking journey? Activities with a first-release cut.",
       "whenToUse": "Which stories complete the first release of a booking journey? Activities with a first-release cut.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/story-map/draw-code.png",
       "apiHints": [
-        "@startsalt",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "story-map",
         "work-and-time"
       ],
@@ -1484,16 +1121,6 @@
         {
           "slug": "story-map",
           "label": "Story map",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-story-map.md",
-            "pagePath": "docs/catalog/types/story-map.md",
-            "sourcePath": "skills/locus-draw/assets/types/story-map/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/story-map/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/story-map/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/story-map/plantuml.puml\" \\\n  --out-dir out/story-map-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which stories complete the first release of a booking journey? This example answers that question with a Salt grid with shared row and column headings.",
-            "limits": "Rows describe release scope. Reading down a column changes release priority, not journey stage."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-story-map.md",
             "pagePath": "docs/catalog/types/story-map.md",
@@ -1514,39 +1141,26 @@
       "readerQuestion": "How does a user command become a stored event and a read model? One command, event and read model.",
       "whenToUse": "How does a user command become a stored event and a read model? One command, event and read model.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/event-modeling/draw-code.png",
       "apiHints": [
-        "@startuml",
         "buildDiagramSpec",
         "scene.write",
         "template: \"sequence.interaction\""
       ],
       "tags": [
-        "dual-route",
         "event-modeling",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "work-and-time"
       ],
       "examples": [
         {
           "slug": "event-modeling",
           "label": "Event modeling",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-event-modeling.md",
-            "pagePath": "docs/catalog/types/event-modeling.md",
-            "sourcePath": "skills/locus-draw/assets/types/event-modeling/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/event-modeling/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/event-modeling/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/event-modeling/plantuml.puml\" \\\n  --out-dir out/event-modeling-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "How does a user command become a stored event and a read model? This example answers that question with native PlantUML elements.",
-            "limits": "This slice follows a single command through one event to one read model. Vertical order denotes causality, not elapsed time."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-event-modeling.md",
             "pagePath": "docs/catalog/types/event-modeling.md",
@@ -1567,39 +1181,26 @@
       "readerQuestion": "What identifies an entity and how many related records may it have? Primary and foreign keys with optional one-to-many cardinality.",
       "whenToUse": "Show field names, keys and cardinalities for a small data model. Place cardinality text close to the corresponding entity for an unambiguous reading, and apply data model craft for key badges, column budgets, and identifying versus optional links.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/entity-relationship/draw-code.png",
       "apiHints": [
-        "@startuml",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "entity-relationship",
         "er",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "relationships-and-dependencies"
       ],
       "examples": [
         {
           "slug": "entity-relationship",
           "label": "ER / data model",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-entity-relationship.md",
-            "pagePath": "docs/catalog/types/entity-relationship.md",
-            "sourcePath": "skills/locus-draw/assets/types/entity-relationship/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/entity-relationship/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/entity-relationship/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/entity-relationship/plantuml.puml\" \\\n  --out-dir out/entity-relationship-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show entities, their fields and the number of instances that can participate at each end of a relationship. Mark identifying and foreign keys wherever they help the reader follow the join, and apply data model craft for crow's-foot reading rules, column caps, and bounded-context splits.",
-            "limits": "The tested transfer keeps the cardinality visible. Some endpoint strokes are separate editable lines, so select them with the relationship when moving it. The JavaScript pair writes cardinalities as text."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-entity-relationship.md",
             "pagePath": "docs/catalog/types/entity-relationship.md",
@@ -1608,7 +1209,7 @@
             "scenePath": "skills/locus-draw/assets/types/entity-relationship/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/entity-relationship/draw-code.mjs\" entity-relationship-js.excalidraw",
             "whenToUse": "Show field names, keys and cardinalities for a small data model. Place cardinality text close to the corresponding entity for an unambiguous reading, and apply data model craft for key badges, column budgets, and identifying versus optional links.",
-            "limits": "This is manual composition with measured entity cards, a bound arrowhead-free connector, and textual cardinality. Reposition the separate cardinality labels if you move an entity in the editor. The PlantUML pair lays out entities automatically with crow’s-foot notation."
+            "limits": "This is manual composition with measured entity cards, a bound arrowhead-free connector, and textual cardinality. Reposition the separate cardinality labels if you move an entity in the editor."
           }
         }
       ]
@@ -1620,13 +1221,11 @@
       "readerQuestion": "Which commits are the parents of a merge and which patch was copied? Merge parents and distinct cherry-pick provenance.",
       "whenToUse": "Which commits are the parents of a merge and which patch was copied? Merge parents and distinct cherry-pick provenance.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/git-graph/draw-code.png",
       "apiHints": [
-        "@startdot",
         "layout.connect",
         "path: \"outer\"",
         "path: \"straight\"",
@@ -1634,27 +1233,16 @@
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "git-graph",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "relationships-and-dependencies"
       ],
       "examples": [
         {
           "slug": "git-graph",
           "label": "Git graph",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-git-graph.md",
-            "pagePath": "docs/catalog/types/git-graph.md",
-            "sourcePath": "skills/locus-draw/assets/types/git-graph/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/git-graph/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/git-graph/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/git-graph/plantuml.puml\" \\\n  --out-dir out/git-graph-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which commits are the parents of a merge and which patch was copied? This example answers that question with a DOT graph laid out by Graphviz.",
-            "limits": "Solid arrows point from parent to child. The dashed cherry-pick identifies patch origin. It is not a second parent."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-git-graph.md",
             "pagePath": "docs/catalog/types/git-graph.md",
@@ -1675,22 +1263,19 @@
       "readerQuestion": "Which skills or tasks belong to each branch of a central topic? Two-sided topic tree with branches extending left and right.",
       "whenToUse": "Start with a two-sided roadmap tree when a reader needs to explore several branches of one topic, such as a skills map, product capabilities or a task breakdown. Read from the root outwards. A frame marks each main branch. Short curved lines connect the remaining labels without boxing every row.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/roadmap-tree/draw-code.png",
       "apiHints": [
-        "@startmindmap",
         "layout.roadmapTree",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "relationships-and-dependencies",
         "roadmap-tree"
       ],
@@ -1698,16 +1283,6 @@
         {
           "slug": "roadmap-tree",
           "label": "Roadmap tree",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-roadmap-tree.md",
-            "pagePath": "docs/catalog/types/roadmap-tree.md",
-            "sourcePath": "skills/locus-draw/assets/types/roadmap-tree/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/roadmap-tree/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/roadmap-tree/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/roadmap-tree/plantuml.puml\" \\\n  --out-dir out/roadmap-tree-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Use a two-sided mind map to show what belongs to one topic. Put broad groups on either side of the root, then let the reader follow the curves out to specific skills, capabilities or tasks. Use plain text for the deeper levels.",
-            "limits": "Each extra `*` descends one level. Append `_` to the stars to hide that node's frame. PlantUML starts on the right. Use `left side` before a new top-level branch to place its entire subtree on the left. Balance the number of leaf rows on each side when space is tight. Draw transfers the PlantUML positions. The curves are separate lines in Excalidraw. After reorganizing branches, rebuild from the source."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-roadmap-tree.md",
             "pagePath": "docs/catalog/types/roadmap-tree.md",
@@ -1716,7 +1291,7 @@
             "scenePath": "skills/locus-draw/assets/types/roadmap-tree/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/roadmap-tree/draw-code.mjs\" roadmap-tree-js.excalidraw",
             "whenToUse": "Start with a two-sided roadmap tree when a reader needs to explore several branches of one topic, such as a skills map, product capabilities or a task breakdown. Read from the root outwards. A frame marks each main branch. Short curved lines connect the remaining labels without boxing every row.",
-            "limits": "Give every node a unique `id` and a short, single-line `title`. This view omits icons and rejects notes, bullets and status fields. Choose a task or annotated tree for that detail. The layout keeps each first-level branch together and distributes branches between the two sides. A single branch stays on one side. To prescribe which topics go on each side, use PlantUML. For JSON input, set `\"layout\": \"roadmap-tree\"` or pass `--layout roadmap-tree` to `locus-draw tree-spec`. The `auto` option keeps its top-down reading direction."
+            "limits": "Give every node a unique `id` and a short, single-line `title`. This view omits icons and rejects notes, bullets and status fields. Choose a task or annotated tree for that detail. The layout keeps each first-level branch together and distributes branches between the two sides. A single branch stays on one side. For fixed branch positions, compose the tree manually. For JSON input, set `\"layout\": \"roadmap-tree\"` or pass `--layout roadmap-tree` to `locus-draw tree-spec`. The `auto` option keeps its top-down reading direction."
           }
         }
       ]
@@ -1739,8 +1314,8 @@
       ],
       "tags": [
         "html-svg",
+        "javascript",
         "js",
-        "js-only",
         "mind-map",
         "relationships-and-dependencies"
       ],
@@ -1756,7 +1331,7 @@
             "scenePath": "skills/locus-draw/assets/types/mind-map/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/mind-map/draw-code.mjs\" mind-map-js.excalidraw",
             "whenToUse": "Choose a mind map when a reader explores one topic as a compact tree of pills and an interactive view may fold branches. Pass the declarative `{ root }` tree and `direction: \"horizontal\" | \"vertical\"` (aliases `\"LR\" | \"TB\"`, default `\"horizontal\"`) to `layout.mindMap(...)`—the preset handles pill sizing, stems, branch ports, curves, bindings, and HTML fold controls so you never need to style or route them by hand. Each node with children sends all of its curves from one port 18 units outside its outgoing edge (right edge in horizontal mode, bottom edge in vertical mode), so the eye finds every child of that node in one place.",
-            "limits": "Give every node a unique `id` and a short, single-line `title`. A node may add `iconId`, `status` or `color`. The layout rejects notes and bullets. Choose a task or annotated tree for that detail. Set `direction` to `\"horizontal\"` / `\"LR\"` (default) or `\"vertical\"` / `\"TB\"`. In horizontal mode, children start one column to the right of the widest node at the previous depth; in vertical mode, rows stack top-to-bottom while sibling subtrees pack left-to-right with each parent centered horizontally over its children. `levelGap` defaults to 64 and must leave at least 34 units for the port. Every edge is an arrowless polyline bound to both pills. It runs along a short 18-unit stem to the parent's single port (beyond its right edge in horizontal mode, or below its bottom edge in vertical mode), then along a sampled cubic curve to the child's incoming midpoint. The static scene draws no fold button. An interactive viewer centers a round chevron button on each port (`<`/`>` for horizontal, `^`/`v` for vertical) and compacts folded branches automatically. Each node carries a semantic ID and its parent, so HTML exports can fold its branch. PlantUML has no mind-map route. For JSON input, set `\"layout\": \"mind-map\"` (and optional `\"options\": { \"direction\": \"vertical\" }`) or pass `--layout mind-map` to `locus-draw tree-spec`."
+            "limits": "Give every node a unique `id` and a short, single-line `title`. A node may add `iconId`, `status` or `color`. The layout rejects notes and bullets. Choose a task or annotated tree for that detail. Set `direction` to `\"horizontal\"` / `\"LR\"` (default) or `\"vertical\"` / `\"TB\"`. In horizontal mode, children start one column to the right of the widest node at the previous depth; in vertical mode, rows stack top-to-bottom while sibling subtrees pack left-to-right with each parent centered horizontally over its children. `levelGap` defaults to 64 and must leave at least 34 units for the port. Every edge is an arrowless polyline bound to both pills. It runs along a short 18-unit stem to the parent's single port (beyond its right edge in horizontal mode, or below its bottom edge in vertical mode), then along a sampled cubic curve to the child's incoming midpoint. The static scene draws no fold button. An interactive viewer centers a round chevron button on each port (`<`/`>` for horizontal, `^`/`v` for vertical) and compacts folded branches automatically. Each node carries a semantic ID and its parent, so HTML exports can fold its branch. For JSON input, set `\"layout\": \"mind-map\"` (and optional `\"options\": { \"direction\": \"vertical\" }`) or pass `--layout mind-map` to `locus-draw tree-spec`."
           }
         }
       ]
@@ -1768,13 +1343,11 @@
       "readerQuestion": "What belongs under each parent, and which leaf is an independent prerequisite? Task hierarchy with one independent prerequisite.",
       "whenToUse": "Show parent and child tasks by levels. Make a cross-branch prerequisite visually distinct so the reader can distinguish scope from order.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/task-tree/draw-code.png",
       "apiHints": [
-        "@startuml",
         "connectRouted",
         "layout.connectRouted",
         "layout.horizontalTree",
@@ -1786,10 +1359,9 @@
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "relationships-and-dependencies",
         "task-tree",
         "tree"
@@ -1798,16 +1370,6 @@
         {
           "slug": "task-tree",
           "label": "Tree",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-task-tree.md",
-            "pagePath": "docs/catalog/types/task-tree.md",
-            "sourcePath": "skills/locus-draw/assets/types/task-tree/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/task-tree/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/task-tree/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/task-tree/plantuml.puml\" \\\n  --out-dir out/task-tree-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show how an outcome decomposes into parent tasks and subtasks. Use levels for depth and a separate arrow style for a real prerequisite.",
-            "limits": "The PlantUML graph layout arranges the hierarchy from these links. Keep layout hints hidden and distinguish a required dependency from membership. The JavaScript pair uses explicit levels and orthogonal membership lines with the same independent prerequisite."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-task-tree.md",
             "pagePath": "docs/catalog/types/task-tree.md",
@@ -1816,7 +1378,7 @@
             "scenePath": "skills/locus-draw/assets/types/task-tree/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/task-tree/draw-code.mjs\" task-tree-js.excalidraw",
             "whenToUse": "Show parent and child tasks by levels. Make a cross-branch prerequisite visually distinct so the reader can distinguish scope from order.",
-            "limits": "The example uses manual composition to route a short, bound prerequisite between sibling branches. For computed task hierarchies without manual coordinates, see compact trees and single-line labels: use `layout.horizontalTree(..., { nodeStyle: \"open-leaf\" })` for general branching trees, `layout.wbsTree(...)` for top-down groups with hanging leaf spines and bottom-corridor `secondaryEdges`, `layout.indentedTaskTree(...)` for narrow status-tracked checklists, or `nodeStyle: \"slim-card\"` when every node carries a genuinely non-redundant `note`. Put dependencies in `secondaryEdges` so they leave the hierarchy intact. The PlantUML pair uses the same hierarchy and prerequisite with an explicit legend beneath the tree."
+            "limits": "The example uses manual composition to route a short, bound prerequisite between sibling branches. For computed task hierarchies without manual coordinates, see compact trees and single-line labels: use `layout.horizontalTree(..., { nodeStyle: \"open-leaf\" })` for general branching trees, `layout.wbsTree(...)` for top-down groups with hanging leaf spines and bottom-corridor `secondaryEdges`, `layout.indentedTaskTree(...)` for narrow status-tracked checklists, or `nodeStyle: \"slim-card\"` when every node carries a genuinely non-redundant `note`. Put dependencies in `secondaryEdges` so they leave the hierarchy intact."
           }
         }
       ]
@@ -1840,7 +1402,6 @@
         "layout.folderGlyph",
         "layout.indentedTree",
         "layout.legend",
-        "layout.windowFrame",
         "Scene",
         "scene.export",
         "scene.write"
@@ -1848,8 +1409,8 @@
       "tags": [
         "file-tree",
         "html-svg",
+        "javascript",
         "js",
-        "js-only",
         "relationships-and-dependencies"
       ],
       "examples": [
@@ -1864,7 +1425,7 @@
             "scenePath": "skills/locus-draw/assets/types/file-tree/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/file-tree/draw-code.mjs\" file-tree-js.excalidraw",
             "whenToUse": "Show how a repository, workspace, or directory hierarchy is organized on disk and explain the responsibility of its key files and folders. Compose the left indented tree with `layout.indentedTree(...)` and attach aligned, natively bound callout cards on the right with `layout.calloutRail(...)`.",
-            "limits": "This type is authored on the JavaScript route using composable primitives (`indentedTree`, `calloutRail`, `legend`, `folderGlyph`, `fileGlyph`, `badge`) with no PlantUML counterpart. Branch guides use soft rounded elbows (`branchRadius`, default `8`) rather than sharp 90° corners, every folder and file icon is native editable vector geometry rather than rasterized images, and dragging a callout card in Excalidraw pulls its bound dashed arrow along with it. When two adjacent rows both carry long notes or the tree grows beyond roughly 15–20 rows, prefer the arrow-free windowed badges layout (`layout.windowFrame` + `layout.indentedTree({ highlightStyle: \"band\" })` + `layout.calloutRail({ connect: false })`)."
+            "limits": "The example combines `indentedTree` with `calloutRail`. Folder and file glyphs are editable vectors. Branch guides use rounded elbows (`branchRadius` defaults to `8`). Dragging a callout card moves its bound arrow with it. When two adjacent rows have long notes or the tree exceeds roughly 15–20 rows, use windowed badges. Set `highlightStyle: \"band\"` on the tree and `connect: false` on the rail."
           }
         }
       ]
@@ -1876,40 +1437,27 @@
       "readerQuestion": "Who manages the support teams, and where should an incident be escalated? Direct reports and a separate escalation link.",
       "whenToUse": "Who manages the support teams, and where should an incident be escalated? Direct reports and a separate escalation link.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/org-chart/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "org-chart",
-        "plantuml",
         "relationships-and-dependencies"
       ],
       "examples": [
         {
           "slug": "org-chart",
           "label": "Org chart",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-org-chart.md",
-            "pagePath": "docs/catalog/types/org-chart.md",
-            "sourcePath": "skills/locus-draw/assets/types/org-chart/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/org-chart/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/org-chart/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/org-chart/plantuml.puml\" \\\n  --out-dir out/org-chart-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Who manages the support teams, and where should an incident be escalated? This example answers that question with native PlantUML elements.",
-            "limits": "Lines describe direct reporting. The labeled dashed arrow is operational escalation and changes no reporting relationship."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-org-chart.md",
             "pagePath": "docs/catalog/types/org-chart.md",
@@ -1930,38 +1478,25 @@
       "readerQuestion": "Which groups of causes could explain slow check-in? Two cause groups for one observed effect.",
       "whenToUse": "Which groups of causes could explain slow check-in? Two cause groups for one observed effect.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/fishbone/draw-code.png",
       "apiHints": [
-        "@startdot",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "fishbone",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "relationships-and-dependencies"
       ],
       "examples": [
         {
           "slug": "fishbone",
           "label": "Fishbone",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-fishbone.md",
-            "pagePath": "docs/catalog/types/fishbone.md",
-            "sourcePath": "skills/locus-draw/assets/types/fishbone/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/fishbone/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/fishbone/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/fishbone/plantuml.puml\" \\\n  --out-dir out/fishbone-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which groups of causes could explain slow check-in? This example answers that question with a DOT graph laid out by Graphviz.",
-            "limits": "Each rib carries its group and specific cause. The example records hypotheses; the geometry does not measure causal weight."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-fishbone.md",
             "pagePath": "docs/catalog/types/fishbone.md",
@@ -1982,13 +1517,11 @@
       "readerQuestion": "Which libraries share a dependency and where is the build cycle? Directed graph with fan-in and a cycle.",
       "whenToUse": "Which libraries share a dependency and where is the build cycle? Directed graph with fan-in and a cycle.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/dependency/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"outer\"",
         "path: \"straight\"",
@@ -1997,26 +1530,15 @@
       ],
       "tags": [
         "dependency",
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "relationships-and-dependencies"
       ],
       "examples": [
         {
           "slug": "dependency",
           "label": "Dependency graph",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-dependency.md",
-            "pagePath": "docs/catalog/types/dependency.md",
-            "sourcePath": "skills/locus-draw/assets/types/dependency/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/dependency/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/dependency/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/dependency/plantuml.puml\" \\\n  --out-dir out/dependency-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which libraries share a dependency and where is the build cycle? This example answers that question with native PlantUML elements.",
-            "limits": "This example covers a directed dependency graph with fan-in and a cycle. It does not implement the arc-diagram variant."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-dependency.md",
             "pagePath": "docs/catalog/types/dependency.md",
@@ -2037,23 +1559,20 @@
       "readerQuestion": "Which pool is consumed, what is produced, and which factor modulates this step? Process-description fragment with three arc roles.",
       "whenToUse": "Which pool is consumed, what is produced, and which factor modulates this step? Process-description fragment with three arc roles.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/sbgn/draw-code.png",
       "apiHints": [
-        "@startdot",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "relationships-and-dependencies",
         "sbgn"
       ],
@@ -2061,16 +1580,6 @@
         {
           "slug": "sbgn",
           "label": "SBGN",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-sbgn.md",
-            "pagePath": "docs/catalog/types/sbgn.md",
-            "sourcePath": "skills/locus-draw/assets/types/sbgn/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/sbgn/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/sbgn/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/sbgn/plantuml.puml\" \\\n  --out-dir out/sbgn-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which pool is consumed, what is produced, and which factor modulates this step? This example answers that question with a DOT graph laid out by Graphviz.",
-            "limits": "This teaching fragment covers a compartment, abstract species, one process and three arc roles. The open diamond transfers as an editable arrowhead bound to the process."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-sbgn.md",
             "pagePath": "docs/catalog/types/sbgn.md",
@@ -2091,23 +1600,20 @@
       "readerQuestion": "Which requirements have implementation and verification evidence? One verified requirement and one coverage gap.",
       "whenToUse": "Which requirements have implementation and verification evidence? One verified requirement and one coverage gap.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/requirement-traceability/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "relationships-and-dependencies",
         "requirement-traceability"
       ],
@@ -2115,16 +1621,6 @@
         {
           "slug": "requirement-traceability",
           "label": "Requirement traceability",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-requirement-traceability.md",
-            "pagePath": "docs/catalog/types/requirement-traceability.md",
-            "sourcePath": "skills/locus-draw/assets/types/requirement-traceability/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/requirement-traceability/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/requirement-traceability/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/requirement-traceability/plantuml.puml\" \\\n  --out-dir out/requirement-traceability-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which requirements have implementation and verification evidence? This example answers that question with native PlantUML elements.",
-            "limits": "An explicit gap means evidence is absent in this snapshot. It is not a failing test."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-requirement-traceability.md",
             "pagePath": "docs/catalog/types/requirement-traceability.md",
@@ -2145,23 +1641,20 @@
       "readerQuestion": "Which dependency path sets the finish time and how much slack remains? Two paths with stated durations and slack.",
       "whenToUse": "Which dependency path sets the finish time and how much slack remains? Two paths with stated durations and slack.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/schedule-network/draw-code.png",
       "apiHints": [
-        "@startuml",
         "layout.connect",
         "path: \"straight\"",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "plantuml",
         "relationships-and-dependencies",
         "schedule-network"
       ],
@@ -2169,16 +1662,6 @@
         {
           "slug": "schedule-network",
           "label": "Schedule network",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-schedule-network.md",
-            "pagePath": "docs/catalog/types/schedule-network.md",
-            "sourcePath": "skills/locus-draw/assets/types/schedule-network/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/schedule-network/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/schedule-network/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/schedule-network/plantuml.puml\" \\\n  --out-dir out/schedule-network-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which dependency path sets the finish time and how much slack remains? This example answers that question with native PlantUML elements.",
-            "limits": "Durations and slack are stated in working days with a common start and no resource limits. Recalculate them after changing activities."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-schedule-network.md",
             "pagePath": "docs/catalog/types/schedule-network.md",
@@ -2199,38 +1682,25 @@
       "readerQuestion": "Which changes combine low effort with high impact? Two numerical thresholds and a boundary case.",
       "whenToUse": "Which changes combine low effort with high impact? Two numerical thresholds and a boundary case.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/quadrant/draw-code.png",
       "apiHints": [
-        "@startchart",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "measurements-and-comparisons",
-        "plantuml",
         "quadrant"
       ],
       "examples": [
         {
           "slug": "quadrant",
           "label": "Quadrant",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-quadrant.md",
-            "pagePath": "docs/catalog/types/quadrant.md",
-            "sourcePath": "skills/locus-draw/assets/types/quadrant/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/quadrant/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/quadrant/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/quadrant/plantuml.puml\" \\\n  --out-dir out/quadrant-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Which changes combine low effort with high impact? This example answers that question with a numeric PlantUML chart.",
-            "limits": "Each point encodes two independent scores. A point on a threshold has no unique side unless you specify a tie rule."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-quadrant.md",
             "pagePath": "docs/catalog/types/quadrant.md",
@@ -2261,8 +1731,8 @@
       ],
       "tags": [
         "html-svg",
+        "javascript",
         "js",
-        "js-only",
         "measurements-and-comparisons",
         "radar"
       ],
@@ -2278,7 +1748,7 @@
             "scenePath": "skills/locus-draw/assets/types/radar/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/radar/draw-code.mjs\" radar-js.excalidraw",
             "whenToUse": "Compare the profiles of several options across quantitative dimensions on a common scale. Each spoke represents one dimension. Distance from the center represents the score, and a closed line connects the scores for each option.",
-            "limits": "This example uses manual composition with Draw's editable line and text primitives. Supply one finite score in the 0–10 range per dimension for each series. The label and legend spacing are sized for the five dimensions and two series shown. Reorder `dimensions` and rerun to move both series' vertices with their labels. The PlantUML `line` series uses Cartesian axes. The fixed-position DOT probe required recalculating polygon coordinates in the source when the axes moved."
+            "limits": "The example manually composes one series with three dimensions. Supply one finite score from 0 to 10 per dimension. Keep scores in the same order as `dimensions`. Check the spacing of labels and the legend when adding dimensions or another series."
           }
         }
       ]
@@ -2300,8 +1770,8 @@
       ],
       "tags": [
         "html-svg",
+        "javascript",
         "js",
-        "js-only",
         "measurements-and-comparisons",
         "polar"
       ],
@@ -2317,7 +1787,7 @@
             "scenePath": "skills/locus-draw/assets/types/polar/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/polar/draw-code.mjs\" polar-js.excalidraw",
             "whenToUse": "Show one measurement per category when the clockwise order matters, as with time windows across a day. Each category has its own angle. The ray from the center to the measurement's marker shows the value on a common scale.",
-            "limits": "This example manually composes one series with Draw's editable circles, lines and text. The shared scale starts at zero. Supply a finite value from 0 through 100 or `null` for missing data. Zero and missing data both leave the category spoke visible. Their labels distinguish the two states. The spacing is sized for four short window labels. The PlantUML `polar` series probe failed to parse. The fixed-position DOT probe preserved the rays with manually computed endpoints."
+            "limits": "This example manually composes one series with Draw's editable circles, lines and text. The shared scale starts at zero. Supply a finite value from 0 through 10 or `null` for missing data. Zero and missing data both leave the category spoke visible. Their labels distinguish the two states. The spacing is sized for four short labels."
           }
         }
       ]
@@ -2326,41 +1796,28 @@
       "key": "pyramid",
       "name": "Pyramid / funnel",
       "family": "Measurements and comparisons",
-      "readerQuestion": "Does tier width stand for rank or a measured drop in volume? PlantUML ranks tiers; JavaScript also computes the quantitative funnel.",
+      "readerQuestion": "Does tier width stand for rank or a measured drop in volume? Use a pyramid for rank and a funnel for proportional widths.",
       "whenToUse": "Use a ranked pyramid for ordered tiers with the foundation at the broad base. Use a funnel for decreasing quantities. Read the funnel's count at the bottom edge of each tier, where the leader meets the corresponding width.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/pyramid/draw-code.png",
       "apiHints": [
-        "@startdot",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "measurements-and-comparisons",
-        "plantuml",
         "pyramid"
       ],
       "examples": [
         {
           "slug": "pyramid",
           "label": "Ranked pyramid",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-pyramid.md",
-            "pagePath": "docs/catalog/types/pyramid.md",
-            "sourcePath": "skills/locus-draw/assets/types/pyramid/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/pyramid/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/pyramid/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/pyramid/plantuml.puml\" \\\n  --out-dir out/pyramid-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show four priorities as equal-height tiers. The broad base contains the foundational priority and the narrow top contains the highest tier.",
-            "limits": "Width expresses rank. The tiers have deliberate gaps. The verified dimensions transfer as four closed, editable outlines. Rebuild after changing widths or heights. An earlier set of DOT dimensions caused the installed Draw to reject a resize during Excalidraw restore."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-pyramid.md",
             "pagePath": "docs/catalog/types/pyramid.md",
@@ -2395,38 +1852,25 @@
       "readerQuestion": "How do resolved tickets compare across queues on a common count scale? Nonnegative counts on a zero baseline.",
       "whenToUse": "How do resolved tickets compare across queues on a common count scale? Nonnegative counts on a zero baseline.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/bar/draw-code.png",
       "apiHints": [
-        "@startchart",
         "Scene",
         "scene.write"
       ],
       "tags": [
         "bar",
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
-        "measurements-and-comparisons",
-        "plantuml"
+        "measurements-and-comparisons"
       ],
       "examples": [
         {
           "slug": "bar",
           "label": "Bar chart",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-bar.md",
-            "pagePath": "docs/catalog/types/bar.md",
-            "sourcePath": "skills/locus-draw/assets/types/bar/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/bar/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/bar/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/bar/plantuml.puml\" \\\n  --out-dir out/bar-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "How do resolved tickets compare across queues on a common count scale? This example answers that question with a numeric PlantUML chart.",
-            "limits": "This example uses nonnegative counts and a zero baseline. Bar length carries the value. Keep the count unit in a horizontal title. A rotated vertical-axis label is rejected by the transfer."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-bar.md",
             "pagePath": "docs/catalog/types/bar.md",
@@ -2457,8 +1901,8 @@
       ],
       "tags": [
         "html-svg",
+        "javascript",
         "js",
-        "js-only",
         "measurements-and-comparisons",
         "waterfall"
       ],
@@ -2474,7 +1918,7 @@
             "scenePath": "skills/locus-draw/assets/types/waterfall/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/waterfall/draw-code.mjs\" waterfall.excalidraw",
             "whenToUse": "Show how signed changes turn an opening balance into a closing balance. The totals start at zero, each change spans its before and after balances, and the horizontal rules carry the running balance between bars.",
-            "limits": "The script composes rectangles, rules, and text manually. It takes a positive opening balance and safe integer contributions in one unit. Use a small number of short labels at the example's fixed spacing. Geometry and labels recalculate when the source runs. Editing a bar in Excalidraw leaves adjacent rules in place. The PlantUML stacked-chart probe failed on a zero-height segment. A hand-drawn DOT bridge transferred, and changing a contribution required recalculating its geometry by hand. Use JavaScript for the data-driven route."
+            "limits": "The script composes rectangles, rules, and text manually. It takes a positive opening balance and safe integer contributions in one unit. Use a small number of short labels at the example's fixed spacing. Geometry and labels recalculate when the source runs. Editing a bar in Excalidraw leaves adjacent rules in place."
           }
         }
       ]
@@ -2486,38 +1930,25 @@
       "readerQuestion": "What share of the total does each component occupy? Flat shares with short labels.",
       "whenToUse": "What share of the total does each component occupy? Flat shares with short labels.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/treemap/draw-code.png",
       "apiHints": [
-        "@startdot",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "measurements-and-comparisons",
-        "plantuml",
         "treemap"
       ],
       "examples": [
         {
           "slug": "treemap",
           "label": "Treemap",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-treemap.md",
-            "pagePath": "docs/catalog/types/treemap.md",
-            "sourcePath": "skills/locus-draw/assets/types/treemap/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/treemap/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/treemap/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/treemap/plantuml.puml\" \\\n  --out-dir out/treemap-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Compare the shares of a whole. The four tiles in this example show how 100 MB of a software bundle is divided.",
-            "limits": "The checked example is a flat set of positive quantities with short labels. Keep each printed quantity in sync with its area weight. A small tile may only have room for an abbreviation. In the nested comparison, Graphviz drew the group boundary and omitted its caption. Check label placement if sizes change."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-treemap.md",
             "pagePath": "docs/catalog/types/treemap.md",
@@ -2550,8 +1981,8 @@
       "tags": [
         "heatmap",
         "html-svg",
+        "javascript",
         "js",
-        "js-only",
         "measurements-and-comparisons"
       ],
       "examples": [
@@ -2566,7 +1997,7 @@
             "scenePath": "skills/locus-draw/assets/types/heatmap/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/heatmap/draw-code.mjs\" heatmap.excalidraw",
             "whenToUse": "Compare numeric measurements at the intersections of two ordered categories. Here each service has one row, each day has one column, and darker blue means more failed requests. A measured zero and a missing observation look different.",
-            "limits": "Values must form a rectangle matching the named axes. A finite value uses the numeric scale. A null uses a gray cell and an em dash. Omit `range` to derive the scale from the measurements. Each rectangle and its value move together in the editor. Rebuild from the data to recalculate colors and the legend. A PlantUML table can display these same observations. This template additionally checks matrix dimensions and computes the legend and colors from the input."
+            "limits": "Values must form a rectangle matching the named axes. A finite value uses the numeric scale. A null uses a gray cell and an em dash. Omit `range` to derive the scale from the measurements. Each rectangle and its value move together in the editor. Rebuild from the data to recalculate colors and the legend."
           }
         }
       ]
@@ -2578,38 +2009,25 @@
       "readerQuestion": "How did two queues change over unequal day intervals, including a missing reading? Uneven time intervals and a visible gap.",
       "whenToUse": "How did two queues change over unequal day intervals, including a missing reading? Uneven time intervals and a visible gap.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/line/draw-code.png",
       "apiHints": [
-        "@startchart",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "line",
-        "measurements-and-comparisons",
-        "plantuml"
+        "measurements-and-comparisons"
       ],
       "examples": [
         {
           "slug": "line",
           "label": "Line chart",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-line.md",
-            "pagePath": "docs/catalog/types/line.md",
-            "sourcePath": "skills/locus-draw/assets/types/line/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/line/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/line/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/line/plantuml.puml\" \\\n  --out-dir out/line-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "How did two queues change over unequal day intervals, including a missing reading? This example answers that question with a numeric PlantUML chart.",
-            "limits": "The horizontal axis uses elapsed days. Do not connect across a missing reading. Slopegraphs, ridgelines and bump charts require different encodings."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-line.md",
             "pagePath": "docs/catalog/types/line.md",
@@ -2630,38 +2048,25 @@
       "readerQuestion": "How does elapsed time vary with batch size? Two numeric axes with a marked coincident observation.",
       "whenToUse": "How does elapsed time vary with batch size? Two numeric axes with a marked coincident observation.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/scatter/draw-code.png",
       "apiHints": [
-        "@startchart",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "measurements-and-comparisons",
-        "plantuml",
         "scatter"
       ],
       "examples": [
         {
           "slug": "scatter",
           "label": "Scatter plot",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-scatter.md",
-            "pagePath": "docs/catalog/types/scatter.md",
-            "sourcePath": "skills/locus-draw/assets/types/scatter/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/scatter/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/scatter/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/scatter/plantuml.puml\" \\\n  --out-dir out/scatter-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "How does elapsed time vary with batch size? This example answers that question with a numeric PlantUML chart.",
-            "limits": "A repeated point shares its position; the second series names it explicitly. Missing measurements have no coordinates. Bubble, beeswarm and box plot have different encodings. Put the vertical unit in the heading to keep it editable. Marker shapes distinguish the repeated coordinate at this PlantUML version."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-scatter.md",
             "pagePath": "docs/catalog/types/scatter.md",
@@ -2692,8 +2097,8 @@
       ],
       "tags": [
         "html-svg",
+        "javascript",
         "js",
-        "js-only",
         "measurements-and-comparisons",
         "sankey"
       ],
@@ -2709,7 +2114,7 @@
             "scenePath": "skills/locus-draw/assets/types/sankey/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/sankey/draw-code.mjs\" sankey.excalidraw",
             "whenToUse": "Show where a measured quantity goes when it splits and merges. The thickness of each ribbon uses the same scale as the bars it joins. Read the stages from left to right.",
-            "limits": "The script composes three columns manually for one split, a small list of parallel branches with distinct IDs, and one merge. Use positive whole minutes and short labels. Re-run the source after changing values. Shapes and captions remain individually editable in Excalidraw. The PlantUML DOT probe transferred filled ribbons with hand-authored paths. The JavaScript route calculates their thickness and positions from the data."
+            "limits": "The script manually composes one split into two branches. Use positive whole minutes and short labels. Ribbon thickness and positions follow the input values when the script runs. For a merge, align the ends of the ribbons with a final bar whose height matches their sum. Shapes and captions remain individually editable in Excalidraw."
           }
         }
       ]
@@ -2721,38 +2126,25 @@
       "readerQuestion": "Where is each dependency on the value chain, and which capability is evolving? Four evolution stages and one planned move.",
       "whenToUse": "Where is each dependency on the value chain, and which capability is evolving? Four evolution stages and one planned move.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/wardley/draw-code.png",
       "apiHints": [
-        "@startdot",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "measurements-and-comparisons",
-        "plantuml",
         "wardley"
       ],
       "examples": [
         {
           "slug": "wardley",
           "label": "Wardley map",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-wardley.md",
-            "pagePath": "docs/catalog/types/wardley.md",
-            "sourcePath": "skills/locus-draw/assets/types/wardley/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/wardley/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/wardley/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/wardley/plantuml.puml\" \\\n  --out-dir out/wardley-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Map a value chain against stages of evolution. The example shows a search strategy and highlights the planned movement of Ranking toward Product.",
-            "limits": "This example has four qualitative stages and an ordinal visibility axis. Choose coordinates for the component positions inside these stages. DOT routes the dependencies from the points. In Excalidraw the three dependency lines stay attached to both dots. The dashed movement arrow is bound to Ranking at its start. Its tip is free, and text labels are separate editable elements. Rebuild from source to recompute the label positions after moving a point."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-wardley.md",
             "pagePath": "docs/catalog/types/wardley.md",
@@ -2773,38 +2165,25 @@
       "readerQuestion": "How much of one hundred audited tickets met their response target? One hundred equally sized units.",
       "whenToUse": "How much of one hundred audited tickets met their response target? One hundred equally sized units.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/unit-grid/draw-code.png",
       "apiHints": [
-        "@startuml",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "measurements-and-comparisons",
-        "plantuml",
         "unit-grid"
       ],
       "examples": [
         {
           "slug": "unit-grid",
           "label": "Unit Grid",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-unit-grid.md",
-            "pagePath": "docs/catalog/types/unit-grid.md",
-            "sourcePath": "skills/locus-draw/assets/types/unit-grid/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/unit-grid/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/unit-grid/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/unit-grid/plantuml.puml\" \\\n  --out-dir out/unit-grid-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "How much of one hundred audited tickets met their response target? This example answers that question with native PlantUML elements.",
-            "limits": "Each of the 100 equally sized cells represents one percentage point. The input denominator must be positive. Change the counts in the source and rebuild to refresh the fill and title together."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-unit-grid.md",
             "pagePath": "docs/catalog/types/unit-grid.md",
@@ -2836,8 +2215,8 @@
       "tags": [
         "exploded",
         "html-svg",
+        "javascript",
         "js",
-        "js-only",
         "objects-and-spatial-regions"
       ],
       "examples": [
@@ -2852,7 +2231,7 @@
             "scenePath": "skills/locus-draw/assets/types/exploded/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/exploded/draw-code.mjs\" exploded.excalidraw",
             "whenToUse": "Show how the parts of one assembly fit together. Separate the parts along a single axis and use parallel guides to show how they align. Shaded faces show thickness, and a horizontal leader names each part.",
-            "limits": "This example manually composes shapes for centered rectangular slabs, one per level, with a vertical explosion. The tray is a solid slab in this illustration. Rounded corners, cavities, and assembly animation require additional geometry. After editing part dimensions, run the source to recalculate shared edges, guides, and leaders. Excalidraw stores the resulting lines and text as a group per part. The PlantUML DOT probe transferred nine editable faces, but required explicit vertices and leader endpoints. The JavaScript example derives those positions from part dimensions and order."
+            "limits": "The example uses manual composition for two rectangular slabs. Each part groups three faces and a label. After editing dimensions, recalculate the shared corners and check label positions. Rounded corners, cavities and assembly animation require additional geometry."
           }
         }
       ]
@@ -2875,8 +2254,8 @@
       "tags": [
         "axonometric-plan",
         "html-svg",
+        "javascript",
         "js",
-        "js-only",
         "objects-and-spatial-regions"
       ],
       "examples": [
@@ -2891,7 +2270,7 @@
             "scenePath": "skills/locus-draw/assets/types/axonometric-plan/draw-code.excalidraw",
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/axonometric-plan/draw-code.mjs\" axonometric-plan.excalidraw",
             "whenToUse": "Show where rooms or work areas sit on one floor and what stands in them. Project the whole floor at the same angle. Flat color distinguishes adjacent zones, and shaded sides show the height of furniture.",
-            "limits": "This example manually composes adjacent rectangular zones of equal depth and a rectangular bench on one slab. Use positive dimensions and place tags where they fit. The example checks zone containment and draws objects in source order. Multiple objects with overlapping projections need an explicit depth order. Walls, doors, and multiple floors require additional geometry. The PlantUML DOT probe transferred the two zones and the bench faces from explicit polygons. Here, changing a zone width recalculates the shared edge and carries the bench with its zone on the next run."
+            "limits": "The manual projection above draws two adjacent zones of equal depth. If a width changes, recalculate the adjacent origin so the shared edge stays aligned. Add furniture as separate projected faces. Check that each object fits inside its zone and draw overlapping objects in depth order. Walls, doors and multiple floors require additional geometry."
           }
         }
       ]
@@ -2903,38 +2282,25 @@
       "readerQuestion": "Which items belong to one set, the other set, or both? Two sets with qualitative overlap.",
       "whenToUse": "Which items belong to one set, the other set, or both? Two sets with qualitative overlap.",
       "routes": [
-        "plantuml",
         "js"
       ],
       "supportsHtmlExport": true,
       "primaryPngPath": "skills/locus-draw/assets/types/venn/draw-code.png",
       "apiHints": [
-        "@startdot",
         "Scene",
         "scene.write"
       ],
       "tags": [
-        "dual-route",
         "html-svg",
+        "javascript",
         "js",
         "objects-and-spatial-regions",
-        "plantuml",
         "venn"
       ],
       "examples": [
         {
           "slug": "venn",
           "label": "Venn",
-          "plantuml": {
-            "guidePath": "skills/locus-draw/references/diagrams-plantuml/type-venn.md",
-            "pagePath": "docs/catalog/types/venn.md",
-            "sourcePath": "skills/locus-draw/assets/types/venn/plantuml.puml",
-            "pngPath": "skills/locus-draw/assets/types/venn/plantuml.png",
-            "scenePath": "skills/locus-draw/assets/types/venn/plantuml.excalidraw",
-            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --source \"$skill_dir/assets/types/venn/plantuml.puml\" \\\n  --out-dir out/venn-plantuml --chromium \"$CHROMIUM_PATH\"",
-            "whenToUse": "Show which items belong to either of two sets and which belong to both. The example puts Build in Engineering, Rollback in Operations and Deploy in their intersection.",
-            "limits": "The example covers two circles and three labeled membership regions. The circle size and overlap are qualitative. When moving circles, move their separate labels as needed and check that each region label remains inside the intended region."
-          },
           "js": {
             "guidePath": "skills/locus-draw/references/diagrams-js/type-venn.md",
             "pagePath": "docs/catalog/types/venn.md",
@@ -2950,30 +2316,6 @@
     }
   ],
   "commonCases": [
-    {
-      "key": "compact-research",
-      "name": "Place a compact fork",
-      "group": "Common cases",
-      "description": "Use two wide research cards around a central guide. Their centers are 360 units apart, leaving a 40-unit gap for two 320-unit cards.",
-      "guidePath": "docs/catalog/common-cases/compact-research.md",
-      "guideAnchor": "",
-      "sourcePath": "skills/locus-draw/assets/common-cases/compact-research.puml",
-      "pngPath": "skills/locus-draw/assets/common-cases/compact-research.png",
-      "scenePath": "skills/locus-draw/assets/common-cases/compact-research.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/common-cases/compact-research.puml\" --out-dir out/compact-research --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "common-cases",
-        "plantuml",
-        "compact-research"
-      ]
-    },
     {
       "key": "compact-tree-open-leaf",
       "name": "Open-leaf tree",
@@ -2996,31 +2338,8 @@
       "tags": [
         "common-cases",
         "js",
+        "javascript",
         "compact-tree-open-leaf"
-      ]
-    },
-    {
-      "key": "crossing",
-      "name": "Recognize a crossing",
-      "group": "Common cases",
-      "description": "Follow the copy above the reviewer. The short route crosses the incoming review request once.",
-      "guidePath": "docs/catalog/common-cases/crossing.md",
-      "guideAnchor": "",
-      "sourcePath": "skills/locus-draw/assets/common-cases/crossing.puml",
-      "pngPath": "skills/locus-draw/assets/common-cases/crossing.png",
-      "scenePath": "skills/locus-draw/assets/common-cases/crossing.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/common-cases/crossing.puml\" --out-dir out/crossing --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "common-cases",
-        "plantuml",
-        "crossing"
       ]
     },
     {
@@ -3046,79 +2365,8 @@
       "tags": [
         "common-cases",
         "js",
+        "javascript",
         "delivery-receipt"
-      ]
-    },
-    {
-      "key": "detour",
-      "name": "Route below the reviewer",
-      "group": "Common cases",
-      "description": "Move both interior waypoints below the reviewer. The copy takes a longer route but clears the request.",
-      "guidePath": "docs/catalog/common-cases/detour.md",
-      "guideAnchor": "",
-      "sourcePath": "skills/locus-draw/assets/common-cases/detour.puml",
-      "pngPath": "skills/locus-draw/assets/common-cases/detour.png",
-      "scenePath": "skills/locus-draw/assets/common-cases/detour.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/common-cases/detour.puml\" --out-dir out/detour --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "common-cases",
-        "plantuml",
-        "detour"
-      ]
-    },
-    {
-      "key": "fork-auto",
-      "name": "Let Draw choose ports",
-      "group": "Common cases",
-      "description": "Trace the split from the research question. Automatic attachment shortens the path but puts both ends near corners on the team card.",
-      "guidePath": "docs/catalog/common-cases/fork-auto.md",
-      "guideAnchor": "",
-      "sourcePath": "skills/locus-draw/assets/common-cases/fork-auto.puml",
-      "pngPath": "skills/locus-draw/assets/common-cases/fork-auto.png",
-      "scenePath": "skills/locus-draw/assets/common-cases/fork-auto.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/common-cases/fork-auto.puml\" --out-dir out/fork-auto --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "common-cases",
-        "plantuml",
-        "fork-auto"
-      ]
-    },
-    {
-      "key": "fork-ports",
-      "name": "Choose the fork ports",
-      "group": "Common cases",
-      "description": "Assign top and bottom midpoints on the two research cards. Check that both branches now read downwards.",
-      "guidePath": "docs/catalog/common-cases/fork-ports.md",
-      "guideAnchor": "",
-      "sourcePath": "skills/locus-draw/assets/common-cases/fork-ports.puml",
-      "pngPath": "skills/locus-draw/assets/common-cases/fork-ports.png",
-      "scenePath": "skills/locus-draw/assets/common-cases/fork-ports.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/common-cases/fork-ports.puml\" --out-dir out/fork-ports --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "common-cases",
-        "plantuml",
-        "fork-ports"
       ]
     },
     {
@@ -3143,6 +2391,7 @@
       "tags": [
         "common-cases",
         "js",
+        "javascript",
         "horizontal-tree"
       ]
     },
@@ -3167,31 +2416,8 @@
       "tags": [
         "common-cases",
         "js",
+        "javascript",
         "indented-task-tree"
-      ]
-    },
-    {
-      "key": "merge-horizontal",
-      "name": "Merge three inputs",
-      "group": "Common cases",
-      "description": "Keep the middle path straight. Arrange the other inputs on the same side in the order of their producers.",
-      "guidePath": "docs/catalog/common-cases/merge-horizontal.md",
-      "guideAnchor": "",
-      "sourcePath": "skills/locus-draw/assets/common-cases/merge-horizontal.puml",
-      "pngPath": "skills/locus-draw/assets/common-cases/merge-horizontal.png",
-      "scenePath": "skills/locus-draw/assets/common-cases/merge-horizontal.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/common-cases/merge-horizontal.puml\" --out-dir out/merge-horizontal --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "common-cases",
-        "plantuml",
-        "merge-horizontal"
       ]
     },
     {
@@ -3218,31 +2444,8 @@
       "tags": [
         "common-cases",
         "js",
+        "javascript",
         "offset-routing"
-      ]
-    },
-    {
-      "key": "returns",
-      "name": "Reserve a return lane",
-      "group": "Common cases",
-      "description": "Read the forward handoffs down the right column. The outside path sends changes back to the author and the inside path returns to clarification.",
-      "guidePath": "docs/catalog/common-cases/returns.md",
-      "guideAnchor": "",
-      "sourcePath": "skills/locus-draw/assets/common-cases/returns.puml",
-      "pngPath": "skills/locus-draw/assets/common-cases/returns.png",
-      "scenePath": "skills/locus-draw/assets/common-cases/returns.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/common-cases/returns.puml\" --out-dir out/returns --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "common-cases",
-        "plantuml",
-        "returns"
       ]
     },
     {
@@ -3266,6 +2469,7 @@
       "tags": [
         "common-cases",
         "js",
+        "javascript",
         "review-build"
       ]
     },
@@ -3292,6 +2496,7 @@
       "tags": [
         "common-cases",
         "js",
+        "javascript",
         "slim-annotated-tree"
       ]
     },
@@ -3316,6 +2521,7 @@
       "tags": [
         "common-cases",
         "js",
+        "javascript",
         "wbs-task-tree"
       ]
     },
@@ -3344,82 +2550,14 @@
       "tags": [
         "common-cases",
         "js",
+        "javascript",
         "windowed-badges"
-      ]
-    },
-    {
-      "key": "c4",
-      "name": "Shop backend",
-      "group": "Compatibility starters",
-      "description": "Follow the component calls in the legacy source used by Locus Map.",
-      "guidePath": "docs/catalog/starters.md",
-      "guideAnchor": "shop-backend",
-      "sourcePath": "skills/locus-draw/assets/examples/c4.puml",
-      "pngPath": "skills/locus-draw/assets/examples/c4.png",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/c4.puml\" --out-dir out/c4 --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "compatibility-starters",
-        "plantuml",
-        "c4"
-      ]
-    },
-    {
-      "key": "curved",
-      "name": "Parcel transfer",
-      "group": "Compatibility starters",
-      "description": "Inspect the curved handoff between sender and recipient. This compatibility source preserves its Russian labels.",
-      "guidePath": "docs/catalog/starters.md",
-      "guideAnchor": "parcel-transfer",
-      "sourcePath": "skills/locus-draw/assets/examples/curved.puml",
-      "pngPath": "skills/locus-draw/assets/examples/curved.png",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/curved.puml\" --out-dir out/curved --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "compatibility-starters",
-        "plantuml",
-        "curved"
-      ]
-    },
-    {
-      "key": "editorial",
-      "name": "Checkout story",
-      "group": "Compatibility starters",
-      "description": "Follow how the cart becomes an order and how payment changes the order state.",
-      "guidePath": "docs/catalog/starters.md",
-      "guideAnchor": "checkout-story",
-      "sourcePath": "skills/locus-draw/assets/examples/editorial.puml",
-      "pngPath": "skills/locus-draw/assets/examples/editorial.png",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/editorial.puml\" --out-dir out/editorial --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "compatibility-starters",
-        "plantuml",
-        "editorial"
       ]
     },
     {
       "key": "minimal-js",
       "name": "Shop context in JavaScript",
-      "group": "Compatibility starters",
+      "group": "Starter",
       "description": "Declare two nodes in a row and connect the customer to the shop. Check the layout before writing the scene.",
       "guidePath": "docs/catalog/starters.md",
       "guideAnchor": "shop-context-in-javascript",
@@ -3434,221 +2572,34 @@
         "scene.write"
       ],
       "tags": [
-        "compatibility-starters",
+        "starter",
         "js",
+        "javascript",
         "minimal-js"
-      ]
-    },
-    {
-      "key": "minimal",
-      "name": "Shop context in PlantUML",
-      "group": "Compatibility starters",
-      "description": "Trace the customer’s cart submission and inspect the legacy details and citations.",
-      "guidePath": "docs/catalog/starters.md",
-      "guideAnchor": "shop-context-in-plantuml",
-      "sourcePath": "skills/locus-draw/assets/examples/minimal.puml",
-      "pngPath": "skills/locus-draw/assets/examples/minimal.png",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/minimal.puml\" --out-dir out/minimal --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Context>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "compatibility-starters",
-        "plantuml",
-        "minimal"
-      ]
-    },
-    {
-      "key": "c4-modern-v1",
-      "name": "Modern C4",
-      "group": "Card presentations",
-      "description": "Compare the quote service and its collaborators with the editorial views.",
-      "guidePath": "docs/catalog/profiles.md",
-      "guideAnchor": "modern-c4",
-      "sourcePath": "skills/locus-draw/assets/examples/presentation-profiles/c4-modern-v1.puml",
-      "pngPath": "skills/locus-draw/assets/examples/presentation-profiles/c4-modern-v1.png",
-      "scenePath": "skills/locus-draw/assets/examples/presentation-profiles/c4-modern-v1.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/presentation-profiles/c4-modern-v1.puml\" --out-dir out/c4-modern-v1 --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "card-presentations",
-        "plantuml",
-        "c4-modern-v1"
-      ]
-    },
-    {
-      "key": "c4-modern-v2",
-      "name": "Title-first C4",
-      "group": "Card presentations",
-      "description": "Trace checkout, build and browser. The bracketed role and technology share a line below the title.",
-      "guidePath": "docs/catalog/profiles.md",
-      "guideAnchor": "title-first-c4",
-      "sourcePath": "skills/locus-draw/assets/examples/presentation-profiles/c4-modern-v2.puml",
-      "pngPath": "skills/locus-draw/assets/examples/presentation-profiles/c4-modern-v2.png",
-      "scenePath": "skills/locus-draw/assets/examples/presentation-profiles/c4-modern-v2.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/presentation-profiles/c4-modern-v2.puml\" --out-dir out/c4-modern-v2 --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "card-presentations",
-        "plantuml",
-        "c4-modern-v2"
-      ]
-    },
-    {
-      "key": "c4-reference-v1",
-      "name": "Standard C4",
-      "group": "Card presentations",
-      "description": "Compare the seven entity silhouettes with the legend and the anatomy of a single card.",
-      "guidePath": "docs/catalog/profiles.md",
-      "guideAnchor": "standard-c4",
-      "sourcePath": "skills/locus-draw/assets/examples/presentation-profiles/c4-reference-v1.puml",
-      "pngPath": "skills/locus-draw/assets/examples/presentation-profiles/c4-reference-v1.png",
-      "scenePath": "skills/locus-draw/assets/examples/presentation-profiles/c4-reference-v1.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/presentation-profiles/c4-reference-v1.puml\" --out-dir out/c4-reference-v1 --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "card-presentations",
-        "plantuml",
-        "c4-reference-v1"
-      ]
-    },
-    {
-      "key": "editorial-v2",
-      "name": "Editorial cards",
-      "group": "Card presentations",
-      "description": "Read the quote verification flow with fixed-width editorial cards.",
-      "guidePath": "docs/catalog/profiles.md",
-      "guideAnchor": "editorial-cards",
-      "sourcePath": "skills/locus-draw/assets/examples/presentation-profiles/editorial-v2.puml",
-      "pngPath": "skills/locus-draw/assets/examples/presentation-profiles/editorial-v2.png",
-      "scenePath": "skills/locus-draw/assets/examples/presentation-profiles/editorial-v2.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/presentation-profiles/editorial-v2.puml\" --out-dir out/editorial-v2 --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "card-presentations",
-        "plantuml",
-        "editorial-v2"
-      ]
-    },
-    {
-      "key": "editorial-v3",
-      "name": "Editorial roles",
-      "group": "Card presentations",
-      "description": "Compare role-specific frames on the same quote verification flow.",
-      "guidePath": "docs/catalog/profiles.md",
-      "guideAnchor": "editorial-roles",
-      "sourcePath": "skills/locus-draw/assets/examples/presentation-profiles/editorial-v3.puml",
-      "pngPath": "skills/locus-draw/assets/examples/presentation-profiles/editorial-v3.png",
-      "scenePath": "skills/locus-draw/assets/examples/presentation-profiles/editorial-v3.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/presentation-profiles/editorial-v3.puml\" --out-dir out/editorial-v3 --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "card-presentations",
-        "plantuml",
-        "editorial-v3"
-      ]
-    },
-    {
-      "key": "editorial-v4",
-      "name": "Title-first editorial",
-      "group": "Card presentations",
-      "description": "Trace the same build and preview. The build card keeps the technology and omits the C4 stereotype.",
-      "guidePath": "docs/catalog/profiles.md",
-      "guideAnchor": "title-first-editorial",
-      "sourcePath": "skills/locus-draw/assets/examples/presentation-profiles/editorial-v4.puml",
-      "pngPath": "skills/locus-draw/assets/examples/presentation-profiles/editorial-v4.png",
-      "scenePath": "skills/locus-draw/assets/examples/presentation-profiles/editorial-v4.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/presentation-profiles/editorial-v4.puml\" --out-dir out/editorial-v4 --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "card-presentations",
-        "plantuml",
-        "editorial-v4"
-      ]
-    },
-    {
-      "key": "node-appearance",
-      "name": "Override a single node",
-      "group": "Card presentations",
-      "description": "Inspect the checkout card to see how a custom icon, outline and badge move with its frame.",
-      "guidePath": "docs/catalog/profiles.md",
-      "guideAnchor": "override-a-single-node",
-      "sourcePath": "skills/locus-draw/assets/examples/presentation-profiles/node-appearance.puml",
-      "pngPath": "skills/locus-draw/assets/examples/presentation-profiles/node-appearance.png",
-      "scenePath": "skills/locus-draw/assets/examples/presentation-profiles/node-appearance.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --mode legacy --style default --source \"$skill_dir/assets/examples/presentation-profiles/node-appearance.puml\" --out-dir out/node-appearance --chromium \"$CHROMIUM_PATH\"",
-      "writesPng": true,
-      "supportsHtmlExport": false,
-      "apiHints": [
-        "@startuml",
-        "<C4/C4_Component>",
-        "legacy LM_*"
-      ],
-      "tags": [
-        "card-presentations",
-        "plantuml",
-        "node-appearance"
       ]
     },
     {
       "key": "fragment",
       "name": "Create the request fragment",
       "group": "SVG reuse",
-      "description": "Transfer one request from Client to API. Export the editable scene and a reusable SVG.",
+      "description": "Draw a request from Client to API. The script uses `resvg` to turn text into paths so the exported SVG also works in the HTML viewer.",
       "guidePath": "docs/catalog/svg-reuse.md",
       "guideAnchor": "create-the-request-fragment",
-      "sourcePath": "skills/locus-draw/assets/examples/svg-reuse/fragment.puml",
+      "sourcePath": "skills/locus-draw/assets/examples/svg-reuse/fragment.mjs",
       "pngPath": "skills/locus-draw/assets/examples/svg-reuse/fragment.png",
       "scenePath": "skills/locus-draw/assets/examples/svg-reuse/fragment.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnpx --no-install locus-draw build --style handwritten --svg --source \"$skill_dir/assets/examples/svg-reuse/fragment.puml\" --out-dir out/fragment --chromium \"$CHROMIUM_PATH\"",
+      "svgPath": "skills/locus-draw/assets/examples/svg-reuse/fragment.svg",
+      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/examples/svg-reuse/fragment.mjs\" out/fragment",
       "writesPng": true,
-      "supportsHtmlExport": false,
+      "supportsHtmlExport": true,
       "apiHints": [
-        "@startuml"
+        "Scene",
+        "scene.export"
       ],
       "tags": [
         "svg-reuse",
-        "plantuml",
+        "js",
+        "javascript",
         "fragment"
       ]
     },
@@ -3662,17 +2613,19 @@
       "sourcePath": "skills/locus-draw/assets/examples/svg-reuse/reuse.mjs",
       "pngPath": "skills/locus-draw/assets/examples/svg-reuse/reuse.png",
       "scenePath": "skills/locus-draw/assets/examples/svg-reuse/reuse.excalidraw",
-      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/examples/svg-reuse/reuse.mjs\" \"$skill_dir/assets/examples/svg-reuse/fragment.svg\" out/reuse",
+      "svgPath": "skills/locus-draw/assets/examples/svg-reuse/reuse.svg",
+      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\n# To reuse your own output, replace the packaged SVG path with out/fragment/scene.svg.\nnode \"$skill_dir/assets/examples/svg-reuse/reuse.mjs\" \"$skill_dir/assets/examples/svg-reuse/fragment.svg\" out/reuse",
       "writesPng": true,
       "supportsHtmlExport": true,
       "apiHints": [
         "Scene",
-        "scene.embedSvg",
+        "scene.embedSvgData",
         "scene.export"
       ],
       "tags": [
         "svg-reuse",
         "js",
+        "javascript",
         "reuse"
       ]
     }
@@ -3734,25 +2687,24 @@
     {
       "key": "excalidraw-export",
       "name": "Editable Excalidraw & PNG/SVG export",
-      "kind": "Official Excalidraw renderer",
-      "summary": "Call `await scene.export(outDir)` to write `scene.excalidraw`, `scene.png` and `diagnostics.json`. The default `renderer: \"auto\"` uses Chrome or Chromium if available and resvg otherwise. For an explicit choice, pass `renderer: \"chromium\"` or `renderer: \"resvg\"`. Use `chromiumPath` or `CHROMIUM_PATH` to select a browser. An explicit resvg selection ignores the environment path. It cannot be paired with `chromiumPath`. Browser startup failure can trigger automatic resvg export with a warning. Explicit requests and failed scene checks never fall back. Supports scene.write() for editable .excalidraw scenes and scene.export(outDir, { svg: true }) or locus-draw build for verified PNG, SVG, and diagnostics.",
+      "kind": "Chromium or resvg",
+      "summary": "Call `await scene.export(outDir)` to write `scene.excalidraw`, `scene.png` and `diagnostics.json`. The default `renderer: \"auto\"` uses Chrome or Chromium if available and resvg otherwise. For an explicit choice, pass `renderer: \"chromium\"` or `renderer: \"resvg\"`. Use `chromiumPath` or `CHROMIUM_PATH` to select a browser. An explicit resvg selection ignores the environment path. It cannot be paired with `chromiumPath`. Browser startup failure can trigger automatic resvg export with a warning. Explicit requests and failed scene checks never fall back.",
       "guidePath": "skills/locus-draw/references/diagrams-js/authoring.md",
       "guideAnchor": "export-a-scene-and-png",
       "contractPath": "docs/contracts/package.md",
       "themes": [
         "handwritten",
-        "default",
-        "draw"
+        "default"
       ],
       "bullets": [
         "Writes editable .excalidraw JSON scenes with scene.write(path).",
-        "Exports verified scene.png, optional scene.svg ({ svg: true }), and diagnostics.json via scene.export(outDir).",
-        "Transfers ordinary PlantUML sources to editable Excalidraw scenes with locus-draw build."
+        "Exports scene.png, optional scene.svg ({ svg: true }), and diagnostics.json via scene.export(outDir).",
+        "Use Chromium for official Excalidraw restore and binding checks."
       ],
       "apiHints": [
         "inspectSceneQuality",
-        "locus-draw build",
         "scene.embedSvg",
+        "scene.embedSvgData",
         "scene.export",
         "scene.write"
       ],
@@ -3761,38 +2713,7 @@
         "excalidraw",
         "png",
         "svg",
-        "diagnostics",
-        "transfer"
-      ]
-    },
-    {
-      "key": "native-plantuml",
-      "name": "Native PlantUML PNG/SVG",
-      "kind": "PlantUML CLI",
-      "summary": "Use the same source if the reader needs PlantUML's own rendering. PlantUML writes the image beside the source. Run it in a working copy of the diagram directory when keeping the packaged PNG intact.",
-      "guidePath": "skills/locus-draw/references/diagrams-plantuml/authoring.md",
-      "guideAnchor": "native-png",
-      "contractPath": "docs/contracts/package.md",
-      "themes": [
-        "plantuml",
-        "draw-style.iuml"
-      ],
-      "bullets": [
-        "Renders PlantUML diagrams directly via plantuml -tpng or plantuml -tsvg.",
-        "Shares the same .puml sources as the Draw transfer route."
-      ],
-      "apiHints": [
-        "draw-style.iuml",
-        "locus-draw style add",
-        "plantuml -tpng",
-        "plantuml -tsvg"
-      ],
-      "tags": [
-        "renderer",
-        "plantuml",
-        "native",
-        "png",
-        "svg"
+        "diagnostics"
       ]
     }
   ],

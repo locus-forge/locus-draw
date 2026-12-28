@@ -2,10 +2,10 @@
 title: "Trace a job and its receipt"
 type: guide
 status: active
-updated: "2026-12-27T22:09:19Z"
-source_commit: "ce678ceb80b7"
-update_event: "created"
-context: "changes=XL files=33"
+updated: "2026-12-27T23:21:09Z"
+source_commit: "854f4ed3a0b1"
+update_event: "user_request"
+context: "changes=XL files=41"
 description: "Follow a job down to the gateway, then trace its receipt through the dispatcher to the ledger."
 ---
 
@@ -15,10 +15,9 @@ description: "Follow a job down to the gateway, then trace its receipt through t
 
 Follow a job down to the gateway, then trace its receipt through the dispatcher to the ledger.
 
-| JavaScript |
-| --- |
-| ![Trace a job and its receipt from JavaScript](../../../skills/locus-draw/assets/common-cases/delivery-receipt.png) |
-| [Source](../../../skills/locus-draw/assets/common-cases/delivery-receipt.mjs) · [Scene](../../../skills/locus-draw/assets/common-cases/delivery-receipt.excalidraw) · [PNG](../../../skills/locus-draw/assets/common-cases/delivery-receipt.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/layout.md#custom-composition) |
+![Trace a job and its receipt](../../../skills/locus-draw/assets/common-cases/delivery-receipt.png)
+
+[Source](../../../skills/locus-draw/assets/common-cases/delivery-receipt.mjs) · [Scene](../../../skills/locus-draw/assets/common-cases/delivery-receipt.excalidraw) · [PNG](../../../skills/locus-draw/assets/common-cases/delivery-receipt.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/layout.md#custom-composition)
 
 Start at Scheduler. The retry worker joins Dispatcher from the side. The receipt returns on the left, leaving the forward path clear. Move a card in a copy of the editable scene and check its arrow ends.
 

@@ -2,10 +2,10 @@
 title: "Indented task checklist"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:12Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Trace task status through indentation, vector glyphs and parent rollups in a narrow column."
 ---
 
@@ -15,12 +15,11 @@ description: "Trace task status through indentation, vector glyphs and parent ro
 
 Trace task status through indentation, vector glyphs and parent rollups in a narrow column.
 
-| JavaScript |
-| --- |
-| ![Indented task checklist from JavaScript](../../../skills/locus-draw/assets/common-cases/indented-task-tree.png) |
-| [Source](../../../skills/locus-draw/assets/common-cases/indented-task-tree.mjs) · [Scene](../../../skills/locus-draw/assets/common-cases/indented-task-tree.excalidraw) · [PNG](../../../skills/locus-draw/assets/common-cases/indented-task-tree.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/tree-authoring.md) |
+![Indented task checklist](../../../skills/locus-draw/assets/common-cases/indented-task-tree.png)
 
-From a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw), set `CHROMIUM_PATH` and choose a new output directory.
+[Source](../../../skills/locus-draw/assets/common-cases/indented-task-tree.mjs) · [Scene](../../../skills/locus-draw/assets/common-cases/indented-task-tree.excalidraw) · [PNG](../../../skills/locus-draw/assets/common-cases/indented-task-tree.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/tree-authoring.md)
+
+From a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw), choose a new output directory. Set `CHROMIUM_PATH` to use a specific browser.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"

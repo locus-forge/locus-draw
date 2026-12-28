@@ -2,10 +2,10 @@
 title: flow.band contract and declarative-layer principles
 type: system-design
 status: active
-updated: "2026-12-11T22:36:07Z"
-source_commit: "83e9e7b9c72c"
-update_event: "sync"
-context: "changes=M files=5 task=T-23"
+updated: "2026-12-27T22:00:46Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=654"
 description: "Records the process-band contract and revision decisions."
 ---
 
@@ -32,7 +32,7 @@ description: "Records the process-band contract and revision decisions."
 
 The primary authoring surface is **JavaScript/TypeScript semantic API source**.
 A `BandFlowSpec` is an ordinary object in that source; separate JSON imports
-remain supported for compatibility. There is no separate parser-based DSL.
+remain supported for compatibility. Build the template from JavaScript data.
 See [the JavaScript/TypeScript authoring guide](../../guides/javascript-authoring.md) for the supported public workflow.
 
 The October documentation audit found an unresolved implementation/contract gap:
@@ -155,7 +155,7 @@ not a theme toggle; changing them also affects P12's byte contract (A4, E7).
 **P14. One term per concept.** Use established genre vocabulary; keep shared
 diagnostic, metadata, status, and severity names consistent. Entities use
 `type`; relations use `kind`; references use string IDs. Every model-facing
-term needs a row in [the lexicon](../dsl-lexicon.md) in the same change.
+term needs a row in [the lexicon](../template-vocabulary.md) in the same change.
 Reject positional numeric references (`stage: 3`, `*Index`, `*Order`),
 geometry/typography terms for semantic fields, abbreviations such as `lbl` or
 `idx`, and mixed booleans/strings where one enum suffices. The template may
@@ -517,7 +517,7 @@ These require a new contract even after v1:
 
 - **X1.** Cassowary/kiwi-style free `rightOf/below/align` constraint solving.
 - **X2.** Force-directed or ELK-like layout of arbitrary graphs.
-- **X3.** A new text DSL with a parser.
+- **X3.** A separate specification language and parser.
 - **X4.** Raising swimlane caps independently of band or changing swimlane bytes.
 - **X5.** `bandX`/`bandY`, `routeBounds` sugar, or absolute-coordinate conveniences.
 - **X6.** Byte-identical PNG output; the renderer is outside the determinism tuple.

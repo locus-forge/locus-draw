@@ -8,8 +8,8 @@ import { expect, it } from 'vitest';
 import { buildScene, presentation } from '../../src/scene/index.js';
 import { drawingModel } from '../../src/scene/input.js';
 import { inspectPresentation } from '../../src/geometry/index.js';
-import { parsePlantumlSource, printPlantumlSource, toDrawing, type DiagramSource, type NodeAppearance } from '../../src/source/index.js';
-import { buildDrawing } from '../../src/standalone/node/build.js';
+import { parseDiagramSourceText, toDrawing, type DiagramSource, type NodeAppearance } from '../../src/source/index.js';
+import { exportPresentation } from './export-scene.js';
 import { snapshot, moveNode } from '../geometry/helpers.js';
 import { loadIconSvg } from '../../src/assets/browser.js';
 
@@ -30,7 +30,7 @@ it.each(['editorial-v2','editorial-v3','c4-modern-v1'] as const)('compiles spars
     const source = withAppearance(fields,profile);
     const input = toDrawing(source);
     expect(input.layout.presentation!.nodeAppearance).toEqual({gate:fields});
-    expect(toDrawing(parsePlantumlSource(printPlantumlSource(source)).source).layout.presentation!.nodeAppearance).toEqual({gate:fields});
+    expect(toDrawing(parseDiagramSourceText(JSON.stringify(source))).layout.presentation!.nodeAppearance).toEqual({gate:fields});
     for (const style of ['default','handwritten'] as const) {
       const state = snapshot(buildScene(input,{style}));
       expect(inspectPresentation(input,state).diagnostics).toEqual([]);
@@ -56,7 +56,7 @@ it.each(['editorial-v2','editorial-v3','c4-modern-v1'] as const)('compiles spars
   }
 });
 
-it('rejects incompatible roles, hidden artwork, malformed badges, duplicates and unknown targets', () => {
+it('rejects incompatible roles, hidden artwork, malformed badges and unknown targets', () => {
   for (const invalid of [
     ...['cylinder','document','arbitrary'].map(shape=>({shape})),
     ...['data_quality_check','__proto__','../icons/a.svg','<svg/>','https://example.org/x'].map(iconId=>({iconId})),
@@ -74,14 +74,6 @@ it('rejects incompatible roles, hidden artwork, malformed badges, duplicates and
   const input=toDrawing(base);
   input.layout.presentation!.nodeAppearance={absent:{badge:'result'}};
   expect(()=>buildScene(input)).toThrow();
-  const printed=printPlantumlSource(withAppearance({iconId,badge:'report',shape:'hexagon'}));
-  for (const macro of ['LM_Icon','LM_Badge','LM_NodeShape']) {
-    const call=printed.split('\n').find(line=>line.startsWith(macro+'('))!;
-    for(const invalid of [printed.replace(call,call+'\n'+call),printed.replace(call,call.replace('(gate,','(absent,'))])
-      expect(()=>parsePlantumlSource(invalid)).toThrowError(expect.objectContaining({
-        diagnostics:expect.arrayContaining([expect.objectContaining({line:expect.any(Number)})]),
-      }));
-  }
 });
 
 it('rejects edited outline vertices, resized frames and changed badge type sizes', () => {
@@ -128,7 +120,7 @@ it.skipIf(!existsSync(chromiumPath)).each(['editorial-v2','editorial-v3','c4-mod
   'restores two independent %s icon slots from a single trusted SVG file',async profile=>{
     const source:DiagramSource={...base,profile,nodes:[{...base.nodes[0],iconId,badge:'quality',shape:'hexagon'},
       {...base.nodes[1],iconId,shape:'document'}]};
-    const { scene,checks }=await buildDrawing(source,{chromiumPath,style:'handwritten'});
+    const { scene,checks }=await exportPresentation(source,{chromiumPath,style:'handwritten'});
     expect(checks.officialRestore).toBe(true);
     const file='draw-icon:v1:'+iconId;
     expect(Object.keys(scene.files)).toEqual([file]);

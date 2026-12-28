@@ -6,12 +6,9 @@ in [GitHub issues](https://github.com/locus-forge/locus-draw/issues).
 
 ## Diagram inputs
 
-JavaScript and TypeScript author files execute as local code. Run trusted
-sources. The default PlantUML transfer admits literal local includes under
-the source directory and bundled resources, then renders the expanded source
-in PlantUML's sandbox. See the [transfer rules](skills/locus-draw/references/diagrams-plantuml/authoring.md)
-for supported reads and refusals. The legacy schema-v1 parser recognizes
-supported include declarations without evaluating their files.
+JavaScript modules and TypeScript files execute as local code. Review a
+diagram script and its imports before running it. Keep untrusted input in
+data files and validate the data before building a scene.
 
 The standalone renderer serves its prebuilt page on loopback and opens a
 separate Chromium profile. Keep the input directory stable during a build.

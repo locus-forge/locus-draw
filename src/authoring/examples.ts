@@ -16,7 +16,7 @@ export function writeLocusDrawArchitecture(outDir = "examples/out/baseline"): Ex
   const scene = new Scene({ seed: 20260601, assetRegistry: AssetRegistry.bundled() });
 
   scene.text(40, 24, "Locus Draw baseline architecture", { size: 30, width: 1120, align: "center" });
-  scene.text(40, 64, "Agent skill guidance, TypeScript APIs, bundled assets, JSON output, and PNG export stay on one npm path.", {
+  scene.text(40, 64, "The skill guides a JavaScript module from the bundled assets to an editable scene and a PNG.", {
     size: 16,
     color: "#475569",
     width: 1120,
@@ -26,7 +26,7 @@ export function writeLocusDrawArchitecture(outDir = "examples/out/baseline"): Ex
   const authoringNodes = layout.row({
     skill: layout.iconWithLabel(scene, "prompt_template", 0, 0, { label: "Skill\nreferences/*" }),
     agent: layout.iconWithLabel(scene, "robot_agent", 0, 0, { label: "Pi / Claude\nagent" }),
-    script: layout.iconWithLabel(scene, "agent_planner", 0, 0, { label: "TypeScript\nscript" }),
+    script: layout.iconWithLabel(scene, "agent_planner", 0, 0, { label: "JavaScript\n.mjs" }),
     sceneApi: layout.iconWithLabel(scene, "function_router", 0, 0, { label: "Scene +\nlayout" }),
     assets: layout.iconWithLabel(scene, "data_catalog", 0, 0, { label: "AssetRegistry\nbundled()" }),
   }, { gap: 82, align: "center" });
@@ -70,9 +70,9 @@ export function writeLocusDrawArchitecture(outDir = "examples/out/baseline"): Ex
   layout.connect(scene, runtimeNodes.renderer, runtimeNodes.review);
   layout.connect(scene, authoringNodes.assets, runtimeNodes.json);
 
-  scene.text(70, 575, "Do not use Python, uv pip, .venv, site-packages, AssetRegistry.keys(), or AssetRegistry.size.", {
+  scene.text(70, 575, "Keep the .mjs source with the scene so you can rebuild it when the diagram changes.", {
     size: 16,
-    color: "#b91c1c",
+    color: "#475569",
     width: 1040,
     align: "center",
   });
@@ -89,7 +89,7 @@ export function writeArchitectureSemanticRedraw(outDir = "examples/out/architect
   const scene = new Scene({ seed: 20260628, assetRegistry: AssetRegistry.bundled(), background: "#ffffff" });
 
   scene.text(40, 24, "Locus skill chain semantic redraw", { size: 30, width: 1480, align: "center" });
-  scene.text(40, 66, "Extract the real Locus skill architecture from a C4 / PlantUML source and redraw it as editable phase sections, skill components, and durable surfaces.", {
+  scene.text(40, 66, "Extract the real Locus skill architecture from a C4 diagram and redraw it as editable phase sections, skill components, and durable surfaces.", {
     size: 16,
     color: "#475569",
     width: 1480,
@@ -137,7 +137,7 @@ export function writeArchitectureSemanticRedraw(outDir = "examples/out/architect
   const source = layout.column({
     spec: skillCard("$locus-spec", "data_catalog", "requirements"),
     sdd: skillCard("$locus-sdd", "semantic_graph", "slice architecture"),
-    c4: skillCard("$c4-diagrams", "data_lineage", "C4-PlantUML"),
+    c4: skillCard("$c4-diagrams", "data_lineage", "C4 diagrams"),
   }, { gap: CARD_GAP });
   phaseColumn("2. Source truth", COL.source, source);
 

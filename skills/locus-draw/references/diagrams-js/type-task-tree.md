@@ -40,6 +40,4 @@ branching trees, `layout.wbsTree(...)` for top-down groups with hanging leaf
 spines and bottom-corridor `secondaryEdges`, `layout.indentedTaskTree(...)` for
 narrow status-tracked checklists, or `nodeStyle: "slim-card"` when every node
 carries a genuinely non-redundant `note`. Put dependencies in `secondaryEdges`
-so they leave the hierarchy intact. The [PlantUML pair](../diagrams-plantuml/type-task-tree.md)
-uses the same hierarchy and prerequisite with an explicit legend beneath the
-tree.
+so they leave the hierarchy intact.

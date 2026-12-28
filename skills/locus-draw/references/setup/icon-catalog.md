@@ -4,7 +4,7 @@ Use an icon when it distinguishes a role, object or status at the final size. A 
 
 ## Use a known icon first
 
-Keep a requested icon or trusted project convention. Leave standard C4 symbols intact. `Person`, `ContainerDb` and the store cylinder already convey their roles. The legacy `c4-reference-v1` profile does not accept `LM_Icon` or `iconId`.
+Keep a requested icon or trusted project convention. Leave standard C4 symbols intact. Use the person silhouette for an actor and the cylinder for a store.
 
 For ordinary cards using one of these packs, pass the bare ID directly. Skip `packs`, `list`, `search` and `show` for a known match.
 
@@ -64,7 +64,7 @@ Quote each concept separately. Each group preserves its query and up to three ma
 | Mixed scene, cards, bands or layout helpers | Pass a matching registry. Keep `qualifiedId` for each selected pack. |
 | Strict `c4.container` | Use a single pack with bare IDs or a qualified-only merge below. |
 | Tree and semantic redraw specifications | Select the supported pack and use its exact bare IDs. |
-| Legacy `LM_Icon`, schema-v1 and browser icon helpers | Use exact bundled IDs only. Check profile support for overrides. For optional packs use a JS scene. |
+| Browser icon helpers | Use exact bundled IDs. For optional packs, configure a scene registry. |
 
 ```js
 import { AssetRegistry, Scene } from "@locus-forge/locus-draw";
@@ -90,5 +90,3 @@ const assetRegistry = AssetRegistry.merge(
 Keep `general:stopwatch` and `football:stopwatch` distinct. Reopen the export and check the selected artwork and labels.
 
 Browser consumers can list `iconIds`, check `isIconId`, and read packaged artwork with `loadIconSvg(id)` from `@locus-forge/locus-draw/assets/browser`. Use `loadIconFile(id, ink)` to materialize a six-digit hex ink on any bundled SVG containing `currentColor` (`arch_*`, `general`, and `tech`). To reopen a scene, decode its file key with `catalogIconForFile(fileId)` and pass the returned `id` and optional `ink` to `loadIconFile`. Distinct ink variants can coexist in the same scene. Legacy multicolor artwork keeps its original file key and colors.
-
-See the [per-node appearance guide](../legacy/node-appearance.md) for the source fields and PlantUML annotations.

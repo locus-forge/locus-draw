@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "profile": "task-card-v1",
+  "language": "en",
+  "nodes": [
+    {
+      "id": "notes",
+      "label": "Reading notes",
+      "kind": "component",
+      "body": "Read\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead\nRead",
+      "technology": "Ready"
+    },
+    {
+      "id": "discussion",
+      "label": "Discussion",
+      "kind": "component",
+      "body": "Meet.",
+      "technology": "Ready"
+    }
+  ],
+  "relations": [
+    {
+      "id": "notes-discussion",
+      "from": "notes",
+      "to": "discussion",
+      "label": "next"
+    }
+  ],
+  "areas": [],
+  "layout": {
+    "mode": "grid",
+    "routing": "orthogonal",
+    "cells": {
+      "notes": [
+        0,
+        0
+      ],
+      "discussion": [
+        0,
+        1
+      ]
+    },
+    "gap": [
+      96,
+      80
+    ]
+  },
+  "page": {
+    "legend": false
+  },
+  "id": "reading-club",
+  "title": "Reading club",
+  "question": "Which reading task follows next?"
+}

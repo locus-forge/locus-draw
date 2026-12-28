@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
-import { assertPng, catalogResources, collectCatalogFiles, embedFiles, nativePreviews } from "./catalog-files.mjs";
+import { basename, dirname, join, resolve } from "node:path";
+import { catalogResources, collectCatalogFiles, embedFiles } from "./catalog-files.mjs";
 import { REPO_ROOT, collectCatalogData, renderDocsCatalog } from "./catalog-lib.mjs";
 
 const DOWNLOAD = "downloads/catalog-offline.html";
@@ -12,7 +12,6 @@ function sitePath(path) {
   if (!/^[\w./-]+$/.test(path) || path.split("/").some((s) => !s || s === "." || s === "..")) {
     throw new Error(`Invalid catalog site path: ${path}`);
   }
-  if (path.startsWith("native-plantuml/")) return "assets/" + path;
   if (path.startsWith("interactive/")) return path;
   if (path.startsWith("examples/custom-libraries/")) {
     // Preserve relative imports and filenames inside each pack and library.
@@ -20,6 +19,10 @@ function sitePath(path) {
     return path.replace("examples/custom-libraries/", folder);
   }
   if (path.endsWith(".md")) return "guides/" + path;
+  // Validate previous site manifests before replacing their generated image folders.
+  if (path.endsWith(".png") && !path.startsWith("skills/")) return "assets/" + path;
+  // Serve exported drawings as downloads, never as active SVG documents in the site origin.
+  if (path.endsWith(".svg")) return "downloads/" + basename(path) + ".txt";
   const folder = path.endsWith(".png") ? "assets/previews" : path.endsWith(".excalidraw") ? "scenes" : "sources";
   return `${folder}/${path.replace(/^skills\/locus-draw\/assets\//, "")}`;
 }
@@ -80,7 +83,6 @@ async function replaceSite(staged, outDir) {
 async function siteFiles(data, bundle) {
   const resources = catalogResources(data, "site");
   resources.guides = bundle.guides;
-  resources.native = bundle.native;
   resources.demos = bundle.demos;
   resources.offline = "./" + DOWNLOAD;
   const revision = execFileSync("git", ["rev-parse", "--verify", "HEAD"], { cwd: data.root, encoding: "utf8" }).trim();
@@ -103,12 +105,10 @@ async function siteFiles(data, bundle) {
 export async function generateCatalogSite({
   root = REPO_ROOT,
   outDir = join(root, "build/catalog-site"),
-  withPlantuml = true,
-  plantumlCommand,
 } = {}) {
   const target = resolve(outDir);
   const data = await collectCatalogData({ root });
-  const bundle = await collectCatalogFiles(data, { withPlantuml, plantumlCommand, withDemos: true });
+  const bundle = await collectCatalogFiles(data, { withDemos: true });
   const files = await siteFiles(data, bundle);
   await mkdir(dirname(target), { recursive: true });
   const temp = await mkdtemp(join(dirname(target), ".draw-site-"));
@@ -133,20 +133,10 @@ export async function generateCatalogSite({
 export async function checkCatalogSite({
   root = REPO_ROOT,
   outDir = join(root, "build/catalog-site"),
-  withPlantuml = true,
 } = {}) {
   const target = resolve(outDir);
   const data = await collectCatalogData({ root });
   const bundle = await collectCatalogFiles(data, { withDemos: true });
-  // Native PNG encoding depends on the local PlantUML installation. Validate each
-  // image and its association with the source and offline copy without running Java again.
-  if (withPlantuml) {
-    bundle.native = nativePreviews(data);
-    for (const { pngPath } of Object.values(bundle.native)) {
-      const bytes = await readFile(join(target, sitePath(pngPath)));
-      bundle.files.set(pngPath, assertPng(bytes, pngPath));
-    }
-  }
   const expected = await siteFiles(data, bundle);
   await checkTree(target, new Set(expected.keys()));
   for (const [path, content] of expected) {

@@ -2,18 +2,18 @@
 title: Diagram examples
 type: index
 status: active
-updated: "2026-12-12T00:22:24Z"
-source_commit: "6e8809319cca"
-update_event: "sync"
-context: "changes=XL files=371 task=T-26"
-description: "Find paired sources, editable scenes, previews and commands by reader question."
+updated: "2026-12-27T21:54:12Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
+description: "Find JavaScript sources, editable scenes, previews and commands by reader question."
 ---
 
 # Diagram examples
 
-Choose a question to compare editable Draw outputs. Each page links to its source, preview, technical guidance and rebuild commands.
+Choose the question your diagram should answer. Each page links to its source, preview, technical guidance and rebuild commands.
 
-[Common cases](#common-cases) · [Card presentations](profiles.md) · [Compatibility starters](starters.md) · [SVG reuse](svg-reuse.md) · [Documentation](../index.md)
+[JavaScript starter](starters.md) · [Common cases](#common-cases) · [SVG reuse](svg-reuse.md) · [Documentation](../index.md)
 
 ## Systems and data
 
@@ -76,7 +76,7 @@ Choose a question to compare editable Draw outputs. Each page links to its sourc
 | [Quadrant](types/quadrant.md) | Which changes combine low effort with high impact? Two numerical thresholds and a boundary case. |
 | [Radar / Spider](types/radar.md) | How do two profiles compare on five equally scaled dimensions? Two series across five axes with a shared scale. |
 | [Polar chart](types/polar.md) | How does one measure vary around a cycle? One series around four cyclic categories. |
-| [Ranked pyramid](types/pyramid.md) | Does tier width stand for rank or a measured drop in volume? PlantUML ranks tiers; JavaScript also computes the quantitative funnel. |
+| [Pyramid / funnel](types/pyramid.md) | Does tier width stand for rank or a measured drop in volume? Use a pyramid for rank and a funnel for proportional widths. |
 | [Bar chart](types/bar.md) | How do resolved tickets compare across queues on a common count scale? Nonnegative counts on a zero baseline. |
 | [Waterfall](types/waterfall.md) | Which signed changes explain the difference between two totals? A start total, signed contributions and the end total. |
 | [Treemap](types/treemap.md) | What share of the total does each component occupy? Flat shares with short labels. |
@@ -97,18 +97,11 @@ Choose a question to compare editable Draw outputs. Each page links to its sourc
 
 ## Common cases
 
-- [Place a compact fork](common-cases/compact-research.md) — Use two wide research cards around a central guide. Their centers are 360 units apart, leaving a 40-unit gap for two 320-unit cards.
 - [Open-leaf tree](common-cases/compact-tree-open-leaf.md) — Follow the billing release plan from the root to the leaves. The borderless leaves keep each task on one line.
-- [Recognize a crossing](common-cases/crossing.md) — Follow the copy above the reviewer. The short route crosses the incoming review request once.
 - [Trace a job and its receipt](common-cases/delivery-receipt.md) — Follow a job down to the gateway, then trace its receipt through the dispatcher to the ledger.
-- [Route below the reviewer](common-cases/detour.md) — Move both interior waypoints below the reviewer. The copy takes a longer route but clears the request.
-- [Let Draw choose ports](common-cases/fork-auto.md) — Trace the split from the research question. Automatic attachment shortens the path but puts both ends near corners on the team card.
-- [Choose the fork ports](common-cases/fork-ports.md) — Assign top and bottom midpoints on the two research cards. Check that both branches now read downwards.
 - [Horizontal tree with notes](common-cases/horizontal-tree.md) — Read the hierarchy from left to right. The side notes align with their subjects without widening every card.
 - [Indented task checklist](common-cases/indented-task-tree.md) — Trace task status through indentation, vector glyphs and parent rollups in a narrow column.
-- [Merge three inputs](common-cases/merge-horizontal.md) — Keep the middle path straight. Arrange the other inputs on the same side in the order of their producers.
 - [Three routes between the same ports](common-cases/offset-routing.md) — Compare a direct diagonal, the default shallow curve and a rounded orthogonal path. Only the path option changes.
-- [Reserve a return lane](common-cases/returns.md) — Read the forward handoffs down the right column. The outside path sends changes back to the author and the inside path returns to clarification.
 - [Bind two offset cards](common-cases/review-build.md) — Move Review or Build in the editor. The arrow should follow both frames and leave each port with a straight lead.
 - [Slim annotated cards](common-cases/slim-annotated-tree.md) — Use an icon and a second line only where the metadata adds information beyond the title.
 - [Work breakdown with a prerequisite](common-cases/wbs-task-tree.md) — Read the hanging leaves by branch, then follow the cross-branch prerequisite separately from the hierarchy.

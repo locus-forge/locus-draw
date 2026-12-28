@@ -6,7 +6,7 @@ How does feedback from each release change the next hypothesis? One closed cycle
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-loop.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [branching process](type-branching-process.md) for a decision and retry or a [state machine](type-state-machine.md) for repeated state changes.
 
 ## Minimal source
 

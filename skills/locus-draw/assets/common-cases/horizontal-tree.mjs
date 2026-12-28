@@ -19,13 +19,13 @@ const diagram = layout.horizontalTree(scene, {
     bullets: ["Editable scenes", "PNG & SVG export"],
     children: [
       {
-        id: "plantuml",
-        title: "PlantUML route",
+        id: "html",
+        title: "Interactive HTML",
         iconId: "prompt_template",
-        bullets: ["Native layout transfer", "Optional grid overrides"],
+        bullets: ["Self-contained views", "Search and navigation"],
         children: [
-          { id: "puml-parse", title: "Source admission", iconId: "api_connector", bullets: ["Parses LM_* tags"] },
-          { id: "puml-details", title: "Attached details", iconId: "news_document", bullets: ["Links CommonMark notes"] },
+          { id: "html-bindings", title: "Element bindings", iconId: "api_connector", bullets: ["Links IDs to shapes"] },
+          { id: "html-details", title: "Attached details", iconId: "news_document", bullets: ["Shows notes and sources"] },
         ],
       },
       {
@@ -48,11 +48,11 @@ const diagram = layout.horizontalTree(scene, {
   },
   sidecars: [
     {
-      id: "note-transfer",
-      attachTo: "puml-parse",
+      id: "note-bindings",
+      attachTo: "html-bindings",
       side: "right",
-      title: "Preserves PlantUML layout",
-      bullets: ["Only moves cards with explicit grid cells."],
+      title: "Stable selection",
+      bullets: ["Select a node by its semantic ID."],
       width: 270,
       gap: 42,
     },
@@ -91,7 +91,7 @@ for (const [id, block] of Object.entries(diagram.nodes)) {
   if (!frame || frame.type !== "rectangle") continue;
   frame.fillStyle = "solid";
   frame.roundness = { type: 3, value: 12 };
-  frame.backgroundColor = id === "draw" ? "#eff6ff" : id === "plantuml" || id === "js-api" || id === "export" ? "#f8fafc" : "#ffffff";
+  frame.backgroundColor = id === "draw" ? "#eff6ff" : id === "html" || id === "js-api" || id === "export" ? "#f8fafc" : "#ffffff";
   frame.strokeColor = id === "draw" ? "#2563eb" : "#475569";
 }
 

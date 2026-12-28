@@ -40,4 +40,4 @@ scene.write("entity-relationship.excalidraw");
 
 ## Limits
 
-This is manual composition with measured entity cards, a bound arrowhead-free connector, and textual cardinality. Reposition the separate cardinality labels if you move an entity in the editor. The [PlantUML pair](../diagrams-plantuml/type-entity-relationship.md) lays out entities automatically with crow’s-foot notation.
+This is manual composition with measured entity cards, a bound arrowhead-free connector, and textual cardinality. Reposition the separate cardinality labels if you move an entity in the editor.

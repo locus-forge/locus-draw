@@ -1,12 +1,28 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { resolveBuildStyle } from "@locus-forge/locus-draw/settings";
 
 assert.equal(await resolveBuildStyle("handwritten"), "handwritten");
+
+// The archive includes the public graph-layout API, but the image renderer runs without the layout peers.
+const packageUrl = new URL(import.meta.resolve("@locus-forge/locus-draw/package.json"));
+const client = new URL("dist/standalone-client/", packageUrl);
+const clientFiles = await readdir(client, { recursive: true });
+assert.deepEqual(clientFiles.filter(file => /layout-runtime|libavoid|graphviz|\.wasm$/i.test(file)), []);
+for (const file of clientFiles.filter(file => file.endsWith(".js"))) {
+  const bundle = await readFile(join(fileURLToPath(client), file), "utf8");
+  assert.doesNotMatch(bundle, /__drawBuild|layout-runtime|libavoid|wasm-graphviz/, file);
+}
+const notices = await readFile(new URL("THIRD_PARTY_NOTICES.md", client), "utf8");
+assert.match(notices, /Excalidraw/);
+assert.match(notices, /HarfBuzz/);
+assert.doesNotMatch(notices, /@hpcc-js\/wasm-graphviz|libavoid-js/);
+const nodeFiles = await readdir(new URL("dist/standalone/node/", packageUrl));
+assert.deepEqual(nodeFiles.filter(file => /^build\./.test(file)), []);
 
 // Run this probe from a clean consumer of the archive, with CHROMIUM_PATH set.
 const example = new URL("assets/common-cases/review-build.mjs", import.meta.resolve("@locus-forge/locus-draw/skill"));
@@ -20,16 +36,16 @@ async function run(name, module) {
   execFileSync(process.execPath, [script, dir], { stdio: "inherit" });
   return readExport(dir);
 }
-async function readExport(dir) {
+async function readExport(dir, renderer = "chromium") {
   const scene = JSON.parse(await readFile(join(dir, "scene.excalidraw")));
   const report = JSON.parse(await readFile(join(dir, "diagnostics.json")));
   const png = await readFile(join(dir, "scene.png"));
   assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
   assert.ok(png.readUInt32BE(16) > 0 && png.readUInt32BE(20) > 0);
   assert.equal(report.checks.pngBytes, png.length);
-  assert.equal(report.checks.renderer, "chromium");
-  assert.equal(report.checks.officialRestore, true);
-  assert.equal(report.checks.rendererVersion, "0.18.1");
+  assert.equal(report.checks.renderer, renderer);
+  assert.equal(report.checks.officialRestore, renderer === "chromium");
+  if (renderer === "chromium") assert.equal(report.checks.rendererVersion, "0.18.1");
   return { scene, diagnostics: report.diagnostics };
 }
 function route(scene) {
@@ -124,24 +140,54 @@ execFileSync(process.execPath, [duplicate, refused], { stdio: "inherit" });
 await assert.rejects(access(refused), { code: "ENOENT" });
 
 const svgExample = new URL("assets/examples/svg-reuse/", import.meta.resolve("@locus-forge/locus-draw/skill"));
+const fragmentOutput = join(root, "svg-fragment");
+execFileSync(process.execPath, [
+  fileURLToPath(new URL("fragment.mjs", svgExample)), fragmentOutput,
+], { stdio: "inherit" });
+const fragment = await readExport(fragmentOutput, "resvg");
+assert.deepEqual(fragment.diagnostics, []);
+assert.deepEqual(fragment.scene.elements.filter(e => e.type === "text").map(e => e.text), ["Client", "API", "Request"]);
+const request = fragment.scene.elements.find(e => e.type === "arrow");
+assert.ok(request.points.at(-1)[0] > request.points[0][0]);
 const svgOutput = join(root, "svg-reuse");
 execFileSync(process.execPath, [
   fileURLToPath(new URL("reuse.mjs", svgExample)),
-  fileURLToPath(new URL("fragment.svg", svgExample)),
+  join(fragmentOutput, "scene.svg"),
   svgOutput,
 ], { stdio: "inherit" });
-const reused = JSON.parse(await readFile(join(svgOutput, "scene.excalidraw"), "utf8"));
+const { scene: reused } = await readExport(svgOutput);
 const placements = reused.elements.filter(element => element.type === "image");
 assert.equal(placements.length, 2);
 assert.equal(placements[0].fileId, placements[1].fileId);
+assert.ok(placements[1].x > placements[0].x + placements[0].width);
+const fragmentSvg = await readFile(join(fragmentOutput, "scene.svg"), "utf8");
+function svgDimensions(image) {
+  const bounds = image.match(/^<svg\b[^>]*viewBox="-?\d+(?:\.\d+)? -?\d+(?:\.\d+)? (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/);
+  assert.ok(bounds && Number(bounds[1]) > 0 && Number(bounds[2]) > 0, "Expected positive SVG dimensions.");
+  return [Number(bounds[1]), Number(bounds[2])];
+}
+const [width, height] = svgDimensions(fragmentSvg);
+for (const placement of placements) {
+  assert.equal(placement.width, width * 1.5);
+  assert.equal(placement.height, height * 1.5);
+}
 assert.equal(reused.files[placements[0].fileId].mimeType, "image/svg+xml");
 const svg = await readFile(join(svgOutput, "scene.svg"), "utf8");
-assert.match(svg, /^<svg\b[^>]*viewBox="0 0 [1-9]\d* [1-9]\d*"/);
+const [sheetWidth, sheetHeight] = svgDimensions(svg);
+assert.ok(sheetWidth >= 2 * placements[0].width && sheetHeight >= placements[0].height);
 assert.match(svg, /Request flow reused in two places/);
 assert.match(svg, /data:image\/svg\+xml;base64,/);
 
 const { Scene } = await import("@locus-forge/locus-draw");
 const { toHtmlDocument } = await import("@locus-forge/locus-draw/html");
+const reuseScene = new Scene({ target: "t3-html" });
+for (const { x, y, width, height } of placements) {
+  reuseScene.embedSvg(fileURLToPath(new URL("fragment.svg", svgExample)), x, y, width, height);
+}
+const htmlReuse = reuseScene.renderHtml();
+assert.deepEqual(htmlReuse.diagnostics, []);
+assert.equal(htmlReuse.artifact.pages[0].svg.match(/<image\b/g)?.length, 2);
+
 const htmlScene = new Scene({ target: "t3-html", seed: 11 });
 const htmlShape = htmlScene.ellipse(0, 0, 120, 48);
 htmlScene.group([htmlShape]).withBindingTarget(htmlShape).withSemanticId({ kind: "node", id: "entry", title: "Entry" });
@@ -176,6 +222,21 @@ async function exerciseSource(page, heading) {
   return code;
 }
 
+const branches = await run("branches", await exerciseSource("diagrams-js/layout.md", "Split and rejoin two branches"));
+assert.deepEqual(branches.diagnostics, []);
+const cards = branches.scene.elements.filter(e => e.type === "rectangle").sort((a, b) => a.y - b.y || a.x - b.x);
+const [requestCard, stock, payment, merge] = cards;
+const links = branches.scene.elements.filter(e => e.type === "arrow");
+assert.equal(links.length, 4);
+for (const [branch, slot] of [[stock, 0.25], [payment, 0.75]]) {
+  const split = links.find(e => e.endBinding.elementId === branch.id);
+  const joinArrow = links.find(e => e.startBinding.elementId === branch.id);
+  assert.equal(split.startBinding.elementId, requestCard.id);
+  assert.equal(joinArrow.endBinding.elementId, merge.id);
+  assert.equal(split.x, requestCard.x + slot * requestCard.width);
+  assert.equal(joinArrow.x + joinArrow.points.at(-1)[0], merge.x + slot * merge.width);
+}
+
 const callout = await run("seat", await exerciseSource("diagrams-js/callouts.md", "Callouts and leader lines"));
 assert.deepEqual(callout.diagnostics, []);
 const seatElements = callout.scene.elements;
@@ -198,7 +259,7 @@ assert.ok(leader.y + dy >= note.y && leader.y + dy <= note.y + note.height);
 const exercise = await exerciseSource("diagrams-js/dependency-and-sequence.md", "One dependency, two calls");
 const script = join(root, "reservation.mjs");
 await writeFile(script, exercise);
-const { version } = JSON.parse(await readFile(new URL(import.meta.resolve("@locus-forge/locus-draw/package.json")), "utf8"));
+const { version } = JSON.parse(await readFile(packageUrl, "utf8"));
 
 for (const [variant, inventory, action] of [
   ["base"],
@@ -247,4 +308,4 @@ for (const [variant, inventory, action] of [
     }
   }
 }
-console.log("Installed JS export passed: source move, delivery path and return, manual points, width diagnostic, PNG, SVG reuse, pure-Node HTML, resvg, callout and reservation views.");
+console.log("Installed JS export passed: source move, delivery path and return, manual points, width diagnostic, PNG, SVG reuse, pure-Node HTML, resvg, branch ports, callout and reservation views.");

@@ -62,6 +62,6 @@ port (`<`/`>` for horizontal, `^`/`v` for vertical) and compacts folded
 branches automatically. Each node carries a semantic ID and its parent, so
 [HTML exports](authoring.md#export-self-contained-html) can fold its branch.
 
-PlantUML has no mind-map route. For [JSON input](layout.md#tree-layout-and-data-only-specs),
+For [JSON input](layout.md#tree-layout-and-data-only-specs),
 set `"layout": "mind-map"` (and optional `"options": { "direction": "vertical" }`)
 or pass `--layout mind-map` to `locus-draw tree-spec`.

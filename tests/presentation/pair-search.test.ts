@@ -37,12 +37,13 @@ it('retains a feasible pair with a warning near the aggregate text limit',()=>{
 
 it.each([[96,80],[200,140]])('enforces rendered-curve quality with a fixed expected outcome on the grid at gap %i/%i',async(horizontal,vertical)=>{
  const {readFile}=await import('node:fs/promises');
- const {parsePlantumlSource,toDrawing}=await import('../../src/source/index.js');
+ const {parseDiagramSourceText,toDrawing}=await import('../../src/source/index.js');
  const {buildScene}=await import('../../src/scene/index.js');
  const {createLayoutRuntime}=await import('../../src/graph-layout/engines-node.js');
- const text=await readFile(new URL('../fixtures/geometry/curved-grid.puml',import.meta.url),'utf8');
- expect(text).not.toContain('linetype');expect(text).not.toContain('LM_LineShape');
- const {source}=parsePlantumlSource(text.replace('LM_GridGap(96, 80)',`LM_GridGap(${horizontal}, ${vertical})`));
+ const text=await readFile(new URL('../fixtures/geometry/curved-grid.json',import.meta.url),'utf8');
+ const source=parseDiagramSourceText(text);
+ if(source.layout.mode!=='grid')throw new Error('Expected grid layout');
+ source.layout.gap=[horizontal,vertical];
  expect(source.nodes).toHaveLength(12);expect(source.relations).toHaveLength(14);
  expect(source.layout.routing).toBeUndefined();
  expect(toDrawing(source).layout.presentation!.routing).toBe('curved');
@@ -54,9 +55,8 @@ it.each([[96,80],[200,140]])('enforces rendered-curve quality with a fixed expec
   })]}));
   let message='';
   try {buildScene(input,{runtime});}catch(error:any){message=error.diagnostics[0].message;}
-  const command=/LM_LineShape\(rounded\)/.exec(message)?.[0];
-  expect(command).toBe('LM_LineShape(rounded)');expect(message).toContain('"routing":"rounded"');
-  const repaired=parsePlantumlSource(text.replace('@enduml',`${command}\n@enduml`)).source;
+  expect(message).toContain('"routing":"rounded"');
+  const repaired={...source,layout:{...source.layout,routing:'rounded' as const}};
   expect(buildScene(toDrawing(repaired),{runtime}).elements.filter(e=>e.type==='arrow'&&e.id.startsWith('lm:edge:'))).toHaveLength(14);
  } else {
  const curved=buildScene(input,{runtime});

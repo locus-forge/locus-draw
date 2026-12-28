@@ -2,10 +2,10 @@
 title: "Data flow"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:13Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Where does each payload go, and which transfer bypasses storage? Labeled payloads with storage and a bypass."
 ---
 
@@ -15,50 +15,13 @@ description: "Where does each payload go, and which transfer bypasses storage? L
 
 Where does each payload go, and which transfer bypasses storage? Labeled payloads with storage and a bypass.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![Data flow from PlantUML](../../../skills/locus-draw/assets/types/data-flow/plantuml.png) | ![Data flow from JavaScript](../../../skills/locus-draw/assets/types/data-flow/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/data-flow/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/data-flow/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/data-flow/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-data-flow.md) | [Source](../../../skills/locus-draw/assets/types/data-flow/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/data-flow/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/data-flow/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-data-flow.md) |
+![Data flow](../../../skills/locus-draw/assets/types/data-flow/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/data-flow/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/data-flow/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/data-flow/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-data-flow.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-data-flow.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/data-flow/plantuml.puml" \
-  --out-dir out/data-flow-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/data-flow/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1–2 | Opens and titles the data flow. |
-| 4–7 | Defines the shared flat appearance, font, and arrow color. |
-| 8–13 | Gives source, transformation, and consumers a common rectangular style. |
-| 14–18 | Gives the store its own fill and outline while keeping the same text color. |
-| 20 | Declares Sensor Hub as the source. |
-| 21 | Declares Normalizer and wraps its transformation below its name. |
-| 22 | Uses `database` to show that calibrated readings persist in a store. |
-| 23–24 | Defines the Dashboard and Alert Service as separate consumers. |
-| 26 | Raw samples go from Sensor Hub to Normalizer. |
-| 27 | Calibrated readings go from Normalizer to Reading Store. |
-| 28 | The Dashboard reads stored readings from Reading Store. The arrow points in the direction the data travels. |
-| 29 | Threshold events go directly from Normalizer to Alert Service. The upward direction puts this branch off the main chain. |
-| 30 | Closes the diagram. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-data-flow.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -67,7 +30,7 @@ node "$skill_dir/assets/types/data-flow/draw-code.mjs" data-flow-js.excalidraw
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/data-flow/draw-code.mjs) with these line numbers.
 

@@ -31,4 +31,10 @@ scene.write("file-tree.excalidraw");
 
 ## Limits
 
-This type is authored on the JavaScript route using composable primitives (`indentedTree`, `calloutRail`, `legend`, `folderGlyph`, `fileGlyph`, `badge`) with no PlantUML counterpart. Branch guides use soft rounded elbows (`branchRadius`, default `8`) rather than sharp 90° corners, every folder and file icon is native editable vector geometry rather than rasterized images, and dragging a callout card in Excalidraw pulls its bound dashed arrow along with it. When two adjacent rows both carry long notes or the tree grows beyond roughly 15–20 rows, prefer the arrow-free [windowed badges layout](callouts.md#windowed-walkthrough-with-numbered-badges) (`layout.windowFrame` + `layout.indentedTree({ highlightStyle: "band" })` + `layout.calloutRail({ connect: false })`).
+The example combines `indentedTree` with `calloutRail`. Folder and file glyphs
+are editable vectors. Branch guides use rounded elbows (`branchRadius` defaults
+to `8`). Dragging a callout card moves its bound arrow with it.
+
+When two adjacent rows have long notes or the tree exceeds roughly 15–20 rows,
+use [windowed badges](callouts.md#windowed-walkthrough-with-numbered-badges).
+Set `highlightStyle: "band"` on the tree and `connect: false` on the rail.

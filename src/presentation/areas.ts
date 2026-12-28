@@ -49,7 +49,7 @@ export const TIGHT_CORRIDOR_MIN_SUBSPAN = 64;
 const AUTO_AREA_ROW_GAP = 128;
 const AUTO_AREA_RANK_GAP = 168;
 
-/** Retained for the structured DSL's spacing contract. */
+/** Retained for spacing in structured diagram inputs. */
 export function areaGeometry(title: string, members: Box[]) {
   return sharedAreaGeometry(title, members, { fontSize: 24, lineHeight: 1.25 });
 }

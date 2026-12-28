@@ -36,6 +36,4 @@ scene.write("gantt.excalidraw");
 
 ## Limits
 
-This is manual composition on a fixed calendar scale with derived dependency offsets and bound connectors. Changing Draft's start or duration shifts Review and reroutes the dependency when you rerun the source. Keep all dates within the displayed axis or extend the grid. The
-[PlantUML pair](../diagrams-plantuml/type-gantt.md) calculates the calendar from
-project dates and dependencies automatically.
+This is manual composition on a fixed calendar scale with derived dependency offsets and bound connectors. Changing Draft's start or duration shifts Review and reroutes the dependency when you rerun the source. Keep all dates within the displayed axis or extend the grid.
