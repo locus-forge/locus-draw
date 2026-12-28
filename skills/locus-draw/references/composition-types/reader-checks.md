@@ -63,7 +63,7 @@ These examples exercise the existing acceptance checks, not a universal diagram 
 | --- | --- |
 | Explain one request to a drawing tool | Can the reader identify who interprets the request, what the CLI receives and how the files reach the user? A diagram that starts at the renderer omits the caller. |
 | Show a build with optional SVG export | Trace the same scene through both builds. Only the requested build writes SVG. Both write the scene and PNG. |
-| Show a cycle or several independent triggers | Trace one turn and its repeat condition, or follow each real trigger separately. A shared starting point could imply a dependency that does not exist. |
+| Show a cycle or independent triggers | Trace each start separately. A profile supplies settings. What starts a run? What triggers each pass? Who acts again, if anyone? Who gets the result? |
 | Adjacent columns on one growing canvas, downward chronology and side conclusions | Compose columns from measured children; keep complete series and shared result connections. Inspect all regions at reading zoom. Pagination, a forced tree root or hidden conclusions fail even with green geometry. |
 | Fixed slide or print image | Check the delivered image at the requested size. A readable zoomed scene does not satisfy unreadable fixed output. |
 | Explicit nested pages or another reading order | Preserve that structure in the selected viewer. Trace page links and the requested order; defaults must not rotate or flatten it. |
