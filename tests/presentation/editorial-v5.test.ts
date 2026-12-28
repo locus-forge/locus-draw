@@ -12,7 +12,7 @@ import { buildSceneSkeleton } from '../../src/presentation/skeleton.js';
 import { buildScene, presentation, type DrawLayoutInput, type SceneElement } from '../../src/scene/api.js';
 import { drawingModel } from '../../src/scene/input.js';
 import { splitElements } from '../../src/scene/snapshot.js';
-import { DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH, parsePlantumlSource, printPlantumlPreview, printPlantumlSource, toDrawing, validateDiagramSource, type CardWidthPolicy, type DiagramSource } from '../../src/source/index.js';
+import { DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH, parseDiagramSourceText, toDrawing, validateDiagramSource, type CardWidthPolicy, type DiagramSource } from '../../src/source/index.js';
 import { snapshot } from '../geometry/helpers.js';
 
 const {
@@ -100,7 +100,7 @@ it('uses the new type scale, wider tiers and responsibility gap for v5', () => {
   expect(EDITORIAL_V4.card).toMatchObject({ nameSize: 20, responsibilitySize: 14, typeSize: 13, maxHeight: 304 });
   expect([...v4.values()].map(card => card.width)).toEqual([320, 320, 420]);
   expect(v4.get('normal')!.tiers.find(tier => tier.role === 'responsibility')).toMatchObject({ fontSize: 14, gap: 6 });
-  expect(parsePlantumlSource(printPlantumlSource(v5)).source.profile).toBe('editorial-v5');
+  expect(parseDiagramSourceText(JSON.stringify(v5)).profile).toBe('editorial-v5');
 });
 
 it('balances two-line titles while protecting every word that fits alone', () => {
@@ -209,15 +209,6 @@ it('admits only supported finite width controls and rejects references to absent
   expect(() => drawingModel({ ...input, template: 'editorial-v3' })).toThrow();
   expect(() => drawingModel({ ...input, profile: 'editorial-v3', template: 'editorial-v5' })).toThrow();
   expect(() => drawingModel({ ...input, layout: { ...input.layout, presentation: { ...input.layout.presentation, cardWidthPolicy: { mode: 'fit-title', maxWidth: undefined } } } })).not.toThrow();
-  for (const textBlocked of [
-    source([{ id: 'one', label: 'One', width: 320 }]),
-    source([{ id: 'one', label: 'One' }], { mode: 'fit-title', maxWidth: 512 }),
-  ]) {
-    expect(() => printPlantumlSource(textBlocked)).toThrowError(expect.objectContaining({
-      diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'TEXT_NOT_REPRESENTABLE' })]),
-    }));
-    expect(() => printPlantumlPreview(textBlocked)).not.toThrow();
-  }
   const presentation: DrawLayoutInput['presentation'] = { ...input.layout.presentation!, nodeWidths: { absent: 420 } };
   expect(() => drawingModel({ ...input, layout: { ...input.layout, presentation } })).toThrowError(expect.objectContaining({
     diagnostics: expect.arrayContaining([expect.objectContaining({ path: '/layout/presentation/nodeWidths/absent' })]),

@@ -3,7 +3,7 @@
 Keep the original question, audience, evidence and constraints. Finish
 “After looking, the reader can …” in one sentence. Start with whichever
 choice the user made. For a named notation, go straight to [diagram types](../composition-types/index.md)
-and the chosen route's limits.
+and check the limits on the matching type page.
 
 | Start with | Decide | Example |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ after any required prologue. The question can follow separately. Keep
 strict JSON unchanged. Avoid block comments and reserved metadata. Check
 for dropped comments after conversion.
 
-See [JavaScript comments](../diagrams-js/authoring.md#source-comments) and [PlantUML comments](../diagrams-plantuml/authoring.md#source-comments).
+See [JavaScript comments](../diagrams-js/authoring.md#source-comments).
 For two views of the same facts, try [one dependency, two calls](../diagrams-js/dependency-and-sequence.md#one-dependency-two-calls).
 
 ## Build caption

@@ -60,16 +60,15 @@ to span its connections. Keep people, external systems, stores and boundaries
 in their own notation. Preserve a supplied layout on a faithful transfer.
 
 Keep participants, operations and implementation details at the right level
-(for example, label a CLI call `build`, showing `legacyBuild()` only when
+(for example, label a CLI call `settings`, showing `settingsMain()` only when
 internal route implementation is requested). Use a dashed boundary when it distinguishes ownership or runtime scopes.
 Omit an outer box that only repeats the name of the one system shown. Keep stores
 cylindrical near their writers. Center the role, name, known technology and
 responsibility on each card. Label calls with
 actions and known protocols while keeping outcome-changing guards visible.
 See [architecture craft](craft-architecture.md) for the deployability test,
-infrastructure roles and the handoff checks. See
-[C4 in JavaScript](../diagrams-js/type-c4-container.md) or
-[C4 in PlantUML](../diagrams-plantuml/type-c4-container.md) for route syntax.
+infrastructure roles and handoff checks. See
+[C4 in JavaScript](../diagrams-js/type-c4-container.md) for a minimal source.
 
 ## Processes and flows
 

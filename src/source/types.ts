@@ -110,8 +110,6 @@ export type SourceLayout = { routing?: RelationShape; cardWidthPolicy?: CardWidt
 export type SourceHint = { row: string[] } | { column: string[] } | { lane: string[] }
   | { node: string; place: SourceSide } | { node: string; below: string } | { node: string; rightOf: string };
 
-export interface SourceLocation { line: number; column: number }
-export type SourceLocations = Record<string, SourceLocation>;
 export interface SourceDiagnostic {
   /** ROUTE_COMPARISON_LIMIT: true when search received less than its normal allowance.
    * False means expansion reached only its own per-relation ceiling. */
@@ -124,15 +122,6 @@ export interface SourceDiagnostic {
   sourcePath?: string;
   line?: number;
   column?: number;
-}
-export type LocatedSourceDiagnostic = SourceDiagnostic & SourceLocation & {
-  severity: 'error' | 'warning';
-  sourcePath: string;
-};
-export interface PlantumlSourceResult {
-  source: Readonly<DiagramSource>;
-  diagnostics: LocatedSourceDiagnostic[];
-  locations: SourceLocations;
 }
 export type SourceReporter = (code: string, path: string, message: string) => void;
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };

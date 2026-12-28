@@ -2,31 +2,66 @@
 title: Shared scene and geometry API
 type: overview
 status: active
-updated: "2026-12-25T23:01:01Z"
-source_commit: "331de57a6bb7"
-update_event: "sync"
-context: "changes=L files=21"
+updated: "2026-12-27T22:00:44Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=654"
 description: "Defines shared presentation records, conversions and geometry budgets."
 ---
 
 # Shared drawing and geometry API
 
-Locus Draw owns measured presentation, page and area composition, card templates,
-label slots, ports, routing and layout. The schema-v1 build route and Locus Map use the same
-`buildScene` and official Excalidraw 0.18.1 `convertScene`. The `Diagram`
-builder remains available for JS/TS authoring; it is not the DSL path.
+Use `@locus-forge/locus-draw/scene` to build a measured drawing from
+application data. Locus Draw calculates card geometry, page and area
+composition, label slots, ports and routes. A browser integration can then
+convert the result to native Excalidraw elements. For direct authoring,
+see the [Scene API](api.md#scene).
+
+## Build from application data
+
+This example uses [source admission](source.md) to prepare a visual input.
+Explicit positions and a straight link let it run without layout peers.
 
 ```js
-import { parsePlantumlSource, toDrawing } from '@locus-forge/locus-draw/source';
-import { buildScene, needsLayoutEngines } from '@locus-forge/locus-draw/scene';
-import { createLayoutRuntime } from '@locus-forge/locus-draw/graph-layout/engines';
+import { toDrawing } from "@locus-forge/locus-draw/source";
+import { buildScene, needsLayoutEngines } from "@locus-forge/locus-draw/scene";
 
-const { source } = parsePlantumlSource(text);
-const input = toDrawing(source);
-const runtime = needsLayoutEngines(input) ? await createLayoutRuntime() : undefined;
+const input = toDrawing({
+  schemaVersion: 1,
+  id: "delivery",
+  title: "Review before publishing",
+  profile: "editorial-v5",
+  nodes: [{ id: "review", label: "Review" }, { id: "publish", label: "Publish" }],
+  relations: [{ id: "approved", from: "review", to: "publish", label: "Approved" }],
+  layout: {
+    mode: "explicit",
+    routing: "straight",
+    positions: { review: { x: 40, y: 40 }, publish: { x: 640, y: 40 } },
+  },
+  page: { legend: false },
+});
+
+const runtime = needsLayoutEngines(input)
+  ? await (await import("@locus-forge/locus-draw/graph-layout/engines")).createLayoutRuntime()
+  : undefined;
 const build = buildScene(input, { runtime });
-// In a browser, after deploying the official fonts and layout assets:
-const { convertScene } = await import('@locus-forge/locus-draw/scene/browser');
+console.log(build.elements.length, build.diagnostics);
+```
+
+When `needsLayoutEngines(input)` returns true, install the
+[optional engine peers](graph-layout.md#node-example) before running this in
+Node. A browser application must also
+[prepare and serve the layout assets](graph-layout.md#browser-assets-and-initialization)
+and pass its `avoidWasmUrl` to `createLayoutRuntime`.
+
+## Browser conversion
+
+With the Excalidraw 0.18.1 peer, its local fonts and a successful `build`
+available in your browser application, call the official converter.
+
+```js
+import { convertScene } from "@locus-forge/locus-draw/scene/browser";
+
 const scene = await convertScene(build);
 ```
 
@@ -36,11 +71,12 @@ in the editor. It uses the same local assets as `convertScene`, registers Cascad
 when active text needs it, and reports `SCENE_FONT_UNAVAILABLE` on failure.
 `document.fonts.ready` alone cannot load a font that has not been registered.
 
-Element details and their `detailsFormat`/model `bodyFormat` are semantic data,
-not scene fields. Standalone `.excalidraw` output is visual-only: keep the authored
-source and `source.map.json` to retain details. Locus Map stores the semantic body
-and format in its own document and renders them in its Inspector. Markdown is
-not rendered on the canvas.
+Keep the [validated source](source.md) or application document alongside
+the visual scene. It holds details, format markers and citations that do
+not appear on the canvas. Locus Map renders the semantic body in its
+Inspector.
+
+## Visual input
 
 `DrawSceneInput` contains prepared visual nodes and relations, layout and page
 choices, and optional prepared reading-key content. Relations carry separate
@@ -69,7 +105,7 @@ the export while the original scene and file references keep their canonical IDs
 Catalog images use the `icon-image` part. Original artwork uses `draw-icon:v1:<id>`.
 Tinted monoline artwork uses `draw-icon:v1:<id>:<rrggbb>`, with lowercase hex digits.
 Pass the file key to `catalogIconForFile` from `assets/browser` to recover its ID and ink.
-[Authoring fields and examples](../../skills/locus-draw/references/legacy/node-appearance.md)
+See [profile and appearance rules](source.md#profiles-and-appearance) for admitted shapes and badges.
 
 The editorial markers select distinct native templates: v1 retains its outlined
 tag; v2 uses an unboxed muted tag, a 20-unit title, secondary 13-unit identifiers,
@@ -158,7 +194,7 @@ encode the cross-record refinement.
 | Guide glyph | person/software-system/container/component/data-store/artifact/decision/application-process/application-component/data-object (`cards/glyphs.js`); null or omission draws no glyph |
 | Guide arrows | All twelve Excalidraw 0.18.1 `Arrowhead` values declared in `DrawArrowhead`, or null; omitted startArrowhead defaults to null |
 | Guide stroke | solid/dashed/dotted. Role and relation samples default to a solid, 1.5-unit stroke. Valid widths are greater than 0 and at most 8. |
-| Guide roundness | null or required type 1/2/3 (Excalidraw `ROUNDNESS`); optional finite value in [0, 2**24]; omitted retains native default |
+| Guide roundness | null or required type 1/2/3 (Excalidraw `ROUNDNESS`); optional finite value in `[0, 2**24]`; omitted retains native default |
 
 Positions, waypoint coordinates and group offsets are finite scene units in
 `[-B,B]`, where `B=2**24` (16,777,216). Guide radius values are in `[0,B]` and grid
@@ -166,9 +202,10 @@ gaps in `(0,B]`. Ordering values (`edge.order`, lane/order/rank hints) remain an
 finite number; they do not allocate tracks. Dense grid row/column indexes are
 integers in `0..4095`; a note's optional third cell entry is a span in `1..4096`
 (omitted means one), fitting the available columns. Note rows use the same bound.
-These engineering bounds are independent of source-only ±100000 coordinates,
-0–63 cells and 24–240 gaps. Values64/65, gap241 and compact scenes translated to
-±1000000 remain supported without moving them back to the origin.
+The [source data schema](source.md#layout-and-routing) has stricter limits
+of ±100,000 for coordinates, 0–63 for cell indices and 24–240 for gaps.
+Direct scene input may use cells 64 and 65, a gap of 241 or coordinates
+translated by 1,000,000 units.
 Colors used directly as paint (`fill`, `stroke`, `ink`, `panel`)
 remain strings. Only the relation `colour` palette token is a closed choice.
 `presentation.accent` is a node identity, as consumed by the editorial card palette
@@ -250,19 +287,19 @@ proxies and replaced methods are rejected by internal phase boundaries. No budge
 factory or budget field is part of the supported public package surface. Budget state is neither global
 nor serialized into the input, model, layout result, scene or saved document.
 
-| Boundary | Limit and reason |
-|---|---|
-| Raw spatial values | B=2**24 above; conservative numeric precision for existing geometry epsilon |
-| Derived geometry | Coordinates and box endpoints within ±2B; nonnegative sizes at most4B; finite local points, differences and accumulated route lengths |
-| Dense grid | 4096 rows and4096 columns, including note rows; at most8192 tracks rather than allocation proportional to arbitrary safe integers |
-| Input traversal | At most16384 entries in one build collection;1million visited values/references; bounded known-field traversal before measurement or engines |
-| Text | Fresh builds:65536 UTF-16 units per field. Every operation:8million aggregate charged units; inspection does not impose the fresh-build per-field quota |
-| Diagnostics / area depth | At most100 diagnostics;256 area levels before recursive geometry |
-| Label sampling | 65536 candidates per path,131072 total charged candidate allocations; exact pre-count and integer-index loop before allocation; no increased step or thinning |
-| JS comparisons | 8million charged comparisons, including actual nested candidate/card/label/segment checks and reserved known pair scans; retries share the remaining budget |
-| Existing diagram label guard | The existing250000 outer estimate remains; exhausting actual work is a distinct resource refusal, not LABEL_NO_SLOT |
-| Detour inspection | At most4096 Cartesian points and8million comparisons; incomplete measurement is explicit |
-| PNG | At most8192 pixels per side and16,777,216 pixels in area after padding/scale; one RGBA buffer alone can occupy64MiB |
+| Boundary | Limit |
+| --- | --- |
+| Raw spatial values | ±`B`, where `B = 2 ** 24` |
+| Derived geometry | Coordinates and box endpoints within ±2B, sizes from 0 to 4B, finite route lengths |
+| Dense grid | 4,096 rows and 4,096 columns including note rows |
+| Input traversal | 16,384 entries per collection and 1,000,000 visited values or references |
+| Text | 65,536 UTF-16 units per field on fresh builds and 8,000,000 total units per operation, including inspection |
+| Diagnostics and area depth | 100 diagnostics and 256 area levels |
+| Label sampling | 65,536 candidates per path and 131,072 total candidate allocations, counted before allocation |
+| JavaScript comparisons | 8,000,000 charged comparisons across candidates, cards, labels, segments and reserved pair scans. Internal retries share this budget. |
+| Layout inspection | The separate 250,000-comparison guard reports a limited inspection when exhausted. |
+| Detour inspection | 4,096 Cartesian points and 8,000,000 comparisons. The result marks incomplete measurements. |
+| PNG | 8,192 pixels per side and 16,777,216 pixels in area after scaling and padding. One RGBA buffer can occupy 64 MiB. |
 
 Raw values outside the numeric or track domain return `INVALID_DRAW_INPUT` at the
 exact field path. A well-shaped input that exhausts traversal/work or produces
@@ -312,16 +349,14 @@ automatic routes, and a conflicting restored pair still receives repair.
 
 ### Actionable diagnostics
 
-Route refusals retain the compatible `{code, path, message}` shape. The
-`DECLARED_ROUTE_OBSTRUCTED` message names the actual relation and starts with
-the cases a shape change cannot repair: overlapping cards, or a relation that is
-already orthogonal. It then supplies `.puml` and `.map.json` repairs
-with global orthogonal routing first. A per-relation change or a larger gap is
-conditional and does not promise a successful build. Each `.puml` repair says
-whether it adds or replaces a statement, and the relation ID is quoted so that
-the repair parses as printed, including for a `Rel` ID with a hyphen. The
-per-relation `.map.json` repair is merged into the existing relation object,
-which keeps its `from` and `to`.
+Route refusals retain `{ code, path, message }`.
+`DECLARED_ROUTE_OBSTRUCTED` identifies the relation. For overlapping cards,
+move the cards apart. For a route that already uses rounded or orthogonal
+bends, move the cards or declare clear waypoints. Otherwise try
+`layout.routing = "rounded"` and remove relation-level shape overrides to
+apply it globally. To change just one edge, set `shape: "rounded"` on the
+existing relation, preserving its `id`, `from` and `to`. Check the result
+again because a route change can move a conflict to another label.
 
 `buildScene` adds guidance to `LAYOUT_RESOURCE_LIMIT` at
 `/layout/labels/<escaped-id>` only when the work budget is exhausted, preserving
@@ -332,10 +367,9 @@ on that path, such as derived geometry or list length, and other resource paths
 keep their original diagnostics. No routing, budgets or geometry are changed by
 this text.
 
-Repairs live in `message`, rather than an extra field, because document/browser
-protocols retain only `code`, `path` and `message`. Standalone Draw forwards them
-to JSON stderr on refusal; Map forwards them to stderr and failed `check.json`.
-Draw writes `diagnostics.json` only on success, not a failed `check.json`.
+A document or browser integration can retain the repair advice by forwarding
+the diagnostic's `code`, `path` and `message`. Check both returned diagnostics
+and thrown errors before publishing a result.
 
 `LayoutRuntimeError.message` includes its cause chain, error codes and aggregate
 cleanup causes. Initialization also names the failing stage (peer import, WASM
@@ -457,36 +491,18 @@ routes. A leaf has no port. A viewer may draw a round fold button centered on
 the port (`<`/`>` for right-side ports, `^`/`v` for bottom-side ports), but
 scenes store no button.
 
-## Standalone commands
+## Export an authored scene
 
-Install a packed local archive as described in the README, plus the exact optional
-layout peers for automatic/grid routing. No registry publication is implied.
+For a `Scene` created by a JavaScript module, use `scene.write(path)` for
+an editable file or `await scene.export(outDir, { svg: true })` for a scene,
+PNG, SVG and diagnostics. This is a separate API from `buildScene`, which
+returns a `DrawSceneBuild` for the host application.
 
-```sh
-locus-draw compile --source shop.puml --out source.map.json
-locus-draw build --source shop.puml --out-dir out/shop-1 --chromium /path/to/chromium --mode legacy
-```
-
-`--mode legacy` selects this Draw-dialect route. Without it, `build` transfers
-a `.puml` source from PlantUML's own SVG, as described in the
-[package contract](package.md).
-
-Both commands accept `.map.json` through the same source validator. `compile`
-creates a new JSON file; `build` requires a new output directory and produces
-`source.map.json`, `<id>.excalidraw`, `<id>.png` and `diagnostics.json`.
-`--chromium` may be supplied through `CHROMIUM_PATH`; `--timeout` is a finite
-millisecond budget for each build attempt (default 60000, maximum 300000), so a
-default-routing fallback can take up to twice the value. The package supplies its own
-prebuilt export page, local fonts and compatible WASM/license resources in
-`dist/standalone-client/`, served on loopback without Vite. It closes
-its browser/server and removes only its own temporary directory. There is no
-PlantUML/Java execution or network layout service.
-
-Diagnostics attest source/layout and official conversion/restore, not Map
-semantic evidence, reader acceptance or final readability policy. Draw does not
-write `.locus-map.json` or `check.json`; use Map's `build-map.mjs` for those.
-Orthogonal and rounded point routing retain their current behavior. Straight,
-curved and per-relation shapes remain outside this migration.
+The Chromium renderer serves the packaged export page on loopback, blocks
+external requests and closes its own browser and server. The static renderer
+uses resvg and bundled fonts. See
+[renderer selection and limits](package.md#runtime-tools-and-image-export).
+Inspect both the saved bindings and the visible output before sharing.
 
 ## Native curve readability on fresh builds
 
@@ -508,10 +524,10 @@ not a replacement for official-image reader inspection.
 The bounded selector tries sparse corner supports and distributed free ports,
 rejects defective candidates before label search, and rechecks the completed
 route set. A `CURVE_UNREADABLE` refusal names the relation, measured defect or
-search obstruction, and source-format repairs. The same code refuses a fresh
+search obstruction, and possible routing changes. The same code refuses a fresh
 curved relation whose label has no slot once routes settle. That message offers
 a shorter label, then removing declared waypoints or moving the cards, because
-orthogonal routing alone can keep the label blocked or move the conflict to
+rounded routing alone can keep the label blocked or move the conflict to
 another label. Other shapes keep `LABEL_NO_SLOT` as a diagnostic on the built
 scene. Authored points and ports stay authoritative; the builder never silently
 substitutes another shape. Limits and orthogonal routes are unchanged.

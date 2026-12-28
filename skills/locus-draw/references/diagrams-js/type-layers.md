@@ -6,7 +6,7 @@ Which layer owns each component and which calls cross those layers? Three abstra
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-layers.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use [nested boundaries](type-nested.md) for ownership or a [deployment diagram](type-deployment.md) for physical placement.
 
 ## Minimal source
 

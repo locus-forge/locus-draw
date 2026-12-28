@@ -2,31 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { inspectPresentation, reconcilePresentation } from '../../src/geometry/index.js';
 import { createLayoutRuntime } from '../../src/graph-layout/engines-node.js';
 import { buildScene } from '../../src/scene/index.js';
-import { parsePlantumlSource, printPlantumlSource, toDrawing, validateDiagramSource } from '../../src/source/index.js';
+import { parseDiagramSourceText, toDrawing, validateDiagramSource } from '../../src/source/index.js';
 import { nativeCardLayout, nativeCardDecorations } from '../../src/presentation/nativePresentation.js';
 import { modelCardTemplate } from '../../src/presentation/cards/template.js';
 import { drawingModel } from '../../src/scene/input.js';
 import { apply, moveNode, snapshot } from '../geometry/helpers.js';
 
 const title = 'Review the saved parcel records and explain when each destination first became available';
-const text = `@startuml parcel-review
-!include <C4/C4_Component>
-!include locus-map.puml
-LM_Profile("task-card-v1")
-LM_Question("What does the review produce?")
-title Parcel review
-Component(review, "${title}", "Ready", "Check saved destinations against their known delivery dates.")
-LM_Tag(review, "JOB-12")
-LM_Outcome(review, "A list of matching records and explicit unknown dates.")
-LM_Cell(review, 0, 0)
-@enduml`;
+const parcelReview = validateDiagramSource({
+  schemaVersion: 1, id: 'parcel-review', title: 'Parcel review', profile: 'task-card-v1',
+  question: 'What does the review produce?', layout: { mode: 'grid', cells: { review: [0, 0] } },
+  nodes: [{
+    id: 'review', kind: 'component', label: title, technology: 'Ready', tag: 'JOB-12',
+    body: 'Check saved destinations against their known delivery dates.',
+    outcome: 'A list of matching records and explicit unknown dates.',
+  }],
+});
 
 describe('task cards through the public source route', () => {
   it('round-trips the complete title, description and separate outcome without aliases', () => {
-    const source = parsePlantumlSource(text).source;
-    const printed = printPlantumlSource(source);
-    expect(printed).toContain('LM_Outcome(review,');
-    expect(parsePlantumlSource(printed).source).toEqual(source);
+    const source = parseDiagramSourceText(JSON.stringify(parcelReview));
     expect(source.nodes[0].label).toBe(title);
     expect(source.nodes[0].outcome).toBe('A list of matching records and explicit unknown dates.');
     const drawing = toDrawing(source);
@@ -47,7 +42,7 @@ describe('task cards through the public source route', () => {
   });
 
   it('grows for long names and retains all title words beyond the old two-line budget', () => {
-    const source = structuredClone(parsePlantumlSource(text).source);
+    const source = structuredClone(parcelReview);
     source.nodes[0].label = Array(12).fill('Complete destination record').join(' ').slice(0, 250);
     const drawing = toDrawing(source), template = modelCardTemplate({ ...drawing, presentationProfile: drawing.profile });
     const layout = nativeCardLayout(drawing.nodes[0], {}, undefined, { template });
@@ -58,7 +53,7 @@ describe('task cards through the public source route', () => {
   });
 
   it('localizes the expected-result row and omits it when no outcome was authored', () => {
-    const source = structuredClone(parsePlantumlSource(text).source);
+    const source = structuredClone(parcelReview);
     source.language = 'ru';
     let drawing = toDrawing(source), template = modelCardTemplate({ ...drawing, presentationProfile: drawing.profile });
     let layout = nativeCardLayout(drawing.nodes[0], {}, undefined, { template });
@@ -71,7 +66,7 @@ describe('task cards through the public source route', () => {
   });
 
   it('refuses blank, malformed and oversized outcomes and keeps older profiles closed', () => {
-    const source = structuredClone(parsePlantumlSource(text).source);
+    const source = structuredClone(parcelReview);
     for (const outcome of ['', ' ', 'x'.repeat(241), '<script>run()</script>']) {
       expect(() => validateDiagramSource({ ...source, nodes: [{ ...source.nodes[0], outcome }] })).toThrow();
     }
@@ -167,52 +162,16 @@ describe('task-card-v1 compact grids, custom widths, and semantic tones', () => 
     }));
   });
 
-  it('round-trips compact tags and LM_Tone in PlantUML while refusing JSON-only widths', () => {
-    const { source } = parsePlantumlSource(`@startuml task-roundtrip
-!include <C4/C4_Component>
-!include artifacts/locus-map.puml
-LM_Profile("task-card-v1")
-title Task board roundtrip
-Component(t1, "Verify compact PlantUML task", "ready", "Runs quick validation", $tags="compact")
-LM_Tag(t1, "T-42")
-LM_Tone(t1, "positive")
-LM_Outcome(t1, "Shipped safely")
-@enduml`);
-
-    expect(source.nodes[0]).toMatchObject({
-      id: 't1',
-      size: 'compact',
-      tone: 'positive',
-      tag: 'T-42',
-      outcome: 'Shipped safely',
-    });
-
-    const printed = printPlantumlSource(source);
-    expect(printed).toContain('LM_Tone(t1, "positive")');
-    const reparsed = parsePlantumlSource(printed).source;
-    expect(reparsed.nodes[0]).toMatchObject({
-      size: 'compact',
-      tone: 'positive',
-      tag: 'T-42',
-      outcome: 'Shipped safely',
-    });
-
-    const withWidth = {
-      schemaVersion: 1,
-      id: 'width-refused',
-      title: 'Width refused',
-      profile: 'task-card-v1',
-      layout: { mode: 'auto' },
-      nodes: [{ id: 'a', kind: 'component', width: 440, label: 'Custom width task' }],
+  it('preserves compact tags, positive tone and outcome through JSON', () => {
+    const task = {
+      id: 't1', kind: 'component', size: 'compact', tone: 'positive', tag: 'T-42',
+      label: 'Verify compact task', outcome: 'Shipped safely',
     };
-    expect(() => printPlantumlSource(withWidth)).toThrow();
-    try {
-      printPlantumlSource(withWidth);
-    } catch (error) {
-      expect((error as { diagnostics?: { code: string }[] }).diagnostics).toContainEqual(
-        expect.objectContaining({ code: 'TEXT_NOT_REPRESENTABLE' }),
-      );
-    }
+    const source = parseDiagramSourceText(JSON.stringify({
+      ...parcelReview, layout: { mode: 'auto' }, nodes: [task],
+    }));
+    expect(source.nodes).toEqual([task]);
+    expect(toDrawing(source).layout.presentation?.nodeTones).toEqual({ t1: 'positive' });
   });
 
   it('reconciles moved compact toned task cards without losing inspection validity', async () => {

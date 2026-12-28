@@ -114,7 +114,7 @@ export type BandDiagramValidationResult =
 
 // P14/A12: these lists are the model-facing vocabulary of the template. They are
 // exported so the lexicon test can compare them against
-// `docs/system-design/dsl-lexicon.md` — a field added here without a lexicon row fails CI.
+// `docs/system-design/template-vocabulary.md` — a field added here without a lexicon row fails CI.
 export const BAND_ROOT_FIELDS = [
   "template",
   "title",

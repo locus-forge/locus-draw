@@ -6,7 +6,7 @@ At which stage does a customer need reassurance? Actions and qualitative sentime
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-journey.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [service blueprint](type-service-blueprint.md) to show the work behind customer touchpoints.
 
 ## Minimal source
 

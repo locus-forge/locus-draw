@@ -2,36 +2,33 @@
 title: Shared Graph Layout API
 type: guide
 status: active
-updated: "2026-11-29T01:21:22Z"
-source_commit: "3a254f9b267e"
-update_event: "sync"
-context: "changes=L files=21"
+updated: "2026-12-27T22:35:55Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=662"
 description: "Defines measured graph layout and the optional browser and Node engines."
 ---
 
 # Shared graph layout API
 
-Use `@locus-forge/locus-draw/graph-layout` when integrating measured graph
-objects with a renderer. It owns automatic placement, rectangular/diamond port
-allocation, orthogonal routing, label placement, nested component/area geometry
-and sequence participant/message/lifeline geometry. It
-does not infer a system's meaning, select views, create an Excalidraw scene or
-control a build. Authoring remains JavaScript/TypeScript, not raw scene JSON.
+Use `@locus-forge/locus-draw/graph-layout` for measured placement,
+rectangular and diamond ports, routing, labels, nested component areas and
+sequence lifelines. Pass the resulting geometry to your renderer. The host
+chooses views, establishes relationships and manages the output.
 
-This is an opt-in integration API. Existing `diagram.flow`, strict templates,
-`layout.*` and their scene-generation behavior are unchanged. The package's old
-root entry remains Node-oriented; browser consumers import this subpath.
+Import this subpath directly in browser applications. The Node-oriented root
+entry provides `diagram.flow`, templates and `layout` for diagram authoring.
 
 ## Node example
 
 Install Draw using the [package guide](../guides/draw-a-diagram.md#1-install-the-package).
-Add the exact optional engines for automatic layout:
+Install the optional layout engines in the same project.
 
 ```sh
 npm install @hpcc-js/wasm-graphviz@1.29.2 libavoid-js@0.5.0-beta.5
 ```
 
-The example below uses only the public package API:
+Run this example as a JavaScript module.
 
 ```js
 import { layoutGraph } from '@locus-forge/locus-draw/graph-layout';
@@ -190,12 +187,15 @@ shapes fail before native routing; a diamond is never silently treated as a rect
 
 ## Browser assets and initialization
 
-Run preparation on Node during the application's build, using a **new** directory
-whose parent exists:
+Run this preparation step in Node from your application root. It creates the
+`public` parent if needed. Use a **new** destination for every build.
 
 ```js
-import { prepareLayoutAssets } from '@locus-forge/locus-draw/graph-layout/prepare-assets';
-const prepared = await prepareLayoutAssets('public/layout-runtime');
+import { mkdir } from "node:fs/promises";
+import { prepareLayoutAssets } from "@locus-forge/locus-draw/graph-layout/prepare-assets";
+
+await mkdir("public", { recursive: true });
+const prepared = await prepareLayoutAssets("public/layout-runtime");
 console.log(prepared.assets);
 ```
 
@@ -241,10 +241,9 @@ A same-source retry retries cleanup without initializing the engines again;
 it returns the same runtime after cleanup succeeds. A different source remains
 a conflict. Cleanup errors are not silently relabelled as successful loading.
 
-Graphviz's pinned package embeds WASM in its lazy JavaScript. The prebuilt
-export page also contains libavoid's unused default WASM copy alongside the prepared resource:
-an additional 492,029 bytes before compression. Only the prepared resource is
-fetched. This known build-size cost is not a second runtime request.
+The optional Graphviz package embeds WASM in its lazy JavaScript. Direct
+browser integrations provide the separate libavoid asset prepared above.
+The image export client consumes a completed scene and ships neither engine.
 
 ## Map integration and compatibility
 
@@ -257,8 +256,5 @@ view selection, staging, validation and publication.
 Map also resolves containment, participant order, execution order and the current/
 E2/pre-E2 presentation choice before calling the engine-free component/sequence
 APIs. The library calculates their placement, relation paths, labels and lifelines;
-Map keeps the source hierarchy and original ordered message records. Broader
-card measurement and authoring composition remain later slices. Existing saved
-scenes are not regenerated on open. The unchanged
-Stage 0 values remain the extraction comparator; updates are not accepted merely
-because a new calculation produces a different result.
+Map retains the source hierarchy and original ordered message records.
+Opening a saved scene preserves its existing geometry.

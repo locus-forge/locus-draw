@@ -2,10 +2,10 @@
 title: "ER / data model"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:14Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "What identifies an entity and how many related records may it have? Primary and foreign keys with optional one-to-many cardinality."
 ---
 
@@ -15,41 +15,13 @@ description: "What identifies an entity and how many related records may it have
 
 What identifies an entity and how many related records may it have? Primary and foreign keys with optional one-to-many cardinality.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![ER / data model from PlantUML](../../../skills/locus-draw/assets/types/entity-relationship/plantuml.png) | ![ER / data model from JavaScript](../../../skills/locus-draw/assets/types/entity-relationship/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/entity-relationship/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/entity-relationship/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/entity-relationship/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-entity-relationship.md) | [Source](../../../skills/locus-draw/assets/types/entity-relationship/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/entity-relationship/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/entity-relationship/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-entity-relationship.md) |
+![ER / data model](../../../skills/locus-draw/assets/types/entity-relationship/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/entity-relationship/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/entity-relationship/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/entity-relationship/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-entity-relationship.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-entity-relationship.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/entity-relationship/plantuml.puml" \
-  --out-dir out/entity-relationship-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/entity-relationship/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1–5 | Opens and titles the diagram, puts entities left to right and leaves more space for the relation label. |
-| 7–11 | Declares Member with one primary key and a required name. The separator divides the key from other fields. |
-| 12–17 | Declares Loan with its own primary key, a foreign key to Member and a due date. An asterisk marks each required field. |
-| 19–20 | Reads as exactly one Member per Loan and zero or more Loans per Member, then closes the diagram. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-entity-relationship.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -58,7 +30,7 @@ node "$skill_dir/assets/types/entity-relationship/draw-code.mjs" entity-relation
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/entity-relationship/draw-code.mjs) with these line numbers.
 

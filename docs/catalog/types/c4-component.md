@@ -2,10 +2,10 @@
 title: "C4 Component"
 type: guide
 status: active
-updated: "2026-12-27T22:30:06Z"
-source_commit: "ce678ceb80b7"
+updated: "2026-12-27T23:21:09Z"
+source_commit: "854f4ed3a0b1"
 update_event: "user_request"
-context: "changes=XL files=44"
+context: "changes=XL files=41"
 description: "Which components handle the request inside the container, and which calls cross its boundary?"
 ---
 
@@ -20,44 +20,13 @@ components share one rectangle size within each drawing. The call to the
 external SMS Gateway crosses both boundaries. Its destination has a separate
 role and can be smaller.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![C4 Component from PlantUML](../../../skills/locus-draw/assets/types/c4-component/plantuml.png) | ![C4 Component from JavaScript](../../../skills/locus-draw/assets/types/c4-component/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/c4-component/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/c4-component/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/c4-component/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-c4-component.md) | [Source](../../../skills/locus-draw/assets/types/c4-component/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/c4-component/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/c4-component/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-c4-component.md) |
+![C4 Component](../../../skills/locus-draw/assets/types/c4-component/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/c4-component/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/c4-component/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/c4-component/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-c4-component.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-c4-component.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/c4-component/plantuml.puml" \
-  --out-dir out/c4-component-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read [`plantuml.puml`](../../../skills/locus-draw/assets/types/c4-component/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1–2 | Open the diagram and load the C4 component library. |
-| 4–7 | Title the diagram, turn off shadows and distinguish the external system and the arrows. |
-| 9–13 | Set one minimum width for components. The three short descriptions each fit on one line, so the frames also have the same height. |
-| 15–21 | Nest the worker inside the system and name the three responsibilities in delivery order. Leave the technology slot empty so the descriptions occupy the fourth argument. |
-| 22 | Place the external SMS Gateway outside the worker and the system. |
-| 24–26 | Pass the message down the chain. Wrap the middle label inside the worker and mark only the external call with HTTPS. |
-| 27 | Close the diagram. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-c4-component.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -66,7 +35,7 @@ node "$skill_dir/assets/types/c4-component/draw-code.mjs" c4-component-js.excali
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/c4-component/draw-code.mjs) alongside the table. The script composes native shapes and text manually.
 

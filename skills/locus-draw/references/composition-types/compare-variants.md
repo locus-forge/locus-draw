@@ -2,7 +2,7 @@
 
 ## 1. Identify what the user wants to choose
 
-- Use the question, required facts and route from [steps 2 and 3 of Locus Draw](../../SKILL.md#choose-the-diagram-type).
+- Use the question, required facts and output format from [steps 2 and 3 of Locus Draw](../../SKILL.md#choose-the-diagram-type).
 - Preserve required content, language and all explicit constraints on axes, grouping, continuity and click targets.
 - Match the requested number of candidates. Otherwise compare only distinct, useful choices, often two or three.
 
@@ -26,9 +26,9 @@
 
 ## 3. Render and check each candidate
 
-1. Use the chosen route, style and library settings for each design. Build in separate locations using the requested format and scale.
-2. Inspect the actual result using [the route checks](reader-checks.md). Verify the facts and interactions relevant to the decision.
-3. Follow the [JavaScript checks](../diagrams-js/checks.md) or [PlantUML checks](../diagrams-plantuml/checks.md) for the selected method.
+1. Use the chosen style and library settings for each design. Build in separate locations using the requested format and scale.
+2. Inspect the actual result using [the reader checks](reader-checks.md). Verify the facts and interactions relevant to the decision.
+3. Follow the [JavaScript checks](../diagrams-js/checks.md) for each variant.
 
 ## 4. Compare and recommend
 

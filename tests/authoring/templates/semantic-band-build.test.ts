@@ -64,6 +64,31 @@ describe("buildBandFlowSpec — result contract", () => {
     expect(result.metadata.bands).toHaveLength(1);
   });
 
+  it("binds HTML details and hit areas to the visible actor and decision shapes", () => {
+    const result = buildBandFlowSpec(spec());
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+
+    const { scene, metadata } = result;
+    const { artifact, diagnostics } = scene.renderHtml({
+      details: [
+        { target: { kind: "node", id: "request" }, details: "Submit a topic." },
+        { target: { kind: "node", id: "check" }, details: "Verify the input." },
+      ],
+    });
+    expect(diagnostics).toEqual([]);
+    for (const id of ["request", "check"]) {
+      const node = metadata.nodes.find((item) => item.id === id)!;
+      const binding = scene.getBindings().find((item) => item.target.id === id);
+      expect(binding?.anchorId).toBe(node.frameElementId);
+      expect(binding?.elementIds).toEqual(node.elementIds);
+    }
+    const { objects, svg } = artifact.pages[0];
+    expect(objects["node:request"].details).toBe("Submit a topic.");
+    expect(objects["node:check"].details).toBe("Verify the input.");
+    expect(svg).toMatch(/<ellipse[^>]*data-locus-hit="node:request"/);
+    expect(svg).toMatch(/<polygon[^>]*data-locus-hit="node:check"/);
+  });
+
   it("A6: two builds of the same spec are byte-identical, clock untouched", () => {
     const first = buildBandFlowSpec(spec());
     const second = buildBandFlowSpec(spec());

@@ -1,6 +1,6 @@
 # Strict Semantic Templates
 
-Use these JavaScript/TypeScript template objects when a model can state the diagram as facts
+Use these JavaScript template objects when a model can state the diagram as facts
 and the case fits the template exactly. The trusted package owns coordinates,
 dimensions, styling, routing, text fitting, geometry checks, and scene output.
 
@@ -8,22 +8,21 @@ dimensions, styling, routing, text fitting, geometry checks, and scene output.
 
 | Question | Use the strict template when | Use the custom path when |
 | --- | --- | --- |
-| Is `c4.container` required? | Use its fixed positions for a requested or existing spec with 2–6 internal containers and at most 8 relationships. | For new [C4 views](type-c4-container.md), compose the real boundaries, store shapes and directed paths. Preserve the layout of a supplied PlantUML source on transfer. |
-| What calls, handoffs, gates, or returns happen, and in what order? | Input order plus `call`, `return`, self-messages, optional `phases`, and one optional note per message describe the interaction or end-to-end handoff trace (prefer `sequence.interaction` over a sparse grid): `sequence.interaction`. | Concurrency, alternatives, loops, activation bars, or richer protocol semantics are load-bearing: custom layout or a more capable source format. |
-| Who owns each activity and handoff? | Use `flow.swimlane` for horizontal owner rows in a bounded acyclic workflow with 2–5 owners when owner columns matter more than message order. | Default end-to-end handoffs and quality gates to `sequence` (`sequence.interaction` or PlantUML `sequence`). For top-down handoffs in owner columns, follow the [worked JS swimlane](type-swimlane.md). Use custom composition or split views for shapes and graphs outside the template limits. |
-| Which distinct owners act concurrently across ordered process stages? | Only when the process is a genuinely dense lane × stage matrix (passing the hard stop conditions below) with cycles/retries, explicit phase bands, or more activities than `flow.swimlane` accepts: `flow.band`. | End-to-end processes, handoffs, and quality gates default to `sequence` (`sequence.interaction` or PlantUML `sequence`). Do not use `flow.band` if any hard stop condition below triggers; split views above 3 bands, 6 lanes, 12 stages, or 28 nodes. |
-| Which combinations have high, low or missing measurements? | `chart.heatmap` lays out a rectangular numeric matrix and its scale. | For a matrix of roles and permissions, use the [access matrix](../diagrams-plantuml/type-dp-security-matrix.md). |
+| Is `c4.container` required? | Use its fixed positions for a requested or existing spec with 2–6 internal containers and at most 8 relationships. | For new [C4 views](type-c4-container.md), compose the real boundaries, store shapes and directed paths. Preserve a supplied layout on redraw. |
+| What calls, handoffs, gates, or returns happen, and in what order? | Input order plus `call`, `return`, self-messages, optional `phases`, and one optional note per message describe the interaction or end-to-end handoff trace (prefer `sequence.interaction` over a sparse grid): `sequence.interaction`. | Use a custom layout for concurrency, alternatives, loops, activation bars or richer protocol semantics. |
+| Who owns each activity and handoff? | Use `flow.swimlane` for horizontal owner rows in a bounded acyclic workflow with 2–5 owners when owner columns matter more than message order. | Default end-to-end handoffs and quality gates to `sequence.interaction`. For top-down handoffs in owner columns, follow the [worked JS swimlane](type-swimlane.md). Use custom composition or split views for shapes and graphs outside the template limits. |
+| Which distinct owners act concurrently across ordered process stages? | Only when the process is a genuinely dense lane × stage matrix (passing the hard stop conditions below) with cycles/retries, explicit phase bands, or more activities than `flow.swimlane` accepts: `flow.band`. | End-to-end processes, handoffs, and quality gates default to `sequence.interaction`. Do not use `flow.band` if any hard stop condition below triggers; split views above 3 bands, 6 lanes, 12 stages, or 28 nodes. |
+| Which combinations have high, low or missing measurements? | `chart.heatmap` lays out a rectangular numeric matrix and its scale. | For a matrix of roles and permissions, use the [access matrix](type-dp-security-matrix.md). |
 
 Use a strict template when it preserves the meaning and its built-in layout
-fits the required view. To retain the composition of an existing PlantUML
-source, use [Draw text](../diagrams-plantuml/authoring.md). For the JS/TS route, ask whether you
-are declaring a fresh spec or converting an existing source.
+fits the required view. Check whether you are declaring a fresh specification
+or converting an existing source.
 Existing source conversion goes to semantic redraw even when its visible
 result resembles a strict template.
 
 ## Shared authoring contract
 
-- Supply plain objects in JS/TS source containing only the fields listed below. Unknown
+- Supply plain objects in JavaScript source containing only the fields listed below. Unknown
   root or nested fields fail validation.
 - Every `id` matches `^[A-Za-z][A-Za-z0-9_-]{0,63}$`. IDs are unique across all
   entity collections in one document.
@@ -86,7 +85,7 @@ Allowed fields and limits:
   v1 schema does not add a single-line-only check. Still use short phrases so
   the result stays readable.
 
-Minimal valid object for your JS/TS source:
+Minimal valid object for your JavaScript source:
 
 ```js
 const spec = {
@@ -157,7 +156,7 @@ Allowed fields and limits:
 - Message endpoints reference participant IDs. Repeated, reverse, and self
   participant pairs are valid because message order is semantic.
 
-Minimal valid object for your JS/TS source:
+Minimal valid object for your JavaScript source:
 
 ```js
 const spec = {
@@ -244,7 +243,7 @@ Allowed fields and limits:
 - The activity graph must be acyclic. Longest-path depth is 0-6, and each
   `(lane, depth)` cell contains at most 3 activities.
 
-Minimal valid object for your JS/TS source:
+Minimal valid object for your JavaScript source:
 
 ```js
 const spec = {
@@ -298,8 +297,7 @@ cannot pass a flag that disables them, and failures are reported as
 
 Use this template **only** when the flow is a genuinely dense matrix of distinct
 concurrent owners crossed by ordered stages. End-to-end processes, linear
-handoffs, and quality gates default to **`sequence`** (`sequence.interaction` or
-PlantUML `sequence`), not `flow.band`.
+handoffs, and quality gates default to `sequence.interaction`.
 
 **Hard stop conditions — do NOT use `flow.band` when any of these holds:**
 
@@ -308,9 +306,7 @@ PlantUML `sequence`), not `flow.band`.
 3. Lanes are internal subsystems or ADRs of a single service rather than genuinely
    distinct concurrent owners or actors.
 
-When any stop condition triggers, switch to `sequence` (`sequence.interaction`
-or PlantUML `sequence`) or custom JS composition instead of forcing the flow
-into a sparse band matrix.
+When any stop condition triggers, switch to `sequence.interaction` or custom JS composition.
 
 Allowed fields and limits:
 
@@ -333,7 +329,7 @@ Allowed fields and limits:
 - The `primary` subgraph must be acyclic. A back edge is legal only when it is
   marked `feedback` — that is how a retry or review loop is expressed.
 
-Minimal valid object for your JS/TS source:
+Minimal valid object for your JavaScript source:
 
 ```js
 const spec = {
@@ -428,7 +424,7 @@ fact a reviewer needs to locate.
 
 ## Trusted runner
 
-Keep the authored template in a JS/TS file. After one of the `const spec = ...`
+Keep the authored template in a JavaScript file. After one of the `const spec = ...`
 examples above, build and save it through the root API:
 
 ```js
@@ -451,7 +447,7 @@ agent authoring workflow.
 1. Run `buildDiagramSpec` with a fixed seed. Success requires schema validation
    and clean geometry; a failed result has diagnostics and no partial scene.
 2. Return only each diagnostic's `code`, `path`, `message`, and optional `hint`
-   to the authoring model. Ask it to repair the JS/TS spec at those paths.
+   to the authoring model. Ask it to repair the JavaScript spec at those paths.
 3. Retry at most twice with the same facts and seed. Never silently invent or
    delete entities, reverse endpoints, change `kind`/`type`, truncate meaning,
    or add unknown fields to make validation green.
@@ -459,9 +455,8 @@ agent authoring workflow.
    or switch to the path named in the selection table. A concurrency /
    alternative / loop requirement or an over-cap case is a view-selection
    failure, not geometry to patch. Default end-to-end processes, handoffs, and
-   quality gates to `sequence` (`sequence.interaction` or PlantUML `sequence`),
-   and only reach for `flow.band` when the flow satisfies its dense-matrix stop
-   conditions.
+   quality gates to `sequence.interaction`. Use `flow.band` only for dense
+   matrices that pass all three checks above.
 
 After success, inspect the rendered image for readable scale, clear reading
 order, clipped text, arrow-through-card collisions, and whether the visual

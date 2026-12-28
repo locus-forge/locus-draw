@@ -6,7 +6,7 @@ How does elapsed time vary with batch size? Two numeric axes with a marked coinc
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-scatter.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [quadrant chart](type-quadrant.md) to classify points by thresholds or a [line chart](type-line.md) for changes over time.
 
 ## Minimal source
 

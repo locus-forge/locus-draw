@@ -699,6 +699,11 @@ function placeNode(
     applyCardRoleMeta(card, nodeRole);
     mergeElementMeta(shape, { role: nodeRole });
     const elements = [shape, ...card.block.elements.filter((element) => element !== card.frame)];
+    // nodeCard registered the inset rectangle. Retarget that same binding to the
+    // visible outline and keep the title, detail rows and icon in its hit area.
+    const binding = scene.getBindings().find((item) => item.anchorId === card.frame.id)!;
+    binding.anchorId = elementId(shape);
+    binding.elementIds = elements.map(elementId);
     scene.group(elements);
     return {
       frame: shape,

@@ -14,10 +14,9 @@ export class LayoutEngineError extends DrawSceneError {
   constructor(code: string, message: string) { super(message, [{code, path: '/layout', message}]); this.name = 'LayoutEngineError'; this.code = code; }
 }
 
-/** Keep repairs in message: CLI and document consumers retain code/path/message only. */
-const switchAllToRounded = '.puml: LM_LineShape(rounded), replacing any other linetype, LM_LineShape and LM_Shape; .map.json: layout "routing":"rounded", removing relation shape overrides.';
-// Quoted: a Rel ID such as sender-receiver is not a bare PlantUML argument.
-const switchOneToRounded = (edgeId: string) => `.puml: add LM_Shape(${JSON.stringify(edgeId)}, rounded), or put it in place of that relation's existing LM_Shape; .map.json: merge {"id":${JSON.stringify(edgeId)},"shape":"rounded"} into the existing relation object with that id, keeping its from and to`;
+/** Document consumers retain only the code, path and message, so include repairs in the message. */
+const switchAllToRounded = 'set layout "routing":"rounded", removing relation shape overrides.';
+const switchOneToRounded = (edgeId: string) => `merge {"id":${JSON.stringify(edgeId)},"shape":"rounded"} into the existing relation object with that id, keeping its from and to`;
 
 export function relationRouteRepair(edgeId: string) {
   return `Relation ${JSON.stringify(edgeId)} has no clear route. If its cards overlap, or it is already rounded or orthogonal, move the cards or declare clear waypoints; shape changes will not help. `
@@ -34,7 +33,7 @@ export function curveReadabilityRepair() {
 /** A blocked label needs room: the same waypoints or a route shape alone can keep it blocked, or move the conflict to another label. */
 export function curveLabelSlotRepair(manual: boolean) {
   return manual
-    ? 'Shorten that label, or remove its waypoints so the route search can make room (.puml: delete its LM_Route; .map.json: delete its "route"). Rounded routing may also help, but it keeps the waypoints and can leave the label blocked (LABEL_NO_SLOT).'
+    ? 'Shorten that label, or remove its waypoints so the route search can make room (delete its "route" property). Rounded routing may also help, but it keeps the waypoints and can leave the label blocked (LABEL_NO_SLOT).'
     : 'Shorten that label or move the cards further apart. Rounded routing may also help, but it can leave a label without a slot (LABEL_NO_SLOT).';
 }
 

@@ -33,7 +33,5 @@ scene.write("data-flow.excalidraw");
 
 ## Limits
 
-This is manual composition with a labeled rectangular storage card. The
-[PlantUML pair](../diagrams-plantuml/type-data-flow.md) uses a cylinder and places the
-alert branch above the chain. Keep the payload labels and edge direction
+This is manual composition with a labeled rectangular storage card. Keep the payload labels and edge direction
 when moving a node or extending a route.

@@ -28,4 +28,4 @@ scene.write("nested.excalidraw");
 
 ## Limits
 
-Containment is spatial: setting `group: false` on enclosing `layout.section` frames keeps leaf service cards 1-click draggable in Excalidraw with live rubber-banding arrows, while moving an outer boundary box requires marquee-selecting it together with its nested children. The [PlantUML pair](../diagrams-plantuml/type-nested.md) expresses the exact same `Commerce` / `Billing` / `Checkout worker` → `Partner` / `Tax service` ownership facts using native PlantUML packages.
+Containment is spatial: setting `group: false` on enclosing `layout.section` frames keeps leaf service cards 1-click draggable in Excalidraw with live rubber-banding arrows, while moving an outer boundary box requires marquee-selecting it together with its nested children.

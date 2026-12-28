@@ -44,6 +44,4 @@ scene.write("branching.excalidraw");
 ## Limits
 
 This is manual composition with content-measured `nodeCard` steps and bound `layout.connectRouted` connectors (any custom fixed-point retry `scene.arrow` must be rerun from source if connected frames move).
-`flow.swimlane` requires an acyclic graph. The
-[PlantUML pair](../diagrams-plantuml/type-branching-process.md) uses the Activity
-repeat construct with a join and automatic positioning.
+`flow.swimlane` requires an acyclic graph.

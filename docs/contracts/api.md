@@ -2,64 +2,46 @@
 title: API reference
 type: overview
 status: active
-updated: "2026-12-25T23:01:01Z"
-source_commit: "331de57a6bb7"
+updated: "2026-12-27T22:00:43Z"
+source_commit: "ce678ceb80b7"
 update_event: "user_request"
-context: "changes=L files=21"
+context: "changes=XL files=654"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 
 # API Reference
 
-Use this when you need method names, supported arguments, or the expected composition style.
-
-Author one JavaScript or TypeScript source file. Strict template objects passed
-to `buildDiagramSpec` are the first choice when the genre fits; otherwise use
-named graph calls, then custom composition when required. These are APIs in the
-same language. The generated Excalidraw element JSON is not source code to write
-by hand. Read the [strict template reference](semantic-templates.md) for template
-fields and limits, and the [JS/TS authoring guide](../guides/javascript-authoring.md) to
-choose between these layers.
+Start with a `.mjs` module. Pass a JavaScript object to `buildDiagramSpec`
+when a [strict template](semantic-templates.md) fits. Use a named graph for
+small system views or custom composition for precise placement. The same
+APIs include TypeScript declarations. See [JavaScript authoring](../guides/javascript-authoring.md)
+for the complete workflow.
 
 ## Imports
 
-Recommended for named architecture/system-flow diagrams:
+Import the symbols your module uses from the package root.
 
-```ts
-import { Scene, diagram } from "@locus-forge/locus-draw";
-```
-
-Recommended for custom scene composition, semantic redraws, trees, or
-asset-heavy diagrams:
-
-```ts
-import { AssetRegistry, Scene, layout } from "@locus-forge/locus-draw";
-```
-
-Optional constants:
-
-```ts
-import { BLUE, GRAY, GREEN, LIGHT_GRAY, RED, TextStyle } from "@locus-forge/locus-draw";
+```js
+import {
+  AssetRegistry, Scene, buildDiagramSpec, diagram, layout,
+  BLUE, GRAY, GREEN, LIGHT_GRAY, RED, TextStyle,
+} from "@locus-forge/locus-draw";
 ```
 
 ## Layer Guide
 
-- `diagram.flow(...)` is the named-graph authoring layer for architecture and
-  system-flow graphs outside the strict-template cases.
-- `layout.*` is the lower-level scene-helper layer for custom sections, semantic
-  redraw, hierarchy/process layouts, and measured containers.
-- For weak/local models, prefer restricted TypeScript graph code:
-  `layout.node`, `layout.row`/`column`, `layout.section`, and `layout.connect`
-  over named objects.
-- `semantic-redraw-spec` is a compatibility CLI path for older data-only
-  semantic redraw specs.
-- `tree-spec` is the data-only fallback path for hierarchy/process specs.
-- Raw `Scene` primitives are the escape hatch when no helper fits.
+- `buildDiagramSpec` accepts `c4.container`, `sequence.interaction`,
+  `flow.swimlane`, `flow.band` and `chart.heatmap`.
+- `diagram.flow` composes small architecture and system-flow graphs.
+- `layout.node`, `layout.row`, `layout.column`, `layout.section` and
+  `layout.connect` provide named blocks for custom views and redraws.
+- `Scene` supplies individual shapes, lines, images and labels.
+- The [CLI](package.md#commands) accepts existing tree or semantic redraw data
+  through `tree-spec` and `semantic-redraw-spec`.
 
-Compatibility aliases such as `graphFlow`, `graph_flow`, `node_card`,
-`fit_text`, `fit_panel`, and `process_flow` are exported for
-existing callers. New TypeScript examples should prefer the camelCase names and
-the `diagram` / `layout` namespaces.
+Use camelCase names for new code. Existing callers can keep aliases such
+as `graphFlow`, `graph_flow`, `node_card`, `fit_text`, `layout.fit_panel`
+and `layout.process_flow`.
 
 ## Scene
 
@@ -84,18 +66,18 @@ can extend beyond them. Closed outlines and diagonal paths keep their points.
 SVG and bundled assets:
 
 - `scene.embedSvg(path, x, y, w, h)`
-- `scene.placeAsset(iconId, x, y, size, { registry })`
-- `scene.placeAssetRect(iconId, x, y, w, h, { registry })`
+- `scene.placeAsset(iconId, x, y, size, { registry, tint })`
+- `scene.placeAssetRect(iconId, x, y, w, h, { registry, tint })`
 
 Serialization:
 
 - `scene.toObject()`
 - `scene.toJson({ indent: 2 })`
 - `scene.write(path)` writes an editable scene directly.
-- `await scene.export(outDir, options?)` uses Chromium to write the scene, PNG and diagnostics into a new directory. See the [JS/TS guide](../guides/javascript-authoring.md).
+- `await scene.export(outDir, options?)` writes the scene, PNG and diagnostics to a new directory. Pass `{ svg: true }` for an additional SVG. The default uses Chromium when available and resvg otherwise. See [renderer selection and limits](package.md#runtime-tools-and-image-export).
 - `scene.renderHtml(options?)` compiles the current `Scene` in pure Node into `{ artifact, diagnostics }` (`HtmlDiagramArtifact`) without launching Chromium.
 - `scene.toHtml(options?)` renders and packages self-contained HTML via `toHtmlDocument(...)`.
-- `await scene.writeHtml(path, options?)` writes self-contained HTML to disk.
+- `scene.writeHtml(path, options?)` writes self-contained HTML synchronously and returns the render result.
 
 Grouping, bounds, overlays, and semantic bindings:
 
@@ -449,10 +431,12 @@ legend or expect a validator warning.
 
 ## AssetRegistry
 
-Two bundled packs ship as package data:
+Four [bundled packs](../guides/icon-packs.md) ship with Draw.
 
-- `AssetRegistry.bundled()` — default `core` pack (76 icons in the `agents`, `data` and `arch` groups).
-- `AssetRegistry.bundled("trading")` — thematic fintech pack (64 icons in a single `trading` group).
+- `AssetRegistry.bundled()` loads `core` by default (76 icons for agents, data and architecture).
+- `AssetRegistry.bundled("general")` loads 64 icons for people, knowledge, processes and status.
+- `AssetRegistry.bundled("tech")` loads 64 icons for hardware, software and networking.
+- `AssetRegistry.bundled("trading")` loads 64 finance and trading icons.
 
 ```ts
 const core = AssetRegistry.bundled();
@@ -469,7 +453,7 @@ trading.resolve("bull");
 Use `core.ids().length` for counts and `core.ids()` for iteration. Do not call
 `core.size` or `core.keys()`; those are not part of the API.
 
-Browser consumers can enumerate both packs, validate canonical IDs and request
+Browser consumers can enumerate all four packs, validate canonical IDs and request
 one packaged SVG at a time. Unknown IDs reject with a `RangeError`.
 
 ```ts
@@ -481,11 +465,10 @@ if (isIconId(id)) {
 }
 ```
 
-`iconIds` is a frozen list of 140 canonical IDs. The entry point uses dynamic
+`iconIds` is a frozen list of 268 canonical IDs. The entry point uses dynamic
 imports so a bundler with code splitting can defer each icon until requested.
 `loadIconFile(id)` returns the packaged SVG as a base64 Excalidraw file under
-`draw-icon:v1:<id>`. For the `arch_*` drawings, `loadIconFile(id, ink)` resolves the SVG stroke
-and appends the lowercase six-digit ink to the file key. Repeated references with
+`draw-icon:v1:<id>`. For monochrome `arch_*`, `general` and `tech` drawings, `loadIconFile(id, ink)` replaces `currentColor` with the given hex color and appends its lowercase six digits to the file key. Repeated references with
 the same ink share one entry. Use `catalogIconForFile(fileId)` to recover the
 original catalog ID and optional ink when hydrating a saved scene.
 
@@ -832,15 +815,8 @@ Every decision requires two or more distinctly labeled outgoing edges.
 Explicit figures reject caller icons, SVG, geometry, colors, style bags,
 palette/status overrides, and arbitrary fields.
 
-Save the [tree spec from the authoring guide](../guides/javascript-authoring.md#data-only-cli-fallback), then run:
-
-```bash
-locus-draw tree-spec spec.json \
-  --layout auto \
-  --out diagram.excalidraw
-```
-
-The JSON fields are the same as `layout.tree(...)`:
+Save this minimum [tree specification](../guides/javascript-authoring.md#data-only-cli-fallback)
+as `spec.json`.
 
 ```json
 {
@@ -857,12 +833,17 @@ The JSON fields are the same as `layout.tree(...)`:
 }
 ```
 
-Select `"layout": "roadmap-tree"` or pass `--layout roadmap-tree` for a
-two-sided hierarchy of labels. Select `"layout": "mind-map"` or pass
-`--layout mind-map` for a left-to-right mind map. Use `"layout": "horizontal-tree"` or CLI `--layout horizontal-tree` when the
-source should look like a left-to-right concept tree. Use `"layout":
-"process-flow"` or CLI `--layout process-flow` to request alternating rows.
-Use `"layout": "tree"` to select the standard measured top-down tree.
+Run from the directory containing `spec.json`.
+
+```sh
+npx --no-install locus-draw tree-spec spec.json --layout auto --out diagram.excalidraw
+```
+
+The `--layout` option overrides the file's `layout` value. Use `auto`,
+`tree`, `wide-tree`, `process-flow`, `horizontal-tree`, `roadmap-tree`,
+`mind-map`, `wbs-tree` or `indented-task-tree`. The older `left-right-tree`
+alias selects `horizontal-tree`. A mind map runs left to right by default.
+Set `options.direction` to `"vertical"` to read from the top down.
 
 ## Output Contract
 
@@ -871,4 +852,4 @@ Generated files should be `.excalidraw` JSON with:
 - `type == "excalidraw"`
 - non-empty `elements`
 - embedded `files` when SVG assets are used
-- deterministic-enough ids from a fixed `Scene(seed=...)`
+- reproducible generated IDs for the same operations with a fixed `new Scene({ seed: 7 })`

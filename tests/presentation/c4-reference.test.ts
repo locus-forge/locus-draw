@@ -17,10 +17,8 @@ import {
 import { buildScene, presentation } from '../../src/scene/index.js';
 import { drawingModel } from '../../src/scene/input.js';
 import type { DrawSceneBuild, PresentationSnapshot } from '../../src/scene/types.js';
-import { buildDrawing } from '../../src/standalone/node/build.js';
+import { exportPresentation } from './export-scene.js';
 import {
-  parsePlantumlSource,
-  printPlantumlSource,
   toDrawing,
   validateDiagramSource,
   type DiagramSource,
@@ -373,39 +371,24 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
     expect(reconcilePresentation(input, cloneSnapshot(built), flat).status).toBe('refused');
   });
 
-  it('keeps non-c4-reference-v1 person templates untouched and matches shipped c4-reference-v1 and c4 PlantUML examples', async () => {
+  it('renders the shipped C4 context and keeps person templates distinct across profiles', async () => {
     const runtime = await createLayoutRuntime();
-    for (const pumlPath of [
-      '../../skills/locus-draw/assets/examples/presentation-profiles/c4-reference-v1.puml',
-      '../../skills/locus-draw/assets/examples/c4.puml',
-    ]) {
-      const pumlText = await readFile(new URL(pumlPath, import.meta.url), 'utf8');
-      const parsed = parsePlantumlSource(pumlText, { sourcePath: pumlPath });
-      expect(parsed.diagnostics).toEqual([]);
-      expect(validateDiagramSource(parsed.source)).toEqual(parsed.source);
-      expect(parsePlantumlSource(printPlantumlSource(parsed.source)).source).toEqual(parsed.source);
-
-      const input = toDrawing(parsed.source);
+    for (const source of [fullC4ReferenceSource(), cyrillicQuizeSource()]) {
+      const input = toDrawing(source);
       const built = buildScene(input, { runtime });
       expect(inspectPresentation(input, snapshot(built))).toMatchObject({ valid: true, diagnostics: [] });
       expect(inspectSceneLayout(snapshot(built)).counts.glyphTextOverlaps).toBe(0);
     }
 
-    // Shipped Excalidraw scenes (declarative c4-reference-v1 & JS Scene c4-context) render cleanly to HTML/SVG with filled closed polygons.
-    for (const scenePath of [
-      '../../skills/locus-draw/assets/examples/presentation-profiles/c4-reference-v1.excalidraw',
-      '../../skills/locus-draw/assets/types/c4-context/draw-code.excalidraw',
-    ]) {
-      const shippedScene = JSON.parse(await readFile(new URL(scenePath, import.meta.url), 'utf8'));
-      const html = renderSceneHtml(
-        { toSnapshot: () => shippedScene } as Parameters<typeof renderSceneHtml>[0],
-        { title: 'C4 Reference', theme: 'editorial', autoBindings: false },
-      );
-      expect(html.diagnostics).toEqual([]);
-      const doc = toHtmlDocument(html.artifact);
-      expect(doc).toContain('<svg');
-      expect(html.artifact.pages[0].svg).toMatch(/<path[^>]*Z"[^>]*fill="(?!none)[^"]+"/);
-    }
+    const file = new URL('../../skills/locus-draw/assets/types/c4-context/draw-code.excalidraw', import.meta.url);
+    const shippedScene = JSON.parse(await readFile(file, 'utf8'));
+    const html = renderSceneHtml(
+      { toSnapshot: () => shippedScene } as Parameters<typeof renderSceneHtml>[0],
+      { title: 'C4 Reference', theme: 'editorial', autoBindings: false },
+    );
+    expect(html.diagnostics).toEqual([]);
+    expect(toHtmlDocument(html.artifact)).toContain('<svg');
+    expect(html.artifact.pages[0].svg).toMatch(/<path[^>]*Z"[^>]*fill="(?!none)[^"]+"/);
 
     // Ensure editorial-v2 / c4-modern-v2 person layout did not shift.
     const edInput = toDrawing(validateDiagramSource({
@@ -422,8 +405,8 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
 
   const chromiumPath = process.env.CHROMIUM_PATH ?? chromium.executablePath();
   it.skipIf(!existsSync(chromiumPath))('exports Cyrillic normal-width Person and full C4 reference set cleanly via Chromium restore and HTML/SVG', async () => {
-    const ruResult = await buildDrawing(cyrillicQuizeSource(), { chromiumPath, style: 'default' });
-    expect(ruResult.checks.officialScene).toBe(true);
+    const ruResult = await exportPresentation(cyrillicQuizeSource(), { chromiumPath, style: 'default' });
+    expect(ruResult.scene.type).toBe("excalidraw");
     expect(ruResult.checks.officialRestore).toBe(true);
     expect(ruResult.checks.pngBytes).toBeGreaterThan(1000);
     expect(ruResult.diagnostics.filter((d: { code: string }) =>
@@ -436,8 +419,8 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
     );
     expect(ruHtml.diagnostics).toEqual([]);
 
-    const enResult = await buildDrawing(fullC4ReferenceSource(), { chromiumPath, style: 'default' });
-    expect(enResult.checks.officialScene).toBe(true);
+    const enResult = await exportPresentation(fullC4ReferenceSource(), { chromiumPath, style: 'default' });
+    expect(enResult.scene.type).toBe("excalidraw");
     expect(enResult.checks.officialRestore).toBe(true);
     expect(enResult.checks.pngBytes).toBeGreaterThan(1000);
     expect(enResult.diagnostics.filter((d: { code: string }) =>

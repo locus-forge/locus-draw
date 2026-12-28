@@ -66,7 +66,7 @@ export async function buildWithDefaultRouting<T>(source: DiagramSource, build: (
       result,
       diagnostics: refusalReasons(curvedError).filter(item => item.code !== 'DIAGRAM_CHECK_FAILED').map(item => ({
         code: 'DEFAULT_ROUTING_FALLBACK', severity: 'warning', path: item.path,
-        message: `Default curved routing failed (${item.code}): ${item.message} Built the diagram with rounded default routing for ${source.relations?.filter(relation => relation.shape === undefined).map(relation => JSON.stringify(relation.id)).join(', ')}; explicit relation shapes are unchanged. To keep curves, revise the named route, ports, labels or spacing. To accept soft rounded routing and remove this warning, set LM_LineShape(rounded) in .puml or layout.routing="rounded" in .map.json (use skinparam linetype ortho or layout.routing="orthogonal" only when sharp 90° corners are explicitly requested).`,
+        message: `Default curved routing failed (${item.code}): ${item.message} Built the diagram with rounded default routing for ${source.relations?.filter(relation => relation.shape === undefined).map(relation => JSON.stringify(relation.id)).join(', ')}; explicit relation shapes are unchanged. To keep curves, revise the named route, ports, labels or spacing. To accept soft rounded routing and remove this warning, set layout.routing="rounded" (use layout.routing="orthogonal" only when sharp 90° corners are explicitly requested).`,
       })),
     };
   }

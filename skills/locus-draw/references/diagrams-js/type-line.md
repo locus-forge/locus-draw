@@ -6,7 +6,7 @@ How did two queues change over unequal day intervals, including a missing readin
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-line.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [bar chart](type-bar.md) to compare independent categories or a [scatter plot](type-scatter.md) for paired measurements.
 
 ## Minimal source
 

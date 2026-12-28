@@ -2,10 +2,10 @@
 title: "IT current-state"
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T21:54:14Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=629"
 description: "Which team still owns a live legacy service, and what shared dependency would a migration affect? A live estate shared across two owners."
 ---
 
@@ -15,43 +15,13 @@ description: "Which team still owns a live legacy service, and what shared depen
 
 Which team still owns a live legacy service, and what shared dependency would a migration affect? A live estate shared across two owners.
 
-| PlantUML | JavaScript |
-| --- | --- |
-| ![IT current-state from PlantUML](../../../skills/locus-draw/assets/types/it-state/plantuml.png) | ![IT current-state from JavaScript](../../../skills/locus-draw/assets/types/it-state/draw-code.png) |
-| [Source](../../../skills/locus-draw/assets/types/it-state/plantuml.puml) · [Scene](../../../skills/locus-draw/assets/types/it-state/plantuml.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/it-state/plantuml.png) · [Reference](../../../skills/locus-draw/references/diagrams-plantuml/type-it-state.md) | [Source](../../../skills/locus-draw/assets/types/it-state/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/it-state/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/it-state/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-it-state.md) |
+![IT current-state](../../../skills/locus-draw/assets/types/it-state/draw-code.png)
 
-Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). For PlantUML, [set up transfer](../../../skills/locus-draw/references/diagrams-plantuml/authoring.md#run-a-build), set `CHROMIUM_PATH` and use a new output directory. The preview shows the editable Draw result.
+[Source](../../../skills/locus-draw/assets/types/it-state/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/it-state/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/it-state/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-it-state.md)
 
-## PlantUML
+## JavaScript build
 
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-plantuml/type-it-state.md)
-
-### PlantUML build
-
-```sh
-skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
-npx --no-install locus-draw build --source "$skill_dir/assets/types/it-state/plantuml.puml" \
-  --out-dir out/it-state-plantuml --chromium "$CHROMIUM_PATH"
-```
-
-### Walk through the source
-
-Read the [complete source](../../../skills/locus-draw/assets/types/it-state/plantuml.puml) with these line numbers.
-
-| Lines | What they do |
-| --- | --- |
-| 1 | Open the UML source. |
-| 2 | Arrange the existing landscape from left to right. |
-| 3–5 | Name the owning team and mark its production dependency as still active. |
-| 6–8 | Identify the second team and the job it operates. |
-| 9–11 | Draw the shared dependency once and label both existing interfaces. |
-| 12 | Close the source. |
-
-## JavaScript
-
-[Syntax and limits](../../../skills/locus-draw/references/diagrams-js/type-it-state.md)
-
-### JavaScript build
+Run from a project with [Draw installed](../../../skills/locus-draw/references/setup/installation.md#install-draw). Use a new output path.
 
 ```sh
 skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
@@ -60,7 +30,7 @@ node "$skill_dir/assets/types/it-state/draw-code.mjs" it-state.excalidraw
 
 Open the editable scene in Excalidraw to export a PNG.
 
-### Walk through the source
+## Walk through the source
 
 Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/it-state/draw-code.mjs) alongside this table.
 

@@ -12,8 +12,6 @@ export const GENERATED_DOCS_CATALOG_PATHS = Object.freeze([
   "docs/catalog/index.html",
 ]);
 
-const ASSET_NAME = Object.freeze({ plantuml: "plantuml.puml", js: "draw-code.mjs" });
-const ROUTE_DIR = Object.freeze({ plantuml: "diagrams-plantuml", js: "diagrams-js" });
 function toPosix(filePath) {
   return filePath.replaceAll("\\", "/");
 }
@@ -83,17 +81,14 @@ function parseExcalidrawScene(sceneText, label) {
   return parsed;
 }
 
-function readSection(page, title, level = 2) {
-  const hashes = "#".repeat(level);
-  const heading = `${hashes} ${title}\n`;
+function readSection(page, title) {
+  const heading = `\n## ${title}\n`;
   const start = page.indexOf(heading);
   if (start < 0) throw new Error(`Missing guide section: ${title}`);
-  const rest = page.slice(start + heading.length);
-  const boundary = new RegExp(`\\n#{1,${level}} `, "u");
-  return rest.split(boundary, 1)[0].trim();
+  return page.slice(start + heading.length).split(/\n#{1,2} /, 1)[0].trim();
 }
 
-const FILE_EXTENSION_SUFFIX = /\.(?:ts|tsx|js|mjs|cjs|json|md|png|svg|puml|excalidraw|html|css)$/i;
+const FILE_EXTENSION_SUFFIX = /\.(?:ts|tsx|js|mjs|cjs|json|md|png|svg|excalidraw|html|css)$/i;
 
 function extractJsApiHints(sourceText, proseText = "") {
   const hints = new Set();
@@ -104,7 +99,7 @@ function extractJsApiHints(sourceText, proseText = "") {
   for (const match of sourceText.matchAll(/\b(AssetRegistry\.[a-z][A-Za-z0-9_]*)\s*\(/g)) {
     hints.add(match[1]);
   }
-  for (const match of sourceText.matchAll(/\b(scene\.(?:write|export|writeHtml|toHtml|renderHtml|embedSvg))\s*\(/g)) {
+  for (const match of sourceText.matchAll(/\b(scene\.(?:write|export|writeHtml|toHtml|renderHtml|embedSvg|embedSvgData))\s*\(/g)) {
     hints.add(match[1]);
   }
   for (const match of sourceText.matchAll(/\b(buildDiagramSpec|nodeCard|fitCard|textBox|fitText|measureText|connectRouted|inspectSceneQuality|bindingsFromFlow|bindingsFromC4|bindingsFromTree|renderSceneHtml|toHtmlFragment|toHtmlDocument)\b/g)) {
@@ -123,21 +118,9 @@ function extractJsApiHints(sourceText, proseText = "") {
     hints.add(`path: "${match[1]}"`);
   }
   if (/\bnew\s+Scene\b/.test(sourceText)) hints.add("Scene");
-  for (const match of proseText.matchAll(/`((?:layout|AssetRegistry)\.[a-z][A-Za-z0-9_]*|diagram\.flow|scene\.(?:write|export|writeHtml|toHtml|renderHtml|embedSvg)|buildDiagramSpec|nodeCard|fitCard|connectRouted|inspectSceneQuality|renderSceneHtml|toHtmlFragment|toHtmlDocument|bindingsFrom[A-Za-z0-9_]+)(?:\([^`]*\))?`/g)) {
+  for (const match of proseText.matchAll(/`((?:layout|AssetRegistry)\.[a-z][A-Za-z0-9_]*|diagram\.flow|scene\.(?:write|export|writeHtml|toHtml|renderHtml|embedSvg|embedSvgData)|buildDiagramSpec|nodeCard|fitCard|connectRouted|inspectSceneQuality|renderSceneHtml|toHtmlFragment|toHtmlDocument|bindingsFrom[A-Za-z0-9_]+)(?:\([^`]*\))?`/g)) {
     if (!FILE_EXTENSION_SUFFIX.test(match[1])) hints.add(match[1]);
   }
-  return uniqueSorted([...hints]);
-}
-
-function extractPlantumlApiHints(sourceText) {
-  const hints = new Set();
-  const start = sourceText.match(/^@start([a-z]+)/m);
-  if (start) hints.add(`@start${start[1]}`);
-  for (const match of sourceText.matchAll(/^!include\s+<([^>]+)>/gm)) {
-    hints.add(`<${match[1]}>`);
-  }
-  if (/^!include\s+.*draw-style\.iuml/m.test(sourceText)) hints.add("draw-style.iuml");
-  if (/LM_[A-Za-z]+/.test(sourceText)) hints.add("legacy LM_*");
   return uniqueSorted([...hints]);
 }
 
@@ -162,7 +145,8 @@ function walkSource(section, source, path) {
 
 function commandFor(section, source, path) {
   const commands = [...section.matchAll(/^```sh\n([\s\S]*?)\n```/gm)];
-  if (commands.length !== 1 || !commands[0][1].includes(`$skill_dir/${source}"`)) {
+  const invocations = commands[0]?.[1].split("\n").filter(line => line.startsWith("node ")) ?? [];
+  if (commands.length !== 1 || invocations.length !== 1 || !invocations[0].startsWith(`node "$skill_dir/${source}" `)) {
     throw new Error(`Missing or ambiguous build command for ${source} in ${path}`);
   }
   return commands[0][1];
@@ -180,51 +164,39 @@ async function readReaderPage(root, path) {
   return page;
 }
 
-function checkLinks(page, path, asset, source, { column, reference, hasScene = true }) {
+function checkLinks(page, path, asset, source, { reference, hasScene = true } = {}) {
   const link = value => toPosix(relative(dirname(path), `skills/locus-draw/${value}`));
-  const rows = page.split("\n");
-  const labels = row => row.slice(2, -2).split(" | ");
-  const tables = rows.filter((row, i) => row.startsWith("| ") && labels(row).includes(column)
-    && rows[i + 1]?.startsWith("| ---"));
-  if (tables.length !== 1) throw new Error(`Missing or duplicate ${column} table in ${path}`);
-  const headers = labels(tables[0]);
-  const index = headers.indexOf(column);
-  const row = rows.indexOf(tables[0]);
-  const previews = labels(rows[row + 2] ?? "");
-  const downloads = labels(rows[row + 3] ?? "");
-  if (new Set(headers).size !== headers.length || previews.length !== headers.length
-      || downloads.length !== headers.length || !previews[index]?.startsWith("![")) {
-    throw new Error(`Invalid ${column} comparison in ${path}`);
+  const previews = page.match(/^!\[[^\]]+\]\([^)]+\)$/gm) ?? [];
+  const downloads = page.match(/^\[Source\]\(.+$/gm) ?? [];
+  if (previews.length !== 1 || downloads.length !== 1) {
+    throw new Error(`Missing or duplicate preview or download row in ${path}`);
   }
-  requireOne(previews[index], `](${link(asset)}.png)`, path);
+  requireOne(previews[0], `](${link(asset)}.png)`, path);
   const required = [`[Source](${link(source)})`, `[PNG](${link(asset)}.png)`];
   if (hasScene) required.push(`[Scene](${link(asset)}.excalidraw)`);
   if (reference) required.push(`[Reference](../../../${reference})`);
+  else requireOne(downloads[0], "[Reference](", path);
   if (asset.startsWith("assets/examples/svg-reuse/")) required.push(`[SVG](${link(asset)}.svg)`);
   for (const token of required) {
-    requireOne(downloads[index], token, path);
+    requireOne(downloads[0], token, path);
     requireOne(page, token, path);
   }
 }
 
-async function readType(root, route, slug, source, sourceText, reference) {
+async function readType(root, slug, source, sourceText, reference) {
   const pagePath = `docs/catalog/types/${slug}.md`;
   const page = await readReaderPage(root, pagePath);
-  const name = route === "js" ? "JavaScript" : "PlantUML";
-  requireOne(page, `\n## ${name}\n`, pagePath);
-  const section = readSection(page, name);
-  requireOne(section, `[Syntax and limits](../../../${reference})`, pagePath);
-  walkSource(readSection(section, "Walk through the source", 3), sourceText, pagePath);
-  const stems = [basename(source).split(".")[0]];
-  if (route === "js" && slug === "pyramid") stems.push("funnel");
-  const builds = [...section.matchAll(/^### (.+) build$/gm)];
+  requireOne(page, "\n## Walk through the source\n", pagePath);
+  walkSource(readSection(page, "Walk through the source"), sourceText, pagePath);
+  const stems = slug === "pyramid" ? ["draw-code", "funnel"] : ["draw-code"];
+  const builds = [...page.matchAll(/^## (.+) build$/gm)];
   if (builds.length !== stems.length) throw new Error(`Wrong variant count in ${pagePath}`);
   return stems.map((stem, i) => {
     const label = builds[i][1];
-    const command = commandFor(readSection(section, label + " build", 3), source, pagePath);
+    const section = readSection(page, label + " build");
+    const command = commandFor(section, source, pagePath);
     if (command.includes("--funnel") !== (stem === "funnel")) throw new Error(`Wrong command in ${pagePath}`);
-    const table = (i ? section : page.split("\n## ")[0]);
-    checkLinks(table, pagePath, `assets/types/${slug}/${stem}`, source, { column: i ? label : name, reference });
+    checkLinks(stems.length > 1 ? section : page, pagePath, `assets/types/${slug}/${stem}`, source, { reference });
     return { stem, label, pagePath, command };
   });
 }
@@ -233,8 +205,7 @@ async function readPatterns(root, skillRoot, skillFiles) {
   const patterns = [];
   const topics = [
     ["common-cases", null, "Common cases"],
-    ["examples", "starters", "Compatibility starters"],
-    ["examples/presentation-profiles", "profiles", "Card presentations"],
+    ["examples", "starters", "Starter"],
     ["examples/svg-reuse", "svg-reuse", "SVG reuse"],
   ];
   for (const [folder, topic, group] of topics) {
@@ -251,15 +222,12 @@ async function readPatterns(root, skillRoot, skillFiles) {
       const section = linked[0];
       const name = section.split("\n")[0].trim();
       const description = section.split("\n\n")[topic ? 1 : 2]?.trim();
-      const filename = key === "minimal-js" ? "minimal.mjs"
-        : key === "minimal" && topic === "starters" ? "minimal.puml"
-        : files.includes(`${key}.mjs`) ? `${key}.mjs` : `${key}.puml`;
+      const filename = key === "minimal-js" ? "minimal.mjs" : `${key}.mjs`;
       const sourceSkillPath = `${dir}/${filename}`;
       const pngSkillPath = `${asset}.png`;
       const sceneSkillPath = topic === "starters" ? undefined : `${asset}.excalidraw`;
-      checkLinks(section, guidePath, asset, sourceSkillPath, {
-        column: filename.endsWith(".mjs") ? "JavaScript" : "PlantUML", hasScene: Boolean(sceneSkillPath),
-      });
+      const svgSkillPath = topic === "svg-reuse" ? `${asset}.svg` : undefined;
+      checkLinks(section, guidePath, asset, sourceSkillPath, { hasScene: Boolean(sceneSkillPath) });
       const command = commandFor(section, sourceSkillPath, guidePath);
       const source = await readUtf8Lf(join(skillRoot, sourceSkillPath));
       skillFiles.set(sourceSkillPath, source);
@@ -269,28 +237,35 @@ async function readPatterns(root, skillRoot, skillFiles) {
         parseExcalidrawScene(scene, sceneSkillPath);
         skillFiles.set(sceneSkillPath, scene);
       }
-      const js = filename.endsWith(".mjs");
-      const apiHints = js ? extractJsApiHints(source) : extractPlantumlApiHints(source);
-      const tags = [slugifyHeading(group), js ? "js" : "plantuml", key];
+      if (svgSkillPath) {
+        const svg = await readUtf8Lf(join(skillRoot, svgSkillPath));
+        if (!svg.trimStart().startsWith("<svg")) throw new Error(`Expected an exported SVG at ${svgSkillPath}`);
+        skillFiles.set(svgSkillPath, svg);
+      }
+      const apiHints = extractJsApiHints(source);
+      const tags = [slugifyHeading(group), "js", "javascript", key];
       if (patterns.some(item => item.key === key)) throw new Error(`Duplicate pattern ${key}`);
       patterns.push({
         key, name, group, description, guidePath, guideAnchor: topic ? slugifyHeading(name) : "",
         sourcePath: `skills/locus-draw/${sourceSkillPath}`, pngPath: `skills/locus-draw/${pngSkillPath}`,
         scenePath: sceneSkillPath && `skills/locus-draw/${sceneSkillPath}`,
-        command, writesPng: !js || /scene\.export\(/.test(source), supportsHtmlExport: js,
-        apiHints, tags, searchText: [key, name, group, description, ...apiHints, ...tags].join(" ").toLowerCase(),
+        svgPath: svgSkillPath && `skills/locus-draw/${svgSkillPath}`,
+        command,
+        writesPng: /await scene\.export\(/.test(source),
+        supportsHtmlExport: true,
+        apiHints, tags,
       });
     }
   }
-  for (const file of await readdir(join(skillRoot, "assets"), { recursive: true })) {
-    const path = `assets/${toPosix(file)}`;
-    if (/\.(?:png|excalidraw|puml|mjs)$/.test(path) &&
-        !["assets/locus-map.puml", "assets/common-cases/measure.mjs"].includes(path) &&
-        !skillFiles.has(path)) {
-      throw new Error(`Unassociated skill asset ${path}`);
-    }
-  }
   return patterns;
+}
+
+async function checkInventory(root, directory, expected, label) {
+  for (const entry of await readdir(join(root, directory), { recursive: true, withFileTypes: true })) {
+    if (entry.isDirectory() || entry.name.startsWith(".")) continue;
+    const path = toPosix(relative(root, join(entry.parentPath, entry.name)));
+    if (!expected.has(path)) throw new Error(`Unassociated ${label} ${path}`);
+  }
 }
 
 function renderIndex(data) {
@@ -299,16 +274,16 @@ function renderIndex(data) {
     "title: Diagram examples",
     "type: index",
     "status: active",
-    "updated: \"2026-12-12T00:22:24Z\"",
-    "source_commit: \"6e8809319cca\"",
-    "update_event: \"sync\"",
-    "context: \"changes=XL files=371 task=T-26\"",
-    "description: \"Find paired sources, editable scenes, previews and commands by reader question.\"",
+    "updated: \"2026-12-27T21:54:12Z\"",
+    "source_commit: \"ce678ceb80b7\"",
+    "update_event: \"user_request\"",
+    "context: \"changes=XL files=629\"",
+    "description: \"Find JavaScript sources, editable scenes, previews and commands by reader question.\"",
     "---",
     "",
     "# Diagram examples", "",
-    "Choose a question to compare editable Draw outputs. Each page links to its source, preview, technical guidance and rebuild commands.", "",
-    "[Common cases](#common-cases) · [Card presentations](profiles.md) · [Compatibility starters](starters.md) · [SVG reuse](svg-reuse.md) · [Documentation](../index.md)", "",
+    "Choose the question your diagram should answer. Each page links to its source, preview, technical guidance and rebuild commands.", "",
+    "[JavaScript starter](starters.md) · [Common cases](#common-cases) · [SVG reuse](svg-reuse.md) · [Documentation](../index.md)", "",
   ];
   for (const family of data.families) {
     lines.push(`## ${family}`, "", "| Diagram | What to look for |", "| --- | --- |");
@@ -316,7 +291,7 @@ function renderIndex(data) {
       const names = new Map();
       for (const ex of cat.examples) {
         const label = ex.slug.startsWith("c4-") ? `C4 ${ex.label}` : ex.label;
-        if (!names.has(ex.slug)) names.set(ex.slug, `[${label}](types/${ex.slug}.md)`);
+        names.set(ex.slug, `[${names.has(ex.slug) ? cat.name : label}](types/${ex.slug}.md)`);
       }
       lines.push(`| ${[...names.values()].join(" · ")} | ${cat.readerQuestion} |`);
     }
@@ -330,8 +305,7 @@ function renderIndex(data) {
   return lines.join("\n");
 }
 
-
-function buildRenderers({ javascriptAuthoring, transferGuide, packageContract }) {
+function buildRenderers({ javascriptAuthoring, packageContract }) {
   const htmlSection = readSection(javascriptAuthoring, "Export self-contained HTML");
   const htmlBullets = htmlSection
     .split("\n")
@@ -362,10 +336,7 @@ function buildRenderers({ javascriptAuthoring, transferGuide, packageContract })
   const exportSection = readSection(javascriptAuthoring, "Export a scene and PNG");
   const exportIntro = normalizeInlineMarkdown(exportSection.split(/\n\n+/)[0] ?? "");
 
-  const nativeSection = readSection(transferGuide, "Native PNG");
-  const nativeIntro = normalizeInlineMarkdown(nativeSection.split(/\n\n+/)[0] ?? "");
-
-  const renderers = [
+  return [
     {
       key: "html-svg",
       name: "Self-contained HTML/SVG renderer",
@@ -382,53 +353,21 @@ function buildRenderers({ javascriptAuthoring, transferGuide, packageContract })
     {
       key: "excalidraw-export",
       name: "Editable Excalidraw & PNG/SVG export",
-      kind: "Official Excalidraw renderer",
-      summary: `${exportIntro} Supports scene.write() for editable .excalidraw scenes and scene.export(outDir, { svg: true }) or locus-draw build for verified PNG, SVG, and diagnostics.`,
+      kind: "Chromium or resvg",
+      summary: exportIntro,
       guidePath: "skills/locus-draw/references/diagrams-js/authoring.md",
       guideAnchor: "export-a-scene-and-png",
       contractPath: packageContract ? "docs/contracts/package.md" : undefined,
-      themes: ["handwritten", "default", "draw"],
+      themes: ["handwritten", "default"],
       bullets: [
         "Writes editable .excalidraw JSON scenes with scene.write(path).",
-        "Exports verified scene.png, optional scene.svg ({ svg: true }), and diagnostics.json via scene.export(outDir).",
-        "Transfers ordinary PlantUML sources to editable Excalidraw scenes with locus-draw build.",
+        "Exports scene.png, optional scene.svg ({ svg: true }), and diagnostics.json via scene.export(outDir).",
+        "Use Chromium for official Excalidraw restore and binding checks.",
       ],
-      apiHints: uniqueSorted(["scene.write", "scene.export", "locus-draw build", "scene.embedSvg", "inspectSceneQuality"]),
-      tags: ["renderer", "excalidraw", "png", "svg", "diagnostics", "transfer"],
-    },
-    {
-      key: "native-plantuml",
-      name: "Native PlantUML PNG/SVG",
-      kind: "PlantUML CLI",
-      summary: nativeIntro,
-      guidePath: "skills/locus-draw/references/diagrams-plantuml/authoring.md",
-      guideAnchor: "native-png",
-      contractPath: packageContract ? "docs/contracts/package.md" : undefined,
-      themes: ["plantuml", "draw-style.iuml"],
-      bullets: [
-        "Renders PlantUML diagrams directly via plantuml -tpng or plantuml -tsvg.",
-        "Shares the same .puml sources as the Draw transfer route.",
-      ],
-      apiHints: uniqueSorted(["plantuml -tpng", "plantuml -tsvg", "locus-draw style add", "draw-style.iuml"]),
-      tags: ["renderer", "plantuml", "native", "png", "svg"],
+      apiHints: uniqueSorted(["scene.write", "scene.export", "scene.embedSvg", "scene.embedSvgData", "inspectSceneQuality"]),
+      tags: ["renderer", "excalidraw", "png", "svg", "diagnostics"],
     },
   ];
-
-  return renderers.map((item) => ({
-    ...item,
-    searchText: [
-      item.key,
-      item.name,
-      item.kind,
-      item.summary,
-      ...item.themes,
-      ...item.bullets,
-      ...item.apiHints,
-      ...item.tags,
-    ]
-      .join(" ")
-      .toLowerCase(),
-  }));
 }
 
 async function discoverLibrariesAndPacks(root) {
@@ -578,19 +517,6 @@ async function discoverLibrariesAndPacks(root) {
         apiHints,
         tags,
       };
-      record.searchText = [
-        record.key,
-        record.name,
-        record.description,
-        ...packs.flatMap((p) => [p.name, p.description, ...p.groups]),
-        ...themes.flatMap((t) => [t.name, t.summary]),
-        ...components.flatMap((c) => [c.name, c.kind, c.summary, ...c.props.map((p) => p.name)]),
-        ...examples.flatMap((e) => [e.name, e.summary]),
-        ...apiHints,
-        ...tags,
-      ]
-        .join(" ")
-        .toLowerCase();
       libraries.push(record);
     } else if (existsSync(manifestJsonPath)) {
       const packManifest = JSON.parse(await readUtf8Lf(manifestJsonPath));
@@ -629,18 +555,16 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
   const resolvedRoot = resolve(root);
   const skillRoot = join(resolvedRoot, "skills/locus-draw");
   const refsRoot = join(skillRoot, "references");
-  const readUtf8 = readUtf8Lf;
 
-  const diagramTypesMarkdown = await readUtf8(join(refsRoot, "composition-types/index.md"));
-  const transferGuide = await readUtf8(join(refsRoot, "diagrams-plantuml/authoring.md"));
-  const javascriptAuthoring = await readUtf8(join(refsRoot, "diagrams-js/authoring.md"));
+  const diagramTypesMarkdown = await readUtf8Lf(join(refsRoot, "composition-types/index.md"));
+  const javascriptAuthoring = await readUtf8Lf(join(refsRoot, "diagrams-js/authoring.md"));
   const packageContract = existsSync(join(resolvedRoot, "docs/contracts/package.md"))
-    ? await readUtf8(join(resolvedRoot, "docs/contracts/package.md"))
+    ? await readUtf8Lf(join(resolvedRoot, "docs/contracts/package.md"))
     : "";
 
   const categories = [];
   const families = [];
-  const declaredRoutes = { plantuml: new Set(), js: new Set() };
+  const declaredTypes = new Set();
   const skillFiles = new Map();
 
   let currentFamily = "";
@@ -654,7 +578,7 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
 
     const cells = line.split(" | ");
     const heading = /^\| <a id="([^"]+)"><\/a>(.+)$/.exec(cells[0]);
-    if (!currentFamily || !heading || cells.length !== 4) {
+    if (!currentFamily || !heading || cells.length !== 3) {
       throw new Error(`Invalid composition-types/index.md row: ${line}`);
     }
     const [, key, rawName] = heading;
@@ -664,168 +588,93 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
       throw new Error(`Missing reader question for category ${key} in composition-types/index.md`);
     }
 
-    const cases = new Map();
-    const categoryWhenToUse = [];
+    const examples = [];
     const categoryApiHints = new Set();
-    const routesPresent = new Set();
+    for (const refLink of cells[2].replace(/ \|$/, "").split(" · ")) {
+      const refMatch = /^\[([^\]]+)\]\(\.\.\/diagrams-js\/type-([a-z0-9-]+)\.md\)$/.exec(refLink.trim());
+      if (!refMatch) throw new Error(`Unexpected type link for ${name}: ${refLink}`);
+      const [, linkLabel, slug] = refMatch;
+      const filename = `type-${slug}.md`;
+      if (declaredTypes.has(filename)) throw new Error(`Duplicate diagram type: ${slug}`);
+      declaredTypes.add(filename);
 
-    for (const [route, rawCell] of [
-      ["plantuml", cells[2].trim()],
-      ["js", cells[3].replace(/ \|$/, "").trim()],
-    ]) {
-      if (rawCell === "—") continue;
-      routesPresent.add(route);
+      const guidePath = `skills/locus-draw/references/diagrams-js/${filename}`;
+      const doc = await readUtf8Lf(join(resolvedRoot, guidePath));
+      const whenToUseRaw = readSection(doc, "When to use it");
+      const whenToUse = normalizeInlineMarkdown(whenToUseRaw);
+      if (!whenToUse) throw new Error(`Empty "When to use it" section in ${guidePath}`);
+      const limitsRaw = readSection(doc, "Limits");
+      const limits = normalizeInlineMarkdown(limitsRaw);
+      const assetDir = `assets/types/${slug}`;
+      const source = `${assetDir}/draw-code.mjs`;
+      const sourceText = await readUtf8Lf(join(skillRoot, source));
+      skillFiles.set(source, sourceText);
+      for (const hint of extractJsApiHints(sourceText, `${whenToUseRaw}\n${limitsRaw}`)) categoryApiHints.add(hint);
 
-      for (const refLink of rawCell.split(" · ")) {
-        const refMatch = /^\[([^\]]+)\]\(\.\.\/(diagrams-plantuml|diagrams-js)\/type-([a-z0-9-]+)\.md\)$/.exec(refLink.trim());
-        if (!refMatch || refMatch[2] !== ROUTE_DIR[route]) {
-          throw new Error(`Unexpected route link for ${name}: ${refLink}`);
-        }
-        const [, linkLabel, routeDir, slug] = refMatch;
-        const relRefPath = `${routeDir}/type-${slug}.md`;
-        declaredRoutes[route].add(`type-${slug}.md`);
-
-        const guideAbsPath = join(refsRoot, relRefPath);
-        const guideRepoPath = `skills/locus-draw/references/${relRefPath}`;
-        const doc = await readUtf8(guideAbsPath);
-
-        const whenToUseRaw = readSection(doc, "When to use it");
-        const whenToUse = normalizeInlineMarkdown(whenToUseRaw);
-        if (!whenToUse) throw new Error(`Empty "When to use it" section in ${guideRepoPath}`);
-        if (!categoryWhenToUse.includes(whenToUse)) categoryWhenToUse.push(whenToUse);
-
-        const limitsRaw = readSection(doc, "Limits");
-        const limits = normalizeInlineMarkdown(limitsRaw);
-        const assetDir = join(skillRoot, "assets/types", slug);
-        const filename = ASSET_NAME[route];
-        const sourceSkillPath = `assets/types/${slug}/${filename}`;
-        const sourceRepoPath = `skills/locus-draw/${sourceSkillPath}`;
-        const sourceText = await readUtf8(join(assetDir, filename));
-        skillFiles.set(sourceSkillPath, sourceText);
-
-        const routeApiHints =
-          route === "js"
-            ? extractJsApiHints(sourceText, `${whenToUseRaw}\n${limitsRaw}`)
-            : extractPlantumlApiHints(sourceText);
-        for (const hint of routeApiHints) categoryApiHints.add(hint);
-
-        const versions = await readType(resolvedRoot, route, slug, sourceSkillPath, sourceText, guideRepoPath);
-        for (const { stem, label, command, pagePath } of versions) {
-          const caseKey = stem === "funnel" ? slug + "/funnel" : slug;
-          if (!cases.has(caseKey)) {
-            const display = ["PlantUML", "JavaScript"].includes(linkLabel) ? name : linkLabel;
-            cases.set(caseKey, { slug, stem, label: slug === "pyramid" ? label : display });
-          }
-          const example = cases.get(caseKey);
-          if (example[route]) throw new Error(`Duplicate route for ${slug}/${route}`);
-          const pngSkillPath = `assets/types/${slug}/${stem}.png`;
-          const sceneSkillPath = `assets/types/${slug}/${stem}.excalidraw`;
-          const pngRepoPath = `skills/locus-draw/${pngSkillPath}`;
-          const sceneRepoPath = `skills/locus-draw/${sceneSkillPath}`;
-
-          const pngBytes = assertPng(await readFile(join(assetDir, `${stem}.png`)), pngRepoPath);
-          const sceneText = await readUtf8(join(assetDir, `${stem}.excalidraw`));
-          parseExcalidrawScene(sceneText, sceneRepoPath);
-
-          skillFiles.set(pngSkillPath, pngBytes);
-          skillFiles.set(sceneSkillPath, sceneText);
-
-          example[route] = {
-            slug,
-            stem: `${slug}-${stem}`,
-            filename,
-            guidePath: guideRepoPath,
+      const versions = await readType(resolvedRoot, slug, source, sourceText, guidePath);
+      for (const { stem, label, command, pagePath } of versions) {
+        const png = `${assetDir}/${stem}.png`;
+        const scene = `${assetDir}/${stem}.excalidraw`;
+        skillFiles.set(png, assertPng(await readFile(join(skillRoot, png)), png));
+        const sceneText = await readUtf8Lf(join(skillRoot, scene));
+        parseExcalidrawScene(sceneText, scene);
+        skillFiles.set(scene, sceneText);
+        examples.push({
+          slug,
+          label: versions.length > 1 ? label : linkLabel === "JavaScript" ? name : linkLabel,
+          js: {
+            guidePath,
             pagePath,
-            sourcePath: sourceRepoPath,
-            pngPath: pngRepoPath,
-            scenePath: sceneRepoPath,
+            sourcePath: `skills/locus-draw/${source}`,
+            pngPath: `skills/locus-draw/${png}`,
+            scenePath: `skills/locus-draw/${scene}`,
             command,
             whenToUse,
             limits,
-            apiHints: routeApiHints,
-          };
-        }
+          },
+        });
       }
     }
 
-    if (!cases.size || categories.some((item) => item.key === key)) {
+    if (!examples.length || categories.some((item) => item.key === key)) {
       throw new Error(`Invalid or duplicate category in composition-types/index.md: ${key}`);
     }
-
-    const routes = [...routesPresent].sort((a, b) => (a === "plantuml" ? -1 : b === "plantuml" ? 1 : 0));
-    const supportsHtmlExport = routesPresent.has("js");
-    const examples = [...cases.values()];
-    const primaryPngPath =
-      examples[0]?.js?.pngPath ?? examples[0]?.plantuml?.pngPath ?? "";
-    const apiHints = uniqueSorted([...categoryApiHints]);
-    const tags = uniqueSorted([
-      key,
-      slugifyHeading(currentFamily),
-      ...routes,
-      ...(routes.length === 1 && routes[0] === "js" ? ["js-only"] : []),
-      ...(routes.length === 1 && routes[0] === "plantuml" ? ["plantuml-only"] : []),
-      ...(routes.length === 2 ? ["dual-route"] : []),
-      ...(supportsHtmlExport ? ["html-svg"] : []),
-      ...examples.map((ex) => ex.slug),
-    ]);
-
-    const combinedWhenToUse = categoryWhenToUse.join(" ");
-    const preferredWhenToUse =
-      examples.find((ex) => ex.js?.whenToUse && !/native PlantUML/i.test(ex.js.whenToUse))?.js
-        ?.whenToUse ??
-      categoryWhenToUse[0] ??
-      readerQuestion;
-    const combinedLimits = uniqueSorted(
-      examples.flatMap((ex) => [ex.js?.limits ?? "", ex.plantuml?.limits ?? ""]),
-    ).join(" ");
 
     categories.push({
       key,
       name,
       family: currentFamily,
       readerQuestion,
-      whenToUse: preferredWhenToUse,
-      routes,
-      supportsHtmlExport,
-      primaryPngPath,
-      apiHints,
-      tags,
+      whenToUse: examples[0].js.whenToUse,
+      routes: ["js"],
+      supportsHtmlExport: true,
+      primaryPngPath: examples[0].js.pngPath,
+      apiHints: uniqueSorted([...categoryApiHints]),
+      tags: uniqueSorted([key, slugifyHeading(currentFamily), "js", "javascript", "html-svg", ...examples.map((ex) => ex.slug)]),
       examples,
-      searchText: [
-        key,
-        name,
-        currentFamily,
-        readerQuestion,
-        combinedWhenToUse,
-        combinedLimits,
-        ...examples.map((ex) => ex.label),
-        ...apiHints,
-        ...tags,
-      ]
-        .join(" ")
-        .toLowerCase(),
     });
   }
 
   if (!categories.length) throw new Error("Empty diagram type catalog.");
-
-  // Ensure every type-*.md file under references/diagrams-plantuml and references/diagrams-js is declared in composition-types/index.md.
-  for (const route of ["plantuml", "js"]) {
-    const routeDir = ROUTE_DIR[route];
-    const onDisk = (await readdir(join(refsRoot, routeDir)))
-      .filter((file) => file.startsWith("type-") && file.endsWith(".md"))
-      .sort((a, b) => a.localeCompare(b, "en"));
-    const declared = [...declaredRoutes[route]].sort((a, b) => a.localeCompare(b, "en"));
-    if (onDisk.length !== declared.length || onDisk.some((file, index) => file !== declared[index])) {
-      throw new Error(
-        `Route reference mismatch for ${route}: disk has ${onDisk.length} files, composition-types/index.md declares ${declared.length}.`,
-      );
-    }
+  const onDisk = (await readdir(join(refsRoot, "diagrams-js")))
+    .filter((file) => file.startsWith("type-") && file.endsWith(".md"));
+  if (onDisk.length !== declaredTypes.size || onDisk.some((file) => !declaredTypes.has(file))) {
+    throw new Error(
+      `Type reference mismatch: disk has ${onDisk.length} files, composition-types/index.md declares ${declaredTypes.size}.`,
+    );
   }
 
   const commonCases = await readPatterns(resolvedRoot, skillRoot, skillFiles);
 
-  const renderers = buildRenderers({ javascriptAuthoring, transferGuide, packageContract });
+  const catalogFiles = new Set([
+    ...GENERATED_DOCS_CATALOG_PATHS,
+    ...categories.flatMap(category => category.examples.map(({ js }) => js.pagePath)),
+    ...commonCases.map(item => item.guidePath),
+  ]);
+  await checkInventory(skillRoot, "assets", skillFiles, "skill asset");
+  await checkInventory(resolvedRoot, "docs/catalog", catalogFiles, "catalog file");
+
+  const renderers = buildRenderers({ javascriptAuthoring, packageContract });
   const { libraries, customPacks, icons } = await discoverLibrariesAndPacks(resolvedRoot);
 
   return {
@@ -838,8 +687,7 @@ export async function collectCatalogData({ root = REPO_ROOT } = {}) {
     customPacks,
     counts: {
       categories: categories.length,
-      plantumlRoutes: declaredRoutes.plantuml.size,
-      jsRoutes: declaredRoutes.js.size,
+      jsRoutes: declaredTypes.size,
       commonCases: commonCases.length,
       renderers: renderers.length,
       libraries: libraries.length,
@@ -855,68 +703,10 @@ export function buildDocsCatalogPayload(data) {
     title: "Locus Draw Diagram Catalog",
     counts: data.counts,
     families: data.families,
-    categories: data.categories.map((cat) => ({
-      key: cat.key,
-      name: cat.name,
-      family: cat.family,
-      readerQuestion: cat.readerQuestion,
-      whenToUse: cat.whenToUse,
-      routes: cat.routes,
-      supportsHtmlExport: cat.supportsHtmlExport,
-      primaryPngPath: cat.primaryPngPath,
-      apiHints: cat.apiHints,
-      tags: cat.tags,
-      examples: cat.examples.map((ex) => ({
-        slug: ex.slug,
-        label: ex.label,
-        ...(ex.plantuml
-          ? {
-              plantuml: {
-                guidePath: ex.plantuml.guidePath,
-                pagePath: ex.plantuml.pagePath,
-                sourcePath: ex.plantuml.sourcePath,
-                pngPath: ex.plantuml.pngPath,
-                scenePath: ex.plantuml.scenePath,
-                command: ex.plantuml.command,
-                whenToUse: ex.plantuml.whenToUse,
-                limits: ex.plantuml.limits,
-              },
-            }
-          : {}),
-        ...(ex.js
-          ? {
-              js: {
-                guidePath: ex.js.guidePath,
-                pagePath: ex.js.pagePath,
-                sourcePath: ex.js.sourcePath,
-                pngPath: ex.js.pngPath,
-                scenePath: ex.js.scenePath,
-                command: ex.js.command,
-                whenToUse: ex.js.whenToUse,
-                limits: ex.js.limits,
-              },
-            }
-          : {}),
-      })),
-    })),
-    commonCases: data.commonCases.map((item) => ({
-      key: item.key,
-      name: item.name,
-      group: item.group,
-      description: item.description,
-      guidePath: item.guidePath,
-      guideAnchor: item.guideAnchor,
-      sourcePath: item.sourcePath,
-      pngPath: item.pngPath,
-      scenePath: item.scenePath,
-      command: item.command,
-      writesPng: item.writesPng,
-      supportsHtmlExport: item.supportsHtmlExport,
-      apiHints: item.apiHints,
-      tags: item.tags,
-    })),
-    renderers: data.renderers.map(({ searchText: _omit, ...rest }) => rest),
-    libraries: data.libraries.map(({ searchText: _omit, ...rest }) => rest),
+    categories: data.categories,
+    commonCases: data.commonCases,
+    renderers: data.renderers,
+    libraries: data.libraries,
     customPacks: data.customPacks,
   };
 }
@@ -1019,15 +809,13 @@ export function resolveDefaultReportOutput(root = REPO_ROOT) {
 export async function generateStandaloneCatalog({
   root = REPO_ROOT,
   outputPath,
-  withPlantuml = false,
-  plantumlCommand,
   withDemos = false,
 } = {}) {
   const resolvedRoot = resolve(root);
   const output = outputPath ? resolve(outputPath) : resolveDefaultReportOutput(resolvedRoot);
   const data = await collectCatalogData({ root: resolvedRoot });
-  const bundle = await collectCatalogFiles(data, { withPlantuml, plantumlCommand, withDemos });
+  const bundle = await collectCatalogFiles(data, { withDemos });
   const { indexHtml } = await renderDocsCatalog(data, { resources: embedFiles(data, bundle) });
   await writeAtomic(output, indexHtml);
-  return { output, withPlantuml, counts: data.counts };
+  return { output, counts: data.counts };
 }

@@ -23,18 +23,16 @@ export {
 const USAGE = `Usage: node scripts/build-skill-catalog.mjs [options] [output.html]
 
 Modes:
-  --docs                      Generate README.md, catalog.json and index.html under docs/catalog (pure Node, no PlantUML).
+  --docs                      Generate README.md, catalog.json and index.html under docs/catalog with Node.js.
   --check                     Verify docs/catalog/ is up to date with shipped categories, common cases, and custom packs.
   --standalone                Build a self-contained catalog with embedded PNGs, scenes, icons and guides.
   --site                      Build the static site, interactive examples and offline download in build/catalog-site.
-  --check-site                Verify an existing site against the checkout. Use the same PlantUML setting as --site.
-  (default, no mode flag)     Backward-compatible alias for --standalone --with-plantuml --with-demos (writes .reports/catalog.html or [output.html]).
+  --check-site                Verify an existing site against the checkout.
+  (default, no mode flag)     Alias for --standalone --with-demos (writes .reports/catalog.html or [output.html]).
 
 Options:
   --out-dir <dir>             Output directory for the docs or site modes.
   --out <file>                Output HTML file for --standalone.
-  --with-plantuml             Render native PlantUML PNGs (default for --site).
-  --no-plantuml               Omit native PlantUML previews.
   --with-demos                Build and embed the two interactive library examples in the standalone file.
   --root <dir>                Repository root override (default: checkout root).
   -h, --help                  Show this help message.
@@ -45,7 +43,6 @@ export function parseCatalogArgs(argv) {
   let outDir;
   let outFile;
   let root = REPO_ROOT;
-  let withPlantuml;
   let withDemos = false;
   let help = false;
   const positional = [];
@@ -57,10 +54,6 @@ export function parseCatalogArgs(argv) {
       mode = arg.slice(2);
     } else if (arg === "--with-demos") {
       withDemos = true;
-    } else if (arg === "--with-plantuml") {
-      withPlantuml = true;
-    } else if (arg === "--no-plantuml") {
-      withPlantuml = false;
     } else if (arg === "--out-dir") {
       outDir = argv[++i];
       if (!outDir || outDir.startsWith("-")) throw new Error("--out-dir requires a directory path");
@@ -88,9 +81,6 @@ export function parseCatalogArgs(argv) {
   if (effectiveMode !== "standalone" && (positional.length || outFile)) {
     throw new Error(`Output files are only valid in --standalone mode (use --out-dir for --${effectiveMode}).`);
   }
-  if (!site && effectiveMode !== "standalone" && withPlantuml !== undefined) {
-    throw new Error("--with-plantuml/--no-plantuml are only valid in --standalone or site modes.");
-  }
   if (effectiveMode !== "standalone" && withDemos) {
     throw new Error("--with-demos is only valid in --standalone mode. The site always includes live examples.");
   }
@@ -98,14 +88,12 @@ export function parseCatalogArgs(argv) {
     throw new Error("--out-dir is only valid for docs and site modes (use --out for --standalone).");
   }
 
-  // The original no-mode invocation is the full comparison report. Explicit --standalone
-  // keeps the fast, pure-Node path unless the operator opts in to extra rendering.
+  // Explicit standalone mode skips interactive demos unless requested.
   return {
     mode: effectiveMode,
     outDir,
     outputPath: outFile ?? positional[0],
     root: resolve(root),
-    withPlantuml: withPlantuml ?? (site || mode === null),
     withDemos: withDemos || site || mode === null,
     help,
   };
@@ -142,12 +130,11 @@ export async function runCli(argv = process.argv.slice(2)) {
   const result = await generateStandaloneCatalog({
     root: options.root,
     outputPath: options.outputPath,
-    withPlantuml: options.withPlantuml,
     withDemos: options.withDemos,
   });
   const { categories, commonCases, libraries, customPacks } = result.counts;
   console.log(
-    `${categories} diagram categories, ${commonCases} common-case patterns, ${libraries} Library v1, ${customPacks} custom packs${result.withPlantuml ? " (with native PlantUML)" : ""}: ${result.output}`,
+    `${categories} diagram categories, ${commonCases} common-case patterns, ${libraries} Library v1, ${customPacks} custom packs: ${result.output}`,
   );
 }
 

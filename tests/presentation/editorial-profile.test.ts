@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EDITORIAL_PROFILE, EDITORIAL_V2_PROFILE, REGISTERED_SOURCE_PRESENTATION_PROFILES,
-  isEditorialPresentationProfile, parseDiagramSourceText, parsePlantumlSource,
-  printPlantumlSource, toDrawing, validateDiagramSource,
+  isEditorialPresentationProfile, parseDiagramSourceText, toDrawing, validateDiagramSource,
 } from '../../src/source/index.js';
 import { buildScene, presentation, splitElements } from '../../src/scene/index.js';
 import { buildSceneSkeleton } from '../../src/presentation/skeleton.js';
@@ -35,7 +34,7 @@ describe('versioned editorial card presentation', () => {
     const { accent, ...input } = source();
     const nodes = input.nodes.map(node => ({ ...node, tone: 'negative' as const }));
     const toned = { ...input, nodes, page: { legend: { mode: 'auto' as const } } };
-    const parsed = parsePlantumlSource(printPlantumlSource(toned)).source;
+    const parsed = parseDiagramSourceText(JSON.stringify(toned));
     expect(parsed.nodes.map(node => node.tone)).toEqual(['negative', 'negative']);
     const drawing = toDrawing(parsed);
     expect(drawing.layout.presentation?.nodeTones).toEqual({api: 'negative', analyst: 'negative'});
@@ -52,7 +51,7 @@ describe('versioned editorial card presentation', () => {
     expect(() => validateDiagramSource({ ...toned, profile: 'editorial-v1' })).toThrow();
   });
 
-  it('admits and round-trips the exact new source marker through JSON and PlantUML', () => {
+  it('admits and round-trips the editorial profile through JSON', () => {
     const input = source();
     input.areas = [{ id: 'intake', title: 'Intake', nodes: ['api', 'analyst'], style: 'outline' }];
     input.page = { eyebrow: 'REQUEST FLOW', footer: 'Reviewed locally', legend: {
@@ -64,10 +63,8 @@ describe('versioned editorial card presentation', () => {
     expect(isEditorialPresentationProfile(EDITORIAL_PROFILE)).toBe(true);
     expect(isEditorialPresentationProfile(EDITORIAL_V2_PROFILE)).toBe(true);
     expect(isEditorialPresentationProfile('editorial-unknown')).toBe(false);
-    expect(parseDiagramSourceText(JSON.stringify(input))).toEqual(input);
-    const printed = printPlantumlSource(input), parsed = parsePlantumlSource(printed).source;
-    expect(printed).toContain('LM_Profile("editorial-v2")');
-    expect(printPlantumlSource(parsed)).toBe(printed);
+    const parsed = parseDiagramSourceText(JSON.stringify(input));
+    expect(parsed).toEqual(input);
     const drawing = toDrawing(parsed), build = buildScene(drawing);
     expect(drawing.profile).toBe(EDITORIAL_V2_PROFILE);
     expect(drawing.layout.presentation?.accent).toBe('api');
@@ -176,9 +173,7 @@ describe('versioned editorial card presentation', () => {
       { id: 'wide', label: 'Review', size: 'wide' },
     ];
     input.layout = { mode: 'grid', cells: { api: [0, 0], long: [0, 1], regular: [1, 0], wide: [1, 1] } };
-    const printed = printPlantumlSource(input);
-    expect(printed).toContain('$tags="accent+extra-wide"');
-    const parsed = parsePlantumlSource(printed).source;
+    const parsed = parseDiagramSourceText(JSON.stringify(input));
     const drawing = toDrawing(parsed), build = buildScene(drawing, { runtime: await createLayoutRuntime() });
     const element = (node: string, role: string) => build.elements.find(item => item.id === `lm:node:${node}:${role}`)!;
     expect(element('api', 'shape')).toMatchObject({ width: 420, height: 96 });

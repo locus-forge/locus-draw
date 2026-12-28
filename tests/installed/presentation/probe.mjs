@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {writeFile,readFile,realpath} from 'node:fs/promises';
-import {toDrawing,parsePlantumlSource} from '@locus-forge/locus-draw/source';
+import {toDrawing} from '@locus-forge/locus-draw/source';
 import {buildScene} from '@locus-forge/locus-draw/scene';
 import {measureRoute} from '@locus-forge/locus-draw/geometry';
 const resolved=await realpath(new URL(import.meta.resolve('@locus-forge/locus-draw/package.json')));

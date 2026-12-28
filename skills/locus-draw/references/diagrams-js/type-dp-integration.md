@@ -6,7 +6,7 @@ How do two producers reach two consumers through the data platform? Two incoming
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-dp-integration.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [data flow](type-data-flow.md) to follow one payload or an [access matrix](type-dp-security-matrix.md) for permissions.
 
 ## Minimal source
 

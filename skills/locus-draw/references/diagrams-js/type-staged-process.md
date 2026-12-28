@@ -3,7 +3,7 @@
 ## When to use it
 
 Default end-to-end linear processes, handoffs, and quality gates to
-[sequence](type-sequence.md) (`sequence.interaction` or PlantUML `sequence`).
+[sequence](type-sequence.md) (`sequence.interaction`).
 Use `flow.band` only for a genuinely dense matrix where distinct concurrent
 owners act across ordered stages, stage and lane assignments are explicit input
 data, and a feedback path returns to an earlier stage. Name the artifact passed
@@ -17,8 +17,6 @@ to another owner in the edge label, and apply [flowchart and workflow craft](../
    distinct concurrent owners or actors.
 
 ## Related types
-
-[Same diagram in PlantUML](../diagrams-plantuml/type-staged-process.md)
 
 Default to [sequence](type-sequence.md) for end-to-end processes, handoffs, and
 quality gates where interaction order is the main axis. Use a

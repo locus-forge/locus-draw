@@ -1,6 +1,6 @@
 # Flowchart and workflow craft
 
-Use this guide for [flowcharts](index.md#flowchart), linear or staged processes, and [swimlanes](index.md#swimlane) across JavaScript and PlantUML. Default ordered message handoffs and quality gates to [sequence](index.md#sequence) (`sequence.interaction` or PlantUML `sequence`); use [`flow.band`](../diagrams-js/semantic-templates.md#flowband-banded-process-ribbon) only when a multi-owner × multi-stage matrix passes all three density stop conditions (`≥ 45–50%` cell occupancy, `≤ 50%` single-lane stages, distinct concurrent owners).
+Use this guide for [flowcharts](index.md#flowchart), linear or staged processes, and [swimlanes](index.md#swimlane). Default ordered message handoffs and quality gates to [sequence](index.md#sequence) (`sequence.interaction`). Use [`flow.band`](../diagrams-js/semantic-templates.md#flowband-banded-process-ribbon) only when a multi-owner × multi-stage matrix passes all three density stop conditions (`≥ 45–50%` cell occupancy, `≤ 50%` single-lane stages, distinct concurrent owners).
 
 ## Hard and structural rules
 

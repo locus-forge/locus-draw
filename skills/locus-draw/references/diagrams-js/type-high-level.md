@@ -6,7 +6,7 @@ How do orders move through a cluster from ingestion to a usable dataset? One dat
 
 ## Related types
 
-Use [PlantUML for this view](../diagrams-plantuml/type-high-level.md) when the text notation fits the source. Check [other diagram types](../composition-types/index.md) if the reader’s question changes.
+Use a [C4 context](type-c4-context.md) for a system and its users or a [deployment diagram](type-deployment.md) for host placement.
 
 ## Minimal source
 

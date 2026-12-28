@@ -2,69 +2,88 @@
 title: JavaScript/TypeScript authoring
 type: guide
 status: active
-updated: "2026-12-14T11:39:38Z"
-source_commit: "167f9daf6c58"
-update_event: "sync"
-context: "changes=XL files=243"
+updated: "2026-12-27T22:00:45Z"
+source_commit: "ce678ceb80b7"
+update_event: "user_request"
+context: "changes=XL files=654"
 description: "Links to the installed JavaScript/TypeScript guide and explains the library boundary."
 ---
 
 # JavaScript/TypeScript authoring
 
-The Draw skill ships the [JavaScript/TypeScript authoring guide][authoring].
-Follow that guide to choose an API, run a `.mjs` or `.ts` file, and export a PNG
-and optional SVG alongside the editable scene with [one Node command][export].
-It links the bundled starter, strict template specs, and custom layout recipes.
-To place a finished diagram in a larger scene, see [SVG reuse][svg-reuse].
+Start with a `.mjs` module and a local installation of Draw.
+[Getting started](draw-a-diagram.md) walks through a reservation sequence.
+A TypeScript project can use the same APIs with the packaged declarations
+and its own runner.
+
+Use the [installed authoring guide][authoring] to choose the smallest API
+that fits the diagram.
+
+- For a C4 container view, ordered sequence, swimlane, banded process or
+  heatmap, pass a JavaScript object to `buildDiagramSpec`. Check `result.ok`
+  before accessing `result.scene`. See [strict templates](../contracts/semantic-templates.md).
+- For a small named graph use `diagram.flow`. For custom cards, trees and
+  routes use `Scene` with `layout` helpers. See the [API reference](../contracts/api.md).
+- For measured nodes that need automatic placement or routing, use the
+  [graph-layout API](../contracts/graph-layout.md). Install its optional
+  engines only when the requested layout needs them.
 
 ## Choose the appearance
 
-See [typography, cards, and connectors][appearance] in the installed skill.
+Set the style before measuring cards and placing labels. Constructors take
+an explicit `style` option. To apply a saved project or user preference,
+call `resolveBuildStyle()` from `@locus-forge/locus-draw/settings`.
+
+```js
+import { Scene } from "@locus-forge/locus-draw";
+import { resolveBuildStyle } from "@locus-forge/locus-draw/settings";
+
+const scene = new Scene({ style: await resolveBuildStyle() });
+```
+
+The API default is `"default"`. An agent uses `"handwritten"` when neither
+the request nor a profile specifies a style. See
+[profile precedence](../contracts/package.md#settings-and-libraries) and
+[typography, cards and connectors][appearance].
+
+## Save and share
+
+Use `scene.write("diagram.excalidraw")` for the editable scene or
+`await scene.export("out/diagram", { svg: true })` to add PNG, SVG and
+diagnostics in a new directory. Paths resolve from the working directory.
+[Image export][export] describes Chromium and resvg. For an interactive
+document, `scene.writeHtml("diagram.html")` embeds the viewer and diagram
+in one file. To place a finished illustration inside another drawing, see
+[SVG reuse][svg-reuse].
 
 ## Tree layout and data-only specs
 
-See [tree and process layout][trees] for JavaScript/TypeScript.
+Use [tree and process layout][trees] for a hierarchy, a mind map, a roadmap
+or a sequence of process steps. The same tree data can drive several layouts.
 
 ### Data-only CLI fallback
 
-See the [tree spec and commands][tree-cli] for a JSON-only source.
+The [tree spec and commands][tree-cli] show how to pass existing JSON data
+to `locus-draw tree-spec`. The command writes an editable scene.
 
 ## Library and application ownership
 
-The intended shared boundary is:
-
 | Locus Draw | Consuming application, such as Locus Map |
 | --- | --- |
-| Public JS/TS diagram vocabulary and reusable templates | Source research, evidence, and truth of the modeled system |
-| Card measurement, primitive composition, geometry | Reader questions, view selection, semantic grouping and ordering |
-| Layout strategies, edge routing and label placement | Choosing the suitable genre and expressing supported layout intent |
-| Scene generation and geometry/binding diagnostics | Workflow, review, retries and artifact lifecycle |
-| Generic rendering capabilities | Viewer navigation, selection, evidence panels, persistence and reconciliation |
+| Reusable templates and diagram APIs | Source research, evidence and the facts shown |
+| Card measurement and geometry | Reader questions, grouping and order |
+| Placement, edge routing and label positions | View selection and layout constraints |
+| Scene generation and diagnostics | Review, retries and artifact lifecycle |
+| Generic rendering and interaction | Application navigation, persistence and reconciliation |
 
-The application decides that an object is a component, action, actor, or
-artifact; the library applies the selected representation. It must not infer
-project facts from coordinates. Application-specific semantic APIs may wrap the
-shared API, but should not become an independently evolving geometry engine.
-
-The [shared graph-layout API](../contracts/graph-layout.md) provides an opt-in, browser-safe
-measured geometry boundary for automatic placement, orthogonal routing and labels,
-plus engine-free component and sequence geometry. Map supplies its admitted labels,
-shapes, defaults and reader policy; the library does not interpret Map's semantic
-types. This route does not replace `diagram.flow` or change existing template
-geometry.
-
-The migration is incremental: Map still owns card content/profile selection,
-containment and message-order semantics, the authoring/build process and official
-browser scene conversion. The library calculates component packing and sequence
-paths/lifelines from that resolved input. Broader measurement and composition
-extraction remain later work. Saved scenes are admitted without automatic
-re-layout. These local source changes do not imply that the new API is already
-published on npm.
+Applications with their own diagram records can validate those data with
+the [source API](../contracts/source.md) and use
+[shared scene and geometry checks](../contracts/scene.md). The host retains
+the original facts and metadata while Draw calculates the visual result.
 
 [authoring]: ../../skills/locus-draw/references/diagrams-js/authoring.md
 [appearance]: ../../skills/locus-draw/references/diagrams-js/style.md
 [trees]: ../../skills/locus-draw/references/diagrams-js/layout.md#tree-layout-and-data-only-specs
 [tree-cli]: ../../skills/locus-draw/references/diagrams-js/layout.md#data-only-cli-fallback
-
 [export]: ../../skills/locus-draw/references/diagrams-js/authoring.md#export-a-scene-and-png
 [svg-reuse]: ../../skills/locus-draw/references/diagrams-js/authoring.md#reuse-an-svg-diagram

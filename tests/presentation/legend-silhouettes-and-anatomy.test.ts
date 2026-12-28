@@ -14,10 +14,8 @@ import {
 import { buildScene } from '../../src/scene/index.js';
 import { drawingModel } from '../../src/scene/input.js';
 import type { DrawSceneBuild, PresentationSnapshot } from '../../src/scene/types.js';
-import { buildDrawing } from '../../src/standalone/node/build.js';
+import { exportPresentation } from './export-scene.js';
 import {
-  parsePlantumlSource,
-  printPlantumlSource,
   toDrawing,
   validateDiagramSource,
   type DiagramSource,
@@ -316,7 +314,7 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     });
   });
 
-  it('renders optional page.legend.cardAnatomy across languages, layouts, styles, and PlantUML round-trip', async () => {
+  it('renders optional page.legend.cardAnatomy across languages, layouts and styles', async () => {
     const runtime = await createLayoutRuntime();
 
     const makeSource = (
@@ -380,7 +378,7 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     expect(legendElementIds(disabledModel).some((id) => id.includes(':anatomy:'))).toBe(false);
     expect(disabledBuilt.elements.some((el) => el.id.includes(':anatomy:'))).toBe(false);
 
-    // Custom cardAnatomy object renders verbatim fields and refuses in printPlantumlSource.
+    // Custom cardAnatomy fields render verbatim.
     const customSource = makeSource({
       id: 'anatomy-custom',
       legend: {
@@ -395,35 +393,6 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     expect(customBuilt.elements.find((el) => el.id === pageLegendElementId(customModel, 'anatomy', 'heading'))?.originalText).toBe('Anatomy key');
     expect(customBuilt.elements.find((el) => el.id === pageLegendElementId(customModel, 'anatomy', 'slot-1'))?.originalText).toBe('[Kind]');
     expect(customBuilt.elements.find((el) => el.id === pageLegendElementId(customModel, 'anatomy', 'note'))?.originalText).toBe('Dashed outline = planned');
-    expect(() => printPlantumlSource(customSource)).toThrow();
-    try {
-      printPlantumlSource(customSource);
-    } catch (error) {
-      expect((error as { diagnostics?: { code: string }[] }).diagnostics).toContainEqual(
-        expect.objectContaining({ code: 'TEXT_NOT_REPRESENTABLE' }),
-      );
-    }
-
-    // PlantUML boolean $cardAnatomy round-trip.
-    const puml = `@startuml anatomy-puml
-!include <C4/C4_Container>
-!include artifacts/locus-map.puml
-LM_Profile("editorial-v5")
-LM_Language(ru)
-LM_Legend("Ключ", "bottom-right", $mode="auto", $cardAnatomy="true")
-title Архитектура с ключом карточки
-Container(app, "Приложение", "Kotlin", "Основной UI")
-@enduml`;
-    const parsed = parsePlantumlSource(puml);
-    expect(parsed.source.page?.legend).toMatchObject({ mode: 'auto', title: 'Ключ', position: 'bottom-right', cardAnatomy: true });
-    const printed = printPlantumlSource(parsed.source);
-    expect(printed).toContain('$cardAnatomy="true"');
-    expect(parsePlantumlSource(printed).source.page?.legend).toMatchObject({
-      mode: 'auto',
-      title: 'Ключ',
-      position: 'bottom-right',
-      cardAnatomy: true,
-    });
   });
 
   it('localizes C4 stereotypes in Russian c4-reference-v1 and c4-modern-v2 while keeping English defaults intact', async () => {
@@ -880,7 +849,7 @@ Container(app, "Приложение", "Kotlin", "Основной UI")
         { id: 't3', kind: 'component', size: 'compact', status: 'unknown', tag: 'T-265', technology: 'tbd', label: 'Контроль неясного статуса', body: 'Пунктирная рамка.' },
       ],
     });
-    const taskResult = await buildDrawing(taskBoard, { chromiumPath, style: 'default' });
+    const taskResult = await exportPresentation(taskBoard, { chromiumPath, style: 'default' });
     expect(taskResult.checks.officialRestore).toBe(true);
     expect(taskResult.checks.pngBytes).toBeGreaterThan(1000);
     expect(taskResult.diagnostics.filter((d: { code: string }) =>
@@ -908,7 +877,7 @@ Container(app, "Приложение", "Kotlin", "Основной UI")
         { id: 'r2', from: 'db', to: 'ext', kind: 'dependency', label: 'опционально' },
       ],
     });
-    const c4Result = await buildDrawing(c4Ru, { chromiumPath, style: 'default' });
+    const c4Result = await exportPresentation(c4Ru, { chromiumPath, style: 'default' });
     expect(c4Result.checks.officialRestore).toBe(true);
     expect(c4Result.checks.pngBytes).toBeGreaterThan(1000);
     expect(c4Result.diagnostics.filter((d: { code: string }) =>

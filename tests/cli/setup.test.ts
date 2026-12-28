@@ -3,9 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setupMain } from "../../src/cli/setup.js";
-import { browserCache, browserCandidates, launchBrowser, managedBrowser } from "../../src/standalone/node/browsers.js";
-import { toolCache } from "../../src/standalone/node/tools.js";
-import { findPlantuml } from "../../src/plantuml-transfer/runner.js";
+import { browserCache, browserCandidates, launchBrowser, managedBrowser, toolCache } from "../../src/standalone/node/browsers.js";
 
 let root: string;
 let output: string;
@@ -25,7 +23,7 @@ it("tries the system browser after a managed binary fails to launch", async () =
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "draw-runtime-"));
   for (const name of ["HOME", "USERPROFILE", "XDG_CACHE_HOME", "LOCALAPPDATA"]) vi.stubEnv(name, root);
-  for (const name of ["CHROMIUM_PATH", "LOCUS_DRAW_PLANTUML", "JAVA_HOME", "GRAPHVIZ_DOT"]) vi.stubEnv(name, undefined);
+  vi.stubEnv("CHROMIUM_PATH", undefined);
   vi.stubEnv("PATH", root);
   output = "";
   vi.spyOn(process.stdout, "write").mockImplementation(data => { output = data.toString(); return true; });
@@ -60,7 +58,7 @@ it("refuses invalid requests and never substitutes for a bad explicit path", asy
   vi.stubEnv("CHROMIUM_PATH", join(root, "missing"));
   await expect(setupMain(["doctor"])).rejects.toThrow(/specified Chromium/);
   await expect(setupMain(["setup", "chromium"])).rejects.toThrow(/specified Chromium/);
-  for (const argv of [["setup", "resvg"], ["setup", "remove", "java"], ["setup", "java", "--unknown"], ["doctor", "--bad"]])
+  for (const argv of [["setup", "resvg"], ["setup", "remove", "other"], ["setup", "chromium", "--unknown"], ["doctor", "--bad"]])
     await expect(setupMain(argv)).rejects.toMatchObject({ diagnostics: [{ code: "CLI_ARGUMENT", path: "/setup", message: expect.any(String) }] });
   await expect(access(toolCache())).rejects.toMatchObject({ code: "ENOENT" });
 });
@@ -74,21 +72,22 @@ it.skipIf(process.platform === "win32")("does not follow a symlink when removing
   await access(foreign);
 });
 
-it.skipIf(process.platform === "win32")("reports available tools without downloading them and honors explicit PlantUML", async () => {
-  const java = join(root, "java"), dot = join(root, "dot"), plantuml = join(root, "plantuml");
-  await writeFile(java, '#!/bin/sh\necho \'openjdk version "21"\' >&2\n', { mode: 0o755 });
-  await writeFile(dot, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-  await writeFile(plantuml, "#!/bin/sh\necho PlantUML version 1.2026.6\n", { mode: 0o755 });
+it("reports the working renderer without downloading tools", async () => {
   vi.stubEnv("CHROMIUM_PATH", process.execPath);
   await setupMain(["doctor", "--json"]);
-  expect(JSON.parse(output)).toMatchObject({ graphviz: dot, java, plantuml: { path: plantuml }, plantumlTransfer: true });
-  for (const tool of ["java", "graphviz", "plantuml"]) {
-    await setupMain(["setup", tool]);
-    expect(JSON.parse(output).status).toBe("available");
-  }
+  expect(JSON.parse(output)).toEqual({
+    chromium: { source: "explicit", path: process.execPath }, resvg: true, jsRenderer: "chromium",
+  });
   await expect(access(toolCache())).rejects.toMatchObject({ code: "ENOENT" });
-  const jar = join(root, "test.jar");
-  await writeFile(jar, "not executable");
-  await writeFile(java, '#!/bin/sh\nif [ "$1" = "-version" ]; then echo \'openjdk version "21"\'; elif [ "$2" = "-jar" ] && [ "$4" = "--version" ]; then echo PlantUML version 1.2026.6; else exit 1; fi\n');
-  expect(await findPlantuml({ plantumlPath: jar })).toEqual({ path: jar, version: "1.2026.6" });
+});
+
+it("reports the bundled renderer when no browser can start", async () => {
+  launch.mockRejectedValue(new Error("unavailable browser"));
+  try {
+    await setupMain(["doctor"]);
+    expect(JSON.parse(output)).toEqual({ chromium: null, resvg: true, jsRenderer: "resvg" });
+    await expect(access(toolCache())).rejects.toMatchObject({ code: "ENOENT" });
+  } finally {
+    launch.mockImplementation(async () => ({ close }));
+  }
 });
