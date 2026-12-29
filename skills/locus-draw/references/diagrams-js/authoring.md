@@ -12,7 +12,7 @@ Set the [appearance](style.md) before measuring, arrange the [layout](layout.md)
 and [check the resulting scene](checks.md).
 
 **Hard rules and pre-build traps:**
-- **Set `style` before measuring:** pass `{ style: "handwritten", seed: 42 }` (or `{ target: "t3-html" }`) to `new Scene(...)` or `buildDiagramSpec(...)` first so text and card measurements match rendered fonts.
+- **Set `style` before measuring:** pass settings such as `{ style: "handwritten", seed: 42 }` to `new Scene(...)` or `buildDiagramSpec(...)` first so text and card measurements match rendered fonts.
 - **Measure text before placing cards.** Use `nodeCard(...)`, `fitCard(...)` or `textBox(...)`. Let workflow steps grow independently. Give [C4 components](style.md#standard-c4-cards) one shared rectangle size.
 - **Bind to `card.block`:** `nodeCard` returns `PlacedNodeCard`; pass `card.block` (not `card`) to `layout.connectRouted(scene, src.block, dst.block, { bindings: true })` and `layout.section(...)`, keeping any custom grouped `bindingTarget` frame equal to its block bounds.
 - **Fresh output directory & renderer boundaries:** `scene.export(outDir)` refuses an existing folder (`OUTPUT_EXISTS`); iterate in a scratch directory (`out/attempt-1`). Official Excalidraw restore, CJK text, emoji, and WebP require Chromium (`resvg` outlines packaged Latin/Cyrillic fonts only).
@@ -225,9 +225,11 @@ width grows to fit.
 Use the pure-Node HTML renderer when delivering an interactive HTML/SVG diagram
 or rendering inline inside T3 chat without launching Chromium:
 
-- Construct `new Scene({ target: "t3-html", seed: 42 })` to enable the 712 px
-  T3 width budget, crisp sans-serif metrics, and `roughness: 0` defaults (or
-  keep `style: "handwritten"` with `theme: "sketch"` for roughjs output).
+- For a zoomable HTML diagram, `new Scene({ target: "html", seed: 42 })`
+  leaves the layout width open. Previewing it in chat imposes no canvas width.
+  Choose `target: "t3-html"` when designing for the 712 px inline content
+  budget. Both HTML targets default to sans-serif metrics and `roughness: 0`.
+  Use `style: "handwritten"` with `theme: "sketch"` for roughjs output.
 - Enrich existing bindings with `block.withSemanticId({ kind, id, title, role, breadcrumb, kindLabel, statusLabel })`,
   `details`, or the `bindings` render option (using optional adapters
   `bindingsFromFlow(...)`, `bindingsFromC4(...)`, and `bindingsFromTree(...)`

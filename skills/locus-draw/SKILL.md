@@ -22,16 +22,18 @@ Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in th
 
 <a id="choose-the-diagram-type"></a>
 
-2. **Choose the view before the layout.** On a faithful redraw keep axes, groups, order, adjacency, conclusions and click targets. A style sample sets appearance only.
+2. **Plan the composition before layout.** On a faithful redraw keep axes, groups, order, adjacency, conclusions and click targets. A style sample sets appearance only.
    When a system or question changes, keep explicit constraints and reconsider the composition. Never infer scope from repeated sample items.
-   Follow the main path down, or right when clearer. Keep branches, returns and requested axes. Allow panning. Never pack cards into a grid to fit a screen.
-   Use a sequence for message order, swimlanes for ownership, a branching flow for choices and a chart for quantities. Link complementary views by the same entity or event.
+   Decide what readers must see together. Use one view for a simple answer, a zoomable canvas for a long path or linked views for distinct questions. Keep shared names across views.
+   A preview sets no canvas width. Require one-screen reading only when the brief or destination demands it. Give essential labels room beside what they explain.
+   Follow the main path down, or right when clearer. Preserve branches, returns and requested axes. Never pack cards into a grid to fit a screen.
+   Use a sequence for message order, swimlanes for ownership, a branching flow for choices and a chart for quantities. Label calls from the actual caller and data by payload.
+   - **Read** For complex explanations, systems or processes → [view conventions](references/composition-types/view-conventions.md) → Choose regions, reading scale and connections between views.
    - **Read** For a diagram → [type lookup](references/composition-types/index.md) → Choose the type and craft guide. Skip for free illustrations.
-   - **Read** For systems or processes → [view conventions](references/composition-types/view-conventions.md) → Label calls from the actual caller and data by payload.
    - **Read** For C4 components → [architecture](references/composition-types/craft-architecture.md#component-changes) → Use one rectangle size. Place the changed route first, then the alternatives.
    - **Read** For steps → [workflow cards](references/composition-types/craft-flowchart.md#ordinary-workflow-cards) → Measure each card. Show the condition at its branch.
    - **Read** For alternative designs → [compare variants](references/composition-types/compare-variants.md) → Hold the facts and explicit constraints fixed.
-   - **Result** Reading path, shared identities, visual evidence and scope per diagram.
+   - **Result** An outline of what readers see first, where they look next and which labels and shared identities carry the explanation.
    - **Next** Proceed to 3 or return to 1 for missing evidence.
 
 3. **Prepare the JavaScript source.** Run `npx --no-install locus-draw settings` in the consuming project once Draw is available.
@@ -55,7 +57,7 @@ Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in th
    - **Next** Fix build faults in source and use a fresh output directory. Continue to 5 with the actual output.
 
 5. **Check what the reader can recover.** Read each view alone with details closed. Trace the entry, branches, effect and returns. Check totals, claims, symbols and links against sources.
-   Use Fit for orientation, then inspect every region at reading zoom or at the requested fixed size. Verify editable bindings separately. Mark samples and unknowns.
+   Use Fit for orientation, then inspect each region at reading zoom. Check fixed outputs at delivery size. Verify editable bindings separately. Mark samples and unknowns.
    - **Read** Before delivery → [reader checks](references/composition-types/reader-checks.md) → Apply the acceptance checks and resolve competing interpretations.
    - **Gate** For substantive explanations get a fresh reading when authorized. Collect visible evidence before revealing intent or sources. Then check all affected views and constraints.
    - **Result** A supported reading, actual checks and any untested step or unresolved ambiguity.

@@ -96,7 +96,7 @@ export const BAND_DIAGNOSTIC_REGISTRY: Record<BandGeometryCode, DiagnosticPolicy
   },
   "low-readability-scale": {
     severity: "warning",
-    rationale: "a very wide ribbon scales primary text or edge labels below readable size at standard display widths even when cards fit internally",
+    rationale: "a fitted overview can shrink text or edge labels even when cards fit internally. Split only if the required fixed view is unreadable.",
     action: "split",
   },
 };

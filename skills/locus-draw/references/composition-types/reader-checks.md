@@ -32,7 +32,11 @@ Before delivery, verify both tiers against the rendered PNG or HTML/SVG view at 
    - If the next forward step requires scanning unrelated rows, jumping across the page or doubling back, reposition the branch and retest. Keep a requested reading order.
    - At a decision, follow the result to the next actor. Stop if you have to jump to an earlier caller and guess the answer. Label the verdict or show the actual return.
    - For a change, trace the proposed route first. Check that the new handoff and the next action advance along the chosen axis. Hide the proposal and retrace the existing routes.
-3. **Scale & zoom inspection:** inspect fixed deliverables at exact target pixel width, or pan across every column/continuation of a growing canvas at reading zoom.
+3. **Reading scale:** check the route the recipient will actually use.
+   - For a fixed image, read the required text at the agreed display or print size without zooming.
+   - For an open canvas, locate the start and major regions in the overview. At reading zoom, follow every handoff and check that each label makes sense beside its target. Can you tell where to continue after panning?
+   - For a preview, check what readers can learn inline. Open the full image or follow the links from the delivered page. If details are unreachable, repair the delivery or composition.
+   - When reporting a width, say where it came from and what you checked there. A preview alone cannot establish full-size legibility.
 4. **Spatial & notation fidelity:** confirm requested orientation, boundaries, card roles, and language survived simplification.
    - For C4 components, compare the peer rectangles. Check for a shared width and height, no clipped text and no stretching to fill a branch. Exclude other roles and boundary frames.
 5. **Legend & annotation restraint:** verify every symbol/line style in the legend appears in the drawing and annotations do not mix direct leaders with numbered pin legends.

@@ -13,7 +13,8 @@ if (!report.ok) {
 }
 ```
 
-- Pass `targetDisplayWidth` or `targetDisplayHeight` only for a known display constraint. Each omitted axis is unconstrained. Use `frameBudget` for explicit bounds on content.
+- Pass `targetDisplayWidth` or `targetDisplayHeight` only for a known display constraint. Each omitted axis is unconstrained. Use `frameBudget` for explicit bounds on content. Never copy a preview pane's width into these options just because it showed the diagram.
+- `LOW_READABILITY_SCALE` in `sequence.interaction` and `flow.band` estimates text size when the whole drawing is fitted to 1280 px. This sample sets no canvas limit. The band hint's `split` applies only when a fixed output needs it. Check the actual reading scale and preserve participants, conditions and explanatory labels.
 - For a pannable canvas, check each region at reading zoom. With no display or frame limit, text is graded at native scale. Shape carries no penalty and spacing findings are advisory. Keep collision, binding and text-fit checks.
 - Preserve requested content, labels and spatial constraints when repairing the scene. Report inapplicable checks.
 

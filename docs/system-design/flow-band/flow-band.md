@@ -2,10 +2,10 @@
 title: flow.band contract and declarative-layer principles
 type: system-design
 status: active
-updated: "2026-12-27T22:00:46Z"
-source_commit: "ce678ceb80b7"
+updated: "2026-12-29T01:14:18Z"
+source_commit: "10d32aecb810"
 update_event: "user_request"
-context: "changes=XL files=654"
+context: "changes=L files=16"
 description: "Records the process-band contract and revision decisions."
 ---
 
@@ -381,7 +381,7 @@ inspection surface when it cannot see the PNG.
 | `text-shrunk-to-min` | warning | fix-spec: shorten text that reached the minimum font size. |
 | `collinear-edge-overlap` (`COLLINEAR_EDGE_OVERLAP`) | warning | fix-spec: two routed edges share a collinear segment (>8 px within 2 px tolerance) outside a same-direction fan-in/fan-out trunk; separate overlapping corridors or antiparallel edges by moving an endpoint to another stage or lane. |
 | `sparse-band-matrix` (`SPARSE_BAND_MATRIX`) | warning | fix-spec: fewer than 42% of declared `(lane, stage)` cells contain nodes; consolidate lanes/stages or switch to `sequence.interaction`. |
-| `low-readability-scale` (`LOW_READABILITY_SCALE`) | warning | split: primary text (<9.5 px via `inspectSceneQuality`) or edge labels (<8 px) scale below the readability floor at 1280 px display width over the fitted SVG frame including default padding; lower `layout.maxBandWidth` to wrap into bands, or split into views / `sequence.interaction`. |
+| `low-readability-scale` (`LOW_READABILITY_SCALE`) | warning | The fitted SVG including padding would shrink primary text below 9.5 px or edge labels below 8 px at a sample width of 1280 px. Apply `split` only if the required fixed view is unreadable. Lower `layout.maxBandWidth` to wrap or use linked views when allowed. On an open canvas, check each stage and edge label at reading zoom. |
 
 Warnings do not independently make `ok` false. `label-displaced` remains V2-9;
 `label-over-block-text`, `edge-label-ambiguous`, `dense-region`, and
