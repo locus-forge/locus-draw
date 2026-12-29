@@ -18,8 +18,8 @@ A static drawing needs no custom viewer or manual positioning.
    free of export side effects.
 3. **Compose in one entry point.** Place the next part relative to the
    preceding block’s right or bottom edge. Move a complete block with
-   `translate`. The [static example](../../assets/examples/composition/compose.mjs)
-   calls `layout.connectRouted` after placement because it draws immediately.
+   `translate`. Call `layout.connectRouted` only after placing both endpoints
+   because it draws the arrow immediately.
    If a block moves, rebuild its routes or the tips can stay behind even
    with valid bindings. For [deferred routing](layout.md#custom-composition),
    queue links with `scene.connect` before or after placement. Call
