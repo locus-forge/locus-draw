@@ -19,41 +19,61 @@
    Check the [reading direction](../composition-types/view-conventions.md#choose-the-reading-axis)
    again on the image.
 
-The scheduler queues a job, the dispatcher sends it, and the gateway returns
-a receipt. Leave the left side of the path clear for that return. A retry
-worker can join the dispatcher from the right without moving the main path.
+For connected groups, start with measured blocks. Give each reusable
+component a local body and expose its handoffs as named ports. Use a row
+or column to position the groups. Queue connections before or after that
+step. Draw reads final positions when the scene is finalized or saved.
 
 ```js
-import { Scene, layout, nodeCard } from "@locus-forge/locus-draw";
+import { Scene, defineComponent, layout, nodeCard } from "@locus-forge/locus-draw";
 
 const scene = new Scene({ style: "handwritten", seed: 42 });
-const schedule = nodeCard(scene, { id: "schedule", title: "Scheduler", x: 160, y: 20, width: 186 });
-const dispatch = nodeCard(scene, {
-  id: "dispatch", title: "Dispatcher", width: 226,
-  x: schedule.bounds.centerX - 113, y: schedule.bounds.bottom + 80,
+const stage = defineComponent("Stage", (scene, { title, task }) => {
+  const input = nodeCard(scene, { id: task, title: task, width: 190 }).block;
+  const check = layout.pill(scene, "Check " + task);
+  return scene.module(title, layout.column([input, check], { gap: 24, align: "center" }), {
+    frame: { title, padding: 20 }, ports: { input, check },
+  });
 });
-const gateway = nodeCard(scene, {
-  id: "gateway", title: "Gateway", width: 166,
-  x: dispatch.bounds.centerX - 83, y: dispatch.bounds.bottom + 105,
-});
-const retry = nodeCard(scene, {
-  id: "retry", title: "Retry worker", width: 184,
-  x: dispatch.bounds.right + 168, y: dispatch.bounds.top - 34,
-});
-const down = { from: "bottom", to: "top", bindings: true, labelSize: 16, labelWidth: 108 };
-layout.connectRouted(scene, schedule.block, dispatch.block, { ...down, label: "Queues job" });
-layout.connectRouted(scene, dispatch.block, gateway.block, { ...down, label: "Sends job" });
-layout.connectRouted(scene, retry.block, dispatch.block, {
-  from: "left", to: "right", bindings: true, label: "Retries job", labelSize: 16, labelWidth: 104,
-});
-layout.connectRouted(scene, gateway.block, dispatch.block, {
-  from: "left", to: "left", bindings: true, outerGap: 122, label: "Receipt", labelSize: 16, labelWidth: 80,
-});
-scene.write("delivery.excalidraw");
+const draft = stage(scene, { title: "Author", task: "Draft" });
+const review = stage(scene, { title: "Editor", task: "Review" });
+scene.connect(draft.port("check"), review.port("input"));
+scene.setRoot(layout.row([draft, review], { gap: 96 }));
+scene.finalize();
+await scene.export(process.argv[2] ?? "out/stages");
 ```
 
-Save as `diagram.mjs` and run `node diagram.mjs`. Inspect `delivery.excalidraw`
-at reading size. Bundled SVGs used in a scene are embedded in its `files`.
+Save as `diagram.mjs` and run `node diagram.mjs`. Use `style: "default"`
+with `target: "html"` for plain sans-serif cards and crisp strokes.
+Keep fixed coordinates for drawings where position conveys meaning,
+such as maps, plots and tactical boards.
+
+### Ports and validation
+
+- A module draws a fitted frame. Use `module.port("self")` for that frame
+  and `module.port(key)` for an exported child. The key must belong to the
+  supplied body. A named map still works in `layout.row` and `layout.column`.
+  For a single card use its `.block` directly. Omit the leading coordinate
+  pair together in helpers such as `layout.pill(scene, text)`,
+  `layout.badge(scene, number)` and `layout.divider(scene, width)`.
+- `scene.connect(a, b, options)` binds both ends by default. It spreads
+  automatic ports on a shared side. To keep a particular side or fraction,
+  set `from` or `to` explicitly. Supply the whole layout to `scene.setRoot`
+  so unrelated cards can block a route. Existing `layout.connectRouted`
+  draws immediately. Use it only after all its endpoints are in place.
+- `scene.validate()` routes queued links and returns `{ ok, issues }`.
+  It checks measured siblings, frame containment and deferred paths through
+  unrelated blocks. Use `scene.setRoot(root, { minGap: 8 })` to require a gap.
+  Set `overlay: true` on a decorative module to allow intentional overlap.
+  `scene.finalize()`, serialization and export throw on composition errors.
+  Finalize before reading `scene.elements` directly. Inspect the PNG for
+  label fit and crossings between arrows. Raw shapes have no inferred hierarchy.
+- Use `scene.svgComponent("arch_build_package_03-05", { size: 48,
+  ports: { send: { u: 1, v: 0.25, side: "right" } } })` for an SVG node.
+  Its `.port("send")` binds directly to the image. Fractions run from 0 to 1
+  along the specified edge, measured from the top left. Lightweight custom
+  pack manifest entries accept the same `ports` map. Placement overrides
+  individual names. Interior pins and rotated images are unsupported.
 
 ### Containers and sections
 
@@ -150,26 +170,26 @@ For an annotation without a flow arrow, use a [callout and leader line](callouts
 
 ## Split and rejoin two branches
 
-Use separate ports for parallel work. A `slot` is a fraction along a card edge.
-It increases from left to right on horizontal edges and from top to bottom on
-vertical edges. A side alone selects the midpoint. Match the slots to the order
-of the branches at both the split and the join to avoid crossing the arrows.
+Use the same branch order at both ends. A `slot` is a fraction along a
+card edge, from left to right or top to bottom. With `scene.connect`, omit
+it to distribute automatic ports, or set it to preserve a specific fraction.
 
 ```js
 import { Scene, assertNativeBindings, layout, nodeCard } from "@locus-forge/locus-draw";
 
 const scene = new Scene({ seed: 42 });
-const card = (id, title, x, y) => nodeCard(scene, { id, title, x, y, width: 184 }).block;
-const request = card("request", "Check request", 120, 0);
-const merge = card("merge", "Merge checks", 120, 268);
-const branches = [
-  [card("stock", "Check stock", 0, 134), 0.25],
-  [card("payment", "Check payment", 240, 134), 0.75],
-];
-for (const [branch, slot] of branches) {
-  layout.connect(scene, request, branch, { from: { side: "bottom", slot }, to: "top", bindings: true });
-  layout.connect(scene, branch, merge, { from: "bottom", to: { side: "top", slot }, bindings: true });
+const card = (id, title) => nodeCard(scene, { id, title, width: 184 }).block;
+const request = card("request", "Check request");
+const merge = card("merge", "Merge checks");
+const stock = card("stock", "Check stock");
+const payment = card("payment", "Check payment");
+const checks = layout.row([stock, payment], { gap: 56 });
+scene.setRoot(layout.column([request, checks, merge], { gap: 80, align: "center" }));
+for (const [branch, slot] of [[stock, 0.25], [payment, 0.75]]) {
+  scene.connect(request, branch, { from: { side: "bottom", slot }, to: "top" });
+  scene.connect(branch, merge, { from: "bottom", to: { side: "top", slot } });
 }
+scene.finalize();
 assertNativeBindings(scene.elements, { requireBoundArrows: true });
 await scene.export(process.argv[2] ?? "out/branches");
 ```

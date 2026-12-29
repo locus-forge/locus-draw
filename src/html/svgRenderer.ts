@@ -468,7 +468,7 @@ function paintImage(element: NormalizedImage, context: PaintContext, role?: Colo
       "stroke", context.theme, context.sketchPalette);
     const prefix = "img-" + context.symbols.size;
     context.symbols.set(prefix, prefix);
-    return `<svg${attrs({ ...imageAttrs, viewBox: svg.viewBox, preserveAspectRatio: svg.preserveAspectRatio, color })}>`
+    return `<svg${attrs({ ...imageAttrs, viewBox: svg.viewBox, preserveAspectRatio: svg.preserveAspectRatio, color: color.toLowerCase() === "currentcolor" ? "#000000" : color })}>`
       + namespaceSvgIds(svg.innerMarkup, prefix) + "</svg>";
   }
   if (svg?.hasCurrentColor) {
@@ -487,7 +487,7 @@ function paintImage(element: NormalizedImage, context: PaintContext, role?: Colo
     const tintRole = provenance?.tintRole ?? role;
     const tint = resolveHtmlColor(provenance?.tint ?? resolveColor(tintRole, "currentColor"), "stroke",
       context.theme, context.sketchPalette, provenance?.tint === undefined ? tintRole : undefined);
-    return `<use${attrs({ href: `#${symbol}`, ...imageAttrs, color: visible(tint) ? tint : undefined })}/>`;
+    return `<use${attrs({ href: `#${symbol}`, ...imageAttrs, color: visible(tint) && tint.toLowerCase() !== "currentcolor" ? tint : undefined })}/>`;
   }
   context.resources[fileId] = { mediaType, dataUrl };
   return `<image${attrs({ [context.staticBackground === undefined ? "href" : "xlink:href"]: dataUrl, ...imageAttrs, preserveAspectRatio: "xMidYMid meet" })}/>`;

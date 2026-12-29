@@ -14,7 +14,7 @@ and [check the resulting scene](checks.md).
 **Hard rules and pre-build traps:**
 - **Set `style` before measuring:** pass settings such as `{ style: "handwritten", seed: 42 }` to `new Scene(...)` or `buildDiagramSpec(...)` first so text and card measurements match rendered fonts.
 - **Measure text before placing cards.** Use `nodeCard(...)`, `fitCard(...)` or `textBox(...)`. Let workflow steps grow independently. Give [C4 components](style.md#standard-c4-cards) one shared rectangle size.
-- **Bind to `card.block`:** `nodeCard` returns `PlacedNodeCard`; pass `card.block` (not `card`) to `layout.connectRouted(scene, src.block, dst.block, { bindings: true })` and `layout.section(...)`, keeping any custom grouped `bindingTarget` frame equal to its block bounds.
+- **Connect measured blocks.** For nested groups, use [components and ports](layout.md#custom-composition). Pass `nodeCard(...).block` or `module.port(key)` to `scene.connect`. Call `scene.finalize()` before inspecting arrows. For immediate routing, finish placement before `layout.connectRouted(scene, src.block, dst.block, { bindings: true })`.
 - **Fresh output directory & renderer boundaries:** `scene.export(outDir)` refuses an existing folder (`OUTPUT_EXISTS`); iterate in a scratch directory (`out/attempt-1`). Official Excalidraw restore, CJK text, emoji, and WebP require Chromium (`resvg` outlines packaged Latin/Cyrillic fonts only).
 - **Preserve 1:1 semantic identity & HTML hygiene:** never duplicate a node under fake IDs (`aLog`/`bLog`), never call `scene.registerBinding(...)` twice for an auto-bound target (`HTML_DUPLICATE_BINDING`), and never string-patch `toHtmlDocument()` with `html.replace(...)`.
 - **Split past 150 lines or living data:** keep one-off scripts single-file up to `150` nonblank lines; separate living JSON state, shared components, or larger builds using [modular architecture](modular-architecture.md).
@@ -45,7 +45,10 @@ to see which views change after a rename or a different reply.
 
 For a familiar C4 view, follow the [boundaries and store shape](../composition-types/view-conventions.md#c4-composition-and-ownership).
 For a new component view, [place the main path first](layout.md#custom-composition).
-On a regular JS card, use a known icon ID directly with the matching registry.
+For a reusable frame, return `scene.module(id, body, { frame, ports })` from a
+`defineComponent` factory. Arrange blocks with `layout.row([a, b], { gap: 60 })`,
+call `scene.setRoot(root)` and queue bound links with `scene.connect(a, b)`.
+For a standalone icon, use a known ID with the matching registry.
 
 ```js
 import { AssetRegistry, Scene } from "@locus-forge/locus-draw";

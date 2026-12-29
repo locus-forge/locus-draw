@@ -1,3 +1,7 @@
+export type { CompositionIssue, CompositionReport } from "./authoring/composition.js";
+export { ModuleBlock, PortRef, defineComponent } from "./authoring/module.js";
+export type { ModuleOptions, ModulePorts, ConnectionTarget, SvgComponentOptions } from "./authoring/module.js";
+export type { AssetPort, AssetPorts } from "./assets/ports.js";
 export {
   Asset,
   AssetRegistry,

@@ -1,3 +1,4 @@
+import type { AssetPorts } from "./ports.js";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, copyFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { Scene } from "../authoring/scene.js";
@@ -106,6 +107,7 @@ export const BUNDLED_PACKS = BUNDLED_ASSET_PACKS;
 export type BundledPack = BundledAssetPack;
 
 export interface AssetOptions {
+  ports?: AssetPorts;
   group?: string;
   name?: string;
   code?: string;
@@ -119,6 +121,7 @@ export interface AssetOptions {
 }
 
 export class Asset {
+  readonly ports?: AssetPorts;
   readonly id: string;
   readonly filename: string;
   readonly data: Buffer;
@@ -131,6 +134,7 @@ export class Asset {
   readonly aliases: string[];
 
   constructor(id: string, filename: string, data: Buffer | Uint8Array, options: AssetOptions = {}) {
+    this.ports = options.ports;
     this.id = id;
     this.filename = filename;
     this.data = Buffer.from(data);
@@ -372,6 +376,7 @@ export class AssetRegistry {
           iconIndex: asset.iconIndex,
           aliases: asset.aliases,
           mimeType: asset.mimeType,
+          ports: asset.ports,
         });
       nextAssets.set(targetId, storedAsset);
       if (includeUnprefixed) {
@@ -557,6 +562,7 @@ function registryFromLoadedCustomPack(loaded: LoadedCustomPack): AssetRegistry {
       iconIndex: item.iconIndex,
       aliases: item.aliases,
       mimeType: item.mimeType,
+      ports: item.ports,
     });
     assets[asset.id] = asset;
     order.push(asset.id);

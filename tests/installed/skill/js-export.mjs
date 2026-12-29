@@ -250,6 +250,26 @@ async function exerciseSource(page, heading) {
   return code;
 }
 
+const stages = await run("stages", await exerciseSource("diagrams-js/layout.md", "Custom composition"));
+const handoff = stages.scene.elements.find(e => e.type === "arrow");
+assert.ok(handoff.startBinding && handoff.endBinding);
+const icons = await run("image-pin", `
+import { Scene, layout } from "@locus-forge/locus-draw";
+const scene = new Scene();
+const box = scene.svgComponent("arch_build_package_03-05", {
+  ports: { send: { side: "right", u: 1, v: 0.25 } },
+});
+const destination = layout.pill(scene, "Destination");
+scene.connect(box.port("send"), destination);
+scene.setRoot(layout.row([box, destination], { gap: 80 }));
+await scene.export(process.argv[2]);
+`);
+const image = icons.scene.elements.find(e => e.type === "image");
+const imageArrow = icons.scene.elements.find(e => e.type === "arrow");
+assert.equal(imageArrow.startBinding.elementId, image.id);
+assert.ok(image.boundElements.some(ref => ref.id === imageArrow.id));
+assert.ok(icons.scene.files[image.fileId]);
+
 const branches = await run("branches", await exerciseSource("diagrams-js/layout.md", "Split and rejoin two branches"));
 assert.deepEqual(branches.diagnostics, []);
 const cards = branches.scene.elements.filter(e => e.type === "rectangle").sort((a, b) => a.y - b.y || a.x - b.x);

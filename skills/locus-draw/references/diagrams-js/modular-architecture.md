@@ -18,9 +18,12 @@ A static drawing needs no custom viewer or manual positioning.
    free of export side effects.
 3. **Compose in one entry point.** Place the next part relative to the
    preceding block’s right or bottom edge. Move a complete block with
-   `translate`. Draw internal links inside the part and route cross-module
-   arrows after placement. A binding can retain its target even when the
-   old arrow tip stays behind. Rebuild those routes when placement changes.
+   `translate`. Call `layout.connectRouted` only after placing both endpoints
+   because it draws the arrow immediately.
+   If a block moves, rebuild its routes or the tips can stay behind even
+   with valid bindings. For [deferred routing](layout.md#custom-composition),
+   queue links with `scene.connect` before or after placement. Call
+   `scene.finalize()` before inspecting the arrows in `scene.elements`.
 4. **Export once per drawing.** Check native bindings, call `await scene.export(out)`
    and inspect the PNG. If the last step shows another drawing, reuse the
    drawing function so its labels and shapes stay editable. Run the entry
@@ -76,8 +79,9 @@ lowest tier that solves the task:
   carry run status in `state.json`, or inspect in a table/linter):
   - **Canvas-only connector (compositional map, e.g. trees + notes + doc sheets):**
     declare **zero edge table** in `content/`; wire every cross-module arrow
-    directly in `diagram.mjs` (`Layout`) via
-    `layout.connectRouted(scene, srcPort, dstPort, { bindings: true, ... })`.
+    in `diagram.mjs`. Use `scene.connect(srcPort, dstPort)` for deferred
+    routing or `layout.connectRouted(scene, srcPort, dstPort, { bindings: true, ... })`
+    once both ports are in place.
   - **Stateful workflow transition (template + `state.json` runs):** declare one
     canonical `transitions` registry in `content/` (`Object.freeze({ ... })`
     with JSDoc `/** @satisfies {Record<string, TransitionSpec>} */` in `.mjs`,

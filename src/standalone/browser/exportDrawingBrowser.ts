@@ -21,7 +21,10 @@ function editorBindings(elements: ExcalidrawElement[]) {
   if (!bound.length) return;
   const targetIds = new Set(bound.flatMap(el => [el.startBinding?.elementId, el.endBinding?.elementId]));
   const skeleton = [
-    ...elements.filter(el => targetIds.has(el.id)),
+    // The skeleton converter omits images. Use their rectangular geometry only
+    // to compute binding metadata. Restore still sees the original image and ID.
+    ...elements.filter(el => targetIds.has(el.id)).map(el =>
+      el.type === "image" ? { ...el, type: "rectangle" } : el),
     // Restore uses the first vertex as the arrow origin. Scene uses its bounding box.
     ...(restoreElements(bound, null) as ExcalidrawLinearElement[]).map(el => ({
       ...el,

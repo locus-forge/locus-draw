@@ -325,7 +325,7 @@ describe("ADR-015 experiment-card Locus Draw Library example", () => {
       new URL("../../examples/custom-libraries/experiment-card/components/experimentCard.mjs", import.meta.url).href
     );
     const bentScene = new Scene({ target: "t3-html", seed: 19, now: 0 });
-    const cardA = experimentCard(bentScene, 0, 0, makeValidCardProps({ id: "bent-a" }));
+    const cardA = experimentCard(bentScene, makeValidCardProps({ id: "bent-a" }));
     const cardB = experimentCard(bentScene, 560, 180, makeValidCardProps({ id: "bent-b" }));
     const bentConn = layout.connectRouted(bentScene, cardA, cardB, {
       from: "right",

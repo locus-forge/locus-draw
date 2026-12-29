@@ -1,3 +1,5 @@
+import { withOrigin, type Placement } from "./placement.js";
+import { contain } from "./containment.js";
 import { fitText, isMonospaceFamily, textWidth, type TextMetrics, type TextOverflow } from "../card/text-fit.js";
 import { Bounds, ElementLike, PlacedBlock, REFRESH_BLOCK_BOUNDS, TRANSLATE_BLOCK, boundsFor, translate } from "./bounds.js";
 import { isColorRole, resolveColor, type ColorRole } from "./colors.js";
@@ -109,7 +111,8 @@ export interface GlyphOptions {
 }
 
 /** Draw a crisp, editable Excalidraw vector folder micro-glyph (zero raster). */
-export function folderGlyph(scene: Scene, x: number, y: number, options: GlyphOptions = {}): PlacedBlock {
+export function folderGlyph(scene: Scene, ...args: Placement<[options?: GlyphOptions]>): PlacedBlock {
+  const [x, y, options = {}] = withOrigin(args, 1);
   const w = options.size ?? 16;
   const h = Math.round(w * 0.82);
   const tabW = Math.round(w * 0.44);
@@ -142,7 +145,8 @@ export function folderGlyph(scene: Scene, x: number, y: number, options: GlyphOp
 }
 
 /** Draw a crisp, editable Excalidraw vector file micro-glyph (zero raster). */
-export function fileGlyph(scene: Scene, x: number, y: number, options: GlyphOptions = {}): PlacedBlock {
+export function fileGlyph(scene: Scene, ...args: Placement<[options?: GlyphOptions]>): PlacedBlock {
+  const [x, y, options = {}] = withOrigin(args, 1);
   const h = options.size ?? 16;
   const w = Math.round(h * 0.82);
   const color = options.color ?? "#475569";
@@ -195,7 +199,8 @@ export interface BadgeOptions {
 }
 
 /** Draw a circular numbered/short badge with optically centered Excalidraw text. */
-export function badge(scene: Scene, x: number, y: number, label: string | number, options: BadgeOptions = {}): PlacedBlock {
+export function badge(scene: Scene, ...args: Placement<[label: string | number, options?: BadgeOptions]>): PlacedBlock {
+  const [x, y, label, options = {}] = withOrigin(args, 2);
   const diameter = options.size ?? 24;
   const textStr = String(label);
   const fontSize = options.fontSize ?? Math.max(11, Math.round(diameter * 0.54));
@@ -247,7 +252,8 @@ export interface PillOptions {
 }
 
 /** Draw a measured rounded text pill/chip with native Excalidraw text. */
-export function pill(scene: Scene, x: number, y: number, text: string, options: PillOptions = {}): PlacedBlock {
+export function pill(scene: Scene, ...args: Placement<[text: string, options?: PillOptions]>): PlacedBlock {
+  const [x, y, text, options = {}] = withOrigin(args, 2);
   const fontSize = options.fontSize ?? 12;
   const paddingX = options.paddingX ?? 10;
   const paddingY = options.paddingY ?? 4;
@@ -300,6 +306,16 @@ export interface IndentedTreeNode {
   badge?: string | number;
   highlighted?: boolean;
   children?: IndentedTreeNode[];
+}
+
+type NamedItem = { name: string } | { label: string } | { title: string };
+export type TreeItem = Omit<IndentedTreeNode, "name" | "children"> & NamedItem & {
+  children?: TreeItem[];
+};
+
+function itemName(item: NamedItem): string {
+  if ("name" in item) return item.name;
+  return "title" in item ? item.title : item.label;
 }
 
 export interface IndentedTreeOptions {
@@ -447,7 +463,7 @@ function roundedBranchElbow(trunkX: number, cy: number, targetX: number, r: numb
 /** Render a vertical indented hierarchy with soft rounded branch guides and folder/file glyphs. */
 export function indentedTree(
   scene: Scene,
-  root: IndentedTreeNode,
+  root: TreeItem,
   options: IndentedTreeOptions = {},
 ): IndentedTreeResult {
   const x = options.x ?? 0;
@@ -472,9 +488,10 @@ export function indentedTree(
 
   const entries: FlatTreeEntry[] = [];
   const usedIds = new Set<string>();
-  const walk = (node: IndentedTreeNode, depth: number, parentIndex: number, parentPath: string): number => {
-    const cleanName = node.name.replace(/\/+$/, "");
-    const path = depth === 0 ? node.name : `${parentPath ? `${parentPath}/` : ""}${node.name}`;
+  const walk = (node: TreeItem, depth: number, parentIndex: number, parentPath: string): number => {
+    const name = itemName(node);
+    const cleanName = name.replace(/\/+$/, "");
+    const path = depth === 0 ? name : `${parentPath ? `${parentPath}/` : ""}${name}`;
     const baseId = node.id ?? (depth === 0 ? "root" : `${parentPath ? `${parentPath}/` : ""}${cleanName}`);
     let localId = baseId;
     let suffix = 2;
@@ -489,8 +506,8 @@ export function indentedTree(
       localId,
       id,
       path,
-      name: node.name,
-      kind: node.kind ?? (node.children?.length || node.name.endsWith("/") ? "folder" : "file"),
+      name,
+      kind: node.kind ?? (node.children?.length || name.endsWith("/") ? "folder" : "file"),
       depth,
       parentIndex,
       badge: node.badge,
@@ -751,8 +768,10 @@ export interface CalloutRailItem {
   body: string;
 }
 
+export type CalloutItem = Omit<CalloutRailItem, "title"> & NamedItem;
+
 export interface CalloutRailOptions {
-  x: number;
+  x?: number;
   y?: number;
   width?: number;
   minGap?: number;
@@ -798,6 +817,7 @@ class CalloutRailBlock extends PlacedBlock {
     private readonly cardList: PlacedBlock[],
   ) {
     super(elements, bounds);
+    contain(this, cardList);
   }
 
   [TRANSLATE_BLOCK](dx: number, dy: number): this {
@@ -825,10 +845,10 @@ class CalloutRailBlock extends PlacedBlock {
 /** Place an aligned vertical rail of callout cards, optionally connected to left anchors with bound leaders. */
 export function calloutRail(
   scene: Scene,
-  items: CalloutRailItem[],
-  options: CalloutRailOptions,
+  items: CalloutItem[],
+  options: CalloutRailOptions = {},
 ): CalloutRailResult {
-  const x = options.x;
+  const x = options.x ?? 0;
   const topFloor = options.y ?? 0;
   const width = options.width ?? 430;
   const minGap = options.minGap ?? 14;
@@ -865,7 +885,8 @@ export function calloutRail(
   const pillRowGap = 6;
   const seenKeys = new Set<string>();
   // Pass 1: measure every card height (including wrapped titles and stacked path pills when tight)
-  const measured = items.map((item, index) => {
+  const measured = items.map((input, index) => {
+    const item = { ...input, title: "title" in input ? input.title : itemName(input) };
     const key = item.id ?? String(item.number ?? index + 1);
     if (seenKeys.has(key)) {
       throw new Error(`Duplicate calloutRail item key '${key}'; pass unique item ids or numbers.`);
@@ -1353,7 +1374,9 @@ export function windowFrame(
   if (options.groupChrome !== false) scene.group(chromeEls);
 
   const allElements = [...chromeEls, ...content.elements];
-  return new WindowFrameBlock(allElements, outerRect, content).withBindingTarget(outerRect);
+  const window = new WindowFrameBlock(allElements, outerRect, content).withBindingTarget(outerRect);
+  contain(window, [content], { x: paddingX, y: paddingY, header: effectiveTitleBarHeight });
+  return window;
 }
 
 class WindowFrameBlock extends PlacedBlock {
@@ -1565,13 +1588,8 @@ export interface DividerOptions {
 }
 
 /** Draw a crisp horizontal rule across `[x, x + width]` at `y`. */
-export function divider(
-  scene: Scene,
-  x: number,
-  y: number,
-  width: number,
-  options: DividerOptions = {},
-): PlacedBlock {
+export function divider(scene: Scene, ...args: Placement<[width: number, options?: DividerOptions]>): PlacedBlock {
+  const [x, y, width, options = {}] = withOrigin(args, 2);
   assertFiniteNumber("divider", "x", x);
   assertFiniteNumber("divider", "y", y);
   assertPositiveNumber("divider", "width", width);
@@ -1633,14 +1651,10 @@ export interface InsetPanelOptions {
 }
 
 /** Draw a subtle tinted/bordered inner box for formulas, metric comparisons, or callouts. */
-export function insetPanel(
-  scene: Scene,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  options: InsetPanelOptions = {},
+export function insetPanel(scene: Scene,
+  ...args: Placement<[width: number, height: number, options?: InsetPanelOptions]>
 ): PlacedBlock {
+  const [x, y, width, height, options = {}] = withOrigin(args, 3);
   assertFiniteNumber("insetPanel", "x", x);
   assertFiniteNumber("insetPanel", "y", y);
   assertPositiveNumber("insetPanel", "width", width);
@@ -1798,15 +1812,10 @@ export interface KeyValueRowOptions {
  * Draw an aligned key/value row within `[x, x + width]`, with optional monospace
  * value rendering (`monospace: true` or `valueFamily: MONOSPACE`) and semantic roles.
  */
-export function keyValueRow(
-  scene: Scene,
-  x: number,
-  y: number,
-  width: number,
-  label: string,
-  value: string,
-  options: KeyValueRowOptions = {},
+export function keyValueRow(scene: Scene,
+  ...args: Placement<[width: number, label: string, value: string, options?: KeyValueRowOptions]>
 ): PlacedBlock {
+  const [x, y, width, label, value, options = {}] = withOrigin(args, 4);
   assertFiniteNumber("keyValueRow", "x", x);
   assertFiniteNumber("keyValueRow", "y", y);
   assertPositiveNumber("keyValueRow", "width", width);
@@ -1988,15 +1997,10 @@ export interface SegmentBarOptions {
  * Draw a discrete segmented progress/gate bar (`filled` of `total` segments)
  * with an optional inline monospace label, fitted strictly inside `[x, x + width]`.
  */
-export function segmentBar(
-  scene: Scene,
-  x: number,
-  y: number,
-  width: number,
-  filled: number,
-  total: number,
-  options: SegmentBarOptions = {},
+export function segmentBar(scene: Scene,
+  ...args: Placement<[width: number, filled: number, total: number, options?: SegmentBarOptions]>
 ): PlacedBlock {
+  const [x, y, width, filled, total, options = {}] = withOrigin(args, 4);
   assertFiniteNumber("segmentBar", "x", x);
   assertFiniteNumber("segmentBar", "y", y);
   assertPositiveNumber("segmentBar", "width", width);
@@ -2284,13 +2288,10 @@ function resolveLegendFrame(frame: LegendOptions["frame"]): ResolvedLegendFrame 
  * `scene.elements` before rethrowing (non-element side effects such as `scene.files`
  * or registered bindings remain the callback's responsibility).
  */
-export function legend(
-  scene: Scene,
-  x: number,
-  y: number,
-  items: readonly LegendItem[],
-  options: LegendOptions = {},
+export function legend(scene: Scene,
+  ...args: Placement<[items: readonly LegendItem[], options?: LegendOptions]>
 ): PlacedBlock {
+  const [x, y, items, options = {}] = withOrigin(args, 2);
   assertFiniteNumber("legend", "x", x);
   assertFiniteNumber("legend", "y", y);
   if (!Array.isArray(items) || items.length === 0) {
