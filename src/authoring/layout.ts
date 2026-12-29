@@ -1,3 +1,6 @@
+import { withOrigin, type Placement } from "./placement.js";
+import { resolveLink, type ConnectionTarget } from "./module.js";
+import { contain } from "./containment.js";
 import type { NativeFixedPointBinding } from "./bindings.js";
 import { BLUE, GRAY } from "./colors.js";
 import { mergeElementMeta, setElementFitOverflow } from "./htmlMeta.js";
@@ -83,6 +86,7 @@ export {
 } from "./primitives.js";
 export type {
   BadgeOptions,
+  CalloutItem,
   CalloutRailItem,
   CalloutRailOptions,
   CalloutRailResult,
@@ -90,6 +94,7 @@ export type {
   GlyphOptions,
   HatchOverlayOptions,
   HatchOverlayRect,
+  TreeItem,
   IndentedTreeNode,
   IndentedTreeOptions,
   IndentedTreeResult,
@@ -139,7 +144,10 @@ export interface IconWithLabelOptions {
   color?: string;
 }
 
-export function iconWithLabel(scene: Scene, iconId: string, x: number, y: number, options: IconWithLabelOptions): PlacedBlock {
+export function iconWithLabel(scene: Scene, iconId: string,
+  ...args: Placement<[options: IconWithLabelOptions]>
+): PlacedBlock {
+  const [x, y, options] = withOrigin(args, 1);
   const iconSize = options.iconSize ?? options.icon_size ?? 64;
   const labelPosition = options.labelPosition ?? options.label_position ?? "below";
   const labelSize = options.labelSize ?? options.label_size ?? 14;
@@ -187,7 +195,10 @@ export interface IconTextRowOptions {
   color?: string;
 }
 
-export function iconTextRow(scene: Scene, iconId: string, x: number, y: number, text: string, options: IconTextRowOptions = {}): PlacedBlock {
+export function iconTextRow(scene: Scene, iconId: string,
+  ...args: Placement<[text: string, options?: IconTextRowOptions]>
+): PlacedBlock {
+  const [x, y, text, options = {}] = withOrigin(args, 2);
   const iconSize = options.iconSize ?? options.icon_size ?? 32;
   const textSize = options.textSize ?? options.text_size ?? 14;
   const textWidth = options.textWidth ?? options.text_width ?? 150;
@@ -208,7 +219,10 @@ export interface IconTextListOptions extends IconTextRowOptions {
   row_gap?: number;
 }
 
-export function iconTextList(scene: Scene, rows: Array<[string, string]>, x: number, y: number, options: IconTextListOptions = {}): PlacedBlock {
+export function iconTextList(scene: Scene, rows: Array<[string, string]>,
+  ...args: Placement<[options?: IconTextListOptions]>
+): PlacedBlock {
+  const [x, y, options = {}] = withOrigin(args, 1);
   const rowGap = options.rowGap ?? options.row_gap ?? 42;
   const elements: ElementLike[] = [];
   rows.forEach(([iconId, label], index) => {
@@ -230,7 +244,8 @@ export interface BulletListOptions {
   color?: string;
 }
 
-export function bulletList(scene: Scene, x: number, y: number, items: string[], options: BulletListOptions = {}): PlacedBlock {
+export function bulletList(scene: Scene, ...args: Placement<[items: string[], options?: BulletListOptions]>): PlacedBlock {
+  const [x, y, items, options = {}] = withOrigin(args, 2);
   const textSize = options.textSize ?? options.text_size ?? 13;
   const lineGap = options.lineGap ?? options.line_gap ?? 22;
   const width = options.width ?? 220;
@@ -263,7 +278,8 @@ export interface PanelOptions {
   roundness?: { type: number; value?: number } | null;
 }
 
-export function panel(scene: Scene, x: number, y: number, w: number, h: number, options: PanelOptions = {}): PlacedBlock {
+export function panel(scene: Scene, ...args: Placement<[w: number, h: number, options?: PanelOptions]>): PlacedBlock {
+  const [x, y, w, h, options = {}] = withOrigin(args, 3);
   const color = options.color ?? BLUE;
   const elements = [scene.rect(x, y, w, h, {
     strokeWidth: options.strokeWidth ?? 1,
@@ -305,8 +321,6 @@ export interface FitPanelOptions extends PanelOptions {
 }
 
 export interface SectionOptions extends FitPanelOptions {
-  x: number;
-  y: number;
   children: SectionChild[];
 }
 
@@ -344,14 +358,17 @@ export function fitPanel(scene: Scene, content: FitPanelContent, options: FitPan
     scene.group(elements);
   }
   const childBlocks = collectChildBlocks(content);
-  return new ContainerBlock(elements, boundsFor(elements), childBlocks).withBindingTarget(frame.elements[0]);
+  const block = new ContainerBlock(elements, boundsFor(elements), childBlocks).withBindingTarget(frame.elements[0]);
+  contain(block, childBlocks, { x: padding, y: padding, header: headerBand });
+  return block;
 }
 
 export const fit_panel = fitPanel;
 
 export function section(scene: Scene, options: SectionOptions): PlacedBlock {
-  const content = sectionContent(options.children, new Bounds(options.x, options.y, 0, 0));
-  const block = fitPanel(scene, content, options);
+  const { x = 0, y = 0 } = options;
+  const content = sectionContent(options.children, new Bounds(x, y, 0, 0));
+  const block = fitPanel(scene, content, { ...options, x, y });
   refreshPlacedContentBounds(options.children);
   return block;
 }
@@ -520,7 +537,8 @@ export interface CardOptions {
   desc_size?: number;
 }
 
-export function card(scene: Scene, x: number, y: number, w: number, h: number, options: CardOptions): PlacedBlock {
+export function card(scene: Scene, ...args: Placement<[w: number, h: number, options: CardOptions]>): PlacedBlock {
+  const [x, y, w, h, options] = withOrigin(args, 3);
   const iconId = options.iconId ?? options.icon_id;
   if (!iconId) {
     throw new Error("card requires iconId");
@@ -592,7 +610,8 @@ export function node(scene: Scene, options: NodeOptions): PlacedBlock {
 
 export const component = node;
 
-export function iconPanel(scene: Scene, x: number, y: number, w: number, h: number, options: IconPanelOptions): PlacedBlock {
+export function iconPanel(scene: Scene, ...args: Placement<[w: number, h: number, options: IconPanelOptions]>): PlacedBlock {
+  const [x, y, w, h, options] = withOrigin(args, 3);
   const iconId = options.iconId ?? options.icon_id;
   if (!iconId) {
     throw new Error("iconPanel requires iconId");
@@ -749,7 +768,10 @@ export class GroupBlock<T extends BlockMap = BlockMap> extends PlacedBlock {
     public readonly blocks: T,
     public readonly order: GroupOrder<T> = Object.keys(blocks) as GroupOrder<T>,
   ) {
-    super(order.flatMap((key) => blocks[key].elements), boundsFor(order.flatMap((key) => blocks[key].elements)));
+    const children = order.map(key => blocks[key]);
+    const elements = children.flatMap(block => block.elements);
+    super(elements, boundsFor(elements));
+    contain(this, children);
   }
 
   get<K extends Extract<keyof T, string>>(id: K): T[K] {
@@ -784,8 +806,14 @@ export function group<T extends BlockMap>(blocks: T, options: GroupOptions<T> = 
   return namedGroup(blocks, options.order);
 }
 
-export function row<T extends BlockMap>(blocks: T, options: ArrangeOptions<T> = {}): PlacedGroup<T> {
-  const order = options.order ?? Object.keys(blocks) as GroupOrder<T>;
+type ArrayGroup<T extends readonly PlacedBlock[]> = GroupBlock & Pick<T, keyof T & (number | `${number}`)>;
+type ArrayArrangeOptions = Omit<ArrangeOptions<BlockMap>, "order">;
+
+export function row<T extends BlockMap>(blocks: T, options?: ArrangeOptions<T>): PlacedGroup<T>;
+export function row<const T extends readonly PlacedBlock[]>(blocks: T, options?: ArrayArrangeOptions): ArrayGroup<T>;
+export function row(input: BlockMap | readonly PlacedBlock[], options: ArrangeOptions<BlockMap> = {}): PlacedBlock {
+  const blocks = input as BlockMap;
+  const order = options.order ?? Object.keys(blocks);
   const gap = options.gap ?? 0;
   const top = options.y ?? 0;
   const rowHeight = Math.max(0, ...order.map((key) => blocks[key].bounds.height));
@@ -799,8 +827,11 @@ export function row<T extends BlockMap>(blocks: T, options: ArrangeOptions<T> = 
   return namedGroup(blocks, order);
 }
 
-export function column<T extends BlockMap>(blocks: T, options: ArrangeOptions<T> = {}): PlacedGroup<T> {
-  const order = options.order ?? Object.keys(blocks) as GroupOrder<T>;
+export function column<T extends BlockMap>(blocks: T, options?: ArrangeOptions<T>): PlacedGroup<T>;
+export function column<const T extends readonly PlacedBlock[]>(blocks: T, options?: ArrayArrangeOptions): ArrayGroup<T>;
+export function column(input: BlockMap | readonly PlacedBlock[], options: ArrangeOptions<BlockMap> = {}): PlacedBlock {
+  const blocks = input as BlockMap;
+  const order = options.order ?? Object.keys(blocks);
   const gap = options.gap ?? 0;
   const left = options.x ?? 0;
   const columnWidth = Math.max(0, ...order.map((key) => blocks[key].bounds.width));
@@ -938,12 +969,13 @@ function edgeStrokeColor(points: PointTuple[]): string {
   return polylineLength(points) >= LONG_EDGE_LENGTH ? LONG_EDGE_COLOR : BLUE;
 }
 
-export function connect(scene: Scene, source: PlacedBlock, target: PlacedBlock, options: ConnectOptions = {}): ElementLike {
+export function connect(scene: Scene, source: ConnectionTarget, target: ConnectionTarget, options: ConnectOptions = {}): ElementLike {
   return connectRouted(scene, source, target, options).arrow;
 }
 
-export function connectRouted(scene: Scene, source: PlacedBlock, target: PlacedBlock, options: ConnectOptions = {}): RoutedConnection {
-  const resolvedOptions = defaultConnectOptions(source, target, options);
+export function connectRouted(scene: Scene, start: ConnectionTarget, end: ConnectionTarget, options: ConnectOptions = {}): RoutedConnection {
+  const { source, target, options: linkOptions } = resolveLink(start, end, options);
+  const resolvedOptions = defaultConnectOptions(source, target, linkOptions);
   const ports = connectionPorts(resolvedOptions);
   const points = routedConnectionPoints(source.bounds, target.bounds, ports.from, ports.to, resolvedOptions);
   const bindingPlan = resolvedOptions.bindings
@@ -980,11 +1012,8 @@ function defaultConnectOptions(source: PlacedBlock, target: PlacedBlock, options
   };
 }
 
-// Excalidraw binds arrows natively to these three shapes; the validator already accepts
-// all of them (`BINDABLE_TARGET_TYPES` in bindings.ts). The writer stayed narrower
-// only because no template drew anything but rectangles — `flow.band` draws an ellipse
-// for an external actor and a diamond for a decision, and both must stay editable.
-const STRICT_WRITER_BINDING_TARGET_TYPES = new Set(["rectangle", "ellipse", "diamond"]);
+// Only axis-aligned targets supported by both the writer and the export adapter.
+const STRICT_WRITER_BINDING_TARGET_TYPES = new Set(["rectangle", "ellipse", "diamond", "image"]);
 const BINDING_TARGET_BOUNDS_EPSILON = 1e-6;
 const FIXED_POINT_MIDPOINT_EPSILON = 0.0001;
 
@@ -2458,7 +2487,7 @@ function sidecarPanel(scene: Scene, x: number, y: number, w: number, h: number, 
   return new PlacedBlock(elements, boundsFor([rect])).withBindingTarget(rect);
 }
 
-function connectionPorts(options: ConnectOptions): { from: ConnectionPort; to: ConnectionPort } {
+export function connectionPorts(options: ConnectOptions): { from: ConnectionPort; to: ConnectionPort } {
   const sides = connectionSides(options);
   return {
     from: normalizeEndpoint(options.from, sides.from),
@@ -2857,7 +2886,7 @@ function connectionLabelObstacleBounds(options: ConnectOptions): Bounds[] {
   return (options.avoidLabels ?? options.avoid_labels ?? []).map(boundsForObstacle);
 }
 
-function boundsForObstacle(obstacle: ConnectionObstacle): Bounds {
+export function boundsForObstacle(obstacle: ConnectionObstacle): Bounds {
   if (obstacle instanceof Bounds) {
     return obstacle;
   }

@@ -12,6 +12,29 @@ the card or arrow does not already say.
 - For three or more callouts or crowded leaders, use [numbered pins](#windowed-walkthrough-with-numbered-badges).
   Keep pins on the targets and align their notes in the margin.
 
+## Place a rail beside a moving group
+
+For a tree or panel that will move, use `scene.calloutRail` and supply the
+anchor block. Each note follows the final height of its anchor as far as
+the preceding note and minimum gap allow. Use a top-level row so the rail
+has room to grow. A tree row accepts `name`, `title` or `label`. Set
+`highlighted: true` for a bindable row. Use `notes.port("entry")` for the card.
+
+```js
+import { Scene, layout } from "@locus-forge/locus-draw";
+
+const scene = new Scene({ seed: 42 });
+const tree = layout.indentedTree(scene, {
+  name: "Guide", children: [{ id: "start", name: "intro.md", highlighted: true }],
+});
+const notes = scene.calloutRail([{
+  id: "entry", anchor: tree.rows.start.anchorBlock,
+  title: "Start here", body: "Check the prerequisites before installing.",
+}]);
+scene.setRoot(layout.row([tree.block, notes], { gap: 72 }));
+scene.write("guide.excalidraw");
+```
+
 ## Callouts and leader lines
 
 In an **annotated diagram**, a **callout** explains one visible detail.

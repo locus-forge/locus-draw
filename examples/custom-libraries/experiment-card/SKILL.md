@@ -17,7 +17,7 @@ exact resolved module paths and component props:
 
 - Import tokens from `themes/research.mjs`: `RESEARCH_THEME` (and `STATUS_ALIASES`)
 - Import card builder from `components/experimentCard.mjs`:
-  - `experimentCard(scene, x, y, props)` — returns a grouped `PlacedBlock` with
+  - `experimentCard(scene, props)` at the local origin or `experimentCard(scene, x, y, props)` at a fixed position — returns a grouped `PlacedBlock` with
     `.withBindingTarget(frame)` and optional semantic HTML metadata (`id`,
     `breadcrumb`, `kindLabel`, `statusLabel`, `labelWidth`).
 - Import data-driven comparison composite from `components/experimentComparison.mjs`:
