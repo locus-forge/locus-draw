@@ -218,15 +218,15 @@ caption, followed by any dots. Spans belong to the participant.
 `ok`) when authored message labels (`11–13 px`) or right-rail notes (`11–12 px`)
 scale below `9.5 px` at a `1280 px` display width against the fitted HTML/SVG
 frame (including stroke extents and default padding: `24 px`, or `20 px` for
-`t3-html`). Run `inspectSceneQuality(result.scene, { targetDisplayWidth })`
-(also preserved through `toObject()` and `toSnapshot()`) to verify those same
-fitted message and note sizes at the reader's intended viewing width (for
-example `728 px` in narrow panes or `1280 px` on desktop). General scenes and
+`t3-html`). For a fixed width, run
+`inspectSceneQuality(result.scene, { targetDisplayWidth })` to check message
+and note sizes at that width. For a pannable trace, omit the width and
+check the exchanges at reading zoom. The sequence metadata survives
+`toObject()` and `toSnapshot()`. General scenes and
 reloaded raw `.excalidraw` JSON—which drops in-memory `sequenceText` metadata to
 keep the Excalidraw file format byte-compatible—use `inspectSceneQuality`'s
-content-bounds primary-font check instead. When a wide trace warns, shorten
-participant or message labels, trim side-rail notes, or split the trace into
-focused views.
+content-bounds primary-font check instead. Follow the [scene checks](checks.md)
+before acting on a width warning.
 
 ## `flow.swimlane`: bounded owner-handoff DAG
 

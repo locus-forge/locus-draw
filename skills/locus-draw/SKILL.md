@@ -5,7 +5,7 @@ description: "Draw C4 architecture, UML classes, sequences, workflows, data mode
 
 # Locus Draw
 
-Draw creates editable diagrams. UI runtimes, CAD, slide files and video are out of scope.
+Draw creates editable diagrams and slide images. Exclude UI runtimes, CAD, native decks and video.
 Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in the export. Save a copy before rebuilding.
 
 ## Instructions
@@ -22,16 +22,19 @@ Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in th
 
 <a id="choose-the-diagram-type"></a>
 
-2. **Choose the view before the layout.** On a faithful redraw keep axes, groups, order, adjacency, conclusions and click targets. A style sample sets appearance only.
-   When a system or question changes, keep explicit constraints and reconsider the composition. Never infer scope from repeated sample items.
-   Follow the main path down, or right when clearer. Keep branches, returns and requested axes. Allow panning. Never pack cards into a grid to fit a screen.
-   Use a sequence for message order, swimlanes for ownership, a branching flow for choices and a chart for quantities. Link complementary views by the same entity or event.
+2. **Plan the composition before layout.** On a faithful redraw keep axes, groups, order, adjacency, conclusions and click targets. A style sample sets appearance only.
+   Reconsider composition when the system or question changes. Keep explicit constraints. Never infer scope from repeated sample items.
+   Default to an open canvas for charts and diagrams. Readers can zoom and scroll the original. A preview sets no canvas width.
+   Keep related facts and labels together. Use one view for a simple answer, connected regions for a long path or linked views for distinct questions.
+   Follow the main path down, or right when clearer. Keep branches, returns and requested axes. Never pack cards into a grid to fit a screen.
+   Use a sequence for message order, swimlanes for ownership, a branching flow for choices and a chart for quantities. Label calls from the actual caller and data by payload.
+   - **Read** For slides → [presentation slide](references/explanations/output-formats.md#presentation-slide) → Fit each in one frame without zoom or scrolling.
+   - **Read** For complex explanations, systems or processes → [view conventions](references/composition-types/view-conventions.md) → Choose regions, scale and links.
    - **Read** For a diagram → [type lookup](references/composition-types/index.md) → Choose the type and craft guide. Skip for free illustrations.
-   - **Read** For systems or processes → [view conventions](references/composition-types/view-conventions.md) → Label calls from the actual caller and data by payload.
    - **Read** For C4 components → [architecture](references/composition-types/craft-architecture.md#component-changes) → Use one rectangle size. Place the changed route first, then the alternatives.
    - **Read** For steps → [workflow cards](references/composition-types/craft-flowchart.md#ordinary-workflow-cards) → Measure each card. Show the condition at its branch.
    - **Read** For alternative designs → [compare variants](references/composition-types/compare-variants.md) → Hold the facts and explicit constraints fixed.
-   - **Result** Reading path, shared identities, visual evidence and scope per diagram.
+   - **Result** Reading path, scope, essential labels and shared identities per view.
    - **Next** Proceed to 3 or return to 1 for missing evidence.
 
 3. **Prepare the JavaScript source.** Run `npx --no-install locus-draw settings` in the consuming project once Draw is available.
@@ -44,18 +47,18 @@ Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in th
    - **Result** JavaScript source plan, style and deliverables.
    - **Next** Go to 4. Seek agreement before losing required facts or changing scope.
 
-4. **Compose and build.** Run the `.mjs` module in the consuming project. Check for automatic credits before adding a visible caption.
+4. **Compose and build.** Run the `.mjs` module in the consuming project. Save each full-size original before making previews. Check for automatic credits before adding a caption.
    Keep symbols, guards and IDs. Measure the longest label. Omit redundant titles, page counts and frames that only name the host.
    - **Read** For new or substantially changed sources → [record the choice](references/explanations/index.md#source-record) → Add source comments.
    - **Read** For unfamiliar icons → [icon catalog](references/setup/icon-catalog.md) → Check known IDs before a narrow English search.
    - **Read** For composition → [layout](references/diagrams-js/layout.md) → Measure and connect real handoffs.
    - **Read** For shared components, changing data or JS over 150 nonblank lines → [module split](references/diagrams-js/modular-architecture.md) → Keep data and rendering separate.
    - **Read** Before promising a large PNG → [raster limits](references/composition-types/reader-checks.md#raster-export-limits) → Check dimensions and area at 1×.
-   - **Result** Requested scenes and exports, plus build diagnostics.
+   - **Result** Requested scenes, exports and build diagnostics.
    - **Next** Fix build faults in source and use a fresh output directory. Continue to 5 with the actual output.
 
 5. **Check what the reader can recover.** Read each view alone with details closed. Trace the entry, branches, effect and returns. Check totals, claims, symbols and links against sources.
-   Use Fit for orientation, then inspect every region at reading zoom or at the requested fixed size. Verify editable bindings separately. Mark samples and unknowns.
+   Link previews to originals. Use Fit for orientation. Check regions at reading zoom and slides at presentation size. Verify bindings separately. Mark samples and unknowns.
    - **Read** Before delivery → [reader checks](references/composition-types/reader-checks.md) → Apply the acceptance checks and resolve competing interpretations.
    - **Gate** For substantive explanations get a fresh reading when authorized. Collect visible evidence before revealing intent or sources. Then check all affected views and constraints.
    - **Result** A supported reading, actual checks and any untested step or unresolved ambiguity.

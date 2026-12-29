@@ -1595,6 +1595,6 @@ function sequenceReadabilityDiagnostics(
     code: "LOW_READABILITY_SCALE",
     path: "$",
     message,
-    hint: "Shorten participant or message labels, reduce participants or side-rail notes, or split the trace into focused views so message and note text remain readable at the intended display width.",
+    hint: "On a zoomable canvas, check each exchange at reading zoom. For a fixed width, check the actual size and reflow or link views as needed. Keep essential messages and notes.",
   }];
 }

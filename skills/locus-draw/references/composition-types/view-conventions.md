@@ -4,20 +4,54 @@
 [look up a named diagram](index.md). Keep the requested level, reading direction
 and boundaries. Give each view one question a reader can answer from the drawing.
 
+[Composition](#plan-the-composition) · [Reading axis](#choose-the-reading-axis) · [Combined views](#combine-views) · [C4](#c4-composition-and-ownership) · [Processes](#processes-and-flows) · [Tasks](#task-hierarchies) · [Legends](#legends)
+
 - Keep one identity per participant across views. Never invent aliases to avoid crossings. Choose the reading axis from the relationship and keep it consistent.
 - **Family modeling guides:** pair cross-view composition below with [architecture craft](craft-architecture.md), [flowchart and workflow craft](craft-flowchart.md), [data model craft](craft-data-model.md), [state machine craft](craft-state-machine.md), and [schedule craft](craft-schedule.md).
 
+## Plan the composition
+
+Before choosing coordinates, sketch the reading path in words. What should
+readers recognize at first glance? Where do they need to look closer?
+Keep each comparison, condition or explanation with the thing it clarifies.
+Try removing a label. If two meanings now fit, restore the distinction
+before sizing the drawing.
+
+| What the reader needs | How to show it |
+| --- | --- |
+| See one relationship or compare items side by side | Keep one view when the evidence reads together at a comfortable size. A simple answer needs no extra panels. |
+| Follow one path through several detailed steps | Let one [open canvas](../explanations/output-formats.md#open-canvas) grow along the path. Give each region an entry and a visible handoff to the next. Leave room for local explanations. |
+| Switch questions or levels of detail | [Link views](#combine-views) when each adds something the other cannot show clearly. Repeat the name of the object or event where the reader leaves one view and enters the next. |
+
+Assume readers can zoom and scroll the saved original, even for a single
+PNG in a README. Let the canvas grow to keep explanations legible. Use
+the preview to show the route and point to the details in the original.
+For [presentation slides](../explanations/output-formats.md#presentation-slide)
+fit each slide into its frame. Respect explicit print sizes, inline-only
+requests and view counts. Agree on any change to those constraints first.
+
+For example, to explain how JavaScript produces a PNG, follow the module
+through the render call to the image. If readers also need to choose an
+output, branch at the export choice and explain what each file provides.
+An HTML viewer tour answers a separate question.
+
+For a Locus Map project, put “where the maps live” beside `folder`
+and “where code references start” beside `source_root`. Keep those settings
+together. Let the path continue through the build to the saved map and
+then to the browser. If the browser gets its own view, show the same map
+name at both ends.
+
 ## Choose the reading axis
 
-For a directed view, identify the initiator and effect before choosing a template or coordinates.
-Place the path that answers the question first. Keep independent starts separate.
-Use left to right when clearer. A static inventory needs no invented sequence.
-Respect an explicit direction, a faithful redraw and the conventions of the requested notation.
+Identify each path’s initiator and effect before layout. Static inventories need no sequence.
+If you remove a title or subtitle, keep essential roles beside their actions.
+Lead with the path that answers the question. Keep independent starts separate.
+Use left to right when clearer. Respect the requested direction, notation and redraw constraints.
 
 | What the reader follows | What position means |
 | --- | --- |
 | Successive checks or transformations | Start at the top. Continue down through the main stages. A right-hand worker can take a job and return a result to the requesting stage. Put an alternative outcome beside its decision. |
-| A short horizontal progression or a timeline | Move right when the reader follows ordered phases or time on the horizontal axis. Keep the next phase on that axis. |
+| A horizontal progression or a timeline | Move right when the reader follows ordered phases or time on the horizontal axis. Keep the next phase on that axis. |
 | Messages between participants | Use a sequence. Time runs down, participants occupy distinct lifelines and messages cross them. |
 | Several inputs, shared owners and feedback | Let inputs converge where the decision is made. Group peer branches around that owner. Return results to their real consumers. Preserve cycles without inventing a serial order. |
 | Repeated comparisons | Use a matrix when the reader can name both axes and compare like cells. Repeated marks can also represent equal quantities. |

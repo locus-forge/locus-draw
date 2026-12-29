@@ -544,6 +544,8 @@ describe("buildBandFlowSpec — readability warnings are the model's eyes", () =
     expect(warning).toBeDefined();
     expect(warning!.severity).toBe("warning");
     expect(warning!.path).toBe("$");
+    expect(warning!.hint).toMatch(/reading zoom/i);
+    expect(warning!.hint).toMatch(/fixed width/i);
     expect(warning!.hint).toContain("Lower layout.maxBandWidth");
     expect(warning!.hint).toContain("registry action: split");
 

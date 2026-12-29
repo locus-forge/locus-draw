@@ -32,7 +32,11 @@ Before delivery, verify both tiers against the rendered PNG or HTML/SVG view at 
    - If the next forward step requires scanning unrelated rows, jumping across the page or doubling back, reposition the branch and retest. Keep a requested reading order.
    - At a decision, follow the result to the next actor. Stop if you have to jump to an earlier caller and guess the answer. Label the verdict or show the actual return.
    - For a change, trace the proposed route first. Check that the new handoff and the next action advance along the chosen axis. Hide the proposal and retrace the existing routes.
-3. **Scale & zoom inspection:** inspect fixed deliverables at exact target pixel width, or pan across every column/continuation of a growing canvas at reading zoom.
+3. **Reading scale:** check the route the recipient will actually use.
+   - Open each saved full-size original. For ordinary charts and diagrams, locate the start and major regions in the overview. Zoom in and scroll through each region. Do labels stay clear beside their targets? Can you follow each handoff?
+   - From a reduced preview, verify that readers can reach the original. Repair a missing link or a downscaled-only delivery.
+   - Read every presentation slide as a whole at presentation size without zooming or scrolling. Check other explicitly fixed outputs at the agreed display or print size.
+   - When reporting a width, say where it came from and what you checked there. A preview alone cannot establish full-size legibility.
 4. **Spatial & notation fidelity:** confirm requested orientation, boundaries, card roles, and language survived simplification.
    - For C4 components, compare the peer rectangles. Check for a shared width and height, no clipped text and no stretching to fill a branch. Exclude other roles and boundary frames.
 5. **Legend & annotation restraint:** verify every symbol/line style in the legend appears in the drawing and annotations do not mix direct leaders with numbered pin legends.
@@ -63,7 +67,7 @@ These examples exercise the existing acceptance checks, not a universal diagram 
 | --- | --- |
 | Explain one request to a drawing tool | Can the reader identify who interprets the request, what the CLI receives and how the files reach the user? A diagram that starts at the renderer omits the caller. |
 | Show a build with optional SVG export | Trace the same scene through both builds. Only the requested build writes SVG. Both write the scene and PNG. |
-| Show a cycle or several independent triggers | Trace one turn and its repeat condition, or follow each real trigger separately. A shared starting point could imply a dependency that does not exist. |
+| Show a cycle or independent triggers | Trace each start separately. A profile supplies settings. What starts a run? What triggers each pass? Who acts again, if anyone? Who gets the result? |
 | Adjacent columns on one growing canvas, downward chronology and side conclusions | Compose columns from measured children; keep complete series and shared result connections. Inspect all regions at reading zoom. Pagination, a forced tree root or hidden conclusions fail even with green geometry. |
 | Fixed slide or print image | Check the delivered image at the requested size. A readable zoomed scene does not satisfy unreadable fixed output. |
 | Explicit nested pages or another reading order | Preserve that structure in the selected viewer. Trace page links and the requested order; defaults must not rotate or flatten it. |

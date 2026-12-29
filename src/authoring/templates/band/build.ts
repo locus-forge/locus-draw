@@ -207,7 +207,7 @@ export function buildBandFlowSpec(
       "low-readability-scale",
       "$",
       `${parts.join(" and ")} at ${READABILITY_TARGET_DISPLAY_WIDTH}px display width (fitted width ${Number(fittedFrame.width.toFixed(1))}px)`,
-      "Lower layout.maxBandWidth to wrap into bands, or split into views / sequence.interaction.",
+      "On a zoomable canvas, check each stage and edge label at reading zoom. For a fixed width, check the actual size first. Lower layout.maxBandWidth to wrap or use linked views if the text is too small.",
     ));
   }
   const aspect = sceneBounds.height > 0 ? sceneBounds.width / sceneBounds.height : 0;
@@ -215,8 +215,8 @@ export function buildBandFlowSpec(
     diagnostics.push(bandWarning(
       "aspect-ratio",
       "$",
-      `the scene is ${aspect.toFixed(2)}:1, outside the readable ${ASPECT_MIN}-${ASPECT_MAX} range`,
-      "Lower layout.maxBandWidth to wrap the ribbon, or split the flow into views.",
+      `the scene is ${aspect.toFixed(2)}:1, outside the reference range ${ASPECT_MIN}-${ASPECT_MAX}`,
+      "Keep the shape if readers can follow the flow at reading zoom. For a fixed frame, check the fit and adjust layout.maxBandWidth if needed.",
     ));
   }
 
