@@ -1,6 +1,6 @@
 ---
 name: locus-draw
-description: "Draw C4 architecture, UML classes, sequences, workflows, data models, charts, trees, and schedules in JavaScript. Create editable Excalidraw scenes, PNG or SVG images, and interactive HTML views. Reuse SVGs in scenes."
+description: "Draw C4, UML classes, sequences, workflows, data models, charts, trees and schedules in JavaScript. Export editable Excalidraw scenes, PNG, SVG and interactive HTML. Reuse SVGs."
 ---
 
 # Locus Draw
@@ -51,8 +51,8 @@ Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in th
    Keep symbols, guards and IDs. Measure the longest label. Omit redundant titles, page counts and frames that only name the host.
    - **Read** For new or substantially changed sources → [record the choice](references/explanations/index.md#source-record) → Add source comments.
    - **Read** For unfamiliar icons → [icon catalog](references/setup/icon-catalog.md) → Check known IDs before a narrow English search.
-   - **Read** For [composition](references/diagrams-js/layout.md) → Use `scene.module`, rows, columns and `scene.connect` for grouped cards. Keep coordinates for spatial meaning.
-   - **Read** For shared components, changing data or JS over 150 nonblank lines → [module split](references/diagrams-js/modular-architecture.md) → Keep data and rendering separate.
+   - **Read** For [grouped cards](references/diagrams-js/layout.md) → Use `scene.module`, rows and columns. `scene.connect` routes after placement. Keep coordinates for spatial meaning.
+   - **Read** For modules, shared parts, changing data or JS over 150 nonblank lines → [module split](references/diagrams-js/modular-architecture.md) → Place, connect and export in one entry point.
    - **Read** Before promising a large PNG → [raster limits](references/composition-types/reader-checks.md#raster-export-limits) → Check dimensions and area at 1×.
    - **Result** Requested scenes, exports and build diagnostics.
    - **Next** Fix build faults in source and use a fresh output directory. Continue to 5 with the actual output.

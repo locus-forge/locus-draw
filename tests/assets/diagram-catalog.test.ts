@@ -147,6 +147,11 @@ describe("diagram catalog generation", () => {
       expect(cc.description.endsWith(":")).toBe(false);
     }
 
+    const composition = catalog.commonCases.find((cc) => cc.key === "compose");
+    expect(composition.sourcePath).toBe("skills/locus-draw/assets/examples/composition/compose.mjs");
+    expect(composition.modulePaths).toEqual(["folders", "settings", "seat"].map(
+      name => `skills/locus-draw/assets/examples/composition/${name}.mjs`,
+    ));
     const reuse = catalog.commonCases.find((cc) => cc.key === "reuse");
     expect(reuse.supportsHtmlExport).toBe(true);
     expect(reuse.apiHints).toContain("scene.embedSvgData");
@@ -316,6 +321,9 @@ describe("diagram catalog generation", () => {
     const examples = catalog.categories.flatMap((category) => category.examples.map((example) => example.js));
     for (const entry of [...examples, ...catalog.commonCases]) {
       expect(resources.texts[entry.sourcePath], entry.sourcePath).toBe(original(entry.sourcePath));
+      for (const path of entry.modulePaths ?? []) {
+        expect(resources.texts[path], path).toBe(original(path));
+      }
       expect(bytes(entry.pngPath).equals(readFileSync(join(REPO_ROOT, entry.pngPath))), entry.pngPath).toBe(true);
       if (entry.scenePath) {
         expect(bytes(entry.scenePath).toString(), entry.scenePath).toBe(original(entry.scenePath));

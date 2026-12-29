@@ -4,7 +4,7 @@
   "counts": {
     "categories": 55,
     "jsRoutes": 58,
-    "commonCases": 12,
+    "commonCases": 13,
     "renderers": 2,
     "libraries": 3,
     "customPacks": 5
@@ -2552,6 +2552,40 @@
         "js",
         "javascript",
         "windowed-badges"
+      ]
+    },
+    {
+      "modulePaths": [
+        "skills/locus-draw/assets/examples/composition/folders.mjs",
+        "skills/locus-draw/assets/examples/composition/settings.mjs",
+        "skills/locus-draw/assets/examples/composition/seat.mjs"
+      ],
+      "key": "compose",
+      "name": "One PNG from several JavaScript files",
+      "group": "Common cases",
+      "description": "Follow a ten-minute hold from the project settings to the reservation diagram. One entry point places the file tree, command, note and result.",
+      "guidePath": "docs/catalog/common-cases/compose.md",
+      "guideAnchor": "",
+      "sourcePath": "skills/locus-draw/assets/examples/composition/compose.mjs",
+      "pngPath": "skills/locus-draw/assets/examples/composition/compose.png",
+      "scenePath": "skills/locus-draw/assets/examples/composition/compose.excalidraw",
+      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/examples/composition/compose.mjs\" out/walkthrough",
+      "writesPng": true,
+      "supportsHtmlExport": true,
+      "apiHints": [
+        "connectRouted",
+        "layout.connectRouted",
+        "layout.pill",
+        "layout.windowFrame",
+        "path: \"orthogonal\"",
+        "Scene",
+        "scene.export"
+      ],
+      "tags": [
+        "common-cases",
+        "js",
+        "javascript",
+        "compose"
       ]
     },
     {

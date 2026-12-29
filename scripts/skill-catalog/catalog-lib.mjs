@@ -205,10 +205,11 @@ async function readPatterns(root, skillRoot, skillFiles) {
   const patterns = [];
   const topics = [
     ["common-cases", null, "Common cases"],
+    ["examples/composition", null, "Common cases", ["folders.mjs", "settings.mjs", "seat.mjs"]],
     ["examples", "starters", "Starter"],
     ["examples/svg-reuse", "svg-reuse", "SVG reuse"],
   ];
-  for (const [folder, topic, group] of topics) {
+  for (const [folder, topic, group, modules = []] of topics) {
     const dir = `assets/${folder}`;
     const files = await readdir(join(skillRoot, dir));
     for (const file of files.filter(f => f.endsWith(".png")).sort()) {
@@ -231,6 +232,15 @@ async function readPatterns(root, skillRoot, skillFiles) {
       const command = commandFor(section, sourceSkillPath, guidePath);
       const source = await readUtf8Lf(join(skillRoot, sourceSkillPath));
       skillFiles.set(sourceSkillPath, source);
+      // A multi-file download must preserve the entry point's relative imports.
+      const modulePaths = [];
+      for (const name of modules) {
+        const path = `${dir}/${name}`;
+        const repoPath = `skills/locus-draw/${path}`;
+        requireOne(section, `](${toPosix(relative(dirname(guidePath), repoPath))})`, guidePath);
+        skillFiles.set(path, await readUtf8Lf(join(skillRoot, path)));
+        modulePaths.push(repoPath);
+      }
       skillFiles.set(pngSkillPath, assertPng(await readFile(join(skillRoot, pngSkillPath)), pngSkillPath));
       if (sceneSkillPath) {
         const scene = await readUtf8Lf(join(skillRoot, sceneSkillPath));
@@ -246,6 +256,7 @@ async function readPatterns(root, skillRoot, skillFiles) {
       const tags = [slugifyHeading(group), "js", "javascript", key];
       if (patterns.some(item => item.key === key)) throw new Error(`Duplicate pattern ${key}`);
       patterns.push({
+        ...(modulePaths.length ? { modulePaths } : {}),
         key, name, group, description, guidePath, guideAnchor: topic ? slugifyHeading(name) : "",
         sourcePath: `skills/locus-draw/${sourceSkillPath}`, pngPath: `skills/locus-draw/${pngSkillPath}`,
         scenePath: sceneSkillPath && `skills/locus-draw/${sceneSkillPath}`,

@@ -2,10 +2,10 @@
 title: How the Locus Draw skill works
 type: overview
 status: active
-updated: "2026-12-27T23:21:09Z"
-source_commit: "854f4ed3a0b1"
+updated: "2026-12-29T02:18:46Z"
+source_commit: "652804683487"
 update_event: "user_request"
-context: "changes=XL files=41"
+context: "changes=L files=19"
 description: "Choose a JavaScript example and verify the outputs the reader needs."
 ---
 
@@ -39,6 +39,25 @@ relative to it. The index links to the [explanation prompts](../../../skills/loc
 [diagram types](../../../skills/locus-draw/references/composition-types/index.md) and [JavaScript authoring](../../../skills/locus-draw/references/diagrams-js/authoring.md).
 Each type reference identifies the APIs it uses and the parts the author
 must compose by hand. [Getting started](../draw-a-diagram.md) covers setup.
+
+## One PNG from several JavaScript files
+
+“Draw the project files, show which command to run and include the resulting diagram.”
+
+Ask the agent to [place the parts in one entry point](../../../skills/locus-draw/references/diagrams-js/modular-architecture.md#compose-a-static-drawing).
+The [composition example](../../../skills/locus-draw/assets/examples/composition/compose.mjs)
+uses the same reservation drawing in the walkthrough and the standalone PNG.
+Run it from a project with Draw installed locally. Choose a new output directory.
+
+```sh
+skill_dir="$(dirname "$(node -p 'require.resolve("@locus-forge/locus-draw/skill")')")"
+node "$skill_dir/assets/examples/composition/compose.mjs" out/walkthrough
+```
+
+Open `out/walkthrough/scene.png` and follow the ten-minute setting to the
+hold step. To adapt it, copy all four JavaScript files from the composition
+directory together. Keep the imports relative and adjust the positions in
+`compose.mjs`.
 
 ## An editable C4 diagram
 

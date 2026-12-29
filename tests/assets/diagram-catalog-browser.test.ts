@@ -80,6 +80,19 @@ it.skipIf(!executablePath)("browses a single offline catalog with no checkout or
     await view.locator(".detail-head").getByRole("heading", { name: "Shop context in JavaScript", exact: true }).waitFor();
     expect(await view.locator('[download$=".excalidraw"]').count()).toBe(0);
 
+    await page.goto(url + "#pattern-compose");
+    await view.getByRole("heading", { name: "One PNG from several JavaScript files" }).first().waitFor();
+    for (const file of ["compose.mjs", "folders.mjs", "settings.mjs", "seat.mjs"]) {
+      const name = file === "compose.mjs" ? "Source (.mjs)" : file;
+      const [moduleFile] = await Promise.all([
+        page.waitForEvent("download"),
+        example.getByRole("button", { name, exact: true }).click(),
+      ]);
+      expect(moduleFile.suggestedFilename()).toBe(file);
+      const original = readFileSync(join("skills/locus-draw/assets/examples/composition", file), "utf8");
+      expect(readFileSync(await moduleFile.path(), "utf8")).toBe(original.replace(/\r\n/g, "\n"));
+    }
+
     await page.goto(url + "#pattern-reuse");
     await view.getByRole("heading", { name: "Place the fragment twice" }).first().waitFor();
     expect(await view.getByText("HTML/SVG compatible").count()).toBe(1);
