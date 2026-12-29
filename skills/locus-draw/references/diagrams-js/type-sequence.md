@@ -60,10 +60,11 @@ notes, and 0–8 `phases` dividers. It arranges lifelines, phase bands, and line
 styles from participant order, message order, and `kind`. `buildDiagramSpec`
 emits a `LOW_READABILITY_SCALE` warning when authored `13 px` message labels or
 `12 px` notes scale below `9.5 px` at `1280 px` against the fitted HTML/SVG
-frame (including default export padding); call
-`inspectSceneQuality(result.scene, { targetDisplayWidth })` on the built scene
-(or its `toObject()` / `toSnapshot()` copy) to verify fitted message and note
-readability at any intended viewing width (such as `728 px` or `1280 px`). Raw
-reloaded `.excalidraw` JSON omits in-memory metadata and falls back to the
+frame (including default export padding). This is a sample width.
+For a pannable trace, run `inspectSceneQuality(result.scene)` and read each
+exchange at reading zoom. For fixed output, pass `{ targetDisplayWidth }`
+as the second argument. These [checks](checks.md) also work on `toObject()`
+and `toSnapshot()` copies. Reloaded `.excalidraw` JSON omits in-memory
+metadata and falls back to the
 generic content-bounds check. The message arrows are editable and unbound.
 For alternatives or loops, use [manual composition](layout.md) and label the guards explicitly.
