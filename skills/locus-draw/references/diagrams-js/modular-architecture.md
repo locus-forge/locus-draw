@@ -2,6 +2,36 @@
 
 Use this scaling ladder alongside [JavaScript authoring](authoring.md) when a diagram has living data, shared components, or grows past a compact single-file script.
 
+## Compose a static drawing
+
+When the reader wants one finished diagram from separate JavaScript files,
+choose the layout in the entry module. Start with the rendered PNG and provide
+all imported files together, the editable scene and the exact rebuild command.
+A static drawing needs no custom viewer or manual positioning.
+
+1. **Choose one visible input.** For a numbered walkthrough, follow a setting
+   through the command to its result. For example, `holdMinutes = 10` should
+   appear as “Hold for 10 min” in the drawing. Put optional notes off that path.
+2. **Build each part locally.** Pass the same `Scene` to each drawing function.
+   Start at the local origin. Return a block with measured bounds and expose
+   any child blocks that external arrows need to reach. Keep data imports
+   free of export side effects.
+3. **Compose in one entry point.** Place the next part relative to the
+   preceding block’s right or bottom edge. Move a complete block with
+   `translate`. Draw internal links inside the part and route cross-module
+   arrows after placement. A binding can retain its target even when the
+   old arrow tip stays behind. Rebuild those routes when placement changes.
+4. **Export once per drawing.** Check native bindings, call `await scene.export(out)`
+   and inspect the PNG. If the last step shows another drawing, reuse the
+   drawing function so its labels and shapes stay editable. Run the entry
+   point with Node in a fresh output directory.
+
+Use [layout and routing](layout.md) for placement and [module checks](checks.md#verify-reusable-submodules)
+for reusable parts. Keep a small one-off drawing together unless the user
+asks for modules or the parts have separate uses.
+
+## Choose a module boundary
+
 Keep editable diagram facts small and readable by separating **domain data**,
 **scene rendering/components**, and **HTML viewer chrome**. Place code on the
 lowest tier that solves the task:

@@ -106,5 +106,6 @@ Choose the question your diagram should answer. Each page links to its source, p
 - [Slim annotated cards](common-cases/slim-annotated-tree.md) — Use an icon and a second line only where the metadata adds information beyond the title.
 - [Work breakdown with a prerequisite](common-cases/wbs-task-tree.md) — Read the hanging leaves by branch, then follow the cross-branch prerequisite separately from the hierarchy.
 - [A numbered walkthrough](common-cases/windowed-badges.md) — Match the numbered rows on the left to notes on the right. Path labels distinguish similar names without crossing arrows.
+- [One PNG from several JavaScript files](common-cases/compose.md) — Follow a ten-minute hold from the project settings to the reservation diagram. One entry point places the file tree, command, note and result.
 
 For offline filtering, download the checkout and open [the HTML catalog](index.html). The [JSON index](catalog.json) lists the same outputs.

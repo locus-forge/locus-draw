@@ -16,6 +16,8 @@ const run = (...args) => execFileSync(process.execPath, args, { stdio: "inherit"
 for (const path of readdirSync(root, { recursive: true }).sort()) {
   const source = path.replaceAll("\\", "/");
   if (!source.endsWith(".mjs")) continue;
+  const composition = source.startsWith("examples/composition/");
+  if (composition && source !== "examples/composition/compose.mjs") continue;
   const matches = filters.filter(f => source === f || source.startsWith(f + "/"));
   if (filters.length && !matches.length) continue;
   for (const match of matches) selected.add(match);
@@ -24,7 +26,7 @@ for (const path of readdirSync(root, { recursive: true }).sort()) {
   const dest = join(out, base);
   mkdirSync(dirname(dest), { recursive: true });
   const svg = source.includes("/svg-reuse/");
-  if (source.startsWith("common-cases/") || svg) {
+  if (source.startsWith("common-cases/") || composition || svg) {
     const fragment = join(dirname(dest), "fragment.svg");
     const args = source === "examples/svg-reuse/reuse.mjs"
       ? [existsSync(fragment) ? fragment : join(dirname(input), "fragment.svg")]
