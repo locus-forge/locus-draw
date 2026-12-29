@@ -1,9 +1,16 @@
+import { checkAssetPorts } from "../assets/ports.js";
+import { Composition, type CompositionReport } from "./composition.js";
+import { fitPanel, type ConnectOptions } from "./layout.js";
+import { calloutRail, type CalloutItem, type CalloutRailOptions } from "./primitives.js";
+import {
+  ModuleBlock, PortRef, type ModuleOptions, type ModulePorts, type ConnectionTarget, type SvgComponentOptions,
+} from "./module.js";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { AssetRegistry } from "../assets/registry.js";
 import { detectImageMimeType, fileIdPrefixForMimeType, tintSvgBytes } from "../assets/imageMime.js";
-import { Bounds, ElementLike, PlacedBlock, type PointTuple, boundsFor } from "./bounds.js";
+import { Bounds, ElementLike, PlacedBlock, type PointTuple, REFRESH_BLOCK_BOUNDS, boundsFor, translate } from "./bounds.js";
 import { roundedPolyline } from "./polyline.js";
 import { BLUE, resolveColor, type ColorRole } from "./colors.js";
 import {
@@ -128,6 +135,7 @@ export interface ExcalidrawSceneObject {
 }
 
 export class Scene {
+  #composition?: Composition;
   readonly #allocatedText = new WeakSet<ElementLike>();
   readonly #bindings: SceneBinding[] = [];
   readonly target: SceneTarget;
@@ -443,7 +451,113 @@ export class Scene {
     return new PlacedBlock(elements, boundsFor(elements));
   }
 
+  private get composition(): Composition {
+    return this.#composition ??= new Composition();
+  }
+
+  /** Wrap measured content in a fitted frame and expose only its named ports. */
+  module<P extends ModulePorts = {}>(id: string, body: PlacedBlock, options: ModuleOptions<P> = {}): ModuleBlock<P> {
+    this.requireLocal(body);
+    const ports = options.ports ?? {} as P;
+    for (const [name, port] of Object.entries(ports)) {
+      const child = port instanceof PortRef ? port.block : port;
+      if (name === "self" || !name.trim() || !(child instanceof PlacedBlock)
+        || !child.elements.length || !child.elements.every(e => body.elements.includes(e))) {
+        throw new Error(`Invalid port "${name}" on module "${id}". Use a child block and reserve self for the frame.`);
+      }
+    }
+    const frame = fitPanel(this, body, { x: 0, y: 0, ...options.frame });
+    const module = new ModuleBlock(id, frame, ports, options.overlay);
+    this.composition.modules.push(module);
+    return module;
+  }
+
+  svgComponent(iconId: string, options: SvgComponentOptions = {}): ModuleBlock<Record<string, PortRef>> {
+    const registry = this.resolveRegistry(options.registry ?? null);
+    const asset = registry.resolve(iconId);
+    const size = options.size ?? 64;
+    if (asset.mimeType !== "image/svg+xml" || !Number.isFinite(size) || size <= 0) {
+      throw new Error(`Expected an SVG with a positive size for "${iconId}".`);
+    }
+    const pins = { ...asset.ports, ...options.ports };
+    checkAssetPorts(pins, iconId);
+    const image = this.placeAsset(iconId, 0, 0, size, { ...options, registry });
+    const block = new PlacedBlock([image], boundsFor([image])).withBindingTarget(image);
+    const ports = Object.fromEntries(Object.entries(pins).map(([name, { side, u, v }]) =>
+      [name, new PortRef(block, { side, slot: side === "top" || side === "bottom" ? u : v })]));
+    const module = new ModuleBlock(iconId, block, ports);
+    this.composition.modules.push(module);
+    return module;
+  }
+
+  /** Align cards with their anchors after the outer row has moved both columns. */
+  calloutRail(items: CalloutItem[], options: CalloutRailOptions = {}): ModuleBlock<Record<string, PlacedBlock>> {
+    for (const { anchor, id, number } of items) {
+      if ((id ?? String(number)) === "self") throw new Error("Callout port self is reserved.");
+      if (anchor) this.requireLocal(anchor);
+    }
+    const rail = calloutRail(this, items, { ...options, connect: false });
+    const module = new ModuleBlock(options.idPrefix ?? "notes", rail.block, rail.cards);
+    this.composition.modules.push(module);
+    if (!items.some(item => item.anchor || item.anchorY !== undefined)) return module;
+    // The rail may itself move with an outer group. Retain only the offset
+    // introduced by the previous alignment, relative to that placement.
+    let offset = 0;
+    this.composition.alignRails.push(() => {
+      const floor = rail.block.bounds.top - offset;
+      let cursor = floor;
+      items.forEach((item, index) => {
+        const card = rail.cardList[index];
+        const center = item.anchorY ?? item.anchor?.bounds.centerY;
+        const top = center === undefined ? cursor : Math.max(cursor, center - card.bounds.height / 2);
+        translate(card, 0, top - card.bounds.top);
+        cursor = card.bounds.bottom + (options.minGap ?? 14);
+      });
+      module[REFRESH_BLOCK_BOUNDS]();
+      offset = rail.block.bounds.top - floor;
+    });
+    items.forEach(({ anchor }, index) => {
+      if (anchor && options.connect !== false) this.connect(anchor, rail.cardList[index], {
+        from: "right", to: "left", dashed: options.dashed ?? true, color: options.connectorColor ?? "#2563eb",
+        strokeWidth: options.strokeWidth ?? 1.5, bindings: options.bindings !== false && !!anchor.bindingTarget,
+      });
+    });
+    return module;
+  }
+
+  private requireLocal(block: PlacedBlock): void {
+    if (!block.elements.every(element => this.elements.includes(element))) {
+      throw new Error("The block must belong to the current scene.");
+    }
+  }
+
+  setRoot(root: PlacedBlock, options: { minGap?: number } = {}): void {
+    this.requireLocal(root);
+    const gap = options.minGap ?? 0;
+    if (!Number.isFinite(gap) || gap < 0) throw new Error("minGap must be finite and non-negative.");
+    this.composition.root = root;
+    this.composition.minGap = gap;
+  }
+
+  /** Defer routing until placement is complete. Native bindings are on by default. */
+  connect(source: ConnectionTarget, target: ConnectionTarget, options: ConnectOptions = {}): void {
+    this.requireLocal(source instanceof PortRef ? source.block : source);
+    this.requireLocal(target instanceof PortRef ? target.block : target);
+    this.composition.connect(source, target, options);
+  }
+
+  validate(): CompositionReport {
+    return this.composition.validate(this);
+  }
+
+  finalize(): CompositionReport {
+    const report = this.validate();
+    if (!report.ok) throw new Error(report.issues.map(i => `${i.code}: ${i.message}`).join("\n"));
+    return report;
+  }
+
   toObject(): ExcalidrawSceneObject {
+    if (this.#composition) this.finalize();
     return {
       type: "excalidraw",
       version: 2,

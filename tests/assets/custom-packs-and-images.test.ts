@@ -207,6 +207,19 @@ describe("AssetRegistry.fromDirectory, loadPack, merge, and fromConfig", () => {
     expect(isolated.resolve("ns:only_b").mimeType).toBe("image/png");
   });
 
+  it("loads normalized SVG pins from a lightweight manifest and rejects invalid edges", () => {
+    const dir = makeTempDir("draw-asset-pins-");
+    writeFileSync(join(dir, "package.svg"), SAMPLE_SVG);
+    const manifest = (u: number) => writeFileSync(join(dir, "manifest.json"), JSON.stringify({
+      assets: [{ id: "package", filename: "package.svg", ports: { send: { side: "right", u, v: 0.2 } } }],
+    }));
+    manifest(1);
+    const scene = new Scene({ assetRegistry: AssetRegistry.loadPack(dir) });
+    expect(scene.svgComponent("package").port("send").endpoint).toEqual({ side: "right", slot: 0.2 });
+    manifest(0.8);
+    expect(() => AssetRegistry.loadPack(dir)).toThrow(/send/);
+  });
+
   it("loads both manifest-backed packs and directory-only packs", () => {
     const football = AssetRegistry.loadPack(FOOTBALL_PACK_DIR, { pack: "football" });
     expect(football.ids()).toContain("player_jersey");

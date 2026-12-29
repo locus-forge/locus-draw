@@ -1,3 +1,4 @@
+import { checkAssetPorts, type AssetPorts } from "./ports.js";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -23,6 +24,7 @@ import {
 } from "./imageMime.js";
 
 export interface CustomAssetManifestItem {
+  ports?: AssetPorts;
   id: string;
   filename: string;
   name?: string;
@@ -68,6 +70,7 @@ export interface CustomAssetDescriptor {
 }
 
 export interface LoadedCustomPackAsset {
+  ports?: AssetPorts;
   id: string;
   filename: string;
   data: Buffer;
@@ -297,6 +300,7 @@ function loadCustomPackFromManifest(
       mimeType,
       group,
       name,
+      ports: item.ports,
       code: item.code ?? "",
       groupIndex: item.group_index ?? null,
       iconIndex: item.icon_index ?? null,
@@ -693,6 +697,10 @@ function parseCustomManifestItem(raw: unknown, context: string): CustomAssetMani
     id: item.id,
     filename: item.filename,
   };
+  if (item.ports !== undefined) {
+    checkAssetPorts(item.ports, context);
+    parsed.ports = item.ports;
+  }
   if (item.name !== undefined) parsed.name = requireString(item.name, `${context}.name`);
   if (item.group !== undefined) parsed.group = requireString(item.group, `${context}.group`);
   if (item.code !== undefined) parsed.code = requireString(item.code, `${context}.code`);

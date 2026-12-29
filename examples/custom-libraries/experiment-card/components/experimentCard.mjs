@@ -133,7 +133,8 @@ function assertResultPlane(plane, planeName) {
  * before mutating the scene, and returns a grouped `PlacedBlock` with
  * `.withBindingTarget(frame)` and optional semantic HTML inspector metadata.
  */
-export function experimentCard(scene, x, y, props) {
+export function experimentCard(scene, ...args) {
+  const [x, y, props] = args.length === 1 ? [0, 0, args[0]] : args;
   if (!props || typeof props !== "object") {
     throw new Error("experimentCard requires a props object.");
   }

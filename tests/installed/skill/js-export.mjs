@@ -139,6 +139,34 @@ const refused = join(root, "duplicate");
 execFileSync(process.execPath, [duplicate, refused], { stdio: "inherit" });
 await assert.rejects(access(refused), { code: "ENOENT" });
 
+// Rebuild from only the four sources a reader gets from the catalog.
+const composition = new URL("assets/examples/composition/", import.meta.resolve("@locus-forge/locus-draw/skill"));
+const booking = join(root, "booking");
+await mkdir(booking);
+for (const file of ["compose.mjs", "folders.mjs", "seat.mjs", "settings.mjs"]) {
+  await writeFile(join(booking, file), await readFile(new URL(file, composition)));
+}
+async function walkthrough(name, minutes) {
+  execFileSync(process.execPath, ["compose.mjs", name], { cwd: booking, stdio: "inherit" });
+  const { scene, diagnostics } = await readExport(join(booking, name));
+  assert.deepEqual(diagnostics, []);
+  const labels = scene.elements.map(e => e.text);
+  assert.ok(labels.includes(`holdMinutes = ${minutes}`));
+  assert.ok(labels.includes(`Hold for ${minutes} min`));
+  const arrows = scene.elements.filter(e => e.type === "arrow");
+  assert.equal(arrows.length, 6);
+  for (const arrow of arrows) {
+    for (const binding of [arrow.startBinding, arrow.endBinding]) {
+      const target = scene.elements.find(e => e.id === binding.elementId);
+      assert.ok(target.boundElements.some(ref => ref.id === arrow.id));
+    }
+  }
+}
+await walkthrough("original", 10);
+await writeFile(join(booking, "settings.mjs"), "export const holdMinutes = 15;\n");
+await walkthrough("changed", 15);
+await assert.rejects(access(join(booking, "out")), { code: "ENOENT" });
+
 const svgExample = new URL("assets/examples/svg-reuse/", import.meta.resolve("@locus-forge/locus-draw/skill"));
 const fragmentOutput = join(root, "svg-fragment");
 execFileSync(process.execPath, [
@@ -221,6 +249,26 @@ async function exerciseSource(page, heading) {
   assert.ok(code, "Missing JavaScript in " + heading);
   return code;
 }
+
+const stages = await run("stages", await exerciseSource("diagrams-js/layout.md", "Custom composition"));
+const handoff = stages.scene.elements.find(e => e.type === "arrow");
+assert.ok(handoff.startBinding && handoff.endBinding);
+const icons = await run("image-pin", `
+import { Scene, layout } from "@locus-forge/locus-draw";
+const scene = new Scene();
+const box = scene.svgComponent("arch_build_package_03-05", {
+  ports: { send: { side: "right", u: 1, v: 0.25 } },
+});
+const destination = layout.pill(scene, "Destination");
+scene.connect(box.port("send"), destination);
+scene.setRoot(layout.row([box, destination], { gap: 80 }));
+await scene.export(process.argv[2]);
+`);
+const image = icons.scene.elements.find(e => e.type === "image");
+const imageArrow = icons.scene.elements.find(e => e.type === "arrow");
+assert.equal(imageArrow.startBinding.elementId, image.id);
+assert.ok(image.boundElements.some(ref => ref.id === imageArrow.id));
+assert.ok(icons.scene.files[image.fileId]);
 
 const branches = await run("branches", await exerciseSource("diagrams-js/layout.md", "Split and rejoin two branches"));
 assert.deepEqual(branches.diagnostics, []);

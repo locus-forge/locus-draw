@@ -1,6 +1,6 @@
 ---
 name: locus-draw
-description: "Draw C4 architecture, UML classes, sequences, workflows, data models, charts, trees, and schedules in JavaScript. Create editable Excalidraw scenes, PNG or SVG images, and interactive HTML views. Reuse SVGs in scenes."
+description: "Draw C4, UML classes, sequences, workflows, data models, charts, trees and schedules in JavaScript. Export editable Excalidraw scenes, PNG, SVG and interactive HTML. Reuse SVGs."
 ---
 
 # Locus Draw
@@ -24,7 +24,7 @@ Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in th
 
 2. **Plan the composition before layout.** On a faithful redraw keep axes, groups, order, adjacency, conclusions and click targets. A style sample sets appearance only.
    Reconsider composition when the system or question changes. Keep explicit constraints. Never infer scope from repeated sample items.
-   Default to an open canvas for charts and diagrams. Readers can zoom and scroll the original. A preview sets no canvas width.
+   Default to an open canvas for charts and diagrams. Keep zoom and scroll. A preview sets no canvas width.
    Keep related facts and labels together. Use one view for a simple answer, connected regions for a long path or linked views for distinct questions.
    Follow the main path down, or right when clearer. Keep branches, returns and requested axes. Never pack cards into a grid to fit a screen.
    Use a sequence for message order, swimlanes for ownership, a branching flow for choices and a chart for quantities. Label calls from the actual caller and data by payload.
@@ -47,12 +47,12 @@ Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in th
    - **Result** JavaScript source plan, style and deliverables.
    - **Next** Go to 4. Seek agreement before losing required facts or changing scope.
 
-4. **Compose and build.** Run the `.mjs` module in the consuming project. Save each full-size original before making previews. Check for automatic credits before adding a caption.
+4. **Compose and build.** Run the `.mjs` module in the consuming project. Save full-size originals before previews. Check automatic credits before adding a caption.
    Keep symbols, guards and IDs. Measure the longest label. Omit redundant titles, page counts and frames that only name the host.
    - **Read** For new or substantially changed sources → [record the choice](references/explanations/index.md#source-record) → Add source comments.
    - **Read** For unfamiliar icons → [icon catalog](references/setup/icon-catalog.md) → Check known IDs before a narrow English search.
-   - **Read** For composition → [layout](references/diagrams-js/layout.md) → Measure and connect real handoffs.
-   - **Read** For shared components, changing data or JS over 150 nonblank lines → [module split](references/diagrams-js/modular-architecture.md) → Keep data and rendering separate.
+   - **Read** For [grouped cards](references/diagrams-js/layout.md) → Use `scene.module`, rows and columns. `scene.connect` routes after placement. Keep coordinates for spatial meaning.
+   - **Read** For modules, shared parts, changing data or JS over 150 nonblank lines → [module split](references/diagrams-js/modular-architecture.md) → Place, connect and export in one entry point.
    - **Read** Before promising a large PNG → [raster limits](references/composition-types/reader-checks.md#raster-export-limits) → Check dimensions and area at 1×.
    - **Result** Requested scenes, exports and build diagnostics.
    - **Next** Fix build faults in source and use a fresh output directory. Continue to 5 with the actual output.
