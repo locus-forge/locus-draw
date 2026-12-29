@@ -23,12 +23,12 @@ before sizing the drawing.
 | Follow one path through several detailed steps | Let one [open canvas](../explanations/output-formats.md#open-canvas) grow along the path. Give each region an entry and a visible handoff to the next. Leave room for local explanations. |
 | Switch questions or levels of detail | [Link views](#combine-views) when each adds something the other cannot show clearly. Repeat the name of the object or event where the reader leaves one view and enters the next. |
 
-One image can contain several regions. A README or chat preview may show
-the route while the full image supplies the labels. Link to the full image
-and tell readers where to start and what to zoom into. If they must read
-everything inline, design for the actual space available. Respect a fixed
-slide, print size or requested view count. Agree on any change to those
-constraints before splitting.
+Assume readers can zoom and scroll the saved original, even for a single
+PNG in a README. Let the canvas grow to keep explanations legible. Use
+the preview to show the route and point to the details in the original.
+For [presentation slides](../explanations/output-formats.md#presentation-slide)
+fit each slide into its frame. Respect explicit print sizes, inline-only
+requests and view counts. Agree on any change to those constraints first.
 
 For example, to explain how JavaScript produces a PNG, follow the module
 through the render call to the image. If readers also need to choose an
