@@ -2131,6 +2131,11 @@
           const sourceName = walkthroughPath ? disambiguatedFilename(downloadPrefix, sourcePath) : basenameOf(sourcePath);
           const source = makeDownloadControl("Source (.mjs)", sourcePath, sourceName);
           if (source) links.append(source);
+          for (const path of example.modulePaths || []) {
+            const name = basenameOf(path);
+            const moduleLink = makeDownloadControl(name, path, name);
+            if (moduleLink) links.append(moduleLink);
+          }
 
           if (walkthroughPath) {
             const wt = makeResourceControl("Walkthrough", walkthroughPath, {
@@ -2191,6 +2196,9 @@
           }
 
           card.append(renderInlineSourcePanel(sourcePath, "JavaScript source", gen, sourceName));
+          for (const path of example.modulePaths || []) {
+            card.append(renderInlineSourcePanel(path, basenameOf(path), gen, basenameOf(path)));
+          }
           const guidePanel = renderInlineGuidePanel([guide], walkthroughPath ? "Packaged reference" : "Example guide");
           if (guidePanel) card.append(guidePanel);
 

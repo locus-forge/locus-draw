@@ -11,6 +11,7 @@ Start with the choice you already know. For the complete workflow, follow
 | Prepare the project | [Install Draw](setup/installation.md) · [Resolve preferences](setup/settings.md) · [Find icons](setup/icon-catalog.md) |
 | Check the finished drawing | [Reader checks and export limits](composition-types/reader-checks.md) |
 | Compose or redraw a diagram | [Compose a scene](diagrams-js/authoring.md) · [Semantic templates](diagrams-js/semantic-templates.md) |
+| Assemble one PNG from several JavaScript files | [Compose a static drawing](diagrams-js/modular-architecture.md#compose-a-static-drawing) |
 | Position elements and connect them | [Layout and routing](diagrams-js/layout.md) · [Compact trees](diagrams-js/tree-authoring.md) · [Callouts](diagrams-js/callouts.md) |
 | Set appearance | [Fonts, cards and connectors](diagrams-js/style.md) |
 | Trace a request | [Sequence](diagrams-js/type-sequence.md) · [One dependency, two calls](diagrams-js/dependency-and-sequence.md#one-dependency-two-calls) |
