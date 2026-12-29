@@ -5,15 +5,20 @@ and any requested [visual forms](visual-forms.md) when changing the format.
 A file type is a separate constraint. Agree on any substitution before
 building. [Return to the guide](index.md).
 
-- [Open canvas](#open-canvas)
-- [Annotated slide](#annotated-slide)
-- [Slide deck](#slide-deck)
-- [Single image](#single-image)
+Save the full-size original of every image. By default readers can open,
+zoom and scroll it. A single PNG or SVG can extend well beyond the
+screen. A presentation slide has a fixed frame even when the request
+gives no pixel dimensions.
+
+- [Open canvas](#open-canvas) for charts and diagrams by default
+- [Presentation slide](#presentation-slide) for one fixed frame
+- [Slide deck](#slide-deck) for a series of fixed frames
+- [Single image](#single-image) for one still, including a large diagram
 - [Storyboard](#storyboard)
 
 ## Open canvas
 
-Use a continuous surface when readers can pan and zoom. Give them a clear
+Use a continuous surface for a connected explanation. Give readers a clear
 entry and landmarks. Let content determine the extent in both directions.
 
 **Title pattern** — How [parts] Work Together
@@ -31,16 +36,19 @@ Arrange seat booking on one open canvas for librarians. Start at the visitor's s
 **Check** — Can readers follow a line across regions and find its endpoint?
 A canvas that requires zooming cannot satisfy a fixed-page constraint.
 
-## Annotated slide
+<a id="annotated-slide"></a>
 
-Use one fixed page for one claim supported by a central visual. Use
-[callouts and leader lines](../diagrams-js/callouts.md#callouts-and-leader-lines)
-to connect each short explanation to its feature.
+## Presentation slide
+
+Use one fixed frame for one claim. Follow the presentation's aspect ratio
+and available space. If the material is too dense, move a complete point
+to another slide when allowed. Keep the conditions that make the claim
+true on the same slide. For an annotated slide, use [callouts and leader lines](../diagrams-js/callouts.md#callouts-and-leader-lines).
 
 **Title pattern** — Why [feature] Matters for [result]
 
 ```text
-Create one [aspect ratio] slide about [subject]. Lead with [claim]. Point callouts at [features]. Keep labels, arrowheads and callout endpoints clear at [viewing size].
+Create one [aspect ratio] presentation slide about [subject]. Show [claim] and its supporting evidence in one frame. Keep all required labels legible without zooming or scrolling.
 ```
 
 **Example** — Why a Highlighted Seat Still Needs Confirmation
@@ -49,14 +57,15 @@ Create one [aspect ratio] slide about [subject]. Lead with [claim]. Point callou
 Create one 16:9 kiosk slide. Explain that the visitor has selected A3 and still needs a hold. Point to the highlighted seat and the pending status. Keep all labels and endpoints readable at 1600 × 900 pixels.
 ```
 
-**Check** — Inspect the complete frame at presentation size. Is the aspect
-ratio correct? Do all labels fit and all leaders reach the right targets
-without clipping? Move supporting detail off the slide only if scope allows.
+**Check** — Inspect the entire slide at presentation size without zooming
+or scrolling. Is the aspect ratio correct? Do all labels fit and all
+leaders reach the right targets without clipping?
 
 ## Slide deck
 
 Use several slides when the audience needs an argument in stages. Outline
-the claims and conclusion first. Pick each slide's visual independently.
+the claims and conclusion first. Choose a visual for each claim and apply
+the [presentation slide](#presentation-slide) check to every frame.
 
 **Title pattern** — From [starting point] to [conclusion]
 
@@ -76,23 +85,25 @@ separate slide tool. Draw can supply the individual visuals.
 
 ## Single image
 
-Use one still for embedding, sharing or printing. Include the evidence
-needed to understand it without notes or interaction.
+One still can cover several connected regions. Keep the evidence on the
+image itself. Link a reduced preview to the original. Use a fixed reading
+size only for a slide or an explicit constraint such as a printed handout.
 
 **Title pattern** — How [subject] Affects [outcome]
 
 ```text
-Deliver one [file type] image of [subject] for [audience]. Show [essential relationship] in the picture itself. Include [required labels or key]. Check it at [reading size].
+Deliver one full-size [file type] image of [subject] for [audience]. Show [essential relationship] with [required labels or key]. Check the overview and read the details at normal zoom.
 ```
 
 **Example** — Why a Selection Can Still Fail
 
 ```text
-Deliver one PNG of the seat picker for a library handout. Show A3 selected locally while another visitor holds it in inventory. Label both states. Check the embedded image at 800 pixels wide.
+Deliver one PNG for a library guide. Show A3 selected on the kiosk while another visitor holds it in inventory. Label both states. Link the preview to the original so readers can zoom in and follow the hold request.
 ```
 
-**Check** — Can readers answer the question from the exported image alone?
-Hidden details and hover text are unavailable in a still.
+**Check** — Can readers reach the original from the preview and answer
+the question from the image alone? Hidden details and hover text are
+unavailable in a still.
 
 ## Storyboard
 

@@ -636,6 +636,12 @@ describe("sequence.interaction geometry", () => {
     expect(buildWarning?.message).toContain("1280px");
     expect(buildWarning?.message).toContain("message labels");
     expect(buildWarning?.message).toContain("note text");
+    expect(buildWarning?.hint).toMatch(/reading zoom/i);
+    expect(buildWarning?.hint).toMatch(/fixed width/i);
+
+    const open = inspectSceneQuality(result.scene);
+    expect(open.metrics.effectiveFontAtTargetWidth).toBe(12);
+    expect(open.findings.some(f => f.code === "EFFECTIVE_READABILITY_FLOOR")).toBe(false);
 
     // General quality check measures actual 13px messages and 12px notes against the fitted SVG
     // frame (not 17px headers) at 1280px and 728px, preserving metadata across toObject() and

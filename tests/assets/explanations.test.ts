@@ -32,6 +32,7 @@ describe("choosing an explanation in the Draw skill", () => {
     const steps = main.split("## Instructions\n")[1].split(/^\d+\. \*\*/m).slice(1);
     expect(steps).toHaveLength(5);
     expect(steps[0]).toContain("(references/explanations/index.md)");
+    expect(steps[1]).toContain("(references/explanations/output-formats.md#presentation-slide)");
     expect(steps[1]).toContain("(references/composition-types/view-conventions.md)");
     for (const route of ["composition-types/craft-flowchart", "diagrams-js/layout"]) {
       expect(read(`references/${route}.md`)).toContain("view-conventions.md#choose-the-reading-axis");
@@ -92,7 +93,7 @@ describe("choosing an explanation in the Draw skill", () => {
 
   it("links the same callout technique from slides, wireframes and anatomy", () => {
     for (const [page, heading] of [
-      ["output-formats", "Annotated slide"],
+      ["output-formats", "Presentation slide"],
       ["visual-forms", "UI wireframe"],
       ["reader-questions", "Object anatomy"],
     ]) {

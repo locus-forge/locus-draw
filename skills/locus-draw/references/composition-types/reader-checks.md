@@ -32,7 +32,11 @@ Before delivery, verify both tiers against the rendered PNG or HTML/SVG view at 
    - If the next forward step requires scanning unrelated rows, jumping across the page or doubling back, reposition the branch and retest. Keep a requested reading order.
    - At a decision, follow the result to the next actor. Stop if you have to jump to an earlier caller and guess the answer. Label the verdict or show the actual return.
    - For a change, trace the proposed route first. Check that the new handoff and the next action advance along the chosen axis. Hide the proposal and retrace the existing routes.
-3. **Scale & zoom inspection:** inspect fixed deliverables at exact target pixel width, or pan across every column/continuation of a growing canvas at reading zoom.
+3. **Reading scale:** check the route the recipient will actually use.
+   - Open each saved full-size original. For ordinary charts and diagrams, locate the start and major regions in the overview. Zoom in and scroll through each region. Do labels stay clear beside their targets? Can you follow each handoff?
+   - From a reduced preview, verify that readers can reach the original. Repair a missing link or a downscaled-only delivery.
+   - Read every presentation slide as a whole at presentation size without zooming or scrolling. Check other explicitly fixed outputs at the agreed display or print size.
+   - When reporting a width, say where it came from and what you checked there. A preview alone cannot establish full-size legibility.
 4. **Spatial & notation fidelity:** confirm requested orientation, boundaries, card roles, and language survived simplification.
    - For C4 components, compare the peer rectangles. Check for a shared width and height, no clipped text and no stretching to fill a branch. Exclude other roles and boundary frames.
 5. **Legend & annotation restraint:** verify every symbol/line style in the legend appears in the drawing and annotations do not mix direct leaders with numbered pin legends.
