@@ -188,15 +188,17 @@ describe('shared graph geometry', () => {
   it('measures nested area headers with explicit typography and retained Cyrillic advances', () => {
     const typography = { fontSize: 24, lineHeight: 1.25 };
     const boxes = new Map([['a', { x: 100, y: 150, width: 120, height: 80 }]]);
-    const child = areaGeometry('Название', [...boxes.values()], typography);
-    expect(child).toEqual({ x: 68, y: 68, width: 184, height: 194, text: 'Название', headerHeight: 58 });
+    const title = 'Абвгдеёж';
+    const child = areaGeometry(title, [...boxes.values()], typography);
+    expect(child).toEqual({ x: 68, y: 68, width: 184, height: 194, text: title, headerHeight: 58 });
     const areas = areaGeometries([
       { id: 'outer', nodeIds: [], title: 'Outer', typography },
-      { id: 'inner', parentId: 'outer', nodeIds: ['a'], title: 'Название', typography },
+      { id: 'inner', parentId: 'outer', nodeIds: ['a'], title, typography },
     ], boxes);
     expect(areas.get('inner')).toEqual(child);
     expect(areas.get('outer')).toEqual(areaGeometry('Outer', [child], typography));
-    expect(measureText('Название', 24)).toBeLessThan(140);
+    expect(measureText(title, 24)).toBeLessThan(140);
+    expect(measureText(title, 24, true)).toBeGreaterThan(child.width);
   });
 
   it('uses one constraint compiler for cycles, merged rows and stable original ordering', () => {

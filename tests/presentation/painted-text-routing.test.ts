@@ -257,7 +257,7 @@ describe('painted text obstacle bounds in grid corridors', () => {
   });
 
   it('forwards editorial-v5 typography advances to painted-text routing and layout checks', () => {
-    const v5Title = '«А»\u00A0'.repeat(15) + '№1\u00A0₽';
+    const v5Title = '«A»\u00A0'.repeat(15) + '№1\u00A0₽';
     const input = toDrawing({
       schemaVersion: 1,
       id: 'v5-painted-typography',

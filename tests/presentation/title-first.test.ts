@@ -7,7 +7,7 @@ import { createLayoutRuntime } from '../../src/graph-layout/engines-node.js';
 const profiles = ['editorial-v4', 'c4-modern-v2'] as const;
 const nodes: DiagramSource['nodes'] = [
   { id: 'act', label: 'Run the task build', body: 'Build a local project.' },
-  { id: 'server', label: 'Локальный сервер проверки исходных документов', technology: 'Node.js', tag: 'API', badge: 'Preview', status: 'proposed' },
+  { id: 'server', label: 'Local server for validating source documents', technology: 'Node.js', tag: 'API', badge: 'Preview', status: 'proposed' },
   { id: 'store', label: 'Archive', kind: 'store' },
   { id: 'gate', label: 'Approved?', kind: 'decision', badge: 'Review' },
   { id: 'file', label: 'Status report', kind: 'artifact' },

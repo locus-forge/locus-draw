@@ -28,10 +28,10 @@ afterEach(async () => {
 const report = async (name: string) => JSON.parse(await readFile(join(root, name, "diagnostics.json"), "utf8"));
 const render = (scene: Scene, name: string) => scene.export(join(root, name), { renderer: "resvg", svg: true });
 
-it("renders concurrent browserless PNG and outlined SVG exports with embedded fonts and concrete colors", async () => {
+it("renders concurrent browserless PNG and outlined SVG exports with embedded Latin and Cyrillic fonts and concrete colors", async () => {
   const s = new Scene({ seed: 1 });
   s.rect(0, 0, 220, 110, { roughness: 0, backgroundColor: "#fb923c" });
-  [2, 3, 5].forEach((family, i) => s.text(12, 5 + i * 30, "Язык ABC", { family, size: 18, color: "#000000" }));
+  [2, 3, 5].forEach((family, i) => s.text(12, 5 + i * 30, "ЖёЩя ABC", { family, size: 18, color: "#000000" }));
   const before = s.toJson();
   vi.stubEnv("CHROMIUM_PATH", join(root, "broken"));
   await Promise.all([render(s, "a"), render(s, "b")]);

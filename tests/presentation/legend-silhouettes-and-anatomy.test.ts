@@ -401,23 +401,25 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     const ruRef = validateDiagramSource({
       schemaVersion: 1,
       id: 'ru-c4-ref',
-      title: 'Стандартный C4 на русском',
+      title: 'Standard C4 with Russian stereotypes',
       profile: 'c4-reference-v1',
       language: 'ru',
       layout: { mode: 'auto' },
       page: { legend: { mode: 'auto', cardAnatomy: true } },
       nodes: [
-        { id: 'u', kind: 'person', label: 'Ученик', body: 'Проходит тесты.' },
-        { id: 'eu', kind: 'person', external: true, label: 'Гость', body: 'Внешний пользователь.' },
-        { id: 'sys', kind: 'system', label: 'Платформа', body: 'Внутренняя система.' },
-        { id: 'esys', kind: 'system', external: true, label: 'OpenRouter', body: 'Внешний провайдер LLM.' },
-        { id: 'api', kind: 'container', label: 'API шлюз', technology: 'Kotlin', body: 'Маршрутизация.' },
-        { id: 'mod', kind: 'component', label: 'Валидатор', body: 'Проверка схем.' },
-        { id: 'db', kind: 'store', label: 'Хранилище', technology: 'Room', body: 'База SQLite.' },
+        { id: 'u', kind: 'person', label: 'Learner', body: 'Takes quizzes.' },
+        { id: 'eu', kind: 'person', external: true, label: 'Guest', body: 'External user.' },
+        { id: 'sys', kind: 'system', label: 'Platform', body: 'Internal system.' },
+        { id: 'esys', kind: 'system', external: true, label: 'OpenRouter', body: 'External LLM provider.' },
+        { id: 'api', kind: 'container', label: 'API gateway', technology: 'Kotlin', body: 'Routes requests.' },
+        { id: 'mod', kind: 'component', label: 'Validator', body: 'Checks schemas.' },
+        { id: 'db', kind: 'store', label: 'Store', technology: 'Room', body: 'SQLite database.' },
       ],
     });
 
     const ruInput = toDrawing(ruRef);
+    // The locale changes the generated tags only. Author-supplied text stays intact.
+    expect(ruInput.nodes.map((n) => n.label)).toEqual(ruRef.nodes.map((n) => n.label));
     expect(ruInput.nodes.map((n) => [n.id, n.technical?.tag, n.technical?.type])).toEqual([
       ['u', '«человек»', 'Person'],
       ['eu', '«внешний человек»', 'Person'],
@@ -452,15 +454,15 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     const ruModern = toDrawing(validateDiagramSource({
       schemaVersion: 1,
       id: 'ru-c4-modern',
-      title: 'Современный C4 на русском',
+      title: 'Modern C4 with Russian metadata',
       profile: 'c4-modern-v2',
       language: 'ru',
       layout: { mode: 'auto' },
       nodes: [
-        { id: 'u', kind: 'person', label: 'Ученик' },
-        { id: 'eu', kind: 'person', external: true, label: 'Гость' },
-        { id: 'db', kind: 'store', label: 'База', technology: 'SQLite' },
-        { id: 'd', kind: 'decision', label: 'В сети?' },
+        { id: 'u', kind: 'person', label: 'Learner' },
+        { id: 'eu', kind: 'person', external: true, label: 'Guest' },
+        { id: 'db', kind: 'store', label: 'Database', technology: 'SQLite' },
+        { id: 'd', kind: 'decision', label: 'Online?' },
       ],
     }));
     const modernBuilt = buildScene(ruModern, { runtime });
@@ -474,14 +476,14 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     const authoredTagsInput = toDrawing(validateDiagramSource({
       schemaVersion: 1,
       id: 'ru-c4-authored-tags',
-      title: 'Авторские теги C4',
+      title: 'Custom C4 tags',
       profile: 'c4-reference-v1',
       language: 'ru',
       layout: { mode: 'auto' },
       nodes: [
-        { id: 'c1', kind: 'component', tag: '«custom»', label: 'Свой тег' },
-        { id: 'c2', kind: 'component', tag: null, label: 'Без тега' },
-        { id: 'c3', kind: 'store', label: 'По умолчанию' },
+        { id: 'c1', kind: 'component', tag: '«custom»', label: 'Custom tag' },
+        { id: 'c2', kind: 'component', tag: null, label: 'No tag' },
+        { id: 'c3', kind: 'store', label: 'Default tag' },
       ],
     }));
     expect(authoredTagsInput.nodes.map((n) => n.technical?.tag)).toEqual(['«custom»', undefined, '«хранилище данных»']);
@@ -530,8 +532,8 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
       layout: { mode: 'auto' },
       page: { legend: { mode: 'auto', cardAnatomy: true } },
       nodes: [
-        { id: 'a', kind: 'component', size: 'compact', status: 'proposed', tag: 'T-1', technology: 'draft', label: 'Черновая задача' },
-        { id: 'b', kind: 'component', size: 'compact', status: 'unknown', tag: 'T-2', technology: 'tbd', label: 'Неясная задача' },
+        { id: 'a', kind: 'component', size: 'compact', status: 'proposed', tag: 'T-1', technology: 'draft', label: 'Draft task' },
+        { id: 'b', kind: 'component', size: 'compact', status: 'unknown', tag: 'T-2', technology: 'tbd', label: 'Task with unknown status' },
       ],
     }));
     const taskModel = drawingModel(taskInput);
@@ -833,7 +835,7 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     const taskBoard = validateDiagramSource({
       schemaVersion: 1,
       id: 'ru-task-chromium',
-      title: 'Компактные задачи с анатомией',
+      title: 'Compact tasks with a card anatomy legend',
       profile: 'task-card-v1',
       language: 'ru',
       layout: {
@@ -844,9 +846,9 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
         legend: { mode: 'auto', cardAnatomy: true },
       },
       nodes: [
-        { id: 't1', kind: 'component', size: 'compact', tone: 'caution', tag: 'T-240', technology: 'doing', label: 'Зачёт раунда ровно один раз', body: 'Исключает повторный зачёт.' },
-        { id: 't2', kind: 'component', size: 'compact', tone: 'positive', status: 'proposed', tag: 'T-264', technology: 'planned', label: 'Корпус оснований по Markdown', body: 'Набор контрпримеров.' },
-        { id: 't3', kind: 'component', size: 'compact', status: 'unknown', tag: 'T-265', technology: 'tbd', label: 'Контроль неясного статуса', body: 'Пунктирная рамка.' },
+        { id: 't1', kind: 'component', size: 'compact', tone: 'caution', tag: 'T-240', technology: 'doing', label: 'Count each round once', body: 'Prevents duplicate scores.' },
+        { id: 't2', kind: 'component', size: 'compact', tone: 'positive', status: 'proposed', tag: 'T-264', technology: 'planned', label: 'Markdown test corpus', body: 'Collects counterexamples.' },
+        { id: 't3', kind: 'component', size: 'compact', status: 'unknown', tag: 'T-265', technology: 'tbd', label: 'Check unknown status', body: 'Uses a dotted border.' },
       ],
     });
     const taskResult = await exportPresentation(taskBoard, { chromiumPath, style: 'default' });
@@ -860,7 +862,7 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     const c4Ru = validateDiagramSource({
       schemaVersion: 1,
       id: 'ru-c4-chromium',
-      title: 'Стандартный C4 с анатомией',
+      title: 'Standard C4 with a card anatomy legend',
       profile: 'c4-reference-v1',
       language: 'ru',
       layout: { mode: 'auto' },
@@ -868,13 +870,13 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
         legend: { mode: 'auto', cardAnatomy: true },
       },
       nodes: [
-        { id: 'u', kind: 'person', label: 'Пользователь', body: 'Выбирает тему.' },
-        { id: 'db', kind: 'store', label: 'Хранилище', technology: 'SQLite', body: 'Локальные данные.' },
-        { id: 'ext', kind: 'external', status: 'proposed', label: 'Внешний провайдер', body: 'Опциональный адаптер.' },
+        { id: 'u', kind: 'person', label: 'User', body: 'Selects a topic.' },
+        { id: 'db', kind: 'store', label: 'Store', technology: 'SQLite', body: 'Local data.' },
+        { id: 'ext', kind: 'external', status: 'proposed', label: 'External provider', body: 'Optional adapter.' },
       ],
       relations: [
-        { id: 'r1', from: 'u', to: 'db', kind: 'data', label: 'читает' },
-        { id: 'r2', from: 'db', to: 'ext', kind: 'dependency', label: 'опционально' },
+        { id: 'r1', from: 'u', to: 'db', kind: 'data', label: 'reads' },
+        { id: 'r2', from: 'db', to: 'ext', kind: 'dependency', label: 'optional' },
       ],
     });
     const c4Result = await exportPresentation(c4Ru, { chromiumPath, style: 'default' });

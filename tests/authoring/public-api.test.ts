@@ -176,16 +176,16 @@ describe("layout and geometry", () => {
     expect(imageElement?.x).toBeCloseTo(10 + (220 - 58) / 2);
   });
 
-  it("wraps handwritten Cyrillic bullets inside layout.node without overlap and starts bullets at the left margin by default", () => {
+  it("wraps handwritten bullets with a Cyrillic path inside layout.node without overlap and starts bullets at the left margin by default", () => {
     const scene = new Scene({ seed: 42, style: "handwritten", assetRegistry: AssetRegistry.bundled() });
     const card = layout.node(scene, {
       iconId: "etl_pipeline_dag",
-      title: "2. Батчинг и Files API",
+      title: "2. Batching with the Files API",
       width: 260,
       bullets: [
-        "batch_documents: <= 120 КБ / батч",
-        "core: 10 док. -> 29 файлов -> 25 батчей",
-        "Загрузка в /mnt/session/uploads/corpus",
+        "batch_documents: <= 120 KB per batch",
+        "core: 10 documents -> 29 files -> 25 batches",
+        "Upload corpus/ЖёЩя to the session folder",
       ],
     });
 
@@ -200,6 +200,8 @@ describe("layout and geometry", () => {
     expect(icon).toBeDefined();
     expect(title).toBeDefined();
     expect(bullets).toHaveLength(3);
+
+    expect(bullets[2].text).toContain("ЖёЩя");
 
     // Header layout: icon sits beside title, bullets start at the left card padding (full inner width).
     expect(Number(icon!.x)).toBeCloseTo(Number(frame.x) + 16, 4);
@@ -223,11 +225,11 @@ describe("layout and geometry", () => {
     const leftCol = layout.node(scene, {
       iconId: "news_document",
       iconLayout: "left-column",
-      title: "1. Корпус и нормализация",
+      title: "1. Normalize the corpus",
       width: 300,
       bullets: [
         "normalize_any: PDF -> Claude, DOCX -> text",
-        "Штамп [SOURCE: ...] в начале файла",
+        "Start each file with [SOURCE: ...]",
       ],
     });
     const frame = leftCol.elements[0];
@@ -249,7 +251,7 @@ describe("layout and geometry", () => {
       title: "Versioned Memory Store (Wiki)",
       bullets: [
         "entities/ (shared) + relations/, metrics/, open_questions/ (per-doc)",
-        "30-дневная история версий и откат · лимит 100 КБ на файл",
+        "30 days of version history and rollback · 100 KB per file",
       ],
     });
     const autoFrame = auto.elements[0];

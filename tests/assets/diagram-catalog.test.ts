@@ -209,7 +209,7 @@ describe("diagram catalog generation", () => {
     const html = readFileSync(join(REPO_ROOT, "docs/catalog/index.html"), "utf8");
     expect(html).toContain('<html lang="en">');
     expect(html).toContain("Locus Draw Diagram Catalog");
-    expect(html).not.toContain("Каталог диаграмм");
+    expect(html).not.toMatch(/\p{Script=Cyrillic}/u);
     const embeddedMatch = /<script type="application\/json" id="catalog-data">\s*([\s\S]*?)\s*<\/script>/.exec(html);
     expect(embeddedMatch).not.toBeNull();
     expect(embeddedMatch![1]).not.toContain("</script>");
@@ -298,7 +298,7 @@ describe("diagram catalog generation", () => {
     const html = readFileSync(outFile, "utf8");
     expect(html).toContain('<html lang="en">');
     expect(html).toContain("Locus Draw Diagram Catalog");
-    expect(html).not.toContain("Каталог диаграмм");
+    expect(html).not.toMatch(/\p{Script=Cyrillic}/u);
     expect(html).toContain("data:image/png;base64,");
     expect(html).toContain("compact-tree-open-leaf");
     expect(html).toContain("football-tactics");

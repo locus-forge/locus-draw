@@ -252,14 +252,14 @@ describe("buildBandFlowSpec — legend (S11)", () => {
     }
   });
 
-  it("localizes legend heading and entries deterministically for locale 'ru'", () => {
-    const ruSpec = spec({
+  function russianLegendSpec() {
+    return spec({
       locale: "ru",
       nodes: [
-        { id: "request", lane: "operator", stage: "intake", type: "actor", title: "Запрос", status: "added" },
-        { id: "check", lane: "workflow", stage: "intake", type: "decision", title: "Проверка", status: "changed" },
-        { id: "topic", lane: "workflow", stage: "prepare", type: "step", title: "Тема", status: "removed" },
-        { id: "explore", lane: "agents", stage: "run", type: "agent", title: "Агент", status: "risk" },
+        { id: "request", lane: "operator", stage: "intake", type: "actor", title: "Request", status: "added" },
+        { id: "check", lane: "workflow", stage: "intake", type: "decision", title: "Check", status: "changed" },
+        { id: "topic", lane: "workflow", stage: "prepare", type: "step", title: "Topic", status: "removed" },
+        { id: "explore", lane: "agents", stage: "run", type: "agent", title: "Agent", status: "risk" },
         { id: "journal", lane: "workflow", stage: "run", type: "artifact", title: "journal.ndjson" },
       ],
       edges: [
@@ -270,6 +270,10 @@ describe("buildBandFlowSpec — legend (S11)", () => {
         { from: "explore", to: "check", kind: "feedback" },
       ],
     });
+  }
+
+  it("localizes legend heading and entries deterministically for locale 'ru'", () => {
+    const ruSpec = russianLegendSpec();
     const first = buildBandFlowSpec(ruSpec);
     const second = buildBandFlowSpec(ruSpec);
     expect(first.ok, first.ok ? "" : JSON.stringify(first.diagnostics, null, 2)).toBe(true);
@@ -303,24 +307,7 @@ describe("buildBandFlowSpec — legend (S11)", () => {
   });
 
   it("keeps every Russian legend swatch and label inside the frame and non-overlapping on a narrow single-stage final band", () => {
-    const narrowRu = spec({
-      locale: "ru",
-      layout: { maxBandWidth: 800 },
-      nodes: [
-        { id: "request", lane: "operator", stage: "intake", type: "actor", title: "Запрос", status: "added" },
-        { id: "check", lane: "workflow", stage: "intake", type: "decision", title: "Проверка", status: "changed" },
-        { id: "topic", lane: "workflow", stage: "prepare", type: "step", title: "Тема", status: "removed" },
-        { id: "explore", lane: "agents", stage: "run", type: "agent", title: "Агент", status: "risk" },
-        { id: "journal", lane: "workflow", stage: "run", type: "artifact", title: "journal.ndjson" },
-      ],
-      edges: [
-        { from: "request", to: "check" },
-        { from: "check", to: "topic" },
-        { from: "topic", to: "explore" },
-        { from: "explore", to: "journal", kind: "provenance" },
-        { from: "explore", to: "check", kind: "feedback" },
-      ],
-    });
+    const narrowRu = { ...russianLegendSpec(), layout: { maxBandWidth: 800 } };
     const built = buildBandFlowSpec(narrowRu);
     expect(built.ok, built.ok ? "" : JSON.stringify(built.diagnostics, null, 2)).toBe(true);
     if (!built.ok) return;
