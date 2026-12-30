@@ -56,7 +56,7 @@ describe("rendered relation-label metrics", () => {
       131.8359375,
       8,
     );
-    expect(cascadiaTextWidth("е\u0308", 15)).toBeCloseTo(8.7890625, 8);
+    expect(cascadiaTextWidth("e\u0308", 15)).toBeCloseTo(8.7890625, 8);
   });
 
   it("allocates fresh labels and masks from their rendered font while preserving C4 Helvetica", () => {

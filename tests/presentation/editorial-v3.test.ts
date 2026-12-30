@@ -72,7 +72,7 @@ it('explains shared dashes in the exported page key and keeps native hatched sam
   const model = drawingModel(input);
   const legend = presentation.nativeLegend(model);
   expect(legend.roles.some(role => role.label?.includes('Акцент'))).toBe(true);
-  input.guide = { title: 'Ключ', scope: '', fillLabel: '', appearance: '', claims: '', orderHint: '',
+  input.guide = { title: 'Key', scope: '', fillLabel: '', appearance: '', claims: '', orderHint: '',
     roles: legend.roles as NonNullable<typeof input.guide>['roles'], relationKeys: legend.relations };
   const build = buildScene(input, { runtime: await createLayoutRuntime(), style: 'handwritten', handwrittenCardFill: 'hachure' });
   const heading = build.elements.find(e => e.id.endsWith(':legend:title:title'))!;

@@ -4,7 +4,7 @@ import { Scene } from "../../src/authoring/scene.js";
 import { toHtmlDocument, toHtmlFragment } from "../../src/html/index.js";
 import { buildViewerScript } from "../../src/html/viewerScript.js";
 
-function makeDashboardScene() {
+function makeDashboardScene({ nested = false } = {}) {
   const scene = new Scene({ target: "t3-html", seed: 42 });
   const rootRect = scene.rect(0, 0, 180, 64, { color: "#1d4ed8" });
   const rootText = scene.text(12, 16, "State Root", { size: 15, textRole: "title" });
@@ -36,6 +36,13 @@ function makeDashboardScene() {
       kindLabel: "Feature",
       statusLabel: "In Progress",
     });
+
+  if (nested) {
+    const leaf = scene.rect(480, 0, 180, 64);
+    scene.group([leaf]).withBindingTarget(leaf).withSemanticId({
+      kind: "node", id: "leaf", title: "Nested view", parentId: "viewer",
+    });
+  }
 
   const edgeArrow = scene.arrow([[180, 32], [240, 32]], { color: "#d97706" });
   scene.registerBinding({
@@ -309,7 +316,8 @@ describe("HTML viewer layout, initialSelection, headerMeta, locale, and structur
   });
 
   it("localizes built-in viewer strings for locale: 'ru' and preserves explicit lang override", () => {
-    const { artifact } = makeDashboardScene();
+    // A nested branch makes the fold-all control visible.
+    const { artifact } = makeDashboardScene({ nested: true });
     const ruDoc = toHtmlDocument(artifact, {
       target: "standalone",
       layout: "split-right",
@@ -317,16 +325,22 @@ describe("HTML viewer layout, initialSelection, headerMeta, locale, and structur
     });
     expect(ruDoc).toContain('<html lang="ru" data-ld-locale="ru">');
     expect(ruDoc).toContain('data-ld-locale="ru"');
-    expect(ruDoc).toContain("Тема: Авто");
-    expect(ruDoc).toContain("Вписать");
-    expect(ruDoc).toContain("Свернуть все ветки");
-    expect(ruDoc).toContain('placeholder="Поиск по объектам..."');
-    expect(ruDoc).toContain("Инспектор");
-    expect(ruDoc).toContain("Выберите узел или связь для просмотра подробностей.");
-    expect(ruDoc).toContain("Источники");
-    expect(ruDoc).toContain("Копировать");
-    expect(ruDoc).toContain("Добавлено");
-    expect(ruDoc).toContain("Риск");
+    // The viewer script includes both dictionaries regardless of the active locale.
+    const markup = (html: string) => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    const russian = markup(ruDoc);
+    expect(russian).toContain('title="Тема: Авто"');
+    expect(russian).toContain('title="Вписать в область"');
+    expect(russian).toContain('aria-label="Свернуть все ветки"');
+    expect(russian).toContain('placeholder="Поиск по объектам..."');
+    expect(russian).toContain(">Инспектор<");
+    expect(russian).toContain(">Выберите узел или связь для просмотра подробностей.<");
+    expect(russian).toContain(">Источники<");
+    expect(russian).toContain(">Копировать<");
+    expect(russian).toContain(">Добавлено<");
+    expect(russian).toContain(">Риск<");
+    const english = markup(toHtmlDocument(artifact, { target: "standalone", layout: "split-right" }));
+    expect(english).toContain('placeholder="Filter objects..."');
+    expect(english).not.toMatch(/\p{Script=Cyrillic}/u);
 
     const explicitLang = toHtmlDocument(artifact, {
       target: "t3",

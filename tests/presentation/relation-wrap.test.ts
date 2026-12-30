@@ -9,12 +9,12 @@ import { drawingModel } from '../../src/scene/input.js';
 
 let runtime: Awaited<ReturnType<typeof createLayoutRuntime>>;
 beforeAll(async () => { runtime = await createLayoutRuntime(); });
-const long = 'снимок; допущенная заявка', other = 'события и подтверждения';
+const long = 'snapshot; authorized request', other = 'events and confirmations';
 function pair(shape = 'orthogonal', labels = [long], gap: number | undefined = 128, vertical = false): DiagramSource {
   return {
-    schemaVersion: 1, language: 'ru', id: 'parcel-pair', title: 'Parcel dispatch', question: 'Where does the parcel go?', profile: 'c4-reference-v1',
-    nodes: [{ id: 'left', label: 'Заказы', technology: 'OrderService', body: 'Принимает заявку и хранит её состояние.' },
-      { id: 'right', label: 'Склад', technology: 'StockAdapter', body: 'Резервирует товар и подтверждает отгрузку.' }],
+    schemaVersion: 1, language: 'en', id: 'parcel-pair', title: 'Parcel dispatch', question: 'Where does the parcel go?', profile: 'c4-reference-v1',
+    nodes: [{ id: 'left', label: 'Orders', technology: 'OrderService', body: 'Accepts requests and tracks their status.' },
+      { id: 'right', label: 'Warehouse', technology: 'StockAdapter', body: 'Reserves stock and confirms shipment.' }],
     relations: labels.map((label, i) => ({ id: `flow${i}`, from: i ? 'right' : 'left', to: i ? 'left' : 'right', label,
       ...(shape === 'straight' && labels.length > 1 ? {ports: {
         from: {side: i ? 'left' : 'right', at: i ? 0.7 : 0.3},
@@ -53,7 +53,7 @@ it.each(['orthogonal', 'rounded', 'curved', 'straight'])('wraps before detouring
 });
 
 it.each(['orthogonal', 'curved'])('retains short, manual and wide %s labels from the problem table', shape => {
-  for (const [labels, gap] of [ [['заявка'], 128], [['снимок;\nдопущенная\nзаявка', 'события и\nподтверждения'], 128], [[long, other], 240]] as const) {
+  for (const [labels, gap] of [ [['request'], 128], [['snapshot;\nauthorized\nrequest', 'events and\nconfirmations'], 128], [[long, other], 240]] as const) {
     const scene = build(pair(shape, [...labels], gap)); assertDirect(scene, gap, [...labels]);
     expect(scene.elements.filter((e: any) => e.id.endsWith(':label')).map((e: any) => e.text)).toEqual(labels);
   }
@@ -129,17 +129,17 @@ it('admits only whole-word display wrapping, preserving its metrics across move 
   expect(inspectPresentation(input,JSON.parse(JSON.stringify(repaired))).valid).toBe(true);
   expect(reconcilePresentation(input,repaired,previous).status).not.toBe('refused');
   expect(inspectPresentation(input,previous).valid).toBe(true);
-  for(const copy of ['сни\nмок; допущенная заявка','снимок;\nдопущенная\nзаяв\nка','снимок;\nчужая заявка']) {
+  for(const copy of ['snap\nshot; authorized request','snapshot;\nauthorized\nrequ\nest','snapshot;\nforeign request']) {
     const forged=structuredClone(previous);Object.assign(label(forged),{text:copy,originalText:copy});
     expect(inspectPresentation(input,forged).valid).toBe(false);
   }
 });
 
 it('straightens the runtime parallel lane between cards of different heights', () => {
-  const source = pair('orthogonal', [long, 'события → Account'], 160);
+  const source = pair('orthogonal', [long, 'events → Account'], 160);
   source.nodes[0].body = 'Keeps the complete dispatch state and its pending reservations for every request.';
   source.nodes[1].body = '';
-  assertDirect(build(source), 160, [long, 'события → Account']);
+  assertDirect(build(source), 160, [long, 'events → Account']);
 });
 
 it('wraps editorial labels using the actual monospaced font metrics for every shape', () => {
@@ -150,7 +150,7 @@ it('wraps editorial labels using the actual monospaced font metrics for every sh
 });
 
 it('fits an editorial-v2 whole-word caption in the authored 144-unit gap while preserving v1', () => {
-  const text = 'Сформулированный запрос';
+  const text = 'Preauthorization inquiry';
   for (const profile of ['editorial-v1', 'editorial-v2'] as const) {
     const source = pair('orthogonal', [text], 144); source.profile = profile; source.accent = 'left';
     const original = structuredClone(source), input = toDrawing(source), scene = buildScene(input, {runtime});
@@ -170,7 +170,7 @@ it('fits an editorial-v2 whole-word caption in the authored 144-unit gap while p
       expect(arrow.points).toHaveLength(2);
       expect(arrow.points[0][1]).toBe(arrow.points[1][1]);
       expect(arrow.points[1][0]).toBeGreaterThan(arrow.points[0][0]);
-      expect(label.text).toBe('Сформулированный\nзапрос');
+      expect(label.text).toBe('Preauthorization\ninquiry');
       expect(label.fontSize).toBe(13); expect(label.fontFamily).toBe(2);
       expect(label.width).toBeLessThanOrEqual(136);
       const left: any = scene.layout.boxes.get('left'), right: any = scene.layout.boxes.get('right');
@@ -184,7 +184,7 @@ it('fits an editorial-v2 whole-word caption in the authored 144-unit gap while p
 });
 
 it('preserves editorial-v2 authored line breaks and reciprocal caption clearance', () => {
-  for (const labels of [['Сформулированный\nзапрос'], ['Сформулированный запрос', other]]) {
+  for (const labels of [['Preauthorization\ninquiry'], ['Preauthorization inquiry', other]]) {
     const source = pair('orthogonal', labels, 144); source.profile = 'editorial-v2'; source.accent = 'left';
     const scene = build(source);
     assertDirect(scene, 144, labels);
@@ -199,7 +199,7 @@ it('preserves editorial-v2 authored line breaks and reciprocal caption clearance
 it.each([['c4-reference-v1', 14], ['editorial-v1', 15], ['editorial-v2', 13]] as const)(
   'uses the effective %s caption font in automatic layout reservations', async (profile, fontSize) => {
     const {toLayoutRequest} = await import('../../src/presentation/autoLayout/shared.js');
-    const source = pair('orthogonal', ['Сформулированный запрос']); source.profile = profile;
+    const source = pair('orthogonal', ['Preauthorization inquiry']); source.profile = profile;
     if (profile !== 'c4-reference-v1') source.accent = 'left';
     source.layout = {mode: 'auto', direction: 'LR', hints: [{row: ['left', 'right']}]} as any;
     const original = structuredClone(source), input = toDrawing(source), scene = buildScene(input, {runtime});

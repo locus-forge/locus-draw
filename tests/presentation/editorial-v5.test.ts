@@ -368,11 +368,11 @@ it('defaults fit-title decision hexagons to 512 for Cyrillic and long titles whi
   expect(DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH).toBe(512);
   expect(presentation.DEFAULT_HEXAGON_FIT_TITLE_MAX_WIDTH).toBe(512);
 
-  // Realistic Russian decision titles:
-  // - cyrillicFit needs ~501 units (> 480 and <= 512, so it fits cleanly at the 512 default)
-  // - cyrillicOver needs ~542 units (> 512 and <= 560, so it caps at 512 by default and fits at 560 when raised)
-  const cyrillicFit = 'Достаточно ли ликвидности по сделке?';
-  const cyrillicOver = 'Пройдена ли проверка параметров сделки?';
+  // A full-em fallback for the Cyrillic prefix would push the first question past 512.
+  // The first question fits at 512, the second needs the next width tier.
+  const orderId = 'МСК-42';
+  const cyrillicFit = `Is there enough liquidity for order ${orderId}?`;
+  const cyrillicOver = `Did order ${orderId} pass every parameter check?`;
   const nodes: DiagramSource['nodes'] = [
     { id: 'fit512', kind: 'decision', label: cyrillicFit },
     { id: 'over512', kind: 'decision', label: cyrillicOver },
@@ -439,8 +439,8 @@ it('defaults fit-title decision hexagons to 512 for Cyrillic and long titles whi
   expect(v4Fitted.get('d')!.width).toBe(512);
   expect(nameText(v4Fitted.get('d')!)).toBe(cyrillicFit);
 
-  // c4-modern-v2 uses 24-unit titles, so a 28-char Cyrillic decision title (needs 490 units) quantizes to 512 on one line.
-  const modernCyrillicFit = 'Подтверждён ли лимит сделки?';
+  // The modern profile uses 24-unit titles. A shorter question fits on one line at 512.
+  const modernCyrillicFit = `Has the limit for ${orderId} been set?`;
   const modernFitted = measureCards({ ...source([{ id: 'd', kind: 'decision', label: modernCyrillicFit }], { mode: 'fit-title' }), profile: 'c4-modern-v2' });
   expect(modernFitted.get('d')!.width).toBe(512);
   expect(nameText(modernFitted.get('d')!)).toBe(modernCyrillicFit);
@@ -486,9 +486,9 @@ it('measures and wraps card body bullet lines cleanly without orphan bullets or 
 
   // Multi-line bullet bodies build and pass full presentation inspection across profiles.
   const bulletBody = [
-    '• Выделяет свёрнутые details и блоки кода',
-    '• Отделяет блочные формулы $$...$$ и TOC',
-    '• Разбирает списки, цитаты, таблицы и абзацы',
+    '• Extracts collapsed details and code blocks',
+    '• Separates display math $$...$$ and the TOC',
+    '• Parses lists, quotes, tables and paragraphs',
   ].join('\n');
   const shortBullets = '• Validates schema\n• Persists state\n• Emits events';
 
@@ -507,7 +507,7 @@ it('measures and wraps card body bullet lines cleanly without orphan bullets or 
       language: body === bulletBody ? 'ru' : 'en',
       nodes: [{
         id: 'step',
-        label: body === bulletBody ? 'Шаг 1 · Разбор Markdown на блоки' : 'Parse Markdown',
+        label: body === bulletBody ? 'Step 1 · Parse Markdown into blocks' : 'Parse Markdown',
         technology: 'Text.kt :: parseMarkdownBlocks()',
         body,
         size,

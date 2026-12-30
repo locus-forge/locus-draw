@@ -228,7 +228,8 @@ assert.ok((await readFile(join(root, "installed-html.html"), "utf8")).includes("
 
 // Exercise the archive's own WASM and fonts, even on a CI runner with Chrome.
 const staticScene = new Scene({ seed: 1 });
-staticScene.text(0, 0, "Reservation — Бронирование", { family: 5 });
+const fontSample = "Latin and Cyrillic — ЖёЩя";
+staticScene.text(0, 0, fontSample, { family: 5 });
 const staticPath = join(root, "static");
 await staticScene.export(staticPath, { renderer: "resvg", svg: true });
 const staticChecks = JSON.parse(await readFile(join(staticPath, "diagnostics.json"))).checks;
@@ -238,7 +239,7 @@ const staticPng = await readFile(join(staticPath, "scene.png"));
 assert.deepEqual([...staticPng.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
 assert.equal(staticPng.length, staticChecks.pngBytes);
 assert.match(await readFile(join(staticPath, "scene.svg"), "utf8"), /<path /);
-assert.equal(JSON.parse(await readFile(join(staticPath, "scene.excalidraw"))).elements[0].text, "Reservation — Бронирование");
+assert.equal(JSON.parse(await readFile(join(staticPath, "scene.excalidraw"))).elements[0].text, fontSample);
 
 // Execute the exercises exactly as shipped. No checkout files or catalog assets.
 async function exerciseSource(page, heading) {
