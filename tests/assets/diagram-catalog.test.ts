@@ -91,6 +91,8 @@ describe("diagram catalog generation", () => {
     for (const cat of catalog.categories) {
       expect(cat.readerQuestion.trim().length, `${cat.key} readerQuestion`).toBeGreaterThan(10);
       expect(cat.whenToUse.trim().length, `${cat.key} whenToUse`).toBeGreaterThan(10);
+      // The summary renders inline code and plain text, without a Markdown table parser.
+      expect(cat.whenToUse, cat.key).not.toMatch(/\|\s*:?-{3,}:?\s*\|/);
       expect(existsSync(join(REPO_ROOT, cat.primaryPngPath)), `${cat.key} primaryPngPath`).toBe(true);
       expect(cat.routes).toEqual(["js"]);
       for (const example of cat.examples) {

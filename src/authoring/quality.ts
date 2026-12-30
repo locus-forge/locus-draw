@@ -335,12 +335,12 @@ export function inspectSceneQuality(
   const primaryTexts = bodyTexts.filter((t) => {
     const fs = Number(t.fontSize ?? 14);
     const txt = String(t.text ?? "").trim();
-    if (fs < 13.5) return false;
+    if (fs < 13.5 || getElementMeta(t)?.sequenceText === "key") return false;
     if (/^\d+\/\d+/.test(txt)) return false;
     return txt.length > 0;
   });
 
-  // Authored sequence.interaction message (11-13px) and note (11-12px) labels are tagged
+  // Authored sequence.interaction message and note labels are tagged
   // explicitly via ElementSemanticMeta.sequenceText so unmarked diagrams keep generic behavior.
   const sequenceMessageTexts = texts.filter(
     (t) => getElementMeta(t)?.sequenceText === "message",

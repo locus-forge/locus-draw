@@ -5,32 +5,35 @@ description: "Draw C4, UML classes, sequences, workflows, data models, charts, t
 
 # Locus Draw
 
-Draw creates editable diagrams and slide images. Exclude UI runtimes, CAD, native decks and video.
-Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in the export. Save a copy before rebuilding.
+Draw editable diagrams and slide images. Exclude UI runtimes, CAD, native decks and video.
+Keep JavaScript (`.mjs`) for C4 and UML. Route requests for other source languages to their tools.
+Save manual scene edits separately before rebuilding.
 
 ## Instructions
 
-1. **Define the reader's task.** Preserve audience, language, notation, symbols, style, destination and format. Check prior diagrams, feedback, code, schemas, decisions and contracts.
-   For each explanation finish “After looking, the reader can explain …” and name the visible evidence. Identify a plausible wrong reading.
+1. **Define the reader's task.** Keep audience, language, notation, symbols, style, format and destination. Check previous diagrams, feedback, code, schemas, decisions and contracts.
+   Name the answer, visible evidence and a plausible wrong reading.
    For system behavior, trace a real input through its owners, conditions, state changes and returns. Separate proposed changes from working paths.
-   Flag missing required facts. Omit unknown optional facts. Never invent participants or connections to fill space. Ask only about gaps that change the result.
+   Flag required gaps. Omit unknown optional facts. Never invent participants or links. Ask only about gaps that change the result.
    - **Read** For lookup → [index](references/index.md) → Match `type-<slug>.md` to [installed](references/setup/installation.md#locate-the-installed-skill) sources, PNGs and README. Report gaps.
    - **Read** For an open question → [choose the explanation](references/explanations/index.md) → Resolve the question, form or medium that remains open.
    - **Read** For a named type or example → [diagram types](references/composition-types/index.md) → Keep its level. Find the minimal source and limits.
    - **Result** A supported answer per view and the evidence it needs.
-   - **Next** For retrieval or guidance, answer and stop without setup. Otherwise go to step 2. Limit previews to the requested sample. Leave reusable forms blank.
+   - **Next** For guidance or lookup, answer without setup and stop. Otherwise go to 2. Limit previews to the requested sample. Leave reusable forms blank.
 
 <a id="choose-the-diagram-type"></a>
 
 2. **Plan the composition before layout.** On a faithful redraw keep axes, groups, order, adjacency, conclusions and click targets. A style sample sets appearance only.
-   Reconsider composition when the system or question changes. Keep explicit constraints. Never infer scope from repeated sample items.
+   Reconsider layout if the question or system changes. Keep explicit constraints. Repetition does not set scope.
    Default to an open canvas for charts and diagrams. Keep zoom and scroll. A preview sets no canvas width.
-   Keep related facts and labels together. Use one view for a simple answer, connected regions for a long path or linked views for distinct questions.
+   Use one view for simple answers. Keep labels near their facts. Link regions for a long path and views for distinct questions.
    Follow the main path down, or right when clearer. Keep branches, returns and requested axes. Never pack cards into a grid to fit a screen.
-   Use a sequence for message order, swimlanes for ownership, a branching flow for choices and a chart for quantities. Label calls from the actual caller and data by payload.
+   Use swimlanes for ownership, branching flows for choices and charts for quantities. Label calls from the actual caller and data by payload.
    - **Read** For slides → [presentation slide](references/explanations/output-formats.md#presentation-slide) → Fit each in one frame without zoom or scrolling.
-   - **Read** For complex explanations, systems or processes → [view conventions](references/composition-types/view-conventions.md) → Choose regions, scale and links.
+   - **Read** For systems, processes or complex views → [view conventions](references/composition-types/view-conventions.md) → Choose regions, scale and links.
    - **Read** For a diagram → [type lookup](references/composition-types/index.md) → Choose the type and craft guide. Skip for free illustrations.
+   - **Read** For C4 → [C4 views and review](references/composition-types/c4-review.md) → Choose scope, reuse identities and show the key.
+   - **Read** For message order → [sequence](references/diagrams-js/type-sequence.md) → Use classic lifelines and keep guards visible.
    - **Read** For C4 components → [architecture](references/composition-types/craft-architecture.md#component-changes) → Use one rectangle size. Place the changed route first, then the alternatives.
    - **Read** For steps → [workflow cards](references/composition-types/craft-flowchart.md#ordinary-workflow-cards) → Measure each card. Show the condition at its branch.
    - **Read** For alternative designs → [compare variants](references/composition-types/compare-variants.md) → Hold the facts and explicit constraints fixed.
@@ -38,7 +41,7 @@ Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in th
    - **Next** Proceed to 3 or return to 1 for missing evidence.
 
 3. **Prepare the JavaScript source.** Run `npx --no-install locus-draw settings` in the consuming project once Draw is available.
-   Respect explicit style requests, then project and user settings. When neither sets the style, use `handwritten`.
+   Follow explicit style requests, then project and user settings. Otherwise use print for C4 and sequences, `handwritten` elsewhere.
    Save preferences only on request. For relevant libraries use `npx --no-install locus-draw library show <name> --json` and read `guidancePath` when present.
    Prefer trusted components, themes and packs. Discovery never authorizes importing untrusted modules.
    - **Read** When Draw is missing → [installation](references/setup/installation.md) → Resolve the package in the consuming project.
@@ -47,11 +50,11 @@ Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in th
    - **Result** JavaScript source plan, style and deliverables.
    - **Next** Go to 4. Seek agreement before losing required facts or changing scope.
 
-4. **Compose and build.** Run the `.mjs` module in the consuming project. Save full-size originals before previews. Check automatic credits before adding a caption.
-   Keep symbols, guards and IDs. Measure the longest label. Omit redundant titles, page counts and frames that only name the host.
-   - **Read** For new or substantially changed sources → [record the choice](references/explanations/index.md#source-record) → Add source comments.
+4. **Compose and build.** Run the module in the consuming project. Save originals before previews. Check automatic credits before adding a caption.
+   Keep symbols, guards and IDs. Measure the longest label. Omit repeated host titles and page counts.
+   - **Read** For new or revised sources → [record the choice](references/explanations/index.md#source-record) → Add source comments.
    - **Read** For unfamiliar icons → [icon catalog](references/setup/icon-catalog.md) → Check known IDs before a narrow English search.
-   - **Read** For [grouped cards](references/diagrams-js/layout.md) → Use `scene.module`, rows and columns. `scene.connect` routes after placement. Keep coordinates for spatial meaning.
+   - **Read** For grouped cards → [layout](references/diagrams-js/layout.md) → Use `scene.module`, rows and columns. `scene.connect` routes after placement.
    - **Read** For modules, shared parts, changing data or JS over 150 nonblank lines → [module split](references/diagrams-js/modular-architecture.md) → Place, connect and export in one entry point.
    - **Read** Before promising a large PNG → [raster limits](references/composition-types/reader-checks.md#raster-export-limits) → Check dimensions and area at 1×.
    - **Result** Requested scenes, exports and build diagnostics.
@@ -62,7 +65,7 @@ Keep the JavaScript module (`.mjs`) as the source. Manual scene edits stay in th
    - **Read** Before delivery → [reader checks](references/composition-types/reader-checks.md) → Apply the acceptance checks and resolve competing interpretations.
    - **Gate** For substantive explanations get a fresh reading when authorized. Collect visible evidence before revealing intent or sources. Then check all affected views and constraints.
    - **Result** A supported reading, actual checks and any untested step or unresolved ambiguity.
-   - **Next** Correct facts in 1, form in 2 or drawing in 4. Follow the stopping rules below. Deliver only the requested stage, with sources, outputs and rebuild command for final work.
+   - **Next** Repair facts in 1, form in 2 or drawing in 4. Follow the stop rules. Deliver only the requested stage. Include sources, outputs and rebuild command for final work.
 
 ## When to stop
 

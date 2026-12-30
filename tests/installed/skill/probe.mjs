@@ -222,6 +222,7 @@ for (const path of [
   'references/index.md',
   'references/explanations/index.md',
   'references/composition-types/index.md',
+  'references/composition-types/c4-review.md',
   'references/composition-types/view-conventions.md',
   'references/setup/icon-catalog.md',
   'references/diagrams-js/authoring.md',

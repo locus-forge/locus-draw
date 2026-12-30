@@ -44,6 +44,28 @@ describe("choosing an explanation in the Draw skill", () => {
     }
   });
 
+  it("routes C4 by scope while keeping general class and sequence requests independent", () => {
+    const entry = read("SKILL.md");
+    const lookup = read("references/composition-types/index.md");
+    const review = read("references/composition-types/c4-review.md");
+    const checks = read("references/composition-types/reader-checks.md");
+    expect(entry).toContain("(references/composition-types/c4-review.md)");
+    expect(entry).toContain("(references/diagrams-js/type-sequence.md)");
+    expect(lookup).toContain("(c4-review.md)");
+    expect(checks).toContain("(c4-review.md#review-the-export)");
+    for (const slug of ["c4-context", "c4-container", "c4-component", "uml-class", "sequence"]) {
+      expect(review).toContain(`(../diagrams-js/type-${slug}.md)`);
+    }
+    for (const page of ["introduction#common-diagramming-problems", "ai", "diagrams/checklist",
+      "diagrams/notation", "diagrams/code", "diagrams/dynamic"]) {
+      expect(review).toContain(`https://c4model.com/${page}`);
+    }
+    expect(review).toContain("Simon Brown");
+    expect(review).toContain("https://creativecommons.org/licenses/by/4.0/");
+    expect(read("references/diagrams-js/type-uml-class.md")).toMatch(/one named component/);
+    expect(read("references/diagrams-js/type-sequence.md")).toContain("(type-swimlane.md)");
+  });
+
   it("groups every reference under the single index and links the JavaScript authoring guides", () => {
     const entries = readdirSync(referencesRoot, { withFileTypes: true });
     expect(entries.filter(entry => entry.isFile()).map(entry => entry.name)).toEqual(["index.md"]);
