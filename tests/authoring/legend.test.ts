@@ -291,7 +291,7 @@ describe("layout.legend primitive", () => {
 
     const labels = [
       "WWWWWWWWWW",
-      "Поток / гейт",
+      "Flow / gate",
       "PASS → Engine ↘",
       "ЖШЩЫ ФЭЮЯ",
       "漢字漢字漢字漢字漢字",

@@ -9,10 +9,10 @@ import {snapshot, apply, moveNode, worldPoints} from './helpers.js';
 import type {DiagramSource} from '../../src/source/types.js';
 
 const source: DiagramSource = {schemaVersion:1,id:'parcel-history',title:'Parcel exchange',question:'Which parcel returns?',profile:'c4-reference-v1',
- nodes:[{id:'sender',label:'Заказы',technology:'OrderService',body:'Принимает заявку и хранит её состояние.'},
-  {id:'receiver',label:'Склад',technology:'StockAdapter',body:'Резервирует товар и подтверждает отгрузку.'}],
- relations:[{id:'outbound',from:'sender',to:'receiver',label:'снимок; допущенная заявка'},
-  {id:'inbound',from:'receiver',to:'sender',label:'события и подтверждения'}],
+ nodes:[{id:'sender',label:'Orders',technology:'OrderService',body:'Accepts requests and tracks their status.'},
+  {id:'receiver',label:'Warehouse',technology:'StockAdapter',body:'Reserves stock and confirms shipment.'}],
+ relations:[{id:'outbound',from:'sender',to:'receiver',label:'snapshot; authorized request'},
+  {id:'inbound',from:'receiver',to:'sender',label:'events and acknowledgments'}],
  layout:{mode:'grid',routing:'orthogonal',cells:{sender:[0,0],receiver:[0,1]},gap:[128,96]},page:{legend:false}};
 const arrows = (scene:any) => scene.elements.filter((e:any)=>e.type==='arrow' && scene.geometry.autoRoutes[e.id]);
 const routes = (scene:any) => arrows(scene).map((e:any)=>[e.id,e.x,e.y,e.points,scene.geometry.autoRoutes[e.id],scene.geometry.labelAnchors[e.id]]);

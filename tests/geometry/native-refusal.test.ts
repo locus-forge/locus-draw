@@ -3,7 +3,8 @@ import {it,expect} from 'vitest';
 import {reconcilePresentation,inspectPresentation,measureRoute} from '../../src/geometry/index.js';
 import {apply,moveNode,worldPoints} from './helpers.js';
 
-// The preceding accepted frame and the fractional native frame captured in the viewer.
+// Both frames retain the captured routes and fractional endpoints. The translated
+// edge labels and masks use their English widths at the original centers.
 const fixture=JSON.parse(readFileSync(new URL('../fixtures/geometry/native-endpoint-refusal.json',import.meta.url),'utf8'));
 const id='lm:edge:order-flow:arrow';
 const arrow=(s:any)=>s.elements.find((e:any)=>e.id===id);

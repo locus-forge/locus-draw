@@ -17,9 +17,9 @@ describe('shared browser card calculation', () => {
     expect(fitText('one two three', { width: 60, size: 10, maxLines: 1, overflow: 'ellipsis' }).text).toBe('one two…');
   });
   it('uses native metrics with exact source and growing height, without reducing fonts', () => {
-    const title = 'ПреобразовательСверхДлинногоИдентификатора';
+    const title = 'ConverterForAnExceptionallyLongIdentifier';
     const card = fitCard({ id: 'native', title, width: 160, padding: 20, titleSize: 24, titleMinSize: 24,
-      titleMaxLines: Infinity, rows: [{ id: 'responsibility', text: 'Сохраняет каждый пункт и номер попытки', size: 20, minSize: 20 }],
+      titleMaxLines: Infinity, rows: [{ id: 'responsibility', text: 'Save each item and its attempt number', size: 20, minSize: 20 }],
       metrics: 'helvetica', lineHeight: 1.25, strict: true });
     expect(card.title?.source.text).toBe(title);
     expect(card.title?.fitted.text.replaceAll('\n', '')).toBe(title);
@@ -30,9 +30,9 @@ describe('shared browser card calculation', () => {
     expect(card.overflowed).toBe(false);
   });
   it('reports impossible widths and obeys explicit line height', () => {
-    expect(() => fitCard({ id: 'bad', title: 'Ш', width: 2, metrics: 'helvetica', strict: true })).toThrow(/strict/);
+    expect(() => fitCard({ id: 'bad', title: 'W', width: 2, metrics: 'helvetica', strict: true })).toThrow(/strict/);
     expect(() => fitCard({ id: 'bad', width: 0 })).toThrow(/positive/);
-    expect(fitText('А\nБ', { width: 100, size: 20, lineHeight: 1.25, metrics: 'helvetica' }).height).toBe(50);
+    expect(fitText('A\nB', { width: 100, size: 20, lineHeight: 1.25, metrics: 'helvetica' }).height).toBe(50);
   });
 
   it('measures and wraps per-row monospace (family: 3) accurately without clipping narrow glyphs', () => {
@@ -41,7 +41,7 @@ describe('shared browser card calculation', () => {
     expect(isMonospaceFamily(2)).toBe(false);
     expect(isMonospaceFamily(5)).toBe(false);
     expect(monospaceTextWidth('', 13)).toBe(0);
-    expect(monospaceTextWidth('е\u0308', 15)).toBeCloseTo(cascadiaTextWidth('е\u0308', 15) * 1.04 + 2, 8);
+    expect(monospaceTextWidth('e\u0308', 15)).toBeCloseTo(cascadiaTextWidth('e\u0308', 15) * 1.04 + 2, 8);
 
     // Narrow glyphs like i, l, 1, /, . take full fixed cells in monospace (much wider than Helvetica).
     const narrowSample = 'il1./:il1./:il1./:il1./:';

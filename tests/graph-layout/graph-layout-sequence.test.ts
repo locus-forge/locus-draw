@@ -102,12 +102,12 @@ describe('pure measured sequence geometry', () => {
   });
 
   it('retains authored Unicode, conditions and graphemes while applying current self-label wrapping', () => {
-    const label = '1. Передать состояние [готово]\r\nСемья 👩‍👩‍👧‍👦 é\nalpha-beta-gamma';
+    const label = '1. Synchronize ЖёЩяБгФй [ready]\r\nFamily 👩‍👩‍👧‍👦 é\nalpha-beta-gamma';
     const result = layoutSequence({ participants: [{ id: 'one', width: 120, height: 80 }],
       messages: [{ id: 'self', from: 'one', to: 'one', label }], wrapLabels: true, labelFontSize: 18 });
-    // Expected wrapping captured from the retained Map native-text implementation.
+    // Keep both overwide words split across two lines, with the emoji and accent intact.
     expect(result.messageLabels.get('self')).toEqual({
-      text: '1.\nПередат\nь\nсостоян\nие\n[готово]\nСемья\n👩‍👩‍👧‍👦\né\nalpha-\nbeta-\ngamma', centerX: 196,
+      text: '1.\nSynchron\nize\nЖёЩяБг\nФй\n[ready]\nFamily\n👩‍👩‍👧‍👦\né\nalpha-\nbeta-\ngamma', centerX: 196,
     });
     expect(result.messageGap).toBe(306);
     expect(result.messageTop).toBe(470);

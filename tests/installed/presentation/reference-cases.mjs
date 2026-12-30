@@ -114,8 +114,8 @@ export function verifyVisualReferences(api, runtime) {
   admit("same edge and node ID", i => {i.edges[0].id = "a"; i.layout.routes.a = i.layout.routes.e; delete i.layout.routes.e; i.layout.presentation.relations.a = i.layout.presentation.relations.e; delete i.layout.presentation.relations.e;});
   admit("all declared legend reference kinds", i => {i.page.legend.items.push({id: "edge", label: "Edge", sample: {relation: "e"}}, {id: "area", label: "Area", sample: {area: "area"}});});
   admit("URI characters and Unicode in all identity namespaces", i => {
-    i.id = "вид/~🙂";
-    i.nodes[0].id = "узел/~🙂"; i.edges[0].from = i.nodes[0].id;
+    i.id = "view-Δ/~🙂";
+    i.nodes[0].id = "node-β/~🙂"; i.edges[0].from = i.nodes[0].id;
     i.layout.positions[i.nodes[0].id] = i.layout.positions.a; delete i.layout.positions.a;
     i.layout.presentation.nodeSizes[i.nodes[0].id] = "normal"; delete i.layout.presentation.nodeSizes.a;
     i.layout.areas[0].nodeIds[0] = i.nodes[0].id; i.page.notes[0].below = i.nodes[0].id;

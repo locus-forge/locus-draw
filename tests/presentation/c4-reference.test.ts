@@ -27,78 +27,80 @@ import { apply, moveNode, snapshot } from '../geometry/helpers.js';
 
 const cloneSnapshot = (built: DrawSceneBuild): PresentationSnapshot => structuredClone(snapshot(built));
 
-const cyrillicQuizeSource = (): DiagramSource => validateDiagramSource({
+// Exercise mixed-script name placement with a Cyrillic user ID.
+const userName = 'Android user ЖЁ-42';
+const quizSourceWithCyrillicName = (): DiagramSource => validateDiagramSource({
   schemaVersion: 1,
-  id: 'quize-cyrillic-person-normal',
+  id: 'quiz-cyrillic-person-normal',
   language: 'ru',
   profile: 'c4-reference-v1',
-  title: 'Образец v2 · Архитектура (стандартный C4)',
-  question: 'Как выглядят роли, цвета, границы и связи в c4-reference-v1?',
+  title: 'Quiz app architecture · Standard C4',
+  question: 'How does c4-reference-v1 show roles, colors, boundaries and relationships?',
   layout: {
     mode: 'grid',
     cells: { user: [0, 0], app: [0, 1], engine: [0, 2], data: [1, 2], server: [0, 3] },
     gap: [150, 120],
   },
   areas: [
-    { id: 'device', title: 'На устройстве Android (Local-first v1)', nodes: ['app', 'engine', 'data'] },
+    { id: 'device', title: 'Android device (local-first v1)', nodes: ['app', 'engine', 'data'] },
   ],
   nodes: [
     {
       id: 'user',
       kind: 'person',
       size: 'normal',
-      label: 'Пользователь Android',
+      label: userName,
       technology: 'BYO-key',
-      body: 'Выбирает базу знаний, читает теорию и проходит адаптивные квизы.',
+      body: 'Selects a knowledge base, reads lessons and takes adaptive quizzes.',
     },
     {
       id: 'app',
       kind: 'container',
-      label: 'Приложение :app',
+      label: 'Application :app',
       technology: 'Kotlin · Compose',
-      body: 'Экраны обучения, читалка TeX без WebView, квиз и настройки.',
+      body: 'Shows lessons, TeX without a WebView, quizzes and settings.',
     },
     {
       id: 'engine',
       kind: 'container',
-      label: 'Доменное ядро :engine',
-      technology: 'Pure JVM · Порты',
-      body: 'Валидация вопросов, отбор тем, RoundSession и локальный агент.',
+      label: 'Domain core :engine',
+      technology: 'Pure JVM · Ports',
+      body: 'Validates questions, selects topics and runs RoundSession and the local agent.',
     },
     {
       id: 'data',
       kind: 'store',
-      label: 'Хранилище :data',
+      label: 'Storage :data',
       technology: 'Room v6 · Keystore',
-      body: 'Слои L1–L5: файлы, wiki-проза, кэш вопросов, прогресс и ключи.',
+      body: 'Stores files, wiki text, cached questions, progress and keys in L1–L5.',
     },
     {
       id: 'server',
       kind: 'external',
       status: 'proposed',
-      label: 'Будущий серверный шов',
+      label: 'Future server adapter',
       technology: 'RemoteWorkflowProvider',
-      body: 'Опциональный перенос генерации за портом без переписывания :app.',
+      body: 'Moves generation to a remote service without changing :app.',
     },
   ],
   relations: [
-    { id: 'r1', from: 'user', to: 'app', label: 'Учится и импортирует' },
-    { id: 'r2', from: 'app', to: 'engine', label: 'Сессия и агент' },
-    { id: 'r3', from: 'engine', to: 'data', kind: 'data', label: 'Читает и пишет L1–L5' },
-    { id: 'r4', from: 'engine', to: 'server', label: 'Будущий адаптер', line: 'dashed' },
+    { id: 'r1', from: 'user', to: 'app', label: 'Studies and imports' },
+    { id: 'r2', from: 'app', to: 'engine', label: 'Session and agent' },
+    { id: 'r3', from: 'engine', to: 'data', kind: 'data', label: 'Reads and writes L1–L5' },
+    { id: 'r4', from: 'engine', to: 'server', label: 'Future adapter', line: 'dashed' },
   ],
   page: {
     legend: {
       mode: 'declared',
-      title: 'Обозначения C4',
+      title: 'C4 legend',
       items: [
-        { id: 'person', label: 'Пользователь (Person)', sample: { node: 'user' } },
-        { id: 'container', label: 'Контейнер приложения', sample: { node: 'app' } },
-        { id: 'store', label: 'Хранилище на устройстве', sample: { node: 'data' } },
-        { id: 'external', label: 'Внешний / будущий шов', sample: { node: 'server' } },
-        { id: 'main', label: 'Основной поток', sample: { relation: 'r1' } },
-        { id: 'future', label: 'Будущий адаптер', sample: { relation: 'r4' } },
-        { id: 'boundary', label: 'Граница устройства', sample: { area: 'device' } },
+        { id: 'person', label: 'User (Person)', sample: { node: 'user' } },
+        { id: 'container', label: 'App container', sample: { node: 'app' } },
+        { id: 'store', label: 'On-device storage', sample: { node: 'data' } },
+        { id: 'external', label: 'Future external adapter', sample: { node: 'server' } },
+        { id: 'main', label: 'Main flow', sample: { relation: 'r1' } },
+        { id: 'future', label: 'Future adapter', sample: { relation: 'r4' } },
+        { id: 'boundary', label: 'Device boundary', sample: { area: 'device' } },
       ],
     },
   },
@@ -169,7 +171,7 @@ const fullC4ReferenceSource = (): DiagramSource => validateDiagramSource({
 describe('c4-reference-v1 canonical Person and reference entity set', () => {
   it('centers the C4 Person silhouette above text with zero glyphTextOverlaps on normal 264px Cyrillic cards', async () => {
     const runtime = await createLayoutRuntime();
-    const input = toDrawing(cyrillicQuizeSource());
+    const input = toDrawing(quizSourceWithCyrillicName());
     const built = buildScene(input, { runtime });
     const snap = snapshot(built);
 
@@ -202,7 +204,7 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
     const silhouetteBottom = Math.max(head.y + head.height!, shoulders.y + shoulders.height!);
     expect(tag.y).toBeGreaterThanOrEqual(silhouetteBottom + 8);
     expect(name.y).toBeGreaterThan(tag.y + tag.height!);
-    expect(name.text).toBe('Пользователь Android');
+    expect(name.text).toBe(userName);
     expect(tag.text).toBe('«человек»');
 
     // Also verifies Person works cleanly when tag is suppressed (tag: null) and for external Person.
@@ -211,10 +213,10 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
       id: 'person-no-tag-ext',
       language: 'ru',
       profile: 'c4-reference-v1',
-      title: 'Внешний пользователь без тега',
+      title: 'External user without a tag',
       layout: { mode: 'auto' },
       nodes: [
-        { id: 'extUser', kind: 'person', external: true, tag: null, label: 'Пользователь Android', body: 'Внешний клиент.' },
+        { id: 'extUser', kind: 'person', external: true, tag: null, label: userName, body: 'External client.' },
       ],
     }));
     const extBuilt = buildScene(noTagExternal, { runtime });
@@ -321,7 +323,7 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
 
   it('keeps handwritten + hachure Person cards and legend silhouettes valid across inspect and reconcile', async () => {
     const runtime = await createLayoutRuntime();
-    const input = toDrawing(cyrillicQuizeSource());
+    const input = toDrawing(quizSourceWithCyrillicName());
     const model = drawingModel(input);
     const built = buildScene(input, { runtime, style: 'handwritten', handwrittenCardFill: 'hachure' });
     const prev = cloneSnapshot(built);
@@ -373,7 +375,7 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
 
   it('renders the shipped C4 context and keeps person templates distinct across profiles', async () => {
     const runtime = await createLayoutRuntime();
-    for (const source of [fullC4ReferenceSource(), cyrillicQuizeSource()]) {
+    for (const source of [fullC4ReferenceSource(), quizSourceWithCyrillicName()]) {
       const input = toDrawing(source);
       const built = buildScene(input, { runtime });
       expect(inspectPresentation(input, snapshot(built))).toMatchObject({ valid: true, diagnostics: [] });
@@ -405,7 +407,7 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
 
   const chromiumPath = process.env.CHROMIUM_PATH ?? chromium.executablePath();
   it.skipIf(!existsSync(chromiumPath))('exports Cyrillic normal-width Person and full C4 reference set cleanly via Chromium restore and HTML/SVG', async () => {
-    const ruResult = await exportPresentation(cyrillicQuizeSource(), { chromiumPath, style: 'default' });
+    const ruResult = await exportPresentation(quizSourceWithCyrillicName(), { chromiumPath, style: 'default' });
     expect(ruResult.scene.type).toBe("excalidraw");
     expect(ruResult.checks.officialRestore).toBe(true);
     expect(ruResult.checks.pngBytes).toBeGreaterThan(1000);
@@ -415,7 +417,7 @@ describe('c4-reference-v1 canonical Person and reference entity set', () => {
 
     const ruHtml = renderSceneHtml(
       { toSnapshot: () => ruResult.scene } as Parameters<typeof renderSceneHtml>[0],
-      { title: 'Quize C4', theme: 'editorial', autoBindings: false },
+      { title: 'Quiz C4', theme: 'editorial', autoBindings: false },
     );
     expect(ruHtml.diagnostics).toEqual([]);
 

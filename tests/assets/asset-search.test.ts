@@ -358,8 +358,8 @@ describe("asset manifest compatibility", () => {
 
 describe("asset search normalization and scoring", () => {
   it("normalizes NFKC, case, separators, Unicode tokens, and whitespace", () => {
-    expect(normalizeAssetSearchText("  ＶＥＣＴＯＲ_DB/Поиск—42  ")).toBe(
-      "vector db поиск 42",
+    expect(normalizeAssetSearchText("  ＶＥＣＴＯＲ_DB/ЖЁ—42  ")).toBe(
+      "vector db жё 42",
     );
     expect(normalizeAssetSearchText("---")).toBe("");
   });
@@ -555,7 +555,14 @@ describe("asset search normalization and scoring", () => {
     )).toEqual([]);
   });
 
-  it("limits edit1 to same-script non-numeric tokens of at least five code points", () => {
+  it("matches non-Latin keywords after case folding", () => {
+    const asset = entry("unicode", { keywords: ["ЖЁ"] });
+    expect(searchOne("жё unmatched", asset).reasons).toEqual([
+      expect.objectContaining({ field: "keywords", query_term: "жё", matched_term: "жё", match: "exact" }),
+    ]);
+  });
+
+  it("limits edit1 to Latin tokens of at least five code points", () => {
     const latin = entry("edit-latin", {
       keywords: ["vector"],
     });
@@ -571,6 +578,7 @@ describe("asset search normalization and scoring", () => {
 
     const rejected = [
       {
+        // The second letter is Cyrillic, one edit away from the Latin keyword.
         query: "vеctor unmatched",
         asset: latin,
       },

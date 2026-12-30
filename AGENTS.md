@@ -2,8 +2,11 @@
 
 Draw builds editable Excalidraw scenes and images. Open [README.md](README.md)
 for product entry points and [docs/index.md](docs/index.md) for the guides and
-contracts. Keep JavaScript, TypeScript, packaged skill text and repository
-documentation in English.
+contracts. Use English for code, comments, documentation, packaged skill text,
+examples, diagram labels and test scenarios. Keep non-English text only as
+data required for localization, font metrics or language-specific tests.
+Preserve the original [catalog review evidence](catalog-review/README.md)
+and [frozen search queries](tests/fixtures/asset-search/v1/README.md).
 
 Read [the shared branch workflow](SKILL-CONTEXT.md) before creating a branch, integrating changes or removing merged branches.
 
