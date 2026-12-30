@@ -1,6 +1,6 @@
 # Architecture diagram craft
 
-Use this guide alongside [C4 composition and ownership](view-conventions.md#c4-composition-and-ownership) for [architecture](index.md#architecture), high-level system, and container/component views. Default to the shallowest C4 level (Context → Container → Component) that answers the reader's question.
+Use this guide alongside [C4 composition and ownership](view-conventions.md#c4-composition-and-ownership) for [architecture](index.md#architecture), high-level system, and container/component views. Use the [C4 guide](c4-review.md) to select the shallowest useful level, optional Code or a Dynamic scenario.
 
 Use one shape and one measured size for comparable components in a view.
 Keep [C4 roles and boundaries](view-conventions.md#c4-composition-and-ownership)
@@ -36,7 +36,7 @@ For a static inventory, show only documented dependencies. Skip the trace.
 ## Hard and structural rules
 
 - **Ground every unit in verified facts:** inspect workspace routes, entrypoints, configs, or runbooks before drawing. Never invent gateways, brokers, or stores to make a topology look symmetrical.
-- **Apply the deployability test on Container views:** *"Can I deploy, restart, or scale this independently?"* Yes = container or store node; no = internal code detail (omit or move to a Component view).
+- **Find runtime and storage boundaries.** Independent deployment is a clue. A client and server can ship together yet run separately. Include an owned database schema, file store or bucket even on shared infrastructure.
 - **Connect entities, never boundary frames:** draw relationships between the concrete actors, services, and stores inside or outside a dashed boundary, never to the boundary box itself.
 - **Keep static dependencies single-edge per pair where required:** in [strict `c4.container`](../diagrams-js/semantic-templates.md#c4container-internal-structure) (2–6 containers, ≤ 8 unique unordered relationships), merge request/reply into one dominant dependency and trace call order in a separate [sequence](index.md#sequence) view.
 - Keep labels legible against their backgrounds and follow the [standard C4 card conventions](../diagrams-js/style.md#standard-c4-cards).
@@ -46,7 +46,7 @@ For a static inventory, show only documented dependencies. Skip the trace.
 | Element in source or system | How to model it in an architecture view |
 | --- | --- |
 | **CDN / edge cache** | Edge/gateway node when routing or caching rules matter to the question; external dependency or omit otherwise. |
-| **Serverless functions** | Compute container (`service`): one node per independently deployed trigger/handler, or one grouped pool if deployed together. |
+| **Serverless functions** | Identify the execution boundary. A separately invoked function may be a container even when deployed with others. |
 | **Incoming webhooks (e.g. Stripe)** | External system node calling your webhook receiver endpoint or enqueuing onto your inbound queue. |
 | **SaaS observability / auth** | External system node (`System_Ext`); omit cross-cutting telemetry sinks unless observability is the subject. |
 | **Read replicas / DB shards** | Collapse into one cylindrical datastore unless the diagram specifically explains replica lag, failover, or shard routing. |
@@ -57,11 +57,11 @@ For a static inventory, show only documented dependencies. Skip the trace.
 
 - **Mediation smell check (ask, do not blindly ban):** pause when you see `queue -> queue` (`Kafka -> SQS`) or `gateway -> external SaaS` with no mediating worker or service—usually a consumer/adapter container is missing. Keep direct `CLI -> service`, explicit `CDC/outbox` streams, or real feedback cycles when the architecture genuinely works that way.
 - **Scope:** keep the handoffs needed to explain one question. Shorten descriptions that repeat link labels. Keep a shared component once, near its callers.
-- **Edge label grammar:** label every cross-boundary link in **1–4 words** with a source-perspective verb + object and known protocol (`Submits loan [HTTPS]`, `Appends events [Kafka]`), never vague `Uses` or `Data`.
+- **Label every link** with a specific action from the source. Include the known technology between containers (`Submits loan [HTTPS]`, `Appends events [Kafka]`), never vague `Uses` or `Data`.
 
 | Avoid | Prefer | Why |
 | --- | --- | --- |
-| `LoanValidator` class beside `Loan API` & `PostgreSQL` | Keep `LoanValidator` inside a Component view of `Loan API` | Mixes in-process classes with deployable containers. |
+| `LoanValidator` class beside `Loan API` & `PostgreSQL` | Show the owning component in `Loan API`. Open that component in Code for the class | Mixes in-process classes with deployable containers. |
 | `Kafka --> SQS` with no worker | `Kafka <-- Relay Worker --> SQS` *(if a worker bridges them)* | Surfaces the deployable unit that actually moves messages. |
 | `API --> Billing : Uses` | `API --> Billing : Captures charge [HTTPS]` | Names the concrete action and wire protocol. |
 | 6 arrows from every service to `Datadog` | One boundary/footer note: *"All containers emit OTLP traces to Datadog"* | Preserves primary topology without cross-cutting line clutter. |
@@ -71,6 +71,8 @@ For a static inventory, show only documented dependencies. Skip the trace.
 1. **Level consistency:** a Container view shows runtime units and stores in one system. A Component view shows responsibilities inside one container.
 2. **Check each relevant handoff:** verify the source, destination and effect. Show only documented inputs, calls, writes and returns.
 3. **Boundary clarity:** dashed boundaries name real runtime or ownership scopes (`Shop backend · one Node.js process`), and stores use cylinders near their writers.
-4. **Protocol & verb labels:** every cross-boundary arrow carries a concise action verb (and known protocol) clear of borders and sibling lines.
+4. **Protocol & verb labels:** show an action on each link. Give container links their technology or protocol. Leave transport detail out of a general context view.
 5. **Reading order:** start at the initiator and follow the main path without reversing. A return or retry needs a clear label and destination.
 6. **Contrast check:** relation text renders in crisp dark ink (`#000000` / `#0f172a`).
+
+Apply the [standalone review](c4-review.md#review-the-export) to the exported view and the series. Check the legend, grayscale and source evidence separately.

@@ -30,7 +30,8 @@ Each value has a `source` (`project`, `user` or `defaults`) and a profile `path`
 ## Apply the skill recommendations
 
 1. Follow an explicit style request first. Otherwise use the resolved `style` from the project or user profile.
-2. When `style.source` is `defaults`, use `handwritten` for the drawing. Pass `{ style: "handwritten" }` to `Scene` or as the second argument to `buildDiagramSpec`. Constructors do not read profiles.
+2. When `style.source` is `defaults`, use [print C4 cards](../diagrams-js/style.md#standard-c4-cards) and [classic sequences](../diagrams-js/type-sequence.md). For other drawings prefer `handwritten`.
+   Pass a requested or configured `{ style: "handwritten" }` to `Scene` or as the second argument to `buildDiagramSpec`. Constructors do not read profiles.
 3. Set [fonts and styling](../diagrams-js/style.md) before measuring the layout. Save preferences only when the user asks.
 
 ## Choose the scope and values

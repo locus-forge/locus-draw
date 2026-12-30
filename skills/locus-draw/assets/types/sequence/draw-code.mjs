@@ -2,7 +2,8 @@ import { buildDiagramSpec } from "@locus-forge/locus-draw";
 
 const spec = {
   template: "sequence.interaction",
-  title: "Reservation exchange",
+  presentation: "classic",
+  title: "Sequence · Reservation exchange",
   participants: [
     { id: "client", name: "Client" },
     { id: "reservation-api", name: "Reservation API" },
@@ -21,4 +22,7 @@ const spec = {
 const result = buildDiagramSpec(spec, { seed: 608 });
 if (!result.ok) throw new Error(JSON.stringify(result.diagnostics, null, 2));
 for (const diagnostic of result.diagnostics) console.warn(JSON.stringify(diagnostic));
+const { left, bottom, width } = result.scene.bounds();
+result.scene.text(left, bottom + 6, "API = application programming interface",
+  { width, align: "center", family: 2, size: 14, color: "#334155" });
 result.scene.write(process.argv[2] ?? "draw-code.excalidraw");

@@ -6,7 +6,7 @@ function text(x, y, width, value, size, color = "#141B22") {
   return scene.text(x, y, value, { width, size, color, align: "center", family: 2 });
 }
 
-text(0, 0, 1012, "Visitor permit service", 18);
+text(0, 0, 1080, "Permit Portal · C4 system context", 21);
 
 function personSilhouette(centerX, topY) {
   const head = scene.ellipse(centerX - 7, topY, 14, 14, { color: "#FFFFFF", strokeWidth: 1.4 });
@@ -25,28 +25,30 @@ function personSilhouette(centerX, topY) {
   return [head, shoulders];
 }
 
-function entity(id, name, role, x, y, width, height, fill, stroke) {
+function entity(id, name, role, summary, x, y, width, height, fill, stroke) {
   const frame = scene.rect(x, y, width, height, {
     color: stroke, backgroundColor: fill, roughness: 0, strokeWidth: 1, roundness: null,
   });
   frame.id = id;
-  const titleY = role === "person" ? 74 : 26;
+  const titleY = role === "person" ? 72 : 32;
   const texts = [
     text(x, y + 9, width, "«" + role + "»", 13, "#FFFFFF"),
     text(x, y + titleY, width, name, 18, "#FFFFFF"),
+    text(x, y + titleY + 28, width, summary, 15, "#FFFFFF"),
   ];
   const glyph = role === "person" ? personSilhouette(x + width / 2, y + 31) : [];
-  if (role === "system") {
-    texts.push(text(x, y + 64, width, "Processes visitor permit\nrequests", 15, "#FFFFFF"));
-  }
   const block = scene.group([frame, ...glyph, ...texts]).withBindingTarget(frame);
   return { id, block, bounds: block.bounds, texts };
 }
 
-const visitor = entity("visitor", "Visitor", "person", 0, 76, 110, 110, "#08427B", "#073B6F");
-const portal = entity("permit-portal", "Permit Portal", "system", 318, 76, 224, 110, "#1168BD", "#3C7FC0");
-const registry = entity("identity-registry", "Identity Registry", "external_system", 820, 40, 192, 62, "#576B7D", "#8A8A8A");
-const mail = entity("mail-relay", "Mail Relay", "external_system", 820, 160, 192, 62, "#576B7D", "#8A8A8A");
+const visitor = entity("visitor", "Visitor", "person", "Requests a permit",
+  0, 79, 158, 134, "#08427B", "#073B6F");
+const portal = entity("permit-portal", "Permit Portal", "system", "Processes visitor permit\nrequests",
+  364, 88, 222, 116, "#1168BD", "#3C7FC0");
+const registry = entity("identity-registry", "Identity Registry", "external_system", "Verifies visitor identity",
+  874, 42, 206, 90, "#576B7D", "#8A8A8A");
+const mail = entity("mail-relay", "Mail Relay", "external_system", "Delivers permit emails",
+  874, 160, 206, 90, "#576B7D", "#8A8A8A");
 const blocks = [visitor, portal, registry, mail];
 
 function link(id, source, target, caption, from = "right") {
@@ -58,16 +60,17 @@ function link(id, source, target, caption, from = "right") {
   const x = source.bounds.right;
   const width = target.bounds.left - x;
   const y = (points[0][1] + points.at(-1)[1]) / 2 - 32;
-  const label = text(x + 14, y, width - 28, caption, 13);
+  const label = text(x + 14, y, width - 28, caption, 14);
   return { id, from: source.id, to: target.id, points, label: { id: label.id, bounds: scene.bounds([label]) } };
 }
 
 const edges = [
   link("submit-details", visitor, portal, "Submits visitor details"),
   link("verify", portal, registry, "Requests identity verification", { side: "right", slot: 0.37 }),
-  link("send", portal, mail, "Sends the permit through", { side: "right", slot: 0.63 }),
+  link("send", portal, mail, "Requests permit delivery", { side: "right", slot: 0.63 }),
 ];
 
+text(0, 270, 1080, "Key   ·   Dark blue silhouette card = person   ·   Bright blue = system in scope   ·   Grey = external system   ·   Arrow = request to its recipient", 14);
 assertDiagramHealthy({ blocks, edges });
-assertNativeBindings(scene.elements);
+assertNativeBindings(scene.elements, { requireBoundArrows: true });
 scene.write(process.argv[2] ?? "draw-code.excalidraw");

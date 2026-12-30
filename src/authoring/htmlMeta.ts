@@ -13,7 +13,7 @@ export interface ElementSemanticMeta {
   kind?: "node" | "edge" | "area";
   title?: string;
   textRole?: ElementTextRole;
-  sequenceText?: "message" | "note";
+  sequenceText?: "message" | "note" | "key";
   sequenceContact?: true;
   secondaryEdge?: true;
 }

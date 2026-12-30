@@ -2,10 +2,10 @@
 title: Template vocabulary
 type: system-design
 status: active
-updated: "2026-12-27T22:00:46Z"
-source_commit: "ce678ceb80b7"
+updated: "2026-12-30T21:44:58Z"
+source_commit: "ed0f93f4d078"
 update_event: "user_request"
-context: "changes=XL files=654"
+context: "changes=XL files=48"
 description: "Names and allowed values for JavaScript diagram template fields."
 ---
 
@@ -31,6 +31,7 @@ field eligibility. In particular, status support is explicitly limited below.
 | `title` | heading of a diagram or card | root, `nodes[]`, `activities[]` |
 | `subtitle` | diagram subheading, one line below `title` | `flow.band` root |
 | `palette` | named color scheme | all templates |
+| `presentation` | sequence layout and message conventions | `sequence.interaction` root |
 | `legend` | automatic legend mode: `auto` \| `none` | `flow.band` root |
 | `locale` | language for generated legend labels: `en` \| `ru` | `flow.band` root |
 | `layout` | container of author-controlled layout settings | `flow.band` root |
@@ -70,6 +71,10 @@ Add any new exception to this table in the same change as the field.
 
 | Term | Concept | Surfaces |
 |---|---|---|
+| `classic` | compact lifelines with explicit message marks | `sequence.interaction` presentation |
+| `call` | synchronous operation, the default message kind | `messages[].kind` |
+| `return` | result sent back to the caller | `messages[].kind` |
+| `async` | send without waiting for a reply | `messages[].kind` in classic presentation |
 | `actor` | participant external to the system | `nodes[].type` |
 | `agent` | agent or executor session | `nodes[].type` |
 | `artifact` | file or record produced by work | `nodes[].type` |

@@ -2,10 +2,10 @@
 title: "Sequence"
 type: guide
 status: active
-updated: "2026-12-27T21:54:16Z"
-source_commit: "ce678ceb80b7"
+updated: "2026-12-30T21:41:05Z"
+source_commit: "ed0f93f4d078"
 update_event: "user_request"
-context: "changes=XL files=629"
+context: "changes=XL files=47"
 description: "Who calls whom and which response returns first? Calls and responses between named participants."
 ---
 
@@ -19,9 +19,18 @@ Who calls whom and which response returns first? Calls and responses between nam
 
 [Source](../../../skills/locus-draw/assets/types/sequence/draw-code.mjs) · [Scene](../../../skills/locus-draw/assets/types/sequence/draw-code.excalidraw) · [PNG](../../../skills/locus-draw/assets/types/sequence/draw-code.png) · [Reference](../../../skills/locus-draw/references/diagrams-js/type-sequence.md)
 
-Follow the short open tips to Inventory. The hold and confirmation
-exchanges have separate strokes on its lifeline. Each dashed reply leads
-back to Reservation API.
+Follow the solid calls and dashed replies. Reservation API asks Inventory
+to hold the seat, receives the token and sends it back to confirm the hold.
+Only Reservation API replies to Client. Check the key on the exported image.
+At 500 px wide the example's 15 px message labels display at about 12 px.
+At 320 px they fall below 8 px. Link a narrow preview to the original.
+
+The [classic sequence reference](../../../skills/locus-draw/references/diagrams-js/type-sequence.md)
+also shows a guarded asynchronous send with an open tip. The
+[shared-data exercise](../../../skills/locus-draw/references/diagrams-js/dependency-and-sequence.md)
+builds separate confirmation and cancellation scenarios. It rejects a call
+that skips Reservation API. For a longer trace, try
+[twenty messages on one canvas](../../../skills/locus-draw/references/diagrams-js/dependency-and-sequence.md#twenty-messages-on-one-canvas).
 
 ## JavaScript build
 
@@ -41,14 +50,15 @@ Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/sequence/draw-cod
 | Lines | What they do |
 | --- | --- |
 | 1 | Imports the strict template builder. |
-| 3–6 | Opens a sequence spec with its template, title, and participant list. |
-| 7–10 | Declares Client, Reservation API and Inventory in the required left-to-right order. |
-| 11–12 | Starts the chronological list with the client request to Reservation API. |
-| 13 | Adds the call from Reservation API to Inventory to hold a seat. |
-| 14 | Returns the hold token from Inventory to Reservation API. |
-| 15 | Calls Inventory again with the token to confirm the hold. |
-| 16 | Returns confirmation to Reservation API. |
-| 17 | Returns the reservation number to the original Client. |
-| 18–19 | Ends the ordered trace and closes the spec. |
-| 21–22 | Builds with a fixed seed and stops with the returned diagnostics if the spec fails. |
-| 23–24 | Prints any diagnostics from a successful build and saves the scene. |
+| 3–7 | Selects the classic presentation and names the exchange. The template owns the spacing, print labels, lifelines and key. |
+| 8–11 | Declares Client, Reservation API and Inventory in left-to-right order. |
+| 12–13 | Starts the sequence with the client request to Reservation API. |
+| 14 | Calls Inventory from Reservation API to hold a seat. |
+| 15 | Returns the hold token to Reservation API. |
+| 16 | Calls Inventory again with that token to confirm the hold. |
+| 17 | Returns confirmation to Reservation API. |
+| 18 | Returns the reservation number to Client. |
+| 19–20 | Ends the ordered trace and closes the spec. |
+| 22–23 | Builds with a fixed seed and stops with diagnostics on failure. |
+| 24 | Prints any warnings. |
+| 25–28 | Spells out API below the generated key using the measured scene bounds, then saves the editable scene. |
