@@ -27,7 +27,7 @@ function cylinder(x, y, width, height) {
 }
 
 function container(id, name, tech, summary, x, width, store = false) {
-  const height = store || summary.includes("\n") ? 132 : 114;
+  const height = 132;
   const y = 177 - height / 2;
   const hidden = { color: "transparent", backgroundColor: "transparent", roughness: 0 };
   const frame = scene.rect(x, y, width, height, store ? hidden : blue);
@@ -45,7 +45,7 @@ function container(id, name, tech, summary, x, width, store = false) {
 }
 
 const web = container("reader-web", "Reader Web", "React", "Provides the loan request\ninterface", 20, 224);
-const api = container("loan-api", "Loan API", "Node.js", "Handles loan requests", 430, 198);
+const api = container("loan-api", "Loan API", "Node.js", "Handles loan requests", 417, 224);
 const store = container("loan-store", "Loan Store", "PostgreSQL", "Persists loan records", 816, 196, true);
 const blocks = [web, api, store];
 

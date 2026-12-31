@@ -337,6 +337,7 @@ export function inspectSceneQuality(
     const txt = String(t.text ?? "").trim();
     if (fs < 13.5 || getElementMeta(t)?.sequenceText === "key") return false;
     if (/^\d+\/\d+/.test(txt)) return false;
+    if (!isInsideCardRect(t, cardRects) && isLegendOrGlossaryText(txt)) return false;
     return txt.length > 0;
   });
 
@@ -719,4 +720,26 @@ export function inspectSceneQuality(
     },
     findings,
   };
+}
+
+function isInsideCardRect(
+  textEl: Record<string, unknown>,
+  cardRects: Record<string, unknown>[],
+): boolean {
+  const cx = Number(textEl.x ?? 0) + Number(textEl.width ?? 0) / 2;
+  const cy = Number(textEl.y ?? 0) + Number(textEl.height ?? 0) / 2;
+  return cardRects.some((r) => {
+    const rx = Number(r.x ?? 0);
+    const ry = Number(r.y ?? 0);
+    const rw = Number(r.width ?? 0);
+    const rh = Number(r.height ?? 0);
+    return cx >= rx && cx <= rx + rw && cy >= ry && cy <= ry + rh;
+  });
+}
+
+function isLegendOrGlossaryText(txt: string): boolean {
+  if (/^Key\s*·/i.test(txt)) return true;
+  if (/\bVertical dashes\s*=\s*lifeline\b/i.test(txt)) return true;
+  const entries = txt.split(/[·\n]/).map((part) => part.trim()).filter(Boolean);
+  return entries.length > 0 && entries.every((entry) => /^[A-Z][A-Z0-9/+.-]{1,11}\s*=\s*\S/.test(entry));
 }

@@ -92,10 +92,22 @@ describe("classic sequence presentation", () => {
 
   it("keeps the key out of the node word budget without hiding long labels", () => {
     const { scene } = build();
-    const findings = () => inspectSceneQuality(scene).findings.map(({ code }) => code);
+    const findings = (input: Parameters<typeof inspectSceneQuality>[0] = scene) =>
+      inspectSceneQuality(input).findings.map(({ code }) => code);
     expect(findings()).not.toContain("LABEL_WORD_BUDGET");
+    expect(findings(JSON.parse(scene.toJson()))).not.toContain("LABEL_WORD_BUDGET");
+    const callLess = build({
+      ...trace,
+      messages: [
+        { id: "r1", from: "api", to: "client", label: "Status payload", kind: "return" },
+        { id: "a1", from: "stock", to: "client", label: "Publish event", kind: "async" },
+      ],
+      phases: [],
+    });
+    expect(findings(JSON.parse(callLess.scene.toJson()))).not.toContain("LABEL_WORD_BUDGET");
     scene.text(10, scene.bounds().bottom + 30, "An extra long and repetitive label that should still be reviewed", { size: 16 });
     expect(findings()).toContain("LABEL_WORD_BUDGET");
+    expect(findings(JSON.parse(scene.toJson()))).toContain("LABEL_WORD_BUDGET");
   });
 
   it("honors handwritten style without changing arrow meanings", () => {

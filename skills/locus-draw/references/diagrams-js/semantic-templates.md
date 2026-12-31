@@ -85,6 +85,9 @@ Allowed fields and limits:
 - C4 strings are trimmed and length-limited; unlike sequence and swimlane, this
   v1 schema does not add a single-line-only check. Still use short phrases so
   the result stays readable.
+- No automatic legend, C4 stereotypes or external collaborators are rendered;
+  append a visible key below `result.scene.bounds()` via `result.scene.text(...)`
+  for standalone exports, or compose standard C4 views manually with `Scene`.
 
 Minimal valid object for your JavaScript source:
 
@@ -181,7 +184,7 @@ const spec = {
       "id": "result",
       "from": "workflow",
       "to": "operator",
-      "label": "return findings",
+      "label": "Review findings",
       "kind": "return"
     }
   ],

@@ -14,11 +14,16 @@ Use a [C4 container diagram](type-c4-container.md) for service responsibilities 
 import { Scene } from "@locus-forge/locus-draw";
 
 const scene = new Scene();
-scene.rect(0, 0, 208, 88);
-scene.text(12, 14, "Zone A · vm-a\nOrders API v2.4.1\ninstance 1");
-scene.rect(300, 0, 208, 88);
-scene.text(312, 14, "Zone B · vm-b\nOrders API v2.4.1\ninstance 2");
-scene.arrow([[208, 44], [300, 44]]);
+const type = { family: 2, align: "center", size: 14, color: "#111111" };
+scene.text(0, 0, "Orders API · Deployment", { ...type, width: 560, size: 18 });
+scene.rect(0, 36, 208, 88);
+scene.text(12, 50, "Zone A · vm-a\nOrders API v2.4.1\ninstance 1", { family: 2, size: 14 });
+scene.rect(352, 36, 208, 88);
+scene.text(364, 50, "Zone B · vm-b\nOrders API v2.4.1\ninstance 2", { family: 2, size: 14 });
+scene.arrow([[208, 80], [352, 80]]);
+scene.text(208, 52, "Replicates on :8443", { ...type, width: 144 });
+scene.text(0, 144, "Key · Box = host instance · Arrow = replication port · API = application programming interface",
+  { ...type, width: 560 });
 scene.write("diagram.excalidraw");
 ```
 

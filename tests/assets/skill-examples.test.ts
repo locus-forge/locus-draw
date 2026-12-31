@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 import { matches } from "../../scripts/check-skill-examples.mjs";
+import { inspectSceneQuality } from "../../src/index.js";
 
 const asset = (file: string) => readFileSync("skills/locus-draw/assets/types/" + file);
 
@@ -35,6 +36,20 @@ describe("rebuilt skill examples", () => {
 });
 
 describe("C4 visual grammar in JavaScript", () => {
+  it("keeps peer application containers equal in size", () => {
+    const { elements } = JSON.parse(asset("c4-container/draw-code.excalidraw").toString());
+    const [web, api] = ["reader-web", "loan-api"].map(id => elements.find((e: { id: string }) => e.id === id));
+    expect(api).toMatchObject({ type: "rectangle", roundness: null, width: web.width, height: web.height });
+  });
+
+  it("keeps shipped C4 and sequence keys free of LABEL_WORD_BUDGET warnings", () => {
+    for (const kind of ["c4-context", "c4-container", "c4-component", "sequence"]) {
+      const scene = JSON.parse(asset(`${kind}/draw-code.excalidraw`).toString());
+      const codes = inspectSceneQuality(scene).findings.map(({ code }) => code);
+      expect(codes, kind).not.toContain("LABEL_WORD_BUDGET");
+    }
+  });
+
   it("keeps peer components equal and in delivery order", () => {
     const { elements } = JSON.parse(asset("c4-component/draw-code.excalidraw").toString());
     const ids = ["job-input", "message-formatter", "delivery-adapter"];

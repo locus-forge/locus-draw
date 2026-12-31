@@ -3,6 +3,8 @@
 Choose the question and scope before the drawing language. Use only the views the reader needs.
 An ordinary architecture overview starts with the shallowest view that explains the requested responsibility.
 Preserve a named level, an existing notation or a requested hand-drawn style.
+For a read-only audit, compare the supplied view with its sources and the checklist below without running setup or builds.
+Report each material mismatch with evidence and the smallest correction, and mark checks that need an unavailable image or source as untested.
 
 ## Choose the view
 
@@ -17,6 +19,7 @@ Preserve a named level, an existing notation or a requested hand-drawn style.
 Independent deployment is a clue to a runtime boundary. A browser client and server can ship together.
 A schema, bucket or file store the team controls can belong inside its system even on a shared or hosted service.
 A library inside one process usually belongs in a component or code view. For hosts and replicas use [deployment](../diagrams-js/type-deployment.md).
+For a multi-system portfolio without one central system (**System Landscape**), compose a custom C4 landscape or use [IT state](../diagrams-js/type-it-state.md).
 
 ### Follow one example
 
@@ -37,8 +40,10 @@ For a series, prefer an existing architecture model that enforces containment an
 When using JavaScript, project views from one set of identities, names, roles, parents, technologies and directed dependencies.
 Keep scenario messages separate from dependencies. [Two calls can cross one dependency](../diagrams-js/dependency-and-sequence.md#one-dependency-two-calls).
 A shared object is useful input. Draw does not enforce C4 hierarchy or reconcile separate files.
+The opt-in [`c4.container`](../diagrams-js/semantic-templates.md#c4container-internal-structure) template builds only an internal container grid without C4 stereotypes, external collaborators or a visible key; compose standard C4 views manually with `Scene`, or append a visible key below `result.scene.bounds()` when `c4.container` is required.
 
-Map local aliases explicitly, for example `format` in the sequence and `message-formatter` in Components both refer to the worker's Message Formatter.
+Reuse the same `id` across views by default, for example `message-formatter` in both Components and Dynamic.
+Map local aliases explicitly only when joining an existing external schema you cannot rename.
 Keep an interface distinct from its implementation. Matching names alone cannot establish identity.
 Carry the same name, role and visual meaning across views. Give each detail a parent name and a way back.
 Use ordered links in the host document or visible titles in a print series. Check the route in both directions after a rename.
@@ -57,7 +62,7 @@ Read the exported image first with interactive explanations closed. Then check i
 | Diagram | The title names the subject, the type and the exact scope. A visible key explains the notation used on this image. |
 | Elements | Each has a name, explicit type and specific responsibility. Show the technology of containers and components. Explain unfamiliar abbreviations. Replace “business logic” with the actual job. |
 | Visual distinctions | Explain colors, shapes, icons, borders and any meaning of size. Make roles apparent in text or shape without relying on hue. Keep peer sizes consistent when size has no meaning. |
-| Relationships | Check that required links exist. Read every arrow from source to target. Give it one intent and an action with an object. Distinguish calls from data movement. Show the technology or protocol between containers. Explain unfamiliar terms on links too. |
+| Relationships | Check that required links exist. Give every arrow one direction; never use double-headed arrows. Read it from source to target with one intent and an action plus object instead of generic “uses” or “calls”. Distinguish calls from data movement. Show the technology or protocol between containers. Explain unfamiliar terms on links too. |
 | Line conventions | Check what each color, tip and line style means. Put conditions on the affected operation. An error note alone cannot identify the branch that stops delivery. |
 | Portability | Check the full image at its intended reading size, then a reduced grayscale copy. Inspect contrast, clipping, label ownership and line crossings. Reflow an unreadable fixed export. Verify any linked detail, selection or note separately against its exact owner and outcome. |
 | Series | Read from overview to detail and back. Look for changing names, repeated IDs with different roles, missing handoffs, mixed levels, inconsistent marks or an unexplained jump. |
