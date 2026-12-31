@@ -7,7 +7,7 @@ export type HtmlSketchPalette = "adaptive" | "paper";
 
 export type HtmlPackagingTarget = "t3" | "standalone" | "embed";
 
-export type HtmlViewerLayout = "stacked" | "split-right";
+export type HtmlViewerLayout = "stacked" | "split-right" | "popover";
 
 export type HtmlViewerLocale = "en" | "ru";
 
