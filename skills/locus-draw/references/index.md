@@ -7,6 +7,7 @@ Start with the choice you already know. For the complete workflow, follow
 | --- | --- |
 | Decide what the reader should learn | [Choose the explanation](explanations/index.md) |
 | Find a named diagram, its minimal source and its limits | [Diagram types by reader question](composition-types/index.md) |
+| Choose or audit a C4 view | [Scope, Code, Dynamic and reader checks](composition-types/c4-review.md) |
 | Combine views or compare alternatives | [View conventions](composition-types/view-conventions.md) · [Compare variants](composition-types/compare-variants.md) |
 | Prepare the project | [Install Draw](setup/installation.md) · [Resolve preferences](setup/settings.md) · [Find icons](setup/icon-catalog.md) |
 | Check the finished drawing | [Reader checks and export limits](composition-types/reader-checks.md) |

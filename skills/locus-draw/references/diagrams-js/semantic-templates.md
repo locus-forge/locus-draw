@@ -9,7 +9,7 @@ dimensions, styling, routing, text fitting, geometry checks, and scene output.
 | Question | Use the strict template when | Use the custom path when |
 | --- | --- | --- |
 | Is `c4.container` required? | Use its fixed positions for a requested or existing spec with 2–6 internal containers and at most 8 relationships. | For new [C4 views](type-c4-container.md), compose the real boundaries, store shapes and directed paths. Preserve a supplied layout on redraw. |
-| What calls, handoffs, gates, or returns happen, and in what order? | Input order plus `call`, `return`, self-messages, optional `phases`, and one optional note per message describe the interaction or end-to-end handoff trace (prefer `sequence.interaction` over a sparse grid): `sequence.interaction`. | Use a custom layout for concurrency, alternatives, loops, activation bars or richer protocol semantics. |
+| What calls, handoffs, gates, or returns happen, and in what order? | Use [classic sequence](type-sequence.md) for an ordered trace of calls, returns, async sends and local actions. Add phases and one optional note per message. | Use a custom layout for concurrency, alternatives, loops, activation bars or richer protocol semantics. |
 | Who owns each activity and handoff? | Use `flow.swimlane` for horizontal owner rows in a bounded acyclic workflow with 2–5 owners when owner columns matter more than message order. | Default end-to-end handoffs and quality gates to `sequence.interaction`. For top-down handoffs in owner columns, follow the [worked JS swimlane](type-swimlane.md). Use custom composition or split views for shapes and graphs outside the template limits. |
 | Which distinct owners act concurrently across ordered process stages? | Only when the process is a genuinely dense lane × stage matrix (passing the hard stop conditions below) with cycles/retries, explicit phase bands, or more activities than `flow.swimlane` accepts: `flow.band`. | End-to-end processes, handoffs, and quality gates default to `sequence.interaction`. Do not use `flow.band` if any hard stop condition below triggers; split views above 3 bands, 6 lanes, 12 stages, or 28 nodes. |
 | Which combinations have high, low or missing measurements? | `chart.heatmap` lays out a rectangular numeric matrix and its scale. | For a matrix of roles and permissions, use the [access matrix](type-dp-security-matrix.md). |
@@ -54,12 +54,13 @@ activities and transitions, and band nodes (not band edges). Node status becomes
 already exists. Edge status appends ` · Status: <Label>` to existing text; an
 unlabeled swimlane transition receives the status-only label.
 
-An explicit-palette sequence containing both `call` and `return` messages adds
+A classic sequence always explains the message kinds used in a key below the lifelines.
+With `presentation` omitted, an explicit-palette sequence containing both `call` and `return` messages adds
 the fixed `Call` solid / `Return` dashed legend between the title and
 participant headers. Palette omission, one-kind messages, and status-only
 differences add no legend and reserve no extra band. C4 and swimlane templates
 never add an automatic legend; `flow.band` composes its own (see below).
-Omitting both `palette` and `status` preserves the legacy normalized value and
+Omitting `presentation`, `palette` and `status` preserves the legacy normalized value and
 scene JSON under the same seed and clock.
 
 ## `c4.container`: internal structure
@@ -84,6 +85,9 @@ Allowed fields and limits:
 - C4 strings are trimmed and length-limited; unlike sequence and swimlane, this
   v1 schema does not add a single-line-only check. Still use short phrases so
   the result stays readable.
+- No automatic legend, C4 stereotypes or external collaborators are rendered;
+  append a visible key below `result.scene.bounds()` via `result.scene.text(...)`
+  for standalone exports, or compose standard C4 views manually with `Scene`.
 
 Minimal valid object for your JavaScript source:
 
@@ -138,12 +142,14 @@ chain across a sparse lane-by-stage grid.
 Allowed fields and limits:
 
 - Root: `template`, `title`, `participants`, `messages`, optional `notes`,
-  `phases`, `palette`.
+  `phases`, `palette`, `presentation`.
 - `title`: single-line, at most 80 characters.
 - Participants: 2-6; fields `id`, `name` (single-line, 60), optional `status`.
 - Messages: 1-18 in top-to-bottom semantic order; fields `id`, `from`, `to`,
   `label` (single-line, 100), and optional `kind`, `status`.
-- `kind` is `call` or `return`; omitted `kind` defaults to `call`.
+- For new sequences set `presentation: "classic"`. It accepts `kind: "call"`
+  (default), `"return"` or `"async"`. Omit `presentation` to reproduce the
+  original layout, which accepts only `"call"` and `"return"`.
 - Self-messages (`from === to`) are valid and render as a compact right-side
   U-loop beside the participant's lifeline.
 - Notes: 0-12; fields `id`, `message`, `text` (single-line, 160). A message can
@@ -161,6 +167,7 @@ Minimal valid object for your JavaScript source:
 ```js
 const spec = {
   "template": "sequence.interaction",
+  "presentation": "classic",
   "title": "Review request",
   "participants": [
     { "id": "operator", "name": "Operator" },
@@ -177,7 +184,7 @@ const spec = {
       "id": "result",
       "from": "workflow",
       "to": "operator",
-      "label": "return findings",
+      "label": "Review findings",
       "kind": "return"
     }
   ],
@@ -192,7 +199,7 @@ const spec = {
 ```
 
 This v1 view structurally supports participant endpoints, message array order,
-call/return kind, self-messages, and phase dividers. A note may mention
+message kind, self-messages and phase dividers. A note may mention
 concurrency, an alternative, or a loop, but that is annotation only:
 never claim native concurrency, `alt`, or `loop` semantics from this template.
 
@@ -202,20 +209,28 @@ Participant order is left to right; message order is top to bottom. A `return`
 uses a dashed arrow, so direction is not encoded by color alone. Sequence specs
 never acquire or inspect an asset registry.
 
-Within a phase, a return pairs with the latest unanswered call between the
+In classic presentation, use solid filled tips for calls, dashed arrows for
+returns and solid open tips for async sends. Keep each condition in the
+caption, such as `[valid] Queue text`. The template numbers it once and places
+it beside the sender, clear of intervening lifelines. A phase groups rows
+until the next divider. The template draws no activation bars or contact dots.
+Print labels are standard here. Passing `{ style: "handwritten" }` to the builder
+keeps the same line and tip meanings with a hand-drawn appearance.
+
+With `presentation` omitted, within a phase a return pairs with the latest unanswered call between the
 same participants in the opposite direction. A 6-unit solid stroke joins
 the two contacts on each lifeline. A self-message joins the two ends of its loop on the same lifeline.
 Overlapping strokes share the first call's color. A contact outside a span
 gets a 9-unit filled dot. These marks group rows visually and imply no
 elapsed time. Use a custom scene when the trace needs explicit correlations.
 
-Open arrow tips measure 16 scene units. Message metadata keeps the logical
+In this older presentation all tips are open and measure 16 scene units. Message metadata keeps the logical
 path, including self-message corners. The editable arrow also contains the
 short terminal segments. Message element IDs start with the arrow and
 caption, followed by any dots. Spans belong to the participant.
 
 `buildDiagramSpec` emits a `LOW_READABILITY_SCALE` warning (without failing
-`ok`) when authored message labels (`11–13 px`) or right-rail notes (`11–12 px`)
+`ok`) when message labels (classic `14–15 px`, original `11–13 px`) or right-rail notes (classic `11–14 px`, original `11–12 px`)
 scale below `9.5 px` at a `1280 px` display width against the fitted HTML/SVG
 frame (including stroke extents and default padding: `24 px`, or `20 px` for
 `t3-html`). For a fixed width, run

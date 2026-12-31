@@ -83,9 +83,12 @@ Identify the part that the detail expands.
 ## C4 composition and ownership
 
 - **Context** shows the system, its users and neighboring systems.
-- **Container** shows independently deployable runtime units and stores within one system.
+- **Container** shows applications and data stores of one system. Independent deployment is a clue. A database schema or bucket can qualify.
 - **Component** opens one container. Keep owned libraries inside it and
   separately running databases and services outside it.
+- **Code** opens one named component when its implementation matters.
+- **Dynamic** follows one scenario across elements of the static model.
+  Use the [C4 guide](c4-review.md) for selection, source checks and the visible key.
 
 For new C4 component views, use the same rectangular shape, width and height
 for all peer components, including proposed ones. Fit the longest necessary
@@ -99,8 +102,8 @@ internal route implementation is requested). Use a dashed boundary when it disti
 Omit an outer box that only repeats the name of the one system shown. Keep stores
 cylindrical near their writers. Center the role, name, known technology and
 responsibility on each card. Label calls with
-actions and known protocols while keeping outcome-changing guards visible.
-See [architecture craft](craft-architecture.md) for the deployability test,
+actions and, between containers, known protocols. Keep outcome-changing guards visible.
+See [architecture craft](craft-architecture.md) for runtime boundaries,
 infrastructure roles and handoff checks. See
 [C4 in JavaScript](../diagrams-js/type-c4-container.md) for a minimal source.
 
@@ -108,10 +111,10 @@ infrastructure roles and handoff checks. See
 
 - **Linear process & workflows** — put entry, main actions, and outcome in order; separate each decision from the action producing its input; give every branch a visible condition and destination; group by owner for handoffs or by stage for work across lanes. Follow [flowchart and workflow craft](craft-flowchart.md) for rich card sizing, container thresholds, and decluttering.
 - **Data flow** — distinguish sources, transformations, stores and consumers. Name the payload at every transition and identify the durable store.
-- **Sequence** — keep 1–2 word participant names and lifelines visible, giving each message, self-message, or phase divider its own row clear of lifelines.
-  - **Message label grammar:** write forward calls as a **short imperative + operation/endpoint** (`POST /loans`, `validateToken`, `hold seat`) and returns as a **short noun phrase + status/type** (`200 OK`, `HoldToken`, `Loan{id}`), in 1–5 words without repeating participant names. Reserve async open-arrow styles for genuinely fire-and-forget or callback messages.
-  - **Visual marks & numbering:** in JS scenes use a filled dot for single contacts, a bold stroke for known activity spans, a short open tip on messages, and right-side U-loops for local self-messages. Attach notes to the message or participant they explain; number messages in reading order (including self-messages and replies) while leaving notes outside the count.
-  - **Complexity cap (~15–18 messages):** split longer traces across views by **(1) phase**, **(2) outcome** (happy path vs error/cancel trace rather than deep nested `alt` walls), or **(3) actor cluster**. Use the [sequence guides](index.md#sequence) for template limits.
+- **Sequence** — use the [classic presentation](../diagrams-js/type-sequence.md). Give each participant a short name and dashed lifeline. Time runs down.
+  - Use one numbered caption per message. For a call, name the action and object (`Hold seat`). For a reply, show the payload or status (`Hold token`). Include an essential condition on its row.
+  - A solid line with a filled tip is a call. Dash a return. Reserve a solid line with an open tip for a verified asynchronous send. A callback can itself be synchronous.
+  - Draw a local action as a self-loop. Put a note beside the row it explains. Split a complex exchange by phase or outcome, preserving the handoff. Never serialize independent work to fit the template.
 - **Kanban capacity and unblocking** — on a [Kanban board](index.md#kanban), show the snapshot timestamp and active counts against known WIP limits (counting blocked items toward the active limit). When unblocking work on that board, show each blocked item, its concrete blocker, known owner, and next action.
 
 | Avoid | Prefer | Why |
@@ -128,4 +131,7 @@ an expected result from evidence of completion.
 
 ## Legends
 
-Match the legend to the shapes and line styles actually used (omit a color legend when group headers already state the meaning, unless requested). Label the difference between a callback, a return and a startup-only path when it affects the answer. Pair color with a name, shape or other visible cue, and follow [callout scaling](../diagrams-js/callouts.md) (`1–2` direct leader lines vs `3+` numbered pins and a side legend).
+Use a visible key for C4 and classic sequences. Explain the marks actually used, including any special color, shape, boundary or tip.
+For other views, omit a redundant color key when group headings already explain the colors.
+Label callbacks, returns and startup-only paths when the distinction matters.
+Pair color with a name, shape or other cue. Follow [callout scaling](../diagrams-js/callouts.md).

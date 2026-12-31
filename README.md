@@ -12,9 +12,11 @@ your code and run it again when the data changes.
 
 [Open the editable overview][package-overview-scene] · [See how it was drawn][package-overview-source]
 
-Use a template for a sequence, a swimlane or a C4 view. For a custom layout,
-place your own cards and connect their ports with the `Scene` API. The same
-library works in TypeScript projects.
+Use a template for a sequence, a swimlane or a small internal container view.
+For [C4 architecture][package-c4], choose the scope before placing cards.
+Open one component for a Code view or trace one scenario in a Dynamic view.
+With the `Scene` API you can place your own cards and connect their ports.
+The same library works in TypeScript projects.
 
 ## Install
 
@@ -100,8 +102,11 @@ cp node_modules/@locus-forge/locus-draw/skills/locus-draw/assets/types/sequence/
 node reservation.mjs out/reservation.excalidraw
 ```
 
-Open `out/reservation.excalidraw` in Excalidraw and trace the messages.
-Edit `reservation.mjs` to change the exchange on the next build.
+Open `out/reservation.excalidraw` in Excalidraw. Follow the solid calls
+to Inventory and the dashed replies back through Reservation API.
+The [classic sequence][package-sequence] uses `presentation: "classic"`.
+Omit that field to retain the original layout. Edit `reservation.mjs`
+to change the exchange on the next build.
 [View the example PNG][package-reservation-image] ·
 [Read the JavaScript][package-reservation-source]
 
@@ -143,6 +148,8 @@ is distributed under [MPL 2.0](https://www.mozilla.org/en-US/MPL/2.0/).
 Its [corresponding source](https://github.com/thx/resvg-js/tree/9ca058462ac529120c8cc84ddcd6fef644cc5406)
 is available from the upstream project.
 
+[package-c4]: skills/locus-draw/references/composition-types/c4-review.md
+[package-sequence]: skills/locus-draw/references/diagrams-js/type-sequence.md
 [package-runtime]: skills/locus-draw/references/setup/installation.md#install-draw
 [package-js-export]: skills/locus-draw/references/diagrams-js/authoring.md#export-a-scene-and-png
 [package-overview]: locus-draw.png

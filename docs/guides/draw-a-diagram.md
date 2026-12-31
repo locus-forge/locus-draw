@@ -2,10 +2,10 @@
 title: Getting started
 type: guide
 status: active
-updated: "2026-12-27T23:21:09Z"
-source_commit: "854f4ed3a0b1"
+updated: "2026-12-30T21:41:06Z"
+source_commit: "ed0f93f4d078"
 update_event: "user_request"
-context: "changes=XL files=41"
+context: "changes=XL files=47"
 description: "Create an editable reservation sequence, export PNG and SVG, and revise a message."
 ---
 
@@ -36,12 +36,17 @@ for explicit renderer choices.
 
 Save this as `reservation.mjs` in the project directory. Participants appear
 from left to right. Messages run from top to bottom in array order.
+The [classic presentation](../../skills/locus-draw/references/diagrams-js/type-sequence.md)
+uses print labels and a visible key. Calls have filled tips, returns are
+dashed and asynchronous sends have open tips. Existing sources without
+`presentation` retain their original appearance.
 
 ```js
 import { buildDiagramSpec } from "@locus-forge/locus-draw";
 
 const result = buildDiagramSpec({
   template: "sequence.interaction",
+  presentation: "classic",
   title: "Reservation exchange",
   participants: [
     { id: "client", name: "Client" },

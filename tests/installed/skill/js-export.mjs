@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -305,7 +305,32 @@ const [dx, dy] = leader.points.at(-1);
 assert.ok(leader.x + dx > leader.x && leader.x + dx < note.x);
 assert.ok(leader.y + dy >= note.y && leader.y + dy <= note.y + note.height);
 
-const exercise = await exerciseSource("diagrams-js/dependency-and-sequence.md", "One dependency, two calls");
+const guide = "diagrams-js/dependency-and-sequence.md";
+const batch = await run("batch", await exerciseSource(guide, "Twenty messages on one canvas"));
+assert.deepEqual(batch.diagnostics, []);
+const batchArrows = batch.scene.elements.filter(e => e.type === "arrow");
+assert.equal(batchArrows.length, 20);
+for (const [i, arrow] of batchArrows.entries()) {
+  const reply = i % 2 === 1;
+  assert.equal(arrow.strokeStyle, reply ? "dashed" : "solid");
+  assert.equal(arrow.endArrowhead, "triangle");
+  assert.equal(arrow.points.at(-1)[0] < arrow.points[0][0], reply);
+  if (i) assert.ok(arrow.y > batchArrows[i - 1].y);
+}
+assert.ok(batch.scene.elements.some(e => e.text === "20. Token for A10"));
+
+const exercise = await exerciseSource(guide, "One dependency, two calls");
+// Change a known participant to another valid one. Shape validation alone
+// cannot distinguish this shortcut from an actual dependency.
+const shortcut = exercise.replace('id: "hold", from: "api"', 'id: "hold", from: "client"');
+assert.notEqual(shortcut, exercise);
+const shortcutScript = join(root, "wrong-caller.mjs");
+await writeFile(shortcutScript, shortcut);
+const wrong = spawnSync(process.execPath, [shortcutScript, join(root, "shortcut")], { encoding: "utf8" });
+assert.equal(wrong.status, 1);
+assert.match(wrong.stderr, /Check hold: no direct call from client to stock/);
+assert.ok(!(await readdir(root)).includes("shortcut"));
+
 const script = join(root, "reservation.mjs");
 await writeFile(script, exercise);
 const { version } = JSON.parse(await readFile(packageUrl, "utf8"));
@@ -331,27 +356,32 @@ for (const [variant, inventory, action] of [
       return elements.find(e => e.type === "rectangle" && e.groupIds.includes(group));
     });
     const arrows = elements.filter(e => e.type === "arrow");
-    assert.ok(arrows.every(e => e.endArrowhead === "arrow"));
     if (view === "structure") {
+      assert.ok(arrows.every(e => e.endArrowhead === "arrow"));
       assert.deepEqual(arrows.map(e => [e.startBinding.elementId, e.endBinding.elementId]),
         [[frames[0].id, frames[1].id], [frames[1].id, frames[2].id]]);
       continue;
     }
+    assert.ok(arrows.every(e => e.endArrowhead === "triangle"));
+    assert.ok(elements.some(e => e.text === (action === "cancel" ? "[cancel requested]" : "[confirm requested]")));
     const centers = frames.map(e => e.x + e.width / 2);
     const ending = action === "cancel"
       ? ["Cancel hold", "Cancelled", "Reservation cancelled"]
       : ["Confirm hold", "Confirmed", "Reservation number"];
     const labels = ["Reserve seat", "Hold seat", "Hold token", ...ending];
-    const endpoints = [[0, 1], [1, 2], [2, 1], [1, 2], [2, 1], [1, 0]];
+    const endpoints = [
+      [0, 1, "solid"], [1, 2, "solid"], [2, 1, "dashed"],
+      [1, 2, "solid"], [2, 1, "dashed"], [1, 0, "dashed"],
+    ];
     arrows.sort((a, b) => a.y - b.y);
     assert.equal(arrows.length, labels.length);
     for (const [index, arrow] of arrows.entries()) {
-      const [from, to] = endpoints[index];
+      const [from, to, strokeStyle] = endpoints[index];
       assert.equal(arrow.startBinding, null);
       assert.equal(arrow.endBinding, null);
-      assert.equal(arrow.x, centers[from]);
+      assert.equal(arrow.x + arrow.points[0][0], centers[from]);
       assert.equal(arrow.x + arrow.points.at(-1)[0], centers[to]);
-      assert.equal(arrow.strokeStyle, from > to ? "dashed" : "solid");
+      assert.equal(arrow.strokeStyle, strokeStyle);
       const label = elements.find(e => e.text === `${index + 1}. ${labels[index]}`);
       assert.ok(label && label.y > (arrows[index - 1]?.y ?? 0) && label.y < arrow.y, labels[index]);
     }
