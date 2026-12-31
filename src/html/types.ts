@@ -148,6 +148,36 @@ export interface HtmlRenderResult {
   diagnostics: SourceDiagnostic[];
 }
 
+export type ExternalHitGeometry =
+  | { readonly kind: "boxes"; readonly boxes: readonly (readonly [x: number, y: number, w: number, h: number])[] }
+  | {
+      readonly kind: "path";
+      readonly d: string;
+      readonly labelBoxes?: readonly (readonly [x: number, y: number, w: number, h: number])[];
+    };
+
+export interface ExternalSvgTargetBinding extends Omit<SceneBinding, "elementIds" | "anchorId"> {
+  readonly hit: ExternalHitGeometry;
+}
+
+export interface ExternalSvgPageInput {
+  readonly id: string;
+  /** Already sanitized SVG markup (full `<svg>...</svg>` root) with `data-locus-object` attributes on visual groups. */
+  readonly svg: string;
+  readonly viewBox: readonly [number, number, number, number];
+  readonly minFontSize?: number;
+  readonly bindings: readonly ExternalSvgTargetBinding[];
+  readonly details?: readonly HtmlObjectDetailsInput[];
+}
+
+export interface ExternalSvgArtifactInput {
+  readonly id?: string;
+  readonly title?: string;
+  readonly theme?: HtmlThemeMode;
+  readonly sketchPalette?: HtmlSketchPalette;
+  readonly pages: readonly ExternalSvgPageInput[];
+}
+
 export interface HtmlFragmentOptions {
   instanceId: string;
   target?: HtmlPackagingTarget;

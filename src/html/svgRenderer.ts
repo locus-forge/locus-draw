@@ -4,10 +4,9 @@ import type { RoughGenerator } from "roughjs/bin/generator.js";
 import type { PointTuple as Point } from "../authoring/bounds.js";
 import { resolveColor, type ColorRole } from "../authoring/colors.js";
 import type { Scene } from "../authoring/scene.js";
-import { commonMarkVisibleText, parseCommonMarkBody } from "../markdown/index.js";
 import { monospaceTextWidth, wrapMonospaceText } from "../card/text-fit.js";
 import { renderedTextWidth, wrapNativeText } from "../presentation/cards/text.js";
-import { resolveBindings } from "./bindings.js";
+import { hitTooltip, orderBindingsForHits, resolveBindings, svgAttrs as attrs } from "./bindings.js";
 import { resolveHtmlColor } from "./color.js";
 import {
   dedupePoints, normalizeScene, type Arrowhead, type NormalizedElement, type NormalizedImage, type NormalizedLine,
@@ -15,7 +14,7 @@ import {
 } from "./normalize.js";
 import { computeFoldAnalysis, type PaintedBox } from "./reflow.js";
 import { escapeXml, namespaceSvgIds } from "./sanitize.js";
-import type { HtmlDiagramArtifact, HtmlObjectDetails, HtmlRenderResult, HtmlThemeMode, RenderHtmlOptions } from "./types.js";
+import type { HtmlDiagramArtifact, HtmlRenderResult, HtmlThemeMode, RenderHtmlOptions } from "./types.js";
 
 // Node ESM imports the CommonJS entry as an object.
 const generator = (rough as typeof rough & { generator(): RoughGenerator }).generator();
@@ -23,9 +22,6 @@ type Transform = (point: Point) => Point;
 type Segment = { end: Point; controls?: [Point, Point] };
 type Path = { start: Point; segments: Segment[]; close?: boolean };
 type Box = [number, number, number, number];
-const attrs = (values: Record<string, string | number | undefined>) => Object.entries(values)
-  .filter(([, value]) => value !== undefined)
-  .map(([key, value]) => ` ${key}="${escapeXml(String(value))}"`).join("");
 const pointText = ([x, y]: Point) => `${x} ${y}`;
 const visible = (paint: string) => paint !== "none" && paint !== "transparent";
 
@@ -298,29 +294,6 @@ function rectangleRadius(element: Pick<NormalizedShape, "width" | "height" | "ro
   return element.roundness
     ? Math.max(0, Math.min(element.width / 2, element.height / 2, element.roundness.value ?? Math.min(32, Math.min(element.width, element.height) / 4)))
     : 0;
-}
-
-const normalizeLabel = (value?: string) => (value ?? "").replace(/\s+/g, " ").trim();
-
-function hitTooltip(
-  object: Pick<HtmlObjectDetails, "title" | "summary" | "details" | "detailsFormat" | "sources" | "statusLabel">,
-): string {
-  const titleKey = normalizeLabel(object.title);
-  const rawPreview = object.details && object.detailsFormat === "commonmark-v1"
-    ? commonMarkVisibleText(parseCommonMarkBody(object.details).nodes)
-    : object.details;
-  const extraSummary = normalizeLabel(object.summary) && normalizeLabel(object.summary) !== titleKey
-    ? object.summary!.trim()
-    : "";
-  const extraPreview = normalizeLabel(rawPreview) && normalizeLabel(rawPreview) !== titleKey
-    ? rawPreview!.trim()
-    : "";
-  const extra = extraSummary || (extraPreview ? extraPreview.slice(0, 160) : "")
-    || (object.sources?.length ? `Sources: ${object.sources.join(", ")}` : "")
-    || (normalizeLabel(object.statusLabel) ? object.statusLabel!.trim() : "");
-  const hasDetail = Boolean(extra || normalizeLabel(object.details));
-  if (!hasDetail) return "";
-  return extra ? `<title>${escapeXml(`${object.title}\n${extra}`)}</title>` : `<title>${escapeXml(object.title)}</title>`;
 }
 
 function shapeHitElement(
@@ -607,10 +580,9 @@ export function renderSceneHtml(scene: Scene, options: RenderHtmlOptions = {}): 
       opacity: result.opacity === 1 ? undefined : result.opacity,
     })}>${result.content}</g>`;
   });
-  const entries = [...semantics.bindings];
   // Broad area hits sit beneath specific objects. A connector hit follows its
   // path, so its empty bounding-box interior does not intercept nearby nodes.
-  const ordered = [...entries.filter(([, binding]) => binding.target.kind === "area"), ...entries.filter(([, binding]) => binding.target.kind !== "area")];
+  const ordered = orderBindingsForHits(semantics.bindings);
   const hits = ordered.map(([key, binding]) => {
     const object = semantics.objects[key];
     const tooltip = hitTooltip(object);

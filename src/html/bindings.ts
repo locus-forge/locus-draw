@@ -5,13 +5,60 @@ import { getBlockSemanticMeta, getElementMeta } from "../authoring/htmlMeta.js";
 import { treeRowGuides, type IndentedTreeResult } from "../authoring/primitives.js";
 import type { Scene } from "../authoring/scene.js";
 import type { DiagramBuildMetadata } from "../authoring/templates/c4.js";
+import { commonMarkVisibleText, parseCommonMarkBody } from "../markdown/index.js";
 import type { SourceDiagnostic } from "../source/types.js";
 import type { NormalizedElement } from "./normalize.js";
-import { escapeHtml, renderSafeCommonMark } from "./sanitize.js";
-import type { HtmlArtifactPage, RenderHtmlOptions, SceneBinding, SemanticTarget } from "./types.js";
+import { escapeHtml, escapeXml, renderSafeCommonMark } from "./sanitize.js";
+import type {
+  HtmlArtifactPage,
+  HtmlObjectDetails,
+  HtmlObjectDetailsInput,
+  RenderHtmlOptions,
+  SceneBinding,
+  SemanticTarget,
+} from "./types.js";
 
 const elementIds = (elements: readonly ElementLike[]) => elements.map((element) => String(element.id));
-const objectKey = (target: SemanticTarget) => `${target.kind}:${target.id}`;
+export const objectKey = (target: SemanticTarget) => `${target.kind}:${target.id}`;
+
+export const svgAttrs = (values: Record<string, string | number | undefined>): string =>
+  Object.entries(values)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => ` ${key}="${escapeXml(String(value))}"`)
+    .join("");
+
+const normalizeLabel = (value?: string) => (value ?? "").replace(/\s+/g, " ").trim();
+
+export function hitTooltip(
+  object: Pick<HtmlObjectDetails, "title" | "summary" | "details" | "detailsFormat" | "sources" | "statusLabel">,
+): string {
+  const titleKey = normalizeLabel(object.title);
+  const rawPreview = object.details && object.detailsFormat === "commonmark-v1"
+    ? commonMarkVisibleText(parseCommonMarkBody(object.details).nodes)
+    : object.details;
+  const extraSummary = normalizeLabel(object.summary) && normalizeLabel(object.summary) !== titleKey
+    ? object.summary!.trim()
+    : "";
+  const extraPreview = normalizeLabel(rawPreview) && normalizeLabel(rawPreview) !== titleKey
+    ? rawPreview!.trim()
+    : "";
+  const extra = extraSummary || (extraPreview ? extraPreview.slice(0, 160) : "")
+    || (object.sources?.length ? `Sources: ${object.sources.join(", ")}` : "")
+    || (normalizeLabel(object.statusLabel) ? object.statusLabel!.trim() : "");
+  const hasDetail = Boolean(extra || normalizeLabel(object.details));
+  if (!hasDetail) return "";
+  return extra ? `<title>${escapeXml(`${object.title}\n${extra}`)}</title>` : `<title>${escapeXml(object.title)}</title>`;
+}
+
+export function orderBindingsForHits<T extends { readonly target: SemanticTarget }>(
+  entries: Iterable<[string, T]>,
+): Array<[string, T]> {
+  const list = [...entries];
+  return [
+    ...list.filter(([, binding]) => binding.target.kind === "area"),
+    ...list.filter(([, binding]) => binding.target.kind !== "area"),
+  ];
+}
 
 export function bindingsFromFlow(result: FlowDiagramResult): SceneBinding[] {
   const nodes: SceneBinding[] = Object.values({ ...result.nodes, ...result.notes }).map((node) => ({
@@ -110,11 +157,152 @@ function blockBindings(scene: Scene): CandidateBinding[] {
   });
 }
 
-export interface ResolvedBindings extends Pick<HtmlArtifactPage, "objects" | "roles" | "adjacency" | "branches"> {
-  bindings: Map<string, SceneBinding>;
-  byElement: Map<string, string>;
+export type SemanticBindingBase = Omit<SceneBinding, "elementIds" | "anchorId">;
+
+export interface ResolvedSemanticGraph extends Pick<HtmlArtifactPage, "objects" | "roles" | "adjacency" | "branches"> {
   parents: Map<string, string>;
   edgeEndpoints: Record<string, string[]>;
+}
+
+export interface ResolveSemanticGraphOptions<T extends SemanticBindingBase> {
+  bindingsPath?: string;
+  detailsPath?: string;
+  resolveExtraObject?: (id: string) => string | undefined;
+  onBindingObject?: (key: string, binding: T, link: (a: string, b?: string) => void) => void;
+  resolveExtraEdgeLinks?: (
+    key: string,
+    binding: T,
+    resolveObject: (id: string) => string | undefined,
+    link: (a: string, b?: string) => void,
+    resolvedEndpoints: Set<string>,
+  ) => void;
+}
+
+export function resolveSemanticGraph<T extends SemanticBindingBase>(
+  bindings: ReadonlyMap<string, T>,
+  rawDetails: readonly HtmlObjectDetailsInput[] | undefined,
+  diagnostics: SourceDiagnostic[],
+  options: ResolveSemanticGraphOptions<T> = {},
+): ResolvedSemanticGraph {
+  const bindingsPath = options.bindingsPath ?? "$.bindings";
+  const detailsPath = options.detailsPath ?? "$.details";
+  const report = (code: string, path: string, message: string) =>
+    diagnostics.push({ code, path, message, severity: "warning" });
+
+  const details = new Map<string, HtmlObjectDetailsInput>();
+  for (const [index, detail] of (rawDetails ?? []).entries()) {
+    const key = objectKey(detail.target);
+    if (!bindings.has(key)) report("HTML_STALE_DETAILS", `${detailsPath}[${index}]`, `No object matches '${key}'.`);
+    else if (details.has(key)) report("HTML_DUPLICATE_DETAILS", `${detailsPath}[${index}]`, `Duplicate details for '${key}'.`);
+    else details.set(key, detail);
+  }
+
+  const objects: HtmlArtifactPage["objects"] = {};
+  const branches: HtmlArtifactPage["branches"] = {};
+  const parents = new Map<string, string>();
+  const edgeEndpoints: Record<string, string[]> = {};
+  const roles = new Set<NonNullable<SceneBinding["role"]>>();
+  const neighbors = new Map<string, Set<string>>([...bindings.keys()].map((key) => [key, new Set()]));
+
+  function link(a: string, b?: string) {
+    if (b === undefined || a === b) return;
+    neighbors.get(a)?.add(b);
+    neighbors.get(b)?.add(a);
+  }
+
+  for (const [key, binding] of bindings) {
+    const { target, title, role } = binding;
+    const detail = details.get(key);
+    const rawBreadcrumb = detail?.breadcrumb ?? binding.breadcrumb;
+    const breadcrumb = Array.isArray(rawBreadcrumb)
+      ? rawBreadcrumb.map((item) => String(item).trim()).filter((item) => item.length > 0)
+      : undefined;
+    const rawKindLabel = detail?.kindLabel ?? binding.kindLabel;
+    const kindLabel = typeof rawKindLabel === "string" && rawKindLabel.trim().length > 0
+      ? rawKindLabel.trim()
+      : undefined;
+    const rawStatusLabel = detail?.statusLabel ?? binding.statusLabel;
+    const statusLabel = typeof rawStatusLabel === "string" && rawStatusLabel.trim().length > 0
+      ? rawStatusLabel.trim()
+      : undefined;
+    objects[key] = {
+      id: target.id,
+      kind: target.kind,
+      title,
+      role,
+      summary: detail?.summary,
+      details: detail?.details,
+      detailsFormat: detail?.detailsFormat,
+      detailsHtml: detail?.details === undefined ? undefined : detail.detailsFormat === "commonmark-v1"
+        ? renderSafeCommonMark(detail.details)
+        : `<p>${escapeHtml(detail.details)}</p>`,
+      sources: detail?.sources && [...detail.sources],
+      ...(breadcrumb && breadcrumb.length > 0 ? { breadcrumb } : {}),
+      ...(kindLabel !== undefined ? { kindLabel } : {}),
+      ...(statusLabel !== undefined ? { statusLabel } : {}),
+    };
+    if (role) roles.add(role);
+    options.onBindingObject?.(key, binding, link);
+  }
+
+  function resolveObject(id: string) {
+    return options.resolveExtraObject?.(id)
+      ?? (bindings.has(id) ? id : undefined)
+      ?? (bindings.has(`node:${id}`) ? `node:${id}` : undefined)
+      ?? (bindings.has(`area:${id}`) ? `area:${id}` : undefined);
+  }
+
+  for (const [key, binding] of bindings) {
+    if (binding.parentId !== undefined) {
+      const parent = resolveObject(binding.parentId);
+      if (parent) parents.set(key, parent);
+      else report("HTML_STALE_BINDING_PARENT", bindingsPath, `Parent '${binding.parentId}' of '${key}' was not found.`);
+    }
+    const endpoints = binding.endpoints;
+    const resolvedEndpoints = new Set<string>();
+    if (endpoints) {
+      const from = resolveObject(endpoints.from);
+      const to = resolveObject(endpoints.to);
+      if (!from || !to) report("HTML_STALE_BINDING_ENDPOINT", bindingsPath, `Missing endpoint for '${key}'.`);
+      else {
+        resolvedEndpoints.add(from);
+        resolvedEndpoints.add(to);
+      }
+      link(key, from);
+      link(key, to);
+      if (from) link(from, to);
+    }
+    options.resolveExtraEdgeLinks?.(key, binding, resolveObject, link, resolvedEndpoints);
+    if (resolvedEndpoints.size > 0) {
+      edgeEndpoints[key] = [...resolvedEndpoints];
+    }
+  }
+
+  const cyclic = new Set<string>();
+  for (const key of parents.keys()) {
+    const visited = new Set([key]);
+    let parent = parents.get(key);
+    while (parent && !visited.has(parent)) {
+      visited.add(parent);
+      parent = parents.get(parent);
+    }
+    if (parent) {
+      report("HTML_CYCLIC_BINDING_PARENT", bindingsPath, `Cyclic parent relationship for '${key}'.`);
+      cyclic.add(key);
+    } else {
+      visited.delete(key);
+      for (const ancestor of visited) (branches[ancestor] ??= []).push(key);
+    }
+  }
+  for (const key of cyclic) parents.delete(key);
+
+  const adjacency = Object.fromEntries([...neighbors].map(([key, set]) => [key, [...set]]));
+  return { objects, roles: [...roles], adjacency, branches, parents, edgeEndpoints };
+}
+
+export interface ResolvedBindings extends ResolvedSemanticGraph {
+  bindings: Map<string, SceneBinding>;
+  byElement: Map<string, string>;
 }
 
 export function resolveBindings(
@@ -184,135 +372,40 @@ export function resolveBindings(
     }
   }
 
-  const details = new Map<string, NonNullable<RenderHtmlOptions["details"]>[number]>();
-  for (const [index, detail] of (options.details ?? []).entries()) {
-    const key = objectKey(detail.target);
-    if (!bindings.has(key)) report("HTML_STALE_DETAILS", `$.details[${index}]`, `No object matches '${key}'.`);
-    else if (details.has(key)) report("HTML_DUPLICATE_DETAILS", `$.details[${index}]`, `Duplicate details for '${key}'.`);
-    else details.set(key, detail);
-  }
-
-  const objects: HtmlArtifactPage["objects"] = {};
-  const branches: HtmlArtifactPage["branches"] = {};
   const byElement = new Map<string, string>();
   const anchors = new Map<string, string>();
-  const parents = new Map<string, string>();
-  const edgeEndpoints: Record<string, string[]> = {};
-  const roles = new Set<NonNullable<SceneBinding["role"]>>();
-  const neighbors = new Map<string, Set<string>>([...bindings.keys()].map((key) => [key, new Set()]));
-
-  function link(a: string, b?: string) {
-    if (b === undefined || a === b) return;
-    neighbors.get(a)?.add(b);
-    neighbors.get(b)?.add(a);
-  }
-
-  for (const [key, binding] of bindings) {
-    const { target, title, role, anchorId } = binding;
-    const detail = details.get(key);
-    const rawBreadcrumb = detail?.breadcrumb ?? binding.breadcrumb;
-    const breadcrumb = Array.isArray(rawBreadcrumb)
-      ? rawBreadcrumb.map((item) => String(item).trim()).filter((item) => item.length > 0)
-      : undefined;
-    const rawKindLabel = detail?.kindLabel ?? binding.kindLabel;
-    const kindLabel = typeof rawKindLabel === "string" && rawKindLabel.trim().length > 0
-      ? rawKindLabel.trim()
-      : undefined;
-    const rawStatusLabel = detail?.statusLabel ?? binding.statusLabel;
-    const statusLabel = typeof rawStatusLabel === "string" && rawStatusLabel.trim().length > 0
-      ? rawStatusLabel.trim()
-      : undefined;
-    objects[key] = {
-      id: target.id,
-      kind: target.kind,
-      title,
-      role,
-      summary: detail?.summary,
-      details: detail?.details,
-      detailsFormat: detail?.detailsFormat,
-      detailsHtml: detail?.details === undefined ? undefined : detail.detailsFormat === "commonmark-v1"
-        ? renderSafeCommonMark(detail.details)
-        : `<p>${escapeHtml(detail.details)}</p>`,
-      sources: detail?.sources && [...detail.sources],
-      ...(breadcrumb && breadcrumb.length > 0 ? { breadcrumb } : {}),
-      ...(kindLabel !== undefined ? { kindLabel } : {}),
-      ...(statusLabel !== undefined ? { statusLabel } : {}),
-    };
-    if (role) roles.add(role);
-    if (anchorId) anchors.set(anchorId, key);
-    for (const id of binding.elementIds) {
-      const other = byElement.get(id);
-      if (other) {
-        link(key, other);
-        if (binding.target.kind !== "area" && bindings.get(other)?.target.kind !== "area") {
-          report("HTML_OVERLAPPING_BINDING", "$.bindings", `Element '${id}' belongs to both '${other}' and '${key}'.`);
+  const graph = resolveSemanticGraph(bindings, options.details, diagnostics, {
+    bindingsPath: "$.bindings",
+    detailsPath: "$.details",
+    resolveExtraObject: (id) => anchors.get(id) ?? byElement.get(id),
+    onBindingObject: (key, binding, link) => {
+      if (binding.anchorId) anchors.set(binding.anchorId, key);
+      for (const id of binding.elementIds) {
+        const other = byElement.get(id);
+        if (other) {
+          link(key, other);
+          if (binding.target.kind !== "area" && bindings.get(other)?.target.kind !== "area") {
+            report("HTML_OVERLAPPING_BINDING", "$.bindings", `Element '${id}' belongs to both '${other}' and '${key}'.`);
+          }
         }
+        if (!other || bindings.get(other)?.target.kind === "area") byElement.set(id, key);
       }
-      if (!other || bindings.get(other)?.target.kind === "area") byElement.set(id, key);
-    }
-  }
-
-  function resolveObject(id: string) {
-    return anchors.get(id) ?? byElement.get(id) ?? (bindings.has(id) ? id : undefined)
-      ?? (bindings.has(`node:${id}`) ? `node:${id}` : undefined)
-      ?? (bindings.has(`area:${id}`) ? `area:${id}` : undefined);
-  }
-
-  for (const [key, binding] of bindings) {
-    if (binding.parentId !== undefined) {
-      const parent = resolveObject(binding.parentId);
-      if (parent) parents.set(key, parent);
-      else report("HTML_STALE_BINDING_PARENT", "$.bindings", `Parent '${binding.parentId}' of '${key}' was not found.`);
-    }
-    const endpoints = binding.endpoints;
-    const resolvedEndpoints = new Set<string>();
-    if (endpoints) {
-      const from = resolveObject(endpoints.from);
-      const to = resolveObject(endpoints.to);
-      if (!from || !to) report("HTML_STALE_BINDING_ENDPOINT", "$.bindings", `Missing endpoint for '${key}'.`);
-      else {
-        resolvedEndpoints.add(from);
-        resolvedEndpoints.add(to);
-      }
-      link(key, from);
-      link(key, to);
-      if (from) link(from, to);
-    }
-    for (const id of binding.elementIds) {
-      const element = allElements.get(id);
-      if (element?.type === "line" || element?.type === "arrow") {
-        for (const linked of element.linkedElements) {
-          const resolved = resolveObject(linked);
-          link(key, resolved);
-          if (binding.target.kind === "edge" && resolved && resolved !== key) {
-            resolvedEndpoints.add(resolved);
+    },
+    resolveExtraEdgeLinks: (key, binding, resolveObject, link, resolvedEndpoints) => {
+      for (const id of binding.elementIds) {
+        const element = allElements.get(id);
+        if (element?.type === "line" || element?.type === "arrow") {
+          for (const linked of element.linkedElements) {
+            const resolved = resolveObject(linked);
+            link(key, resolved);
+            if (binding.target.kind === "edge" && resolved && resolved !== key) {
+              resolvedEndpoints.add(resolved);
+            }
           }
         }
       }
-    }
-    if (resolvedEndpoints.size > 0) {
-      edgeEndpoints[key] = [...resolvedEndpoints];
-    }
-  }
+    },
+  });
 
-  const cyclic = new Set<string>();
-  for (const key of parents.keys()) {
-    const visited = new Set([key]);
-    let parent = parents.get(key);
-    while (parent && !visited.has(parent)) {
-      visited.add(parent);
-      parent = parents.get(parent);
-    }
-    if (parent) {
-      report("HTML_CYCLIC_BINDING_PARENT", "$.bindings", `Cyclic parent relationship for '${key}'.`);
-      cyclic.add(key);
-    } else {
-      visited.delete(key);
-      for (const ancestor of visited) (branches[ancestor] ??= []).push(key);
-    }
-  }
-  for (const key of cyclic) parents.delete(key);
-
-  const adjacency = Object.fromEntries([...neighbors].map(([key, set]) => [key, [...set]]));
-  return { bindings, byElement, parents, edgeEndpoints, objects, roles: [...roles], adjacency, branches };
+  return { bindings, byElement, ...graph };
 }
