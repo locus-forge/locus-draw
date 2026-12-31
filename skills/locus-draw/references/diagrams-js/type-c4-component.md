@@ -56,7 +56,7 @@ const path = [job, formatter, adapter, gateway];
 for (const [i, step] of path.entries()) {
   if (i && step.bounds.top <= path[i - 1].bounds.bottom) throw new Error("Check delivery order");
 }
-scene.text(0, 810, "Key · Dashes = scope · Blue = component\nGrey = external system · Arrow = handoff\nHTTPS = secure web protocol",
+scene.text(0, 810, "Key · Dashes = scope · Blue = component\nGrey = external system · Arrow = handoff\nSMS = short message service · HTTPS = secure web protocol",
   { ...type, width: 360, size: 14 });
 scene.write("components.excalidraw");
 ```

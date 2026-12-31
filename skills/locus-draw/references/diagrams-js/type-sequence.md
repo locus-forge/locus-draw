@@ -29,7 +29,6 @@ activity ownership or a [data flow](type-data-flow.md) for payloads and stores.
 
 This proposed interaction uses the [Notification Worker components](type-c4-component.md).
 The adapter waits for gateway acceptance. The formatter sends without waiting.
-SMS means short message service. HTTPS is the secure web protocol.
 
 ```js
 import { buildDiagramSpec } from "@locus-forge/locus-draw";
@@ -40,7 +39,7 @@ const result = buildDiagramSpec({
   title: "Notification Worker · C4 Dynamic · Proposed text submission",
   participants: [
     { id: "job-input", name: "Job Input" },
-    { id: "format", name: "Message Formatter" },
+    { id: "message-formatter", name: "Message Formatter" },
     { id: "delivery-adapter", name: "Delivery Adapter" },
     { id: "sms-gateway", name: "SMS Gateway" },
   ],
@@ -49,15 +48,18 @@ const result = buildDiagramSpec({
     { id: "submit", beforeMessage: "handoff", label: "Submit valid text" },
   ],
   messages: [
-    { id: "format-text", from: "job-input", to: "format", label: "Format text" },
-    { id: "check", from: "format", to: "format", label: "Check length" },
-    { id: "handoff", from: "format", to: "delivery-adapter", label: "[valid] Send prepared text", kind: "async" },
+    { id: "format-text", from: "job-input", to: "message-formatter", label: "Format text" },
+    { id: "check", from: "message-formatter", to: "message-formatter", label: "Check length" },
+    { id: "handoff", from: "message-formatter", to: "delivery-adapter", label: "[valid] Send prepared text", kind: "async" },
     { id: "send", from: "delivery-adapter", to: "sms-gateway", label: "Submit text [HTTPS]" },
     { id: "accepted", from: "sms-gateway", to: "delivery-adapter", label: "Accepted", kind: "return" },
   ],
 });
 if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
 for (const issue of result.diagnostics) console.warn(issue);
+const { left, bottom, width } = result.scene.bounds();
+result.scene.text(left, bottom + 6, "SMS = short message service   ·   HTTPS = secure web protocol",
+  { width, align: "center", family: 2, size: 14, color: "#334155" });
 result.scene.write("sequence.excalidraw");
 ```
 

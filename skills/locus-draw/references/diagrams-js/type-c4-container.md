@@ -34,7 +34,7 @@ const { arrow } = layout.connectRouted(scene, web, api, { color: frame.color, fr
 arrow.endArrowhead = "triangle";
 arrow.roughness = 0;
 scene.text(248, 122, "Requests a loan [HTTPS]", { ...type, width: 212 });
-scene.text(0, 248, "Key · Dashes = system boundary · Blue box = application · Arrow = secure web request",
+scene.text(0, 248, "Key · Dashes = system boundary · Blue box = application · Arrow = request\nAPI = application programming interface · HTTPS = secure web protocol",
   { ...type, width: 708, size: 14 });
 scene.write("containers.excalidraw");
 ```
@@ -43,4 +43,4 @@ scene.write("containers.excalidraw");
 
 Manual composition keeps the dashed system boundary, role text, bound connectors, and store silhouette under your control. For a cylinder, group a closed body, curved rim and centered text with an invisible rectangular binding target. Check the label clearance after changing the text.
 
-The [opt-in container template](semantic-templates.md#c4container-internal-structure) accepts two to six internal containers in fixed positions. Its editable arrows are unbound and its cards have template styling. When an icon is explicitly needed on those cards, pass `AssetRegistry.bundled("tech")` and the exact bare ID `database-sql` for SQL storage. No lookup is needed.
+The [opt-in container template](semantic-templates.md#c4container-internal-structure) accepts two to six internal containers in fixed positions. Its editable arrows are unbound, its cards omit C4 stereotypes and external collaborators, and it renders no visible key. For standalone exports using `c4.container`, append a visible key below `result.scene.bounds()` via `result.scene.text(...)`, or compose the view manually with `Scene`. When an icon is explicitly needed on those cards, pass `AssetRegistry.bundled("tech")` and the exact bare ID `database-sql` for SQL storage. No lookup is needed.
