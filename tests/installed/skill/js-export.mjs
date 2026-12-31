@@ -247,9 +247,13 @@ const externalCompiled = compileSvgHtmlArtifact({
   ],
 });
 assert.deepEqual(externalCompiled.diagnostics, []);
+assert.match(externalCompiled.artifact.pages[0].objects["node:api"].detailsHtml ?? "", /<strong>HTTPS<\/strong>/);
 const externalHtml = toHtmlFragment(externalCompiled.artifact, { instanceId: "ext-installed" });
 assert.match(externalHtml, /data-locus-hit="node:api"/);
-assert.match(externalHtml, /<strong>HTTPS<\/strong>/);
+const externalDataMatch = externalHtml.match(/<script type="application\/json" class="ld-data">([\s\S]*?)<\/script>/);
+assert.ok(externalDataMatch, "expected ld-data payload in packaged HTML fragment");
+const externalData = JSON.parse(externalDataMatch[1]);
+assert.match(externalData.objects["node:api"].detailsHtml, /<strong>HTTPS<\/strong>/);
 const reuseScene = new Scene({ target: "t3-html" });
 for (const { x, y, width, height } of placements) {
   reuseScene.embedSvg(fileURLToPath(new URL("fragment.svg", svgExample)), x, y, width, height);
