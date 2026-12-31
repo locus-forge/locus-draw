@@ -1,7 +1,10 @@
 # Style a JavaScript scene
 
 Resolve the style using [settings precedence](../setup/settings.md#apply-the-skill-recommendations).
-With no style preference or explicit override, use handwritten Excalifont:
+For ordinary C4 and sequence requests, keep the [C4 roles](#standard-c4-cards)
+or [classic sequence](type-sequence.md) and use print labels. Honor an explicit
+hand-drawn request or configured style, keeping the message marks intact.
+For other drawings without a style preference, use handwritten Excalifont.
 
 ```js
 import { Scene } from "@locus-forge/locus-draw";
@@ -51,7 +54,7 @@ through the points. A long segment can pull that curve past a short turn.
 ## Semantic color restraint and soft-tint swatches
 
 - **Color groups or semantic roles, not every individual node:** default to Draw's monotone blue/slate hierarchy (`color: "default"` / `"note"` / `"external"`). Skip unrequested multi-color accents on `< 8`-node diagrams; *if every node has its own color, color carries no meaning*.
-- **Soft fills + darker strokes + crisp dark text:** keep body copy dark (`#0f172a` / `#1e293b`) over light soft-tint fills paired with matching darker borders. Never encode a distinction by color alone—pair color with a badge, border style, or section header, and omit a color legend when group titles already make roles obvious.
+- **Soft fills + darker strokes + crisp dark text:** keep body copy dark (`#0f172a` / `#1e293b`) over light soft-tint fills paired with matching darker borders. Never encode a distinction by color alone—pair color with a badge, border style, or section header, and include the [C4 key](../composition-types/c4-review.md#review-the-export) even when group titles repeat a role.
 
 | Semantic role (`ColorRole`) | Soft fill (`backgroundColor`) | Stroke / title (`color`) | Body ink | Typical group / status use |
 | --- | --- | --- | --- | --- |
@@ -66,12 +69,14 @@ through the points. A long segment can pull that curve past a short turn.
 
 For a [C4 view](../composition-types/view-conventions.md#c4-composition-and-ownership),
 compose cards manually to control the roles, store cylinders and boundaries.
-Use clean strokes and square corners. Preserve a supplied palette. Otherwise use
+Use clean strokes, square corners and centered print labels (`family: 2`). Preserve a supplied palette. Otherwise use
 dark blue people with centered silhouettes, blue systems and containers, light
 blue components and slate external systems. Center each boundary name above
 its scope. Connect the actual entities across boundaries. The
 [opt-in container template](semantic-templates.md#c4container-internal-structure)
 has its own palette and unbound arrows.
+
+These are Draw defaults. Keep a supplied `c4-reference-v1` application profile when updating that model. A profile is not a `Scene` or template field.
 
 Use one size for the components in each C4 view.
 

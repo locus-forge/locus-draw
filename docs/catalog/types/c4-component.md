@@ -2,10 +2,10 @@
 title: "C4 Component"
 type: guide
 status: active
-updated: "2026-12-27T23:21:09Z"
-source_commit: "854f4ed3a0b1"
+updated: "2026-12-30T21:41:06Z"
+source_commit: "ed0f93f4d078"
 update_event: "user_request"
-context: "changes=XL files=41"
+context: "changes=XL files=47"
 description: "Which components handle the request inside the container, and which calls cross its boundary?"
 ---
 
@@ -18,7 +18,12 @@ Which components handle the request inside the container, and which calls cross 
 Follow the message from Job Input down to Delivery Adapter. All three
 components share one rectangle size within each drawing. The call to the
 external SMS Gateway crosses both boundaries. Its destination has a separate
-role and can be smaller.
+role and can be smaller. The component technologies are unconfirmed.
+
+For an implementation question, open [Message Formatter in a proposed Code view](../../../skills/locus-draw/references/diagrams-js/type-uml-class.md#minimal-source).
+To follow one successful submission, use the [proposed Dynamic sequence](../../../skills/locus-draw/references/diagrams-js/type-sequence.md#minimal-source).
+Both examples illustrate possible details of this worker. The static dependencies
+alone cannot establish which operations run or whether a sender waits.
 
 ![C4 Component](../../../skills/locus-draw/assets/types/c4-component/draw-code.png)
 
@@ -43,8 +48,9 @@ Read [`draw-code.mjs`](../../../skills/locus-draw/assets/types/c4-component/draw
 | --- | --- |
 | 1–8 | Seed the scene, choose one component size and center editable text in its allocated width. |
 | 10–19 | Name the enclosing system and nest the worker container inside it. Use dashed boundaries and a centered scope label for each. |
-| 21–38 | Use the light C4 component palette for the worker internals. Give the external system a slate frame and white text. Bind arrows to each movable group’s frame. |
+| 21–38 | Give each component its responsibility and flag its missing implementation detail. Use a separate role and color for the gateway. |
 | 40–46 | Position each component below the previous one. Size the boundaries around the path and place the gateway beyond both. |
 | 48–57 | Bind each arrow from bottom to top with a solid triangular tip. Place its label beside the line and clear of the boundaries. |
 | 59–63 | Preserve the full action labels and attach HTTPS only to the external call. |
-| 65–67 | Check the card and connector geometry, validate the native arrow bindings and save the editable scene. |
+| 65–67 | Explain the boundaries, colors, handoffs and abbreviations below the gateway. |
+| 68–70 | Check geometry and both ends of every arrow, then save the scene. |

@@ -6,7 +6,7 @@ function text(x, y, width, value, size, color = "#141B22") {
   return scene.text(x, y, value, { width, size, color, align: "center", family: 2 });
 }
 
-text(0, 0, 1032, "Loan requests · Library Loans containers", 18);
+text(0, 0, 1032, "Library Loans · C4 containers", 21);
 scene.rect(0, 42, 1032, 228, {
   color: "#444444", dashed: true, roughness: 0, roundness: null, strokeWidth: 1.4,
 });
@@ -22,12 +22,12 @@ function cylinder(x, y, width, height) {
   const top = arc(y + 10, -1);
   const bottom = arc(y + height - 10, 1).reverse();
   const body = scene.line([...top, ...bottom, top[0]], blue);
-  const rim = scene.line(arc(y + 10, 1), { ...blue, backgroundColor: "transparent" });
+  const rim = scene.line(arc(y + 10, 1), { ...blue, color: "#B3D7F4", backgroundColor: "transparent" });
   return [body, rim];
 }
 
 function container(id, name, tech, summary, x, width, store = false) {
-  const height = store || summary.includes("\n") ? 132 : 114;
+  const height = 132;
   const y = 177 - height / 2;
   const hidden = { color: "transparent", backgroundColor: "transparent", roughness: 0 };
   const frame = scene.rect(x, y, width, height, store ? hidden : blue);
@@ -45,7 +45,7 @@ function container(id, name, tech, summary, x, width, store = false) {
 }
 
 const web = container("reader-web", "Reader Web", "React", "Provides the loan request\ninterface", 20, 224);
-const api = container("loan-api", "Loan API", "Node.js", "Handles loan requests", 430, 198);
+const api = container("loan-api", "Loan API", "Node.js", "Handles loan requests", 417, 224);
 const store = container("loan-store", "Loan Store", "PostgreSQL", "Persists loan records", 816, 196, true);
 const blocks = [web, api, store];
 
@@ -58,7 +58,7 @@ function link(id, source, target, caption, offset = 0) {
   const x = source.bounds.right + offset;
   const width = target.bounds.left - x;
   const y = source.bounds.centerY - (caption.includes("\n") ? 39 : 23);
-  const label = text(x + 14, y, width - 28, caption, 13);
+  const label = text(x + 14, y, width - 28, caption, 14);
   return { id, from: source.id, to: target.id, points, label: { id: label.id, bounds: scene.bounds([label]) } };
 }
 
@@ -67,6 +67,8 @@ const edges = [
   link("record-loan", api, store, "Records the loan\n[SQL]"),
 ];
 
+text(0, 288, 1032, "Key   ·   Dashes = system boundary   ·   Blue box = application   ·   Cylinder = data store   ·   Arrow = request or write", 14);
+text(0, 310, 1032, "API = application programming interface   ·   HTTPS = secure web protocol   ·   SQL = database query language", 14);
 assertDiagramHealthy({ blocks, edges });
-assertNativeBindings(scene.elements);
+assertNativeBindings(scene.elements, { requireBoundArrows: true });
 scene.write(process.argv[2] ?? "draw-code.excalidraw");

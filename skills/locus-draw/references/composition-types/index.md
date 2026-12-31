@@ -13,6 +13,8 @@ For modeling rules, complexity caps, and pre-build checklists on high-traffic fa
   - **Context** — one system, its users and neighboring systems.
   - **Container** — running applications and stores within one system.
   - **Component** — responsibilities inside one container and calls across its boundary.
+  - **Code** — optionally open one named component using [classes](../diagrams-js/type-uml-class.md) or [entities](../diagrams-js/type-entity-relationship.md).
+- For **C4 Dynamic**, trace one scenario among existing elements as numbered interactions or a [classic sequence](../diagrams-js/type-sequence.md). Use the [C4 choice and review guide](c4-review.md) across the series.
 - For [how a system works](../explanations/reader-questions.md#architecture-and-change), also trace a change through the governing rule. Preserve an explicit C4 level. Add a separate behavioral view if allowed, or agree on any change of scope first.
 - Use [sequence](#sequence) for call order, [deployment](#deployment) for host placement or [data flow](#data-flow) for payloads.
 - For [schemas](#db-schema), [classes](#uml-class), [changes](#architecture-delta), [layers](#layers) or [access rules](#dp-security-matrix), use the matching row. A color palette alone does not determine the view.

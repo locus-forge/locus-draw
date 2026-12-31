@@ -44,6 +44,51 @@ describe("choosing an explanation in the Draw skill", () => {
     }
   });
 
+  it("routes C4 by scope while keeping general class and sequence requests independent", () => {
+    const entry = read("SKILL.md");
+    const steps = entry.split("## Instructions\n")[1].split(/^\d+\. \*\*/m).slice(1);
+    const [step1Intake, step1Next] = steps[0].split("**Next**");
+    const [, step2Next] = steps[1].split("**Next**");
+    const lookup = read("references/composition-types/index.md");
+    const review = read("references/composition-types/c4-review.md");
+    const checks = read("references/composition-types/reader-checks.md");
+    expect(step1Intake).toContain("(references/composition-types/c4-review.md)");
+    expect(step1Intake).toContain("(references/composition-types/reader-checks.md)");
+    expect(step1Next).toMatch(/read-only review.*without setup or builds and stop/i);
+    expect(step2Next).toMatch(/stop for read-only review/i);
+    expect(entry).toContain("(references/diagrams-js/type-sequence.md)");
+    expect(lookup).toContain("(c4-review.md)");
+    expect(checks).toContain("(c4-review.md#review-the-export)");
+    for (const slug of ["c4-context", "c4-container", "c4-component", "uml-class", "sequence"]) {
+      expect(review).toContain(`(../diagrams-js/type-${slug}.md)`);
+    }
+    for (const page of ["introduction#common-diagramming-problems", "ai", "diagrams/checklist",
+      "diagrams/notation", "diagrams/code", "diagrams/dynamic"]) {
+      expect(review).toContain(`https://c4model.com/${page}`);
+    }
+    expect(review).toContain("Simon Brown");
+    expect(review).toContain("https://creativecommons.org/licenses/by/4.0/");
+    expect(review).toMatch(/read-only audit.*untested/is);
+    expect(review).toMatch(/never use double-headed arrows/i);
+    expect(review).toMatch(/“uses” or “calls”/);
+    expect(review).toContain("System Landscape");
+    expect(review).toMatch(/c4\.container.*without C4 stereotypes/is);
+    expect(read("references/diagrams-js/type-c4-container.md")).toMatch(/no visible key/i);
+    expect(read("references/diagrams-js/semantic-templates.md")).toMatch(/No automatic legend, C4 stereotypes/i);
+    expect(read("references/diagrams-js/type-uml-class.md")).toMatch(/one named component/);
+    const componentDoc = read("references/diagrams-js/type-c4-component.md");
+    const sequenceDoc = read("references/diagrams-js/type-sequence.md");
+    expect(sequenceDoc).toContain("(type-swimlane.md)");
+    for (const id of ["job-input", "message-formatter", "delivery-adapter", "sms-gateway"]) {
+      expect(componentDoc).toContain(`"${id}"`);
+      expect(sequenceDoc).toContain(`id: "${id}"`);
+    }
+    for (const slug of ["c4-context", "c4-container", "c4-component", "deployment"]) {
+      const minimal = read(`references/diagrams-js/type-${slug}.md`).split("## Minimal source")[1].split("## Limits")[0];
+      expect(minimal, slug).toMatch(/Key\s*·/);
+    }
+  });
+
   it("groups every reference under the single index and links the JavaScript authoring guides", () => {
     const entries = readdirSync(referencesRoot, { withFileTypes: true });
     expect(entries.filter(entry => entry.isFile()).map(entry => entry.name)).toEqual(["index.md"]);

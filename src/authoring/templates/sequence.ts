@@ -1,7 +1,7 @@
 import type { ColorRole } from "../colors.js";
 import { applyCardRoleMeta, mergeElementMeta } from "../htmlMeta.js";
 import { EXCALIFONT, Scene } from "../scene.js";
-import { measureText } from "../text.js";
+import { FittedText, fitText, measureText, textWidth } from "../text.js";
 import { renderedTextWidth } from "../../presentation/cards/text.js";
 import {
   Bounds,
@@ -34,7 +34,6 @@ import {
   requiredString,
   validateSeed,
 } from "../schema.js";
-import { FittedText, fitText } from "../text.js";
 import {
   DiagramBlock,
   DiagramEdge,
@@ -44,7 +43,10 @@ import {
 } from "../validate.js";
 import { activitySpans, compactArrowPoints } from "./sequenceMarkers.js";
 
-export type SequenceMessageKind = "call" | "return";
+export type SequenceMessageKind = "call" | "return" | "async";
+
+// Unspecified metrics keep the original layout for saved specifications.
+type ClassicMetrics = "helvetica" | "handwritten";
 
 interface SequenceLegendEntry {
   readonly label: "Call" | "Return";
@@ -63,6 +65,7 @@ export interface SequenceMessageSpec {
   from: string;
   to: string;
   label: string;
+  /** Defaults to a call. An asynchronous send requires classic presentation. */
   kind?: SequenceMessageKind;
   status?: SemanticStatus;
 }
@@ -81,6 +84,8 @@ export interface SequencePhaseSpec {
 
 export interface SequenceInteractionSpec {
   template: "sequence.interaction";
+  /** Compact lifelines and distinct tips. Omit to rebuild the original presentation. */
+  presentation?: "classic";
   title: string;
   palette?: SemanticPaletteName;
   participants: SequenceParticipantSpec[];
@@ -100,6 +105,7 @@ export interface NormalizedSequenceMessageSpec {
 
 export interface NormalizedSequenceInteractionSpec {
   template: "sequence.interaction";
+  presentation?: "classic";
   title: string;
   palette?: SemanticPaletteName;
   participants: SequenceParticipantSpec[];
@@ -118,6 +124,7 @@ export type SequenceDiagramValidationResult =
 
 export interface SequenceDiagramBuildMetadata {
   template: "sequence.interaction";
+  presentation?: "classic";
   palette?: SemanticPaletteName;
   participants: Array<{
     id: string;
@@ -226,7 +233,7 @@ interface RenderedSequence {
 
 type SemanticPalette = ReturnType<typeof resolveSemanticPalette>;
 
-const ROOT_FIELDS = ["template", "title", "palette", "participants", "messages", "notes", "phases"] as const;
+const ROOT_FIELDS = ["template", "title", "presentation", "palette", "participants", "messages", "notes", "phases"] as const;
 const PARTICIPANT_FIELDS = ["id", "name", "status"] as const;
 const MESSAGE_FIELDS = ["id", "from", "to", "label", "kind", "status"] as const;
 const NOTE_FIELDS = ["id", "message", "text"] as const;
@@ -263,7 +270,9 @@ const HEADER_GAP = 80;
 const LIFELINE_START_GAP = 24;
 const LIFELINE_INTERVAL_STEP = 20;
 const LABEL_SIDE_INSET = 24;
+const CLASSIC_LABEL_INSET = 16;
 const LABEL_SIZE = 13;
+const CLASSIC_LABEL_SIZE = 15;
 const LABEL_MIN_SIZE = 11;
 const LABEL_ARROW_GAP = 10;
 const EVENT_GAP = 44;
@@ -310,6 +319,9 @@ export function validateSequenceDiagramSpec(
     diagnostics,
   );
   const palette = readSemanticPaletteName(value, "$.palette", diagnostics);
+  if (hasOwn(value, "presentation") && value.presentation !== "classic") {
+    diagnostics.push(error("INVALID_STRING", "$.presentation", "presentation must be 'classic' when provided"));
+  }
   const ids = new Map<string, string>();
   const participants = validateParticipants(value, ids, diagnostics);
   const messages = validateMessages(value, participants ?? [], ids, diagnostics);
@@ -334,6 +346,7 @@ export function validateSequenceDiagramSpec(
     value: {
       template: "sequence.interaction",
       title,
+      ...(value.presentation === "classic" ? { presentation: value.presentation } : {}),
       ...(palette ? { palette } : {}),
       participants,
       messages,
@@ -506,7 +519,7 @@ function validateMessages(
       STRING_LIMITS.messageLabel,
       diagnostics,
     );
-    const kind = validateMessageKind(rawMessage, messagePath, diagnostics);
+    const kind = validateMessageKind(rawMessage, messagePath, diagnostics, root.presentation === "classic");
     const status = readSemanticStatus(
       rawMessage,
       `${messagePath}.status`,
@@ -549,15 +562,18 @@ function validateMessageKind(
   value: Record<string, unknown>,
   path: string,
   diagnostics: DiagramDiagnostic[],
+  classic: boolean,
 ): SequenceMessageKind | null {
   if (!hasOwn(value, "kind")) {
     return "call";
   }
+  if (value.kind === "async" && classic) return "async";
   if (value.kind !== "call" && value.kind !== "return") {
     diagnostics.push(error(
       "INVALID_MESSAGE_KIND",
       `${path}.kind`,
-      "message kind must be 'call' or 'return'",
+      classic ? "message kind must be 'call', 'return' or 'async'"
+        : "message kind must be 'call' or 'return'. Use presentation 'classic' for 'async'.",
     ));
     return null;
   }
@@ -745,17 +761,20 @@ function renderSequence(
   spec: NormalizedSequenceInteractionSpec,
   palette: SemanticPalette,
 ): RenderedSequence {
-  const headerWidth = measureParticipantHeaderWidth(spec);
-  const interval = measureLifelineInterval(spec, headerWidth);
+  const classic = spec.presentation === "classic";
+  const metrics = classic ? (scene.style === "handwritten" ? "handwritten" : "helvetica") : undefined;
+  const headerWidths = measureParticipantHeaderWidths(spec, metrics);
+  const interval = measureLifelineInterval(spec, Math.max(...headerWidths), metrics);
   const participantCenters = spec.participants.map(
-    (_participant, index) => TITLE_X + headerWidth / 2 + index * interval,
+    (_participant, index) => TITLE_X + headerWidths[0] / 2 + index * interval,
   );
-  const lifelineBandLeft = participantCenters[0] - headerWidth / 2;
-  const defaultBandRight = participantCenters[participantCenters.length - 1] + headerWidth / 2;
+  const lifelineBandLeft = TITLE_X;
+  const defaultBandRight = participantCenters.at(-1)! + headerWidths.at(-1)! / 2;
   const maxLastSelfRight = measureLastParticipantSelfMessageRight(
     spec,
     participantCenters[participantCenters.length - 1],
     interval,
+    metrics,
   );
   const lifelineBandRight = maxLastSelfRight !== undefined
     ? Math.max(defaultBandRight, maxLastSelfRight)
@@ -767,23 +786,23 @@ function renderSequence(
   const sceneRight = spec.notes.length > 0
     ? noteRailX + NOTE_WIDTH
     : lifelineBandRight;
-  const title = planTitle(spec.title, sceneRight - TITLE_X);
+  const title = planTitle(spec.title, sceneRight - TITLE_X, metrics);
   const titleElement = scene.text(TITLE_X, TITLE_Y, title.fitted.text, {
     size: title.fitted.size,
     color: palette.sequence.primary,
     width: title.width,
+    align: classic ? "center" : "left",
     lineHeight: title.fitted.lineHeight,
     textRole: "title",
   });
   mergeElementMeta(titleElement, { role: "default" });
 
-  const legendEntries = sequenceLegendEntries(
-    spec.palette,
-    spec.messages.map((message) => message.kind),
-  );
-  const legendBandHeight = renderSequenceLegend(scene, legendEntries, palette);
-  const headerTop = HEADER_TOP + legendBandHeight;
+  const kinds = spec.messages.map((message) => message.kind);
+  const headerTop = classic
+    ? TITLE_Y + title.fitted.height + 20
+    : HEADER_TOP + renderSequenceLegend(scene, sequenceLegendEntries(spec.palette, kinds), palette);
   const participantCards = spec.participants.map((participant, index) => {
+    const headerWidth = headerWidths[index];
     const card = nodeCard(scene, {
       id: participant.id,
       title: participant.name,
@@ -791,6 +810,7 @@ function renderSequence(
       x: participantCenters[index] - headerWidth / 2,
       y: headerTop,
       width: headerWidth,
+      ...(classic ? { padding: 10, align: "center", backgroundColor: palette.surface.default } as const : {}),
       titleSize: HEADER_TITLE_SIZE,
       titleMinSize: HEADER_TITLE_MIN_SIZE,
       titleMaxLines: 2,
@@ -815,7 +835,7 @@ function renderSequence(
   const headerBottom = Math.max(...participantCards.map((card) => card.bounds.bottom));
   bottomAlignCards(participantCards, headerBottom);
 
-  const lifelineStart = headerBottom + LIFELINE_START_GAP;
+  const lifelineStart = headerBottom + (classic ? 0 : LIFELINE_START_GAP);
   const messagePlans = planMessages(
     spec,
     participantCenters,
@@ -823,10 +843,14 @@ function renderSequence(
     lifelineBandLeft,
     lifelineBandRight,
     noteRailX,
-    lifelineStart + 28,
+    lifelineStart + (classic ? 20 : 28),
+    metrics,
   );
   const lifelineEnd = messagePlans[messagePlans.length - 1].rowBottom
-    + LIFELINE_END_GAP;
+    + (classic ? 20 : LIFELINE_END_GAP);
+  if (metrics) {
+    renderClassicKey(scene, kinds, palette, metrics, sceneRight - TITLE_X, lifelineEnd + 12);
+  }
   const lifelines = participantCenters.map((centerX) => {
     const lifeline = scene.line([[centerX, lifelineStart], [centerX, lifelineEnd]], {
       color: palette.sequence.neutral,
@@ -875,10 +899,10 @@ function renderSequence(
     return { color, role };
   });
 
-  const spans = activitySpans(spec.messages, messagePlans);
+  const spans = classic ? undefined : activitySpans(spec.messages, messagePlans);
   const participantSpanElements = spec.participants.map(({ id }, index) => {
     const x = participantCenters[index];
-    return (spans.get(id) ?? []).map(({ top, bottom, messageIndex }) => {
+    return (spans?.get(id) ?? []).map(({ top, bottom, messageIndex }) => {
       const { color, role } = messageStyles[messageIndex];
       const stroke = scene.line([[x, top - 4], [x, bottom + 4]], {
         color, strokeWidth: 6, roundness: null, roughness: 0,
@@ -947,7 +971,7 @@ function renderSequence(
     const contacts = [plan.points[0], plan.points.at(-1)!];
     for (const [side, id] of [message.from, message.to].entries()) {
       const [x, y] = contacts[side];
-      if (spans.get(id)?.some(({ top, bottom }) => top <= y && y <= bottom)) continue;
+      if (!spans || spans.get(id)?.some(({ top, bottom }) => top <= y && y <= bottom)) continue;
       const dot = scene.ellipse(x - 4.5, y - 4.5, 9, 9, {
         color: messageColor, backgroundColor: messageColor, fillStyle: "solid", strokeWidth: 1, roughness: 0,
       });
@@ -959,6 +983,7 @@ function renderSequence(
       color: messageColor,
       strokeWidth: 2,
       dashed: message.kind === "return",
+      endArrowhead: classic && message.kind !== "async" ? "triangle" : "arrow",
     });
     mergeElementMeta(arrow, { role: arrowRole });
     const label = scene.text(
@@ -1048,6 +1073,15 @@ function renderSequence(
     }
   }
 
+  // Keep the template's print treatment local, including nodeCard titles and badges.
+  if (metrics === "helvetica") {
+    for (const element of scene.elements) {
+      element.roughness = 0;
+      element.roundness = null;
+      if (element.type === "text") element.fontFamily = 2;
+    }
+  }
+
   return {
     participantBlocks,
     noteBlocks,
@@ -1057,6 +1091,7 @@ function renderSequence(
     noteTextElements,
     metadata: {
       template: "sequence.interaction",
+      ...(spec.presentation ? { presentation: spec.presentation } : {}),
       ...(spec.palette ? { palette: spec.palette } : {}),
       participants: spec.participants.map((participant, index) => ({
         ...participant,
@@ -1088,6 +1123,28 @@ function renderSequence(
         : {}),
     },
   };
+}
+
+function renderClassicKey(
+  scene: Scene,
+  kinds: readonly SequenceMessageKind[],
+  palette: SemanticPalette,
+  metrics: ClassicMetrics,
+  width: number,
+  y: number,
+): void {
+  const entries = [
+    kinds.includes("call") && "Solid, filled tip = call",
+    kinds.includes("return") && "Dashed arrow = return",
+    kinds.includes("async") && "Solid, open tip = asynchronous send",
+    "Vertical dashes = lifeline",
+  ].filter(Boolean);
+  const line = entries.join("   ·   ");
+  const key = fitText(textWidth(line, 14, metrics) <= width ? line : entries.join("\n"), { width, metrics, size: 14 });
+  const label = scene.text(TITLE_X, y, key.text, {
+    width, size: key.size, align: "center", color: palette.sequence.text,
+  });
+  mergeElementMeta(label, { role: "default", sequenceText: "key" });
 }
 
 function renderSequenceLegend(
@@ -1150,9 +1207,18 @@ function sequenceLegendEntries(
   return SEQUENCE_LEGEND_ENTRIES;
 }
 
-function measureParticipantHeaderWidth(
+function measureParticipantHeaderWidths(
   spec: NormalizedSequenceInteractionSpec,
-): number {
+  metrics?: ClassicMetrics,
+): number[] {
+  if (metrics) {
+    // nodeCard also budgets for approximate metrics in an editable scene.
+    return spec.participants.map(({ name }) => Math.ceil(Math.max(
+      96,
+      textWidth(name, HEADER_TITLE_SIZE, metrics),
+      textWidth(name, HEADER_TITLE_SIZE),
+    )) + 28);
+  }
   let width = MIN_HEADER_WIDTH;
   while (
     spec.participants.some((participant, index) =>
@@ -1168,19 +1234,21 @@ function measureParticipantHeaderWidth(
   ) {
     width += HEADER_WIDTH_STEP;
   }
-  return width;
+  return spec.participants.map(() => width);
 }
 
 function planTitle(
   title: string,
   minimumWidth: number,
+  metrics?: ClassicMetrics,
 ): TitlePlan {
   let width = minimumWidth;
   while (true) {
     const fitted = fitText(title, {
       id: "title",
       width,
-      size: TITLE_SIZE,
+      size: metrics ? 21 : TITLE_SIZE,
+      metrics,
       minSize: TITLE_MIN_SIZE,
       maxLines: 2,
       overflow: "shrink",
@@ -1221,6 +1289,7 @@ function measureLastParticipantSelfMessageRight(
   spec: NormalizedSequenceInteractionSpec,
   lastCenterX: number,
   interval: number,
+  metrics?: ClassicMetrics,
 ): number | undefined {
   const lastParticipantId = spec.participants[spec.participants.length - 1].id;
   const maxWidth = selfMessageMaxLabelWidth(interval);
@@ -1230,9 +1299,10 @@ function measureLastParticipantSelfMessageRight(
       continue;
     }
     const fitted = fitMessageLabel(
-      withSemanticStatus(message.label, message.status)!,
+      message,
       index,
       maxWidth,
+      metrics,
     );
     const boxWidth = measureSelfMessageLabelBoxWidth(fitted, maxWidth);
     const right = lastCenterX + Math.max(SELF_LOOP_WIDTH, SELF_LABEL_LEFT_INSET + boxWidth);
@@ -1244,22 +1314,32 @@ function measureLastParticipantSelfMessageRight(
 function measureLifelineInterval(
   spec: NormalizedSequenceInteractionSpec,
   headerWidth: number,
+  metrics?: ClassicMetrics,
 ): number {
   const participantIndex = new Map(
     spec.participants.map((participant, index) => [participant.id, index]),
   );
-  let interval = headerWidth + HEADER_GAP;
+  const inset = metrics ? CLASSIC_LABEL_INSET : LABEL_SIDE_INSET;
+  let interval = headerWidth + (metrics ? 32 : HEADER_GAP);
+  if (metrics) {
+    const widths = spec.messages.map((message, index) =>
+      textWidth(messageCaption(message, index), CLASSIC_LABEL_SIZE, metrics)
+    );
+    // Keep ordinary captions on one line. Longer labels may wrap to two.
+    interval = Math.max(interval, Math.ceil(Math.min(240, Math.max(...widths))) + inset * 2 + 8);
+  }
   while (true) {
     const allLabelsFit = spec.messages.every((message, index) => {
       const fromIndex = participantIndex.get(message.from)!;
       const toIndex = participantIndex.get(message.to)!;
       const width = fromIndex === toIndex
         ? selfMessageMaxLabelWidth(interval)
-        : Math.abs(toIndex - fromIndex) * interval - LABEL_SIDE_INSET * 2;
+        : (metrics ? 1 : Math.abs(toIndex - fromIndex)) * interval - inset * 2;
       const fitted = fitMessageLabel(
-        withSemanticStatus(message.label, message.status)!,
+        message,
         index,
         width,
+        metrics,
         "shrink",
       );
       if (fitted.overflowed) {
@@ -1287,6 +1367,7 @@ function planMessages(
   lifelineBandRight: number,
   noteRailX: number,
   firstRowY: number,
+  metrics?: ClassicMetrics,
 ): MessagePlan[] {
   const participantIndex = new Map(
     spec.participants.map((participant, index) => [participant.id, index]),
@@ -1297,12 +1378,14 @@ function planMessages(
   );
   const selfMaxWidth = selfMessageMaxLabelWidth(interval);
   const plans: MessagePlan[] = [];
+  const inset = metrics ? CLASSIC_LABEL_INSET : LABEL_SIDE_INSET;
+  const gap = metrics ? 22 : EVENT_GAP;
   let rowY = firstRowY;
 
   for (const [index, message] of spec.messages.entries()) {
     const phaseSpec = phaseByMessage.get(message.id);
     const phase = phaseSpec
-      ? planPhase(phaseSpec, lifelineBandLeft, lifelineBandRight, rowY)
+      ? planPhase(phaseSpec, lifelineBandLeft, lifelineBandRight, rowY, metrics)
       : undefined;
     const messageLabelY = phase
       ? phase.y + phase.height + PHASE_DIVIDER_GAP
@@ -1314,9 +1397,10 @@ function planMessages(
 
     if (isSelf) {
       const label = fitMessageLabel(
-        withSemanticStatus(message.label, message.status)!,
+        message,
         index,
         selfMaxWidth,
+        metrics,
       );
       const labelWidth = measureSelfMessageLabelBoxWidth(label, selfMaxWidth);
       const labelX = fromX + SELF_LABEL_LEFT_INSET;
@@ -1331,6 +1415,7 @@ function planMessages(
           noteRailX,
           loopMidY,
           participantCenters,
+          metrics,
           fromX + SELF_LOOP_WIDTH,
         )
         : undefined;
@@ -1355,21 +1440,25 @@ function planMessages(
         note,
         rowBottom,
       });
-      rowY = rowBottom + EVENT_GAP;
+      rowY = rowBottom + gap;
       continue;
     }
 
-    const labelX = Math.min(fromX, toX) + LABEL_SIDE_INSET;
-    const labelWidth = Math.abs(toX - fromX) - LABEL_SIDE_INSET * 2;
+    // Place a long-range caption in the first gap after its sender so an
+    // intervening lifeline never runs through the text.
+    const labelEnd = metrics ? fromX + Math.sign(toX - fromX) * interval : toX;
+    const labelX = Math.min(fromX, labelEnd) + inset;
+    const labelWidth = Math.abs(labelEnd - fromX) - inset * 2;
     const label = fitMessageLabel(
-      withSemanticStatus(message.label, message.status)!,
+      message,
       index,
       labelWidth,
+      metrics,
     );
     const arrowY = messageLabelY + label.height + LABEL_ARROW_GAP;
     const noteSpec = noteByMessage.get(message.id);
     const note = noteSpec
-      ? planNote(noteSpec, index, noteRailX, arrowY, participantCenters)
+      ? planNote(noteSpec, index, noteRailX, arrowY, participantCenters, metrics)
       : undefined;
     const rowBottom = Math.max(
       arrowY + 2,
@@ -1387,7 +1476,7 @@ function planMessages(
       note,
       rowBottom,
     });
-    rowY = rowBottom + EVENT_GAP;
+    rowY = rowBottom + gap;
   }
   return plans;
 }
@@ -1397,21 +1486,23 @@ function planPhase(
   lifelineBandLeft: number,
   lifelineBandRight: number,
   topY: number,
+  metrics?: ClassicMetrics,
 ): PhasePlan {
   const maxTextWidth = Math.max(
     120,
     lifelineBandRight - lifelineBandLeft - PHASE_PILL_PADDING_X * 2,
   );
   // Title weight (600) and wide glyphs in HTML SVG can exceed approximate metrics; pick the
-  // largest font size in [PHASE_LABEL_MIN_SIZE..PHASE_LABEL_SIZE] whose rendered title-weight
+  // largest font size for this presentation whose rendered title-weight
   // width stays on one line inside maxTextWidth, otherwise allow clean 2-line wrapping.
   const TITLE_WEIGHT_FACTOR = 1.08;
   let chosenSize = PHASE_LABEL_MIN_SIZE;
   let singleLineFits = false;
-  for (let size = PHASE_LABEL_SIZE; size >= PHASE_LABEL_MIN_SIZE; size -= 0.5) {
+  for (let size = metrics ? 14 : PHASE_LABEL_SIZE; size >= PHASE_LABEL_MIN_SIZE; size -= 0.5) {
     const renderedWidth = Math.ceil(renderedMaxLineWidth(phase.label, size, TITLE_WEIGHT_FACTOR)) + 10;
     const probe = fitText(phase.label, {
       id: phase.id,
+      metrics,
       width: maxTextWidth,
       size,
       minSize: size,
@@ -1426,6 +1517,7 @@ function planPhase(
   }
   const fitted = fitText(phase.label, {
     id: phase.id,
+    metrics,
     width: singleLineFits ? maxTextWidth : Math.floor(maxTextWidth / 1.2),
     size: chosenSize,
     minSize: PHASE_LABEL_MIN_SIZE,
@@ -1451,17 +1543,23 @@ function planPhase(
   };
 }
 
+function messageCaption(message: NormalizedSequenceMessageSpec, index: number): string {
+  return `${index + 1}. ${withSemanticStatus(message.label, message.status)}`;
+}
+
 function fitMessageLabel(
-  label: string,
+  message: NormalizedSequenceMessageSpec,
   index: number,
   width: number,
+  metrics?: ClassicMetrics,
   overflow: "error" | "shrink" = "error",
 ): FittedText {
-  return fitText(`${index + 1}. ${label}`, {
+  return fitText(messageCaption(message, index), {
     id: `messages[${index}].label`,
     width,
-    size: LABEL_SIZE,
-    minSize: LABEL_MIN_SIZE,
+    size: metrics ? CLASSIC_LABEL_SIZE : LABEL_SIZE,
+    minSize: metrics ? 14 : LABEL_MIN_SIZE,
+    metrics,
     maxLines: 2,
     overflow,
   });
@@ -1473,12 +1571,14 @@ function planNote(
   noteRailX: number,
   arrowY: number,
   participantCenters: number[],
+  metrics?: ClassicMetrics,
   leaderStartX?: number,
 ): NotePlan {
   const fitted = fitText(`${messageIndex + 1}. Note\n${note.text}`, {
     id: note.id,
     width: NOTE_WIDTH - NOTE_PADDING * 2,
-    size: 12,
+    size: metrics ? 14 : 12,
+    metrics,
     minSize: 11,
     maxLines: 8,
     overflow: "error",

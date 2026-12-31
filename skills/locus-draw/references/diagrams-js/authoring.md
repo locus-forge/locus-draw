@@ -7,12 +7,13 @@ install Draw locally, or [projects without local `node_modules`](../setup/instal
 when running `.mjs` scripts against a global installation.
 
 Choose a [diagram type](../composition-types/index.md) or a custom composition.
-For standard C4 notation, follow the [manual card conventions](style.md#standard-c4-cards).
+For C4, [choose the view](../composition-types/c4-review.md) and follow the [manual card conventions](style.md#standard-c4-cards).
+For a new [sequence](type-sequence.md), set `presentation: "classic"` in the spec.
 Set the [appearance](style.md) before measuring, arrange the [layout](layout.md)
 and [check the resulting scene](checks.md).
 
 **Hard rules and pre-build traps:**
-- **Set `style` before measuring:** pass settings such as `{ style: "handwritten", seed: 42 }` to `new Scene(...)` or `buildDiagramSpec(...)` first so text and card measurements match rendered fonts.
+- **Set `style` before measuring:** pass the [selected style](../setup/settings.md#apply-the-skill-recommendations) to `new Scene(...)` or `buildDiagramSpec(...)` first so text and card measurements match rendered fonts.
 - **Measure text before placing cards.** Use `nodeCard(...)`, `fitCard(...)` or `textBox(...)`. Let workflow steps grow independently. Give [C4 components](style.md#standard-c4-cards) one shared rectangle size.
 - **Connect measured blocks.** For nested groups, use [components and ports](layout.md#custom-composition). Pass `nodeCard(...).block` or `module.port(key)` to `scene.connect`. Call `scene.finalize()` before inspecting arrows. For immediate routing, finish placement before `layout.connectRouted(scene, src.block, dst.block, { bindings: true })`.
 - **Fresh output directory & renderer boundaries:** `scene.export(outDir)` refuses an existing folder (`OUTPUT_EXISTS`); iterate in a scratch directory (`out/attempt-1`). Official Excalidraw restore, CJK text, emoji, and WebP require Chromium (`resvg` outlines packaged Latin/Cyrillic fonts only).
@@ -62,7 +63,7 @@ scene.write("orders.excalidraw");
 | What the reader needs | API | Limits & boundaries | Excalidraw arrows | HTML inspector bindings |
 | --- | --- | --- | --- | --- |
 | Requested `c4.container` template | `buildDiagramSpec({ template: "c4.container", ... })` | 1 system, 2–6 containers, ≤8 relationships (unique unordered pairs). Fixed left-aligned cards and label placement. | Editable, **unbound** | Auto-registered (system, containers, relationships) + `bindingsFromC4` |
-| Ordered calls, handoffs, and returns | `buildDiagramSpec({ template: "sequence.interaction", ... })` | 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail notes, 0–8 `phases` dividers; warns (`LOW_READABILITY_SCALE`) when authored 13 px message or 12 px note labels scale below 9.5 px at 1280 px against the fitted HTML/SVG frame (live scene / `toObject()` / `toSnapshot()`; reloaded raw JSON uses the generic content-bounds check); no native concurrency, alternatives, or loops. | Editable, **unbound** | No dedicated adapter (participants auto-bind via `nodeCard`; no message/note/phase bindings) |
+| Ordered calls, async sends and returns | `buildDiagramSpec({ template: "sequence.interaction", presentation: "classic", ... })` | 2–6 participants, 1–18 messages (including self-messages), 0–12 right-rail notes, 0–8 `phases` dividers; warns (`LOW_READABILITY_SCALE`) when message or note labels scale below 9.5 px at 1280 px against the fitted HTML/SVG frame (live scene / `toObject()` / `toSnapshot()`; reloaded raw JSON uses the generic content-bounds check); no native concurrency, alternatives, or loops. | Editable, **unbound** | No dedicated adapter (participants auto-bind via `nodeCard`; no message/note/phase bindings) |
 | Horizontal owner-handoff DAG | `buildDiagramSpec({ template: "flow.swimlane", ... })` | Acyclic, 2–5 horizontal owner rows, 2–16 activities, 1–24 transitions. | Native **bound** | No dedicated adapter (activities auto-bind via `nodeCard`; no transition/lane bindings) |
 | Lanes across ordered stages, wrapping or feedback | `buildDiagramSpec({ template: "flow.band", ... })` | 2–6 lanes, 1–12 stages, 1–28 nodes, ≤40 edges, ≤3 bands; `primary` edges acyclic (`feedback` for cycles). **Hard stop:** do **not** use when cell occupancy `< 45–50%`, `> 50%` single-lane stages, or lanes are internal subsystems rather than concurrent owners (switch to `sequence.interaction` or custom composition). | Native **bound** | All nodes auto-bind, including decisions and actors. Edges and lanes need explicit bindings. |
 | Numeric measurements by row and column | [Heatmap template](type-heatmap.md) (`chart.heatmap`) | Rectangular finite numeric/`null` matrix, unique row/column names; derives positions, fills, and numeric legend. | None (matrix cells) | None (no adapter or auto-bindings) |

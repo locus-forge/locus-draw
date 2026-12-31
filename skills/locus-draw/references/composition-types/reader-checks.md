@@ -27,6 +27,10 @@ Before delivery, verify both tiers against the rendered PNG or HTML/SVG view at 
 
 ### Pre-handover checklist
 
+For C4, also run the [standalone and series review](c4-review.md#review-the-export).
+For sequences, read the exported image at delivery size and reduced in grayscale. Say who called whom, what came back and which condition controls the next effect.
+Check each message against the source, including any intermediary. Check that an attached note describes this outcome. A success reply with a failure-only note needs correction.
+
 1. **Canvas-alone answer:** state the answer to the user's question using only words and arrows visible on the rendered image.
 2. **End-to-end trace:** find the start without the source. Follow the main path down or to the right before tracing branches, guards, retries and returns. Check for shortcuts.
    - If the next forward step requires scanning unrelated rows, jumping across the page or doubling back, reposition the branch and retest. Keep a requested reading order.

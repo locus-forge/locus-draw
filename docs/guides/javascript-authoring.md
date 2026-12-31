@@ -2,10 +2,10 @@
 title: JavaScript/TypeScript authoring
 type: guide
 status: active
-updated: "2026-12-27T22:00:45Z"
-source_commit: "ce678ceb80b7"
+updated: "2026-12-30T21:41:06Z"
+source_commit: "ed0f93f4d078"
 update_event: "user_request"
-context: "changes=XL files=654"
+context: "changes=XL files=47"
 description: "Links to the installed JavaScript/TypeScript guide and explains the library boundary."
 ---
 
@@ -19,7 +19,9 @@ and its own runner.
 Use the [installed authoring guide][authoring] to choose the smallest API
 that fits the diagram.
 
-- For a C4 container view, ordered sequence, swimlane, banded process or
+- For [standard C4 views](../../skills/locus-draw/references/composition-types/c4-review.md), compose cards and boundaries with `Scene`.
+  For a new sequence, use `sequence.interaction` with `presentation: "classic"`.
+- For the bounded `c4.container` template, sequence, swimlane, banded process or
   heatmap, pass a JavaScript object to `buildDiagramSpec`. Check `result.ok`
   before accessing `result.scene`. See [strict templates](../contracts/semantic-templates.md).
 - For a small named graph use `diagram.flow`. For custom cards, trees and
@@ -41,8 +43,9 @@ import { resolveBuildStyle } from "@locus-forge/locus-draw/settings";
 const scene = new Scene({ style: await resolveBuildStyle() });
 ```
 
-The API default is `"default"`. An agent uses `"handwritten"` when neither
-the request nor a profile specifies a style. See
+The API default is `"default"`. When neither a request nor a profile sets a style,
+the agent uses print labels for C4 and classic sequences, and `"handwritten"`
+elsewhere. See
 [profile precedence](../contracts/package.md#settings-and-libraries) and
 [typography, cards and connectors][appearance].
 
