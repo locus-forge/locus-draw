@@ -6,7 +6,7 @@ description: "Draw C4, UML classes, sequences, workflows, data models, charts, t
 # Locus Draw
 
 Draw editable diagrams and slide images. Exclude UI runtimes, CAD, native decks and video.
-Keep JavaScript (`.mjs`) for C4 and UML. Route requests for other source languages to their tools.
+Keep JS (`.mjs`) for C4/UML. Route explicit PlantUML/`.puml` (and HTML) to `locus-draw-puml`, others to their tools.
 Save manual scene edits separately before rebuilding.
 
 ## Instructions

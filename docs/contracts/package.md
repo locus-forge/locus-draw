@@ -59,14 +59,21 @@ subpath for a browser or an application integration.
 | `/markdown` | [CommonMark parsing and visible text](source.md#commonmark-consumers) |
 | `/scene`, `/scene/browser`, `/geometry` | [Build, convert, inspect and repair a drawing](scene.md) |
 | `/graph-layout`, `/graph-layout/engines`, `/graph-layout/prepare-assets` | [Measure placement and routes](graph-layout.md), initialize optional engines and prepare their browser assets |
-| `/html` | Render SVG pages and package self-contained documents or fragments |
+| `/html` | Render SVG pages, compile sanitized external SVGs into viewer artifacts, validate SVG/CommonMark safety, and package self-contained documents or fragments |
 | `/settings` | Resolve preferences, asset packs and library manifests |
 | `/skill`, `/package.json` | Resolve the bundled `SKILL.md` path and read package metadata |
 
 ```js
 import { Scene, AssetRegistry, diagram, layout } from "@locus-forge/locus-draw";
 import { fitCard } from "@locus-forge/locus-draw/card";
-import { renderSceneHtml, toHtmlFragment, toHtmlDocument } from "@locus-forge/locus-draw/html";
+import {
+  renderSceneHtml,
+  compileSvgHtmlArtifact,
+  toHtmlFragment,
+  toHtmlDocument,
+  assertSafeRenderedSvg,
+  renderSafeCommonMark,
+} from "@locus-forge/locus-draw/html";
 ```
 
 ### Optional dependencies
