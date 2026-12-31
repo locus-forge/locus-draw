@@ -31,6 +31,7 @@ export function catalogResources(data, mode) {
     guides: {},
     icons: data.internal.icons,
     demos: [],
+    interactiveScenes: {},
   };
 }
 
@@ -100,8 +101,148 @@ async function buildDemos(data, files) {
   }
 }
 
+function extractInteractiveSceneBindings(raw, sourcePath) {
+  const active = Array.isArray(raw?.elements) ? raw.elements.filter((e) => !e.isDeleted) : [];
+  const shapes = active.filter((e) => ["rectangle", "ellipse", "diamond"].includes(e.type) && e.width >= 28 && e.height >= 20);
+  const texts = active.filter((e) => e.type === "text" && typeof e.text === "string" && e.text.trim());
+  const bindings = [];
+  const details = [];
+  const usedIds = new Set();
+  let idx = 0;
+
+  // Prefer smaller leaf cards before huge background container frames, while skipping tiny icon sub-shapes.
+  const orderedShapes = [...shapes].sort((a, b) => (a.width * a.height) - (b.width * b.height));
+  for (const s of orderedShapes) {
+    if (usedIds.has(s.id)) continue;
+    const sharedGroupIds = Array.isArray(s.groupIds) ? s.groupIds : [];
+    const groupShapes = sharedGroupIds.length
+      ? active.filter((e) => !usedIds.has(e.id) && ["rectangle", "ellipse", "diamond"].includes(e.type) && Array.isArray(e.groupIds) && e.groupIds.some((g) => sharedGroupIds.includes(g)))
+      : [s];
+    const anchorShape = groupShapes.reduce((best, cur) => ((cur.width * cur.height) > (best.width * best.height) ? cur : best), s);
+    let ownedTexts = texts.filter((t) =>
+      !usedIds.has(t.id) && (
+        t.containerId === anchorShape.id ||
+        t.containerId === s.id ||
+        (sharedGroupIds.length > 0 && Array.isArray(t.groupIds) && t.groupIds.some((g) => sharedGroupIds.includes(g)))
+      ),
+    );
+    if (!ownedTexts.length && anchorShape.width >= 40 && anchorShape.height >= 24 && anchorShape.width <= 460 && anchorShape.height <= 260) {
+      ownedTexts = texts.filter((t) => {
+        if (usedIds.has(t.id)) return false;
+        const cx = t.x + (t.width || 0) / 2;
+        const cy = t.y + (t.height || 0) / 2;
+        return cx >= anchorShape.x - 4 && cx <= anchorShape.x + anchorShape.width + 4 && cy >= anchorShape.y - 4 && cy <= anchorShape.y + anchorShape.height + 4;
+      });
+    }
+    if (!ownedTexts.length) continue;
+    const sorted = [...ownedTexts].sort((a, b) => a.y - b.y || a.x - b.x);
+    const lines = sorted.map((t) => t.text.replace(/\s+/g, " ").trim()).filter(Boolean);
+    if (!lines.length) continue;
+
+    let kindLabel;
+    let title;
+    const rest = [];
+    for (const line of lines) {
+      if (!kindLabel && /^«[^»]+»$/.test(line)) kindLabel = line.slice(1, -1);
+      else if (!title) title = line;
+      else rest.push(line);
+    }
+    if (!title) title = kindLabel || lines[0];
+    const elementIds = [...new Set([...groupShapes.map((gs) => gs.id), ...sorted.map((t) => t.id)])];
+    elementIds.forEach((eid) => usedIds.add(eid));
+
+    const id = `el-${++idx}`;
+    bindings.push({
+      target: { kind: "node", id },
+      title,
+      elementIds,
+      anchorId: anchorShape.id,
+      ...(kindLabel ? { kindLabel } : {}),
+    });
+    details.push({
+      target: { kind: "node", id },
+      summary: rest[0] || title,
+      details: rest.length ? rest.join(" — ") : `Diagram element (${anchorShape.type}).`,
+      ...(kindLabel ? { kindLabel } : {}),
+      sources: [sourcePath],
+    });
+  }
+  return { bindings, details };
+}
+
+async function buildInteractiveScenes(data, files) {
+  const { renderSceneHtml, toHtmlDocument } = await import("../../dist/html/index.js");
+  const interactiveScenes = {};
+  const seen = new Set();
+  const entries = [
+    ...data.categories.flatMap((cat) =>
+      cat.examples.map((ex) => ({
+        slug: ex.slug,
+        title: cat.examples.length > 1 ? `${cat.name} · ${ex.label}` : cat.name,
+        scenePath: ex.js.scenePath,
+        sourcePath: ex.js.sourcePath,
+      })),
+    ),
+    ...data.commonCases
+      .filter((item) => Boolean(item.scenePath))
+      .map((item) => ({
+        slug: `pattern-${item.key}`,
+        title: item.name,
+        scenePath: item.scenePath,
+        sourcePath: item.sourcePath,
+      })),
+  ];
+
+  for (const entry of entries) {
+    if (!entry.scenePath || seen.has(entry.scenePath) || !files.has(entry.scenePath)) continue;
+    seen.add(entry.scenePath);
+    const raw = JSON.parse(files.get(entry.scenePath));
+    const { bindings, details } = extractInteractiveSceneBindings(raw, entry.sourcePath);
+    const sceneLike = {
+      elements: raw.elements,
+      toSnapshot: () => raw,
+      getBindings: () => [],
+      getObjectDetails: () => [],
+      getElementMeta: () => undefined,
+      getReadingStart: () => undefined,
+    };
+    const stem = basename(entry.scenePath, ".excalidraw");
+    const sceneKey = stem === "draw-code" || stem === entry.slug ? entry.slug : `${entry.slug}-${stem}`;
+    const instanceId = `scene-${sceneKey.replace(/[^A-Za-z0-9_-]+/g, "-")}`.slice(0, 64);
+    const rendered = renderSceneHtml(sceneLike, {
+      id: instanceId,
+      title: entry.title,
+      theme: "sketch",
+      sketchPalette: "paper",
+      bindings,
+      details,
+      autoBindings: false,
+    });
+    const page = rendered.artifact.pages[0];
+    const html = toHtmlDocument(rendered.artifact, {
+      instanceId,
+      target: "t3",
+      layout: "popover",
+      zoom: true,
+      legend: false,
+    });
+    const htmlPath = `interactive/scenes/${sceneKey}.html`;
+    if (files.has(htmlPath)) {
+      throw new Error(`Duplicate interactive scene path: ${htmlPath} (${entry.scenePath})`);
+    }
+    files.set(htmlPath, html);
+    interactiveScenes[entry.scenePath] = {
+      htmlPath,
+      width: Math.round(page.width),
+      height: Math.round(page.height),
+      clickableCount: bindings.length,
+    };
+  }
+  return interactiveScenes;
+}
+
 // Only package files identified by catalog entries. Never copy a checkout directory wholesale.
-export async function collectCatalogFiles(data, { withDemos = false } = {}) {
+export async function collectCatalogFiles(data, { withDemos = false, withInteractiveScenes = false } = {}) {
   const { sanitizeSvgForSymbol } = await import("../../dist/html/sanitize.js");
   const root = await realpath(data.root);
   const files = new Map();
@@ -147,7 +288,8 @@ export async function collectCatalogFiles(data, { withDemos = false } = {}) {
     files.set(path, text);
   }
   const demos = withDemos ? await buildDemos(data, files) : [];
-  return { files, guides, demos };
+  const interactiveScenes = withInteractiveScenes ? await buildInteractiveScenes(data, files) : {};
+  return { files, guides, demos, interactiveScenes };
 }
 
 const embeddedTypes = {
@@ -156,10 +298,11 @@ const embeddedTypes = {
   ".excalidraw": "application/json",
 };
 
-export function embedFiles(data, { files, guides, demos }) {
+export function embedFiles(data, { files, guides, demos, interactiveScenes = {} }) {
   const resources = catalogResources(data, "standalone");
   resources.guides = guides;
   resources.demos = demos;
+  resources.interactiveScenes = interactiveScenes;
   for (const [path, content] of files) {
     const mime = embeddedTypes[extname(path).toLowerCase()];
     if (mime) resources.urls[path] = `data:${mime};base64,${Buffer.from(content).toString("base64")}`;

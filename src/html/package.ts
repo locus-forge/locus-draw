@@ -149,7 +149,8 @@ function resolveInitialSelectionKey(
 }
 
 function resolveLayout(layout: HtmlViewerLayout | undefined): HtmlViewerLayout {
-  return layout === "split-right" ? "split-right" : "stacked";
+  if (layout === "split-right" || layout === "popover") return layout;
+  return "stacked";
 }
 
 function normalizeHeaderMeta(headerMeta: string | undefined): string | undefined {
@@ -393,7 +394,10 @@ function renderDrawer(opts: {
     .join("");
   const sourcesHidden = sources.length > 0 ? "" : " hidden";
 
-  return `<aside class="ld-drawer"${drawerHidden} aria-live="polite" aria-label="${escapeHtml(ui.detailsLabel)}">${searchHtml}${emptyHtml}<div class="ld-drawer-content"${contentHidden}><div class="ld-drawer-breadcrumb" aria-label="${escapeHtml(ui.breadcrumbAria)}"${breadcrumbHidden}>${breadcrumbHtml}</div><div class="ld-drawer-header"><div class="ld-drawer-heading"><h3 class="ld-drawer-title">${titleText}</h3><span class="ld-badge ld-drawer-kind">${kindText}</span><span class="ld-badge ld-drawer-status"${statusRoleAttr}${statusHidden}>${statusText}</span><span class="ld-badge ld-drawer-role"${roleAttr}${roleHidden}>${roleText}</span></div>${actionsHtml}</div><div class="ld-drawer-body">${bodyHtml}</div><div class="ld-sources-section"${sourcesHidden}><div class="ld-sources-label">${escapeHtml(ui.sourcesLabel)}</div><div class="ld-sources"${sourcesHidden}>${sourcesPills}</div></div></div></aside>`;
+  const popoverAttrs = layout === "popover" ? ' role="dialog" aria-modal="false" data-ld-popover="true"' : "";
+  const liveAttr = layout === "popover" ? "" : ' aria-live="polite"';
+
+  return `<aside class="ld-drawer"${popoverAttrs}${drawerHidden}${liveAttr} aria-label="${escapeHtml(ui.detailsLabel)}">${searchHtml}${emptyHtml}<div class="ld-drawer-content"${contentHidden}><div class="ld-drawer-breadcrumb" aria-label="${escapeHtml(ui.breadcrumbAria)}"${breadcrumbHidden}>${breadcrumbHtml}</div><div class="ld-drawer-header"><div class="ld-drawer-heading"><h3 class="ld-drawer-title">${titleText}</h3><span class="ld-badge ld-drawer-kind">${kindText}</span><span class="ld-badge ld-drawer-status"${statusRoleAttr}${statusHidden}>${statusText}</span><span class="ld-badge ld-drawer-role"${roleAttr}${roleHidden}>${roleText}</span></div>${actionsHtml}</div><div class="ld-drawer-body">${bodyHtml}</div><div class="ld-sources-section"${sourcesHidden}><div class="ld-sources-label">${escapeHtml(ui.sourcesLabel)}</div><div class="ld-sources"${sourcesHidden}>${sourcesPills}</div></div></div></aside>`;
 }
 
 function renderPageBlock(
@@ -483,7 +487,8 @@ function renderPageBlock(
     return `<div class="ld-page-block ld-page-split" data-ld-page-index="${pageIndex}" data-ld-page-id="${pageIdAttr}"><div class="ld-split"><div class="ld-canvas-pane"><div class="ld-stage">${renderedSvg}${tooltipHtml}${toolbarHtml}</div>${legendHtml}</div>${drawerHtml}</div>${dataScript}</div>`;
   }
 
-  return `<div class="ld-page-block" data-ld-page-index="${pageIndex}" data-ld-page-id="${pageIdAttr}"><div class="ld-stage">${renderedSvg}${tooltipHtml}${toolbarHtml}</div>${legendHtml}${drawerHtml}${dataScript}</div>`;
+  const pageClass = opts.layout === "popover" ? "ld-page-block ld-page-popover" : "ld-page-block";
+  return `<div class="${pageClass}" data-ld-page-index="${pageIndex}" data-ld-page-id="${pageIdAttr}"><div class="ld-stage">${renderedSvg}${tooltipHtml}${toolbarHtml}</div>${legendHtml}${drawerHtml}${dataScript}</div>`;
 }
 
 interface InternalFragmentOptions {

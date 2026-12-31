@@ -128,15 +128,34 @@ it.skipIf(!executablePath)("opens both interactive examples under a project subp
     await exerciseDemos(page);
     await page.goto(base + "#sequence");
     const example = page.locator(".scene-card");
+    // Single unified 1:1 interactive HTML diagram with floating popover & click-outside dismissal
+    const seqFrame = example.frameLocator("iframe.scene-interactive-frame");
+    const seqNode = seqFrame.locator('[data-locus-hit][data-ld-clickable="true"]').first();
+    await seqNode.click();
+    const seqPopover = seqFrame.locator('.ld-drawer[data-ld-popover="true"]');
+    await seqPopover.waitFor({ state: "visible" });
+    await seqFrame.locator("svg.ld-svg").click({ position: { x: 6, y: 6 } });
+    expect(await seqPopover.isHidden()).toBe(true);
+    // Primary prompt-first band visible; raw source/downloads inside collapsed disclosure
+    expect(await example.locator(".prompt-area").inputValue()).toContain("Use the locus-draw skill");
+    await example.locator(".tech-disclosure > summary").click();
     await example.locator(".source-inline").filter({ hasText: "sequence.interaction" }).waitFor();
-    await example.locator(".preview-btn img").evaluate((img: HTMLImageElement) => img.decode());
     const [source] = await Promise.all([
       page.waitForEvent("download"),
       example.getByRole("link", { name: "Source (.mjs)", exact: true }).click(),
     ]);
     expect(source.suggestedFilename()).toBe("sequence-draw-code.mjs");
     expect(readFileSync(await source.path(), "utf8")).toContain("buildDiagramSpec");
+    // Multi-example categories with shared slug (#pyramid: Pyramid vs Quantitative funnel) render distinct 1:1 scenes
+    await page.goto(base + "#pyramid");
+    const pyramidFrames = page.locator(".scene-card iframe.scene-interactive-frame");
+    expect(await pyramidFrames.count()).toBe(2);
+    const pyramidSrcs = await pyramidFrames.evaluateAll((els) => els.map((el) => el.getAttribute("src")));
+    expect(new Set(pyramidSrcs).size).toBe(2);
+    expect(pyramidSrcs[0]).toContain("interactive/scenes/pyramid.html");
+    expect(pyramidSrcs[1]).toContain("interactive/scenes/pyramid-funnel.html");
     await page.goto(base + "#pattern-fragment");
+    await page.locator(".tech-disclosure > summary").click();
     const [fragment] = await Promise.all([
       page.waitForEvent("download"),
       page.getByRole("link", { name: "Download SVG", exact: true }).click(),

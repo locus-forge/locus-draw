@@ -589,6 +589,26 @@ button.ld-chip[aria-pressed="true"] {
   top: 8px;
   padding: 14px;
 }
+.ld-root[data-ld-layout="popover"] .ld-page-block {
+  position: relative;
+}
+.ld-root[data-ld-layout="popover"] .ld-drawer {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 30;
+  margin-top: 0;
+  width: min(380px, calc(100% - 24px));
+  max-width: calc(100% - 16px);
+  max-height: 420px;
+  overflow: auto;
+  background: var(--ld-popover);
+  color: var(--ld-popover-fg);
+  border: 1px solid var(--ld-border);
+  border-radius: var(--ld-radius);
+  padding: 14px 16px;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.18);
+}
 .ld-drawer-search {
   margin-bottom: 10px;
 }

@@ -4,51 +4,103 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="report-type" content="catalog" />
-    <title>Locus Draw Diagram Catalog</title>
+    <title>Locus Draw · JavaScript Diagram Catalog</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B4EA8' stroke-width='2'%3E%3Crect x='2.5' y='3' width='8.5' height='6.5' rx='1.5'/%3E%3Crect x='13' y='14.5' width='8.5' height='6.5' rx='1.5'/%3E%3Cpath d='M6.75 9.5v5.5a2.5 2.5 0 0 0 2.5 2.5H13M17.25 14.5V9a2.5 2.5 0 0 0-2.5-2.5H11' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
     <style>
       :root {
         color-scheme: light dark;
-        --paper: #f8faf9;
+        --paper: #f6f5f1;
         --panel: #ffffff;
-        --ink: #132a38;
-        --muted: #4b616e;
-        --line: #cad6d5;
-        --accent: #126652;
-        --accent-soft: #e4f3ee;
-        --code: #eef3f2;
-        --badge-group-bg: #e7f2f8;
-        --badge-group-fg: #1c5778;
+        --surface-subtle: #eceae3;
+        --diagram-canvas: #ffffff;
+        --ink: #16191f;
+        --muted: #4e5563;
+        --line: #d8d5cc;
+        --control-border: #76736a;
+        --accent: #1b4ea8;
+        --accent-hover: #143c85;
+        --accent-soft: #e8effb;
+        --accent-ink: #ffffff;
+        --code: #f1efe9;
+        --badge-group-bg: #e8effb;
+        --badge-group-fg: #1b4ea8;
         --badge-js-bg: #f6efe2;
-        --badge-js-fg: #7a5218;
-        --badge-html-bg: #e6f4ec;
-        --badge-html-fg: #146347;
-        --badge-lib-bg: #f0eaf8;
+        --badge-js-fg: #7a4b0e;
+        --badge-html-bg: #fef3dc;
+        --badge-html-fg: #7d4b00;
+        --badge-lib-bg: #efeaf7;
         --badge-lib-fg: #543382;
-        --shadow: 0 1px 3px rgba(19, 42, 56, 0.08);
-        font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-display: "Space Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+        --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font: 15px/1.55 var(--font-sans);
         color: var(--ink);
         background: var(--paper);
+        caret-color: var(--accent);
       }
       @media (prefers-color-scheme: dark) {
-        :root {
-          --paper: #101e1c;
-          --panel: #162926;
-          --ink: #e8f0ee;
-          --muted: #a6bcb5;
-          --line: #344d48;
-          --accent: #7fdcb8;
-          --accent-soft: #1d3c34;
-          --code: #1d332f;
-          --badge-group-bg: #1b3444;
-          --badge-group-fg: #9fd2ee;
-          --badge-js-bg: #3b2f1c;
+        :root:not([data-theme="light"]) {
+          --paper: #111318;
+          --panel: #181c23;
+          --surface-subtle: #212630;
+          --diagram-canvas: #fafaf8;
+          --ink: #eceef2;
+          --muted: #a0a8b8;
+          --line: #2c323f;
+          --control-border: #6d788d;
+          --accent: #7ba8ff;
+          --accent-hover: #99bcff;
+          --accent-soft: #1a2740;
+          --accent-ink: #0e1525;
+          --code: #212630;
+          --badge-group-bg: #1a2740;
+          --badge-group-fg: #99bcff;
+          --badge-js-bg: #362a18;
           --badge-js-fg: #f0cd90;
-          --badge-html-bg: #193b2e;
-          --badge-html-fg: #92e3bc;
-          --badge-lib-bg: #2f2342;
+          --badge-html-bg: #332610;
+          --badge-html-fg: #f4c16b;
+          --badge-lib-bg: #2c223e;
           --badge-lib-fg: #cdb4f5;
-          --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
         }
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #111318;
+        --panel: #181c23;
+        --surface-subtle: #212630;
+        --diagram-canvas: #fafaf8;
+        --ink: #eceef2;
+        --muted: #a0a8b8;
+        --line: #2c323f;
+        --control-border: #6d788d;
+        --accent: #7ba8ff;
+        --accent-hover: #99bcff;
+        --accent-soft: #1a2740;
+        --accent-ink: #0e1525;
+        --code: #212630;
+        --badge-group-bg: #1a2740;
+        --badge-group-fg: #99bcff;
+        --badge-js-bg: #362a18;
+        --badge-js-fg: #f0cd90;
+        --badge-html-bg: #332610;
+        --badge-html-fg: #f4c16b;
+        --badge-lib-bg: #2c223e;
+        --badge-lib-fg: #cdb4f5;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      ::selection {
+        background: var(--accent-soft);
+        color: var(--ink);
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: var(--muted);
+        opacity: 1;
       }
       * {
         box-sizing: border-box;
@@ -87,11 +139,137 @@
       .masthead {
         display: flex;
         flex-wrap: wrap;
-        align-items: baseline;
+        align-items: center;
         justify-content: space-between;
-        gap: 8px 20px;
-        padding-bottom: 16px;
+        gap: 10px 18px;
+        padding-bottom: 14px;
         border-bottom: 1px solid var(--line);
+      }
+      .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        color: var(--accent);
+      }
+      .switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--control-border);
+        border-radius: 999px;
+      }
+      .switcher-active,
+      .switcher-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+        font-weight: 550;
+        text-decoration: none;
+        line-height: 1;
+      }
+      .switcher-active {
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 600;
+      }
+      .switcher-link {
+        color: var(--ink);
+      }
+      .switcher-link:hover {
+        background: var(--panel);
+        color: var(--accent);
+      }
+      .masthead-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .install-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+        gap: 18px 24px;
+        margin-top: 16px;
+        padding: 18px 20px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .install-hero > * {
+        min-width: 0;
+      }
+      .hero-desc {
+        margin-top: 8px;
+        color: var(--muted);
+        max-width: 54ch;
+        font-size: 0.95rem;
+      }
+      .hero-sibling {
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 0.88rem;
+        font-weight: 550;
+      }
+      .install-box {
+        min-width: 0;
+        background: var(--surface-subtle);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .install-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .step-label {
+        font-size: 0.84rem;
+        font-weight: 650;
+        color: var(--ink);
+      }
+      .host-pills {
+        display: inline-flex;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      .cmd-row {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: var(--panel);
+        border: 1px solid var(--control-border);
+        border-radius: 8px;
+        padding: 6px 8px 6px 12px;
+      }
+      .cmd-row code {
+        min-width: 0;
+        flex: 1 1 auto;
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+        overflow-x: auto;
+        white-space: nowrap;
+        color: var(--ink);
+      }
+      .install-step2 {
+        font-size: 0.85rem;
+        color: var(--muted);
       }
       h1,
       h2,
@@ -101,18 +279,21 @@
         margin: 0;
       }
       h1 {
-        font-family: Georgia, "Times New Roman", serif;
-        font-weight: 400;
-        font-size: clamp(24px, 2.5vw, 36px);
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: clamp(24px, 2.3vw, 32px);
+        line-height: 1.15;
         letter-spacing: -0.025em;
+        text-wrap: balance;
       }
       .stats {
         color: var(--muted);
-        font-size: 0.92rem;
+        font-size: 0.86rem;
+        font-variant-numeric: tabular-nums;
       }
       .toolbar {
         display: grid;
-        grid-template-columns: minmax(220px, 1.8fr) minmax(160px, 0.9fr) minmax(180px, 0.95fr);
+        grid-template-columns: minmax(220px, 2fr) minmax(150px, 0.9fr) minmax(165px, 0.95fr) auto;
         gap: 10px;
         margin-top: 16px;
         align-items: end;
@@ -131,11 +312,12 @@
       .field select,
       .gallery-search input {
         width: 100%;
+        min-height: 40px;
         font: inherit;
         color: var(--ink);
         background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 7px;
+        border: 1px solid var(--control-border);
+        border-radius: 8px;
         padding: 8px 11px;
       }
       .search-wrap input,
@@ -172,31 +354,34 @@
         gap: 6px;
       }
       .tab {
-        border: 1px solid var(--line);
+        border: 1px solid var(--control-border);
         background: var(--panel);
         color: var(--ink);
         border-radius: 999px;
-        padding: 5px 13px;
+        padding: 6px 13px;
+        min-height: 36px;
         font: inherit;
         font-size: 0.86rem;
         font-weight: 550;
         cursor: pointer;
       }
       .tab:hover {
-        background: var(--code);
+        background: var(--surface-subtle);
       }
       .tab[aria-pressed="true"] {
         background: var(--accent-soft);
         border-color: var(--accent);
         color: var(--accent);
+        font-weight: 600;
       }
       .tab.compact {
-        padding: 4px 10px;
+        padding: 5px 11px;
+        min-height: 32px;
         font-size: 0.8rem;
       }
       .layout {
         display: grid;
-        grid-template-columns: clamp(210px, 19%, 275px) minmax(0, 1fr);
+        grid-template-columns: clamp(220px, 20%, 280px) minmax(0, 1fr);
         gap: clamp(16px, 2vw, 28px);
         align-items: start;
         margin-top: 18px;
@@ -205,38 +390,46 @@
         position: sticky;
         top: 14px;
         min-width: 0;
-        border-right: 1px solid var(--line);
-        padding-right: 12px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
       }
       .sidebar-head {
         display: flex;
         justify-content: space-between;
-        align-items: baseline;
-        font-size: 0.86rem;
+        align-items: center;
+        font-size: 0.88rem;
         font-weight: 650;
         margin-bottom: 8px;
+        list-style: none;
+      }
+      .sidebar-head::-webkit-details-marker {
+        display: none;
       }
       .sidebar-head .count {
-        margin: 0 6px 0 auto;
+        margin: 0 8px 0 auto;
         color: var(--muted);
-        font-weight: 450;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
       }
       .nav-list {
-        max-height: 720px;
+        max-height: 700px;
         overflow-y: auto;
         overscroll-behavior-y: contain;
         scrollbar-gutter: stable;
         scrollbar-width: thin;
-        scrollbar-color: var(--muted) var(--code);
+        scrollbar-color: var(--control-border) transparent;
       }
-      .nav-list h3 {
-        margin: 12px 4px 4px;
-        font-size: 0.75rem;
+      .nav-group {
+        margin: 12px 6px 4px;
+        font-size: 0.74rem;
+        font-weight: 650;
         letter-spacing: 0.03em;
         text-transform: uppercase;
         color: var(--muted);
       }
-      .nav-list h3:first-child {
+      .nav-group:first-child {
         margin-top: 2px;
       }
       .nav-item {
@@ -244,9 +437,10 @@
         align-items: center;
         justify-content: space-between;
         gap: 6px;
-        padding: 5px 8px;
-        border-left: 3px solid transparent;
-        border-radius: 0 5px 5px 0;
+        padding: 6px 9px;
+        margin: 2px 0;
+        border: 1px solid transparent;
+        border-radius: 8px;
         color: var(--ink);
         text-decoration: none;
         font-size: 0.88rem;
@@ -254,11 +448,11 @@
         overflow-wrap: anywhere;
       }
       .nav-item:hover {
-        background: var(--code);
+        background: var(--surface-subtle);
       }
       .nav-item[aria-current="page"] {
         background: var(--accent-soft);
-        border-left-color: var(--accent);
+        border-color: var(--accent);
         color: var(--accent);
         font-weight: 600;
       }
@@ -302,30 +496,57 @@
         font-size: 0.9rem;
         color: var(--muted);
       }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-radius: 8px;
+        padding: 8px 14px;
+        min-height: 38px;
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
       .btn-secondary,
       .btn-mini {
         display: inline-flex;
         align-items: center;
-        gap: 4px;
-        border: 1px solid var(--line);
+        justify-content: center;
+        gap: 5px;
+        border: 1px solid var(--control-border);
         background: var(--panel);
         color: var(--ink);
-        border-radius: 6px;
-        padding: 5px 11px;
+        border-radius: 8px;
+        padding: 6px 12px;
+        min-height: 36px;
         font: inherit;
         font-size: 0.84rem;
+        font-weight: 550;
         text-decoration: none;
         cursor: pointer;
         line-height: 1.25;
       }
       .btn-mini {
-        padding: 3px 8px;
+        padding: 4px 9px;
+        min-height: 30px;
         font-size: 0.78rem;
-        border-radius: 5px;
+        border-radius: 6px;
       }
       .btn-secondary:hover,
       .btn-mini:hover {
-        background: var(--code);
+        background: var(--surface-subtle);
         border-color: var(--accent);
         color: var(--accent);
       }
@@ -356,13 +577,13 @@
         gap: 16px;
       }
       .card {
+        position: relative;
         display: flex;
         flex-direction: column;
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 10px;
+        border-radius: 12px;
         overflow: hidden;
-        box-shadow: var(--shadow);
         transition: border-color 0.12s ease;
       }
       .card:hover {
@@ -375,9 +596,8 @@
         place-items: center;
         height: 176px;
         padding: 10px;
-        background: #ffffff;
+        background: var(--diagram-canvas);
         border-bottom: 1px solid var(--line);
-        cursor: pointer;
       }
       .card-thumb.banner-thumb {
         padding: 0;
@@ -450,17 +670,36 @@
         color: var(--muted);
       }
       .card-title {
+        font-family: var(--font-display);
         font-size: 1.05rem;
-        font-weight: 650;
+        font-weight: 600;
         line-height: 1.25;
+        letter-spacing: -0.015em;
       }
       .card-title a {
         color: var(--ink);
         text-decoration: none;
       }
+      .card-title a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
       .card-title a:hover {
         color: var(--accent);
         text-decoration: underline;
+      }
+      .card-actions {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 6px;
+      }
+      .card-actions .btn-primary {
+        width: 100%;
       }
       .card-desc {
         font-size: 0.88rem;
@@ -483,12 +722,12 @@
         padding-top: 0;
       }
       .chip {
-        border: 1px solid var(--line);
+        border: 1px solid var(--control-border);
         background: var(--code);
         color: var(--ink);
-        border-radius: 5px;
-        padding: 2px 7px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-family: var(--font-mono);
         font-size: 0.74rem;
         cursor: pointer;
         max-width: 100%;
@@ -501,9 +740,9 @@
       }
       .badge {
         display: inline-block;
-        font-size: 0.73rem;
-        font-weight: 650;
-        padding: 2px 8px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        padding: 3px 9px;
         border-radius: 999px;
       }
       .detail {
@@ -511,9 +750,8 @@
         max-width: 100%;
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 10px;
+        border-radius: 12px;
         padding: 20px clamp(14px, 2.4vw, 28px);
-        box-shadow: var(--shadow);
       }
       .detail-head {
         display: flex;
@@ -525,11 +763,146 @@
         border-bottom: 1px solid var(--line);
       }
       .detail h2 {
-        font-family: Georgia, "Times New Roman", serif;
-        font-weight: 400;
-        font-size: clamp(24px, 2.4vw, 34px);
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: clamp(22px, 2.2vw, 30px);
         line-height: 1.15;
-        margin-top: 4px;
+        letter-spacing: -0.02em;
+      }
+      .prompt-band {
+        background: var(--surface-subtle);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .prompt-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 14px;
+        flex-wrap: wrap;
+      }
+      .prompt-top h3 {
+        font-family: var(--font-display);
+        font-size: 0.96rem;
+        font-weight: 600;
+      }
+      .prompt-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.85rem;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .prompt-area {
+        width: 100%;
+        min-height: 92px;
+        padding: 10px 12px;
+        resize: vertical;
+        background: var(--panel);
+        color: var(--ink);
+        border: 1px solid var(--control-border);
+        border-radius: 8px;
+        font-family: var(--font-mono);
+        font-size: 0.83rem;
+        line-height: 1.55;
+      }
+      .prompt-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .interactive-diagram-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .interactive-diagram-hint {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .scene-interactive-frame {
+        display: block;
+        width: 100%;
+        min-height: 320px;
+        max-height: 640px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--diagram-canvas);
+      }
+      .guidance-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+        gap: 14px 20px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .guidance-row h3 {
+        font-family: var(--font-display);
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .guidance-row p {
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+      .tech-disclosure {
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      .tech-disclosure > summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--accent);
+        padding: 4px 0;
+      }
+      .tech-disclosure-body {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .notice {
+        position: fixed;
+        inset: auto 16px 18px;
+        width: fit-content;
+        margin-inline: auto;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        font-weight: 550;
+        pointer-events: none;
+        z-index: 40;
+      }
+      .notice:empty {
+        display: none;
+      }
+      #manual-text {
+        width: 100%;
+        display: block;
+        margin: 10px 0;
+        padding: 10px;
+        background: var(--code);
+        color: var(--ink);
+        border: 1px solid var(--control-border);
+        border-radius: 8px;
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card {
+          transition: none;
+        }
       }
       .detail-meta {
         margin-top: 12px;
@@ -583,21 +956,21 @@
         max-width: 100%;
       }
       .variant-title {
-        font-family: Georgia, "Times New Roman", serif;
-        font-weight: 400;
-        font-size: 1.32rem;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 1.2rem;
+        letter-spacing: -0.015em;
         margin-bottom: 10px;
       }
       .scene-card {
         min-width: 0;
         border: 1px solid var(--line);
-        border-top: 3px solid var(--accent);
-        border-radius: 8px;
-        padding: 14px;
+        border-radius: 10px;
+        padding: 16px;
         background: var(--paper);
         display: flex;
         flex-direction: column;
-        gap: 11px;
+        gap: 14px;
       }
       .preview-btn {
         display: grid;
@@ -607,8 +980,8 @@
         height: clamp(210px, 34vw, 520px);
         padding: 10px;
         border: 1px solid var(--line);
-        border-radius: 6px;
-        background: #ffffff;
+        border-radius: 8px;
+        background: var(--diagram-canvas);
         cursor: zoom-in;
       }
       .preview-btn img {
@@ -1037,6 +1410,9 @@
         }
       }
       @media (max-width: 900px) {
+        .install-hero {
+          grid-template-columns: 1fr;
+        }
         .toolbar {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
@@ -1051,12 +1427,68 @@
         }
         .sidebar {
           position: static;
-          border-right: 0;
-          border-bottom: 1px solid var(--line);
-          padding: 0 0 14px;
+          padding: 10px 12px;
+        }
+        .sidebar-head {
+          min-height: 44px;
+          margin-bottom: 0;
+        }
+        .sidebar[open] .sidebar-head {
+          margin-bottom: 8px;
         }
         .nav-list {
-          max-height: 15rem;
+          max-height: 16rem;
+        }
+        .nav-item,
+        .tab,
+        .btn-primary,
+        .btn-secondary,
+        .search-wrap input,
+        .field select,
+        .switcher-active,
+        .switcher-link,
+        .tab.compact {
+          min-height: 44px;
+        }
+        .btn-mini,
+        .action-link,
+        .chip,
+        .hero-sibling,
+        .prompt-check {
+          min-height: 44px;
+          padding: 8px 12px;
+          display: inline-flex;
+          align-items: center;
+        }
+        .hero-sibling {
+          padding-left: 0;
+          padding-right: 0;
+        }
+        .prompt-check {
+          padding-left: 0;
+          padding-right: 0;
+        }
+        .tech-disclosure > summary,
+        .detail-meta summary {
+          min-height: 44px;
+          display: flex;
+          align-items: center;
+        }
+      }
+      @media (pointer: coarse) {
+        .nav-item,
+        .sidebar-head,
+        .tab,
+        .tab.compact,
+        .btn-primary,
+        .btn-secondary,
+        .search-wrap input,
+        .field select,
+        .hero-sibling,
+        .prompt-check,
+        .tech-disclosure > summary,
+        .detail-meta summary {
+          min-height: 44px;
         }
       }
       @media (max-width: 820px) {
@@ -1073,22 +1505,69 @@
   <body>
     <div class="shell">
       <header class="masthead">
-        <h1>Locus Draw Diagram Catalog</h1>
-        <p class="stats" id="stats"></p>
+        <div class="brand-group">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2.5" y="3" width="8.5" height="6.5" rx="1.5" />
+              <rect x="13" y="14.5" width="8.5" height="6.5" rx="1.5" />
+              <path d="M6.75 9.5v5.5a2.5 2.5 0 0 0 2.5 2.5H13M17.25 14.5V9a2.5 2.5 0 0 0-2.5-2.5H11" stroke-linecap="round" />
+            </svg>
+          </span>
+          <div class="switcher" role="group" aria-label="Switch diagram catalog">
+            <span class="switcher-active" aria-current="page">Locus Draw</span>
+            <a class="switcher-link" href="https://locus-forge.github.io/locus-draw-puml/">Locus Draw PUML</a>
+          </div>
+          <p class="stats" id="stats"></p>
+        </div>
+        <div class="masthead-actions" id="masthead-actions">
+          <button type="button" class="btn-secondary" id="toggle-install" aria-expanded="true" aria-controls="install-hero">Hide install</button>
+          <button type="button" class="btn-secondary" id="toggle-theme">Dark mode</button>
+        </div>
       </header>
 
-      <section class="toolbar" aria-label="Search and filter catalog">
+      <section class="install-hero" id="install-hero" aria-label="Install and quick start">
+        <div>
+          <h1>Locus Draw</h1>
+          <p class="hero-desc">
+            Generate editable Excalidraw scenes and interactive HTML diagrams in JavaScript with your coding agent.
+          </p>
+          <a class="hero-sibling" href="https://locus-forge.github.io/locus-draw-puml/">
+            Need text-native PlantUML for Markdown &amp; PR diffs? Open Locus Draw PUML →
+          </a>
+        </div>
+        <div class="install-box">
+          <div class="install-head">
+            <span class="step-label">1. Install the agent skill</span>
+            <div class="host-pills" role="group" aria-label="Select install target">
+              <button type="button" class="tab compact" data-install-host="codex" aria-pressed="true">Codex</button>
+              <button type="button" class="tab compact" data-install-host="claude" aria-pressed="false">Claude Code</button>
+              <button type="button" class="tab compact" data-install-host="npm" aria-pressed="false">npm</button>
+            </div>
+          </div>
+          <div class="cmd-row">
+            <code id="install-cmd">npx @locus-forge/locus-draw codex</code>
+            <button type="button" class="btn-secondary" id="copy-install">Copy</button>
+          </div>
+          <p class="install-step2">
+            <strong>2. Prompt your agent:</strong> choose a diagram from the sidebar or gallery, click <strong>Copy prompt</strong>, and paste it into your chat.
+          </p>
+        </div>
+      </section>
+
+      <search class="toolbar" aria-label="Search and filter catalog">
         <div class="field">
-          <label for="search">Search diagrams, techniques, icons and APIs</label>
+          <label for="search">Find a diagram</label>
           <div class="search-wrap">
             <input
               id="search"
               type="search"
-              placeholder="e.g. layout.indentedTree, scene.writeHtml, C4, funnel, football..."
+              placeholder="Search by diagram, question, or technique (e.g. C4, sequence, funnel)..."
               autocomplete="off"
             />
             <button type="button" id="clear-search" class="clear-btn" aria-label="Clear search" hidden>
-              ×
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
+              </svg>
             </button>
           </div>
         </div>
@@ -1106,14 +1585,15 @@
             <option value="html">HTML/SVG export</option>
           </select>
         </div>
-      </section>
+        <button type="button" id="reset-filters" class="btn-secondary" hidden>Reset</button>
+      </search>
 
       <div class="tabs" id="kind-tabs" role="group" aria-label="Catalog sections"></div>
 
       <div class="layout">
         <details class="sidebar" open>
           <summary class="sidebar-head">
-            <span>Catalog index</span>
+            <span>Diagrams &amp; kits</span>
             <span class="count" id="match-count" role="status"></span>
           </summary>
           <nav class="nav-list" id="nav" aria-label="Matching catalog items"></nav>
@@ -1123,13 +1603,28 @@
           <div class="content-bar">
             <p class="crumb" id="crumb"></p>
             <button type="button" id="back-to-grid" class="btn-secondary" hidden>
-              ← All matching items
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M10 3.5 5.5 8 10 12.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              All matching items
             </button>
           </div>
           <div id="view"></div>
         </main>
       </div>
     </div>
+
+    <dialog id="manual" aria-labelledby="manual-title">
+      <div class="modal-head">
+        <strong id="manual-title">Copy selected text</strong>
+        <button type="button" id="manual-close" class="btn-secondary">Close</button>
+      </div>
+      <div class="dialog-body">
+        <p class="stats">Clipboard access was blocked. Use your usual copy shortcut below.</p>
+        <textarea readonly rows="10" id="manual-text" aria-label="Text to copy"></textarea>
+      </div>
+    </dialog>
+    <p id="notice" class="notice" role="status"></p>
 
     <dialog id="zoom" aria-labelledby="zoom-title">
       <div class="modal-head">
@@ -1364,11 +1859,33 @@
           button.dataset.flashTimer = String(timer);
         }
 
-        async function copyText(text, button) {
+        let noticeTimer = 0;
+        function notify(message) {
+          const elNotice = get("notice");
+          if (!elNotice) return;
+          elNotice.textContent = message;
+          clearTimeout(noticeTimer);
+          noticeTimer = setTimeout(() => {
+            elNotice.textContent = "";
+          }, 2200);
+        }
+
+        function openManualCopy(text) {
+          const dialog = get("manual");
+          const area = get("manual-text");
+          if (!dialog || !area) return;
+          area.value = text;
+          if (!dialog.open) dialog.showModal();
+          area.focus();
+          area.select();
+        }
+
+        async function copyText(text, button, label = "Copied") {
           try {
             if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
               await navigator.clipboard.writeText(text);
               flashButtonText(button, "Copied");
+              notify(label);
               return true;
             }
           } catch {
@@ -1384,12 +1901,32 @@
             area.select();
             const ok = document.execCommand("copy");
             area.remove();
-            flashButtonText(button, ok ? "Copied" : "Copy failed");
-            return ok;
+            if (ok) {
+              flashButtonText(button, "Copied");
+              notify(label);
+              return true;
+            }
           } catch {
-            flashButtonText(button, "Copy failed");
-            return false;
+            // Fall through to manual copy dialog.
           }
+          flashButtonText(button, "Copy manually");
+          notify("Clipboard blocked — copy from dialog");
+          openManualCopy(text);
+          return false;
+        }
+
+        function buildAgentPrompt({ name, question = "", whenToUse = "", limits = "", sourceText = "", includeExample = false }) {
+          const lines = [
+            `Use the locus-draw skill to create a ${name} diagram in JavaScript for <describe your system or scenario>.`,
+          ];
+          if (question) lines.push(`Reader's question: ${question}`);
+          if (whenToUse) lines.push(`Style & scope guidance: ${whenToUse}`);
+          if (limits) lines.push(`Constraints to check: ${limits}`);
+          lines.push("Export an editable .excalidraw scene and an interactive HTML preview with clickable notes where helpful.");
+          if (includeExample && sourceText) {
+            lines.push("", `Reference example (${name}):`, "```js", sourceText.trimEnd(), "```");
+          }
+          return lines.join("\n");
         }
 
         function renderTrustedGuideHtml(container, repoPath, anchor, { highlight = false } = {}) {
@@ -1566,7 +2103,12 @@
         }
 
         function clearUrlHash() {
-          if (location.hash) history.replaceState(null, "", location.href.split("#")[0]);
+          if (!location.hash) return;
+          try {
+            history.replaceState(null, "", location.href.split("#")[0]);
+          } catch (err) {
+            if (err?.name !== "SecurityError") throw err;
+          }
         }
 
         function buildSearchText(parts) {
@@ -1695,22 +2237,52 @@
         };
 
         const { counts } = CATALOG;
-        const statsParts = [
-          `${counts.categories} diagram categories · ${counts.jsRoutes} JavaScript sources`,
-          `${counts.commonCases} practical examples`,
-          `${counts.renderers} renderers`,
-          `${counts.libraries} libraries`,
-          `${counts.customPacks} custom packs`,
-        ];
-        if (IS_STANDALONE) statsParts.push("offline bundle");
-        get("stats").textContent = statsParts.join(" · ");
+        get("stats").textContent = `${counts.categories} diagrams · ${counts.commonCases} examples` + (IS_STANDALONE ? " · offline" : "");
 
         if (RESOURCES.offline) {
           const download = el("a", "btn-secondary", "Download offline catalog");
           download.href = RESOURCES.offline;
           download.download = "catalog-offline.html";
-          document.querySelector(".masthead").append(download);
+          get("masthead-actions").append(download);
         }
+
+        const INSTALL_COMMANDS = {
+          codex: "npx @locus-forge/locus-draw codex",
+          claude: "npx @locus-forge/locus-draw claude",
+          npm: "npm install @locus-forge/locus-draw",
+        };
+        let activeInstallHost = "codex";
+        document.querySelectorAll("[data-install-host]").forEach((btn) => {
+          btn.onclick = () => {
+            activeInstallHost = btn.dataset.installHost || "codex";
+            get("install-cmd").textContent = INSTALL_COMMANDS[activeInstallHost];
+            document.querySelectorAll("[data-install-host]").forEach((other) => {
+              other.setAttribute("aria-pressed", String(other === btn));
+            });
+          };
+        });
+        get("copy-install").onclick = () =>
+          copyText(INSTALL_COMMANDS[activeInstallHost], get("copy-install"), "Install command copied");
+        get("toggle-install").onclick = () => {
+          const hero = get("install-hero");
+          hero.hidden = !hero.hidden;
+          const toggle = get("toggle-install");
+          toggle.textContent = hero.hidden ? "Show install" : "Hide install";
+          toggle.setAttribute("aria-expanded", String(!hero.hidden));
+        };
+        const darkMedia = matchMedia("(prefers-color-scheme: dark)");
+        function syncThemeButton() {
+          const explicit = document.documentElement.dataset.theme;
+          const isDark = explicit ? explicit === "dark" : darkMedia.matches;
+          get("toggle-theme").textContent = isDark ? "Light mode" : "Dark mode";
+        }
+        syncThemeButton();
+        get("toggle-theme").onclick = () => {
+          const explicit = document.documentElement.dataset.theme;
+          const isDark = explicit ? explicit === "dark" : darkMedia.matches;
+          document.documentElement.dataset.theme = isDark ? "light" : "dark";
+          syncThemeButton();
+        };
 
         const outputSelect = get("output");
         if (RESOURCES.demos.length) outputSelect.add(new Option("Live HTML examples", "live"));
@@ -1826,6 +2398,11 @@
           if (narrow.matches) sidebar.open = false;
           if (decodeHash(location.hash) !== hash) location.hash = hash;
           render();
+          const heading = get("view").querySelector("h2");
+          if (heading) {
+            heading.tabIndex = -1;
+            heading.focus({ preventScroll: true });
+          }
           if (narrow.matches || get("stage").getBoundingClientRect().top < 0) {
             get("stage").scrollIntoView({ block: "start" });
           }
@@ -1840,7 +2417,9 @@
           for (const item of visible) {
             if (item.group !== currentGroup) {
               currentGroup = item.group;
-              nav.append(el("h3", "", currentGroup));
+              const groupHeading = el("div", "nav-group", currentGroup);
+              groupHeading.setAttribute("role", "presentation");
+              nav.append(groupHeading);
             }
             const a = el("a", "nav-item");
             a.href = "#" + item.hash;
@@ -1867,7 +2446,7 @@
         function renderBannerThumb(kicker, codeText, footerText) {
           const banner = el("div", "renderer-banner");
           banner.append(
-            el("span", "kicker", kicker),
+            el("span", "step-label", kicker),
             el("code", "", codeText),
             el("span", "card-family", footerText),
           );
@@ -1877,7 +2456,6 @@
         function renderCard(item) {
           const card = el("article", "card");
           const thumb = el("div", "card-thumb");
-          thumb.onclick = () => selectItem(item.hash);
 
           function image(path, label) {
             const img = document.createElement("img");
@@ -1912,9 +2490,7 @@
 
           const body = el("div", "card-body");
           const top = el("div", "card-top");
-          top.append(el("span", "card-family", item.group), miniBadgesFor(item));
-
-          const title = el("h3", "card-title");
+          const title = el("h2", "card-title");
           const titleLink = el("a", "", item.name);
           titleLink.href = "#" + item.hash;
           titleLink.onclick = (event) => {
@@ -1923,14 +2499,27 @@
             selectItem(item.hash);
           };
           title.append(titleLink);
+          top.append(title, miniBadgesFor(item));
 
+          const fam = el("p", "card-family", item.group);
           const desc = el("p", "card-desc", item.summary);
-          body.append(top, title, desc);
+          body.append(top, fam, desc);
 
-          if (item.apiHints.length) {
-            const chips = el("div", "chips");
-            for (const hint of item.apiHints.slice(0, 4)) chips.append(makeApiChip(hint));
-            body.append(chips);
+          if (item.kind === "category" || item.kind === "pattern") {
+            const actions = el("div", "card-actions");
+            const copyPromptBtn = el("button", "btn-primary", "Copy prompt");
+            copyPromptBtn.type = "button";
+            copyPromptBtn.onclick = (event) => {
+              event.stopPropagation();
+              const prompt = buildAgentPrompt({
+                name: item.name,
+                question: item.summary,
+                whenToUse: item.kind === "category" ? item.data.whenToUse : "",
+              });
+              copyText(prompt, copyPromptBtn, `${item.name} prompt copied`);
+            };
+            actions.append(copyPromptBtn);
+            body.append(actions);
           }
 
           card.append(thumb, body);
@@ -2075,7 +2664,7 @@
           return panel;
         }
 
-        function renderSceneCard(example, variantLabel, downloadPrefix, gen) {
+        function renderSceneCard(example, variantLabel, downloadPrefix, gen, promptContext = {}) {
           const { pngPath, scenePath, svgPath, sourcePath, command, whenToUse, limits, pagePath: walkthroughPath } = example;
           const commandPurpose = svgPath ? "scene, PNG and SVG" : example.writesPng ? "scene and PNG" : "Excalidraw scene";
           const guide = {
@@ -2088,7 +2677,32 @@
           card.setAttribute("aria-label", variantLabel);
           const pngSrc = resolveUrl(pngPath);
           const pngDownloadName = disambiguatedFilename(downloadPrefix, pngPath);
-          if (pngSrc) {
+          const interactiveMeta = scenePath && RESOURCES.interactiveScenes ? RESOURCES.interactiveScenes[scenePath] : null;
+          const interactiveUrl = interactiveMeta ? resolveUrl(interactiveMeta.htmlPath) : null;
+
+          // Single unified diagram canvas: render the real 1:1 interactive HTML diagram when available,
+          // otherwise show the static PNG preview (never a substitute diagram or Preview/Interactive split).
+          if (interactiveUrl) {
+            const wrap = el("div", "interactive-diagram-wrap");
+            const frame = document.createElement("iframe");
+            frame.className = "scene-interactive-frame";
+            frame.title = variantLabel;
+            frame.setAttribute("sandbox", "allow-scripts");
+            frame.src = interactiveUrl;
+            const h = Number(interactiveMeta.height) || 460;
+            frame.style.height = `${Math.max(320, Math.min(600, Math.round(h + 68)))}px`;
+            wrap.append(frame);
+            if (interactiveMeta.clickableCount > 0) {
+              wrap.append(
+                el(
+                  "p",
+                  "interactive-diagram-hint",
+                  `Interactive diagram (${interactiveMeta.clickableCount} annotated elements) — click any element to open its note popover; click outside or press Esc to close.`,
+                ),
+              );
+            }
+            card.append(wrap);
+          } else if (pngSrc) {
             const previewBtn = el("button", "preview-btn");
             previewBtn.type = "button";
             previewBtn.setAttribute("aria-label", `Zoom image — ${variantLabel}`);
@@ -2108,8 +2722,93 @@
             card.append(el("div", "preview-fallback", "Preview image unavailable in this bundle."));
           }
 
-          // Action links bar
+          // Primary prompt-first band directly below the diagram.
+          const promptBand = el("div", "prompt-band");
+          const promptTop = el("div", "prompt-top");
+          promptTop.append(el("h3", "", "Agent prompt"));
+          const refLabel = el("label", "prompt-check");
+          const refCheck = document.createElement("input");
+          refCheck.type = "checkbox";
+          refLabel.append(refCheck, document.createTextNode("Include catalog example as reference"));
+          promptTop.append(refLabel);
+
+          const promptArea = document.createElement("textarea");
+          promptArea.className = "prompt-area";
+          promptArea.setAttribute("aria-label", `Agent prompt for ${variantLabel}`);
+          const basePromptArgs = {
+            name: variantLabel,
+            question: promptContext.question || "",
+            whenToUse: whenToUse || promptContext.whenToUse || "",
+            limits: limits || "",
+          };
+          promptArea.value = buildAgentPrompt(basePromptArgs);
+          let cachedSourceText = hasText(sourcePath) ? RESOURCES.texts[sourcePath] : null;
+          refCheck.onchange = async () => {
+            if (refCheck.checked && cachedSourceText === null && canFetchUrl(sourcePath)) {
+              try {
+                cachedSourceText = await loadText(sourcePath);
+              } catch {
+                cachedSourceText = null;
+              }
+            }
+            promptArea.value = buildAgentPrompt({
+              ...basePromptArgs,
+              sourceText: cachedSourceText || "",
+              includeExample: refCheck.checked,
+            });
+          };
+
+          const promptActions = el("div", "prompt-actions");
+          const copyPromptBtn = el("button", "btn-primary", "Copy prompt");
+          copyPromptBtn.type = "button";
+          copyPromptBtn.onclick = () => copyText(promptArea.value, copyPromptBtn, `${variantLabel} prompt copied`);
+          promptActions.append(
+            el("span", "stats", "Edit the prompt above or paste it directly into your coding agent."),
+            copyPromptBtn,
+          );
+          promptBand.append(promptTop, promptArea, promptActions);
+          card.append(promptBand);
+
+          // Concise guidance row on hairline divider.
+          if (whenToUse || limits) {
+            const guidanceRow = el("div", "guidance-row");
+            if (whenToUse) {
+              const box = el("div");
+              box.append(el("h3", "", "When to use it"));
+              const p = el("p");
+              appendInlineFormatted(p, whenToUse);
+              box.append(p);
+              guidanceRow.append(box);
+            }
+            if (limits) {
+              const box = el("div");
+              box.append(el("h3", "", "What to check"));
+              const p = el("p");
+              appendInlineFormatted(p, limits);
+              box.append(p);
+              guidanceRow.append(box);
+            }
+            card.append(guidanceRow);
+          }
+
+          // Collapsed technical disclosure for raw source, CLI command, walkthrough, and downloads.
+          const disclosure = el("details", "tech-disclosure");
+          disclosure.append(el("summary", "", "Source, CLI & technical reference"));
+          const techBody = el("div", "tech-disclosure-body");
+
           const links = el("div", "link-row");
+          if (interactiveUrl && pngSrc) {
+            const zoomPngBtn = el("button", "action-link", "Zoom PNG");
+            zoomPngBtn.type = "button";
+            zoomPngBtn.onclick = () =>
+              openZoom({
+                title: variantLabel,
+                src: pngSrc,
+                repoPath: pngPath,
+                downloadName: pngDownloadName,
+              });
+            links.append(zoomPngBtn);
+          }
           const pngDl = makeDownloadControl("Download PNG", pngPath, pngDownloadName, "action-link");
           if (pngDl) links.append(pngDl);
 
@@ -2150,19 +2849,16 @@
             title: guide.title,
           });
           if (reference) links.append(reference);
-          if (links.childNodes.length) card.append(links);
+          if (links.childNodes.length) techBody.append(links);
 
-          // Command block
           if (command) {
             const cmdBlock = el("div", "block-panel");
             const cmdHead = el("div", "block-head");
-            cmdHead.append(
-              el("span", "block-title", `Command (${commandPurpose})`),
-            );
+            cmdHead.append(el("span", "block-title", `Command (${commandPurpose})`));
             const cmdTools = el("div", "block-tools");
             const copyCmd = el("button", "btn-mini", "Copy command");
             copyCmd.type = "button";
-            copyCmd.onclick = () => copyText(command, copyCmd);
+            copyCmd.onclick = () => copyText(command, copyCmd, "Command copied");
             cmdTools.append(copyCmd);
             cmdHead.append(cmdTools);
 
@@ -2180,27 +2876,27 @@
               );
               cmdBlock.append(note);
             }
-            card.append(cmdBlock);
+            techBody.append(cmdBlock);
           }
 
-          if (whenToUse) {
-            const guidance = el("p", "note-box");
-            appendInlineFormatted(guidance, whenToUse);
-            card.append(guidance);
-          }
-          if (limits) {
-            const lim = el("p", "note-box");
-            lim.append(el("strong", "", "Limits: "));
-            appendInlineFormatted(lim, limits);
-            card.append(lim);
-          }
-
-          card.append(renderInlineSourcePanel(sourcePath, "JavaScript source", gen, sourceName));
+          techBody.append(renderInlineSourcePanel(sourcePath, "JavaScript source", gen, sourceName));
           for (const path of example.modulePaths || []) {
-            card.append(renderInlineSourcePanel(path, basenameOf(path), gen, basenameOf(path)));
+            techBody.append(renderInlineSourcePanel(path, basenameOf(path), gen, basenameOf(path)));
           }
           const guidePanel = renderInlineGuidePanel([guide], walkthroughPath ? "Packaged reference" : "Example guide");
-          if (guidePanel) card.append(guidePanel);
+          if (guidePanel) techBody.append(guidePanel);
+
+          if (promptContext.apiHints && promptContext.apiHints.length) {
+            const apiWrap = el("div", "block-panel");
+            apiWrap.append(el("span", "block-title", "JavaScript APIs used"));
+            const chips = el("div", "chips");
+            for (const hint of promptContext.apiHints) chips.append(makeApiChip(hint));
+            apiWrap.append(chips);
+            techBody.append(apiWrap);
+          }
+
+          disclosure.append(techBody);
+          card.append(disclosure);
 
           return card;
         }
@@ -2209,7 +2905,9 @@
           const detail = el("article", "detail");
           const head = el("div", "detail-head");
           const left = el("div");
-          left.append(el("p", "card-family", cat.family), el("h2", "", cat.name));
+          const heading = el("h2", "", cat.name);
+          heading.tabIndex = -1;
+          left.append(heading, el("p", "card-family", cat.family));
           const badges = el("div", "chips");
           badges.append(badge("JavaScript", "b-js"));
           if (cat.supportsHtmlExport) badges.append(badge("HTML/SVG compatible", "b-html"));
@@ -2224,11 +2922,6 @@
           appendInlineFormatted(text, cat.whenToUse);
           guidance.append(el("summary", "", "When to use it"), text);
           meta.append(q, guidance);
-          if (cat.apiHints.length) {
-            const chips = el("div", "chips");
-            for (const hint of cat.apiHints) chips.append(makeApiChip(hint));
-            meta.append(chips);
-          }
           detail.append(head, meta);
 
           for (const example of cat.examples) {
@@ -2236,7 +2929,15 @@
             if (cat.examples.length > 1) sec.append(el("h3", "variant-title", example.label));
             const variantLabel = cat.examples.length > 1 ? `${cat.name} · ${example.label}` : cat.name;
             const whenToUse = example.js.whenToUse === cat.whenToUse ? "" : example.js.whenToUse;
-            sec.append(renderSceneCard({ ...example.js, whenToUse }, variantLabel, example.slug, gen));
+            sec.append(
+              renderSceneCard(
+                { ...example.js, whenToUse },
+                variantLabel,
+                example.slug,
+                gen,
+                { question: cat.readerQuestion, whenToUse: cat.whenToUse, apiHints: cat.apiHints },
+              ),
+            );
             detail.append(sec);
           }
           return detail;
@@ -2246,10 +2947,9 @@
           const detail = el("article", "detail");
           const head = el("div", "detail-head");
           const left = el("div");
-          left.append(
-            el("p", "card-family", pattern.group),
-            el("h2", "", pattern.name),
-          );
+          const heading = el("h2", "", pattern.name);
+          heading.tabIndex = -1;
+          left.append(heading, el("p", "card-family", pattern.group));
           const badges = el("div", "chips");
           badges.append(badge("JavaScript", "b-js"));
           if (pattern.supportsHtmlExport) badges.append(badge("HTML/SVG compatible", "b-html"));
@@ -2262,15 +2962,18 @@
           if (!pattern.scenePath) {
             meta.append(el("p", "note-box", "Run this starter to create an editable scene. The catalog includes its source and PNG."));
           }
-          if (pattern.apiHints.length) {
-            const chips = el("div", "chips");
-            for (const hint of pattern.apiHints) chips.append(makeApiChip(hint));
-            meta.append(chips);
-          }
           detail.append(head, meta);
 
           const sec = el("section", "variant-section");
-          sec.append(renderSceneCard(pattern, pattern.name, pattern.key, gen));
+          sec.append(
+            renderSceneCard(
+              pattern,
+              pattern.name,
+              pattern.key,
+              gen,
+              { question: pattern.description, apiHints: pattern.apiHints },
+            ),
+          );
           detail.append(sec);
           return detail;
         }
@@ -2341,7 +3044,9 @@
           const detail = el("article", "detail");
           const head = el("div", "detail-head");
           const left = el("div");
-          left.append(el("p", "card-family", renderer.kind), el("h2", "", renderer.name));
+          const heading = el("h2", "", renderer.name);
+          heading.tabIndex = -1;
+          left.append(heading, el("p", "card-family", renderer.kind));
           const badges = el("div", "chips");
           for (const theme of renderer.themes) badges.append(badge(theme, "b-html"));
           head.append(left, badges);
@@ -2587,9 +3292,11 @@
           const detail = el("article", "detail");
           const head = el("div", "detail-head");
           const left = el("div");
+          const heading = el("h2", "", lib.name);
+          heading.tabIndex = -1;
           left.append(
+            heading,
             el("p", "card-family", `Locus Draw Library v${lib.schemaVersion} · ${lib.version}`),
-            el("h2", "", lib.name),
           );
           const badges = el("div", "chips");
           badges.append(badge("Library v1", "b-lib"));
@@ -2786,9 +3493,11 @@
           const detail = el("article", "detail");
           const head = el("div", "detail-head");
           const left = el("div");
+          const heading = el("h2", "", pack.name);
+          heading.tabIndex = -1;
           left.append(
+            heading,
             el("p", "card-family", `Custom asset pack · ${pack.assetCount} icons`),
-            el("h2", "", pack.name),
           );
           const badges = el("div", "chips");
           badges.append(badge(`pack: ${pack.pack}`, "b-lib"));
@@ -2846,11 +3555,26 @@
           return detail;
         }
 
+        function resetAllFilters() {
+          state.query = "";
+          state.kind = "all";
+          state.family = "all";
+          state.output = "all";
+          state.selectedHash = "";
+          get("search").value = "";
+          familySelect.value = "all";
+          outputSelect.value = "all";
+          clearUrlHash();
+          render();
+        }
+
         function render() {
           releaseLiveUrl();
           const gen = ++renderGeneration;
           renderTabs();
           get("clear-search").hidden = !state.query;
+          const hasFilters = Boolean(state.query || state.kind !== "all" || state.family !== "all" || state.output !== "all");
+          get("reset-filters").hidden = !hasFilters;
           const visible = filteredItems();
           renderSidebar(visible);
 
@@ -2876,15 +3600,26 @@
           get("crumb").textContent = `Showing ${visible.length} item${visible.length === 1 ? "" : "s"}${queryNote}`;
 
           if (!visible.length) {
-            view.replaceChildren(
-              el("div", "empty", "No catalog entries match the current search and filters."),
-            );
+            const emptyBox = el("div", "empty");
+            emptyBox.append(el("p", "", "No catalog entries match the current search and filters."));
+            const resetBtn = el("button", "btn-secondary", "Reset all filters");
+            resetBtn.type = "button";
+            resetBtn.style.marginTop = "12px";
+            resetBtn.onclick = resetAllFilters;
+            emptyBox.append(resetBtn);
+            view.replaceChildren(emptyBox);
             return;
           }
           const grid = el("div", "grid");
           for (const item of visible) grid.append(renderCard(item));
           view.replaceChildren(grid);
         }
+
+        get("reset-filters").onclick = resetAllFilters;
+        get("manual-close").onclick = () => get("manual").close();
+        get("manual").addEventListener("click", (event) => {
+          if (event.target === get("manual")) get("manual").close();
+        });
 
         get("search").addEventListener("input", (event) => {
           state.query = event.target.value;
@@ -2926,7 +3661,7 @@
         });
         window.addEventListener("keydown", (event) => {
           const activeTag = document.activeElement?.tagName;
-          const dialogOpen = get("zoom").open || get("viewer-dialog").open;
+          const dialogOpen = get("zoom").open || get("viewer-dialog").open || get("manual").open;
           if (
             event.key === "/" &&
             !dialogOpen &&
