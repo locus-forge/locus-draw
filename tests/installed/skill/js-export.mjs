@@ -207,7 +207,53 @@ assert.match(svg, /Request flow reused in two places/);
 assert.match(svg, /data:image\/svg\+xml;base64,/);
 
 const { Scene } = await import("@locus-forge/locus-draw");
-const { toHtmlDocument } = await import("@locus-forge/locus-draw/html");
+const {
+  compileSvgHtmlArtifact,
+  toHtmlDocument,
+  toHtmlFragment,
+  assertSafeRenderedSvg,
+  renderSafeCommonMark,
+} = await import("@locus-forge/locus-draw/html");
+assert.equal(typeof compileSvgHtmlArtifact, "function");
+assert.equal(typeof assertSafeRenderedSvg, "function");
+assert.equal(typeof renderSafeCommonMark, "function");
+assert.equal(renderSafeCommonMark("**Safe**"), "<p><strong>Safe</strong></p>");
+assert.throws(() => assertSafeRenderedSvg("<svg><script>alert(1)</script></svg>"));
+const externalCompiled = compileSvgHtmlArtifact({
+  id: "ext-check",
+  title: "External SVG check",
+  pages: [
+    {
+      id: "page-1",
+      svg: '<svg viewBox="0 0 120 60"><g data-locus-object="node:api"><rect x="10" y="10" width="100" height="40"/></g></svg>',
+      viewBox: [0, 0, 120, 60],
+      bindings: [
+        {
+          target: { kind: "node", id: "api" },
+          title: "API",
+          hit: { kind: "boxes", boxes: [[10, 10, 100, 40]] },
+        },
+      ],
+      details: [
+        {
+          target: { kind: "node", id: "api" },
+          summary: "Public entrypoint",
+          details: "Handles **HTTPS** traffic.",
+          detailsFormat: "commonmark-v1",
+          sources: ["src/api.ts"],
+        },
+      ],
+    },
+  ],
+});
+assert.deepEqual(externalCompiled.diagnostics, []);
+assert.match(externalCompiled.artifact.pages[0].objects["node:api"].detailsHtml ?? "", /<strong>HTTPS<\/strong>/);
+const externalHtml = toHtmlFragment(externalCompiled.artifact, { instanceId: "ext-installed" });
+assert.match(externalHtml, /data-locus-hit="node:api"/);
+const externalDataMatch = externalHtml.match(/<script type="application\/json" class="ld-data">([\s\S]*?)<\/script>/);
+assert.ok(externalDataMatch, "expected ld-data payload in packaged HTML fragment");
+const externalData = JSON.parse(externalDataMatch[1]);
+assert.match(externalData.objects["node:api"].detailsHtml, /<strong>HTTPS<\/strong>/);
 const reuseScene = new Scene({ target: "t3-html" });
 for (const { x, y, width, height } of placements) {
   reuseScene.embedSvg(fileURLToPath(new URL("fragment.svg", svgExample)), x, y, width, height);
