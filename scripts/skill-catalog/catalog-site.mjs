@@ -84,6 +84,7 @@ async function siteFiles(data, bundle) {
   const resources = catalogResources(data, "site");
   resources.guides = bundle.guides;
   resources.demos = bundle.demos;
+  resources.interactiveScenes = bundle.interactiveScenes ?? {};
   resources.offline = "./" + DOWNLOAD;
   const revision = execFileSync("git", ["rev-parse", "--verify", "HEAD"], { cwd: data.root, encoding: "utf8" }).trim();
   resources.github = `https://github.com/locus-forge/locus-draw/blob/${revision}/`;
@@ -95,7 +96,13 @@ async function siteFiles(data, bundle) {
     resources.urls[path] = "./" + target;
   }
   const site = await renderDocsCatalog(data, { resources });
-  const offline = await renderDocsCatalog(data, { resources: embedFiles(data, bundle) });
+  // Keep the offline download lean (interactive demos stay embedded; per-scene HTML stays in site mode).
+  const offlineBundle = {
+    ...bundle,
+    files: new Map([...bundle.files].filter(([path]) => !path.startsWith("interactive/scenes/"))),
+    interactiveScenes: {},
+  };
+  const offline = await renderDocsCatalog(data, { resources: embedFiles(data, offlineBundle) });
   files.set("catalog.json", site.catalogJson);
   files.set("index.html", site.indexHtml);
   files.set(DOWNLOAD, offline.indexHtml);
@@ -108,7 +115,7 @@ export async function generateCatalogSite({
 } = {}) {
   const target = resolve(outDir);
   const data = await collectCatalogData({ root });
-  const bundle = await collectCatalogFiles(data, { withDemos: true });
+  const bundle = await collectCatalogFiles(data, { withDemos: true, withInteractiveScenes: true });
   const files = await siteFiles(data, bundle);
   await mkdir(dirname(target), { recursive: true });
   const temp = await mkdtemp(join(dirname(target), ".draw-site-"));
@@ -136,7 +143,7 @@ export async function checkCatalogSite({
 } = {}) {
   const target = resolve(outDir);
   const data = await collectCatalogData({ root });
-  const bundle = await collectCatalogFiles(data, { withDemos: true });
+  const bundle = await collectCatalogFiles(data, { withDemos: true, withInteractiveScenes: true });
   const expected = await siteFiles(data, bundle);
   await checkTree(target, new Set(expected.keys()));
   for (const [path, content] of expected) {

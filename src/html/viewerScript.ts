@@ -145,6 +145,7 @@ const VIEWER_SCRIPT = `(() => {
 
     const t = loc(data.locale || root?.dataset?.ldLocale || document.documentElement?.dataset?.ldLocale);
     const isSplit = data.layout === "split-right" || blk.classList.contains("ld-page-split");
+    const isPopover = data.layout === "popover" || blk.classList.contains("ld-page-popover");
     const objs = data.objects && typeof data.objects === "object" ? data.objects : {};
     const adj = data.adjacency && typeof data.adjacency === "object" ? data.adjacency : {};
     const brs = data.branches && typeof data.branches === "object" ? data.branches : {};
@@ -1196,6 +1197,34 @@ const VIEWER_SCRIPT = `(() => {
       tip.style.top = Math.round(clamp(top, 8, Math.max(8, st.clientHeight - th - 8))) + "px";
     }
 
+    function posPopover(h) {
+      if (!isPopover || !dr || dr.hidden) return;
+      const br = blk.getBoundingClientRect();
+      const pw = dr.offsetWidth || 320;
+      const ph = dr.offsetHeight || 160;
+      const maxL = Math.max(8, (blk.clientWidth || br.width || pw) - pw - 8);
+      if (!h || typeof h.getBoundingClientRect !== "function") {
+        dr.style.left = Math.round(maxL) + "px";
+        dr.style.top = "12px";
+        return;
+      }
+      const hr = h.getBoundingClientRect();
+      if (!hr.width && !hr.height) {
+        dr.style.left = Math.round(maxL) + "px";
+        dr.style.top = "12px";
+        return;
+      }
+      const left = hr.left - br.left + hr.width / 2 - pw / 2;
+      let top = hr.bottom - br.top + 10;
+      const blkH = blk.clientHeight || br.height || 0;
+      if (blkH > 0 && top + ph > blkH - 8 && hr.top - br.top - ph - 10 >= 8) {
+        top = hr.top - br.top - ph - 10;
+      }
+      const maxT = blkH > 0 ? Math.max(8, blkH - ph - 8) : Math.max(8, top);
+      dr.style.left = Math.round(clamp(left, 8, maxL)) + "px";
+      dr.style.top = Math.round(clamp(top, 8, maxT)) + "px";
+    }
+
     function openDr(k, tr) {
       const o = objs[k];
       if (!dr || !o || !hasDetails(o)) return;
@@ -1270,7 +1299,9 @@ const VIEWER_SCRIPT = `(() => {
       }
       if (dEmpty) dEmpty.hidden = true;
       if (dCont) dCont.hidden = false;
+      if (isPopover && tip) tip.hidden = true;
       dr.hidden = false;
+      if (isPopover) posPopover(trig);
     }
 
     function closeDr(rf) {
@@ -1303,9 +1334,27 @@ const VIEWER_SCRIPT = `(() => {
       }).catch(() => {});
     });
     on(dX, "click", () => closeDr(true));
-    on(blk, "keydown", (e) => {
-      if (e.key === "Escape" && dr && (isSplit ? sel !== null : !dr.hidden)) { e.preventDefault(); closeDr(true); }
-    });
+    if (!isPopover) {
+      on(blk, "keydown", (e) => {
+        if (e.key === "Escape" && dr && (isSplit ? sel !== null : !dr.hidden)) { e.preventDefault(); closeDr(true); }
+      });
+    }
+    if (isPopover) {
+      on(document, "pointerdown", (e) => {
+        if (!dr || dr.hidden) return;
+        const tgt = e.target;
+        if (dr.contains?.(tgt)) return;
+        if (blk.contains?.(tgt) && tgt && typeof tgt.closest === "function" && tgt.closest('[data-locus-hit][data-ld-clickable="true"]')) return;
+        closeDr(false);
+      });
+      on(document, "keydown", (e) => {
+        if (e.key === "Escape" && dr && !dr.hidden) { e.preventDefault(); closeDr(true); }
+      });
+      if (typeof window === "object" && window) {
+        on(window, "resize", () => { if (sel && dr && !dr.hidden) posPopover(trig || hitMap[sel]); });
+        on(window, "blur", () => { if (dr && !dr.hidden) closeDr(false); });
+      }
+    }
 
     if (searchIn) {
       on(searchIn, "input", () => {

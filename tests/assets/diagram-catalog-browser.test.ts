@@ -26,8 +26,19 @@ it.skipIf(!executablePath)("browses a single offline catalog with no checkout or
     page.setDefaultTimeout(5_000);
     await page.goto(url);
     const view = page.locator("#view");
+    // Upfront install hero, sibling switcher, Drafting Studio palette, and accessibility invariants
+    expect(await page.locator("#install-hero").isVisible()).toBe(true);
+    expect(await page.locator('.switcher a[href="https://locus-forge.github.io/locus-draw-puml/"]').count()).toBe(1);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().toLowerCase())).toBe("#1b4ea8");
+    expect(await page.evaluate(() => {
+      const levels = [...document.querySelectorAll("h1,h2,h3,h4")].map((h) => Number(h.tagName[1]));
+      for (let i = 1; i < levels.length; i++) if (levels[i] > levels[i - 1] + 1) return false;
+      return true;
+    })).toBe(true);
+    expect(await page.locator(".card-thumb[onclick]").count()).toBe(0);
     expect(await page.locator("#kind-tabs button").count()).toBe(5);
     expect(await page.locator("#back-to-grid").isVisible()).toBe(false);
+    expect(await page.locator("#view .card .btn-primary").first().textContent()).toBe("Copy prompt");
     await view.locator(".card-thumb img").evaluateAll(async (images: HTMLImageElement[]) => {
       for (const image of images) image.loading = "eager";
       await Promise.all(images.map((image) => image.decode()));
@@ -39,6 +50,8 @@ it.skipIf(!executablePath)("browses a single offline catalog with no checkout or
     await page.locator("#search").fill("layout.indentedTree");
     await view.locator('a[href="#file-tree"]').click();
     expect(await view.locator(".scene-card").count()).toBe(1);
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("H2");
+    expect(await page.locator(".sidebar").isVisible()).toBe(true);
     await page.locator("#back-to-grid").click();
     await page.locator("#clear-search").click();
     await page.getByLabel("Output", { exact: true }).selectOption("scene");
@@ -53,6 +66,10 @@ it.skipIf(!executablePath)("browses a single offline catalog with no checkout or
     await page.locator("#zoom-image").evaluate((image: HTMLImageElement) => image.decode());
     await page.locator("#zoom-close").click();
     const example = view.locator(".scene-card");
+    // Prompt-first band is visible by default while raw source/CLI starts collapsed
+    expect(await example.locator(".prompt-area").inputValue()).toContain("Use the locus-draw skill");
+    expect(await example.locator(".tech-disclosure").evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
+    await example.locator(".tech-disclosure > summary").click();
     expect(await example.locator(".source-inline").textContent()).toContain("sequence.interaction");
     const [source] = await Promise.all([
       page.waitForEvent("download"),
@@ -78,10 +95,12 @@ it.skipIf(!executablePath)("browses a single offline catalog with no checkout or
 
     await page.goto(url + "#pattern-minimal-js");
     await view.locator(".detail-head").getByRole("heading", { name: "Shop context in JavaScript", exact: true }).waitFor();
+    await view.locator(".tech-disclosure > summary").click();
     expect(await view.locator('[download$=".excalidraw"]').count()).toBe(0);
 
     await page.goto(url + "#pattern-compose");
     await view.getByRole("heading", { name: "One PNG from several JavaScript files" }).first().waitFor();
+    await example.locator(".tech-disclosure > summary").click();
     for (const file of ["compose.mjs", "folders.mjs", "settings.mjs", "seat.mjs"]) {
       const name = file === "compose.mjs" ? "Source (.mjs)" : file;
       const [moduleFile] = await Promise.all([
@@ -96,6 +115,7 @@ it.skipIf(!executablePath)("browses a single offline catalog with no checkout or
     await page.goto(url + "#pattern-reuse");
     await view.getByRole("heading", { name: "Place the fragment twice" }).first().waitFor();
     expect(await view.getByText("HTML/SVG compatible").count()).toBe(1);
+    await view.locator(".tech-disclosure > summary").click();
     const [svg] = await Promise.all([
       page.waitForEvent("download"),
       view.getByRole("link", { name: "Download SVG" }).click(),
@@ -131,8 +151,31 @@ it.skipIf(!executablePath)("browses a single offline catalog with no checkout or
     await page.goto(url + "#pyramid");
     await view.getByRole("heading", { name: "Quantitative funnel", exact: true }).waitFor();
     expect(await view.locator(".scene-card:visible").count()).toBe(2);
+    await view.locator(".scene-card").last().locator(".tech-disclosure > summary").click();
     expect(await view.locator(".scene-card").last().locator(".command-pre").textContent()).toContain("--funnel");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    // Mobile primary and disclosure controls meet 44px touch-target minimum
+    const mobileHeights = await page.evaluate(() => {
+      const selectors = [
+        ".sidebar-head",
+        "#search",
+        "#family",
+        "#output",
+        "#toggle-theme",
+        "#toggle-install",
+        ".tab.compact",
+        ".hero-sibling",
+        ".scene-card .btn-primary",
+        ".scene-card .prompt-check",
+        ".scene-card .tech-disclosure > summary",
+        ".detail-meta summary",
+      ];
+      return selectors.map((sel) => {
+        const el = document.querySelector(sel);
+        return { sel, height: el ? Math.round(el.getBoundingClientRect().height) : 0 };
+      });
+    });
+    for (const item of mobileHeights) expect(item.height, item.sel).toBeGreaterThanOrEqual(44);
     expect(errors).toEqual([]);
   } finally {
     await browser.close();
