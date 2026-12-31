@@ -293,5 +293,15 @@ export type {
   LegendOptions,
   SegmentBarOptions,
 } from "./authoring/primitives.js";
-export { renderSceneHtml, toHtmlFragment, toHtmlDocument, bindingsFromFlow, bindingsFromC4, bindingsFromTree } from "./html/index.js";
+export {
+  renderSceneHtml,
+  compileSvgHtmlArtifact,
+  toHtmlFragment,
+  toHtmlDocument,
+  bindingsFromFlow,
+  bindingsFromC4,
+  bindingsFromTree,
+  assertSafeRenderedSvg,
+  renderSafeCommonMark,
+} from "./html/index.js";
 export type * from "./html/index.js";

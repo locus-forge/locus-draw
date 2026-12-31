@@ -95,15 +95,20 @@ Grouping, bounds, overlays, and semantic bindings:
 ```ts
 import {
   renderSceneHtml,
+  compileSvgHtmlArtifact,
   toHtmlFragment,
   toHtmlDocument,
   bindingsFromFlow,
   bindingsFromC4,
   bindingsFromTree,
+  assertSafeRenderedSvg,
+  renderSafeCommonMark,
 } from "@locus-forge/locus-draw/html";
 ```
 
-- Themes: `"t3-adaptive"` (default), `"editorial"`, and `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
+- External SVG artifacts: `compileSvgHtmlArtifact(input)` compiles one or more sanitized external `<svg>` pages with box or path hit overlays (`ExternalSvgArtifactInput`), semantic bindings, adjacency, and CommonMark details into an `HtmlRenderResult` (`{ artifact, diagnostics }`) ready for `toHtmlDocument(...)` or `toHtmlFragment(...)`. `assertSafeRenderedSvg(svg)` validates SVG markup against the safe tag/attribute subset and `renderSafeCommonMark(markdown)` renders sanitized CommonMark HTML.
+
+- Themes: `"t3-adaptive"` (default for `renderSceneHtml`), `"editorial"` (default for `compileSvgHtmlArtifact`), and `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
 - Packaging targets: `"t3"` (compact responsive container for inline chat), `"standalone"` (complete document with theme toggle), and `"embed"` (inert embed fragment).
 - Viewer layouts: `layout: "stacked"` (default) or `layout: "split-right"` (side-by-side canvas + sticky master–detail inspector with search filtering on desktop widths, falling back to a stacked layout at `<= 640px`, with zero `vh` or `height: 100%` rules on `html`/`body`).
 - Packaging options: `initialSelection` (`{ kind: "node" | "edge" | "area"; id: string } | string`) auto-selects and opens an object's details on initial load; `headerMeta` renders a compact monospace metadata pill in the document header (`standalone`) or top meta bar (`t3` / fragment); `locale: "en" | "ru"` (default `"en"`) localizes built-in viewer UI controls, legend labels, search placeholder, empty state, and inspector actions.

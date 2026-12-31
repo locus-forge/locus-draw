@@ -52,7 +52,7 @@ const referencePattern = /^url\(#([a-zA-Z_][\w.-]*)\)$/;
 const entityValues: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 const reject = (reason: string): Rejected => ({ ok: false, reason });
 
-function decodeXml(value: string): string {
+export function decodeXml(value: string): string {
   return value.replace(/&(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);/g, (entity) => {
     const body = entity.slice(1, -1);
     if (body[0] !== "#") return entityValues[body];
@@ -334,6 +334,7 @@ export function namespaceSvgIds(svg: string, prefix: string): string {
 export function assertSafeRenderedSvg(svg: string): void {
   let sawRootSvg = false;
   let cursor = 0;
+  const stack: string[] = [];
 
   for (const match of svg.matchAll(SVG_TAG_OR_COMMENT_RE)) {
     const start = match.index ?? 0;
@@ -360,13 +361,25 @@ export function assertSafeRenderedSvg(svg: string): void {
       throw new Error(`Unsafe SVG tag refused: <${nameMatch[1]}>.`);
     }
     if (closing) {
+      const strictClose = /^<\/([A-Za-z][\w:-]*)\s*>$/.exec(token);
+      if (!strictClose) {
+        throw new Error(`Malformed SVG closing tag: ${token}.`);
+      }
+      const openTag = stack.pop();
+      if (openTag !== tag) {
+        throw new Error(`Mismatched SVG closing tag: </${strictClose[1]}>.`);
+      }
       continue;
+    }
+    const selfClosing = token.endsWith("/>");
+    if (!selfClosing) {
+      stack.push(tag);
     }
     if (tag === "svg") {
       sawRootSvg = true;
     }
 
-    const attrSection = token.slice(nameMatch[0].length, token.endsWith("/>") ? -2 : -1);
+    const attrSection = token.slice(nameMatch[0].length, selfClosing ? -2 : -1);
     const attrPattern = new RegExp(SVG_ATTR_RE.source, "g");
     let attrCursor = 0;
     for (const attrMatch of attrSection.matchAll(attrPattern)) {
@@ -383,7 +396,7 @@ export function assertSafeRenderedSvg(svg: string): void {
         throw new Error(`Unsafe SVG event handler refused: ${attrMatch[2]}.`);
       }
       if (attrName === "style") {
-        if (/(?:url\s*\(|expression\s*\(|@import)/i.test(val)) {
+        if (/(?:\\|url\s*\(|expression\s*\(|@import)/i.test(val)) {
           throw new Error("Unsafe SVG inline style refused.");
         }
       }
@@ -404,7 +417,7 @@ export function assertSafeRenderedSvg(svg: string): void {
         }
         throw new Error(`Unsafe SVG href refused on <${nameMatch[1]}>.`);
       }
-      if (/(?:javascript|vbscript)\s*:/i.test(val)) {
+      if (attrName !== "aria-label" && /(?:javascript|vbscript)\s*:/i.test(val)) {
         throw new Error(`Unsafe URI scheme refused in SVG attribute ${attrMatch[2]}.`);
       }
       if (/url\s*\(/i.test(val) && !/^url\(\s*['"]?#[A-Za-z_][\w.-]*['"]?\s*\)$/i.test(val)) {
@@ -416,7 +429,7 @@ export function assertSafeRenderedSvg(svg: string): void {
     }
   }
 
-  if (svg.slice(cursor).includes("<") || !sawRootSvg) {
+  if (svg.slice(cursor).includes("<") || !sawRootSvg || stack.length > 0) {
     throw new Error("Invalid SVG markup: missing root <svg> or unclosed tag.");
   }
 }
