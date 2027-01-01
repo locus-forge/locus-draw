@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { Scene, SCENE_EPOCH, inspectSceneQuality } from "@locus-forge/locus-draw";
 
 const PALETTE = Object.freeze({
@@ -65,87 +66,53 @@ export function formatRatePercent(numerator, denominator) {
   return Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1)}%`;
 }
 
-export function formatIdSummary(ids) {
+export function formatIdSummary(ids, { maxTokens = 3 } = {}) {
   if (ids.length === 0) return "none";
-  if (ids.length === 1) return `#${ids[0]}`;
   const numeric = ids.every((id) => Number.isSafeInteger(id));
-  if (numeric && ids.length >= 3) {
-    let contiguous = true;
-    for (let i = 1; i < ids.length; i += 1) {
-      if (ids[i] !== ids[i - 1] + 1) {
-        contiguous = false;
-        break;
+  const ordered = numeric ? [...ids].sort((left, right) => left - right) : [...ids];
+  if (ordered.length === 1) return `#${ordered[0]}`;
+
+  if (numeric) {
+    const tokens = [];
+    let runStart = ordered[0];
+    let prev = ordered[0];
+    let runCount = 1;
+    const flushRun = (end, count, representedCount) => {
+      if (count >= 3) tokens.push({ label: `#${runStart}–${end}`, count: representedCount });
+      else if (count === 2) {
+        tokens.push({ label: `#${runStart}`, count: 1 });
+        tokens.push({ label: `#${end}`, count: 1 });
+      } else {
+        tokens.push({ label: `#${runStart}`, count: 1 });
+      }
+    };
+    for (let i = 1; i < ordered.length; i += 1) {
+      if (ordered[i] === prev + 1) {
+        prev = ordered[i];
+        runCount += 1;
+      } else {
+        flushRun(prev, runCount, runCount);
+        runStart = ordered[i];
+        prev = ordered[i];
+        runCount = 1;
       }
     }
-    if (contiguous) return `#${ids[0]}–${ids.at(-1)}`;
+    flushRun(prev, runCount, runCount);
+
+    if (tokens.length <= maxTokens) {
+      return tokens.map((item) => item.label).join(", ");
+    }
+    const shown = tokens.slice(0, Math.max(1, maxTokens - 1));
+    const shownCount = shown.reduce((sum, item) => sum + item.count, 0);
+    return `${shown.map((item) => item.label).join(", ")} +${ordered.length - shownCount}`;
   }
-  return ids.map((id) => `#${id}`).join(", ");
+
+  if (ordered.length <= maxTokens) return ordered.map((id) => `#${id}`).join(", ");
+  const shown = ordered.slice(0, Math.max(1, maxTokens - 1));
+  return `${shown.map((id) => `#${id}`).join(", ")} +${ordered.length - shown.length}`;
 }
 
-export function evaluateSetOverlap(input) {
-  const isPartialObject = input && !Array.isArray(input) && typeof input === "object";
-  const unflaggedSpamKnown = isPartialObject ? input.unflaggedSpamKnown !== false && input.actualPositiveCount !== null : true;
-  const rawMessages = Array.isArray(input) ? input : input?.messages;
-
-  if (Array.isArray(rawMessages)) {
-    assert.ok(rawMessages.length >= 1 && rawMessages.length <= 20, "Expected 1 to 20 countable observations.");
-    const ids = rawMessages.map((item) => item.id);
-    assert.equal(new Set(ids).size, rawMessages.length, "Observation IDs must be unique.");
-    for (const item of rawMessages) {
-      assert.equal(typeof item.flagged, "boolean", `Observation ${item.id} must declare boolean "flagged".`);
-      assert.equal(typeof item.spam, "boolean", `Observation ${item.id} must declare boolean "spam".`);
-    }
-
-    const hits = rawMessages.filter((item) => item.flagged && item.spam);
-    const falseAlarms = rawMessages.filter((item) => item.flagged && !item.spam);
-    const misses = unflaggedSpamKnown ? rawMessages.filter((item) => !item.flagged && item.spam) : null;
-    const regulars = unflaggedSpamKnown ? rawMessages.filter((item) => !item.flagged && !item.spam) : null;
-
-    const tp = hits.length;
-    const fp = falseAlarms.length;
-    const fn = misses === null ? null : misses.length;
-    const flaggedCount = tp + fp;
-    const actualCount = fn === null ? null : tp + fn;
-
-    assert.ok(flaggedCount > 0, "Expected at least one flagged observation for precision.");
-    if (actualCount !== null) assert.ok(actualCount > 0, "Expected at least one actual positive observation for recall.");
-
-    return Object.freeze({
-      unflaggedSpamKnown,
-      messages: Object.freeze(rawMessages.map((item) => Object.freeze({ ...item }))),
-      hits: Object.freeze(hits),
-      falseAlarms: Object.freeze(falseAlarms),
-      misses: misses === null ? null : Object.freeze(misses),
-      regulars: regulars === null ? null : Object.freeze(regulars),
-      flaggedCount,
-      actualCount,
-      precision: Object.freeze({
-        numerator: tp,
-        denominator: flaggedCount,
-        value: tp / flaggedCount,
-        formulaText: `${tp} / (${tp} + ${fp}) = ${tp}/${flaggedCount} =`,
-        percentText: formatRatePercent(tp, flaggedCount),
-      }),
-      recall: actualCount === null
-        ? Object.freeze({
-            numerator: tp,
-            denominator: null,
-            value: null,
-            formulaText: `${tp} / (${tp} + ?) =`,
-            percentText: "Unknown",
-          })
-        : Object.freeze({
-            numerator: tp,
-            denominator: actualCount,
-            value: tp / actualCount,
-            formulaText: `${tp} / (${tp} + ${fn}) = ${tp}/${actualCount} =`,
-            percentText: formatRatePercent(tp, actualCount),
-          }),
-    });
-  }
-
-  assert.ok(isPartialObject, "Expected an array of observations or a partial count descriptor.");
-  const { flaggedCount, truePositiveCount, actualPositiveCount = null } = input;
+function synthesizeMessagesFromCounts({ flaggedCount, truePositiveCount, actualPositiveCount = null }) {
   assert.ok(
     Number.isSafeInteger(flaggedCount) &&
       Number.isSafeInteger(truePositiveCount) &&
@@ -154,22 +121,116 @@ export function evaluateSetOverlap(input) {
       truePositiveCount <= flaggedCount,
     "Invalid flaggedCount / truePositiveCount.",
   );
-  const synthesized = [];
   const fpCount = flaggedCount - truePositiveCount;
-  for (let i = 1; i <= fpCount; i += 1) synthesized.push({ id: i, flagged: true, spam: false });
-  for (let i = fpCount + 1; i <= flaggedCount; i += 1) synthesized.push({ id: i, flagged: true, spam: true });
+  const messages = [];
+  for (let i = 1; i <= fpCount; i += 1) messages.push({ id: i, flagged: true, spam: false });
+  for (let i = fpCount + 1; i <= flaggedCount; i += 1) messages.push({ id: i, flagged: true, spam: true });
   if (actualPositiveCount !== null) {
     assert.ok(
-      Number.isSafeInteger(actualPositiveCount) && actualPositiveCount >= truePositiveCount && actualPositiveCount > 0,
+      Number.isSafeInteger(actualPositiveCount) &&
+        actualPositiveCount >= truePositiveCount &&
+        actualPositiveCount > 0,
       "Invalid actualPositiveCount.",
     );
     const fnCount = actualPositiveCount - truePositiveCount;
     for (let i = 1; i <= fnCount; i += 1) {
-      synthesized.push({ id: flaggedCount + i, flagged: false, spam: true });
+      messages.push({ id: flaggedCount + i, flagged: false, spam: true });
     }
-    return evaluateSetOverlap(synthesized);
   }
-  return evaluateSetOverlap({ messages: synthesized, unflaggedSpamKnown: false });
+  return {
+    messages,
+    unflaggedSpamKnown: actualPositiveCount !== null,
+  };
+}
+
+export function evaluateSetOverlap(input) {
+  const isObject = Boolean(input) && !Array.isArray(input) && typeof input === "object";
+  assert.ok(Array.isArray(input) || isObject, "Expected an array of observations or a count descriptor.");
+
+  const normalized = Array.isArray(input)
+    ? { messages: input, unflaggedSpamKnown: true }
+    : Array.isArray(input.messages)
+      ? {
+          messages: input.messages,
+          unflaggedSpamKnown: input.unflaggedSpamKnown !== false && input.actualPositiveCount !== null,
+        }
+      : synthesizeMessagesFromCounts(input);
+
+  const { rawMessages, unflaggedSpamKnown } = {
+    rawMessages: normalized.messages,
+    unflaggedSpamKnown: normalized.unflaggedSpamKnown,
+  };
+  assert.ok(rawMessages.length >= 1 && rawMessages.length <= 20, "Expected 1 to 20 countable observations.");
+  const ids = rawMessages.map((item) => item.id);
+  assert.equal(new Set(ids).size, rawMessages.length, "Observation IDs must be unique.");
+
+  for (const item of rawMessages) {
+    assert.equal(typeof item.flagged, "boolean", `Observation ${item.id} must declare boolean "flagged".`);
+    if (item.flagged || unflaggedSpamKnown) {
+      assert.equal(typeof item.spam, "boolean", `Observation ${item.id} must declare boolean "spam".`);
+    } else {
+      assert.ok(
+        item.spam === undefined || item.spam === null || typeof item.spam === "boolean",
+        `Observation ${item.id} has invalid "spam" value.`,
+      );
+    }
+  }
+
+  // When unflagged spam is uncounted, only flagged observations have verified ground truth.
+  const inspectedMessages = unflaggedSpamKnown
+    ? rawMessages
+    : rawMessages.filter((item) => item.flagged);
+
+  const hits = inspectedMessages.filter((item) => item.flagged && item.spam === true);
+  const falseAlarms = inspectedMessages.filter((item) => item.flagged && item.spam === false);
+  const misses = unflaggedSpamKnown ? inspectedMessages.filter((item) => !item.flagged && item.spam === true) : null;
+  const regulars = unflaggedSpamKnown
+    ? inspectedMessages.filter((item) => !item.flagged && item.spam === false)
+    : null;
+
+  const tp = hits.length;
+  const fp = falseAlarms.length;
+  const fn = misses === null ? null : misses.length;
+  const flaggedCount = tp + fp;
+  const actualCount = fn === null ? null : tp + fn;
+
+  assert.ok(flaggedCount > 0, "Expected at least one flagged observation for precision.");
+  if (actualCount !== null) {
+    assert.ok(actualCount > 0, "Expected at least one actual positive observation for recall.");
+  }
+
+  return Object.freeze({
+    unflaggedSpamKnown,
+    messages: Object.freeze(inspectedMessages.map((item) => Object.freeze({ ...item }))),
+    hits: Object.freeze(hits),
+    falseAlarms: Object.freeze(falseAlarms),
+    misses: misses === null ? null : Object.freeze(misses),
+    regulars: regulars === null ? null : Object.freeze(regulars),
+    flaggedCount,
+    actualCount,
+    precision: Object.freeze({
+      numerator: tp,
+      denominator: flaggedCount,
+      value: tp / flaggedCount,
+      formulaText: `${tp} / (${tp} + ${fp}) = ${tp}/${flaggedCount} =`,
+      percentText: formatRatePercent(tp, flaggedCount),
+    }),
+    recall: actualCount === null
+      ? Object.freeze({
+          numerator: tp,
+          denominator: null,
+          value: null,
+          formulaText: `${tp} / (${tp} + ?) =`,
+          percentText: "Unknown",
+        })
+      : Object.freeze({
+          numerator: tp,
+          denominator: actualCount,
+          value: tp / actualCount,
+          formulaText: `${tp} / (${tp} + ${fn}) = ${tp}/${actualCount} =`,
+          percentText: formatRatePercent(tp, actualCount),
+        }),
+  });
 }
 
 function createScaledPage(logicalHeight = 592, seed = 29) {
@@ -288,6 +349,26 @@ function drawEnvelope(page, x, y, width, kind, id, badged = true) {
   });
 }
 
+function planGrid(count, { maxCols = 3, singleColX, multiColXs, startY, rowStep, envWidth }) {
+  if (count === 0) {
+    return { cols: 0, colXs: [], startY, rowStep, envWidth, lastBottomY: startY };
+  }
+  const cols = Math.min(maxCols, count);
+  const colXs = cols === 1 ? [singleColX] : multiColXs[cols];
+  const rows = Math.ceil(count / cols);
+  const envHeight = envWidth * 0.68;
+  const lastCenterY = startY + (rows - 1) * rowStep;
+  return {
+    cols,
+    colXs,
+    startY,
+    rowStep,
+    envWidth,
+    lastCenterY,
+    lastBottomY: lastCenterY + envHeight / 2,
+  };
+}
+
 export function buildCountableOverlapScene(
   input = OVERLAP_CASES.spamOverlap,
   { title } = {},
@@ -307,7 +388,136 @@ export function buildCountableOverlapScene(
   } = evaluation;
 
   const resolvedTitle = title ?? (!unflaggedSpamKnown ? "Recall needs missed spam" : "Two ways to count spam");
-  const page = createScaledPage(592);
+  const hitIds = hits.map((item) => item.id);
+  const falseIds = falseAlarms.map((item) => item.id);
+  const missIds = misses ? misses.map((item) => item.id) : [];
+  const regIds = regulars ? regulars.map((item) => item.id) : [];
+
+  // Pre-compute sub-grid vertical extents so set boundaries and page height never overflow across 1..20 observations.
+  let cardsStartY = 378;
+  let plan;
+
+  if (!unflaggedSpamKnown) {
+    const hitDense = hits.length > 9;
+    const hitGrid = planGrid(hits.length, {
+      maxCols: hitDense ? 4 : 3,
+      singleColX: 180,
+      multiColXs: { 2: [159, 201], 3: [137, 179, 221], 4: [128, 162, 196, 230] },
+      startY: 184,
+      rowStep: hitDense ? 30 : 38,
+      envWidth: hitDense ? 21 : 26,
+    });
+    const fpDense = falseAlarms.length > 3;
+    const fpGrid = planGrid(falseAlarms.length, {
+      maxCols: fpDense ? 2 : 1,
+      singleColX: 61,
+      multiColXs: { 2: [45, 77] },
+      startY: falseAlarms.length <= 1 ? 178 : 160,
+      rowStep: fpDense ? 25 : 32,
+      envWidth: fpDense ? 21 : 28,
+    });
+    const fpCaptionBottom = falseAlarms.length > 0 ? fpGrid.lastCenterY + 34 + 36 + 10 : 180;
+    const precisionBottom = Math.max(307, Math.ceil(Math.max(hitGrid.lastBottomY + 18, fpCaptionBottom + 12)));
+    const unknownZoneHeight = Math.max(169, precisionBottom - 138);
+    const captionY = Math.max(331, precisionBottom + 24);
+    cardsStartY = Math.max(378, captionY + 47);
+    plan = { hitGrid, fpGrid, precisionBottom, unknownZoneHeight, captionY };
+  } else if (falseAlarms.length > 0) {
+    const hitDense = hits.length > 9;
+    const hitGrid = planGrid(hits.length, {
+      maxCols: hitDense ? 4 : 3,
+      singleColX: 180,
+      multiColXs: { 2: [159, 201], 3: [136, 180, 224], 4: [128, 162, 196, 230] },
+      startY: 190,
+      rowStep: hitDense ? 30 : 38,
+      envWidth: hitDense ? 21 : 27,
+    });
+    const fpDense = falseAlarms.length > 3;
+    const fpGrid = planGrid(falseAlarms.length, {
+      maxCols: fpDense ? 2 : 1,
+      singleColX: 61,
+      multiColXs: { 2: [45, 77] },
+      startY: falseAlarms.length === 1 ? 186 : 164,
+      rowStep: fpDense ? 25 : 34,
+      envWidth: fpDense ? 21 : 28,
+    });
+    const missDense = misses.length > 3;
+    const missGrid = planGrid(misses.length, {
+      maxCols: missDense ? 2 : 1,
+      singleColX: 298,
+      multiColXs: { 2: [282, 314] },
+      startY: 165,
+      rowStep: missDense ? 25 : 34,
+      envWidth: missDense ? 21 : 26,
+    });
+    const fpTextY = fpGrid.lastCenterY + (fpDense ? 28 : 36);
+    const fpBlockBottom = fpTextY + 36 + 9;
+    const precisionBottom = Math.max(307, Math.ceil(Math.max(hitGrid.lastBottomY + 18, fpBlockBottom + 10)));
+    const missTextY = misses.length > 0 ? Math.max(256, missGrid.lastCenterY + (missDense ? 26 : 32)) : 0;
+    const missBlockBottom = misses.length > 0 ? missTextY + 18 + 9 : 190;
+    const recallBottom = Math.max(352, precisionBottom + 45, Math.ceil(missBlockBottom + 38));
+
+    let postDiagramBottom = recallBottom;
+    let regGrid = null;
+    if (regulars.length > 0) {
+      regGrid = planGrid(regulars.length, {
+        maxCols: 6,
+        singleColX: 38,
+        multiColXs: {
+          2: [38, 70],
+          3: [38, 70, 102],
+          4: [38, 70, 102, 134],
+          5: [38, 70, 102, 134, 166],
+          6: [38, 70, 102, 134, 166, 198],
+        },
+        startY: recallBottom + 46,
+        rowStep: 24,
+        envWidth: 21,
+      });
+      postDiagramBottom = regGrid.lastBottomY + 10;
+    }
+    cardsStartY = Math.max(378, Math.ceil(postDiagramBottom + 26));
+    plan = { hitGrid, fpGrid, missGrid, regGrid, fpTextY, missTextY, precisionBottom, recallBottom };
+  } else {
+    const hitDense = hits.length > 9;
+    const hitGrid = planGrid(hits.length, {
+      maxCols: hitDense ? 4 : 3,
+      singleColX: 185,
+      multiColXs: { 2: [164, 206], 3: [143, 185, 227], 4: [133, 167, 201, 235] },
+      startY: 184,
+      rowStep: hitDense ? 30 : 37,
+      envWidth: hitDense ? 20 : 26,
+    });
+    const missDense = misses.length > 3;
+    const missGrid = planGrid(misses.length, {
+      maxCols: missDense ? 2 : 1,
+      singleColX: 299,
+      multiColXs: { 2: [283, 315] },
+      startY: 165,
+      rowStep: missDense ? 25 : 34,
+      envWidth: missDense ? 21 : 26,
+    });
+    const regDense = regulars.length > 3;
+    const regGrid = planGrid(regulars.length, {
+      maxCols: regDense ? 2 : 1,
+      singleColX: 59,
+      multiColXs: { 2: [43, 75] },
+      startY: regDense ? 132 : 188,
+      rowStep: regDense ? 25 : 34,
+      envWidth: regDense ? 21 : 30,
+    });
+    const precisionBottom = Math.max(307, Math.ceil(hitGrid.lastBottomY + 18));
+    const missTextY = misses.length > 0 ? Math.max(256, missGrid.lastCenterY + (missDense ? 26 : 32)) : 0;
+    const missBlockBottom = misses.length > 0 ? missTextY + 18 + 9 : 190;
+    const recallBottom = Math.max(352, precisionBottom + 45, Math.ceil(missBlockBottom + 38));
+    const regTextY = regulars.length > 0 ? regGrid.lastCenterY + (regDense ? 27 : 36) : 0;
+    const regBlockBottom = regulars.length > 0 ? regTextY + 36 + 10 : 0;
+    cardsStartY = Math.max(378, Math.ceil(Math.max(recallBottom, regBlockBottom) + 26));
+    plan = { hitGrid, missGrid, regGrid, missTextY, regTextY, precisionBottom, recallBottom };
+  }
+
+  const logicalHeight = Math.max(592, cardsStartY + 214);
+  const page = createScaledPage(logicalHeight);
   const { scene, rect, text, line, rule, oval } = page;
 
   const kicker = unflaggedSpamKnown
@@ -320,116 +530,130 @@ export function buildCountableOverlapScene(
   line([[308, 38], [313, 43], [322, 32]], PALETTE.blue, 2.1);
   rule(76);
 
-  const hitIds = hits.map((item) => item.id);
-  const falseIds = falseAlarms.map((item) => item.id);
+  const drawGridItems = (items, grid, kind, badged = true) => {
+    items.forEach((item, index) => {
+      const col = index % grid.cols;
+      const row = Math.floor(index / grid.cols);
+      drawEnvelope(
+        page,
+        grid.colXs[col],
+        grid.startY + row * grid.rowStep,
+        grid.envWidth,
+        kind,
+        `mail-${item.id}`,
+        badged,
+      );
+    });
+  };
 
-  // Set boundaries encode membership qualitatively; discrete envelopes carry the exact counts.
   if (!unflaggedSpamKnown) {
-    rect(17, 93, 236, 214, PALETTE.pale, PALETTE.blue, 17, 1.9, "precision-area");
+    const precisionHeight = plan.precisionBottom - 93;
+    rect(17, 93, 236, precisionHeight, PALETTE.pale, PALETTE.blue, 17, 1.9, "precision-area");
     text(135, 114, `${flaggedCount} flagged (solid)`, 15.2, PALETTE.blue, "center", false, "precision-population");
 
-    text(180, 148, `${hits.length} caught (${formatIdSummary(hitIds)})`, 15, PALETTE.blue, "center", false, "hit-label");
-    hits.forEach((item, index) => {
-      const col = index % 3;
-      const row = Math.floor(index / 3);
-      drawEnvelope(page, 137 + col * 42, 184 + row * 38, 26, "hit", `mail-${item.id}`);
-    });
+    const hitSummary = hits.length > 0 ? `${hits.length} caught (${formatIdSummary(hitIds)})` : "0 caught";
+    text(180, 148, hitSummary, 14.8, PALETTE.blue, "center", false, "hit-label");
+    drawGridItems(hits, plan.hitGrid, "hit");
+    drawGridItems(falseAlarms, plan.fpGrid, "extra");
 
-    falseAlarms.forEach((item, index) => {
-      drawEnvelope(page, 61, 178 + index * 32, 28, "extra", `mail-${item.id}`);
-    });
     if (falseAlarms.length > 0) {
-      const labelY = 178 + (falseAlarms.length - 1) * 32 + 34;
+      const labelY = plan.fpGrid.lastCenterY + 34;
       text(61, labelY, `${falseAlarms.length} false`, 14.2, PALETTE.rust);
       text(61, labelY + 18, falseAlarms.length === 1 ? "alarm" : "alarms", 14.2, PALETTE.rust);
-      text(61, labelY + 36, formatIdSummary(falseIds), 14, PALETTE.rust, "center", true);
+      text(61, labelY + 36, formatIdSummary(falseIds, { maxTokens: 2 }), 14, PALETTE.rust, "center", true);
     }
 
-    const unknownZone = rect(263, 138, 80, 169, "#f6eff8", PALETTE.plum, 14, 1.8, "uncounted-spam-area");
+    const unknownZone = rect(263, 138, 80, plan.unknownZoneHeight, "#f6eff8", PALETTE.plum, 14, 1.8, "uncounted-spam-area");
     unknownZone.strokeStyle = "dashed";
     text(303, 182, "?", 25, PALETTE.plum, "center", true, "uncounted-spam-mark");
     text(303, 224, "Missed", 14.5, PALETTE.plum);
     text(303, 243, "spam", 14.5, PALETTE.plum);
     text(303, 266, "unknown", 14.2, PALETTE.gray);
-    text(225, 331, "Actual spam total unknown", 15, PALETTE.plum, "center", false, "recall-population");
+    text(225, plan.captionY, "Actual spam total unknown", 15, PALETTE.plum, "center", false, "recall-population");
   } else if (falseAlarms.length > 0) {
-    const missIds = misses.map((item) => item.id);
-    rect(17, 93, 236, 214, PALETTE.pale, "transparent", 17, 0);
-    rect(107, 138, 236, 214, "#f6eff8", "transparent", 17, 0);
-    rect(107, 138, 146, 169, "#e8e9fa", "transparent", 17, 0);
-    rect(17, 93, 236, 214, "transparent", PALETTE.blue, 17, 1.9, "precision-area");
-    const recallRect = rect(107, 138, 236, 214, "transparent", PALETTE.plum, 17, 1.9, "recall-area");
+    const precisionHeight = plan.precisionBottom - 93;
+    const recallHeight = plan.recallBottom - 138;
+    const overlapHeight = plan.precisionBottom - 138;
+
+    rect(17, 93, 236, precisionHeight, PALETTE.pale, "transparent", 17, 0);
+    rect(107, 138, 236, recallHeight, "#f6eff8", "transparent", 17, 0);
+    rect(107, 138, 146, overlapHeight, "#e8e9fa", "transparent", 17, 0);
+    rect(17, 93, 236, precisionHeight, "transparent", PALETTE.blue, 17, 1.9, "precision-area");
+    const recallRect = rect(107, 138, 236, recallHeight, "transparent", PALETTE.plum, 17, 1.9, "recall-area");
     recallRect.strokeStyle = "dashed";
 
     text(135, 114, `${flaggedCount} flagged by the filter`, 15.2, PALETTE.blue, "center", false, "precision-population");
-    text(225, 331, `${actualCount} actual spam messages`, 15.2, PALETTE.plum, "center", false, "recall-population");
-    text(180, 156, `${hits.length} caught (${formatIdSummary(hitIds)})`, 15.2, PALETTE.blue, "center", false, "hit-label");
+    text(
+      225,
+      plan.recallBottom - 21,
+      `${actualCount} actual spam ${actualCount === 1 ? "message" : "messages"}`,
+      15.2,
+      PALETTE.plum,
+      "center",
+      false,
+      "recall-population",
+    );
+    const hitSummary = hits.length > 0 ? `${hits.length} caught (${formatIdSummary(hitIds)})` : "0 caught";
+    text(180, 156, hitSummary, 14.8, PALETTE.blue, "center", false, "hit-label");
 
-    const cols = Math.min(3, Math.max(1, hits.length));
-    const colXs = cols === 1 ? [180] : cols === 2 ? [159, 201] : [136, 180, 224];
-    hits.forEach((item, index) => {
-      const col = index % cols;
-      const row = Math.floor(index / cols);
-      drawEnvelope(page, colXs[col], 190 + row * 38, 27, "hit", `mail-${item.id}`);
-    });
+    drawGridItems(hits, plan.hitGrid, "hit");
+    drawGridItems(falseAlarms, plan.fpGrid, "extra");
+    text(61, plan.fpTextY, `${falseAlarms.length} false`, 14.3, PALETTE.rust);
+    text(61, plan.fpTextY + 18, falseAlarms.length === 1 ? "alarm" : "alarms", 14.3, PALETTE.rust);
+    text(61, plan.fpTextY + 36, formatIdSummary(falseIds, { maxTokens: 2 }), 14, PALETTE.rust, "center", true);
 
-    const fpStartY = falseAlarms.length === 1 ? 186 : 164;
-    falseAlarms.forEach((item, index) => {
-      drawEnvelope(page, 61, fpStartY + index * 34, 28, "extra", `mail-${item.id}`);
-    });
-    const fpTextY = fpStartY + (falseAlarms.length - 1) * 34 + 36;
-    text(61, fpTextY, `${falseAlarms.length} false`, 14.3, PALETTE.rust);
-    text(61, fpTextY + 18, falseAlarms.length === 1 ? "alarm" : "alarms", 14.3, PALETTE.rust);
-    text(61, fpTextY + 36, formatIdSummary(falseIds), 14, PALETTE.rust, "center", true);
-
-    misses.forEach((item, index) => {
-      drawEnvelope(page, 298, 165 + index * 34, 26, "miss", `mail-${item.id}`);
-    });
+    drawGridItems(misses, plan.missGrid, "miss");
     if (misses.length > 0) {
-      const missTextY = Math.max(256, 165 + (misses.length - 1) * 34 + 32);
-      text(298, missTextY, `${misses.length} missed`, 14.3, PALETTE.plum);
-      text(298, missTextY + 18, formatIdSummary(missIds), 14, PALETTE.plum, "center", true);
+      text(298, plan.missTextY, `${misses.length} missed`, 14.3, PALETTE.plum);
+      text(298, plan.missTextY + 18, formatIdSummary(missIds, { maxTokens: 2 }), 14, PALETTE.plum, "center", true);
     }
 
-    regulars.forEach((item, index) => {
-      drawEnvelope(page, 42 + index * 28, 331, 22, "extra", `mail-${item.id}`, false);
-    });
+    if (regulars.length > 0) {
+      text(
+        18,
+        plan.recallBottom + 20,
+        `${regulars.length} regular unflagged (${formatIdSummary(regIds)})`,
+        14.2,
+        PALETTE.gray,
+        "left",
+        false,
+        "regular-population",
+      );
+      drawGridItems(regulars, plan.regGrid, "extra", false);
+    }
   } else {
-    const missIds = misses.map((item) => item.id);
-    const recallRect = rect(107, 93, 236, 259, "#f6eff8", PALETTE.plum, 17, 1.9, "recall-area");
+    const precisionHeight = plan.precisionBottom - 105;
+    const recallHeight = plan.recallBottom - 93;
+    const recallRect = rect(107, 93, 236, recallHeight, "#f6eff8", PALETTE.plum, 17, 1.9, "recall-area");
     recallRect.strokeStyle = "dashed";
-    rect(115, 105, 140, 202, "#e8e9fa", PALETTE.blue, 13, 1.9, "precision-area");
+    rect(115, 105, 140, precisionHeight, "#e8e9fa", PALETTE.blue, 13, 1.9, "precision-area");
 
     text(185, 124, `${flaggedCount} flagged`, 15.2, PALETTE.blue, "center", false, "precision-population");
-    text(185, 148, `${hits.length} caught (${formatIdSummary(hitIds)})`, 14.8, PALETTE.blue, "center", false, "hit-label");
-    text(225, 331, `${actualCount} actual spam messages`, 15.2, PALETTE.plum, "center", false, "recall-population");
+    const hitSummary = hits.length > 0 ? `${hits.length} caught (${formatIdSummary(hitIds)})` : "0 caught";
+    text(185, 148, hitSummary, 14.6, PALETTE.blue, "center", false, "hit-label");
+    text(
+      225,
+      plan.recallBottom - 21,
+      `${actualCount} actual spam ${actualCount === 1 ? "message" : "messages"}`,
+      15.2,
+      PALETTE.plum,
+      "center",
+      false,
+      "recall-population",
+    );
 
-    const cols = Math.min(3, Math.max(1, hits.length));
-    const colXs = cols === 1 ? [185] : cols === 2 ? [164, 206] : [143, 185, 227];
-    hits.forEach((item, index) => {
-      const col = index % cols;
-      const row = Math.floor(index / cols);
-      drawEnvelope(page, colXs[col], 184 + row * 37, 26, "hit", `mail-${item.id}`);
-    });
-
-    misses.forEach((item, index) => {
-      drawEnvelope(page, 299, 165 + index * 34, 26, "miss", `mail-${item.id}`);
-    });
+    drawGridItems(hits, plan.hitGrid, "hit");
+    drawGridItems(misses, plan.missGrid, "miss");
     if (misses.length > 0) {
-      const missTextY = Math.max(256, 165 + (misses.length - 1) * 34 + 32);
-      text(299, missTextY, `${misses.length} missed`, 14.3, PALETTE.plum);
-      text(299, missTextY + 18, formatIdSummary(missIds), 14, PALETTE.plum, "center", true);
+      text(299, plan.missTextY, `${misses.length} missed`, 14.3, PALETTE.plum);
+      text(299, plan.missTextY + 18, formatIdSummary(missIds, { maxTokens: 2 }), 14, PALETTE.plum, "center", true);
     }
 
-    regulars.forEach((item, index) => {
-      drawEnvelope(page, 59, 188 + index * 34, 30, "extra", `mail-${item.id}`, false);
-    });
+    drawGridItems(regulars, plan.regGrid, "extra", false);
     if (regulars.length > 0) {
-      const regIds = regulars.map((item) => item.id);
-      const regY = 188 + (regulars.length - 1) * 34 + 36;
-      text(59, regY, `${regulars.length} regular`, 14.3, PALETTE.gray);
-      text(59, regY + 18, "unflagged", 14.3, PALETTE.gray);
-      text(59, regY + 36, formatIdSummary(regIds), 14, PALETTE.gray, "center", true);
+      text(59, plan.regTextY, `${regulars.length} regular`, 14.3, PALETTE.gray);
+      text(59, plan.regTextY + 18, "unflagged", 14.3, PALETTE.gray);
+      text(59, plan.regTextY + 36, formatIdSummary(regIds, { maxTokens: 2 }), 14, PALETTE.gray, "center", true);
     }
   }
 
@@ -438,13 +662,14 @@ export function buildCountableOverlapScene(
     ["Recall", "What share of spam was caught?", recall, PALETTE.plum, PALETTE.lilac],
   ];
   cards.forEach(([label, question, stat, ink, fill], index) => {
-    const y = 378 + index * 116;
+    const y = cardsStartY + index * 116;
     const slug = label.toLowerCase();
     text(18, y, label, 20, ink, "left", false, `${slug}-title`);
     text(18, y + 26, question, 15.8, PALETTE.ink, "left", false, `${slug}-question`);
-    text(18, y + 65, stat.formulaText, 17.5, PALETTE.ink, "left", true, `${slug}-fraction`);
-    const badgeX = stat.value === null ? 225 : 245;
-    const badgeWidth = stat.value === null ? 118 : 98;
+    const compactFormula = stat.formulaText.length > 20;
+    text(18, y + 65, stat.formulaText, compactFormula ? 15.2 : 17.5, PALETTE.ink, "left", true, `${slug}-fraction`);
+    const badgeX = stat.value === null ? 225 : compactFormula ? 250 : 245;
+    const badgeWidth = stat.value === null ? 118 : compactFormula ? 93 : 98;
     rect(badgeX, y + 47, badgeWidth, 36, fill, "transparent", 8);
     text(
       badgeX + badgeWidth / 2,
@@ -457,34 +682,41 @@ export function buildCountableOverlapScene(
       `${slug}-result`,
     );
   });
-  rule(470);
+  rule(cardsStartY + 92);
 
   const quality = inspectSceneQuality(scene, { targetDisplayWidth: 320, reportFitOverflow: true });
   return {
     scene,
     evaluation,
     quality,
-    dimensions: { width: 720, height: 1184 },
+    dimensions: { width: 720, height: logicalHeight * 2 },
   };
 }
 
-function parseCliArgs(argv) {
-  let variant = "spamOverlap";
-  let outDir = "out/countable-set-overlap";
-  for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === "--variant") {
-      variant = argv[++i] ?? "";
-    } else {
-      outDir = argv[i];
-    }
+export function parseCliArgs(argv) {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    options: {
+      variant: { type: "string", default: "spamOverlap" },
+    },
+    strict: true,
+    allowPositionals: true,
+  });
+  if (positionals.length > 1) {
+    throw new Error(`Expected at most one <outDir> positional argument, got ${positionals.length}.`);
   }
+  const variant = values.variant ?? "spamOverlap";
   const config = VARIANT_CONFIG[variant];
   if (!config) {
     throw new Error(
       `Unknown --variant "${variant}". Expected one of: ${Object.keys(VARIANT_CONFIG).join(", ")}`,
     );
   }
-  return { variant, config, outDir };
+  return {
+    variant,
+    config,
+    outDir: positionals[0] ?? "out/countable-set-overlap",
+  };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

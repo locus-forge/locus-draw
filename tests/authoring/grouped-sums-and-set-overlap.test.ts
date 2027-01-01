@@ -1,10 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   SALES_CASES,
   buildGroupedSumScene,
+  parseCliArgs as parseGroupedCliArgs,
   projectGroupedSum,
   projectWindowPartition,
 } from "../../skills/locus-draw/assets/common-cases/grouped-sum-trace.mjs";
@@ -12,6 +15,8 @@ import {
   OVERLAP_CASES,
   buildCountableOverlapScene,
   evaluateSetOverlap,
+  formatIdSummary,
+  parseCliArgs as parseOverlapCliArgs,
 } from "../../skills/locus-draw/assets/common-cases/countable-set-overlap.mjs";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
@@ -174,8 +179,45 @@ function assertPhoneLegibilityAndNoTextCollisions(
   }
 }
 
+function assertGroupedArrowsClearKeyAndAmountColumns(
+  marks: Record<string, MarkedElement>,
+  rowCount: number,
+  label: string,
+) {
+  const keyAreas = Array.from({ length: rowCount }, (_, idx) => marks[`row-${idx + 1}-key-area`]);
+  const amountMarks = Array.from({ length: rowCount }, (_, idx) => marks[`row-${idx + 1}-amount`]);
+
+  for (let i = 1; i <= rowCount; i += 1) {
+    const arrow = marks[`row-${i}-link`];
+    const ownKey = marks[`row-${i}-key-area`];
+    const pts = arrow.points!.map(([px, py]) => [arrow.x + px, arrow.y + py] as const);
+
+    // Origin sits inside its own key cell; final segment points strictly downward into its destination group.
+    expect(insideRect(ownKey, pts[0][0], pts[0][1]), `${label} row ${i} key origin`).toBe(true);
+    const prev = pts.at(-2)!;
+    const tip = pts.at(-1)!;
+    expect(tip[0], `${label} row ${i} vertical final approach`).toBe(prev[0]);
+    expect(tip[1] - prev[1], `${label} row ${i} downward arrowhead`).toBeGreaterThanOrEqual(10);
+
+    // Vertical gutter segments never slice through any row's key cell or amount label.
+    for (let s = 1; s < pts.length - 1; s += 1) {
+      const [x1, y1] = pts[s];
+      const [x2, y2] = pts[s + 1];
+      if (x1 === x2 && y2 !== y1) {
+        const minY = Math.min(y1, y2);
+        const maxY = Math.max(y1, y2);
+        for (const box of [...keyAreas, ...amountMarks]) {
+          const overlapsX = x1 >= box.x && x1 <= box.x + box.width;
+          const overlapsY = maxY > box.y && minY < box.y + box.height;
+          expect(overlapsX && overlapsY, `${label} row ${i} vertical shaft crosses ${box.text ?? box.id}`).toBe(false);
+        }
+      }
+    }
+  }
+}
+
 describe("grouped sums and countable set overlap (T-28)", () => {
-  it("routes unhinted quantitative prompts, window functions, and missing denominators in the installed skill", () => {
+  it("routes unhinted quantitative prompts and executes both reference JS snippets without overlaps or 320px floor warnings", () => {
     const reference = readFileSync(
       resolve(REPO_ROOT, "skills/locus-draw/references/diagrams-js/grouped-sums-and-set-overlap.md"),
       "utf8",
@@ -214,6 +256,37 @@ describe("grouped sums and countable set overlap (T-28)", () => {
     expect(reference).toMatch(/ORDER BY id/i);
     expect(reference).toMatch(/Unknown/);
     expect(reference).toMatch(/leader line/i);
+
+    const jsBlocks = [...reference.matchAll(/^```js\n([\s\S]*?)\n```$/gm)].map((m) => m[1]);
+    expect(jsBlocks).toHaveLength(2);
+
+    const tempDir = mkdtempSync(join(tmpdir(), "draw-t28-ref-snippets-"));
+    try {
+      const distEntryUrl = pathToFileURL(resolve(REPO_ROOT, "src/index.ts")).href;
+      // Verify both reference snippets build with 720px width, >=12px at 320px, and zero text collisions.
+      jsBlocks.forEach((snippet, idx) => {
+        const outPath = join(tempDir, `out-${idx}`);
+        const rewritten = snippet
+          .replace('"@locus-forge/locus-draw"', JSON.stringify(pathToFileURL(resolve(REPO_ROOT, "dist/index.js")).href))
+          .replace("inspectSceneQuality(scene, { targetDisplayWidth: 320 });", `const q = inspectSceneQuality(scene, { targetDisplayWidth: 320 }); if (q.findings.some((f) => f.code === "EFFECTIVE_READABILITY_FLOOR" || f.severity === "error")) throw new Error(JSON.stringify(q.findings));`)
+          .replace(/await scene\.export\("[^"]+",\s*\{\s*svg:\s*true\s*\}\);/, `await scene.export(${JSON.stringify(outPath)}, { renderer: "resvg", svg: true });`);
+        expect(distEntryUrl).toContain("src/index.ts");
+        const scriptFile = join(tempDir, `snippet-${idx}.mjs`);
+        writeFileSync(scriptFile, rewritten, "utf8");
+        execFileSync(process.execPath, [scriptFile], { cwd: tempDir });
+
+        const exportedScene = JSON.parse(readFileSync(join(outPath, "scene.excalidraw"), "utf8")) as {
+          elements: MarkedElement[];
+        };
+        const png = readFileSync(join(outPath, "scene.png"));
+        const width = png.readUInt32BE(16);
+        const height = png.readUInt32BE(20);
+        expect(width, `snippet ${idx} width`).toBe(720);
+        assertPhoneLegibilityAndNoTextCollisions(exportedScene.elements, { width, height }, `ref-snippet-${idx}`);
+      });
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 
   it("matches SQLite GROUP BY totals, anchors every arrow inside its key cell, and regroups on changedKey and transfer inputs", async () => {
@@ -251,6 +324,8 @@ describe("grouped sums and countable set overlap (T-28)", () => {
       assertPhoneLegibilityAndNoTextCollisions(elements, built.dimensions, testCase.name);
 
       const marks = marksById(elements);
+      assertGroupedArrowsClearKeyAndAmountColumns(marks, testCase.rows.length, testCase.name);
+
       testCase.rows.forEach((row, index) => {
         const prefix = `row-${index + 1}-`;
         const arrow = marks[`${prefix}link`];
@@ -258,7 +333,7 @@ describe("grouped sums and countable set overlap (T-28)", () => {
         const amountMark = marks[`${prefix}amount`];
         expect(arrow.type).toBe("arrow");
         expect(arrow.endArrowhead).toBe("triangle");
-        expect(marks[`${prefix}number`].text).toBe(String(index + 1));
+        expect(marks[`${prefix}number`].text).toBe(String(row.id));
         expect(marks[`${prefix}key`].text).toBe(row.product);
         expect(amountMark.text).toBe(String(row.amount));
 
@@ -269,7 +344,6 @@ describe("grouped sums and countable set overlap (T-28)", () => {
         const endX = arrow.x + end[0];
         const endY = arrow.y + end[1];
 
-        // Arrow origin must sit inside the product key cell and outside the amount column.
         expect(insideRect(keyArea, startX, startY), `${testCase.name} row ${index + 1} key origin`).toBe(true);
         expect(insideRect(amountMark, startX, startY), `${testCase.name} row ${index + 1} not amount`).toBe(false);
 
@@ -282,37 +356,48 @@ describe("grouped sums and countable set overlap (T-28)", () => {
           .filter((item) => item.product === row.product)
           .map((item) => String(item.amount))
           .join(" + ");
-        expect(marks[`sum-${groupSlot}`].text).toBe(expectedTerms);
+        expect(marks[`sum-${groupSlot}`].text?.replace(/\s*\n\s*/g, " ")).toBe(expectedTerms);
         expect(marks[`result-key-${groupSlot}`].text).toBe(row.product);
         expect(marks[`result-total-${groupSlot}`].text).toBe(String(sql.grouped[row.product]));
       });
     }
   });
 
-  it("retains every input row in input order for a window partition counterexample", async () => {
-    const sql = await runSqliteSalesQueries(SALES_CASES.windowPartition);
-    expect(sql.windowRows).toEqual([
-      { id: 1, product: "Tea", amount: 90, overSum: 150 },
-      { id: 2, product: "Coffee", amount: 120, overSum: 120 },
-      { id: 3, product: "Tea", amount: 60, overSum: 150 },
-    ]);
+  it("retains every input row ordered by id for window partitions (including unsorted row ids)", async () => {
+    const unsortedSales = [
+      { id: 3, product: "Tea", amount: 60 },
+      { id: 1, product: "Tea", amount: 90 },
+      { id: 2, product: "Coffee", amount: 120 },
+    ];
+    for (const [label, rows] of [
+      ["windowPartition", SALES_CASES.windowPartition],
+      ["unsortedWindowIds", unsortedSales],
+    ] as const) {
+      const sql = await runSqliteSalesQueries(rows);
+      expect(sql.windowRows).toEqual([
+        { id: 1, product: "Tea", amount: 90, overSum: 150 },
+        { id: 2, product: "Coffee", amount: 120, overSum: 120 },
+        { id: 3, product: "Tea", amount: 60, overSum: 150 },
+      ]);
 
-    const projected = projectWindowPartition(SALES_CASES.windowPartition);
-    expect(projected.outputRows).toHaveLength(SALES_CASES.windowPartition.length);
+      const projected = projectWindowPartition(rows);
+      expect(projected.outputRows.map((r) => r.id)).toEqual([1, 2, 3]);
 
-    const built = buildGroupedSumScene(SALES_CASES.windowPartition, { mode: "window" });
-    const elements = built.scene.elements as unknown as MarkedElement[];
-    expect(built.quality.findings.filter((f: { severity: string }) => f.severity === "error")).toEqual([]);
-    assertPhoneLegibilityAndNoTextCollisions(elements, built.dimensions, "windowPartition");
+      const built = buildGroupedSumScene(rows, { mode: "window" });
+      const elements = built.scene.elements as unknown as MarkedElement[];
+      expect(built.quality.findings.filter((f: { severity: string }) => f.severity === "error")).toEqual([]);
+      assertPhoneLegibilityAndNoTextCollisions(elements, built.dimensions, label);
 
-    const marks = marksById(elements);
-    sql.windowRows.forEach((row) => {
-      expect(marks[`window-row-${row.id}-id`].text).toBe(String(row.id));
-      expect(marks[`window-row-${row.id}-key`].text).toBe(row.product);
-      expect(marks[`window-row-${row.id}-amount`].text).toBe(String(row.amount));
-      expect(marks[`window-row-${row.id}-total`].text).toBe(String(row.overSum));
-    });
-    expect(marks["result-key-0"]).toBeUndefined();
+      const marks = marksById(elements);
+      assertGroupedArrowsClearKeyAndAmountColumns(marks, rows.length, label);
+      sql.windowRows.forEach((row) => {
+        expect(marks[`window-row-${row.id}-id`].text).toBe(String(row.id));
+        expect(marks[`window-row-${row.id}-key`].text).toBe(row.product);
+        expect(marks[`window-row-${row.id}-amount`].text).toBe(String(row.amount));
+        expect(marks[`window-row-${row.id}-total`].text).toBe(String(row.overSum));
+      });
+      expect(marks["result-key-0"]).toBeUndefined();
+    }
   });
 
   it("places each observation once in exact set regions, handles counterfactuals and transfer counts, and leaves missing denominators unknown", () => {
@@ -358,7 +443,6 @@ describe("grouped sums and countable set overlap (T-28)", () => {
       expect(marks["recall-fraction"].text).toBe(testCase.recallFraction);
       expect(marks["recall-result"].text).toBe(testCase.recallResult);
 
-      // Verify non-color outcome cues and grouped editability on every envelope.
       for (const msg of testCase.messages) {
         const env = marks[`mail-${msg.id}`];
         expect(env.groupIds?.length).toBe(1);
@@ -373,14 +457,12 @@ describe("grouped sums and countable set overlap (T-28)", () => {
       }
 
       if (testCase.name === "removedFlag") {
-        // Solid flagged set strictly nests inside dashed actual-spam set when false alarms drop to 0.
         const p = marks["precision-area"];
         const r = marks["recall-area"];
         expect(insideRect(r, p.x, p.y)).toBe(true);
         expect(insideRect(r, p.x + p.width, p.y + p.height)).toBe(true);
       }
       if (testCase.name === "transferFiveMessages") {
-        // Recall (2/3) exceeds precision (2/4); visible ID summaries appear on the canvas.
         expect(built.evaluation.recall.value!).toBeGreaterThan(built.evaluation.precision.value);
         const allText = elements.filter((e) => e.type === "text").map((e) => e.text).join(" | ");
         expect(allText).toContain("#2, #4");
@@ -389,25 +471,30 @@ describe("grouped sums and countable set overlap (T-28)", () => {
       }
     }
 
-    // Negative sensitivity probe: moving a single envelope into the wrong region or duplicating an intersection mark fails.
+    // Negative sensitivity probe: misplaced or duplicated envelopes fail containment.
     const baseline = buildCountableOverlapScene(OVERLAP_CASES.spamOverlap);
     const baselineMarks = marksById(baseline.scene.elements as unknown as MarkedElement[]);
-    const wrongRegionMarks = {
-      ...baselineMarks,
-      "mail-1": {
-        ...baselineMarks["mail-1"],
-        x: baselineMarks["mail-2"].x,
-        y: baselineMarks["mail-2"].y,
-      },
-    };
-    expect(verifyEnvelopeContainment(wrongRegionMarks, OVERLAP_CASES.spamOverlap)).toBe(false);
-    const duplicateMark = {
-      ...baselineMarks,
-      "mail-2-copy": { ...baselineMarks["mail-2"] },
-    };
-    expect(verifyEnvelopeContainment(duplicateMark, OVERLAP_CASES.spamOverlap)).toBe(false);
+    expect(
+      verifyEnvelopeContainment(
+        {
+          ...baselineMarks,
+          "mail-1": {
+            ...baselineMarks["mail-1"],
+            x: baselineMarks["mail-2"].x,
+            y: baselineMarks["mail-2"].y,
+          },
+        },
+        OVERLAP_CASES.spamOverlap,
+      ),
+    ).toBe(false);
+    expect(
+      verifyEnvelopeContainment(
+        { ...baselineMarks, "mail-2-copy": { ...baselineMarks["mail-2"] } },
+        OVERLAP_CASES.spamOverlap,
+      ),
+    ).toBe(false);
 
-    // Missing denominator refusal: 10 flagged, 9 actual spam, unflagged misses uncounted -> recall stays Unknown.
+    // Missing denominator refusal: both count descriptors and message lists with unknown unflagged spam.
     const summaryOnly = evaluateSetOverlap({
       flaggedCount: 10,
       truePositiveCount: 9,
@@ -417,6 +504,17 @@ describe("grouped sums and countable set overlap (T-28)", () => {
     expect(summaryOnly.recall.value).toBeNull();
     expect(summaryOnly.recall.denominator).toBeNull();
     expect(summaryOnly.recall.percentText).toBe("Unknown");
+
+    const partialWithNullUnflagged = buildCountableOverlapScene({
+      messages: [
+        { id: 1, flagged: true, spam: false },
+        { id: 2, flagged: true, spam: true },
+        { id: 3, flagged: false, spam: null as unknown as boolean },
+      ],
+      unflaggedSpamKnown: false,
+    });
+    expect(partialWithNullUnflagged.evaluation.flaggedCount).toBe(2);
+    expect(partialWithNullUnflagged.evaluation.recall.percentText).toBe("Unknown");
 
     const missingBuilt = buildCountableOverlapScene(OVERLAP_CASES.missingDenominator);
     const missingElements = missingBuilt.scene.elements as unknown as MarkedElement[];
@@ -429,5 +527,100 @@ describe("grouped sums and countable set overlap (T-28)", () => {
     expect(missingMarks["precision-result"].text).toBe("90%");
     expect(missingMarks["recall-result"].text).toBe("Unknown");
     expect(Object.keys(missingMarks).filter((k) => k.startsWith("mail-"))).toHaveLength(10);
+  });
+
+  it("holds gutter clearance, 4-corner containment, 320px legibility, and CLI strictness across valid boundary extremes", () => {
+    const groupedBoundaryCases = [
+      {
+        label: "sixRowsSingleGroupLargeAmounts",
+        mode: "group" as const,
+        rows: [1, 2, 3, 4, 5, 6].map((id) => ({ id, product: "Green Tea", amount: 1200 + id * 50 })),
+      },
+      {
+        label: "sixRowsTwoGroupsFiveToOne",
+        mode: "group" as const,
+        rows: [
+          { id: 1, product: "Black Tea", amount: 950 },
+          { id: 2, product: "Espresso", amount: 1450 },
+          { id: 3, product: "Black Tea", amount: 800 },
+          { id: 4, product: "Black Tea", amount: 1100 },
+          { id: 5, product: "Black Tea", amount: 640 },
+          { id: 6, product: "Black Tea", amount: 720 },
+        ],
+      },
+      {
+        label: "sixRowsThreeLongKeys",
+        mode: "group" as const,
+        rows: [
+          { id: 1, product: "Cold Brew", amount: 1250 },
+          { id: 2, product: "Matcha Tea", amount: 980 },
+          { id: 3, product: "Hot Cocoa", amount: 760 },
+          { id: 4, product: "Cold Brew", amount: 1150 },
+          { id: 5, product: "Hot Cocoa", amount: 840 },
+          { id: 6, product: "Cold Brew", amount: 690 },
+        ],
+      },
+      {
+        label: "sixRowsWindowLongKeys",
+        mode: "window" as const,
+        rows: [
+          { id: 1, product: "Green Tea", amount: 4500 },
+          { id: 2, product: "Hot Cocoa", amount: 3200 },
+          { id: 3, product: "Cold Brew", amount: 2800 },
+          { id: 4, product: "Green Tea", amount: 5100 },
+          { id: 5, product: "Hot Cocoa", amount: 4900 },
+          { id: 6, product: "Green Tea", amount: 3900 },
+        ],
+      },
+    ];
+
+    for (const item of groupedBoundaryCases) {
+      const built = buildGroupedSumScene(item.rows, { mode: item.mode });
+      const elements = built.scene.elements as unknown as MarkedElement[];
+      assertPhoneLegibilityAndNoTextCollisions(elements, built.dimensions, item.label);
+      assertGroupedArrowsClearKeyAndAmountColumns(marksById(elements), item.rows.length, item.label);
+    }
+
+    const overlapBoundaryCases = [
+      {
+        label: "fourteenHitsTwoDigitFractions",
+        messages: Array.from({ length: 20 }, (_, i) => ({
+          id: (i + 1) * 2,
+          flagged: i < 16,
+          spam: i >= 2 && i < 18,
+        })),
+      },
+      {
+        label: "manyFalseAlarmsMissesAndRegulars",
+        messages: [
+          ...Array.from({ length: 6 }, (_, i) => ({ id: i + 1, flagged: true, spam: false })),
+          ...Array.from({ length: 4 }, (_, i) => ({ id: i + 7, flagged: true, spam: true })),
+          ...Array.from({ length: 5 }, (_, i) => ({ id: i + 11, flagged: false, spam: true })),
+          ...Array.from({ length: 5 }, (_, i) => ({ id: i + 16, flagged: false, spam: false })),
+        ],
+      },
+      {
+        label: "nestedSubsetWithEightRegularsAndSixMisses",
+        messages: [
+          ...Array.from({ length: 6 }, (_, i) => ({ id: i + 1, flagged: true, spam: true })),
+          ...Array.from({ length: 6 }, (_, i) => ({ id: i + 7, flagged: false, spam: true })),
+          ...Array.from({ length: 8 }, (_, i) => ({ id: i + 13, flagged: false, spam: false })),
+        ],
+      },
+    ];
+
+    for (const item of overlapBoundaryCases) {
+      const built = buildCountableOverlapScene(item.messages);
+      const elements = built.scene.elements as unknown as MarkedElement[];
+      assertPhoneLegibilityAndNoTextCollisions(elements, built.dimensions, item.label);
+      expect(verifyEnvelopeContainment(marksById(elements), item.messages), `${item.label} containment`).toBe(true);
+    }
+
+    expect(formatIdSummary([10, 8, 9])).toBe("#8–10");
+    expect(formatIdSummary([2, 4, 6, 8, 10, 12, 14, 16])).toBe("#2, #4 +6");
+    expect(parseGroupedCliArgs(["--variant=changedKey", "out/custom"]).variant).toBe("changedKey");
+    expect(parseOverlapCliArgs(["--variant=removedFlag", "out/custom"]).variant).toBe("removedFlag");
+    expect(() => parseGroupedCliArgs(["--unknown-flag"])).toThrow();
+    expect(() => parseOverlapCliArgs(["--help"])).toThrow();
   });
 });
