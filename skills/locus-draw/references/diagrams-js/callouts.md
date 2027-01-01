@@ -41,7 +41,9 @@ In an **annotated diagram**, a **callout** explains one visible detail.
 A **leader line** connects that detail to the note. It carries no data or
 control flow and adds no semantic edge. Put a dot on the detail and run a
 thin line without an arrowhead to the margin beside the text. Keep flow
-arrows visually distinct. If leaders would cross or cover labels, switch to
+arrows visually distinct; when a record's key selects a group total,
+[start a directed arrow in the key cell](grouped-sums-and-set-overlap.md#trace-a-grouped-sum-from-its-keys)
+rather than annotating the amount. If leaders would cross or cover labels, switch to
 [matching numbers](#windowed-walkthrough-with-numbered-badges).
 
 **Prompt**
