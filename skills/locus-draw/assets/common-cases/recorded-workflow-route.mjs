@@ -11,7 +11,7 @@ export const WORKFLOW_GRAPH = Object.freeze({
     { id: "figures", label: "Step 4 · Prepare figures" },
     { id: "notes", label: "Step 5 · Draft method notes" },
     { id: "check", label: "Step 6 · Check the report", join: "all", decision: "exclusive" },
-    { id: "edit", label: "Revise the report", returnStep: true },
+    { id: "edit", label: "Revise the report" },
     { id: "diagnose", label: "Inspect source figures" },
     { id: "reviewer", label: "Step 7 · Review the result" },
   ]),
@@ -32,52 +32,42 @@ const joinInputs = Object.freeze([
   { edge: "notes_ready", reason: "Methods documented" },
 ]);
 
+const negativeUnrouted = Object.freeze([
+  ...joinInputs,
+  { step: "check", attempt: 1, status: "done", result: "needs_changes" },
+]);
+
+const correction = Object.freeze([
+  ...negativeUnrouted,
+  { edge: "revise", reason: "The units are missing" },
+  { step: "edit", status: "done", result: "updated" },
+  { edge: "recheck", reason: "The revised report is ready" },
+]);
+
+const secondVisit = Object.freeze([
+  ...correction,
+  { step: "check", attempt: 2, status: "done", result: "confirmed" },
+]);
+
+const selectedNext = Object.freeze([
+  ...secondVisit,
+  { edge: "review", reason: "The figures now agree" },
+]);
+
+const startedReview = Object.freeze([
+  ...selectedNext,
+  { step: "reviewer", status: "in_progress" },
+]);
+
 export const SNAPSHOTS = Object.freeze({
   neutral: Object.freeze([]),
-  negativeUnrouted: Object.freeze([
-    ...joinInputs,
-    { step: "check", attempt: 1, status: "done", result: "needs_changes" },
-  ]),
-  correction: Object.freeze([
-    ...joinInputs,
-    { step: "check", attempt: 1, status: "done", result: "needs_changes" },
-    { edge: "revise", reason: "The units are missing" },
-    { step: "edit", status: "done", result: "updated" },
-    { edge: "recheck", reason: "The revised report is ready" },
-  ]),
-  secondVisit: Object.freeze([
-    ...joinInputs,
-    { step: "check", attempt: 1, status: "done", result: "needs_changes" },
-    { edge: "revise", reason: "The units are missing" },
-    { step: "edit", status: "done", result: "updated" },
-    { edge: "recheck", reason: "The revised report is ready" },
-    { step: "check", attempt: 2, status: "done", result: "confirmed" },
-  ]),
-  selectedNext: Object.freeze([
-    ...joinInputs,
-    { step: "check", attempt: 1, status: "done", result: "needs_changes" },
-    { edge: "revise", reason: "The units are missing" },
-    { step: "edit", status: "done", result: "updated" },
-    { edge: "recheck", reason: "The revised report is ready" },
-    { step: "check", attempt: 2, status: "done", result: "confirmed" },
-    { edge: "review", reason: "The figures now agree" },
-  ]),
-  startedReview: Object.freeze([
-    ...joinInputs,
-    { step: "check", attempt: 1, status: "done", result: "needs_changes" },
-    { edge: "revise", reason: "The units are missing" },
-    { step: "edit", status: "done", result: "updated" },
-    { edge: "recheck", reason: "The revised report is ready" },
-    { step: "check", attempt: 2, status: "done", result: "confirmed" },
-    { edge: "review", reason: "The figures now agree" },
-    { step: "reviewer", status: "in_progress" },
-  ]),
+  negativeUnrouted,
+  correction,
+  secondVisit,
+  selectedNext,
+  startedReview,
   twoRetries: Object.freeze([
-    ...joinInputs,
-    { step: "check", attempt: 1, status: "done", result: "needs_changes" },
-    { edge: "revise", reason: "The units are missing" },
-    { step: "edit", attempt: 1, status: "done", result: "units_added" },
-    { edge: "recheck", reason: "Units added to tables" },
+    ...correction,
     { step: "check", attempt: 2, status: "done", result: "needs_changes" },
     { edge: "revise", reason: "Caption range still stale" },
     { step: "edit", attempt: 2, status: "done", result: "captions_fixed" },
@@ -93,6 +83,9 @@ export const SNAPSHOTS = Object.freeze({
   ]),
 });
 
+const UNSTARTED_STEP_STATUSES = new Set(["ready", "planned", "queued", "pending", "waiting"]);
+const ACTIVE_STEP_STATUSES = new Set(["in_progress", "done"]);
+
 export function projectWorkflowRun(graph, events, { partial = false } = {}) {
   const stepDefs = new Map(graph.steps.map((step) => [step.id, step]));
   const edgeDefs = new Map(graph.edges.map((edge) => [edge.id, edge]));
@@ -103,6 +96,7 @@ export function projectWorkflowRun(graph, events, { partial = false } = {}) {
   const edgeOccurrences = new Map(graph.edges.map((edge) => [edge.id, []]));
   const pendingEdgesByTarget = new Map(graph.steps.map((step) => [step.id, []]));
   const unusedVisitsByEdge = new Map(graph.edges.map((edge) => [edge.id, []]));
+  const resolvedExclusiveVisits = new Set();
   const rejectedEdges = new Set();
 
   let visitOrder = 0;
@@ -113,10 +107,45 @@ export function projectWorkflowRun(graph, events, { partial = false } = {}) {
     if (event && typeof event.step === "string") {
       const def = stepDefs.get(event.step);
       if (!def) throw new Error(`Unknown workflow step "${event.step}".`);
-      visitOrder += 1;
-      const visits = stepVisits.get(def.id);
-      const attempt = event.attempt ?? visits.length + 1;
       const status = event.status ?? "done";
+      if (UNSTARTED_STEP_STATUSES.has(status)) {
+        // Unstarted host queue/registration records never fabricate an actual run start or arrival.
+        continue;
+      }
+      if (!ACTIVE_STEP_STATUSES.has(status)) {
+        throw new Error(`Unsupported workflow step status "${status}" on step "${def.id}".`);
+      }
+
+      if (partial) {
+        // A later visit to step S in a partial slice proves any earlier pending choice leaving S is no longer active.
+        for (const outEdge of graph.edges) {
+          if (outEdge.from !== def.id) continue;
+          for (const occ of edgeOccurrences.get(outEdge.id)) {
+            if (occ.arrivedVisit === null) {
+              occ.arrivedVisit = "partial";
+              const targetPending = pendingEdgesByTarget.get(outEdge.to);
+              const idx = targetPending.indexOf(occ);
+              if (idx >= 0) targetPending.splice(idx, 1);
+            }
+          }
+        }
+      }
+
+      const visits = stepVisits.get(def.id);
+      const latestVisit = visits.at(-1);
+      if (
+        status === "done" &&
+        latestVisit?.status === "in_progress" &&
+        (event.attempt === undefined || event.attempt === latestVisit.attempt)
+      ) {
+        latestVisit.status = "done";
+        if (event.result !== undefined) latestVisit.result = event.result;
+        lastCompletedStepId = def.id;
+        continue;
+      }
+
+      visitOrder += 1;
+      const attempt = event.attempt ?? visits.length + 1;
       visits.push({
         visit: visitOrder,
         attempt,
@@ -125,7 +154,6 @@ export function projectWorkflowRun(graph, events, { partial = false } = {}) {
       });
       for (const occ of pendingEdgesByTarget.get(def.id)) {
         occ.arrivedVisit = visitOrder;
-        occ.targetStarted = status === "in_progress" || status === "done";
       }
       pendingEdgesByTarget.set(def.id, []);
       if (status === "done") lastCompletedStepId = def.id;
@@ -135,42 +163,59 @@ export function projectWorkflowRun(graph, events, { partial = false } = {}) {
     if (event && typeof event.edge === "string") {
       const edge = edgeDefs.get(event.edge);
       if (!edge) throw new Error(`Unknown workflow edge "${event.edge}".`);
+      const declaredOwner = event.decision ?? event.from;
+      if (declaredOwner !== undefined && declaredOwner !== edge.from) {
+        throw new Error(
+          `Edge "${edge.id}" leaves "${edge.from}", contradicting declared decision/source "${declaredOwner}".`,
+        );
+      }
+      if (event.status !== undefined && event.status !== "rejected" && event.status !== "selected" && event.status !== "traversed") {
+        throw new Error(`Unsupported workflow edge status "${event.status}" on edge "${edge.id}".`);
+      }
       if (event.status === "rejected") {
         rejectedEdges.add(edge.id);
         continue;
       }
+
       const sourceVisits = stepVisits.get(edge.from);
       const completedSourceVisits = sourceVisits.filter((item) => item.status === "done");
       if (!partial && completedSourceVisits.length === 0) {
         throw new Error(`Edge "${edge.id}" leaves "${edge.from}" before "${edge.from}" completed.`);
       }
-      if (
-        !partial &&
-        stepDefs.get(edge.from)?.decision === "exclusive" &&
-        lastCompletedStepId !== edge.from
-      ) {
+      const sourceDef = stepDefs.get(edge.from);
+      if (!partial && sourceDef?.decision === "exclusive" && lastCompletedStepId !== edge.from) {
         throw new Error(
           `Edge "${edge.id}" leaves decision "${edge.from}", but active completed step is "${lastCompletedStepId ?? "none"}".`,
         );
       }
 
+      const latestCompleted = completedSourceVisits.at(-1) ?? null;
+      const sourceAttempt = latestCompleted?.attempt ?? null;
+      if (sourceDef?.decision === "exclusive" && latestCompleted !== null) {
+        const visitKey = `${edge.from}#${latestCompleted.visit}`;
+        if (resolvedExclusiveVisits.has(visitKey)) {
+          throw new Error(
+            `Exclusive decision "${edge.from}" already recorded an outgoing choice on visit #${latestCompleted.visit} (attempt ${latestCompleted.attempt}).`,
+          );
+        }
+        resolvedExclusiveVisits.add(visitKey);
+      }
+
       transitionOrder += 1;
-      const sourceAttempt = completedSourceVisits.at(-1)?.attempt ?? null;
       const record = {
         order: transitionOrder,
         reason: event.reason ?? null,
         sourceAttempt,
         arrivedVisit: null,
-        targetStarted: false,
       };
       edgeOccurrences.get(edge.id).push(record);
       pendingEdgesByTarget.get(edge.to).push(record);
 
-      const sourceDef = stepDefs.get(edge.from);
       if (sourceDef?.decision === "exclusive" && sourceAttempt !== null) {
         for (const sibling of graph.edges) {
           if (sibling.from === edge.from && sibling.id !== edge.id) {
-            unusedVisitsByEdge.get(sibling.id).push(sourceAttempt);
+            const list = unusedVisitsByEdge.get(sibling.id);
+            if (!list.includes(sourceAttempt)) list.push(sourceAttempt);
           }
         }
       }
@@ -231,6 +276,7 @@ export function projectWorkflowRun(graph, events, { partial = false } = {}) {
     const pendingIncoming = incomingAll.filter((edge) =>
       edges[edge.id].occurrences.some((occ) => occ.arrivedVisit === null),
     );
+    const pendingReturn = pendingIncoming.some((edge) => Boolean(edge.isReturn));
 
     let joinState = null;
     let joinNote = null;
@@ -255,21 +301,26 @@ export function projectWorkflowRun(graph, events, { partial = false } = {}) {
         if (satisfiedCount >= 1) {
           joinState = "satisfied";
           joinNote = `Join (any): satisfied (${satisfiedCount}/${prereqEdges.length} inputs)`;
+        } else if (partial && unknownCount > 0) {
+          joinState = "unknown";
+          joinNote = `Join (any): 0/${prereqEdges.length} recorded · rest unknown`;
         } else {
-          joinState = partial && unknownCount > 0 ? "unknown" : "waiting";
+          joinState = "waiting";
           joinNote = `Join (any): waiting (0/${prereqEdges.length} inputs)`;
         }
       }
     }
 
     const latest = visits.at(-1) ?? null;
+    const joinReadyForNext =
+      pendingReturn || (joinState !== "waiting" && joinState !== "uncertain" && joinState !== "unknown");
     let status = "possible";
     let badge = "Not run";
 
     if (latest?.status === "in_progress") {
       status = "in_progress";
       badge = "In progress";
-    } else if (pendingIncoming.length > 0 && joinState !== "waiting" && joinState !== "uncertain") {
+    } else if (pendingIncoming.length > 0 && joinReadyForNext) {
       status = "next";
       badge = visits.length > 0 ? `Next (attempt ${visits.length + 1})` : "Next";
     } else if (latest?.status === "done") {
@@ -281,7 +332,7 @@ export function projectWorkflowRun(graph, events, { partial = false } = {}) {
     } else if (joinState === "uncertain") {
       status = "unknown";
       badge = "Join rule unstated";
-    } else if (partial && visits.length === 0) {
+    } else if (joinState === "unknown" || (partial && visits.length === 0)) {
       status = "unknown";
       badge = "Unknown";
     }
@@ -392,7 +443,6 @@ export function buildRecordedWorkflowScene(
   const connectEdge = (edgeId, routeOpts) => {
     const view = projection.edges[edgeId];
     const paint = EDGE_PALETTE[view.state] ?? EDGE_PALETTE.possible;
-    const reasonLine = view.occurrences.at(-1)?.reason;
     const routed = layout.connectRouted(scene, cards[view.from].block, cards[view.to].block, {
       bindings: true,
       color: paint.color,
@@ -424,7 +474,7 @@ export function buildRecordedWorkflowScene(
         ? view.occurrences
             .map((occ) => `- Occurrence #${occ.order}: ${occ.reason ?? "Recorded transition"}`)
             .join("\n")
-        : reasonLine ?? `Branch state: **${view.caption}**.`,
+        : `Branch state: **${view.caption}**.`,
     });
     return routed;
   };

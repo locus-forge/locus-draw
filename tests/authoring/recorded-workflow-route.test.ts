@@ -33,12 +33,66 @@ describe("recorded workflow routes skill guidance and projection (T-33)", () => 
     expect(branchingType).toContain("recorded-workflow-routes.md");
     expect(refIndex).toContain("diagrams-js/recorded-workflow-routes.md");
 
-    // Verify fast-exit for simple static diagrams and host handoffs
+    // Verify fast-exit for simple static diagrams, return-edge flag in guide, and host handoffs
     expect(routeGuide).toContain('Static process ("Sketch three approval steps")');
+    expect(routeGuide).toContain('id: "recheck", from: "edit", to: "check", condition: "Revised report ready", isReturn: true');
     expect(routeGuide).toContain("## Host integration handoffs");
     expect(routeGuide).toContain("skills/locus-map/references/scene-and-profiles.md");
     expect(routeGuide).toContain("locus-roadmap");
     expect(routeGuide).toContain("prediction-research-manager");
+  });
+
+  it("handles unstarted host statuses without fabricating visits and merges in_progress -> done in place", () => {
+    // Unstarted queue/roadmap statuses keep Step 7 Next and review Selected
+    for (const unstarted of ["ready", "planned", "queued", "pending", "waiting"]) {
+      const proj = projectWorkflowRun(WORKFLOW_GRAPH, [
+        ...SNAPSHOTS.selectedNext,
+        { step: "reviewer", status: unstarted },
+      ]);
+      expect(proj.steps.reviewer.status).toBe("next");
+      expect(proj.steps.reviewer.badge).toBe("Next");
+      expect(proj.steps.reviewer.visits).toHaveLength(0);
+      expect(proj.edges.review.caption).toBe("Selected (#5)");
+    }
+
+    // Completing an already started step updates the visit in place instead of adding a second retry visit
+    const completed = projectWorkflowRun(WORKFLOW_GRAPH, [
+      ...SNAPSHOTS.startedReview,
+      { step: "reviewer", status: "done", result: "approved" },
+    ]);
+    expect(completed.steps.reviewer.visits).toHaveLength(1);
+    expect(completed.steps.reviewer.badge).toBe("Done · approved");
+    expect(completed.steps.reviewer.visitLines).toEqual([
+      "Visit #6 (attempt 1): done · approved",
+    ]);
+
+    expect(() =>
+      projectWorkflowRun(WORKFLOW_GRAPH, [
+        ...SNAPSHOTS.selectedNext,
+        { step: "reviewer", status: "mystery_state" },
+      ]),
+    ).toThrow(/Unsupported workflow step status/);
+  });
+
+  it("refuses contradictory dual exits on one exclusive visit and wrong declared decision owners", () => {
+    expect(() =>
+      projectWorkflowRun(WORKFLOW_GRAPH, [
+        ...SNAPSHOTS.negativeUnrouted,
+        { edge: "revise", reason: "First choice" },
+        { edge: "review", reason: "Contradictory second choice on same visit" },
+      ]),
+    ).toThrow(/already recorded an outgoing choice on visit #3/);
+
+    expect(() =>
+      projectWorkflowRun(
+        WORKFLOW_GRAPH,
+        [
+          ...SNAPSHOTS.negativeUnrouted,
+          { decision: "check", edge: "recheck", reason: "Mismatched owner" },
+        ],
+        { partial: true },
+      ),
+    ).toThrow(/contradicting declared decision\/source "check"/);
   });
 
   it("distinguishes all six successive snapshots in visible text without relying on color", () => {
@@ -97,13 +151,42 @@ describe("recorded workflow routes skill guidance and projection (T-33)", () => 
     expect(Object.keys(htmlResult.artifact.pages[0].objects)).toHaveLength(12);
   });
 
-  it("keeps missing entries Unknown in partial records instead of fabricating transitions", () => {
+  it("keeps missing entries Unknown in partial records instead of fabricating transitions or premature Next badges", () => {
     const partial = buildRecordedWorkflowScene(SNAPSHOTS.partialIncomplete, { partial: true });
     expect(partial.projection.steps.notes.status).toBe("unknown");
     expect(partial.projection.steps.notes.badge).toBe("Unknown");
     expect(partial.projection.edges.notes_ready.state).toBe("unknown");
     expect(partial.projection.edges.notes_ready.caption).toBe("Unknown");
     expect(partial.projection.steps.check.joinNote).toContain("rest unknown");
+
+    // Partial slice with 1/2 join:all inputs leaves unvisited check Unknown rather than promoting to Next
+    const halfJoinPartial = projectWorkflowRun(
+      WORKFLOW_GRAPH,
+      [
+        { step: "figures", status: "done" },
+        { edge: "figures_ready" },
+      ],
+      { partial: true },
+    );
+    expect(halfJoinPartial.steps.check.joinState).toBe("unknown");
+    expect(halfJoinPartial.steps.check.status).toBe("unknown");
+    expect(halfJoinPartial.steps.check.badge).toBe("Unknown");
+
+    // Partial slice omitting intermediate edit step retires earlier outgoing revise choice once check runs attempt 2
+    const omittedEditPartial = projectWorkflowRun(
+      WORKFLOW_GRAPH,
+      [
+        { step: "check", attempt: 1, status: "done", result: "needs_changes" },
+        { edge: "revise", reason: "Units missing" },
+        { step: "check", attempt: 2, status: "done", result: "confirmed" },
+        { edge: "review", reason: "Figures confirmed" },
+      ],
+      { partial: true },
+    );
+    expect(omittedEditPartial.edges.revise.state).toBe("traversed");
+    expect(omittedEditPartial.steps.edit.status).toBe("unknown");
+    expect(omittedEditPartial.edges.review.state).toBe("selected");
+    expect(omittedEditPartial.steps.reviewer.badge).toBe("Next");
   });
 
   it("distinguishes one versus two returns over identical edge sets, stays declaration-order invariant, and refuses invalid edges", () => {

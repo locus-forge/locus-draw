@@ -26,13 +26,13 @@ export const WORKFLOW_GRAPH = Object.freeze({
     { id: "revise", from: "check", to: "edit", condition: "Units or wording missing" },
     { id: "investigate", from: "check", to: "diagnose", condition: "Figures disagree" },
     { id: "review", from: "check", to: "reviewer", condition: "Figures confirmed" },
-    { id: "recheck", from: "edit", to: "check", condition: "Revised report ready" },
+    { id: "recheck", from: "edit", to: "check", condition: "Revised report ready", isReturn: true },
   ]),
 });
 ```
 
 - **Decision placement:** keep a separate decision diamond when the procedure defines one ([flowchart craft](../composition-types/craft-flowchart.md#hard-and-structural-rules)); in a compact run trace where a named check owns the choice, that check card may own its outgoing guarded exits directly.
-- **Parallel branches and joins:** parallel branches have no implied global order. When two or more non-return edges enter one step, declare `join: "all"` (every prerequisite input required) or `join: "any"` (one valid branch suffices, so a rejected alternative does not block the merge). If the host does not specify a join rule, display `Join rule unstated` rather than guessing from card position or incoming arrow count. Treat a return (`recheck`) as a later visit to an earlier step, never as an extra prerequisite for the first visit.
+- **Parallel branches and joins:** parallel branches have no implied global order. When two or more non-return edges (`!edge.isReturn`) enter one step, declare `join: "all"` (every prerequisite input required) or `join: "any"` (one valid branch suffices, so a rejected alternative does not block the merge). If the host does not specify a join rule, display `Join rule unstated` rather than guessing from card position or incoming arrow count. Mark loop-back edges with `isReturn: true` so a return (`recheck`) is treated as a later visit to an earlier step, never as an extra prerequisite for the first visit.
 
 ## Project a sequential run without inventing state
 
