@@ -4,7 +4,7 @@
   "counts": {
     "categories": 55,
     "jsRoutes": 58,
-    "commonCases": 13,
+    "commonCases": 14,
     "renderers": 2,
     "libraries": 3,
     "customPacks": 5
@@ -2446,6 +2446,34 @@
         "js",
         "javascript",
         "offset-routing"
+      ]
+    },
+    {
+      "key": "recorded-workflow-route",
+      "name": "Trace a recorded workflow retry and next step",
+      "group": "Common cases",
+      "description": "Project an ordered run onto one workflow graph to show retries, unused branches, parallel joins and a selected next step.",
+      "guidePath": "docs/catalog/common-cases/recorded-workflow-route.md",
+      "guideAnchor": "",
+      "sourcePath": "skills/locus-draw/assets/common-cases/recorded-workflow-route.mjs",
+      "pngPath": "skills/locus-draw/assets/common-cases/recorded-workflow-route.png",
+      "scenePath": "skills/locus-draw/assets/common-cases/recorded-workflow-route.excalidraw",
+      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/common-cases/recorded-workflow-route.mjs\" out/recorded-workflow-route",
+      "writesPng": true,
+      "supportsHtmlExport": true,
+      "apiHints": [
+        "connectRouted",
+        "layout.connectRouted",
+        "nodeCard",
+        "path: \"orthogonal\"",
+        "Scene",
+        "scene.export"
+      ],
+      "tags": [
+        "common-cases",
+        "js",
+        "javascript",
+        "recorded-workflow-route"
       ]
     },
     {
