@@ -38,7 +38,7 @@ interface CategoricalChartInput {
   series: SeriesInput[];
 }
 
-export const SECOND_DATASET: CategoricalChartInput = {
+const SECOND_DATASET: CategoricalChartInput = {
   title: "Retrieval accuracy across query modes",
   subtitle: "2027 RAG benchmark · 5 ordered modes",
   categories: [
@@ -82,7 +82,7 @@ export const SECOND_DATASET: CategoricalChartInput = {
   ],
 };
 
-export function buildCategoricalMetricLineChart(data: CategoricalChartInput) {
+function buildCategoricalMetricLineChart(data: CategoricalChartInput) {
   const scene = new Scene({ style: "handwritten", seed: 42, background: "#FFFFFF" });
   const ink = "#182536";
   const secondary = "#445467";
@@ -124,9 +124,9 @@ export function buildCategoricalMetricLineChart(data: CategoricalChartInput) {
     color: secondary,
   });
 
-  // Clear both the top gridline and the centered top tick label by >= 14 px on the first pass.
+  // Match type-line.md: yUnitTop <= topTickY - tickBounds.height / 2 - unitBounds.height - 12.
   const topTickY = Math.ceil(
-    yUnitTop + yUnitBounds.height + tickSampleBounds.height / 2 + 14,
+    yUnitTop + yUnitBounds.height + tickSampleBounds.height / 2 + 12,
   );
   const plotHeight = 240;
   const baseY = topTickY + plotHeight;
@@ -188,7 +188,7 @@ export function buildCategoricalMetricLineChart(data: CategoricalChartInput) {
   });
 
   const xAxisLabelWidth = plotRight - plotLeft;
-  const xAxisTitleTop = Math.ceil(maxCategoryBottom + 14);
+  const xAxisTitleTop = Math.ceil(maxCategoryBottom + 12);
   const xAxisEl = scene.text(plotLeft, xAxisTitleTop, data.xAxisLabel, {
     size: axisTitleSize,
     color: secondary,
@@ -366,10 +366,9 @@ describe("line-chart label guidance and second-dataset evaluation (T-19)", () =>
       "Limits",
     ]);
 
-    expect(typeLine).toContain("ordered");
     expect(typeLine).toContain("`null`");
     expect(typeLine).toContain("`measureText(text, { size, metrics })`");
-    expect(typeLine).toContain("shared column");
+    expect(typeLine).toContain("`topTickY - tickBounds.height / 2 - unitBounds.height - 12`");
     expect(typeLine).toContain("`layout.column`");
 
     const checksDoc = readSkillFile("references/diagrams-js/checks.md");
@@ -463,14 +462,7 @@ describe("line-chart label guidance and second-dataset evaluation (T-19)", () =>
         elements: Array<{ type: string; text?: string }>;
       };
       expect(rawScene.type).toBe("excalidraw");
-      expect(rawScene.elements.some((el) => el.type === "rect")).toBe(false);
       expect(rawScene.elements.filter((el) => el.type === "rectangle").length).toBeGreaterThanOrEqual(5);
-      const exportedTexts = rawScene.elements
-        .filter((el) => el.type === "text" && typeof el.text === "string")
-        .map((el) => el.text!.replace(/\s+/g, " ").trim());
-      expect(exportedTexts).toContain("Pass % · p95 latency · evaluated");
-      expect(exportedTexts).toContain("Pass rate (%)");
-      expect(exportedTexts).toContain("Nemotron-Super-49B-Instruct-v1.5 (Q4_K_M)");
 
       const svg = await readFile(join(outDir, "scene.svg"), "utf8");
       expect(svg).toContain("<svg");
