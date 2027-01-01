@@ -6,7 +6,7 @@ How much of one hundred audited tickets met their response target? One hundred e
 
 ## Related types
 
-Use a [treemap](type-treemap.md) to compare several shares or a [bar chart](type-bar.md) for independent counts.
+Use a [treemap](type-treemap.md) to compare several shares, a [bar chart](type-bar.md) for independent counts, or [countable set overlap](grouped-sums-and-set-overlap.md#compare-two-rates-that-share-a-numerator) when each unit may belong to one or two overlapping populations.
 
 ## Minimal source
 

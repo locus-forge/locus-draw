@@ -6,7 +6,7 @@ Which items belong to one set, the other set, or both? Two sets with qualitative
 
 ## Related types
 
-Use a [nested diagram](type-nested.md) for strict containment or an [access matrix](type-dp-security-matrix.md) for many overlapping permissions.
+Use a [nested diagram](type-nested.md) for strict containment, an [access matrix](type-dp-security-matrix.md) for many overlapping permissions, or [countable set overlap](grouped-sums-and-set-overlap.md#compare-two-rates-that-share-a-numerator) when two rates share a numerator across small countable populations.
 
 ## Minimal source
 
