@@ -572,13 +572,50 @@ describe("grouped sums and countable set overlap (T-28)", () => {
           { id: 6, product: "Green Tea", amount: 3900 },
         ],
       },
+      {
+        label: "twoPlusTwoPlusTwoThreeGroupsTwoDigitIds",
+        mode: "group" as const,
+        rows: [
+          { id: 10, product: "Decaf Coffee", amount: 9999 },
+          { id: 20, product: "Matcha Latte", amount: 9999 },
+          { id: 30, product: "Hot Espresso", amount: 9999 },
+          { id: 40, product: "Decaf Coffee", amount: 9999 },
+          { id: 50, product: "Matcha Latte", amount: 9999 },
+          { id: 60, product: "Hot Espresso", amount: 9999 },
+        ],
+      },
+      {
+        label: "sixFourDigitAddendsTwelveCharKey",
+        mode: "group" as const,
+        rows: [1, 2, 3, 4, 5, 6].map((id) => ({ id, product: "Decaf Coffee", amount: 9999 })),
+      },
     ];
 
     for (const item of groupedBoundaryCases) {
       const built = buildGroupedSumScene(item.rows, { mode: item.mode });
       const elements = built.scene.elements as unknown as MarkedElement[];
       assertPhoneLegibilityAndNoTextCollisions(elements, built.dimensions, item.label);
-      assertGroupedArrowsClearKeyAndAmountColumns(marksById(elements), item.rows.length, item.label);
+      const marks = marksById(elements);
+      assertGroupedArrowsClearKeyAndAmountColumns(marks, item.rows.length, item.label);
+
+      // Verify origin dots never overlap row key text, and key/group/sum texts fit inside their boxes/pills.
+      for (let r = 1; r <= item.rows.length; r += 1) {
+        const dotEl = marks[`row-${r}-dot`];
+        const keyEl = marks[`row-${r}-key`];
+        const keyArea = marks[`row-${r}-key-area`];
+        const dx = Math.min(dotEl.x + dotEl.width, keyEl.x + keyEl.width) - Math.max(dotEl.x, keyEl.x);
+        const dy = Math.min(dotEl.y + dotEl.height, keyEl.y + keyEl.height) - Math.max(dotEl.y, keyEl.y);
+        expect(dx <= 0 || dy <= 0, `${item.label} row ${r} dot overlaps key text`).toBe(true);
+        expect(keyEl.x >= keyArea.x && keyEl.x + keyEl.width <= keyArea.x + keyArea.width, `${item.label} row ${r} key fits key-area`).toBe(true);
+      }
+      for (let g = 0; g < built.projection.groups.length; g += 1) {
+        const groupBox = marks[`group-${g}`];
+        const groupTitle = marks[`group-name-${g}`];
+        const sumPill = marks[`sum-pill-${g}`];
+        const sumText = marks[`sum-${g}`];
+        expect(groupTitle.x >= groupBox.x && groupTitle.x + groupTitle.width <= groupBox.x + groupBox.width, `${item.label} group ${g} title fits`).toBe(true);
+        expect(sumText.x >= sumPill.x && sumText.x + sumText.width <= sumPill.x + sumPill.width, `${item.label} sum ${g} fits pill`).toBe(true);
+      }
     }
 
     const overlapBoundaryCases = [
@@ -607,13 +644,36 @@ describe("grouped sums and countable set overlap (T-28)", () => {
           ...Array.from({ length: 8 }, (_, i) => ({ id: i + 13, flagged: false, spam: false })),
         ],
       },
+      {
+        label: "tenNonContiguousTwoDigitHitsWithNeighbors",
+        messages: [
+          ...[10, 12, 14, 16, 18, 20, 22, 24, 26, 28].map((id) => ({ id, flagged: true, spam: true })),
+          ...[11, 13, 15, 17].map((id) => ({ id, flagged: true, spam: false })),
+          ...[19, 21, 23, 25].map((id) => ({ id, flagged: false, spam: true })),
+          ...[27, 29].map((id) => ({ id, flagged: false, spam: false })),
+        ],
+      },
     ];
 
     for (const item of overlapBoundaryCases) {
       const built = buildCountableOverlapScene(item.messages);
       const elements = built.scene.elements as unknown as MarkedElement[];
       assertPhoneLegibilityAndNoTextCollisions(elements, built.dimensions, item.label);
-      expect(verifyEnvelopeContainment(marksById(elements), item.messages), `${item.label} containment`).toBe(true);
+      const marks = marksById(elements);
+      expect(verifyEnvelopeContainment(marks, item.messages), `${item.label} containment`).toBe(true);
+
+      // Verify hit-label stays strictly inside both precision-area and recall-area and overlaps no envelope.
+      const hitLabel = marks["hit-label"];
+      const pArea = marks["precision-area"];
+      const rArea = marks["recall-area"];
+      expect(hitLabel.x >= Math.max(pArea.x, rArea.x), `${item.label} hit-label left bound`).toBe(true);
+      expect(hitLabel.x + hitLabel.width <= Math.min(pArea.x + pArea.width, rArea.x + rArea.width), `${item.label} hit-label right bound`).toBe(true);
+      for (const msg of item.messages) {
+        const env = marks[`mail-${msg.id}`];
+        const dx = Math.min(hitLabel.x + hitLabel.width, env.x + env.width) - Math.max(hitLabel.x, env.x);
+        const dy = Math.min(hitLabel.y + hitLabel.height, env.y + env.height) - Math.max(hitLabel.y, env.y);
+        expect(dx <= 0 || dy <= 0, `${item.label} hit-label overlaps mail-${msg.id}`).toBe(true);
+      }
     }
 
     expect(formatIdSummary([10, 8, 9])).toBe("#8–10");

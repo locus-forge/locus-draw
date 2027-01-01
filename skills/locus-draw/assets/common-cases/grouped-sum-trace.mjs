@@ -83,7 +83,10 @@ function normalizeSalesRows(sales) {
       `Expected a positive integer amount under 10000 at row ${index + 1}.`,
     );
     const id = entry.id ?? index + 1;
-    assert.ok(Number.isSafeInteger(id) && id > 0, `Expected a positive integer row id at row ${index + 1}.`);
+    assert.ok(
+      Number.isSafeInteger(id) && id > 0 && id < 1000,
+      `Expected a positive integer row id under 1000 at row ${index + 1}.`,
+    );
     assert.ok(!seenIds.has(id), `Duplicate row id ${id}.`);
     seenIds.add(id);
     return Object.freeze({ id, rowNumber: index + 1, product, amount: entry.amount });
@@ -141,9 +144,13 @@ export function projectWindowPartition(sales) {
   });
 }
 
-function formatRowNumbers(ids) {
+function formatRowNumbers(ids, { compact = false } = {}) {
   if (ids.length === 1) return `Row ${ids[0]}`;
-  if (ids.length === 2) return `Rows ${ids[0]} and ${ids[1]}`;
+  if (ids.length === 2) {
+    const full = `Rows ${ids[0]} and ${ids[1]}`;
+    if (!compact && full.length <= 13) return full;
+    return `Rows ${ids[0]}, ${ids[1]}`;
+  }
   let contiguous = true;
   for (let i = 1; i < ids.length; i += 1) {
     if (ids[i] !== ids[i - 1] + 1) {
@@ -152,30 +159,34 @@ function formatRowNumbers(ids) {
     }
   }
   if (contiguous) return `Rows ${ids[0]}–${ids.at(-1)}`;
-  return `Rows ${ids.join(",")}`;
+  const joined = `Rows ${ids.join(",")}`;
+  const limit = compact ? 11 : 15;
+  if (joined.length <= limit) return joined;
+  return `Rows ${ids[0]} +${ids.length - 1}`;
 }
 
 function formatAddendLines(terms, groupCount) {
+  const maxLineChars = groupCount === 3 ? 9 : 14;
   const single = terms.join(" + ");
-  const maxSingleChars = groupCount === 3 ? 10 : 16;
-  if (terms.length <= 2 && single.length <= maxSingleChars) {
+  if (single.length <= maxLineChars) {
     return { text: single, lines: 1 };
   }
-  if (single.length <= maxSingleChars) {
-    return { text: single, lines: 1 };
-  }
-  if (groupCount === 3 && terms.length >= 4) {
-    const rows = [];
-    for (let i = 0; i < terms.length; i += 2) {
-      const slice = terms.slice(i, i + 2).join(" + ");
-      rows.push(i + 2 < terms.length ? `${slice} +` : slice);
+  const lines = [];
+  let current = String(terms[0]);
+  for (let i = 1; i < terms.length; i += 1) {
+    const nextTerm = String(terms[i]);
+    const isLast = i === terms.length - 1;
+    const candidate = `${current} + ${nextTerm}`;
+    const candidateWithSuffix = isLast ? candidate : `${candidate} +`;
+    if (candidateWithSuffix.length <= maxLineChars) {
+      current = candidate;
+    } else {
+      lines.push(`${current} +`);
+      current = nextTerm;
     }
-    return { text: rows.join("\n"), lines: rows.length };
   }
-  const mid = Math.ceil(terms.length / 2);
-  const top = `${terms.slice(0, mid).join(" + ")} +`;
-  const bottom = terms.slice(mid).join(" + ");
-  return { text: `${top}\n${bottom}`, lines: 2 };
+  lines.push(current);
+  return { text: lines.join("\n"), lines: lines.length };
 }
 
 function createScaledPage(logicalHeight, seed = 28) {
@@ -292,12 +303,12 @@ function drawCup(page, x, y) {
 function groupLayoutForCount(count) {
   if (count === 1) return { centers: [180], boxWidth: 164 };
   if (count === 2) return { centers: [94, 266], boxWidth: 148 };
-  return { centers: [70, 180, 290], boxWidth: 98 };
+  return { centers: [68, 180, 292], boxWidth: 104 };
 }
 
-function productFontSize(product, maxSize, minSize = 14.5) {
+function productFontSize(product, maxSize, minSize = 13.8) {
   if (product.length <= 7) return maxSize;
-  if (product.length <= 9) return Math.max(minSize, maxSize - 1.6);
+  if (product.length <= 9) return Math.max(minSize, maxSize - 2);
   return minSize;
 }
 
@@ -381,34 +392,36 @@ export function buildGroupedSumScene(
     const slot = group.indices.indexOf(i);
     const memberCount = group.indices.length;
 
+    const isLeftOrigin = (group.index === 0 && groups.length >= 2) || groups.length === 1;
+
     text(32, y, row.id, 16, PALETTE.gray, "center", true, `${id}-number`);
-    rect(87, y - 15, 98, 30, tone.fill, "transparent", 6, 0, `${id}-key-area`);
-    text(136, y, row.product, productFontSize(row.product, 18.5, 14.5), tone.ink, "center", false, `${id}-key`);
+    const keyArea = rect(76, y - 15, 122, 30, tone.fill, "transparent", 6, 0, `${id}-key-area`);
+    const keyEl = text(137, y, row.product, productFontSize(row.product, 18.5, 13.6), tone.ink, "center", false, `${id}-key`);
     line([[263, y + 8], [300, y + 8]], PALETTE.yellow, 6, `${id}-underline`, { roughness: 0.26 });
     text(282, y, row.amount, 20, PALETTE.ink, "center", true, `${id}-amount`);
 
     if (i < rows.length - 1) {
       rule(y + 21.5, 18, 45);
-      rule(y + 21.5, 90, 185);
+      rule(y + 21.5, 79, 195);
       rule(y + 21.5, 230, 342);
     }
 
-    // Left outer gutter [50..78] and right inter-column gutter [195..235] stay strictly outside key [87..185] and amount [248..316].
+    // Left outer gutter [47..69] and right inter-column gutter [205..236] stay strictly outside key [76..198] and amount [248..316].
     const targetX = centers[group.index];
     let route;
     if (group.index === 0 && groups.length >= 2) {
-      const leftTrack = interpolateTrack(50, 78, slot, memberCount, 68);
+      const leftTrack = interpolateTrack(47, 69, slot, memberCount, 64);
       route = [
-        [94, y],
+        [82, y],
         [leftTrack, y],
         [leftTrack, groupTopY - 4],
       ];
     } else if (groups.length === 1) {
-      const leftTrack = interpolateTrack(50, 78, slot, memberCount, 68);
+      const leftTrack = interpolateTrack(47, 69, slot, memberCount, 64);
       const turnY = groupTopY - 17 - (memberCount - 1 - slot) * 5.5;
       const landingX = interpolateTrack(targetX - 54, targetX + 54, slot, memberCount, targetX);
       route = [
-        [94, y],
+        [82, y],
         [leftTrack, y],
         [leftTrack, turnY],
         [landingX, turnY],
@@ -416,7 +429,7 @@ export function buildGroupedSumScene(
       ];
     } else {
       const rRank = rightRankByRowNumber.get(row.rowNumber) ?? 0;
-      const rightChannel = interpolateTrack(235, 195, rRank, rightRows.length, 213);
+      const rightChannel = interpolateTrack(236, 205, rRank, rightRows.length, 218);
       const turnY = groupTopY - 17 - (rightRows.length - 1 - rRank) * 5.5;
       const halfSpan = Math.min(28, boxWidth / 2 - 16);
       const landingX = interpolateTrack(
@@ -427,7 +440,7 @@ export function buildGroupedSumScene(
         targetX,
       );
       route = [
-        [178, y],
+        [192, y],
         [rightChannel, y],
         [rightChannel, turnY],
         [landingX, turnY],
@@ -435,7 +448,12 @@ export function buildGroupedSumScene(
       ];
     }
     arrow(route, tone.ink, `${id}-link`);
-    dot(route[0][0], route[0][1], tone.ink, 2.9, `${id}-dot`);
+    const dotEl = dot(route[0][0], route[0][1], tone.ink, 2.9, `${id}-dot`);
+    if (isLeftOrigin && keyEl.x < dotEl.x + dotEl.width + 6) {
+      keyEl.x = Math.min(keyArea.x + keyArea.width - keyEl.width - 4, dotEl.x + dotEl.width + 6);
+    } else if (!isLeftOrigin && keyEl.x + keyEl.width > dotEl.x - 6) {
+      keyEl.x = Math.max(keyArea.x + 4, dotEl.x - 6 - keyEl.width);
+    }
   });
 
   rule(sumRuleY);
@@ -463,7 +481,7 @@ export function buildGroupedSumScene(
     const tone = GROUP_TONES[j];
     const centerX = centers[j];
     const titleMax = groups.length === 3 ? 17.2 : 19.5;
-    const titleMin = groups.length === 3 ? 14.2 : 15;
+    const titleMin = groups.length === 3 ? 13.8 : 14.2;
     rect(centerX - boxWidth / 2, groupTopY, boxWidth, 34, tone.fill, "transparent", 8, 0, `group-${j}`);
     text(
       centerX,
@@ -478,8 +496,8 @@ export function buildGroupedSumScene(
     text(
       centerX,
       groupTopY + 50,
-      formatRowNumbers(group.rowIds),
-      groups.length === 3 && group.rowIds.length >= 3 ? 14 : 14.8,
+      formatRowNumbers(group.rowIds, { compact: groups.length === 3 }),
+      groups.length === 3 && group.rowIds.length >= 2 ? 13.8 : 14.8,
       PALETTE.gray,
       "center",
       false,
@@ -488,11 +506,11 @@ export function buildGroupedSumScene(
 
     const plan = addendPlans[j];
     const longestLine = Math.max(...plan.text.split("\n").map((part) => part.length));
-    const sumFontSize = plan.lines > 1 || groups.length === 3 && longestLine > 7 ? 14.5 : 20;
-    const charStep = sumFontSize >= 19 ? 11.5 : 8.6;
-    const pillWidth = Math.min(boxWidth, Math.max(54, longestLine * charStep + 18));
-    rect(centerX - pillWidth / 2, addendTopY, pillWidth, addendPillHeight, "#fff0bb", "transparent", 5);
-    text(centerX, addendTopY + addendPillHeight / 2, plan.text, sumFontSize, PALETTE.ink, "center", true, `sum-${j}`);
+    const sumFontSize = plan.lines > 1 || (groups.length === 3 && longestLine > 7) || longestLine > 11 ? 14 : 20;
+    const sumPill = rect(centerX - 27, addendTopY, 54, addendPillHeight, "#fff0bb", "transparent", 5, 0, `sum-pill-${j}`);
+    const sumText = text(centerX, addendTopY + addendPillHeight / 2, plan.text, sumFontSize, PALETTE.ink, "center", true, `sum-${j}`);
+    sumPill.width = Math.min(boxWidth * 2, Math.max(116, Math.ceil(sumText.width + 24)));
+    sumPill.x = centerX * 2 - sumPill.width / 2;
 
     if (mode === "group") {
       const y = resultBarY + 48 + j * resultRowStep;

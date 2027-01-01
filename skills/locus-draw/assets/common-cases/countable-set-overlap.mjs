@@ -66,7 +66,7 @@ export function formatRatePercent(numerator, denominator) {
   return Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1)}%`;
 }
 
-export function formatIdSummary(ids, { maxTokens = 3 } = {}) {
+export function formatIdSummary(ids, { maxTokens = 3, maxChars = 14 } = {}) {
   if (ids.length === 0) return "none";
   const numeric = ids.every((id) => Number.isSafeInteger(id));
   const ordered = numeric ? [...ids].sort((left, right) => left - right) : [...ids];
@@ -100,16 +100,23 @@ export function formatIdSummary(ids, { maxTokens = 3 } = {}) {
     flushRun(prev, runCount, runCount);
 
     if (tokens.length <= maxTokens) {
-      return tokens.map((item) => item.label).join(", ");
+      const joined = tokens.map((item) => item.label).join(", ");
+      if (joined.length <= maxChars) return joined;
     }
-    const shown = tokens.slice(0, Math.max(1, maxTokens - 1));
-    const shownCount = shown.reduce((sum, item) => sum + item.count, 0);
-    return `${shown.map((item) => item.label).join(", ")} +${ordered.length - shownCount}`;
+    for (let take = Math.min(tokens.length - 1, Math.max(1, maxTokens - 1)); take >= 1; take -= 1) {
+      const shown = tokens.slice(0, take);
+      const shownCount = shown.reduce((sum, item) => sum + item.count, 0);
+      const candidate = `${shown.map((item) => item.label).join(", ")} +${ordered.length - shownCount}`;
+      if (candidate.length <= maxChars || take === 1) return candidate;
+    }
+    return `#${ordered[0]} +${ordered.length - 1}`;
   }
 
-  if (ordered.length <= maxTokens) return ordered.map((id) => `#${id}`).join(", ");
-  const shown = ordered.slice(0, Math.max(1, maxTokens - 1));
-  return `${shown.map((id) => `#${id}`).join(", ")} +${ordered.length - shown.length}`;
+  if (ordered.length <= maxTokens) {
+    const joined = ordered.map((id) => `#${id}`).join(", ");
+    if (joined.length <= maxChars) return joined;
+  }
+  return `#${ordered[0]} +${ordered.length - 1}`;
 }
 
 function synthesizeMessagesFromCounts({ flaggedCount, truePositiveCount, actualPositiveCount = null }) {
@@ -393,6 +400,12 @@ export function buildCountableOverlapScene(
   const missIds = misses ? misses.map((item) => item.id) : [];
   const regIds = regulars ? regulars.map((item) => item.id) : [];
 
+  const rawHitIdSummary = formatIdSummary(hitIds, { maxTokens: 2, maxChars: 8 });
+  const singleLineHitSummary = hits.length > 0 ? `${hits.length} caught (${rawHitIdSummary})` : "0 caught";
+  const wrapHitSummary = singleLineHitSummary.length > 17;
+  const formattedHitSummary = wrapHitSummary ? `${hits.length} caught\n(${rawHitIdSummary})` : singleLineHitSummary;
+  const hitLabelSize = wrapHitSummary ? 14 : singleLineHitSummary.length >= 15 ? 13.8 : 14.6;
+
   // Pre-compute sub-grid vertical extents so set boundaries and page height never overflow across 1..20 observations.
   let cardsStartY = 378;
   let plan;
@@ -403,7 +416,7 @@ export function buildCountableOverlapScene(
       maxCols: hitDense ? 4 : 3,
       singleColX: 180,
       multiColXs: { 2: [159, 201], 3: [137, 179, 221], 4: [128, 162, 196, 230] },
-      startY: 184,
+      startY: wrapHitSummary ? 198 : 184,
       rowStep: hitDense ? 30 : 38,
       envWidth: hitDense ? 21 : 26,
     });
@@ -428,7 +441,7 @@ export function buildCountableOverlapScene(
       maxCols: hitDense ? 4 : 3,
       singleColX: 180,
       multiColXs: { 2: [159, 201], 3: [136, 180, 224], 4: [128, 162, 196, 230] },
-      startY: 190,
+      startY: wrapHitSummary ? 204 : 190,
       rowStep: hitDense ? 30 : 38,
       envWidth: hitDense ? 21 : 27,
     });
@@ -484,7 +497,7 @@ export function buildCountableOverlapScene(
       maxCols: hitDense ? 4 : 3,
       singleColX: 185,
       multiColXs: { 2: [164, 206], 3: [143, 185, 227], 4: [133, 167, 201, 235] },
-      startY: 184,
+      startY: wrapHitSummary ? 198 : 184,
       rowStep: hitDense ? 30 : 37,
       envWidth: hitDense ? 20 : 26,
     });
@@ -551,8 +564,7 @@ export function buildCountableOverlapScene(
     rect(17, 93, 236, precisionHeight, PALETTE.pale, PALETTE.blue, 17, 1.9, "precision-area");
     text(135, 114, `${flaggedCount} flagged (solid)`, 15.2, PALETTE.blue, "center", false, "precision-population");
 
-    const hitSummary = hits.length > 0 ? `${hits.length} caught (${formatIdSummary(hitIds)})` : "0 caught";
-    text(180, 148, hitSummary, 14.8, PALETTE.blue, "center", false, "hit-label");
+    text(180, wrapHitSummary ? 156 : 148, formattedHitSummary, hitLabelSize, PALETTE.blue, "center", false, "hit-label");
     drawGridItems(hits, plan.hitGrid, "hit");
     drawGridItems(falseAlarms, plan.fpGrid, "extra");
 
@@ -593,8 +605,7 @@ export function buildCountableOverlapScene(
       false,
       "recall-population",
     );
-    const hitSummary = hits.length > 0 ? `${hits.length} caught (${formatIdSummary(hitIds)})` : "0 caught";
-    text(180, 156, hitSummary, 14.8, PALETTE.blue, "center", false, "hit-label");
+    text(180, wrapHitSummary ? 164 : 156, formattedHitSummary, hitLabelSize, PALETTE.blue, "center", false, "hit-label");
 
     drawGridItems(hits, plan.hitGrid, "hit");
     drawGridItems(falseAlarms, plan.fpGrid, "extra");
@@ -629,8 +640,7 @@ export function buildCountableOverlapScene(
     rect(115, 105, 140, precisionHeight, "#e8e9fa", PALETTE.blue, 13, 1.9, "precision-area");
 
     text(185, 124, `${flaggedCount} flagged`, 15.2, PALETTE.blue, "center", false, "precision-population");
-    const hitSummary = hits.length > 0 ? `${hits.length} caught (${formatIdSummary(hitIds)})` : "0 caught";
-    text(185, 148, hitSummary, 14.6, PALETTE.blue, "center", false, "hit-label");
+    text(185, wrapHitSummary ? 157 : 148, formattedHitSummary, hitLabelSize, PALETTE.blue, "center", false, "hit-label");
     text(
       225,
       plan.recallBottom - 21,
