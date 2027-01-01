@@ -9,6 +9,7 @@ outcome. Trace the retry to the original check. Apply [flowchart and workflow cr
 
 Use a [linear process](type-linear-process.md) without a choice. Use a
 [swimlane](type-swimlane.md) when transfers between owners drive the story.
+Use [recorded workflow routes](recorded-workflow-routes.md) when a changing run must show visit order, retry attempts, decision reasons, and whether the chosen next step has started.
 
 ## Minimal source
 

@@ -97,6 +97,25 @@ for (const [from, to] of [
     `Missing handoff: ${from} → ${to}`);
 }
 
+const recordedSource = await readFile(new URL("recorded-workflow-route.mjs", example), "utf8");
+const recordedNext = await run("recorded-workflow-next", recordedSource);
+assert.deepEqual(recordedNext.diagnostics, []);
+const nextTexts = recordedNext.scene.elements.filter(e => e.type === "text").map(e => e.text);
+assert.ok(nextTexts.some(t => t.includes("Status: Done (2 visits)")));
+assert.ok(nextTexts.some(t => t.includes("Status: Next")));
+assert.ok(!nextTexts.some(t => t.includes("Status: In progress")));
+assert.equal(recordedNext.scene.elements.filter(e => e.type === "arrow").length, 6);
+const recordedStartedDir = join(root, "recorded-workflow-started");
+execFileSync(process.execPath, [
+  fileURLToPath(new URL("recorded-workflow-route.mjs", example)),
+  "--snapshot",
+  "startedReview",
+  recordedStartedDir,
+], { stdio: "inherit" });
+const recordedStarted = await readExport(recordedStartedDir);
+assert.deepEqual(recordedStarted.diagnostics, []);
+assert.ok(recordedStarted.scene.elements.some(e => e.type === "text" && e.text.includes("Status: In progress")));
+
 const manual = await run("manual", `
 import { Scene } from "@locus-forge/locus-draw";
 const scene = new Scene();
