@@ -231,6 +231,7 @@ for (const path of [
   'references/diagrams-js/tree-authoring.md',
   'references/diagrams-js/callouts.md',
   'references/diagrams-js/dependency-and-sequence.md',
+  'references/diagrams-js/grouped-sums-and-set-overlap.md',
   'references/diagrams-js/recorded-workflow-routes.md',
   'references/diagrams-js/style.md',
   'references/diagrams-js/checks.md',

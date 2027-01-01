@@ -124,6 +124,8 @@ describe("diagram catalog generation", () => {
     expect(commonKeys).toEqual(
       expect.arrayContaining([
         "compact-tree-open-leaf",
+        "countable-set-overlap",
+        "grouped-sum-trace",
         "horizontal-tree",
         "indented-task-tree",
         "offset-routing",
@@ -137,6 +139,10 @@ describe("diagram catalog generation", () => {
         "reuse",
       ]),
     );
+    for (const quantitativeKey of ["grouped-sum-trace", "countable-set-overlap"]) {
+      const entry = catalog.commonCases.find((c: { key: string }) => c.key === quantitativeKey);
+      expect(entry?.writesPng, quantitativeKey).toBe(true);
+    }
 
     for (const cc of catalog.commonCases) {
       expect(cc.name.trim().length, `${cc.key} name`).toBeGreaterThan(2);

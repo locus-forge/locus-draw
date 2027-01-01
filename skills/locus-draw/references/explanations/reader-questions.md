@@ -61,7 +61,8 @@ establishes neither call order nor frequency.
 ## Mechanism
 
 Use this when the reader needs to predict a result. Put two cases side by
-side, hold the starting object fixed and vary one condition.
+side, hold the starting object fixed and vary one condition. For a grouped
+total or window calculation over sample rows, [trace each grouping key to its destination](../diagrams-js/grouped-sums-and-set-overlap.md#trace-a-grouped-sum-from-its-keys).
 
 **Title pattern** — Why [condition] Changes [outcome]
 
@@ -162,7 +163,8 @@ Control order provides no evidence of where the system stores state.
 ## Comparison
 
 Use this to distinguish similar choices. Align both outcomes by the same
-criteria, scale and starting conditions. Include what stays unchanged.
+criteria, scale and starting conditions. Include what stays unchanged. When
+two rates share a numerator across different denominators, [draw each observation once inside two set boundaries](../diagrams-js/grouped-sums-and-set-overlap.md#compare-two-rates-that-share-a-numerator).
 
 **Title pattern** — How [option A] and [option B] Affect [shared object]
 

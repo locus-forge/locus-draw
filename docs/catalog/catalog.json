@@ -4,7 +4,7 @@
   "counts": {
     "categories": 55,
     "jsRoutes": 58,
-    "commonCases": 14,
+    "commonCases": 16,
     "renderers": 2,
     "libraries": 3,
     "customPacks": 5
@@ -2343,6 +2343,31 @@
       ]
     },
     {
+      "key": "countable-set-overlap",
+      "name": "Compare two rates that share a countable numerator",
+      "group": "Common cases",
+      "description": "Draw each observation once inside solid and dashed set boundaries to show why precision and recall divide the same hits by different populations.",
+      "guidePath": "docs/catalog/common-cases/countable-set-overlap.md",
+      "guideAnchor": "",
+      "sourcePath": "skills/locus-draw/assets/common-cases/countable-set-overlap.mjs",
+      "pngPath": "skills/locus-draw/assets/common-cases/countable-set-overlap.png",
+      "scenePath": "skills/locus-draw/assets/common-cases/countable-set-overlap.excalidraw",
+      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/common-cases/countable-set-overlap.mjs\" out/countable-set-overlap",
+      "writesPng": true,
+      "supportsHtmlExport": true,
+      "apiHints": [
+        "inspectSceneQuality",
+        "Scene",
+        "scene.export"
+      ],
+      "tags": [
+        "common-cases",
+        "js",
+        "javascript",
+        "countable-set-overlap"
+      ]
+    },
+    {
       "key": "delivery-receipt",
       "name": "Trace a job and its receipt",
       "group": "Common cases",
@@ -2367,6 +2392,31 @@
         "js",
         "javascript",
         "delivery-receipt"
+      ]
+    },
+    {
+      "key": "grouped-sum-trace",
+      "name": "Trace a grouped sum from its grouping keys",
+      "group": "Common cases",
+      "description": "Follow each row's grouping key cell to its receiving group, separate addends under SUM and keep row identities legible at phone width.",
+      "guidePath": "docs/catalog/common-cases/grouped-sum-trace.md",
+      "guideAnchor": "",
+      "sourcePath": "skills/locus-draw/assets/common-cases/grouped-sum-trace.mjs",
+      "pngPath": "skills/locus-draw/assets/common-cases/grouped-sum-trace.png",
+      "scenePath": "skills/locus-draw/assets/common-cases/grouped-sum-trace.excalidraw",
+      "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/common-cases/grouped-sum-trace.mjs\" out/grouped-sum-trace",
+      "writesPng": true,
+      "supportsHtmlExport": true,
+      "apiHints": [
+        "inspectSceneQuality",
+        "Scene",
+        "scene.export"
+      ],
+      "tags": [
+        "common-cases",
+        "js",
+        "javascript",
+        "grouped-sum-trace"
       ]
     },
     {
