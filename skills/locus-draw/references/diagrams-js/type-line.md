@@ -21,4 +21,17 @@ scene.write("diagram.excalidraw");
 
 ## Limits
 
-Manual composition. Break the Billing line across the missing observation on day 5. Keep Support continuous. Recalculate label positions if the domain changes.
+Manual composition. Scale numeric X intervals proportionally, or space ordered
+categories evenly along X; split each series polyline across `null` missing
+observations (such as Billing on day 5, while Support stays continuous) instead
+of bridging the gap or plotting `0`. Recalculate coordinates when the domain
+changes: measure titles and ticks with `measureText(text, { size, metrics })` so
+a Y-axis unit label clears above the centered top tick label and gridline
+(`topTickY - tickBounds.height / 2 - unitBounds.height - 12`) and an X-axis
+label clears below category ticks (`maxTickBottom + 12`). When placing a
+right-hand per-series summary rail, add one shared column header naming every
+metric in order (for example, `Score / 10 · p95 latency · evaluated`) so leading
+numbers are self-explanatory, size the rail width from the longest measured
+series name or metric row (or wrap names with `textBox`), and stack grouped
+series entries with `layout.column` so long names never collide or clip at
+target viewing width.
