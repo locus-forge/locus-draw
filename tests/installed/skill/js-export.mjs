@@ -116,6 +116,41 @@ const recordedStarted = await readExport(recordedStartedDir);
 assert.deepEqual(recordedStarted.diagnostics, []);
 assert.ok(recordedStarted.scene.elements.some(e => e.type === "text" && e.text.includes("Status: In progress")));
 
+const groupedSource = await readFile(new URL("grouped-sum-trace.mjs", example), "utf8");
+const groupedDefault = await run("grouped-sum-trace", groupedSource);
+assert.deepEqual(groupedDefault.diagnostics, []);
+await access(join(root, "grouped-sum-trace", "scene.svg"));
+assert.ok(groupedDefault.scene.elements.some(e => e.type === "text" && e.text === "90 + 60"));
+assert.ok(groupedDefault.scene.elements.some(e => e.type === "text" && e.text === "150"));
+const groupedChangedDir = join(root, "grouped-sum-changed");
+execFileSync(process.execPath, [
+  fileURLToPath(new URL("grouped-sum-trace.mjs", example)),
+  "--variant",
+  "changedKey",
+  groupedChangedDir,
+], { stdio: "inherit" });
+const groupedChanged = await readExport(groupedChangedDir);
+assert.deepEqual(groupedChanged.diagnostics, []);
+assert.ok(groupedChanged.scene.elements.some(e => e.type === "text" && e.text === "120 + 60"));
+assert.ok(groupedChanged.scene.elements.some(e => e.type === "text" && e.text === "180"));
+
+const overlapSource = await readFile(new URL("countable-set-overlap.mjs", example), "utf8");
+const overlapDefault = await run("countable-set-overlap", overlapSource);
+assert.deepEqual(overlapDefault.diagnostics, []);
+await access(join(root, "countable-set-overlap", "scene.svg"));
+assert.ok(overlapDefault.scene.elements.some(e => e.type === "text" && e.text === "90%"));
+assert.ok(overlapDefault.scene.elements.some(e => e.type === "text" && e.text === "75%"));
+const overlapUnknownDir = join(root, "countable-set-unknown");
+execFileSync(process.execPath, [
+  fileURLToPath(new URL("countable-set-overlap.mjs", example)),
+  "--variant",
+  "missingDenominator",
+  overlapUnknownDir,
+], { stdio: "inherit" });
+const overlapUnknown = await readExport(overlapUnknownDir);
+assert.deepEqual(overlapUnknown.diagnostics, []);
+assert.ok(overlapUnknown.scene.elements.some(e => e.type === "text" && e.text === "Unknown"));
+
 const manual = await run("manual", `
 import { Scene } from "@locus-forge/locus-draw";
 const scene = new Scene();
