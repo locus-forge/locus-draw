@@ -15,6 +15,6 @@ Start with the choice you already know. For the complete workflow, follow
 | Assemble one PNG from several JavaScript files | [Compose a static drawing](diagrams-js/modular-architecture.md#compose-a-static-drawing) |
 | Position elements and connect them | [Layout and routing](diagrams-js/layout.md) · [Compact trees](diagrams-js/tree-authoring.md) · [Callouts](diagrams-js/callouts.md) |
 | Set appearance | [Fonts, cards and connectors](diagrams-js/style.md) |
-| Trace a request | [Sequence](diagrams-js/type-sequence.md) · [One dependency, two calls](diagrams-js/dependency-and-sequence.md#one-dependency-two-calls) |
+| Trace a request | [Sequence](diagrams-js/type-sequence.md) · [One dependency, two calls](diagrams-js/dependency-and-sequence.md#one-dependency-two-calls) · [Recorded workflow runs](diagrams-js/recorded-workflow-routes.md) |
 | Verify editability and geometry | [Inspect a scene](diagrams-js/checks.md) |
 | Share the result | [Scene and PNG](diagrams-js/authoring.md#export-a-scene-and-png) · [Interactive HTML](diagrams-js/authoring.md#export-self-contained-html) · [SVG reuse](diagrams-js/authoring.md#reuse-an-svg-diagram) |
