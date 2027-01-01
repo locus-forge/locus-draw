@@ -127,6 +127,7 @@ describe("diagram catalog generation", () => {
         "horizontal-tree",
         "indented-task-tree",
         "offset-routing",
+        "recorded-workflow-route",
         "review-build",
         "slim-annotated-tree",
         "wbs-task-tree",

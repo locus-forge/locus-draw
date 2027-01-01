@@ -102,6 +102,7 @@ Choose the question your diagram should answer. Each page links to its source, p
 - [Horizontal tree with notes](common-cases/horizontal-tree.md) — Read the hierarchy from left to right. The side notes align with their subjects without widening every card.
 - [Indented task checklist](common-cases/indented-task-tree.md) — Trace task status through indentation, vector glyphs and parent rollups in a narrow column.
 - [Three routes between the same ports](common-cases/offset-routing.md) — Compare a direct diagonal, the default shallow curve and a rounded orthogonal path. Only the path option changes.
+- [Trace a recorded workflow retry and next step](common-cases/recorded-workflow-route.md) — Project an ordered run onto one workflow graph to show retries, unused branches, parallel joins and a selected next step.
 - [Bind two offset cards](common-cases/review-build.md) — Move Review or Build in the editor. The arrow should follow both frames and leave each port with a straight lead.
 - [Slim annotated cards](common-cases/slim-annotated-tree.md) — Use an icon and a second line only where the metadata adds information beyond the title.
 - [Work breakdown with a prerequisite](common-cases/wbs-task-tree.md) — Read the hanging leaves by branch, then follow the cross-branch prerequisite separately from the hierarchy.

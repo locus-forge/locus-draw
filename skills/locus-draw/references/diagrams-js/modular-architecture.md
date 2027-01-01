@@ -90,7 +90,10 @@ lowest tier that solves the task:
     only rare exceptions in a small typed `routeExceptions` map (never maintain
     a duplicate full routing list). Name replaceable workflow entrypoints
     `entry` (never `"start"`, which collides with `id: "start"` edges in
-    global-ID targets like Locus Map).
+    global-ID targets like Locus Map). When the reader needs actual visit order,
+    retry attempts, decision reasons, parallel joins, or `Next` versus a
+    confirmed `In progress` start, project one ordered run record onto the fixed
+    graph using [recorded workflow routes](recorded-workflow-routes.md).
 - **Lean delegation contract (lighter worker models):** when delegating a
   component submodule, give the worker one input data shape, one `place*`
   signature, the fixed expected `ports` keys, and one reproducible verification
