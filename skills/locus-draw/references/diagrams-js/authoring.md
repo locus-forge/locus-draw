@@ -70,6 +70,7 @@ scene.write("orders.excalidraw");
 | A small named graph outside these templates | `diagram.flow(scene, ...)` (alias `graphFlow`) | Measured rows (explicit or auto-split), not a general graph solver. | Editable, **unbound** | Auto-registered (nodes, notes, edges) + `bindingsFromFlow` |
 | A central topic with several branches of tasks or skills | [Roadmap tree](type-roadmap-tree.md) (`layout.roadmapTree`) | Distribute whole branches to the left and right | Curved membership lines | Bound endpoints |
 | One topic read from left to right with foldable branches | [Mind map](type-mind-map.md) (`layout.mindMap`) | Pill columns; one branch port per parent | Curves from the port | Bound endpoints + semantic node IDs with `parentId` |
+| Branching milestones, parallel trials, and merges over time | [Timeline tree](type-timeline-tree.md) (`layout.timelineTree`, or `layout.timeBands` + `layout.dotNode` + `layout.forkList` + `layout.branchCurve`) | Left-to-right graph with `chain`, `list`, and `ladder` branches and optional time bands | Native **bound** headless curves | Node and edge bindings include `summary`, `details`, `tags` and `links` without branch folding |
 | A hierarchy or a long wrapped process | `layout.tree`, `layout.processFlow` | Same tree data; choose reading direction and whether to wrap (`layout.processFlow` requires `iconId` on every node). | Soft connectors | Icon cards auto-bind via `nodeCard` (iconless `layout.tree` pills need explicit bindings); enrich via `withSemanticId`, `bindings`, or `details` |
 | An annotated repository or directory tree | [File tree](type-file-tree.md) (`layout.indentedTree` + `layout.calloutRail`) | Native folder/file glyphs, collapsible `parentId` reflow, and callout cards; use [windowed badges](callouts.md#windowed-walkthrough-with-numbered-badges) for dense trees. | Bound callout leaders by default when anchor has a binding target | Auto-registered (rows + callout areas) + `bindingsFromTree` (`IndentedTreeResult` only) |
 | Domain-specific cards or reusable visual grammars | Explicit JavaScript imports from a `library.json` library + `Scene` + `layout.*` | Portable `PlacedBlock` components, frozen themes, and icon packs. | Native **bound** via `connectRouted(..., { bindings: true })` on valid endpoint frames | `block.withSemanticId(...)` (blocks) or `scene.registerBinding(...)` (new targets) for `parentId`, `breadcrumb`, `kindLabel`, `statusLabel` |
@@ -249,6 +250,9 @@ or rendering inline inside T3 chat without launching Chromium:
 - Collapsible vertical hierarchies (`layout.indentedTree` and stacked swimlanes using `parentId`)
   reflow vertically by default (`foldReflow: "auto"`), shortening spanning spines/frames and `viewBox`
   without distorting horizontal or radial graphs (pass `foldReflow: "none"` to hide in place).
+- Choose `layout: "popover"` for movable, resizable details beside the selection.
+  Expand **Connections** to see related nodes. The default `"stacked"` layout
+  keeps details below the diagram.
 - Use `layout: "split-right"` for master–detail dashboards with a sticky right-hand inspector
   and object search on desktop (automatically stacking below `640px`), `initialSelection` to
   open a default node/edge on load, `headerMeta` for compact monospace source/revision context,

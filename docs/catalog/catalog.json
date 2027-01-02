@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "title": "Locus Draw Diagram Catalog",
   "counts": {
-    "categories": 55,
-    "jsRoutes": 58,
+    "categories": 56,
+    "jsRoutes": 59,
     "commonCases": 16,
     "renderers": 2,
     "libraries": 3,
@@ -791,6 +791,47 @@
             "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/timeline/draw-code.mjs\" timeline.excalidraw",
             "whenToUse": "Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events. Apply schedule and Gantt craft for axis scale and milestone spacing.",
             "limits": "Manual composition. The scale covers March 2–10 only. Assign separate lanes for additional milestones on the same day."
+          }
+        }
+      ]
+    },
+    {
+      "key": "timeline-tree",
+      "name": "Timeline tree",
+      "family": "Work and time",
+      "readerQuestion": "Which parallel experiments or branches split off over time, which ended, and which merged back into the main track? Branching milestones with time bands, parallel lists and bound merges.",
+      "whenToUse": "Which experiments contributed to the release, and which stopped early? Give `layout.timelineTree` the dates, titles and parent IDs. It places each milestone, connects parallel work, and draws a ring at each merge. The example below follows two trials from a common baseline. Only Option A feeds the release. For manual composition, see branching timelines.",
+      "routes": [
+        "js"
+      ],
+      "supportsHtmlExport": true,
+      "primaryPngPath": "skills/locus-draw/assets/types/timeline-tree/draw-code.png",
+      "apiHints": [
+        "layout.timelineTree",
+        "Scene",
+        "scene.toHtml",
+        "scene.write"
+      ],
+      "tags": [
+        "html-svg",
+        "javascript",
+        "js",
+        "timeline-tree",
+        "work-and-time"
+      ],
+      "examples": [
+        {
+          "slug": "timeline-tree",
+          "label": "Timeline tree",
+          "js": {
+            "guidePath": "skills/locus-draw/references/diagrams-js/type-timeline-tree.md",
+            "pagePath": "docs/catalog/types/timeline-tree.md",
+            "sourcePath": "skills/locus-draw/assets/types/timeline-tree/draw-code.mjs",
+            "pngPath": "skills/locus-draw/assets/types/timeline-tree/draw-code.png",
+            "scenePath": "skills/locus-draw/assets/types/timeline-tree/draw-code.excalidraw",
+            "command": "skill_dir=\"$(dirname \"$(node -p 'require.resolve(\"@locus-forge/locus-draw/skill\")')\")\"\nnode \"$skill_dir/assets/types/timeline-tree/draw-code.mjs\" timeline-tree-js.excalidraw",
+            "whenToUse": "Which experiments contributed to the release, and which stopped early? Give `layout.timelineTree` the dates, titles and parent IDs. It places each milestone, connects parallel work, and draws a ring at each merge. The example below follows two trials from a common baseline. Only Option A feeds the release. For manual composition, see branching timelines.",
+            "limits": "Use unique IDs and an acyclic parent graph. Set `axis: { mode: \"none\" }` to show dependencies without dates. In `\"slice\"` mode, column widths follow the text. A gap marker counts skipped days. The width of a band does not measure time. - A `chain` moves right. Use increasing `order` values within a date and the same value on separate branches to align parallel steps. - A `list` stacks parallel rows by `order`. Continuing rows join a shared exit. The smallest row order positions the list within its date. Keep it at least as high as the order of any parent on that date. - A `ladder` joins consecutive rows in sequence. Request `inline: true` on a list or ladder to use the parent lane when space permits. - `laneMode: \"compact\"` reuses free lanes. Use `\"branch\"` for separate lanes. `branchStyle: \"tree\"` fans out on both sides. Use `\"git\"` for a top trunk. Keep `label` short and put the full name in `title`. An optional `sublabel` appears in monospace. Use `status` to mark a node as `accepted`, `done`, `active`, `inconclusive`, `killed` or `planned`. A killed leaf gets a stop mark. For details on click, call `scene.toHtml({ layout: \"popover\" })`. The viewer shows `code` as a badge and uses `kind`, `branch`, `summary`, `details`, `tags` and `links` from each node. Use HTTPS links or local anchors. The HTML export keeps all parents of a merge visible and does not add tree folding."
           }
         }
       ]
@@ -2762,6 +2803,7 @@
         "Enrich existing bindings with `block.withSemanticId({ kind, id, title, role, breadcrumb, kindLabel, statusLabel })`, `details`, or the `bindings` render option (using optional adapters `bindingsFromFlow(...)`, `bindingsFromC4(...)`, and `bindingsFromTree(...)` for `IndentedTreeResult` only); reserve `scene.registerBinding(...)` for new targets that lack an automatic binding (re-registering an existing target emits `HTML_DUPLICATE_BINDING`). `sequence.interaction`, `flow.swimlane`, `flow.band`, and `chart.heatmap` do not ship dedicated `bindingsFrom*` adapters; enrich auto-bound targets directly with `details`, or use custom composition when full edge, lane, or message inspector metadata is required.",
         "Call `scene.renderHtml({ theme, bindings, details, foldReflow })` for `{ artifact, diagnostics }`, `scene.toHtml({ target: \"t3\", layout: \"split-right\", initialSelection, headerMeta, locale })` for an HTML string, or `scene.writeHtml(path, { target: \"t3\" })`.",
         "Collapsible vertical hierarchies (`layout.indentedTree` and stacked swimlanes using `parentId`) reflow vertically by default (`foldReflow: \"auto\"`), shortening spanning spines/frames and `viewBox` without distorting horizontal or radial graphs (pass `foldReflow: \"none\"` to hide in place).",
+        "Choose `layout: \"popover\"` for movable, resizable details beside the selection. Expand Connections to see related nodes. The default `\"stacked\"` layout keeps details below the diagram.",
         "Use `layout: \"split-right\"` for master–detail dashboards with a sticky right-hand inspector and object search on desktop (automatically stacking below `640px`), `initialSelection` to open a default node/edge on load, `headerMeta` for compact monospace source/revision context, and `locale: \"en\" | \"ru\"` to localize viewer controls.",
         "Use `addHatchOverlay(scene, rect, { step, pad, color, strokeWidth, opacity, roughness })` to add deterministic clipped diagonal hatching across settled, archived, or draft cards.",
         "Themes: `\"t3-adaptive\"` (default Light/Dark CSS variables), `\"editorial\"`, and `\"sketch\"` (`sketchPalette: \"adaptive\" | \"paper\"`).",

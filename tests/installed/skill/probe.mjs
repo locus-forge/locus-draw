@@ -98,8 +98,8 @@ assert.ok(main.includes(`(${catalogPath})`), 'Link the complete catalog from the
 const catalog = await readFile(new URL(catalogPath, skill), 'utf8');
 const categoryRows = [...catalog.matchAll(/^\| <a id="([a-z0-9-]+)"><\/a>([^|]+) \| ([^|]+) \| ([^|]+) \|$/gm)];
 const categoryKeys = categoryRows.map(row => row[1]);
-// Diagram Design categories at 1acb877 plus the two-sided roadmap tree and the mind map.
-const expectedKeys = `architecture architecture-delta it-state flowchart sequence state er steps timeline git-graph
+// Diagram Design categories at 1acb877 plus the two-sided roadmap tree, mind map, and timeline tree.
+const expectedKeys = `architecture architecture-delta it-state flowchart sequence state er steps timeline timeline-tree git-graph
 swimlane quadrant radar polar loop nested tree roadmap-tree mind-map file-tree org-chart layers exploded axonometric-plan venn pyramid bar waterfall treemap heatmap line gantt scatter high-level process medallion
 data-flow dp-integration dp-security-matrix sankey fishbone wardley kanban journey service-blueprint deployment dependency
 uml-class story-map db-schema sbgn requirement-traceability event-modeling unit-grid schedule-network`.split(/\s+/);
@@ -191,6 +191,33 @@ for (const file of pages) {
     assert.equal(links.length, labels.length - 1);
     assert.ok(links.every(e => e.startBinding && e.endBinding && !e.startArrowhead && !e.endArrowhead),
       'All roadmap branches have two bound ends and no arrowheads.');
+  }
+  if (slug === 'timeline-tree') {
+    const texts = elements.filter(e => e.type === 'text');
+    const labels = texts.map(e => e.originalText ?? e.text);
+    for (const name of [
+      'Baseline v1', 'BM25 tuning', 'Dense vectors', 'Manual boosts',
+      'Traffic shadow', 'Cross-encoder', 'Merge ranker', 'Release v2',
+    ]) {
+      assert.ok(labels.some(label => label.includes(name)), 'Missing timeline-tree milestone: ' + name);
+    }
+    const findText = title => texts.find(e => (e.originalText ?? e.text).includes(title));
+    assert.ok(
+      findText('Baseline v1').x < findText('BM25 tuning').x &&
+      findText('BM25 tuning').x < findText('Merge ranker').x &&
+      findText('Cross-encoder').x < findText('Merge ranker').x &&
+      findText('Merge ranker').x < findText('Release v2').x,
+      'Milestones advance left to right across time slices.',
+    );
+    assert.ok(
+      findText('BM25 tuning').y < findText('Dense vectors').y &&
+      findText('Dense vectors').y < findText('Manual boosts').y,
+      'Parallel trial rows stack vertically in order.',
+    );
+    const links = elements.filter(e => e.type === 'arrow');
+    assert.equal(links.length, 8, 'Every parent-child relationship in the timeline tree is drawn once.');
+    assert.ok(links.every(e => e.startBinding && e.endBinding && !e.startArrowhead && !e.endArrowhead),
+      'All timeline-tree edges have two bound ends and no arrowheads.');
   }
   if (slug === 'heatmap') {
     const cells = elements.filter(e => /^cell-\d+-\d+$/.test(e.id));
