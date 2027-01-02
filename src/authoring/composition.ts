@@ -193,45 +193,37 @@ export class Composition {
   }
 
   private syncRouteGroups(): void {
-    const updates: Array<{
-      index: number;
-      prevArrow: unknown;
-      prevLabel: unknown;
-      arrow: string[];
-      label?: string[];
-      common: string[];
-    }> = [];
+    const updates: Array<{ index: number; arrow: string[]; label?: string[]; common: string[] }> = [];
     for (let index = 0; index < this.links.length; index++) {
       const common = commonGroups(this.links[index]);
       const prevCommon = this.routeGroups[index] ?? [];
       const route = this.routes[index];
       const arrow = syncGroupIds(route.arrow.groupIds, prevCommon, common);
       const label = route.label ? syncGroupIds(route.label.groupIds, prevCommon, common) : undefined;
-      if (sameIds(prevCommon, common)
-        && Array.isArray(route.arrow.groupIds) && route.arrow.groupIds.length === arrow.length
-        && sameIds(asGroupIds(route.arrow.groupIds), arrow)
-        && (!route.label || (Array.isArray(route.label.groupIds)
-          && route.label.groupIds.length === label!.length
-          && sameIds(asGroupIds(route.label.groupIds), label!)))) {
+      if (sameIds(prevCommon, common) && sameGroupIds(route.arrow.groupIds, arrow)
+        && (!route.label || sameGroupIds(route.label.groupIds, label!))) {
         continue;
       }
-      updates.push({ index, prevArrow: route.arrow.groupIds, prevLabel: route.label?.groupIds, arrow, label, common });
+      updates.push({ index, arrow, label, common });
     }
-    let applied = 0;
+    const rollback: Array<[ElementLike, unknown]> = [];
     try {
-      for (; applied < updates.length; applied++) {
-        const update = updates[applied];
+      for (const update of updates) {
         const route = this.routes[update.index];
+        const prevArrow = route.arrow.groupIds;
         route.arrow.groupIds = update.arrow;
-        if (route.label && update.label) route.label.groupIds = update.label;
+        rollback.push([route.arrow, prevArrow]);
+        if (route.label && update.label) {
+          const prevLabel = route.label.groupIds;
+          route.label.groupIds = update.label;
+          rollback.push([route.label, prevLabel]);
+        }
       }
       for (const update of updates) this.routeGroups[update.index] = update.common;
     } catch (error) {
-      for (let i = applied - 1; i >= 0; i--) {
-        const update = updates[i];
-        const route = this.routes[update.index];
-        route.arrow.groupIds = update.prevArrow;
-        if (route.label) route.label.groupIds = update.prevLabel;
+      for (let i = rollback.length - 1; i >= 0; i--) {
+        const [element, prev] = rollback[i];
+        element.groupIds = prev;
       }
       throw error;
     }
@@ -312,6 +304,10 @@ function commonGroups(link: Link): string[] {
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((id, index) => id === b[index]);
+}
+
+function sameGroupIds(value: unknown, expected: readonly string[]): boolean {
+  return Array.isArray(value) && value.length === expected.length && value.every((id, index) => id === expected[index]);
 }
 
 function syncGroupIds(current: unknown, prevCommon: readonly string[], nextCommon: readonly string[]): string[] {
