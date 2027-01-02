@@ -367,6 +367,9 @@ describe("line-chart label guidance and second-dataset evaluation (T-19)", () =>
     ]);
 
     expect(typeLine).toContain("`null`");
+    expect(typeLine).toContain("`(outerWidth - outerStroke - innerWidth - innerStroke) / 2`");
+    expect(typeLine).toContain('`typeof v === "number" && Number.isFinite(v)`');
+    expect(typeLine).toContain("`values.at(-1)`");
     expect(typeLine).toContain("`measureText(text, { size, metrics })`");
     expect(typeLine).toContain("`topTickY - tickBounds.height / 2 - unitBounds.height - 12`");
     expect(typeLine).toContain("`layout.column`");
@@ -480,6 +483,441 @@ describe("line-chart label guidance and second-dataset evaluation (T-19)", () =>
       expect(diagnostics.checks.renderer).toBe("resvg");
       expect(diagnostics.checks.pngBytes).toBe(pngBytes.length);
       expect(diagnostics.diagnostics).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("distinguishes unequal time intervals, real zero, missing/final slots, and rendered concentric rings without distorting time", async () => {
+    const isFiniteReading = (v: number | null): v is number =>
+      typeof v === "number" && Number.isFinite(v);
+    const days = [0, 1, 5, 8, 12] as const;
+    const series = [
+      {
+        id: "support",
+        name: "Support queue",
+        color: "#B45309",
+        mark: "ellipse" as const,
+        dashed: true,
+        values: [32, 29, 25, 21, 18] as Array<number | null>,
+      },
+      {
+        id: "billing",
+        name: "Billing queue",
+        color: "#284FBB",
+        mark: "rect" as const,
+        dashed: false,
+        values: [12, 14, null, 16, 18] as Array<number | null>,
+      },
+      {
+        id: "audit",
+        name: "Audit queue",
+        color: "#027A66",
+        mark: "diamond" as const,
+        dashed: false,
+        values: [8, 0, 6, 18, null] as Array<number | null>,
+      },
+      {
+        id: "archive",
+        name: "Archive queue",
+        color: "#64748B",
+        mark: "ellipse" as const,
+        dashed: false,
+        values: [null, null, null, null, null] as Array<number | null>,
+      },
+    ];
+
+    type SerializedEl = {
+      id: string;
+      type: string;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      strokeColor: string;
+      backgroundColor?: string;
+      strokeWidth?: number;
+      strokeStyle?: string;
+      fillStyle?: string;
+      text?: string;
+      groupIds?: string[];
+      points?: Array<[number, number]>;
+    };
+
+    const buildQueueTimeScene = (innerStroke: number) => {
+      const scene = new Scene({ style: "handwritten", seed: 73, background: "#FFFFFF" });
+      scene.text(24, 16, "Open tickets over elapsed days", { size: 24, color: "#182536" });
+      const [plotLeft, plotWidth, topTickY, plotHeight] = [64, 480, 92, 240];
+      const baseY = topTickY + plotHeight;
+      const vx = (day: number) => plotLeft + (day / 12) * plotWidth;
+      const vy = (val: number) => baseY - (val / 40) * plotHeight;
+
+      for (const tick of [0, 10, 20, 30, 40]) {
+        scene.text(20, vy(tick) - 8, String(tick), {
+          size: 14,
+          color: "#445467",
+          width: 32,
+          align: "right",
+        });
+        scene.line(
+          [
+            [plotLeft, vy(tick)],
+            [plotLeft + plotWidth, vy(tick)],
+          ],
+          {
+            color: tick === 0 ? "#94A3B8" : "#D8DFE6",
+            strokeWidth: tick === 0 ? 1.4 : 1,
+            roughness: 0,
+            roundness: null,
+          },
+        );
+      }
+      for (const day of days) {
+        scene.line(
+          [
+            [vx(day), baseY],
+            [vx(day), baseY + 6],
+          ],
+          { color: "#94A3B8", strokeWidth: 1.4, roughness: 0, roundness: null },
+        );
+        scene.text(vx(day) - 14, baseY + 10, String(day), {
+          size: 14,
+          color: "#182536",
+          width: 28,
+          align: "center",
+        });
+      }
+      scene.text(plotLeft, baseY + 34, "Elapsed days", {
+        size: 15,
+        color: "#445467",
+        width: plotWidth,
+        align: "center",
+      });
+
+      const finalSlot = (vals: Array<number | null>) => {
+        const last = vals.at(-1) ?? null;
+        return isFiniteReading(last) ? last : null;
+      };
+      const finalTieCounts = new Map<number, number>();
+      for (const s of series) {
+        const fin = finalSlot(s.values);
+        if (fin !== null) finalTieCounts.set(fin, (finalTieCounts.get(fin) ?? 0) + 1);
+      }
+
+      const railX = plotLeft + plotWidth + 68;
+      const blocks = series.map((s) => {
+        const fin = finalSlot(s.values);
+        const valid = s.values.filter(isFiniteReading);
+        const finLabel =
+          fin === null ? "missing" : `${fin}${(finalTieCounts.get(fin) ?? 0) > 1 ? " (tie)" : ""}`;
+        const meanLabel = valid.length
+          ? (valid.reduce((acc, cur) => acc + cur, 0) / valid.length).toFixed(1)
+          : "n/a";
+        const name = textBox(scene, 0, 0, s.name, {
+          width: 170,
+          size: 15,
+          minSize: 14,
+          maxLines: 1,
+          color: s.color,
+          metrics: "handwritten",
+        });
+        const row = scene.text(
+          0,
+          name.bounds.height + 3,
+          `${finLabel} · ${meanLabel} · ${valid.length}/${s.values.length}`,
+          { size: 14, color: "#182536" },
+        );
+        return scene.group([name.element, row]);
+      });
+
+      layout.column(
+        [scene.group([scene.text(0, 0, "Day 12 · Avg · Obs", { size: 14, color: "#445467" })]), ...blocks],
+        { x: railX, y: topTickY, gap: 16, align: "start" },
+      );
+
+      // Polylines split at null without bridging or plotting 0.
+      for (const s of series) {
+        let run: Array<[number, number]> = [];
+        for (let i = 0; i <= days.length; i += 1) {
+          const val = i < days.length ? s.values[i] : null;
+          if (isFiniteReading(val)) {
+            run.push([vx(days[i]), vy(val)]);
+          } else {
+            if (run.length > 1) {
+              scene.line(run, {
+                color: s.color,
+                strokeWidth: 2.5,
+                dashed: s.dashed,
+                roughness: 0,
+                roundness: null,
+              });
+            }
+            run = [];
+          }
+        }
+      }
+
+      // Data-driven point grouping: coincident points on the numeric time axis render concentrically
+      // (hollow white-filled outer square drawn before solid inner dot) at exact (x, y).
+      const pointBuckets = new Map<string, Array<(typeof series)[number]>>();
+      days.forEach((day, idx) => {
+        for (const s of series) {
+          const val = s.values[idx];
+          if (!isFiniteReading(val)) continue;
+          const key = `${day}:${val}`;
+          const bucket = pointBuckets.get(key) ?? [];
+          bucket.push(s);
+          pointBuckets.set(key, bucket);
+        }
+      });
+
+      for (const [key, bucket] of pointBuckets) {
+        const [day, val] = key.split(":").map(Number);
+        const [cx, cy] = [vx(day), vy(val)];
+        if (bucket.length === 1) {
+          const s = bucket[0];
+          const sz = s.mark === "ellipse" ? 8 : 10;
+          Object.assign(
+            scene[s.mark](cx - sz / 2, cy - sz / 2, sz, sz, { color: s.color, strokeWidth: 2 }),
+            {
+              backgroundColor: s.mark === "ellipse" ? s.color : "#FFFFFF",
+              fillStyle: "solid",
+              roughness: 0,
+              roundness: null,
+            },
+          );
+        } else {
+          const hollowOwner = bucket.find((s) => !s.dashed) ?? bucket[0];
+          const filledOwner = bucket.find((s) => s !== hollowOwner) ?? bucket[1];
+          Object.assign(
+            scene.rect(cx - 9, cy - 9, 18, 18, { color: hollowOwner.color, strokeWidth: 2 }),
+            { backgroundColor: "#FFFFFF", fillStyle: "solid", roughness: 0, roundness: null },
+          );
+          Object.assign(
+            scene.ellipse(cx - 3, cy - 3, 6, 6, { color: filledOwner.color, strokeWidth: innerStroke }),
+            { backgroundColor: filledOwner.color, fillStyle: "solid", roughness: 0, roundness: null },
+          );
+        }
+      }
+
+      // Separate staggered leaders to the summary rail only for finite final slots.
+      let leaderRank = 0;
+      series.forEach((s, idx) => {
+        const fin = finalSlot(s.values);
+        if (fin === null) return;
+        const elbowX = vx(12) + 20 + leaderRank * 14;
+        const yOffset = leaderRank === 0 ? -4 : 4;
+        leaderRank += 1;
+        const targetY = blocks[idx].bounds.top + 10;
+        scene.line(
+          [
+            [vx(12) + 12, vy(fin) + yOffset],
+            [elbowX, vy(fin) + yOffset],
+            [elbowX, targetY],
+            [railX - 8, targetY],
+          ],
+          {
+            color: s.color,
+            strokeWidth: 1.5,
+            strokeStyle: "dotted",
+            roughness: 0,
+            roundness: null,
+          },
+        );
+      });
+
+      return scene;
+    };
+
+    const clearGapPerSide = (outer: SerializedEl, inner: SerializedEl) => {
+      expect(typeof outer.strokeWidth).toBe("number");
+      expect(typeof inner.strokeWidth).toBe("number");
+      expect(outer.backgroundColor).toBe("#FFFFFF");
+      expect(outer.fillStyle).toBe("solid");
+      expect(inner.backgroundColor).toBe(inner.strokeColor);
+      expect(inner.fillStyle).toBe("solid");
+      return Math.min(
+        (outer.width - outer.strokeWidth! - inner.width - inner.strokeWidth!) / 2,
+        (outer.height - outer.strokeWidth! - inner.height - inner.strokeWidth!) / 2,
+      );
+    };
+
+    const measureRenderedRing = async (dir: string, scene: Scene, outer: SerializedEl) => {
+      await scene.export(dir, { renderer: "resvg", svg: true });
+      const svg = await readFile(join(dir, "scene.svg"), "utf8");
+      const png = PNG.sync.read(await readFile(join(dir, "scene.png")));
+      const vbMatch = svg.match(/viewBox="([^"]+)"/);
+      expect(vbMatch).not.toBeNull();
+      const [vbX, vbY, vbW, vbH] = vbMatch![1].trim().split(/\s+/).map(Number);
+      const [scaleX, scaleY] = [png.width / vbW, png.height / vbH];
+
+      const rectPaths = [
+        ...svg.matchAll(
+          /<path[^>]*fill="#ffffff"[^>]*stroke="#284fbb"[^>]*d="M\s+([-0-9.]+)\s+([-0-9.]+)\s+L\s+([-0-9.]+)\s+([-0-9.]+)\s+L\s+([-0-9.]+)\s+([-0-9.]+)\s+L\s+([-0-9.]+)\s+([-0-9.]+)\s+Z"/gi,
+        ),
+      ];
+      const outerPath = rectPaths.find(
+        (m) =>
+          Math.abs(Math.abs(Number(m[3]) - Number(m[1])) - outer.width) < 0.5 &&
+          Math.abs(Math.abs(Number(m[6]) - Number(m[2])) - outer.height) < 0.5,
+      );
+      expect(outerPath).toBeDefined();
+      const cx = Math.round((((Number(outerPath![1]) + Number(outerPath![3])) / 2) - vbX) * scaleX);
+      const cy = Math.round((((Number(outerPath![2]) + Number(outerPath![6])) / 2) - vbY) * scaleY);
+
+      const lumaAt = (x: number, y: number) => {
+        const idx = (y * png.width + x) * 4;
+        const a = png.data[idx + 3] / 255;
+        const r = png.data[idx] * a + 255 * (1 - a);
+        const g = png.data[idx + 1] * a + 255 * (1 - a);
+        const b = png.data[idx + 2] * a + 255 * (1 - a);
+        return Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
+      };
+
+      const maxRadius = Math.ceil((outer.width / 2) * scaleX) - 1;
+      const rays = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const;
+      const brightPerRay = rays.map(([dx, dy]) => {
+        let count = 0;
+        for (let r = 2; r <= maxRadius; r += 1) {
+          if (lumaAt(cx + dx * r, cy + dy * r) >= 220) count += 1;
+        }
+        return count;
+      });
+      return { centerLuma: lumaAt(cx, cy), brightPerRay };
+    };
+
+    const dir = await mkdtemp(join(tmpdir(), "line-coincident-probe-"));
+    try {
+      const recommendedScene = buildQueueTimeScene(1.5);
+      const raw = JSON.parse(recommendedScene.toJson()) as { elements: SerializedEl[] };
+      const norm = (s?: string) => String(s ?? "").replace(/\s+/g, " ").trim();
+      const absPts = (el: SerializedEl) =>
+        (el.points ?? []).map(([dx, dy]) => [el.x + dx, el.y + dy] as const);
+
+      const texts = raw.elements.filter((e) => e.type === "text");
+      const lines = raw.elements.filter((e) => e.type === "line");
+      const gridlines = lines
+        .filter((l) => {
+          const p = absPts(l);
+          return p.length === 2 && Math.abs(p[0][1] - p[1][1]) < 0.5 && p[1][0] - p[0][0] >= 300;
+        })
+        .sort((a, b) => a.y - b.y);
+      expect(gridlines).toHaveLength(5);
+      const [gridLeft, gridRight] = [absPts(gridlines[0])[0][0], absPts(gridlines[0])[1][0]];
+      const serializedBaseY = gridlines[gridlines.length - 1].y;
+      const markers = raw.elements.filter(
+        (e) =>
+          ["rectangle", "diamond", "ellipse"].includes(e.type) &&
+          e.x + e.width / 2 <= gridRight + 12,
+      );
+
+      // 1. Proportional unequal time intervals (1:4:3:4) on numeric X axis without horizontal jitter.
+      const supportM = markers
+        .filter((m) => m.strokeColor === "#B45309")
+        .sort((a, b) => a.x - b.x);
+      const sXs = supportM.map((m) => m.x + m.width / 2);
+      expect(supportM).toHaveLength(5);
+      const dx01 = sXs[1] - sXs[0];
+      expect((sXs[2] - sXs[1]) / dx01).toBeCloseTo(4, 3);
+      expect((sXs[3] - sXs[2]) / dx01).toBeCloseTo(3, 3);
+      expect((sXs[4] - sXs[3]) / dx01).toBeCloseTo(4, 3);
+
+      // 2. Interior day-5 null splits Billing; Audit plots real 0 on baseline and omits trailing null day-12 marker & leader; Archive (all null) plots nothing.
+      const billingSegs = lines.filter(
+        (l) =>
+          l.strokeColor === "#284FBB" &&
+          l.strokeStyle !== "dotted" &&
+          absPts(l).every(([px]) => px >= gridLeft - 1 && px <= gridRight + 1),
+      );
+      expect(billingSegs).toHaveLength(2);
+      for (const seg of billingSegs) {
+        const xs = absPts(seg).map(([px]) => px);
+        expect(Math.min(...xs) < sXs[2] && Math.max(...xs) > sXs[2]).toBe(false);
+      }
+
+      const billingM = markers
+        .filter((m) => m.strokeColor === "#284FBB")
+        .sort((a, b) => a.x - b.x);
+      const auditM = markers
+        .filter((m) => m.strokeColor === "#027A66")
+        .sort((a, b) => a.x - b.x);
+      const archiveM = markers.filter((m) => m.strokeColor === "#64748B");
+      expect(billingM).toHaveLength(4);
+      expect(billingM.some((m) => Math.abs(m.x + m.width / 2 - sXs[2]) < 10)).toBe(false);
+      expect(auditM).toHaveLength(4);
+      expect(auditM[1].x + auditM[1].width / 2).toBeCloseTo(sXs[1], 2);
+      expect(auditM[1].y + auditM[1].height / 2).toBeCloseTo(serializedBaseY, 2);
+      expect(auditM.some((m) => Math.abs(m.x + m.width / 2 - sXs[4]) < 10)).toBe(false);
+      expect(archiveM).toHaveLength(0);
+
+      // 3. Separate non-colinear leaders exist only for the two finite final-slot series.
+      const leaders = lines.filter((l) => l.strokeStyle === "dotted");
+      expect(leaders).toHaveLength(2);
+      expect(leaders.some((l) => ["#027A66", "#64748B"].includes(l.strokeColor))).toBe(false);
+      const leaderElbowXs = leaders.map((l) => absPts(l)[1][0]);
+      expect(Math.abs(leaderElbowXs[0] - leaderElbowXs[1])).toBeGreaterThanOrEqual(10);
+
+      // 4. Stroke-adjusted concentric clear gap (4.25 px at strokes 2 & 1.5; 3.5 px at inner stroke 3) + real rendered PNG white ring.
+      const [outer, inner] = [billingM[billingM.length - 1], supportM[supportM.length - 1]];
+      expect(outer.x + outer.width / 2).toBeCloseTo(inner.x + inner.width / 2, 3);
+      expect(outer.y + outer.height / 2).toBeCloseTo(inner.y + inner.height / 2, 3);
+      expect(raw.elements.indexOf(outer)).toBeLessThan(raw.elements.indexOf(inner));
+      expect(clearGapPerSide(outer, inner)).toBeCloseTo(4.25, 3);
+      expect(clearGapPerSide(outer, inner)).toBeGreaterThanOrEqual(4);
+
+      const narrowerScene = buildQueueTimeScene(3);
+      const narrowerRaw = JSON.parse(narrowerScene.toJson()) as { elements: SerializedEl[] };
+      const vOuter = narrowerRaw.elements.find(
+        (e) => e.type === "rectangle" && e.width === 18 && e.strokeColor === "#284FBB",
+      )!;
+      const vInner = narrowerRaw.elements.find(
+        (e) => e.type === "ellipse" && e.width === 6 && e.strokeColor === "#B45309",
+      )!;
+      expect(clearGapPerSide(vOuter, vInner)).toBeCloseTo(3.5, 3);
+      expect(clearGapPerSide(vOuter, vInner)).toBeLessThan(4);
+
+      const renderedRecommended = await measureRenderedRing(
+        join(dir, "recommended"),
+        recommendedScene,
+        outer,
+      );
+      const renderedNarrower = await measureRenderedRing(
+        join(dir, "narrower"),
+        narrowerScene,
+        vOuter,
+      );
+      expect(renderedRecommended.centerLuma).toBeLessThan(140);
+      expect(Math.min(...renderedRecommended.brightPerRay)).toBeGreaterThanOrEqual(3);
+      expect(
+        renderedRecommended.brightPerRay.reduce((a, b) => a + b, 0),
+      ).toBeGreaterThan(renderedNarrower.brightPerRay.reduce((a, b) => a + b, 0));
+
+      // 5. Summary rows reflect values.at(-1), real 0 in Audit's mean (8.0), and n/a for all-null Archive without NaN.
+      expect(texts.some((t) => /\b(NaN|undefined|null|-0\.0)\b/.test(norm(t.text)))).toBe(false);
+      for (const [label, expected] of Object.entries({
+        "Support queue": "18 (tie) · 25.0 · 5/5",
+        "Billing queue": "18 (tie) · 15.0 · 4/5",
+        "Audit queue": "missing · 8.0 · 4/5",
+        "Archive queue": "missing · n/a · 0/5",
+      })) {
+        const nameEl = texts.find((t) => norm(t.text) === label)!;
+        const gids = new Set(nameEl.groupIds ?? []);
+        const metricRow = texts.find(
+          (t) => t.id !== nameEl.id && (t.groupIds ?? []).some((g) => gids.has(g)),
+        );
+        expect(norm(metricRow?.text)).toBe(expected);
+      }
+
+      const quality = inspectSceneQuality(recommendedScene, {
+        targetDisplayWidth: 960,
+        reportFitOverflow: true,
+      });
+      expect(quality.ok, JSON.stringify(quality.findings)).toBe(true);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
