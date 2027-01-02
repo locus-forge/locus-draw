@@ -584,4 +584,522 @@ describe("timelineTree composition", () => {
     expect(result.nodes.b.center[0]).toBeLessThan(result.nodes.c.center[0]);
     assertCleanTimelineScene(scene, result);
   });
+
+  it("isolates two side-by-side timeline trees with distinct node IDs and shared branch IDs in serialized JSON and popover HTML, and rejects colliding node IDs before mutating the scene", () => {
+    interface SerializedPopoverObject {
+      title: string;
+      code?: string;
+      summary?: string;
+      details?: string;
+      breadcrumb?: string[];
+      tags?: string[];
+      links?: Array<{ label: string; href: string }>;
+    }
+    const parsePopoverData = (html: string) => {
+      const match = /<script type="application\/json" class="ld-data">([\s\S]*?)<\/script>/.exec(html);
+      expect(match).toBeTruthy();
+      return JSON.parse(match![1]) as {
+        objects: Record<string, SerializedPopoverObject>;
+        adjacency: Record<string, string[]>;
+      };
+    };
+    const extractHitKeys = (html: string): Set<string> =>
+      new Set([...html.matchAll(/data-locus-hit="([^"]+)"/g)].map((m) => m[1]));
+
+    const sharedBranches: TimelineTreeSpec["branches"] = [
+      { id: "main", label: "Main", color: "#2563eb", style: "chain" },
+      { id: "trials", label: "Trials", color: "#0f766e", style: "list" },
+    ];
+
+    // 1. Distinct node IDs across two side-by-side timeline trees (reusing branch IDs) stay isolated in serialized Excalidraw JSON and popover HTML.
+    const distinctScene = new Scene({ seed: 10 });
+    const alpha = layout.timelineTree(distinctScene, {
+      branches: sharedBranches,
+      nodes: [
+        {
+          id: "alpha-start",
+          title: "Alpha Baseline",
+          branch: "main",
+          code: "A-1",
+          summary: "Alpha baseline run",
+          details: "Recorded initial baseline.",
+          tags: ["alpha"],
+          links: [{ label: "Spec", href: "#alpha-spec" }],
+          time: "2026-04-01",
+        },
+        {
+          id: "alpha-opt",
+          title: "Alpha Option",
+          branch: "trials",
+          code: "A-2",
+          summary: "Alpha candidate",
+          details: "Tested batch index.",
+          time: "2026-04-02",
+          parents: ["alpha-start"],
+          status: "accepted",
+        },
+        {
+          id: "alpha-ship",
+          title: "Alpha Release",
+          branch: "main",
+          code: "A-3",
+          summary: "Alpha release",
+          time: "2026-04-04",
+          parents: ["alpha-start", "alpha-opt"],
+          status: "active",
+        },
+      ],
+    });
+    const beta = layout.timelineTree(distinctScene, {
+      branches: sharedBranches,
+      nodes: [
+        {
+          id: "beta-start",
+          title: "Beta Baseline",
+          branch: "main",
+          code: "B-1",
+          summary: "Beta baseline run",
+          details: "Recorded second baseline.",
+          tags: ["beta"],
+          links: [{ label: "Notes", href: "#beta-notes" }],
+          time: "2026-05-01",
+        },
+        {
+          id: "beta-opt",
+          title: "Beta Option",
+          branch: "trials",
+          code: "B-2",
+          summary: "Beta candidate",
+          details: "Tested query cache.",
+          time: "2026-05-02",
+          parents: ["beta-start"],
+          status: "accepted",
+        },
+        {
+          id: "beta-ship",
+          title: "Beta Release",
+          branch: "main",
+          code: "B-3",
+          summary: "Beta release",
+          time: "2026-05-04",
+          parents: ["beta-start", "beta-opt"],
+          status: "active",
+        },
+      ],
+    });
+    beta.block.translated(Math.ceil(alpha.block.bounds.right) + 80, 0);
+
+    expect(alpha.block.bounds.right).toBeLessThan(beta.block.bounds.left);
+    assertSerializedNativeBindings(distinctScene, true);
+    const serializedJson = JSON.parse(distinctScene.toJson()) as { elements: ElementLike[] };
+    const serializedTexts = serializedJson.elements
+      .filter((el) => el.type === "text" && el.isDeleted === false)
+      .map((el) => String(el.text ?? ""));
+    for (const title of [
+      "Alpha Baseline",
+      "Alpha Option",
+      "Alpha Release",
+      "Beta Baseline",
+      "Beta Option",
+      "Beta Release",
+    ]) {
+      expect(serializedTexts).toContain(title);
+    }
+
+    expect(distinctScene.renderHtml({ layout: "popover" }).diagnostics).toEqual([]);
+    const distinctHtml = distinctScene.toHtml({ layout: "popover" });
+    const distinctHits = extractHitKeys(distinctHtml);
+    const distinctData = parsePopoverData(distinctHtml);
+
+    for (const key of [
+      "node:alpha-start",
+      "node:alpha-opt",
+      "node:alpha-ship",
+      "node:beta-start",
+      "node:beta-opt",
+      "node:beta-ship",
+    ]) {
+      expect(distinctHits.has(key)).toBe(true);
+    }
+    expect(distinctData.objects["node:alpha-start"]).toMatchObject({
+      title: "Alpha Baseline",
+      code: "A-1",
+      summary: "Alpha baseline run",
+      details: "Recorded initial baseline.",
+      tags: ["alpha"],
+      links: [{ label: "Spec", href: "#alpha-spec" }],
+      breadcrumb: ["Main"],
+    });
+    expect(distinctData.objects["node:beta-start"]).toMatchObject({
+      title: "Beta Baseline",
+      code: "B-1",
+      summary: "Beta baseline run",
+      details: "Recorded second baseline.",
+      tags: ["beta"],
+      links: [{ label: "Notes", href: "#beta-notes" }],
+      breadcrumb: ["Main"],
+    });
+    expect(distinctData.objects["node:alpha-opt"]).toMatchObject({
+      title: "Alpha Option",
+      code: "A-2",
+      summary: "Alpha candidate",
+      breadcrumb: ["Trials"],
+    });
+    expect(distinctData.objects["node:beta-opt"]).toMatchObject({
+      title: "Beta Option",
+      code: "B-2",
+      summary: "Beta candidate",
+      breadcrumb: ["Trials"],
+    });
+    for (const alphaKey of ["node:alpha-start", "node:alpha-opt", "node:alpha-ship"]) {
+      expect(distinctData.adjacency[alphaKey].every((neighbor) => !neighbor.includes("beta-"))).toBe(true);
+    }
+    for (const betaKey of ["node:beta-start", "node:beta-opt", "node:beta-ship"]) {
+      expect(distinctData.adjacency[betaKey].every((neighbor) => !neighbor.includes("alpha-"))).toBe(true);
+    }
+
+    // 2. Duplicate node IDs across two trees in one Scene throw before mutating elements, bindings, JSON, or HTML export.
+    const collidingScene = new Scene({ seed: 10 });
+    layout.timelineTree(collidingScene, {
+      branches: sharedBranches,
+      nodes: [
+        { id: "start", title: "Alpha Baseline", branch: "main", code: "A-1", summary: "Alpha start", time: "2026-04-01" },
+        { id: "opt", title: "Alpha Option", branch: "trials", code: "A-2", summary: "Alpha trial", time: "2026-04-02", parents: ["start"] },
+        { id: "ship", title: "Alpha Release", branch: "main", code: "A-3", summary: "Alpha release", time: "2026-04-04", parents: ["start", "opt"] },
+      ],
+    });
+    const elementsBefore = collidingScene.elements.length;
+    const bindingsBefore = structuredClone(collidingScene.getBindings());
+    const jsonBefore = collidingScene.toJson();
+    const htmlBefore = collidingScene.toHtml({ layout: "popover" });
+
+    expect(() =>
+      layout.timelineTree(collidingScene, {
+        branches: sharedBranches,
+        nodes: [
+          { id: "start", title: "Beta Baseline", branch: "main", code: "B-1", summary: "Beta start", time: "2026-05-01" },
+          { id: "opt", title: "Beta Option", branch: "trials", code: "B-2", summary: "Beta trial", time: "2026-05-02", parents: ["start"] },
+          { id: "beta-only", title: "Beta Followup", branch: "main", code: "B-3", summary: "Beta followup", time: "2026-05-04", parents: ["start", "opt"] },
+        ],
+      }),
+    ).toThrow(/Timeline node id already exists in scene.*"start", "opt"/);
+
+    expect(collidingScene.elements).toHaveLength(elementsBefore);
+    expect(collidingScene.getBindings()).toEqual(bindingsBefore);
+    expect(collidingScene.toJson()).toBe(jsonBefore);
+    expect(collidingScene.renderHtml({ layout: "popover" }).diagnostics).toEqual([]);
+    const htmlAfter = collidingScene.toHtml({ layout: "popover" });
+    expect(htmlAfter).toBe(htmlBefore);
+    const cleanData = parsePopoverData(htmlAfter);
+    expect(cleanData.objects["node:beta-only"]).toBeUndefined();
+    expect(cleanData.adjacency["node:start"]).not.toContain("node:beta-only");
+    expect(cleanData.adjacency["node:opt"]).not.toContain("node:beta-only");
+
+    // 3. Duplicate node ID within a single tree still rejects before mutating the scene.
+    expect(() =>
+      layout.timelineTree(collidingScene, {
+        nodes: [
+          { id: "dup", title: "First", time: "2026-06-01" },
+          { id: "dup", title: "Second", time: "2026-06-02" },
+        ],
+      }),
+    ).toThrow('Duplicate node id "dup".');
+    expect(collidingScene.elements).toHaveLength(elementsBefore);
+    expect(collidingScene.getBindings()).toEqual(bindingsBefore);
+    expect(collidingScene.toJson()).toBe(jsonBefore);
+  });
+
+  it.each(["binding", "block"] as const)("rejects an existing %s node before modifying the scene", (kind) => {
+    const scene = new Scene({ seed: 10 });
+    const dot = scene.ellipse(10, 10, 10, 10);
+    const target = { kind: "node", id: "saved" } as const;
+    if (kind === "binding") {
+      scene.registerBinding({ target, title: "Saved", elementIds: [String(dot.id)] });
+    } else {
+      scene.group([dot]).withSemanticId({ ...target, title: "Saved" });
+    }
+    const initialJson = scene.toJson();
+    const initialHtml = scene.toHtml({ layout: "popover" });
+    const initialBindings = structuredClone(scene.getBindings());
+    expect(() =>
+      layout.timelineTree(scene, {
+        nodes: [
+          { id: "new-node", title: "New", time: "2026-04-02" },
+          { id: "saved", title: "Reused", time: "2026-04-03", parents: ["new-node"] },
+        ],
+      }),
+    ).toThrow(/Timeline node id already exists in scene.*"saved"/);
+    expect(scene.toJson()).toBe(initialJson);
+    expect(scene.toHtml({ layout: "popover" })).toBe(initialHtml);
+    expect(scene.getBindings()).toEqual(initialBindings);
+  });
+
+  it("keeps node IDs distinct from area, edge, and branch IDs in serialized HTML", () => {
+    const scene = new Scene({ seed: 10 });
+    const areaShape = scene.ellipse(10, 10, 10, 10);
+    scene.group([areaShape]).withSemanticId({ kind: "area", id: "shared", title: "Group" });
+    const edgeShape = scene.ellipse(30, 10, 10, 10);
+    scene.registerBinding({ target: { kind: "edge", id: "shared" }, title: "Link", elementIds: [String(edgeShape.id)] });
+    layout.timelineTree(scene, {
+      branches: [{ id: "shared", label: "Track", style: "chain", color: "#2563eb" }],
+      nodes: [{ id: "shared", title: "Stage", code: "S-1", summary: "Shared ID in node namespace", time: "2026-04-02", branch: "shared" }],
+    });
+    const { diagnostics } = scene.renderHtml({ layout: "popover" });
+    expect(diagnostics).toEqual([]);
+    const html = scene.toHtml({ layout: "popover" });
+    const match = /<script type="application\/json" class="ld-data">([\s\S]*?)<\/script>/.exec(html);
+    expect(match).toBeTruthy();
+    const parsed = JSON.parse(match![1]) as {
+      objects: Record<string, { title: string; code?: string; summary?: string; breadcrumb?: string[] }>;
+    };
+    expect(parsed.objects["node:shared"]).toMatchObject({
+      title: "Stage",
+      code: "S-1",
+      summary: "Shared ID in node namespace",
+      breadcrumb: ["Track"],
+    });
+    expect(parsed.objects["area:shared"].title).toBe("Group");
+    expect(parsed.objects["edge:shared"].title).toBe("Link");
+  });
+
+  it("scans occupied edges once per timelineTree or ladder forkList while observing key changes and keeping distinct HTML hit areas", () => {
+    const scene = new Scene({ target: "t3-html", seed: 10 });
+    for (let i = 0; i < 6; i += 1) {
+      const bg = scene.rect(20 + i * 30, 500, 24, 18);
+      scene.group([bg]).withBindingTarget(bg).withSemanticId({ kind: "node", id: `bg-${i}`, title: `BG ${i}` });
+    }
+
+    const renamedLine = scene.line([[20, 320], [180, 320]]);
+    const renamedBlock = scene.group([renamedLine]).withBindingTarget(renamedLine).withSemanticId({
+      kind: "edge",
+      id: "old--edge",
+      title: "Original Edge Key",
+    });
+    const sceneLadderLine = scene.line([[20, 350], [180, 350]]);
+    scene.registerBinding({
+      target: { kind: "edge", id: "step1--step2" },
+      title: "Pre-existing Scene Ladder Edge",
+      elementIds: [String(sceneLadderLine.id)],
+      anchorId: String(sceneLadderLine.id),
+    });
+    const legendLine = scene.line([[20, 380], [180, 380]]);
+    scene.group([legendLine]).withBindingTarget(legendLine).withSemanticId({
+      kind: "edge",
+      id: "a--b--c",
+      title: "Legend a--b--c",
+    });
+
+    // Rename old--edge -> c--d before building the tree.
+    renamedBlock.withSemanticId({
+      kind: "edge",
+      id: "c--d",
+      title: "Renamed Block Edge",
+      content: { summary: "Renamed before tree" },
+    });
+
+    function measureScans<T>(run: () => T): { result: T; elementPasses: number; elementVisits: number; bindingReads: number } {
+      let elementPasses = 0;
+      let elementVisits = 0;
+      let bindingReads = 0;
+      const rawElements = scene.elements;
+      scene.elements = new Proxy(rawElements, {
+        get(target, prop, receiver) {
+          if (prop === Symbol.iterator) {
+            return function* () {
+              elementPasses += 1;
+              for (const item of target) {
+                elementVisits += 1;
+                yield item;
+              }
+            };
+          }
+          return Reflect.get(target, prop, receiver);
+        },
+      });
+      const rawGetBindings = scene.getBindings.bind(scene);
+      scene.getBindings = () => {
+        bindingReads += 1;
+        return rawGetBindings();
+      };
+      try {
+        return { result: run(), elementPasses, elementVisits, bindingReads };
+      } finally {
+        scene.elements = rawElements;
+        scene.getBindings = rawGetBindings;
+      }
+    }
+
+    const elementsBeforeTree = scene.elements.length;
+    const treeScan = measureScans(() =>
+      layout.timelineTree(scene, {
+        branches: [
+          { id: "main", label: "Main", style: "chain", lane: 0 },
+          { id: "steps", label: "Steps", style: "ladder", lane: 1 },
+        ],
+        nodes: [
+          { id: "a--b", branch: "main", title: "AB", time: "2026-04-01" },
+          { id: "c", branch: "main", title: "C", time: "2026-04-02", parents: ["a--b"] },
+          { id: "a", branch: "main", title: "A", time: "2026-04-03", parents: ["c"] },
+          { id: "b--c", branch: "main", title: "BC", time: "2026-04-04", parents: ["a"] },
+          { id: "d", branch: "main", title: "D", time: "2026-04-05", parents: ["c"] },
+          { id: "step1", branch: "steps", title: "Step 1", time: "2026-04-03", parents: ["c"] },
+          { id: "step2", branch: "steps", title: "Step 2", time: "2026-04-03", parents: ["step1"] },
+          { id: "step3", branch: "steps", title: "Step 3", time: "2026-04-03", parents: ["step2"] },
+        ],
+      }),
+    );
+    expect(treeScan.elementPasses).toBe(1);
+    expect(treeScan.elementVisits).toBe(elementsBeforeTree);
+    expect(treeScan.bindingReads).toBe(1);
+
+    const elementsBeforeLadder = scene.elements.length;
+    const ladderScan = measureScans(() =>
+      layout.forkList(
+        scene,
+        [60, 560],
+        [
+          { id: "l-a--b", label: "Step AB", status: "done" },
+          { id: "c-step", label: "Step C", status: "done" },
+          { id: "l-a", label: "Step A", status: "done" },
+          { id: "b--c-step", label: "Step BC", status: "done" },
+        ],
+        { style: "ladder", connected: true },
+      ),
+    );
+    expect(ladderScan.elementPasses).toBe(1);
+    expect(ladderScan.elementVisits).toBe(elementsBeforeLadder);
+    expect(ladderScan.bindingReads).toBe(1);
+
+    const listElementsBefore = scene.elements.length;
+    const listScan = measureScans(() =>
+      layout.forkList(
+        scene,
+        [320, 560],
+        [
+          { id: "list-1", label: "L1", status: "done" },
+          { id: "list-2", label: "L2", status: "done" },
+        ],
+        { style: "list", connected: true },
+      ),
+    );
+    expect(listScan.elementPasses).toBe(0);
+    expect(listScan.elementVisits).toBe(0);
+    expect(listScan.bindingReads).toBe(0);
+    expect(scene.elements.length).toBeGreaterThan(listElementsBefore);
+
+    // Standalone ladder forkList with two distinct pairs generating the same occupied base ID ("a--b--c").
+    const standaloneLadderScene = new Scene({ target: "t3-html", seed: 11 });
+    const standaloneLegend = standaloneLadderScene.line([[0, 300], [100, 300]]);
+    standaloneLadderScene.group([standaloneLegend]).withSemanticId({ kind: "edge", id: "a--b--c", title: "Legend" });
+    layout.forkList(
+      standaloneLadderScene,
+      [60, 80],
+      [
+        { id: "a--b", label: "Build", status: "done" },
+        { id: "c", label: "Check", status: "done" },
+        { id: "a", label: "Review", status: "done" },
+        { id: "b--c", label: "Ship", status: "done" },
+      ],
+      { style: "ladder", connected: true },
+    );
+    expect(standaloneLadderScene.renderHtml({ layout: "popover" }).diagnostics).toEqual([]);
+    const standaloneHtml = standaloneLadderScene.toHtml({ layout: "popover" });
+    const standaloneData = JSON.parse(/<script type="application\/json" class="ld-data">([\s\S]*?)<\/script>/.exec(standaloneHtml)![1]) as {
+      objects: Record<string, { title: string }>;
+      adjacency: Record<string, string[]>;
+      edgeEndpoints: Record<string, [string, string]>;
+    };
+    const standaloneHits = [...standaloneHtml.matchAll(/data-locus-hit="([^"]+)"/g)].map((m) => m[1]);
+    const standaloneFallbacks = Object.keys(standaloneData.edgeEndpoints).filter((k) => k.startsWith("edge:a--b--c-"));
+    expect(standaloneData.objects["edge:a--b--c"]?.title).toBe("Legend");
+    expect(standaloneFallbacks).toHaveLength(2);
+    expect(standaloneHits).toEqual(expect.arrayContaining(["edge:a--b--c", ...standaloneFallbacks]));
+    expect(standaloneFallbacks.map((k) => standaloneData.edgeEndpoints[k]).sort()).toEqual([
+      ["node:a", "node:b--c"],
+      ["node:a--b", "node:c"],
+    ]);
+
+    // Vacated old--edge is reused by standalone branchCurve, and an external key change between standalone curves is observed.
+    const oldFrom = layout.dotNode(scene, [20, 720], { id: "old", title: "Old" });
+    const oldTo = layout.dotNode(scene, [180, 720], { id: "edge", title: "Edge" });
+    layout.branchCurve(scene, oldFrom, oldTo, { kind: "straight" });
+    const repeatOld = layout.branchCurve(scene, oldFrom, oldTo, { kind: "fork" });
+
+    const midLine = scene.line([[240, 720], [360, 720]]);
+    const midBlock = scene.group([midLine]).withBindingTarget(midLine).withSemanticId({
+      kind: "edge",
+      id: "temp--key",
+      title: "Temporary Mid Edge",
+    });
+    const m1 = layout.dotNode(scene, [240, 760], { id: "m1", title: "M1" });
+    const m2 = layout.dotNode(scene, [360, 760], { id: "m2", title: "M2" });
+    midBlock.withSemanticId({
+      kind: "edge",
+      id: "m1--m2",
+      title: "Renamed Between Curves",
+    });
+    const midCurve = layout.branchCurve(scene, m1, m2, { kind: "straight" });
+
+    expect(scene.renderHtml({ layout: "popover" }).diagnostics).toEqual([]);
+    const html = scene.toHtml({ layout: "popover" });
+    expect(scene.toHtml({ layout: "popover" })).toBe(html);
+    const data = JSON.parse(/<script type="application\/json" class="ld-data">([\s\S]*?)<\/script>/.exec(html)![1]) as {
+      objects: Record<string, { title: string; summary?: string }>;
+      adjacency: Record<string, string[]>;
+      edgeEndpoints: Record<string, [string, string]>;
+    };
+    const hits = [...html.matchAll(/data-locus-hit="([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(hits).size).toBe(hits.length);
+
+    const tree = treeScan.result;
+    const findTreeEdge = (fromId: string, toId: string) =>
+      tree.edges.find(
+        (edge) =>
+          (edge.arrow.startBinding as { elementId?: string } | null)?.elementId === tree.nodes[fromId].bindingTarget?.id
+          && (edge.arrow.endBinding as { elementId?: string } | null)?.elementId === tree.nodes[toId].bindingTarget?.id,
+      )!;
+    const cdFallback = `edge:c--d-${String(findTreeEdge("c", "d").arrow.id)}`;
+    const ladderFallback = `edge:step1--step2-${String(findTreeEdge("step1", "step2").arrow.id)}`;
+    const abToCFallback = `edge:a--b--c-${String(findTreeEdge("a--b", "c").arrow.id)}`;
+    const aToBcFallback = `edge:a--b--c-${String(findTreeEdge("a", "b--c").arrow.id)}`;
+    const repeatOldFallback = `edge:old--edge-${String(repeatOld.arrow.id)}`;
+    const midFallback = `edge:m1--m2-${String(midCurve.arrow.id)}`;
+
+    expect(abToCFallback).not.toBe(aToBcFallback);
+    expect(data.objects["edge:c--d"]).toMatchObject({ title: "Renamed Block Edge", summary: "Renamed before tree" });
+    expect(data.objects[cdFallback]?.title).toBe("c → d");
+    expect(data.objects["edge:step1--step2"]?.title).toBe("Pre-existing Scene Ladder Edge");
+    expect(data.objects[ladderFallback]?.title).toBe("step1 → step2");
+    expect(data.objects["edge:step2--step3"]?.title).toBe("step2 → step3");
+    expect(data.objects["edge:a--b--c"]?.title).toBe("Legend a--b--c");
+    expect(data.objects[abToCFallback]?.title).toBe("a--b → c");
+    expect(data.objects[aToBcFallback]?.title).toBe("a → b--c");
+    expect(data.objects["edge:old--edge"]?.title).toBe("old → edge");
+    expect(data.objects[repeatOldFallback]?.title).toBe("old → edge");
+    expect(data.objects["edge:m1--m2"]?.title).toBe("Renamed Between Curves");
+    expect(data.objects[midFallback]?.title).toBe("m1 → m2");
+
+    for (const key of [
+      "edge:c--d",
+      cdFallback,
+      "edge:step1--step2",
+      ladderFallback,
+      "edge:step2--step3",
+      "edge:a--b--c",
+      abToCFallback,
+      aToBcFallback,
+      "edge:old--edge",
+      repeatOldFallback,
+      "edge:m1--m2",
+      midFallback,
+    ]) {
+      expect(hits).toContain(key);
+    }
+    expect(data.adjacency["edge:c--d"]).toEqual([]);
+    expect(data.edgeEndpoints[cdFallback]).toEqual(["node:c", "node:d"]);
+    expect(data.adjacency["node:c"]).toEqual(expect.arrayContaining([cdFallback, "node:d"]));
+    expect(data.adjacency["node:step1"]).toEqual(expect.arrayContaining([ladderFallback, "node:step2"]));
+    expect(data.edgeEndpoints[abToCFallback]).toEqual(["node:a--b", "node:c"]);
+    expect(data.edgeEndpoints[aToBcFallback]).toEqual(["node:a", "node:b--c"]);
+  });
 });
