@@ -1323,6 +1323,39 @@ export function inspectEditorialHatchPair(model: DrawingModel, part: ProtectedPa
   return true;
 }
 
+/** Check that no foreign non-deleted element claims the protected page group. */
+export function inspectProtectedPageGroup(
+  model: DrawingModel,
+  elements: ElementList,
+  expected: ReadonlyMap<string, ProtectedPart>,
+  report: ElementReporter,
+) {
+  if (!isDiagramPresentationProfile(model.presentationProfile) || !model.page) return;
+  const groupId = pageGroupId(model);
+  for (const element of elements) {
+    if (element.isDeleted || !Array.isArray(element.groupIds)) continue;
+    if (element.groupIds.includes(groupId) && expected.get(element.id)?.groupId !== groupId) {
+      report('PAGE_GROUP_CHANGED', element, 'Protected page and area groups may contain only their declared parts.');
+    }
+  }
+}
+
+/** Check canonical type, sole group, bindings, and finite unrotated geometry for one page part. */
+export function inspectProtectedPagePart(
+  part: ProtectedPart,
+  element: SceneElementView,
+  report: ElementReporter,
+) {
+  if (element.type !== part.type || !Array.isArray(element.groupIds) || element.groupIds.length !== 1 || element.groupIds[0] !== part.groupId
+    || element.containerId || element.startBinding || element.endBinding
+    || (element.boundElements != null && (!Array.isArray(element.boundElements) || element.boundElements.length > 0))) {
+    report('PAGE_PART_CHANGED', element, 'Page parts must keep their type, sole canonical group, and remain unbound.');
+  }
+  if (!(['x', 'y', 'width', 'height', 'angle'] as const).every(key => Number.isFinite(element[key])) || element.width! < 0 || element.height! < 0 || element.angle !== 0) {
+    report('INVALID_PAGE_GEOMETRY', element, 'Page geometry must remain finite and unrotated.');
+  }
+}
+
 /** Protected page copy/samples keep canonical identity and grouping while the whole group may move. */
 export function inspectPageScene(model: DrawingModel, elements: ElementList, report: ElementReporter,
   options: { baselineElements?: ElementList; budget?: WorkBudget } = {}) {
@@ -1331,18 +1364,11 @@ export function inspectPageScene(model: DrawingModel, elements: ElementList, rep
     ? createWorkBudget('inspection') : requireWorkBudget(options.budget);
   const expected = pageSceneParts(model), byId = new Map(elements.map(element => [element.id, element]));
   if (!isDiagramPresentationProfile(model.presentationProfile) || !model.page) return expected;
-  const protectedGroups = new Set([pageGroupId(model)]);
-  for (const element of elements.filter(item => !item.isDeleted)) for (const groupId of element.groupIds ?? []) {
-    if (protectedGroups.has(groupId) && expected.get(element.id)?.groupId !== groupId) report('PAGE_GROUP_CHANGED', element, 'Protected page and area groups may contain only their declared parts.');
-  }
+  inspectProtectedPageGroup(model, elements, expected, report);
   for (const [id, part] of expected) {
     const element = byId.get(id);
     if (!element || element.isDeleted) { report('MISSING_PAGE_PART', element, `Page needs ${part.role}.`); continue; }
-    if (element.type !== part.type || !Array.isArray(element.groupIds) || element.groupIds.length !== 1 || element.groupIds[0] !== part.groupId
-      || element.containerId || element.startBinding || element.endBinding || element.boundElements?.length) {
-      report('PAGE_PART_CHANGED', element, 'Page parts must keep their type, sole canonical group, and remain unbound.');
-    }
-    if (!(['x', 'y', 'width', 'height', 'angle'] as const).every(key => Number.isFinite(element[key])) || element.width! < 0 || element.height! < 0 || element.angle !== 0) report('INVALID_PAGE_GEOMETRY', element, 'Page geometry must remain finite and unrotated.');
+    inspectProtectedPagePart(part, element, report);
     if (part.text !== undefined && (element.originalText !== part.text || !matchesNativeText(element.text, part.text))) report('PAGE_TEXT_CHANGED', element, 'Page text must match the declared source.');
     if (part.type === 'text' && (element.fontSize! !== part.fontSize || !matchesPresentationFont(element.fontFamily, part.fontFamily) || element.lineHeight !== part.lineHeight)) report('PAGE_TEXT_STYLE_CHANGED', element, 'Page text must retain its canonical role size, font, and line height.');
     if (part.type === 'text' && Math.abs(element.height! - textHeight(element.text!, part.fontSize!)) > 0.25) {

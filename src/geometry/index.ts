@@ -9,6 +9,8 @@ import {
 } from "../presentation/areas.js";
 import {
   inspectPageScene,
+  inspectProtectedPageGroup,
+  inspectProtectedPagePart,
   inspectEditorialHatchPair,
   legendMeasuredDimensions,
   matchesLegendSilhouette,
@@ -711,9 +713,14 @@ export function reconcilePresentation(
   );
   const titleId = pageRoleElementId(model, 'title');
   const prevTitle = previousById.get(titleId), curTitle = currentById.get(titleId);
+  const pageParts = pageSceneParts(model);
+  inspectProtectedPageGroup(model, current.elements, pageParts, report);
   for (const [id, part] of protectedSceneParts(model)) {
     budget.charge('comparisons', 1, '/inspection/repair/page');
     const curEl = currentById.get(id), prevEl = previousById.get(id);
+    if (curEl && !curEl.isDeleted && pageParts.has(id)) {
+      inspectProtectedPagePart(part, curEl, report);
+    }
     const hatched = inspectEditorialHatchPair(model, part, curEl, currentById, report);
     if (part.sample && !hatched && part.sample.fillStyle === 'hachure' && curEl?.fillStyle !== 'hachure') {
       report('LEGEND_SAMPLE_CHANGED', curEl, 'The sample must retain the diagonal card fill.');
