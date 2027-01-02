@@ -5,15 +5,19 @@ import { inspectPresentation, reconcilePresentation } from '../../src/geometry/i
 import { createLayoutRuntime } from '../../src/graph-layout/engines-node.js';
 import { renderSceneHtml } from '../../src/html/index.js';
 import { cascadiaTextWidth } from '../../src/presentation/cards/text.js';
+import { areaElementId, areaGroupId } from '../../src/presentation/areas.js';
 import {
   legendElementIds,
   legendStyleDiagnostics,
   matchesLegendSilhouette,
+  pageGroupId,
   pageLegendElementId,
+  pageNoteElementId,
+  pageRoleElementId,
 } from '../../src/presentation/page.js';
 import { buildScene } from '../../src/scene/index.js';
 import { drawingModel } from '../../src/scene/input.js';
-import type { DrawSceneBuild, PresentationSnapshot } from '../../src/scene/types.js';
+import type { DrawSceneBuild, DrawSceneInput, PresentationSnapshot } from '../../src/scene/types.js';
 import { exportPresentation } from './export-scene.js';
 import {
   toDrawing,
@@ -828,6 +832,296 @@ describe('legend silhouettes, optional card anatomy, and C4 localization', () =>
     // Post-D2 auto-legend snapshot cannot silently revert to deduplicated flat legend.
     expect(inspectPresentation(dedupInput, dedupSnap, { baseline: cloneSnapshot(dedupBuilt) }).valid).toBe(false);
     expect(reconcilePresentation(dedupInput, cloneSnapshot(dedupBuilt), dedupSnap).status).toBe('refused');
+  });
+
+  it('refuses geometry, group, and binding tampering on protected page parts during reconcilePresentation while preserving area isolation and valid edits', async () => {
+    const runtime = await createLayoutRuntime();
+    const source = validateDiagramSource({
+      schemaVersion: 1,
+      id: 'protected-page-parts-c4',
+      title: 'Protected C4 page parts',
+      profile: 'c4-reference-v1',
+      layout: { mode: 'auto', direction: 'LR' },
+      areas: [{ id: 'core', title: 'Core Boundary', nodes: ['db'] }],
+      page: {
+        footer: 'Protected footer caption.',
+        notes: [
+          { id: 'page-note', text: 'General page note.' },
+          { id: 'area-note', text: 'Area-attached boundary note.', area: 'core' },
+        ],
+        legend: {
+          mode: 'declared',
+          cardAnatomy: true,
+          items: [
+            { id: 'store-item', label: 'Database store', sample: { node: 'db' } },
+            { id: 'ext-item', label: 'External service', sample: { node: 'ext' } },
+            { id: 'rel-item', label: 'Data flow', sample: { relation: 'r1' } },
+          ],
+        },
+      },
+      nodes: [
+        { id: 'db', kind: 'store', label: 'Ledger DB', technology: 'Postgres', body: 'Stores records.' },
+        { id: 'ext', kind: 'external', status: 'proposed', label: 'Billing API', body: 'External provider.' },
+      ],
+      relations: [{ id: 'r1', from: 'ext', to: 'db', kind: 'data', label: 'writes' }],
+    });
+
+    const input = toDrawing(source);
+    const model = drawingModel(input);
+    const built = buildScene(input, { runtime });
+    const previous = cloneSnapshot(built);
+    const hatchedBuilt = buildScene(input, { runtime, style: 'handwritten', handwrittenCardFill: 'hachure' });
+    const hatchedPrevious = cloneSnapshot(hatchedBuilt);
+
+    const pageGroup = pageGroupId(model);
+    const titleId = pageRoleElementId(model, 'title');
+    const extSampleId = pageLegendElementId(model, 'ext-item', 'sample');
+    const storeSampleId = pageLegendElementId(model, 'store-item', 'sample');
+    const relSampleId = pageLegendElementId(model, 'rel-item', 'sample');
+    const anatomyFrameId = pageLegendElementId(model, 'anatomy', 'frame');
+    const coreShapeId = areaElementId(model, 'core', 'shape');
+    const coreGroup = areaGroupId(model, 'core');
+    const areaNoteId = pageNoteElementId(model, 'area-note');
+
+    expect(inspectPresentation(input, previous)).toMatchObject({ valid: true, diagnostics: [] });
+    expect(inspectPresentation(input, hatchedPrevious)).toMatchObject({ valid: true, diagnostics: [] });
+    expect(previous.elements.find((el) => el.id === extSampleId)).toMatchObject({ type: 'rectangle', strokeStyle: 'dashed' });
+    expect(hatchedPrevious.elements.find((el) => el.id === extSampleId)).toMatchObject({ type: 'rectangle', fillStyle: 'hachure' });
+    expect(previous.elements.find((el) => el.id === storeSampleId)).toMatchObject({ type: 'line' });
+    expect(previous.elements.find((el) => el.id === relSampleId)).toMatchObject({ type: 'arrow' });
+    expect(previous.elements.find((el) => el.id === anatomyFrameId)).toMatchObject({ type: 'rectangle' });
+    expect(previous.elements.find((el) => el.id === areaNoteId)).toMatchObject({ type: 'text', groupIds: [coreGroup] });
+
+    const assertRefused = (
+      base: PresentationSnapshot,
+      targetId: string,
+      expectedCode: string,
+      mutate: (el: PresentationSnapshot['elements'][number]) => void,
+    ) => {
+      const tampered = structuredClone(base);
+      const target = tampered.elements.find((el) => el.id === targetId)!;
+      mutate(target);
+      const inspected = inspectPresentation(input, tampered);
+      expect(inspected.valid).toBe(false);
+      expect(inspected.diagnostics).toContainEqual(expect.objectContaining({ code: expectedCode }));
+      const reconciled = reconcilePresentation(input, base, tampered);
+      expect(reconciled).toMatchObject({
+        status: 'refused',
+        patches: [],
+        diagnostics: expect.arrayContaining([expect.objectContaining({ code: expectedCode })]),
+      });
+    };
+
+    // 1. Heading, plain/hatched/anatomy rectangles, and relation arrow sample reject geometry, group, and binding tampering.
+    const targets: { base: PresentationSnapshot; id: string }[] = [
+      { base: previous, id: titleId },
+      { base: previous, id: extSampleId },
+      { base: hatchedPrevious, id: extSampleId },
+      { base: previous, id: anatomyFrameId },
+      { base: previous, id: relSampleId },
+    ];
+    for (const { base, id } of targets) {
+      assertRefused(base, id, 'INVALID_PAGE_GEOMETRY', (el) => { el.angle = 0.5; });
+      assertRefused(base, id, 'INVALID_PAGE_GEOMETRY', (el) => { el.width = -1; });
+      assertRefused(base, id, 'INVALID_PAGE_GEOMETRY', (el) => { el.x = Number.NaN; });
+      assertRefused(base, id, 'PAGE_PART_CHANGED', (el) => { el.groupIds = []; });
+      assertRefused(base, id, 'PAGE_PART_CHANGED', (el) => { el.groupIds = [pageGroup, 'extra-group']; });
+      assertRefused(base, id, 'PAGE_PART_CHANGED', (el) => { el.boundElements = [{ id: 'lm:edge:r1:arrow', type: 'arrow' }]; });
+      assertRefused(base, id, 'PAGE_PART_CHANGED', (el) => { (el as Record<string, unknown>).boundElements = 'invalid'; });
+      assertRefused(base, id, 'PAGE_PART_CHANGED', (el) => { (el as Record<string, unknown>).boundElements = {}; });
+      assertRefused(base, id, 'PAGE_PART_CHANGED', (el) => { el.containerId = 'lm:node:db:shape'; });
+      assertRefused(base, id, 'PAGE_PART_CHANGED', (el) => { el.startBinding = { elementId: 'lm:node:ext:shape', focus: 0, gap: 0 }; });
+      assertRefused(base, id, 'PAGE_PART_CHANGED', (el) => { el.endBinding = { elementId: 'lm:node:db:shape', focus: 0, gap: 0 }; });
+    }
+
+    // 2. Foreign elements claiming pageGroupId(model) refuse with PAGE_GROUP_CHANGED, while areaSceneParts stay isolated.
+    const foreignAreaMember = structuredClone(previous);
+    foreignAreaMember.elements.find((el) => el.id === coreShapeId)!.groupIds = [coreGroup, pageGroup];
+    expect(inspectPresentation(input, foreignAreaMember).diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'PAGE_GROUP_CHANGED' }),
+    );
+    expect(reconcilePresentation(input, previous, foreignAreaMember)).toMatchObject({
+      status: 'refused',
+      patches: [],
+      diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'PAGE_GROUP_CHANGED' })]),
+    });
+
+    const foreignAnnotation = structuredClone(previous);
+    foreignAnnotation.elements.push({
+      id: 'free-annotation-1',
+      type: 'text',
+      x: 10,
+      y: 10,
+      width: 80,
+      height: 20,
+      angle: 0,
+      isDeleted: false,
+      groupIds: [pageGroup],
+      boundElements: [],
+      text: 'Free note',
+      originalText: 'Free note',
+    });
+    expect(inspectPresentation(input, foreignAnnotation).diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'PAGE_GROUP_CHANGED' }),
+    );
+    expect(reconcilePresentation(input, previous, foreignAnnotation)).toMatchObject({
+      status: 'refused',
+      patches: [],
+      diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'PAGE_GROUP_CHANGED' })]),
+    });
+
+    // Valid area-group translation (including area-attached page.notes) stays unchanged and valid.
+    const movedArea = structuredClone(previous);
+    for (const el of movedArea.elements) {
+      if (el.groupIds?.includes(coreGroup)) {
+        el.x -= 10;
+        el.y -= 6;
+      }
+    }
+    expect(reconcilePresentation(input, previous, movedArea)).toMatchObject({
+      status: 'unchanged',
+      patches: [],
+      diagnostics: [],
+    });
+    expect(inspectPresentation(input, movedArea, { baseline: previous })).toMatchObject({
+      valid: true,
+      diagnostics: [],
+    });
+
+    // Non-diagram legacy profile with layout.areas and no page allows multi-group/rotated area shapes.
+    const legacyInput: DrawSceneInput = {
+      id: 'legacy-areas-isolation',
+      title: 'Legacy areas isolation',
+      profile: 'legacy',
+      template: 'legacy',
+      nodes: [
+        { id: 'a', label: 'Alpha', kind: 'component', status: 'current', technical: {} },
+        { id: 'b', label: 'Beta', kind: 'store', status: 'current', technical: {} },
+      ],
+      edges: [],
+      layout: {
+        family: 'semantic',
+        mode: 'explicit',
+        positions: { a: { x: 0, y: 0 }, b: { x: 420, y: 0 } },
+        areas: [{ id: 'zone', title: 'Legacy Zone', nodeIds: ['a', 'b'] }],
+      },
+      guide: {
+        title: 'Legacy areas isolation',
+        scope: 'Declared view',
+        roles: [
+          {
+            id: 'service',
+            label: 'Service',
+            shape: 'rectangle',
+            glyph: null,
+            fill: '#ffffff',
+            stroke: '#000000',
+            ink: '#000000',
+            panel: '#ffffff',
+          },
+        ],
+        relationKeys: [{ id: 'flow', label: 'Flow', stroke: '#000000', arrowhead: 'arrow' }],
+        fillLabel: 'Key',
+        appearance: 'Declared symbols',
+        claims: 'Authored content',
+        orderHint: 'Read left to right',
+      },
+    };
+    const legacyModel = drawingModel(legacyInput);
+    const legacyBuilt = buildScene(legacyInput);
+    const legacyPrevious = cloneSnapshot(legacyBuilt);
+    const legacyMutated = structuredClone(legacyPrevious);
+    const legacyAreaShape = legacyMutated.elements.find((el) => el.id === areaElementId(legacyModel, 'zone', 'shape'))!;
+    legacyAreaShape.angle = 0.5;
+    legacyAreaShape.groupIds = [areaGroupId(legacyModel, 'zone'), 'extra-group'];
+    expect(inspectPresentation(legacyInput, legacyMutated)).toMatchObject({ valid: true, diagnostics: [] });
+    const legacyReconcile = reconcilePresentation(legacyInput, legacyPrevious, legacyMutated);
+    expect(legacyReconcile).toMatchObject({ status: 'unchanged', patches: [], diagnostics: [] });
+
+    // 3. Simultaneous node move repairs cleanly when untampered, but refuses BEFORE emitting route patches when tampered.
+    const cleanMoved = structuredClone(previous);
+    moveNode(cleanMoved, 'ext', 40, 0);
+    const cleanRepair = reconcilePresentation(input, previous, cleanMoved);
+    expect(cleanRepair.status).toBe('repaired');
+    expect(cleanRepair.patches.length).toBeGreaterThan(0);
+    const repairedScene = apply(cleanMoved, cleanRepair);
+    expect(inspectPresentation(input, repairedScene, { baseline: previous })).toMatchObject({
+      valid: true,
+      diagnostics: [],
+    });
+
+    for (const [expectedCode, mutateExt] of [
+      ['INVALID_PAGE_GEOMETRY', (el: PresentationSnapshot['elements'][number]) => { el.angle = 0.5; }],
+      ['PAGE_PART_CHANGED', (el: PresentationSnapshot['elements'][number]) => { el.groupIds = []; }],
+      ['PAGE_PART_CHANGED', (el: PresentationSnapshot['elements'][number]) => { el.boundElements = [{ id: 'lm:edge:r1:arrow', type: 'arrow' }]; }],
+    ] as const) {
+      const tamperedMoved = structuredClone(previous);
+      moveNode(tamperedMoved, 'ext', 40, 0);
+      const extEl = tamperedMoved.elements.find((el) => el.id === extSampleId)!;
+      mutateExt(extEl);
+      const beforeApply = structuredClone(tamperedMoved.elements);
+      const refused = reconcilePresentation(input, previous, tamperedMoved);
+      expect(refused).toMatchObject({
+        status: 'refused',
+        patches: [],
+        diagnostics: expect.arrayContaining([expect.objectContaining({ code: expectedCode })]),
+      });
+      expect(apply(tamperedMoved, refused).elements).toEqual(beforeApply);
+      expect(inspectPresentation(input, previous)).toMatchObject({ valid: true, diagnostics: [] });
+    }
+
+    // 4. Existing paint/deletion refusals, clean boundElements variants (null/[]/undefined), and whole-page shifts stay intact.
+    assertRefused(previous, extSampleId, 'LEGEND_SAMPLE_CHANGED', (el) => { el.strokeColor = '#FF0000'; });
+    assertRefused(previous, extSampleId, 'LEGEND_SAMPLE_CHANGED', (el) => { el.backgroundColor = '#00FF00'; });
+
+    const deletedExt = structuredClone(previous);
+    deletedExt.elements.find((el) => el.id === extSampleId)!.isDeleted = true;
+    expect(reconcilePresentation(input, previous, deletedExt)).toMatchObject({
+      status: 'refused',
+      patches: [],
+      diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'MISSING_PRESENTATION_PART' })]),
+    });
+
+    const omittedExt = structuredClone(previous);
+    omittedExt.elements = omittedExt.elements.filter((el) => el.id !== extSampleId);
+    expect(reconcilePresentation(input, previous, omittedExt)).toMatchObject({
+      status: 'refused',
+      patches: [],
+      diagnostics: expect.arrayContaining([expect.objectContaining({ code: 'MISSING_PRESENTATION_PART' })]),
+    });
+
+    for (const boundValue of [null, [], undefined] as const) {
+      const cleanBound = structuredClone(previous);
+      for (const el of cleanBound.elements) {
+        if (el.groupIds?.includes(pageGroup)) {
+          if (boundValue === undefined) delete el.boundElements;
+          else el.boundElements = boundValue;
+        }
+      }
+      expect(inspectPresentation(input, cleanBound)).toMatchObject({ valid: true, diagnostics: [] });
+      expect(reconcilePresentation(input, previous, cleanBound)).toMatchObject({
+        status: 'unchanged',
+        patches: [],
+        diagnostics: [],
+      });
+    }
+
+    const shiftedPage = structuredClone(previous);
+    for (const el of shiftedPage.elements) {
+      if (el.groupIds?.includes(pageGroup)) {
+        el.x += 60;
+        el.y += 40;
+      }
+    }
+    expect(reconcilePresentation(input, previous, shiftedPage)).toMatchObject({
+      status: 'unchanged',
+      patches: [],
+      diagnostics: [],
+    });
+    expect(inspectPresentation(input, shiftedPage, { baseline: previous })).toMatchObject({
+      valid: true,
+      diagnostics: [],
+    });
   });
 
   const chromiumPath = process.env.CHROMIUM_PATH ?? chromium.executablePath();
