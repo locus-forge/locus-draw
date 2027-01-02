@@ -118,6 +118,17 @@ function validateOptions(opts: BranchCurveOptions): void {
   }
 }
 
+/** Sync cached polyline points after an enclosing block already moved `edge.arrow`. */
+export function refreshCurvePoints(edge: BranchCurveResult): void {
+  const arrowPoints = edge.arrow.points as PointTuple[] | undefined;
+  if (!arrowPoints || arrowPoints.length === 0 || edge.points.length === 0) return;
+  const dx = Number(edge.arrow.x ?? 0) + arrowPoints[0][0] - edge.points[0][0];
+  const dy = Number(edge.arrow.y ?? 0) + arrowPoints[0][1] - edge.points[0][1];
+  if (dx !== 0 || dy !== 0) {
+    edge.points = edge.points.map(([x, y]) => [x + dx, y + dy]);
+  }
+}
+
 function resolveEndpoint(endpoint: BranchCurveEndpoint, label: "from" | "to"): ResolvedEndpoint {
   if (Array.isArray(endpoint)) {
     const point = assertPoint(endpoint, label);

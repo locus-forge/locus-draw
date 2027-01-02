@@ -1,8 +1,8 @@
-import { boundsFor, PlacedBlock, translate, type ElementLike, type PointTuple } from "../bounds.js";
+import { boundsFor, PlacedBlock, REFRESH_BLOCK_BOUNDS, translate, type ElementLike, type PointTuple } from "../bounds.js";
 import { legend } from "../primitives.js";
 import type { Scene } from "../scene.js";
 import { timeBands } from "./bands.js";
-import { drawBranchCurve } from "./curve.js";
+import { drawBranchCurve, refreshCurvePoints } from "./curve.js";
 import { buildForkList, measureForkList } from "./fork.js";
 import { collectSceneSemanticIds } from "./metadata.js";
 import { dotNode, measureDotNode } from "./nodes.js";
@@ -33,6 +33,17 @@ class TimelineBlock extends PlacedBlock {
     for (const slice of this.slices) slice.x += dx;
     this.bounds = boundsFor(this.elements);
     return this;
+  }
+
+  override [REFRESH_BLOCK_BOUNDS](): void {
+    const prevLeft = this.bounds.left;
+    this.bounds = boundsFor(this.elements);
+    const dx = this.bounds.left - prevLeft;
+    for (const part of this.parts) part[REFRESH_BLOCK_BOUNDS]();
+    for (const link of this.links) refreshCurvePoints(link);
+    if (dx !== 0) {
+      for (const slice of this.slices) slice.x += dx;
+    }
   }
 }
 
