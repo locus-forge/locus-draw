@@ -47,7 +47,7 @@ function includes(outer: PlacedBlock, inner: PlacedBlock): boolean {
   return outer === inner || (inner.elements.length > 0 && inner.elements.every(e => outer.elements.includes(e)));
 }
 
-function inspect(roots: PlacedBlock[], gap: number, issues: CompositionIssue[]): PlacedBlock[] {
+function inspect(roots: PlacedBlock[], gap: number, issues: CompositionIssue[], aligned?: Set<PlacedBlock>): PlacedBlock[] {
   const measured: PlacedBlock[] = [];
   function visit(block: PlacedBlock, parent?: PlacedBlock): void {
     const bounds = box(block);
@@ -67,6 +67,7 @@ function inspect(roots: PlacedBlock[], gap: number, issues: CompositionIssue[]):
     const siblings: PlacedBlock[] = [];
     for (const child of relation.children) {
       visit(child, block);
+      if (aligned?.has(child) && !relation.insets) aligned.add(block);
       if (child instanceof ModuleBlock && child.overlay) continue;
       for (const other of siblings) {
         if (overlaps(box(child), box(other), gap)) {
@@ -75,6 +76,10 @@ function inspect(roots: PlacedBlock[], gap: number, issues: CompositionIssue[]):
         }
       }
       siblings.push(child);
+    }
+    // Rails moved before inspection. Reuse the measured geometry along their active group paths.
+    if (aligned?.has(block) && !relation.insets) {
+      block.bounds = block instanceof ModuleBlock ? block.block.bounds : block.bindingTarget ? boundsFor(block.elements) : bounds;
     }
   }
   for (const root of roots) visit(root);
@@ -153,7 +158,7 @@ export class Composition {
   root?: PlacedBlock;
   minGap = 0;
   readonly modules: ModuleBlock[] = [];
-  readonly alignRails: Array<() => void> = [];
+  readonly alignRails: Array<() => PlacedBlock> = [];
   private readonly links: Link[] = [];
   private routes: RoutedConnection[] = [];
   private geometry: unknown[] = [];
@@ -163,14 +168,14 @@ export class Composition {
   }
 
   validate(scene: Scene): CompositionReport {
-    for (const align of this.alignRails) align();
+    const aligned = this.alignRails.length ? new Set(this.alignRails.map(align => align())) : undefined;
     const endpoints = this.links.flatMap(link => [link.source, link.target]);
     const candidates = [...new Set([...this.modules, ...endpoints])];
     const roots = this.root ? [this.root] : candidates.filter((block, index) =>
       !candidates.some((parent, i) => i !== index && includes(parent, block)
         && (parent.elements.length > block.elements.length || i < index)));
     const issues: CompositionIssue[] = [];
-    const measured = inspect(roots, this.minGap, issues);
+    const measured = inspect(roots, this.minGap, issues, aligned);
     if (!issues.length) {
       const boxes = [...measured, ...endpoints].map(box);
       for (const { options } of this.links) {
