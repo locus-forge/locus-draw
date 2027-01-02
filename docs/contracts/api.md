@@ -2,10 +2,10 @@
 title: API reference
 type: overview
 status: active
-updated: "2027-01-02T03:11:45Z"
-source_commit: "0e477de20693"
-update_event: "user_request"
-context: "changes=M files=5"
+updated: "2027-01-02T03:36:02Z"
+source_commit: "549d34a847fc"
+update_event: "sync"
+context: "changes=L files=23"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 
@@ -114,6 +114,7 @@ import {
 - Choose `layout: "popover"` to open details near the selected object. Drag the header to uncover another node or resize the window at its edges or corners. The viewer keeps the chosen width when you select another object. Expand **Connections** to see neighboring nodes by title. Click outside or press Escape to dismiss the window.
 - Packaging options: `initialSelection` (`{ kind: "node" | "edge" | "area"; id: string } | string`) auto-selects and opens an object's details on initial load; `headerMeta` renders a compact monospace metadata pill in the document header (`standalone`) or top meta bar (`t3` / fragment); `locale: "en" | "ru"` (default `"en"`) localizes built-in viewer UI controls, legend labels, search placeholder, empty state, and inspector actions.
 - Semantic details (`details` with `summary`, `detailsFormat: "commonmark-v1"`, `sources`, and optional structured header metadata `breadcrumb`, `kindLabel`, `statusLabel` on bindings or details) and tree folder branches (`parentId`) enable shape-matched hit targets, keyboard navigation, hover neighbor highlights, inspector drawers, and branch folding only where applicable.
+- Bindings may carry `content` with `summary`, `details`, `detailsFormat`, `code`, `tags` and `links`. A matching entry in the render-time `details` array overrides only the supplied fields. A link is a `{ label, href }` pair with an HTTPS URL without credentials or a local fragment such as `#notes`. The viewer escapes labels and filters invalid links when packaging the page.
 - The toolbar provides zoom controls, a live percentage, Fit, actual size and the theme switch. Nested branches also get a button that collapses or expands their owners while leaving the first level visible.
 - Pinch or roll the wheel with Ctrl, Command or Alt to zoom around the pointer. Use `+`, `-` and `0` in the active diagram. Zoom works when browser storage is unavailable, but the viewer cannot restore it on reload.
 - Fold controls and reflow (`foldReflow: "auto" | "vertical" | "horizontal" | "top-down" | "none"`, default `"auto"` on `RenderHtmlOptions`):
@@ -712,6 +713,26 @@ const sourceSection = layout.fitPanel(scene, content.flatMap((block) => block.el
 Both helpers keep children below the header band. If child elements start above
 `y + padding + titleHeight + headerGap`, the helper shifts them down before it
 computes the final parent bounds.
+
+## Timeline trees
+
+Use [a timeline tree](../../skills/locus-draw/references/diagrams-js/type-timeline-tree.md) when milestones
+have dates and one outcome can depend on several earlier trials.
+`layout.timelineTree(scene, spec)` takes a `TimelineTreeSpec` and returns
+the complete `block`, nodes by ID, forks, edges, time slices, lane assignments
+and an optional legend. The same methods are available from
+`@locus-forge/locus-draw/layout`.
+
+`node.id` identifies a milestone in the graph. Use `title` for the full name,
+`label` for a shorter canvas label and `code` for an optional identifier in
+the viewer. Each `parents` entry points to another node ID. The resulting
+graph must be acyclic. Call `scene.toHtml({ layout: "popover" })` on the
+same scene to inspect the milestones and their relationships.
+
+For custom placement, [compose the primitives](../../skills/locus-draw/references/diagrams-js/layout.md#branching-timelines).
+`dotNode` exposes ports on a native target. `forkList` exposes a port pair
+per row. `branchCurve` binds the two ends when both endpoints are ports or
+node blocks. `timeBands` draws the background under those objects.
 
 ## Tree Layout
 
