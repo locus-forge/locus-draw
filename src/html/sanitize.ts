@@ -331,6 +331,26 @@ export function namespaceSvgIds(svg: string, prefix: string): string {
   });
 }
 
+// Only interactive pages supply a custom tooltip. Preserve native titles in static exports.
+export function describeInteractiveSvg(svg: string, prefix: string): string {
+  let count = 0;
+  let nextDescription: string | undefined;
+  return svg.replace(SVG_TAG_OR_COMMENT_RE, (tag, offset: number) => {
+    // Both scene and external SVG hits put a plain title immediately inside the hit shape.
+    if (tag.includes(' class="ld-hit"') && svg.startsWith("<title>", offset + tag.length)
+        && !tag.startsWith("<!--") && !tag.endsWith("/>") && !tag.includes("aria-describedby=")) {
+      nextDescription = `ld-hint-${prefix}-${++count}`;
+      return `${tag.slice(0, -1)} aria-describedby="${nextDescription}">`;
+    }
+    if (nextDescription) {
+      const id = nextDescription;
+      nextDescription = undefined;
+      return `<desc id="${id}">`;
+    }
+    return tag.replace(/^<(\/?)title\b/i, "<$1desc");
+  });
+}
+
 export function assertSafeRenderedSvg(svg: string): void {
   let sawRootSvg = false;
   let cursor = 0;

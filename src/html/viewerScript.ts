@@ -56,6 +56,92 @@ const VIEWER_SCRIPT = `(() => {
 
   const THEME_MODES = ["auto", "light", "dark"];
   const SYNC = Symbol.for("locusDraw.syncLayout");
+  const ZOOM_MGR = Symbol.for("locusDraw.zoomManager");
+
+  function getStorage() {
+    try {
+      const s = typeof window === "object" && window ? window.localStorage : null;
+      if (!s || typeof s.getItem !== "function" || typeof s.setItem !== "function") return null;
+      return s;
+    } catch {
+      return null;
+    }
+  }
+
+  function readStored(key) {
+    const s = getStorage();
+    if (!s) return null;
+    try { return s.getItem(key); } catch { return null; }
+  }
+
+  function writeStored(key, val) {
+    const s = getStorage();
+    if (!s) return;
+    try {
+      if (val === null) s.removeItem?.(key);
+      else s.setItem(key, val);
+    } catch {}
+  }
+
+  function isEditableTarget(el) {
+    if (!el) return false;
+    const tag = String(el.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+    if (el.isContentEditable) return true;
+    if (typeof el.closest === "function" && el.closest('[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"]')) return true;
+    return false;
+  }
+
+  function getZoomManager() {
+    if (document[ZOOM_MGR]) return document[ZOOM_MGR];
+    const entries = new WeakMap();
+    const mgr = {
+      active: null,
+      register(blk, api) {
+        entries.set(blk, api);
+        const activate = () => { mgr.active = blk; };
+        on(blk, "pointerdown", activate);
+        on(blk, "pointerenter", activate);
+        on(blk, "focusin", activate);
+        on(blk, "click", activate);
+      },
+      activate(blk) {
+        mgr.active = blk;
+      },
+    };
+    on(document, "keydown", (e) => {
+      if (!e || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key;
+      if (k !== "+" && k !== "=" && k !== "-" && k !== "0") return;
+      if (isEditableTarget(e.target) || isEditableTarget(document.activeElement)) return;
+      let targetBlk = null;
+      const ae = document.activeElement;
+      if (ae && typeof ae.closest === "function") {
+        const focusedBlk = ae.closest(".ld-page-block");
+        if (focusedBlk && entries.has(focusedBlk)) targetBlk = focusedBlk;
+      }
+      if (!targetBlk && e.target && typeof e.target.closest === "function") {
+        const evBlk = e.target.closest(".ld-page-block");
+        if (evBlk && entries.has(evBlk)) targetBlk = evBlk;
+      }
+      if (!targetBlk && mgr.active && entries.has(mgr.active) && mgr.active.isConnected !== false) {
+        targetBlk = mgr.active;
+      }
+      if (!targetBlk) {
+        const live = qa(document, ".ld-page-block").filter(blk => entries.has(blk));
+        if (live.length === 1) targetBlk = live[0];
+      }
+      if (!targetBlk) return;
+      const api = entries.get(targetBlk);
+      if (!api) return;
+      e.preventDefault();
+      if (k === "+" || k === "=") api.zoomIn();
+      else if (k === "-") api.zoomOut();
+      else if (k === "0") api.reset();
+    });
+    document[ZOOM_MGR] = mgr;
+    return mgr;
+  }
 
   function notifyLayout(r) {
     if (r && Array.isArray(r[SYNC])) {
@@ -169,7 +255,21 @@ const VIEWER_SCRIPT = `(() => {
     let syncingLayout = false;
     const fitB = q(st, '[data-ld-zoom="fit"]');
     const actB = q(st, '[data-ld-zoom="actual"]');
+    const pctB = q(st, '[data-ld-zoom="reset"]');
+    const zoomBtns = qa(st, "[data-ld-zoom]");
+    const zoomEnabled = data.zoom !== false && zoomBtns.length > 0;
     const brB = q(st, "[data-ld-branches-toggle]");
+    const instId = root?.dataset?.ldInstance || (root && ga(root, "data-ld-instance")) || "";
+    const pageIdx = blk?.dataset?.ldPageIndex || ga(blk, "data-ld-page-index") || "0";
+    const pageId = data.pageId || blk?.dataset?.ldPageId || ga(blk, "data-ld-page-id") || "";
+    const locPath = (() => {
+      try {
+        return typeof window === "object" && window?.location?.pathname ? String(window.location.pathname) : "";
+      } catch {
+        return "";
+      }
+    })();
+    const storageKey = "locusDraw.zoom.v1:" + locPath + ":" + instId + ":" + pageIdx + ":" + pageId;
 
     function stageContentWidth() {
       const cw = st.clientWidth || 0;
@@ -190,12 +290,43 @@ const VIEWER_SCRIPT = `(() => {
       const isOrig = origVbAttr && effBw === bw && effBh === bh && cur.x === bx && cur.y === by && cur.w === bw;
       sa(svg, "viewBox", isOrig ? origVbAttr : r2(cur.x) + " " + r2(cur.y) + " " + r2(cur.w) + " " + r2(cur.h));
       const z = effBw / cur.w;
+      const pct = Math.round(z * 100);
       st.dataset.ldZoomed = z > 1.01 ? "true" : "false";
       sa(fitB, "aria-pressed", String(z <= 1.01));
+      if (pctB) {
+        pctB.textContent = pct + "%";
+        sa(pctB, "aria-label", "Zoom " + pct + "%, reset to fit");
+      }
       if (actB) {
         const tw = clamp(Math.min(effBw, Math.max(1, stageContentWidth() || effBw)), Math.max(1, effBw / 8), effBw);
         sa(actB, "aria-pressed", String(z > 1.01 && Math.abs(cur.w - tw) <= 2));
       }
+    }
+
+    function saveZoom() {
+      if (!zoomEnabled) return;
+      if (actualActive) {
+        const saved = actualPanned && actualPan
+          ? { v: 1, mode: "actual", panned: true, x: actualPan.x, y: actualPan.y, w: actualPan.w, h: actualPan.h }
+          : { v: 1, mode: "actual", panned: false };
+        writeStored(storageKey, JSON.stringify(saved));
+        return;
+      }
+      if (Math.abs(cur.w - effBw) <= 0.01) {
+        writeStored(storageKey, null);
+        return;
+      }
+      writeStored(storageKey, JSON.stringify({ v: 1, mode: "custom", x: cur.x, y: cur.y, w: cur.w }));
+    }
+
+    function resetZoom() {
+      manualCam = null;
+      actualActive = false;
+      actualPanned = false;
+      actualPan = null;
+      Object.assign(cur, { x: bx, y: by, w: effBw, h: effBh });
+      applyVb();
+      saveZoom();
     }
 
     function applyActual(rawTw, keepCenter) {
@@ -263,49 +394,135 @@ const VIEWER_SCRIPT = `(() => {
       }
     }
 
-    function zoomBy(m) {
+    function zoomBy(m, clientX, clientY) {
       actualActive = false;
       actualPanned = false;
       actualPan = null;
-      const cx = cur.x + cur.w / 2;
-      const cy = cur.y + cur.h / 2;
-      cur.w = effBw / clamp((effBw / cur.w) * m, 1, 8);
-      cur.h = cur.w * (effBh / effBw);
-      cur.x = cx - cur.w / 2;
-      cur.y = cy - cur.h / 2;
+      const prevW = cur.w;
+      const prevH = cur.h;
+      const nextZ = clamp((effBw / prevW) * m, 1, 8);
+      const nextW = effBw / nextZ;
+      const nextH = nextW * (effBh / effBw);
+      let ax = 0.5;
+      let ay = 0.5;
+      if (Number.isFinite(clientX) && Number.isFinite(clientY)) {
+        const r = svg.getBoundingClientRect?.();
+        if (r && r.width > 0 && r.height > 0) {
+          const sc = Math.min(r.width / prevW, r.height / prevH);
+          const rw = prevW * sc;
+          const rh = prevH * sc;
+          const ox = r.left + (r.width - rw) / 2;
+          const oy = r.top + (r.height - rh) / 2;
+          ax = clamp((clientX - ox) / (rw || 1), 0, 1);
+          ay = clamp((clientY - oy) / (rh || 1), 0, 1);
+        }
+      }
+      cur.x = cur.x + ax * (prevW - nextW);
+      cur.y = cur.y + ay * (prevH - nextH);
+      cur.w = nextW;
+      cur.h = nextH;
       applyVb();
       manualCam = Math.abs(cur.w - effBw) <= 0.01 ? null : { x: cur.x, y: cur.y, w: cur.w };
+      saveZoom();
     }
 
-    for (const b of qa(st, "[data-ld-zoom]")) {
-      on(b, "click", () => {
-        const a = b.dataset.ldZoom;
-        if (a === "in") zoomBy(1.25);
-        else if (a === "out") zoomBy(0.8);
-        else if (a === "fit") {
-          manualCam = null;
-          actualActive = false;
-          actualPanned = false;
-          actualPan = null;
-          Object.assign(cur, { x: bx, y: by, w: effBw, h: effBh });
-          applyVb();
-        } else if (a === "actual") {
-          manualCam = null;
-          const sw = stageContentWidth();
-          if (sw > 0) lastSw = sw;
-          const tw = Math.min(effBw, Math.max(1, sw || effBw));
-          actualPanned = false;
-          actualPan = null;
-          if (effBw / tw > 1.01) {
-            actualActive = true;
-            applyActual(tw, false);
-          } else {
-            actualActive = false;
-            Object.assign(cur, { x: bx, y: by, w: effBw, h: effBh });
-            applyVb();
-          }
+    function restoreZoom() {
+      const raw = readStored(storageKey);
+      if (!raw) return;
+      let saved;
+      try { saved = JSON.parse(raw); } catch { return; }
+      if (!saved || typeof saved !== "object" || saved.v !== 1) return;
+      if (saved.mode === "actual") {
+        const sw = stageContentWidth();
+        const hasPan = Boolean(
+          saved.panned
+          && Number.isFinite(saved.x)
+          && Number.isFinite(saved.y)
+          && Number.isFinite(saved.w)
+          && Number.isFinite(saved.h)
+          && saved.w > 0
+          && saved.h > 0
+        );
+        if (sw <= 0) {
+          actualActive = true;
+          actualPanned = hasPan;
+          actualPan = hasPan ? { x: saved.x, y: saved.y, w: saved.w, h: saved.h } : null;
+          return;
         }
-      });
+        lastSw = sw;
+        const tw = Math.min(effBw, Math.max(1, sw));
+        if (effBw / tw > 1.01) {
+          actualActive = true;
+          actualPanned = hasPan;
+          actualPan = hasPan ? { x: saved.x, y: saved.y, w: saved.w, h: saved.h } : null;
+          applyActual(tw, hasPan);
+        }
+        return;
+      }
+      if (
+        saved.mode === "custom"
+        && Number.isFinite(saved.x)
+        && Number.isFinite(saved.y)
+        && Number.isFinite(saved.w)
+        && saved.w > 0
+      ) {
+        actualActive = false;
+        actualPanned = false;
+        actualPan = null;
+        cur.w = clamp(saved.w, Math.max(1, effBw / 8), effBw);
+        cur.h = cur.w * (effBh / effBw);
+        cur.x = saved.x;
+        cur.y = saved.y;
+        applyVb();
+        manualCam = Math.abs(cur.w - effBw) <= 0.01 ? null : { x: cur.x, y: cur.y, w: cur.w };
+      }
+    }
+
+    const zoomMgr = getZoomManager();
+    zoomMgr.register(blk, zoomEnabled ? {
+      zoomIn: () => zoomBy(1.25),
+      zoomOut: () => zoomBy(0.8),
+      reset: resetZoom,
+    } : null);
+
+    if (zoomEnabled) {
+      for (const b of zoomBtns) {
+        on(b, "click", () => {
+          zoomMgr.activate(blk);
+          const a = b.dataset?.ldZoom || ga(b, "data-ld-zoom");
+          if (a === "in") zoomBy(1.25);
+          else if (a === "out") zoomBy(0.8);
+          else if (a === "fit" || a === "reset") resetZoom();
+          else if (a === "actual") {
+            manualCam = null;
+            const sw = stageContentWidth();
+            if (sw > 0) lastSw = sw;
+            const tw = Math.min(effBw, Math.max(1, sw || effBw));
+            actualPanned = false;
+            actualPan = null;
+            if (effBw / tw > 1.01) {
+              actualActive = true;
+              applyActual(tw, false);
+              saveZoom();
+            } else {
+              resetZoom();
+            }
+          }
+        });
+      }
+      if (st && typeof st.addEventListener === "function") {
+        st.addEventListener("wheel", (e) => {
+          if (!e || !(e.ctrlKey || e.metaKey || e.altKey)) return;
+          if (e.target?.closest?.(".ld-toolbar")) return;
+          e.preventDefault();
+          zoomMgr.activate(blk);
+          const modeScale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+          const dy = Number(e.deltaY) * modeScale;
+          if (!Number.isFinite(dy) || dy === 0) return;
+          const factor = Math.exp(clamp(-dy * 0.0025, -2.5, 2.5));
+          zoomBy(factor, e.clientX, e.clientY);
+        }, { passive: false });
+      }
     }
 
     let drag = null;
@@ -335,9 +552,11 @@ const VIEWER_SCRIPT = `(() => {
     });
     const endDrag = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      if (drag.moved) noClickUntil = Date.now() + 250;
+      const moved = drag.moved;
+      if (moved) noClickUntil = Date.now() + 250;
       st.classList.remove("ld-dragging");
       drag = null;
+      if (moved) saveZoom();
     };
     on(st, "pointerup", endDrag);
     on(st, "pointercancel", endDrag);
@@ -348,6 +567,7 @@ const VIEWER_SCRIPT = `(() => {
     if (typeof ResizeObserver === "function") new ResizeObserver(syncLayout).observe(st);
     lastSw = stageContentWidth();
     checkRead();
+    if (zoomEnabled) restoreZoom();
 
     const objEls = qa(svg, "[data-locus-object]");
     const hitEls = qa(svg, "[data-locus-hit]");
@@ -376,6 +596,7 @@ const VIEWER_SCRIPT = `(() => {
 
     const tip = q(st, ".ld-tooltip");
     const tipT = tip && q(tip, ".ld-tooltip-title");
+    const tipM = tip && q(tip, ".ld-tooltip-meta");
     const tipS = tip && q(tip, ".ld-tooltip-summary");
     const dr = q(blk, ".ld-drawer");
     const dEmpty = dr && q(dr, ".ld-drawer-empty");
@@ -421,7 +642,6 @@ const VIEWER_SCRIPT = `(() => {
       if (es) return trunc(es, 140);
       const pt = htmlText(o.detailsHtml) || norm(o.details);
       if (pt && pt !== norm(o.title)) return trunc(pt, 140);
-      if (norm(o.statusLabel)) return trunc(o.statusLabel.trim(), 140);
       return "";
     }
 
@@ -1166,63 +1386,190 @@ const VIEWER_SCRIPT = `(() => {
       });
     }
 
-    function hideTitle(h) {
-      const tt = q(h, "title");
-      if (tt && tt.textContent) { h.dataset.ldNativeTitle = tt.textContent; tt.textContent = ""; }
-    }
-    function restoreTitle(h) {
-      if (!h.dataset.ldNativeTitle) return;
-      const tt = q(h, "title");
-      if (tt) tt.textContent = h.dataset.ldNativeTitle;
-      delete h.dataset.ldNativeTitle;
-    }
-
     function showTip(k, h) {
       if (!tip || !tipT || !tipS) return;
       const o = objs[k];
       const s = tipSummary(o);
-      if (!o || !s) { tip.hidden = true; return; }
+      if (!o) { tip.hidden = true; return; }
       tipT.textContent = o.title || o.id || k;
+      if (tipM) {
+        tipM.textContent = [o.kindLabel, o.statusLabel].filter(Boolean).join(" · ");
+        tipM.hidden = !tipM.textContent;
+      }
       tipS.textContent = s;
-      tipS.hidden = false;
-      tip.hidden = false;
+      tipS.hidden = !s;
       const sr = st.getBoundingClientRect();
       const hr = h.getBoundingClientRect();
-      const tw = tip.offsetWidth || 200;
+      const x0 = Math.max(0, -sr.left) + 8;
+      const y0 = Math.max(0, -sr.top) + 8;
+      const x1 = Math.min(st.clientWidth, (globalThis.innerWidth || sr.right) - sr.left) - 8;
+      const y1 = Math.min(st.clientHeight, (globalThis.innerHeight || sr.bottom) - sr.top) - 8;
+      tip.style.maxWidth = Math.max(0, x1 - x0) + "px";
+      tip.style.maxHeight = Math.max(0, y1 - y0) + "px";
+      tip.hidden = false;
+      const tw = tip.offsetWidth || 360;
       const th = tip.offsetHeight || 48;
-      const left = hr.left - sr.left + st.scrollLeft + hr.width / 2 - tw / 2;
+      const left = hr.left - sr.left + hr.width / 2 - tw / 2;
       let top = hr.top - sr.top - th - 8;
-      if (top < 8) top = hr.bottom - sr.top + 8;
-      tip.style.left = Math.round(clamp(left, 8 + st.scrollLeft, Math.max(8, st.clientWidth - tw - 8 + st.scrollLeft))) + "px";
-      tip.style.top = Math.round(clamp(top, 8, Math.max(8, st.clientHeight - th - 8))) + "px";
+      if (top < y0) top = hr.bottom - sr.top + 8;
+      tip.style.left = Math.round(st.scrollLeft + clamp(left, x0, Math.max(x0, x1 - tw))) + "px";
+      tip.style.top = Math.round((st.scrollTop || 0) + clamp(top, y0, Math.max(y0, y1 - th))) + "px";
+    }
+
+    function appendConnections(body, key) {
+      const neighbors = Array.isArray(adj[key]) ? adj[key] : [];
+      const nodes = neighbors.filter(id => objs[id]?.kind === "node" && id !== key);
+      if (!nodes.length) return;
+      const incoming = new Set(), outgoing = new Set();
+      for (const edge of neighbors) {
+        const ends = edgeEps?.[edge];
+        if (!Array.isArray(ends)) continue;
+        if (ends[0] === key) outgoing.add(ends[1]);
+        if (ends[1] === key) incoming.add(ends[0]);
+      }
+      const details = document.createElement("details");
+      details.className = "ld-connections";
+      const heading = document.createElement("summary");
+      heading.textContent = "Connections";
+      details.appendChild(heading);
+      const list = document.createElement("ul");
+      for (const id of nodes) {
+        const item = document.createElement("li");
+        const direction = incoming.has(id) ? (outgoing.has(id) ? "↔" : "←") : outgoing.has(id) ? "→" : "•";
+        item.textContent = direction + " " + objs[id].title;
+        list.appendChild(item);
+      }
+      details.appendChild(list);
+      on(details, "toggle", clampPopover);
+      body.appendChild(details);
+    }
+
+    const POP_PAD = 8;
+    const POP_MIN_W = 240;
+    const POP_MIN_H = 140;
+    const POP_MAX_H = 420;
+    let popW = null;
+    let popH = null;
+    let popMoved = false;
+    let popOp = null;
+    let popSuppressClick = false;
+    let popSuppressTimer = null;
+
+    function popBounds() {
+      const br = blk.getBoundingClientRect();
+      const ox = br.left + (blk.clientLeft || 0);
+      const oy = br.top + (blk.clientTop || 0);
+      const blkW = blk.clientWidth || br.width || 0;
+      const blkH = blk.clientHeight || br.height || 0;
+      const hasWin = typeof window === "object" && window;
+      const vw = hasWin && Number.isFinite(window.innerWidth) && window.innerWidth > 0 ? window.innerWidth : 0;
+      const vh = hasWin && Number.isFinite(window.innerHeight) && window.innerHeight > 0 ? window.innerHeight : 0;
+      let minL = vw > 0 ? Math.max(POP_PAD, POP_PAD - ox) : POP_PAD;
+      let maxR = vw > 0
+        ? Math.min(blkW > 0 ? blkW - POP_PAD : vw - POP_PAD - ox, vw - POP_PAD - ox)
+        : Math.max(POP_PAD, blkW - POP_PAD);
+      if (maxR <= minL && vw > POP_PAD * 2) {
+        minL = POP_PAD - ox;
+        maxR = vw - POP_PAD - ox;
+      }
+      const availW = Math.max(1, maxR - minL);
+      let minT = vh > 0 ? POP_PAD - oy : POP_PAD;
+      let maxB = vh > 0 ? vh - POP_PAD - oy : Math.max(POP_PAD + POP_MIN_H, (blkH || 600) - POP_PAD);
+      // Inline T3 frames size to their content, excluding absolutely positioned overlays.
+      if (root?.dataset?.ldTarget === "t3" && blkH > 2 * POP_PAD) {
+        minT = Math.max(POP_PAD, minT);
+        maxB = Math.min(blkH - POP_PAD, maxB);
+        if (maxB <= minT) { minT = POP_PAD; maxB = blkH - POP_PAD; }
+      }
+      const availH = Math.max(1, maxB - minT);
+      return {
+        ox,
+        oy,
+        minL,
+        maxR,
+        minT,
+        maxB,
+        availW,
+        availH,
+        minW: Math.min(POP_MIN_W, availW),
+        minH: Math.min(POP_MIN_H, availH),
+      };
+    }
+
+    function applyPopSize(b) {
+      if (!dr) return;
+      dr.style.maxWidth = Math.round(b.availW) + "px";
+      if (popW !== null) {
+        const w = Math.round(clamp(popW, b.minW, b.availW));
+        dr.style.width = w + "px";
+      } else {
+        dr.style.width = "";
+      }
+      if (popH !== null) {
+        const h = Math.round(clamp(popH, b.minH, b.availH));
+        dr.style.height = h + "px";
+        dr.style.maxHeight = Math.round(Math.max(h, b.availH)) + "px";
+      } else {
+        dr.style.height = "";
+        dr.style.maxHeight = b.availH < POP_MAX_H ? Math.round(b.availH) + "px" : "";
+      }
+    }
+
+    function clampPopover() {
+      if (!isPopover || !dr || dr.hidden) return;
+      const b = popBounds();
+      applyPopSize(b);
+      const drRect = typeof dr.getBoundingClientRect === "function" ? dr.getBoundingClientRect() : null;
+      const pw = dr.offsetWidth || drRect?.width || 320;
+      const ph = dr.offsetHeight || drRect?.height || 160;
+      const curL = Number.isFinite(parseFloat(dr.style.left)) ? parseFloat(dr.style.left) : (drRect ? drRect.left - b.ox : b.minL);
+      const curT = Number.isFinite(parseFloat(dr.style.top)) ? parseFloat(dr.style.top) : (drRect ? drRect.top - b.oy : Math.max(POP_PAD, b.minT));
+      const maxL = Math.max(b.minL, b.maxR - pw);
+      const maxT = Math.max(b.minT, b.maxB - ph);
+      dr.style.left = Math.round(clamp(curL, b.minL, maxL)) + "px";
+      dr.style.top = Math.round(clamp(curT, b.minT, maxT)) + "px";
+    }
+
+    function resetPopState() {
+      if (popOp) {
+        try { popOp.captureEl?.releasePointerCapture?.(popOp.id); } catch {}
+        popOp = null;
+      }
+      if (dr) {
+        dr.classList.remove("ld-popover-dragging");
+        dr.classList.remove("ld-popover-resizing");
+      }
+      popH = null;
+      popMoved = false;
     }
 
     function posPopover(h) {
       if (!isPopover || !dr || dr.hidden) return;
-      const br = blk.getBoundingClientRect();
+      const b = popBounds();
+      applyPopSize(b);
       const pw = dr.offsetWidth || 320;
       const ph = dr.offsetHeight || 160;
-      const maxL = Math.max(8, (blk.clientWidth || br.width || pw) - pw - 8);
+      const maxL = Math.max(b.minL, b.maxR - pw);
+      const prefMinT = b.maxB - POP_PAD >= ph ? Math.max(POP_PAD, b.minT) : b.minT;
+      const maxT = Math.max(prefMinT, b.maxB - ph);
       if (!h || typeof h.getBoundingClientRect !== "function") {
         dr.style.left = Math.round(maxL) + "px";
-        dr.style.top = "12px";
+        dr.style.top = Math.round(clamp(12, prefMinT, maxT)) + "px";
         return;
       }
       const hr = h.getBoundingClientRect();
       if (!hr.width && !hr.height) {
         dr.style.left = Math.round(maxL) + "px";
-        dr.style.top = "12px";
+        dr.style.top = Math.round(clamp(12, prefMinT, maxT)) + "px";
         return;
       }
-      const left = hr.left - br.left + hr.width / 2 - pw / 2;
-      let top = hr.bottom - br.top + 10;
-      const blkH = blk.clientHeight || br.height || 0;
-      if (blkH > 0 && top + ph > blkH - 8 && hr.top - br.top - ph - 10 >= 8) {
-        top = hr.top - br.top - ph - 10;
+      const left = hr.left - b.ox + hr.width / 2 - pw / 2;
+      let top = hr.bottom - b.oy + 10;
+      if (top + ph > b.maxB && hr.top - b.oy - ph - 10 >= prefMinT) {
+        top = hr.top - b.oy - ph - 10;
       }
-      const maxT = blkH > 0 ? Math.max(8, blkH - ph - 8) : Math.max(8, top);
-      dr.style.left = Math.round(clamp(left, 8, maxL)) + "px";
-      dr.style.top = Math.round(clamp(top, 8, maxT)) + "px";
+      dr.style.left = Math.round(clamp(left, b.minL, maxL)) + "px";
+      dr.style.top = Math.round(clamp(top, prefMinT, maxT)) + "px";
     }
 
     function openDr(k, tr) {
@@ -1285,6 +1632,10 @@ const VIEWER_SCRIPT = `(() => {
           }
         }
       }
+      if (isPopover && dB) {
+        appendConnections(dB, k);
+        dB.scrollTop = 0;
+      }
       if (dSrc) {
         dSrc.textContent = "";
         const list = Array.isArray(o.sources) ? o.sources : [];
@@ -1300,6 +1651,7 @@ const VIEWER_SCRIPT = `(() => {
       if (dEmpty) dEmpty.hidden = true;
       if (dCont) dCont.hidden = false;
       if (isPopover && tip) tip.hidden = true;
+      if (isPopover) resetPopState();
       dr.hidden = false;
       if (isPopover) posPopover(trig);
     }
@@ -1316,6 +1668,7 @@ const VIEWER_SCRIPT = `(() => {
         return;
       }
       if (dr.hidden) return;
+      if (isPopover) resetPopState();
       dr.hidden = true;
       sel = null;
       for (const h of hitEls) h.classList.remove("ld-active");
@@ -1340,7 +1693,170 @@ const VIEWER_SCRIPT = `(() => {
       });
     }
     if (isPopover) {
+      const dHead = dr && q(dr, ".ld-drawer-header");
+      const resizeEls = dr ? qa(dr, "[data-ld-resize]") : [];
+
+      const clearSuppress = () => {
+        popSuppressClick = false;
+        if (popSuppressTimer) {
+          clearTimeout(popSuppressTimer);
+          popSuppressTimer = null;
+        }
+      };
+
+      const startPopOp = (e, mode, dir, captureEl) => {
+        if (!dr || dr.hidden || e.button !== 0) return;
+        clearSuppress();
+        const b = popBounds();
+        const drRect = typeof dr.getBoundingClientRect === "function" ? dr.getBoundingClientRect() : null;
+        const sl = drRect ? drRect.left - b.ox : (parseFloat(dr.style.left) || 0);
+        const stTop = drRect ? drRect.top - b.oy : (parseFloat(dr.style.top) || 0);
+        const sw = drRect?.width || dr.offsetWidth || 320;
+        const sh = drRect?.height || dr.offsetHeight || 160;
+        popOp = {
+          mode,
+          dir: dir || "",
+          id: e.pointerId,
+          sx: e.clientX,
+          sy: e.clientY,
+          sl,
+          st: stTop,
+          sw,
+          sh,
+          moved: false,
+          captureEl,
+        };
+        e.preventDefault?.();
+      };
+
+      if (dHead) {
+        on(dHead, "pointerdown", (e) => {
+          if (e.target?.closest?.("button, a, input, select, textarea, [role='button'], [data-ld-resize]")) return;
+          startPopOp(e, "drag", "", dHead);
+        });
+      }
+
+      for (const rh of resizeEls) {
+        on(rh, "pointerdown", (e) => {
+          const dir = ga(rh, "data-ld-resize") || "";
+          if (!dir) return;
+          e.stopPropagation?.();
+          startPopOp(e, "resize", dir, rh);
+        });
+      }
+
+      const movePopOp = (e) => {
+        if (!popOp || e.pointerId !== popOp.id || !dr || dr.hidden) return;
+        const dx = e.clientX - popOp.sx;
+        const dy = e.clientY - popOp.sy;
+        const thresh = popOp.mode === "resize" ? 1 : 3;
+        if (!popOp.moved && Math.hypot(dx, dy) > thresh) {
+          popOp.moved = true;
+          dr.classList.add(popOp.mode === "resize" ? "ld-popover-resizing" : "ld-popover-dragging");
+          try { popOp.captureEl?.setPointerCapture?.(e.pointerId); } catch {}
+        }
+        if (!popOp.moved) return;
+        const b = popBounds();
+        popMoved = true;
+        if (popOp.mode === "drag") {
+          const pw = dr.offsetWidth || popOp.sw;
+          const ph = dr.offsetHeight || popOp.sh;
+          const maxL = Math.max(b.minL, b.maxR - pw);
+          const maxT = Math.max(b.minT, b.maxB - ph);
+          dr.style.left = Math.round(clamp(popOp.sl + dx, b.minL, maxL)) + "px";
+          dr.style.top = Math.round(clamp(popOp.st + dy, b.minT, maxT)) + "px";
+          return;
+        }
+        const dir = popOp.dir;
+        const hasE = dir.includes("e");
+        const hasW = dir.includes("w");
+        const hasS = dir.includes("s");
+        const hasN = dir.includes("n");
+        let nl = popOp.sl;
+        let nt = popOp.st;
+        let nw = popOp.sw;
+        let nh = popOp.sh;
+        if (hasE) {
+          const maxW = Math.max(b.minW, b.maxR - popOp.sl);
+          nw = clamp(popOp.sw + dx, b.minW, maxW);
+          nl = clamp(popOp.sl, b.minL, Math.max(b.minL, b.maxR - nw));
+        } else if (hasW) {
+          const anchorR = clamp(popOp.sl + popOp.sw, b.minL + b.minW, b.maxR);
+          nl = clamp(popOp.sl + dx, b.minL, Math.max(b.minL, anchorR - b.minW));
+          nw = anchorR - nl;
+        }
+        if (hasS) {
+          const maxH = Math.max(b.minH, b.maxB - popOp.st);
+          nh = clamp(popOp.sh + dy, b.minH, maxH);
+          nt = clamp(popOp.st, b.minT, Math.max(b.minT, b.maxB - nh));
+        } else if (hasN) {
+          const anchorB = clamp(popOp.st + popOp.sh, b.minT + b.minH, b.maxB);
+          nt = clamp(popOp.st + dy, b.minT, Math.max(b.minT, anchorB - b.minH));
+          nh = anchorB - nt;
+        }
+        dr.style.maxWidth = Math.round(b.availW) + "px";
+        if (hasE || hasW) {
+          popW = Math.round(nw);
+          dr.style.width = popW + "px";
+        }
+        if (hasN || hasS) {
+          popH = Math.round(nh);
+          dr.style.height = popH + "px";
+          dr.style.maxHeight = Math.round(Math.max(popH, b.availH)) + "px";
+        }
+        dr.style.left = Math.round(nl) + "px";
+        if (!hasN && !hasS) {
+          const curPh = dr.offsetHeight || nh;
+          nt = clamp(nt, b.minT, Math.max(b.minT, b.maxB - curPh));
+        }
+        dr.style.top = Math.round(nt) + "px";
+      };
+
+      const endPopOp = (e) => {
+        if (!popOp || e.pointerId !== popOp.id) return;
+        const wasMoved = popOp.moved;
+        try { popOp.captureEl?.releasePointerCapture?.(e.pointerId); } catch {}
+        popOp = null;
+        if (dr) {
+          dr.classList.remove("ld-popover-dragging");
+          dr.classList.remove("ld-popover-resizing");
+        }
+        if (wasMoved) {
+          clearSuppress();
+          popSuppressClick = true;
+          popSuppressTimer = setTimeout(clearSuppress, 80);
+        }
+      };
+
+      const syncPopOnResize = () => {
+        if (popOp) return;
+        if (sel && dr && !dr.hidden) {
+          if (popMoved) clampPopover();
+          else posPopover(trig || hitMap[sel]);
+        }
+      };
+
+      if (typeof window === "object" && window) {
+        on(window, "pointermove", movePopOp);
+        on(window, "pointerup", endPopOp);
+        on(window, "pointercancel", endPopOp);
+        on(window, "resize", syncPopOnResize);
+        on(window, "blur", () => { if (dr && !dr.hidden) closeDr(false); });
+      }
+      if (typeof ResizeObserver === "function") {
+        new ResizeObserver(syncPopOnResize).observe(blk);
+      }
+      if (typeof document.addEventListener === "function") {
+        document.addEventListener("pointerdown", clearSuppress, true);
+        document.addEventListener("click", (e) => {
+          if (!popSuppressClick) return;
+          clearSuppress();
+          e.preventDefault?.();
+          e.stopPropagation?.();
+        }, true);
+      }
       on(document, "pointerdown", (e) => {
+        if (popOp) return;
         if (!dr || dr.hidden) return;
         const tgt = e.target;
         if (dr.contains?.(tgt)) return;
@@ -1350,10 +1866,6 @@ const VIEWER_SCRIPT = `(() => {
       on(document, "keydown", (e) => {
         if (e.key === "Escape" && dr && !dr.hidden) { e.preventDefault(); closeDr(true); }
       });
-      if (typeof window === "object" && window) {
-        on(window, "resize", () => { if (sel && dr && !dr.hidden) posPopover(trig || hitMap[sel]); });
-        on(window, "blur", () => { if (dr && !dr.hidden) closeDr(false); });
-      }
     }
 
     if (searchIn) {
@@ -1390,8 +1902,8 @@ const VIEWER_SCRIPT = `(() => {
       const nb = Array.isArray(adj[k]) && adj[k].length > 0;
       const click = det || hb;
       if (!click && !nb) continue;
-      const enter = () => { hideTitle(h); hov = k; syncDim(); if (det) showTip(k, h); };
-      const leave = () => { restoreTitle(h); if (hov === k) { hov = null; syncDim(); if (tip) tip.hidden = true; } };
+      const enter = () => { hov = k; syncDim(); if (det) showTip(k, h); };
+      const leave = () => { if (hov === k) { hov = null; syncDim(); if (tip) tip.hidden = true; } };
       on(h, "mouseenter", enter);
       on(h, "mouseleave", leave);
       if (click) {
