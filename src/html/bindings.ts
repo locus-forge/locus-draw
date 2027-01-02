@@ -1,7 +1,12 @@
 import { semanticBlocksFor } from "../authoring/bounds.js";
 import type { ElementLike, PlacedBlock } from "../authoring/bounds.js";
 import type { FlowDiagramResult } from "../authoring/diagram.js";
-import { getBlockSemanticMeta, getElementMeta } from "../authoring/htmlMeta.js";
+import {
+  getBlockSemanticMeta,
+  getBlockSemanticOrder,
+  getElementMeta,
+  getSceneBindingOrders,
+} from "../authoring/htmlMeta.js";
 import { treeRowGuides, type IndentedTreeResult } from "../authoring/primitives.js";
 import type { Scene } from "../authoring/scene.js";
 import type { DiagramBuildMetadata } from "../authoring/templates/c4.js";
@@ -128,6 +133,25 @@ export function bindingsFromTree(result: IndentedTreeResult): SceneBinding[] {
 interface CandidateBinding {
   binding: SceneBinding;
   hasExplicitTitle: boolean;
+  order?: number;
+}
+
+type BindingValidityIssue = "duplicate-element-id" | "stale";
+
+function classifyBindingValidity(
+  binding: SceneBinding,
+  allElements: ReadonlyMap<string, NormalizedElement>,
+): BindingValidityIssue | null {
+  const uniqueIds = new Set(binding.elementIds);
+  if (uniqueIds.size !== binding.elementIds.length) return "duplicate-element-id";
+  if (
+    uniqueIds.size === 0
+    || binding.elementIds.some((id) => !allElements.has(id))
+    || (binding.anchorId !== undefined && !uniqueIds.has(binding.anchorId))
+  ) {
+    return "stale";
+  }
+  return null;
 }
 
 function blockBindings(scene: Scene): CandidateBinding[] {
@@ -142,6 +166,7 @@ function blockBindings(scene: Scene): CandidateBinding[] {
     const hasExplicitTitle = typeof meta.title === "string" && meta.title.trim().length > 0;
     return [{
       hasExplicitTitle,
+      order: getBlockSemanticOrder(block) ?? Number.POSITIVE_INFINITY,
       binding: {
         target: { kind: meta.kind, id: meta.id },
         title: hasExplicitTitle ? meta.title! : meta.id,
@@ -318,10 +343,27 @@ export function resolveBindings(
   const allElements = new Map(elements.map((element) => [element.id, element]));
   const bindings = new Map<string, SceneBinding>();
   const report = (code: string, path: string, message: string) => diagnostics.push({ code, path, message, severity: "warning" });
+  const sceneOrders = getSceneBindingOrders(scene);
   const autoScene: CandidateBinding[] = options.autoBindings !== false
-    ? scene.getBindings().map((binding) => ({ binding, hasExplicitTitle: true }))
+    ? scene.getBindings().map((binding, index) => ({
+      binding,
+      hasExplicitTitle: true,
+      order: sceneOrders?.[index] ?? Number.POSITIVE_INFINITY,
+    }))
     : [];
   const autoBlocks: CandidateBinding[] = options.autoBindings !== false ? blockBindings(scene) : [];
+  // Track the earliest valid automatic owner per key using the same validity classifier as the
+  // diagnostic passes, so invalid bindings never suppress a valid node and same-object enrichment
+  // keeps the existing autoScene -> autoBlocks order.
+  const earliestAuto = new Map<string, { elementIds: readonly string[]; order: number }>();
+  for (const { binding, order = Number.POSITIVE_INFINITY } of [...autoScene, ...autoBlocks]) {
+    if (classifyBindingValidity(binding, allElements) !== null) continue;
+    const key = objectKey(binding.target);
+    const current = earliestAuto.get(key);
+    if (!current || order < current.order) {
+      earliestAuto.set(key, { elementIds: binding.elementIds, order });
+    }
+  }
   const explicitBindings: CandidateBinding[] = (options.bindings ?? []).map((binding) => ({
     binding,
     hasExplicitTitle: true,
@@ -336,15 +378,21 @@ export function resolveBindings(
     for (const [index, { binding, hasExplicitTitle }] of candidates.entries()) {
       const key = objectKey(binding.target);
       const path = `${pathPrefix}[${index}]`;
-      const uniqueIds = new Set(binding.elementIds);
-      if (seen.has(key) || uniqueIds.size !== binding.elementIds.length) {
+      const validityIssue = classifyBindingValidity(binding, allElements);
+      if (seen.has(key) || validityIssue === "duplicate-element-id") {
         report("HTML_DUPLICATE_BINDING", path, `Duplicate binding or element ID for '${key}'.`);
         continue;
       }
-      if (uniqueIds.size === 0 || binding.elementIds.some((id) => !allElements.has(id))
-        || (binding.anchorId !== undefined && !uniqueIds.has(binding.anchorId))) {
+      if (validityIssue === "stale") {
         report("HTML_STALE_BINDING", path, `Binding '${key}' refers to missing elements or an invalid anchor.`);
         continue;
+      }
+      if (isAutomatic) {
+        const owner = earliestAuto.get(key);
+        if (owner && !binding.elementIds.some((id) => owner.elementIds.includes(id))) {
+          report("HTML_DUPLICATE_BINDING", path, `Conflicting automatic bindings for '${key}'.`);
+          continue;
+        }
       }
       seen.add(key);
       const prior = bindings.get(key);

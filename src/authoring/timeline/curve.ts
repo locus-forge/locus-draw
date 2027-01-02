@@ -3,6 +3,7 @@ import { resolveColor } from "../colors.js";
 import { commitBindingPlan, prepareBindingPlan } from "../native-connection.js";
 import { roundedPolyline, samePoint } from "../polyline.js";
 import type { Scene } from "../scene.js";
+import { occupiedEdgeIds } from "./metadata.js";
 import type {
   BranchCurveEndpoint,
   BranchCurveOptions,
@@ -47,6 +48,17 @@ export function branchCurve(
   to: BranchCurveEndpoint,
   opts: BranchCurveOptions = {},
 ): BranchCurveResult {
+  return drawBranchCurve(scene, from, to, opts);
+}
+
+/** Internal entry point allowing a single batch operation (timelineTree/forkList) to reuse one scan. */
+export function drawBranchCurve(
+  scene: Scene,
+  from: BranchCurveEndpoint,
+  to: BranchCurveEndpoint,
+  opts: BranchCurveOptions = {},
+  occupiedEdges?: Set<string>,
+): BranchCurveResult {
   validateOptions(opts);
   const source = resolveEndpoint(from, "from");
   const target = resolveEndpoint(to, "to");
@@ -87,7 +99,7 @@ export function branchCurve(
     arrow = scene.line(points, strokeOptions);
   }
 
-  registerSemanticEdge(scene, arrow, source.id, target.id);
+  registerSemanticEdge(scene, arrow, source.id, target.id, occupiedEdges);
   return { arrow, points };
 }
 
@@ -412,20 +424,31 @@ function appendPoint(target: PointTuple[], point: PointTuple): void {
   }
 }
 
+function chooseSemanticEdgeId(taken: ReadonlySet<string>, baseId: string, arrowId: string): string {
+  if (!taken.has(baseId)) return baseId;
+  const fallbackId = `${baseId}-${arrowId}`;
+  if (!taken.has(fallbackId)) return fallbackId;
+  let suffix = 2;
+  while (taken.has(`${fallbackId}-${suffix}`)) {
+    suffix += 1;
+  }
+  return `${fallbackId}-${suffix}`;
+}
+
 function registerSemanticEdge(
   scene: Scene,
   arrow: ElementLike,
   fromId: string | undefined,
   toId: string | undefined,
+  occupiedEdges?: Set<string>,
 ): void {
   if (!fromId || !toId) return;
   const arrowId = String(arrow.id);
-  const baseId = `${fromId}--${toId}`;
-  const duplicate = scene.getBindings().some(
-    (binding) => binding.target.kind === "edge" && binding.target.id === baseId,
-  );
+  const taken = occupiedEdges ?? occupiedEdgeIds(scene);
+  const id = chooseSemanticEdgeId(taken, `${fromId}--${toId}`, arrowId);
+  taken.add(id);
   scene.registerBinding({
-    target: { kind: "edge", id: duplicate ? `${baseId}-${arrowId}` : baseId },
+    target: { kind: "edge", id },
     title: `${fromId} → ${toId}`,
     elementIds: [arrowId],
     anchorId: arrowId,
