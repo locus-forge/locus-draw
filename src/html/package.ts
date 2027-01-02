@@ -4,6 +4,7 @@ import { TREE_PORT_OFFSET } from "../geometry/treePort.js";
 import { getViewerStrings, resolveViewerLocale, type ViewerStrings } from "./i18n.js";
 import {
   assertSafeRenderedSvg,
+  describeInteractiveSvg,
   escapeHtml,
   escapeJsonForScript,
   namespaceSvgIds,
@@ -252,7 +253,7 @@ function renderToolbar(opts: {
     ? `<button type="button" class="ld-tb-btn ld-tb-round ld-tb-branch" data-ld-branches-toggle="collapse" aria-label="${escapeHtml(ui.foldAllAria)}" title="${escapeHtml(ui.foldAllAria)}">${ICON_BRANCH_COLLAPSE}${ICON_BRANCH_EXPAND}</button>`
     : "";
   const zoomControls = zoom
-    ? `<div class="ld-tb-zoom" role="group" aria-label="${escapeHtml(ui.toolbarAria)}"><button type="button" class="ld-tb-btn" data-ld-zoom="in" aria-label="${escapeHtml(ui.zoomInAria)}" title="${escapeHtml(ui.zoomInAria)}">+</button><button type="button" class="ld-tb-btn" data-ld-zoom="out" aria-label="${escapeHtml(ui.zoomOutAria)}" title="${escapeHtml(ui.zoomOutAria)}">&minus;</button></div><button type="button" class="ld-tb-btn ld-tb-round ld-tb-fit" data-ld-zoom="fit" aria-label="${escapeHtml(ui.zoomFitAria)}" title="${escapeHtml(ui.zoomFitTitle)}" aria-pressed="true">${ICON_FIT}</button><button type="button" class="ld-tb-btn ld-tb-round ld-tb-actual" data-ld-zoom="actual" aria-label="${escapeHtml(ui.zoomActualAria)}" title="${escapeHtml(ui.zoomActualAria)}" aria-pressed="false">${escapeHtml(ui.zoomActualLabel)}</button>`
+    ? `<div class="ld-tb-zoom" role="group" aria-label="${escapeHtml(ui.toolbarAria)}"><button type="button" class="ld-tb-btn" data-ld-zoom="in" aria-label="${escapeHtml(ui.zoomInAria)}" title="${escapeHtml(ui.zoomInAria)}">+</button><button type="button" class="ld-tb-btn" data-ld-zoom="out" aria-label="${escapeHtml(ui.zoomOutAria)}" title="${escapeHtml(ui.zoomOutAria)}">&minus;</button></div><button type="button" class="ld-tb-btn ld-tb-round ld-tb-zoom-pct" data-ld-zoom="reset" aria-label="Zoom 100%, reset to fit" title="Reset zoom (0)">100%</button><button type="button" class="ld-tb-btn ld-tb-round ld-tb-fit" data-ld-zoom="fit" aria-label="${escapeHtml(ui.zoomFitAria)}" title="${escapeHtml(ui.zoomFitTitle)}" aria-pressed="true">${ICON_FIT}</button><button type="button" class="ld-tb-btn ld-tb-round ld-tb-actual" data-ld-zoom="actual" aria-label="${escapeHtml(ui.zoomActualAria)}" title="${escapeHtml(ui.zoomActualAria)}" aria-pressed="false">${escapeHtml(ui.zoomActualLabel)}</button>`
     : "";
   const themeBtn = `<button type="button" class="ld-tb-btn ld-tb-round ld-tb-theme" data-ld-theme-toggle data-ld-theme-state="auto" data-ld-locale="${escapeHtml(locale)}" aria-label="${escapeHtml(ui.themeAuto)}" title="${escapeHtml(ui.themeAuto)}">${ICON_THEME_AUTO}${ICON_THEME_LIGHT}${ICON_THEME_DARK}</button>`;
   return `<div class="ld-toolbar" role="toolbar" aria-label="${escapeHtml(ui.toolbarAria)}">${branchBtn}${zoomControls}${themeBtn}</div>`;
@@ -394,10 +395,19 @@ function renderDrawer(opts: {
     .join("");
   const sourcesHidden = sources.length > 0 ? "" : " hidden";
 
-  const popoverAttrs = layout === "popover" ? ' role="dialog" aria-modal="false" data-ld-popover="true"' : "";
-  const liveAttr = layout === "popover" ? "" : ' aria-live="polite"';
+  const isPopover = layout === "popover";
+  const popoverAttrs = isPopover ? ' role="dialog" aria-modal="false" data-ld-popover="true"' : "";
+  const liveAttr = isPopover ? "" : ' aria-live="polite"';
+  const popoverGripHtml = isPopover && interactive
+    ? `<span class="ld-popover-grip" data-ld-popover-grip="true" aria-hidden="true"><svg viewBox="0 0 10 14" width="10" height="14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.15"/><circle cx="7" cy="3" r="1.15"/><circle cx="3" cy="7" r="1.15"/><circle cx="7" cy="7" r="1.15"/><circle cx="3" cy="11" r="1.15"/><circle cx="7" cy="11" r="1.15"/></svg></span>`
+    : "";
+  const popoverHandlesHtml = isPopover && interactive
+    ? ["n", "s", "e", "w", "ne", "nw", "se", "sw"]
+      .map(dir => `<div class="ld-popover-resize ld-popover-resize-${dir}" data-ld-resize="${dir}" aria-hidden="true"></div>`)
+      .join("")
+    : "";
 
-  return `<aside class="ld-drawer"${popoverAttrs}${drawerHidden}${liveAttr} aria-label="${escapeHtml(ui.detailsLabel)}">${searchHtml}${emptyHtml}<div class="ld-drawer-content"${contentHidden}><div class="ld-drawer-breadcrumb" aria-label="${escapeHtml(ui.breadcrumbAria)}"${breadcrumbHidden}>${breadcrumbHtml}</div><div class="ld-drawer-header"><div class="ld-drawer-heading"><h3 class="ld-drawer-title">${titleText}</h3><span class="ld-badge ld-drawer-kind">${kindText}</span><span class="ld-badge ld-drawer-status"${statusRoleAttr}${statusHidden}>${statusText}</span><span class="ld-badge ld-drawer-role"${roleAttr}${roleHidden}>${roleText}</span></div>${actionsHtml}</div><div class="ld-drawer-body">${bodyHtml}</div><div class="ld-sources-section"${sourcesHidden}><div class="ld-sources-label">${escapeHtml(ui.sourcesLabel)}</div><div class="ld-sources"${sourcesHidden}>${sourcesPills}</div></div></div></aside>`;
+  return `<aside class="ld-drawer"${popoverAttrs}${drawerHidden}${liveAttr} aria-label="${escapeHtml(ui.detailsLabel)}">${searchHtml}${emptyHtml}<div class="ld-drawer-content"${contentHidden}><div class="ld-drawer-breadcrumb" aria-label="${escapeHtml(ui.breadcrumbAria)}"${breadcrumbHidden}>${breadcrumbHtml}</div><div class="ld-drawer-header"><div class="ld-drawer-heading">${popoverGripHtml}<h3 class="ld-drawer-title">${titleText}</h3><span class="ld-badge ld-drawer-kind">${kindText}</span><span class="ld-badge ld-drawer-status"${statusRoleAttr}${statusHidden}>${statusText}</span><span class="ld-badge ld-drawer-role"${roleAttr}${roleHidden}>${roleText}</span></div>${actionsHtml}</div><div class="ld-drawer-body">${bodyHtml}</div><div class="ld-sources-section"${sourcesHidden}><div class="ld-sources-label">${escapeHtml(ui.sourcesLabel)}</div><div class="ld-sources"${sourcesHidden}>${sourcesPills}</div></div></div>${popoverHandlesHtml}</aside>`;
 }
 
 function renderPageBlock(
@@ -415,7 +425,8 @@ function renderPageBlock(
   },
 ): string {
   const prefix = `${instanceId}-p${pageIndex}`;
-  const namespacedSvg = namespaceSvgIds(page.svg, prefix);
+  const scopedSvg = namespaceSvgIds(page.svg, prefix);
+  const namespacedSvg = opts.interactive ? describeInteractiveSvg(scopedSvg, prefix) : scopedSvg;
   const branches = page.branches ?? {};
   // Fold all closes only owners nested in another owner; a shallow tree has nothing to fold all.
   const owners = Object.keys(branches).filter((key) => Array.isArray(branches[key]) && branches[key].length > 0);
@@ -436,7 +447,7 @@ function renderPageBlock(
   const isSplit = opts.layout === "split-right";
 
   const tooltipHtml = opts.interactive && hasAnyDetails
-    ? `<div class="ld-tooltip" role="tooltip" hidden><div class="ld-tooltip-title"></div><div class="ld-tooltip-summary" hidden></div></div>`
+    ? `<div class="ld-tooltip" role="tooltip" hidden><div class="ld-tooltip-title"></div><div class="ld-tooltip-meta" hidden></div><div class="ld-tooltip-summary" hidden></div></div>`
     : "";
   const toolbarHtml = opts.interactive
     ? renderToolbar({
@@ -545,7 +556,7 @@ function renderFragmentInternal(
     ? ` data-ld-sketch-palette="${escapeHtml(artifact.sketchPalette)}"`
     : "";
 
-  return `<div class="ld-root" data-ld-instance="${escapeHtml(opts.instanceId)}" data-ld-theme="${escapeHtml(artifact.theme)}" data-ld-layout="${escapeHtml(opts.layout)}" data-ld-locale="${escapeHtml(opts.locale)}"${paletteAttr}>${styleBlock}${metaBarHtml}${pagesHtml}${scriptBlock}</div>`;
+  return `<div class="ld-root" data-ld-instance="${escapeHtml(opts.instanceId)}" data-ld-theme="${escapeHtml(artifact.theme)}" data-ld-layout="${escapeHtml(opts.layout)}" data-ld-locale="${escapeHtml(opts.locale)}" data-ld-target="${escapeHtml(opts.target)}"${paletteAttr}>${styleBlock}${metaBarHtml}${pagesHtml}${scriptBlock}</div>`;
 }
 
 export function toHtmlFragment(
