@@ -751,12 +751,16 @@ describe("line-chart label guidance and second-dataset evaluation (T-19)", () =>
       const [vbX, vbY, vbW, vbH] = vbMatch![1].trim().split(/\s+/).map(Number);
       const [scaleX, scaleY] = [png.width / vbW, png.height / vbH];
 
-      const rectPaths = [
-        ...svg.matchAll(
-          /<path[^>]*fill="#ffffff"[^>]*stroke="#284fbb"[^>]*d="M\s+([-0-9.]+)\s+([-0-9.]+)\s+L\s+([-0-9.]+)\s+([-0-9.]+)\s+L\s+([-0-9.]+)\s+([-0-9.]+)\s+L\s+([-0-9.]+)\s+([-0-9.]+)\s+Z"/gi,
-        ),
-      ];
-      const outerPath = rectPaths.find(
+      const rectPathCoords = [...svg.matchAll(/<path\b([^>]*)>/gi)]
+        .map((tag) => tag[1])
+        .filter((attrs) => /\bfill="#ffffff"/i.test(attrs) && /\bstroke="#284fbb"/i.test(attrs))
+        .map((attrs) =>
+          attrs.match(
+            /\bd="M\s+([-0-9.]+)\s+([-0-9.]+)\s+L\s+([-0-9.]+)\s+([-0-9.]+)\s+L\s+([-0-9.]+)\s+([-0-9.]+)\s+L\s+([-0-9.]+)\s+([-0-9.]+)\s+Z"/i,
+          ),
+        )
+        .filter((m): m is RegExpMatchArray => m !== null);
+      const outerPath = rectPathCoords.find(
         (m) =>
           Math.abs(Math.abs(Number(m[3]) - Number(m[1])) - outer.width) < 0.5 &&
           Math.abs(Math.abs(Number(m[6]) - Number(m[2])) - outer.height) < 0.5,
