@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { Scene, assertNativeBindings, defineComponent, layout, nodeCard, translate } from "../../src/index.js";
+import { Scene, SCENE_EPOCH, assertNativeBindings, defineComponent, layout, nodeCard, translate } from "../../src/index.js";
 
 const card = (scene: Scene, id: string) => nodeCard(scene, { id, title: id, width: 160 }).block;
 
@@ -257,4 +257,164 @@ it("reserves the default port on deferred rails", () => {
   const s = new Scene();
   expect(() => s.calloutRail([{ id: "self", title: "Name", body: "Details" }])).toThrow(/self/);
   expect(s.elements).toHaveLength(0);
+});
+
+it("syncs shared endpoint groupIds in place without redrawing or altering route IDs, direction, or bindings", () => {
+  const s = new Scene({ seed: 73, now: SCENE_EPOCH });
+  const a = layout.pill(s, "First"), b = layout.pill(s, "Second");
+  const row = layout.row([a, b], { gap: 120 });
+  s.setRoot(row);
+  s.connect(a, b, { label: "Sends" });
+  s.connect(b, a, { label: "Replies" });
+
+  const capture = () => {
+    const json = s.toJson();
+    const elements = JSON.parse(json).elements as Array<Record<string, any>>;
+    assertNativeBindings(elements, { requireBoundArrows: true });
+    const forward = elements.find(e => e.type === "arrow" && e.startBinding.elementId === a.bindingTarget!.id)!;
+    const reverse = elements.find(e => e.type === "arrow" && e.startBinding.elementId === b.bindingTarget!.id)!;
+    const sendLabel = elements.find(e => e.text === "Sends")!;
+    const replyLabel = elements.find(e => e.text === "Replies")!;
+    return { json, forward, reverse, sendLabel, replyLabel };
+  };
+
+  const before = capture();
+  expect(before.forward.groupIds).toEqual([]);
+  expect(before.sendLabel.groupIds).toEqual([]);
+  expect(before.reverse.endBinding.elementId).toBe(a.bindingTarget!.id);
+  expect(before.reverse.points.at(-1)![0]).toBeLessThan(before.reverse.points[0][0]);
+
+  // Grouping only one endpoint adds no shared group and keeps route IDs intact.
+  s.group(a.elements);
+  const singleEnd = capture();
+  expect(singleEnd.forward.id).toBe(before.forward.id);
+  expect(singleEnd.sendLabel.id).toBe(before.sendLabel.id);
+  expect(singleEnd.forward.groupIds).toEqual([]);
+  expect(singleEnd.sendLabel.groupIds).toEqual([]);
+
+  // Grouping both endpoints without moving them updates membership in place without redrawing.
+  s.group(row.elements);
+  const g1 = (a.bindingTarget!.groupIds as string[]).at(-1)!;
+  const grouped = capture();
+  for (const key of ["forward", "reverse", "sendLabel", "replyLabel"] as const) {
+    expect(grouped[key].id).toBe(before[key].id);
+    expect(grouped[key].groupIds).toEqual([g1]);
+  }
+  expect(grouped.forward.points).toEqual(before.forward.points);
+  expect(grouped.reverse.points).toEqual(before.reverse.points);
+
+  // Nested outer group and whole-scene group keep inner-to-outer order without duplicates.
+  s.group(row.elements);
+  const g2 = (a.bindingTarget!.groupIds as string[]).at(-1)!;
+  expect(capture().forward.groupIds).toEqual([g1, g2]);
+
+  s.group(s.elements);
+  const g3 = (a.bindingTarget!.groupIds as string[]).at(-1)!;
+  const allGrouped = capture();
+  for (const key of ["forward", "reverse", "sendLabel", "replyLabel"] as const) {
+    expect(allGrouped[key].id).toBe(before[key].id);
+    expect(allGrouped[key].groupIds).toEqual([g1, g2, g3]);
+  }
+
+  expect(capture().json).toBe(allGrouped.json);
+  const html = s.renderHtml({ title: "Group Sync" });
+  expect(html.diagnostics).toEqual([]);
+  expect(s.renderHtml({ title: "Group Sync" }).artifact.pages[0].svg).toBe(html.artifact.pages[0].svg);
+});
+
+it("preserves manual groups and nesting order across membership edits, redraws, and failed exports", () => {
+  const s = new Scene({ seed: 73, now: SCENE_EPOCH });
+  const a = layout.pill(s, "First"), mid = layout.pill(s, "Mid"), b = layout.pill(s, "Second");
+  const row = layout.row([a, mid, b], { gap: 60 });
+  translate(mid, 0, 120);
+  s.setRoot(row);
+  s.connect(a, b, { label: "Sends", path: "straight" });
+  s.group([...a.elements, ...b.elements]);
+  const g1 = (a.bindingTarget!.groupIds as string[]).at(-1)!;
+
+  s.toJson();
+  const arrow = s.elements.find(e => e.type === "arrow")!;
+  const label = s.elements.find(e => e.text === "Sends")!;
+  (arrow.groupIds as string[]).push("manual-arrow");
+  (label.groupIds as string[]).push("manual-label");
+
+  // Outer group, inner group insertion, and shared group removal preserve manual groups in order.
+  s.group([...a.elements, ...b.elements]);
+  const g2 = (a.bindingTarget!.groupIds as string[]).at(-1)!;
+  s.toJson();
+  expect(arrow.groupIds).toEqual([g1, "manual-arrow", g2]);
+  expect(label.groupIds).toEqual([g1, "manual-label", g2]);
+
+  (a.bindingTarget!.groupIds as string[]).unshift("g0");
+  (b.bindingTarget!.groupIds as string[]).unshift("g0");
+  s.toJson();
+  expect(arrow.groupIds).toEqual(["g0", g1, "manual-arrow", g2]);
+
+  b.bindingTarget!.groupIds = (b.bindingTarget!.groupIds as string[]).filter(id => id !== g1);
+  s.toJson();
+  expect(arrow.groupIds).toEqual(["g0", "manual-arrow", g2]);
+  expect(label.groupIds).toEqual(["g0", "manual-label", g2]);
+
+  // Failed exports (sibling-overlap and arrow-through-block) must not mutate route groupIds.
+  s.group([...a.elements, ...b.elements]);
+  const g3 = (a.bindingTarget!.groupIds as string[]).at(-1)!;
+  translate(b, -200, 0);
+  expect(() => s.toJson()).toThrow(/sibling-overlap/);
+  expect(arrow.groupIds).toEqual(["g0", "manual-arrow", g2]);
+
+  translate(b, 200, 0);
+  translate(mid, 0, -120);
+  expect(() => s.toJson()).toThrow(/arrow-through-block/);
+  expect(s.elements.find(e => e.type === "arrow")!.id).toBe(arrow.id);
+  expect(arrow.groupIds).toEqual(["g0", "manual-arrow", g2]);
+
+  // Recovery without net move syncs g3 in place; subsequent move redraws while keeping manual groups.
+  translate(mid, 0, 120);
+  s.toJson();
+  expect(s.elements.find(e => e.type === "arrow")!.id).toBe(arrow.id);
+  expect(arrow.groupIds).toEqual(["g0", "manual-arrow", g2, g3]);
+  expect(label.groupIds).toEqual(["g0", "manual-label", g2, g3]);
+
+  translate(row, 0, 16);
+  s.toJson();
+  expect(s.elements.find(e => e.type === "arrow")!.groupIds).toEqual(["g0", "manual-arrow", g2, g3]);
+  expect(s.elements.find(e => e.text === "Sends")!.groupIds).toEqual(["g0", "manual-label", g2, g3]);
+  assertNativeBindings(s.elements, { requireBoundArrows: true });
+
+  // Atomic rollback if an in-place route groupIds write fails on a label or a later arrow.
+  const makeAtomicPair = () => {
+    const atomic = new Scene({ seed: 73, now: SCENE_EPOCH });
+    const x1 = layout.pill(atomic, "X1"), x2 = layout.pill(atomic, "X2");
+    const atomicRow = layout.row([x1, x2], { gap: 100 });
+    atomic.setRoot(atomicRow);
+    atomic.connect(x1, x2, { label: "One" });
+    atomic.connect(x2, x1, { label: "Two" });
+    atomic.toJson();
+    return { atomic, atomicRow, x1, x2 };
+  };
+
+  const labelFreeze = makeAtomicPair();
+  const [lfArrow1, lfArrow2] = labelFreeze.atomic.elements.filter(e => e.type === "arrow");
+  const lfLabel1 = labelFreeze.atomic.elements.find(e => e.text === "One")!;
+  Object.freeze(lfLabel1);
+  labelFreeze.atomic.group(labelFreeze.atomicRow.elements);
+  expect(() => labelFreeze.atomic.toJson()).toThrow();
+  expect(lfArrow1.groupIds).toEqual([]);
+  expect(lfArrow2.groupIds).toEqual([]);
+
+  const arrowFreeze = makeAtomicPair();
+  const [afArrow1, afArrow2] = arrowFreeze.atomic.elements.filter(e => e.type === "arrow");
+  const afLabel1 = arrowFreeze.atomic.elements.find(e => e.text === "One")!;
+  Object.freeze(afArrow2);
+  arrowFreeze.atomic.group(arrowFreeze.atomicRow.elements);
+  expect(() => arrowFreeze.atomic.toJson()).toThrow();
+  expect(afArrow1.groupIds).toEqual([]);
+  expect(afLabel1.groupIds).toEqual([]);
+
+  // Out-of-order retained common groups fall back cleanly to endpoint order followed by manual groups.
+  a.bindingTarget!.groupIds = [g3, "g0"];
+  b.bindingTarget!.groupIds = [g3, "g0"];
+  s.toJson();
+  expect(s.elements.find(e => e.type === "arrow")!.groupIds).toEqual([g3, "g0", "manual-arrow"]);
+  expect(s.elements.find(e => e.text === "Sends")!.groupIds).toEqual([g3, "g0", "manual-label"]);
 });
