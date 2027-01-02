@@ -514,6 +514,7 @@ export class Scene {
       });
       module[REFRESH_BLOCK_BOUNDS]();
       offset = rail.block.bounds.top - floor;
+      return module;
     });
     items.forEach(({ anchor }, index) => {
       if (anchor && options.connect !== false) this.connect(anchor, rail.cardList[index], {

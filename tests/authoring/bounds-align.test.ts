@@ -385,4 +385,135 @@ describe("bounds alignment and translation", () => {
     expect(alignedStale).toBe(stale);
     expect(alignedStale.bindingTarget).toBeUndefined();
   });
+
+  it("refreshes active row and nested group bounds after calloutRail alignment across finalize, toJson, and renderHtml", () => {
+    const makePanelAndRail = (scene: Scene, framed: boolean) => {
+      const tree = layout.indentedTree(
+        scene,
+        {
+          name: "Work",
+          children: [
+            { id: "doc", name: "doc.md", highlighted: true },
+            { id: "guide", name: "guide.md", highlighted: true },
+          ],
+        },
+        { framed: false },
+      );
+      const panel = framed ? layout.windowFrame(scene, tree.block, { title: "Project" }) : tree.block;
+      const makeRail = (idPrefix: string, connect = true, extraBody?: string) =>
+        scene.calloutRail(
+          ["doc", "guide"].map((id, idx) => ({
+            id,
+            anchor: tree.rows[id].anchorBlock,
+            title: id,
+            body: idx === 1 && extraBody ? extraBody : "A note",
+          })),
+          { minGap: 14, idPrefix, connect },
+        );
+      return { tree, panel, makeRail };
+    };
+
+    for (const framed of [true, false]) {
+      for (const named of [false, true]) {
+        for (const trigger of ["finalize", "toJson", "renderHtml"] as const) {
+          const scene = new Scene({ target: "t3-html", seed: 42, now: SCENE_EPOCH });
+          const { panel, makeRail } = makePanelAndRail(scene, framed);
+          const notes = makeRail("notes");
+          const row = named ? layout.row({ panel, notes }, { gap: 72 }) : layout.row([panel, notes], { gap: 72 });
+          scene.setRoot(row);
+
+          if (trigger === "finalize") expect(scene.finalize().ok).toBe(true);
+          else if (trigger === "toJson") JSON.parse(scene.toJson());
+          else expect(scene.renderHtml({ title: "Row Sync", layout: "popover" }).diagnostics).toEqual([]);
+
+          expect(row.bounds.bottom).toBeCloseTo(boundsFor(row.elements).bottom, 4);
+          expect(row.bounds.bottom).toBeCloseTo(notes.bounds.bottom, 4);
+
+          layout.alignBottom(row, 700);
+          expect(scene.finalize().ok).toBe(true);
+          expect(row.bounds.bottom).toBeCloseTo(700, 4);
+          expect(boundsFor(row.elements).bottom).toBeCloseTo(700, 4);
+          expect(notes.bounds.bottom).toBeCloseTo(700, 4);
+
+          const json1 = scene.toJson();
+          const html1 = scene.renderHtml({ title: "Row Sync", layout: "popover" });
+          expect(html1.diagnostics).toEqual([]);
+          const parsed = JSON.parse(json1) as { elements: Array<{ type: string }> };
+          expect(parsed.elements.filter((el) => el.type === "arrow")).toHaveLength(2);
+          expect(() => assertNativeBindings(parsed.elements, { requireBoundArrows: true })).not.toThrow();
+
+          // Repeated exports without edits stay idempotent.
+          expect(scene.finalize().ok).toBe(true);
+          expect(scene.toJson()).toBe(json1);
+          expect(scene.renderHtml({ title: "Row Sync", layout: "popover" }).artifact.pages[0].svg).toBe(html1.artifact.pages[0].svg);
+
+          layout.centerIn(row, [0, 0, 1200, 900]);
+          expect(scene.finalize().ok).toBe(true);
+          const centered = boundsFor(row.elements);
+          expect(row.bounds.centerX).toBeCloseTo(600, 4);
+          expect(row.bounds.centerY).toBeCloseTo(450, 4);
+          expect(centered.centerX).toBeCloseTo(600, 4);
+          expect(centered.centerY).toBeCloseTo(450, 4);
+        }
+      }
+    }
+
+    // Nested group with custom declared sibling bounds, two callout rails, and replaced/frozen prior roots.
+    const nestedScene = new Scene({ target: "t3-html", seed: 42, now: SCENE_EPOCH });
+    const customRect = nestedScene.rect(10, 10, 160, 40);
+    const customHeader = new PlacedBlock([customRect], new Bounds(0, 0, 180, 60));
+    const { panel, makeRail } = makePanelAndRail(nestedScene, true);
+    const primary = makeRail("primary", false);
+    const extra = makeRail("extra", false, "Longer second rail body that extends below the primary rail.\nLine two.\nLine three.");
+
+    const frozenPrior = layout.row([panel, primary], { gap: 72 });
+    nestedScene.setRoot(frozenPrior);
+    Object.freeze(frozenPrior);
+
+    let obsoleteWrites = 0;
+    const trackedPrior = layout.row([panel, primary], { gap: 72 });
+    let priorBounds = trackedPrior.bounds;
+    Object.defineProperty(trackedPrior, "bounds", {
+      get: () => priorBounds,
+      set: (next: Bounds) => {
+        obsoleteWrites += 1;
+        priorBounds = next;
+      },
+    });
+    nestedScene.setRoot(trackedPrior);
+
+    const innerRow = layout.row([panel, primary, extra], { gap: 72 });
+    const outer = layout.column([customHeader, innerRow], { gap: 24 });
+    nestedScene.setRoot(outer);
+
+    const padXBefore = Number(customRect.x) - customHeader.bounds.left;
+    const padYBefore = Number(customRect.y) - customHeader.bounds.top;
+
+    expect(nestedScene.finalize().ok).toBe(true);
+    expect(obsoleteWrites).toBe(0);
+    expect(innerRow.bounds.bottom).toBeCloseTo(boundsFor(innerRow.elements).bottom, 4);
+    expect(outer.bounds.bottom).toBeCloseTo(boundsFor(outer.elements).bottom, 4);
+    expect(innerRow.bounds.bottom).toBeCloseTo(extra.bounds.bottom, 4);
+    expect(customHeader.bounds.width).toBeCloseTo(180, 4);
+    expect(customHeader.bounds.height).toBeCloseTo(60, 4);
+    expect(Number(customRect.x) - customHeader.bounds.left).toBeCloseTo(padXBefore, 4);
+    expect(Number(customRect.y) - customHeader.bounds.top).toBeCloseTo(padYBefore, 4);
+
+    layout.alignBottom(outer, 760);
+    expect(nestedScene.finalize().ok).toBe(true);
+    expect(obsoleteWrites).toBe(0);
+    expect(outer.bounds.bottom).toBeCloseTo(760, 4);
+    expect(boundsFor(outer.elements).bottom).toBeCloseTo(760, 4);
+    expect(innerRow.bounds.bottom).toBeCloseTo(760, 4);
+
+    // Fixed fitted frames retain their declared frame bounds and genuine child-outside-parent checks.
+    const framedModuleScene = new Scene({ seed: 42, now: SCENE_EPOCH });
+    const modCtx = makePanelAndRail(framedModuleScene, true);
+    const modRow = layout.row([modCtx.panel, modCtx.makeRail("mod-notes")], { gap: 72 });
+    const wrappedModule = framedModuleScene.module("Container", modRow);
+    const initialFrameHeight = wrappedModule.bounds.height;
+    framedModuleScene.setRoot(wrappedModule);
+    expect(framedModuleScene.validate().issues.map((issue) => issue.code)).toContain("child-outside-parent");
+    expect(wrappedModule.bounds.height).toBeCloseTo(initialFrameHeight, 4);
+  });
 });
