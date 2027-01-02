@@ -16,6 +16,15 @@ const REPO_ROOT = resolve(import.meta.dirname, "../..");
 const readSkillFile = (relPath: string) =>
   readFileSync(resolve(REPO_ROOT, "skills/locus-draw", relPath), "utf8");
 
+function hasForbiddenNumericLabel(raw?: string): boolean {
+  const text = String(raw ?? "").replace(/\s+/g, " ").trim();
+  if (/\b(?:NaN|undefined|null)\b/.test(text)) return true;
+  for (const [token] of text.matchAll(/(?<![\w.\-−])[-−]\d+(?:\.\d+)?(?![0-9xXbBoO]|\.\d)/g)) {
+    if (Number(token.replace("−", "-")) === 0) return true;
+  }
+  return false;
+}
+
 interface SeriesInput {
   id: string;
   name: string;
@@ -437,6 +446,7 @@ describe("line-chart label guidance and second-dataset evaluation (T-19)", () =>
 
     // 6. Shared metric-order header makes every right-rail metric row unambiguous and legible at 960 px viewing width.
     expect(built.seriesNameBoxes.every((box) => !box.overflowed)).toBe(true);
+    expect(textEls.filter((el) => hasForbiddenNumericLabel(String(el.text)))).toEqual([]);
     const allTexts = textEls.map((el) => String(el.text).replace(/\s+/g, " ").trim());
     expect(allTexts).toContain("Pass % · p95 latency · evaluated");
     expect(allTexts).toContain("Nemotron-Super-49B-Instruct-v1.5 (Q4_K_M)");
@@ -901,8 +911,49 @@ describe("line-chart label guidance and second-dataset evaluation (T-19)", () =>
         renderedRecommended.brightPerRay.reduce((a, b) => a + b, 0),
       ).toBeGreaterThan(renderedNarrower.brightPerRay.reduce((a, b) => a + b, 0));
 
-      // 5. Summary rows reflect values.at(-1), real 0 in Audit's mean (8.0), and n/a for all-null Archive without NaN.
-      expect(texts.some((t) => /\b(NaN|undefined|null|-0\.0)\b/.test(norm(t.text)))).toBe(false);
+      // 5. Summary rows, ticks, and headers reflect values.at(-1), real 0 in Audit's mean (8.0), and n/a for all-null Archive without NaN or negative zero.
+      for (const bad of [
+        "-0.0",
+        "Day 12 · Avg -0.0 · Obs",
+        "-0",
+        "-0.00",
+        "−0.0",
+        "(-0.0)",
+        "-0.0%",
+        "NaN",
+        "Avg undefined",
+        "null",
+      ]) {
+        expect(hasForbiddenNumericLabel(bad), `Expected "${bad}" to be rejected`).toBe(true);
+      }
+      for (const valid of [
+        "0",
+        "0.0",
+        "-0.01",
+        "-10.0",
+        "-0.001",
+        "v1-0.0",
+        "1.0-0.0",
+        "2027-01-02",
+      ]) {
+        expect(hasForbiddenNumericLabel(valid), `Expected "${valid}" to be allowed`).toBe(false);
+      }
+
+      expect(texts.filter((t) => hasForbiddenNumericLabel(t.text)).map((t) => norm(t.text))).toEqual(
+        [],
+      );
+      const yTickTexts = texts
+        .filter((t) => t.x < gridLeft && t.y >= gridlines[0].y - 16 && t.y <= serializedBaseY)
+        .sort((a, b) => b.y - a.y)
+        .map((t) => norm(t.text));
+      const xTickTexts = texts
+        .filter((t) => t.y > serializedBaseY && t.y < serializedBaseY + 28)
+        .sort((a, b) => a.x - b.x)
+        .map((t) => norm(t.text));
+      expect(yTickTexts).toEqual(["0", "10", "20", "30", "40"]);
+      expect(xTickTexts).toEqual(["0", "1", "5", "8", "12"]);
+      expect(texts.map((t) => norm(t.text))).toContain("Day 12 · Avg · Obs");
+
       for (const [label, expected] of Object.entries({
         "Support queue": "18 (tie) · 25.0 · 5/5",
         "Billing queue": "18 (tie) · 15.0 · 4/5",
