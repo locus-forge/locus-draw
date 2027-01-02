@@ -1030,4 +1030,141 @@ describe("automatic binding ownership order and enrichment policy", () => {
     expect(hitX(html, "node:card-a")).toBeGreaterThanOrEqual(500);
     expect(hitX(html, "node:manual")).toBeGreaterThanOrEqual(500);
   });
+
+  it("preserves author edge IDs across binding sources while assigning free timeline edge IDs with separate hit targets and bidirectional transitions in saved HTML", () => {
+    const hitKeys = (html: string) => new Set(Array.from(html.matchAll(/data-locus-hit="([^"]+)"/g), (m) => m[1]));
+
+    // 1. Free edge key stays "start--ship" even when area:start--ship and node:start--ship exist.
+    const freeEdgeScene = new Scene({ seed: 19 });
+    const areaRect = freeEdgeScene.rect(520, 40, 120, 48);
+    freeEdgeScene.group([areaRect]).withSemanticId({ kind: "area", id: "start--ship", title: "Track area" });
+    const auxNode = freeEdgeScene.rect(520, 110, 120, 48);
+    freeEdgeScene.registerBinding({
+      target: { kind: "node", id: "start--ship" },
+      title: "Auxiliary node",
+      elementIds: [String(auxNode.id)],
+      anchorId: String(auxNode.id),
+    });
+    layout.timelineTree(freeEdgeScene, {
+      nodes: [
+        { id: "start", title: "Start", time: "2026-04-01" },
+        { id: "ship", title: "Release", time: "2026-04-02", parents: ["start"] },
+      ],
+    });
+    expect(freeEdgeScene.renderHtml({ layout: "popover" }).diagnostics).toEqual([]);
+    const freeHtml = freeEdgeScene.toHtml({ layout: "popover" });
+    const freeData = dataFrom(freeHtml);
+    expect(freeData.objects["area:start--ship"].title).toBe("Track area");
+    expect(freeData.objects["node:start--ship"].title).toBe("Auxiliary node");
+    expect(freeData.objects["edge:start--ship"].title).toBe("start → ship");
+    expect(freeData.edgeEndpoints["edge:start--ship"]).toEqual(["node:start", "node:ship"]);
+    expect(freeData.adjacency["node:start"]).toEqual(["edge:start--ship", "node:ship"]);
+    expect(freeData.adjacency["node:ship"]).toEqual(["edge:start--ship", "node:start"]);
+    expect([...hitKeys(freeHtml)]).toEqual(
+      expect.arrayContaining(["area:start--ship", "node:start--ship", "edge:start--ship", "node:start", "node:ship"]),
+    );
+
+    // 2. Occupied edge:start--ship from either PlacedBlock or registerBinding keeps the author line and gives timelineTree a free edge ID, across repeated HTML exports and repeated branchCurve construction.
+    for (const source of ["block", "scene"] as const) {
+      const scene = new Scene({ seed: 19 });
+      const line = scene.line([[530, 190], [650, 210]]);
+      const meta = { title: "Independent annotation", content: { summary: "Separate legend line" } };
+      if (source === "scene") {
+        scene.registerBinding({
+          target: { kind: "edge", id: "start--ship" },
+          ...meta,
+          elementIds: [String(line.id)],
+          anchorId: String(line.id),
+        });
+      } else {
+        scene.group([line]).withSemanticId({ kind: "edge", id: "start--ship", ...meta });
+      }
+      const tree = layout.timelineTree(scene, {
+        nodes: [
+          { id: "start", title: "Start", time: "2026-04-01" },
+          { id: "ship", title: "Release", time: "2026-04-02", parents: ["start"] },
+        ],
+      });
+      const treeEdgeKey = `edge:start--ship-${String(tree.edges[0].arrow.id)}`;
+
+      expect(scene.renderHtml({ layout: "popover" }).diagnostics).toEqual([]);
+      const htmlFirst = scene.toHtml({ layout: "popover" });
+      const htmlSecond = scene.toHtml({ layout: "popover" });
+      expect(htmlSecond).toBe(htmlFirst);
+
+      const saved = dataFrom(htmlFirst);
+      const hits = hitKeys(htmlFirst);
+      expect(saved.objects["node:start"].title).toBe("Start");
+      expect(saved.objects["node:ship"].title).toBe("Release");
+      expect(saved.objects["edge:start--ship"]).toMatchObject({
+        title: "Independent annotation",
+        summary: "Separate legend line",
+      });
+      expect(saved.adjacency["edge:start--ship"] ?? []).toEqual([]);
+      expect(saved.objects[treeEdgeKey].title).toBe("start → ship");
+      expect(saved.edgeEndpoints[treeEdgeKey]).toEqual(["node:start", "node:ship"]);
+      expect(saved.adjacency["node:start"]).toEqual([treeEdgeKey, "node:ship"]);
+      expect(saved.adjacency["node:ship"]).toEqual([treeEdgeKey, "node:start"]);
+      expect(saved.adjacency[treeEdgeKey]).toEqual(["node:start", "node:ship"]);
+      expect([...hits]).toEqual(expect.arrayContaining(["edge:start--ship", treeEdgeKey, "node:start", "node:ship"]));
+
+      // Repeated construction: a second branchCurve between the same nodes also gets a distinct free edge ID.
+      const extra = layout.branchCurve(scene, tree.nodes.start, tree.nodes.ship, { kind: "corridor", corridorY: 160 });
+      const extraEdgeKey = `edge:start--ship-${String(extra.arrow.id)}`;
+      expect(scene.renderHtml({ layout: "popover" }).diagnostics).toEqual([]);
+      const extraHtml = scene.toHtml({ layout: "popover" });
+      const extraSaved = dataFrom(extraHtml);
+      expect(extraSaved.objects["edge:start--ship"].title).toBe("Independent annotation");
+      expect(extraSaved.objects[treeEdgeKey].title).toBe("start → ship");
+      expect(extraSaved.objects[extraEdgeKey].title).toBe("start → ship");
+      expect([...hitKeys(extraHtml)]).toEqual(
+        expect.arrayContaining(["edge:start--ship", treeEdgeKey, extraEdgeKey, "node:start", "node:ship"]),
+      );
+      expect(extraSaved.adjacency["node:start"]).toEqual(expect.arrayContaining([treeEdgeKey, extraEdgeKey, "node:ship"]));
+      expect(extraSaved.adjacency["node:ship"]).toEqual(expect.arrayContaining([treeEdgeKey, extraEdgeKey, "node:start"]));
+    }
+
+    // 3. If both "start--ship" and the default fallback "start--ship-<arrowId>" are already occupied, timelineTree steps to the next free suffix.
+    const probeScene = new Scene({ seed: 19 });
+    const p1 = probeScene.line([[530, 190], [650, 210]]);
+    const p2 = probeScene.line([[530, 220], [650, 240]]);
+    probeScene.group([p1]);
+    probeScene.group([p2]);
+    const probeArrowId = String(
+      layout.timelineTree(probeScene, {
+        nodes: [
+          { id: "start", title: "Start", time: "2026-04-01" },
+          { id: "ship", title: "Release", time: "2026-04-02", parents: ["start"] },
+        ],
+      }).edges[0].arrow.id,
+    );
+
+    const occupiedFallbackScene = new Scene({ seed: 19 });
+    const line1 = occupiedFallbackScene.line([[530, 190], [650, 210]]);
+    const line2 = occupiedFallbackScene.line([[530, 220], [650, 240]]);
+    occupiedFallbackScene.group([line1]).withSemanticId({ kind: "edge", id: "start--ship", title: "Primary legend" });
+    occupiedFallbackScene
+      .group([line2])
+      .withSemanticId({ kind: "edge", id: `start--ship-${probeArrowId}`, title: "Fallback legend" });
+    const steppedTree = layout.timelineTree(occupiedFallbackScene, {
+      nodes: [
+        { id: "start", title: "Start", time: "2026-04-01" },
+        { id: "ship", title: "Release", time: "2026-04-02", parents: ["start"] },
+      ],
+    });
+    expect(String(steppedTree.edges[0].arrow.id)).toBe(probeArrowId);
+    const steppedKey = `edge:start--ship-${probeArrowId}-2`;
+    expect(occupiedFallbackScene.renderHtml({ layout: "popover" }).diagnostics).toEqual([]);
+    const steppedHtml = occupiedFallbackScene.toHtml({ layout: "popover" });
+    const steppedData = dataFrom(steppedHtml);
+    expect(steppedData.objects["edge:start--ship"].title).toBe("Primary legend");
+    expect(steppedData.objects[`edge:start--ship-${probeArrowId}`].title).toBe("Fallback legend");
+    expect(steppedData.objects[steppedKey].title).toBe("start → ship");
+    expect(steppedData.edgeEndpoints[steppedKey]).toEqual(["node:start", "node:ship"]);
+    expect(steppedData.adjacency["node:start"]).toEqual([steppedKey, "node:ship"]);
+    expect(steppedData.adjacency["node:ship"]).toEqual([steppedKey, "node:start"]);
+    expect([...hitKeys(steppedHtml)]).toEqual(
+      expect.arrayContaining(["edge:start--ship", `edge:start--ship-${probeArrowId}`, steppedKey, "node:start", "node:ship"]),
+    );
+  });
 });

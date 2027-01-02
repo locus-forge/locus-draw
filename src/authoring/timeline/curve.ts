@@ -1,5 +1,6 @@
-import type { ElementLike, PlacedBlock, PointTuple } from "../bounds.js";
+import { semanticBlocksFor, type ElementLike, type PlacedBlock, type PointTuple } from "../bounds.js";
 import { resolveColor } from "../colors.js";
+import { getBlockSemanticMeta } from "../htmlMeta.js";
 import { commitBindingPlan, prepareBindingPlan } from "../native-connection.js";
 import { roundedPolyline, samePoint } from "../polyline.js";
 import type { Scene } from "../scene.js";
@@ -412,6 +413,31 @@ function appendPoint(target: PointTuple[], point: PointTuple): void {
   }
 }
 
+function occupiedEdgeIds(scene: Scene): Set<string> {
+  const taken = new Set<string>();
+  for (const binding of scene.getBindings()) {
+    if (binding.target.kind === "edge") taken.add(binding.target.id);
+  }
+  for (const element of scene.elements) {
+    for (const block of semanticBlocksFor(element)) {
+      const meta = getBlockSemanticMeta(block);
+      if (meta?.kind === "edge") taken.add(meta.id);
+    }
+  }
+  return taken;
+}
+
+function chooseSemanticEdgeId(taken: ReadonlySet<string>, baseId: string, arrowId: string): string {
+  if (!taken.has(baseId)) return baseId;
+  const fallbackId = `${baseId}-${arrowId}`;
+  if (!taken.has(fallbackId)) return fallbackId;
+  let suffix = 2;
+  while (taken.has(`${fallbackId}-${suffix}`)) {
+    suffix += 1;
+  }
+  return `${fallbackId}-${suffix}`;
+}
+
 function registerSemanticEdge(
   scene: Scene,
   arrow: ElementLike,
@@ -420,12 +446,9 @@ function registerSemanticEdge(
 ): void {
   if (!fromId || !toId) return;
   const arrowId = String(arrow.id);
-  const baseId = `${fromId}--${toId}`;
-  const duplicate = scene.getBindings().some(
-    (binding) => binding.target.kind === "edge" && binding.target.id === baseId,
-  );
+  const id = chooseSemanticEdgeId(occupiedEdgeIds(scene), `${fromId}--${toId}`, arrowId);
   scene.registerBinding({
-    target: { kind: "edge", id: duplicate ? `${baseId}-${arrowId}` : baseId },
+    target: { kind: "edge", id },
     title: `${fromId} → ${toId}`,
     elementIds: [arrowId],
     anchorId: arrowId,
