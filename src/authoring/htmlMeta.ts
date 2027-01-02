@@ -51,7 +51,28 @@ export interface ElementFitOverflowMeta {
 const elementMetaMap = new WeakMap<ElementLike, ElementSemanticMeta>();
 const assetProvenanceMap = new WeakMap<ElementLike, AssetProvenanceMeta>();
 const blockSemanticMetaMap = new WeakMap<object, PlacedBlockSemanticMeta>();
+const blockSemanticOrderMap = new WeakMap<object, { key: string; order: number }>();
+const sceneBindingOrdersMap = new WeakMap<object, number[]>();
 const elementFitOverflowMap = new WeakMap<ElementLike, ElementFitOverflowMeta>();
+let nextBindingOrder = 0;
+
+export function recordSceneBindingOrder(scene: object): void {
+  const order = ++nextBindingOrder;
+  let orders = sceneBindingOrdersMap.get(scene);
+  if (!orders) {
+    orders = [];
+    sceneBindingOrdersMap.set(scene, orders);
+  }
+  orders.push(order);
+}
+
+export function getSceneBindingOrders(scene: object): readonly number[] | undefined {
+  return sceneBindingOrdersMap.get(scene);
+}
+
+export function getBlockSemanticOrder(block: object): number | undefined {
+  return blockSemanticOrderMap.get(block)?.order;
+}
 
 export function setElementMeta(element: ElementLike, meta: ElementSemanticMeta): void {
   elementMetaMap.set(element, { ...meta });
@@ -76,6 +97,11 @@ export function getAssetProvenance(element: ElementLike): AssetProvenanceMeta | 
 
 export function setBlockSemanticMeta(block: object, meta: PlacedBlockSemanticMeta): void {
   blockSemanticMetaMap.set(block, { ...meta });
+  const key = `${meta.kind}:${meta.id}`;
+  const existing = blockSemanticOrderMap.get(block);
+  if (!existing || existing.key !== key) {
+    blockSemanticOrderMap.set(block, { key, order: ++nextBindingOrder });
+  }
 }
 
 export function getBlockSemanticMeta(block: object): PlacedBlockSemanticMeta | undefined {

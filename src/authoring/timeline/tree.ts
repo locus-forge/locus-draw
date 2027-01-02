@@ -1,9 +1,10 @@
-import { boundsFor, PlacedBlock, translate, type ElementLike, type PointTuple } from "../bounds.js";
+import { boundsFor, PlacedBlock, REFRESH_BLOCK_BOUNDS, translate, type ElementLike, type PointTuple } from "../bounds.js";
 import { legend } from "../primitives.js";
 import type { Scene } from "../scene.js";
 import { timeBands } from "./bands.js";
-import { branchCurve } from "./curve.js";
-import { forkList, measureForkList } from "./fork.js";
+import { drawBranchCurve, refreshCurvePoints } from "./curve.js";
+import { buildForkList, measureForkList } from "./fork.js";
+import { collectSceneSemanticIds } from "./metadata.js";
 import { dotNode, measureDotNode } from "./nodes.js";
 import { planTimeline } from "./plan.js";
 import type { TimelineGroup, TimelinePlan } from "./plan-types.js";
@@ -32,6 +33,17 @@ class TimelineBlock extends PlacedBlock {
     for (const slice of this.slices) slice.x += dx;
     this.bounds = boundsFor(this.elements);
     return this;
+  }
+
+  override [REFRESH_BLOCK_BOUNDS](): void {
+    const prevLeft = this.bounds.left;
+    this.bounds = boundsFor(this.elements);
+    const dx = this.bounds.left - prevLeft;
+    for (const part of this.parts) part[REFRESH_BLOCK_BOUNDS]();
+    for (const link of this.links) refreshCurvePoints(link);
+    if (dx !== 0) {
+      for (const slice of this.slices) slice.x += dx;
+    }
   }
 }
 
@@ -66,6 +78,7 @@ export function timelineTree(scene: Scene, spec: TimelineTreeSpec): TimelineTree
     }
     return measureDotNode(scene, rows[0]);
   });
+  const occupiedEdges = assertUniqueSceneNodeIdsAndCollectEdges(scene, spec.nodes);
   const first = scene.elements.length;
   const parts: PlacedBlock[] = [];
   if (plan.slices.length) parts.push(timeBands(scene, plan.slices, { height: plan.height }));
@@ -79,7 +92,7 @@ export function timelineTree(scene: Scene, spec: TimelineTreeSpec): TimelineTree
     const rows = items(group.nodes, branch, placement);
     for (const row of rows) groups.set(row.id, group);
     if (branch.style === "list" || branch.style === "ladder") {
-      const fork = forkList(scene, at, rows, { ...branch, style: branch.style, connected: true });
+      const fork = buildForkList(scene, at, rows, { ...branch, style: branch.style, connected: true }, occupiedEdges);
       forks.push(fork);
       parts.push(fork.block);
       Object.assign(nodes, fork.items);
@@ -97,11 +110,11 @@ export function timelineTree(scene: Scene, spec: TimelineTreeSpec): TimelineTree
       const source = groups.get(parent)!;
       if (source === target && source.branch.style === "ladder") continue;
       const from = nodes[parent], to = nodes[node.id];
-      edges.push(branchCurve(scene, from, to, {
+      edges.push(drawBranchCurve(scene, from, to, {
         ...route(plan, source, target, from, to),
         color: node.color ?? ((node.parents?.length ?? 0) > 1 ? source.branch.color : target.branch.color),
         status: node.status,
-      }));
+      }, occupiedEdges));
     }
   }
 
@@ -116,6 +129,18 @@ export function timelineTree(scene: Scene, spec: TimelineTreeSpec): TimelineTree
   if (key) parts.push(key);
   const block = new TimelineBlock(scene.elements.slice(first), parts, edges.slice(internalEdges), plan.slices);
   return { block, nodes, edges, forks, slices: plan.slices, lanes: plan.lanes, legend: key };
+}
+
+function assertUniqueSceneNodeIdsAndCollectEdges(scene: Scene, incoming: readonly TimelineNode[]): Set<string> {
+  const { nodes: existingNodes, edges: occupiedEdges } = collectSceneSemanticIds(scene, true);
+  const collisions = incoming.map(node => node.id).filter(id => existingNodes.has(id));
+  if (collisions.length > 0) {
+    const list = collisions.map(id => `"${id}"`).join(", ");
+    throw new Error(
+      `Timeline node id already exists in scene: ${list}. Give each node a unique ID across the scene.`,
+    );
+  }
+  return occupiedEdges;
 }
 
 function route(

@@ -17,6 +17,7 @@ import {
   getAssetProvenance,
   getElementMeta,
   mergeElementMeta,
+  recordSceneBindingOrder,
   setAssetProvenance,
   setElementMeta,
   type ElementTextRole,
@@ -514,6 +515,7 @@ export class Scene {
       });
       module[REFRESH_BLOCK_BOUNDS]();
       offset = rail.block.bounds.top - floor;
+      return module;
     });
     items.forEach(({ anchor }, index) => {
       if (anchor && options.connect !== false) this.connect(anchor, rail.cardList[index], {
@@ -587,6 +589,7 @@ export class Scene {
 
   registerBinding(binding: SceneBinding): void {
     this.#bindings.push(binding);
+    recordSceneBindingOrder(this);
   }
 
   getBindings(): readonly SceneBinding[] {

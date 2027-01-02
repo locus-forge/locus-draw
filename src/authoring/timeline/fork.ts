@@ -9,8 +9,8 @@ import {
   type PointTuple,
 } from "../bounds.js";
 import type { Scene } from "../scene.js";
-import { branchCurve } from "./curve.js";
-import { bindTimelineNode } from "./metadata.js";
+import { drawBranchCurve, refreshCurvePoints } from "./curve.js";
+import { bindTimelineNode, occupiedEdgeIds } from "./metadata.js";
 import {
   FORK_ROW_DOT_RADIUS,
   ROW_ANCHOR_RIGHT_PAD,
@@ -341,8 +341,23 @@ class TimelineForkBlock extends PlacedBlock {
 
   [REFRESH_BLOCK_BOUNDS](): void {
     super[REFRESH_BLOCK_BOUNDS]();
+    const firstRow = this.rowBlocks[0];
+    if (firstRow) {
+      const dotBox = elementBounds(firstRow.dot);
+      const dx = dotBox.centerX - firstRow.center[0];
+      const dy = dotBox.centerY - firstRow.center[1];
+      if (dx !== 0 || dy !== 0) {
+        this.entryPoint[0] += dx;
+        this.entryPoint[1] += dy;
+        this.exitPoint[0] += dx;
+        this.exitPoint[1] += dy;
+      }
+    }
     for (const row of this.rowBlocks) {
       row[REFRESH_BLOCK_BOUNDS]();
+    }
+    for (const edge of this.ladderEdges) {
+      refreshCurvePoints(edge);
     }
   }
 }
@@ -361,9 +376,23 @@ export function forkList(
   items: readonly ForkListItem[],
   opts: ForkListOptions = {},
 ): ForkListResult {
+  return buildForkList(scene, at, items, opts);
+}
+
+/** Internal entry point allowing timelineTree to share its single-operation occupied edge set. */
+export function buildForkList(
+  scene: Scene,
+  at: PointTuple,
+  items: readonly ForkListItem[],
+  opts: ForkListOptions = {},
+  occupiedEdges?: Set<string>,
+): ForkListResult {
   validatePoint("forkList", at);
   const [originX, originY] = at;
   const plan = computeForkLayout(scene, items, opts);
+  const takenEdges = plan.style === "ladder" && plan.rows.length > 1
+    ? (occupiedEdges ?? occupiedEdgeIds(scene))
+    : undefined;
   const connected = Boolean(opts.connected);
 
   const leftSpineX = originX + plan.leftSpineX;
@@ -480,11 +509,11 @@ export function forkList(
         anchor: next.entry.anchor,
         id: nextRow.item.id,
       };
-      const edge = branchCurve(scene, fromPort, toPort, {
+      const edge = drawBranchCurve(scene, fromPort, toPort, {
         via: [[prev.center[0], next.center[1]]],
         color: nextRow.dotLayout.color,
         status: nextRow.item.status,
-      });
+      }, takenEdges);
       edges.push(edge);
       allElements.push(edge.arrow);
     }
