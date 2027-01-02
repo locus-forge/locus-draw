@@ -72,10 +72,22 @@ function objectHasDetails(obj: HtmlObjectDetails | undefined): boolean {
   const hasDetails = Boolean(typeof obj.detailsHtml === "string" && obj.detailsHtml.trim().length > 0)
     || Boolean(typeof obj.details === "string" && normText(obj.details).length > 0);
   const hasSources = Array.isArray(obj.sources) && obj.sources.length > 0;
-  const hasStructuredMeta = (Array.isArray(obj.breadcrumb) && obj.breadcrumb.length > 0)
+  const hasStructuredMeta = Boolean(obj.code || obj.tags?.length || obj.links?.length)
+    || (Array.isArray(obj.breadcrumb) && obj.breadcrumb.length > 0)
     || Boolean(normText(obj.kindLabel))
     || Boolean(normText(obj.statusLabel));
   return hasExtraSummary || hasDetails || hasSources || hasStructuredMeta;
+}
+
+function safeLink(href: string): boolean {
+  if (/^#[\w.-]+$/.test(href)) return true;
+  if (!/^https:\/\//i.test(href)) return false;
+  try {
+    const url = new URL(href);
+    return Boolean(url.hostname) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
 }
 
 function sanitizePageObjects(
@@ -113,6 +125,24 @@ function sanitizePageObjects(
       copy.statusLabel = copy.statusLabel.trim();
     } else {
       delete copy.statusLabel;
+    }
+    if (typeof copy.code === "string" && copy.code.trim()) copy.code = copy.code.trim();
+    else delete copy.code;
+    const tags = Array.isArray(copy.tags) ? copy.tags.filter(tag => typeof tag === "string" && tag.trim()) : [];
+    const links = Array.isArray(copy.links) ? copy.links.filter(link =>
+      typeof link?.label === "string" && link.label.trim() && typeof link.href === "string" && safeLink(link.href)) : [];
+    if (tags.length) copy.tags = tags;
+    else delete copy.tags;
+    if (links.length) copy.links = links;
+    else delete copy.links;
+    if (tags.length || links.length) {
+      const pills = tags.map(tag => `<span class="ld-badge">${escapeHtml(tag)}</span>`);
+      const anchors = links.map(({ href, label }) => {
+        const external = href.startsWith("#") ? "" : ' target="_blank" rel="noopener noreferrer"';
+        return `<a href="${escapeHtml(href)}"${external}>${escapeHtml(label)}</a>`;
+      });
+      copy.detailsHtml = renderInitialDrawerBody(copy)
+        + ` <div class="ld-resources">${[...pills, ...anchors].join(" ")}</div>`;
     }
     clean[key] = copy;
   }
@@ -388,6 +418,8 @@ function renderDrawer(opts: {
     : "";
 
   const bodyHtml = renderInitialDrawerBody(initialObj);
+  const code = initialObj?.code;
+  const codeBadge = `<span class="ld-badge ld-drawer-code"${code ? "" : " hidden"}>${escapeHtml(code ?? "")}</span>`;
 
   const sources = Array.isArray(initialObj?.sources) ? initialObj!.sources : [];
   const sourcesPills = sources
@@ -407,7 +439,7 @@ function renderDrawer(opts: {
       .join("")
     : "";
 
-  return `<aside class="ld-drawer"${popoverAttrs}${drawerHidden}${liveAttr} aria-label="${escapeHtml(ui.detailsLabel)}">${searchHtml}${emptyHtml}<div class="ld-drawer-content"${contentHidden}><div class="ld-drawer-breadcrumb" aria-label="${escapeHtml(ui.breadcrumbAria)}"${breadcrumbHidden}>${breadcrumbHtml}</div><div class="ld-drawer-header"><div class="ld-drawer-heading">${popoverGripHtml}<h3 class="ld-drawer-title">${titleText}</h3><span class="ld-badge ld-drawer-kind">${kindText}</span><span class="ld-badge ld-drawer-status"${statusRoleAttr}${statusHidden}>${statusText}</span><span class="ld-badge ld-drawer-role"${roleAttr}${roleHidden}>${roleText}</span></div>${actionsHtml}</div><div class="ld-drawer-body">${bodyHtml}</div><div class="ld-sources-section"${sourcesHidden}><div class="ld-sources-label">${escapeHtml(ui.sourcesLabel)}</div><div class="ld-sources"${sourcesHidden}>${sourcesPills}</div></div></div>${popoverHandlesHtml}</aside>`;
+  return `<aside class="ld-drawer"${popoverAttrs}${drawerHidden}${liveAttr} aria-label="${escapeHtml(ui.detailsLabel)}">${searchHtml}${emptyHtml}<div class="ld-drawer-content"${contentHidden}><div class="ld-drawer-breadcrumb" aria-label="${escapeHtml(ui.breadcrumbAria)}"${breadcrumbHidden}>${breadcrumbHtml}</div><div class="ld-drawer-header"><div class="ld-drawer-heading">${popoverGripHtml}<h3 class="ld-drawer-title">${titleText}</h3>${codeBadge}<span class="ld-badge ld-drawer-kind">${kindText}</span><span class="ld-badge ld-drawer-status"${statusRoleAttr}${statusHidden}>${statusText}</span><span class="ld-badge ld-drawer-role"${roleAttr}${roleHidden}>${roleText}</span></div>${actionsHtml}</div><div class="ld-drawer-body">${bodyHtml}</div><div class="ld-sources-section"${sourcesHidden}><div class="ld-sources-label">${escapeHtml(ui.sourcesLabel)}</div><div class="ld-sources"${sourcesHidden}>${sourcesPills}</div></div></div>${popoverHandlesHtml}</aside>`;
 }
 
 function renderPageBlock(
@@ -447,7 +479,7 @@ function renderPageBlock(
   const isSplit = opts.layout === "split-right";
 
   const tooltipHtml = opts.interactive && hasAnyDetails
-    ? `<div class="ld-tooltip" role="tooltip" hidden><div class="ld-tooltip-title"></div><div class="ld-tooltip-meta" hidden></div><div class="ld-tooltip-summary" hidden></div></div>`
+    ? `<div class="ld-tooltip" role="tooltip" hidden><div class="ld-tooltip-title"></div><span class="ld-badge ld-tooltip-code" hidden></span><span class="ld-tooltip-meta" hidden></span><div class="ld-tooltip-summary" hidden></div></div>`
     : "";
   const toolbarHtml = opts.interactive
     ? renderToolbar({

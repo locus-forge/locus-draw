@@ -5,6 +5,9 @@ import { setElementFitOverflow, type ElementTextRole } from "./htmlMeta.js";
 import { fitText, FitTextOptions, FittedText, isMonospaceFamily, TextMetrics, textWidth } from "../card/text-fit.js";
 export * from "../card/text-fit.js";
 
+export const EXCALIFONT = 5;
+export const MONOSPACE = 3;
+
 export function measureText(
   content: string,
   options: { size?: number; width?: number | null; family?: number; lineHeight?: number; metrics?: TextMetrics } = {},

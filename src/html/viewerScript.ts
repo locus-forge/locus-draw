@@ -597,12 +597,14 @@ const VIEWER_SCRIPT = `(() => {
     const tip = q(st, ".ld-tooltip");
     const tipT = tip && q(tip, ".ld-tooltip-title");
     const tipM = tip && q(tip, ".ld-tooltip-meta");
+    const tipCode = tip && q(tip, ".ld-tooltip-code");
     const tipS = tip && q(tip, ".ld-tooltip-summary");
     const dr = q(blk, ".ld-drawer");
     const dEmpty = dr && q(dr, ".ld-drawer-empty");
     const dCont = dr && q(dr, ".ld-drawer-content");
     const dCrumb = dr && q(dr, ".ld-drawer-breadcrumb");
     const dT = dr && q(dr, ".ld-drawer-title");
+    const dCode = dr && q(dr, ".ld-drawer-code");
     const dK = dr && q(dr, ".ld-drawer-kind");
     const dSt = dr && q(dr, ".ld-drawer-status");
     const dR = dr && q(dr, ".ld-drawer-role");
@@ -633,7 +635,7 @@ const VIEWER_SCRIPT = `(() => {
       if (extraSummary(o).length > 0) return true;
       if (Array.isArray(o.sources) && o.sources.length > 0) return true;
       if (Array.isArray(o.breadcrumb) && o.breadcrumb.length > 0) return true;
-      if (norm(o.kindLabel).length > 0 || norm(o.statusLabel).length > 0) return true;
+      if (o.code || norm(o.kindLabel).length > 0 || norm(o.statusLabel).length > 0) return true;
       return false;
     }
     function tipSummary(o) {
@@ -656,6 +658,8 @@ const VIEWER_SCRIPT = `(() => {
           o.title,
           o.id,
           o.summary,
+          o.code,
+          Array.isArray(o.tags) ? o.tags.join(" ") : "",
           o.kindLabel,
           o.statusLabel,
           Array.isArray(o.breadcrumb) ? o.breadcrumb.join(" ") : "",
@@ -1392,6 +1396,10 @@ const VIEWER_SCRIPT = `(() => {
       const s = tipSummary(o);
       if (!o) { tip.hidden = true; return; }
       tipT.textContent = o.title || o.id || k;
+      if (tipCode) {
+        tipCode.textContent = o.code || "";
+        tipCode.hidden = !o.code;
+      }
       if (tipM) {
         tipM.textContent = [o.kindLabel, o.statusLabel].filter(Boolean).join(" · ");
         tipM.hidden = !tipM.textContent;
@@ -1597,6 +1605,10 @@ const VIEWER_SCRIPT = `(() => {
         dCrumb.hidden = !crumbs.length;
       }
       if (dT) dT.textContent = o.title || o.id || k;
+      if (dCode) {
+        dCode.textContent = o.code || "";
+        dCode.hidden = !o.code;
+      }
       if (dK) dK.textContent = o.kindLabel || (own(t.kinds, o.kind) ? t.kinds[o.kind] : o.kind) || t.kinds.node;
       if (dSt) {
         const hasSt = Boolean(o.statusLabel);

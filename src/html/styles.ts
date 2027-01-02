@@ -890,6 +890,19 @@ button.ld-chip[aria-pressed="true"] {
 .ld-badge[hidden] {
   display: none;
 }
+.ld-tooltip-code, .ld-drawer-code {
+  font-family: var(--ld-font-mono);
+}
+.ld-tooltip-code {
+  margin: 4px 6px 0 0;
+}
+.ld-resources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
 .ld-badge[data-ld-role="default"] {
   color: color-mix(in oklab, var(--ld-primary) 55%, var(--ld-fg));
   border-color: color-mix(in oklab, var(--ld-primary) 40%, var(--ld-border));

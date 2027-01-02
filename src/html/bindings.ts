@@ -146,12 +146,13 @@ function blockBindings(scene: Scene): CandidateBinding[] {
         target: { kind: meta.kind, id: meta.id },
         title: hasExplicitTitle ? meta.title! : meta.id,
         elementIds: elementIds(block.elements),
-        anchorId: block.bindingTarget && String(block.bindingTarget.id),
+        anchorId: meta.hitArea === "block" ? undefined : block.bindingTarget && String(block.bindingTarget.id),
         role: meta.role,
         parentId: meta.parentId,
         breadcrumb: meta.breadcrumb,
         kindLabel: meta.kindLabel,
         statusLabel: meta.statusLabel,
+        content: meta.content,
       },
     }];
   });
@@ -212,7 +213,7 @@ export function resolveSemanticGraph<T extends SemanticBindingBase>(
 
   for (const [key, binding] of bindings) {
     const { target, title, role } = binding;
-    const detail = details.get(key);
+    const detail = binding.content ? { ...binding.content, ...details.get(key) } : details.get(key);
     const rawBreadcrumb = detail?.breadcrumb ?? binding.breadcrumb;
     const breadcrumb = Array.isArray(rawBreadcrumb)
       ? rawBreadcrumb.map((item) => String(item).trim()).filter((item) => item.length > 0)
@@ -237,6 +238,9 @@ export function resolveSemanticGraph<T extends SemanticBindingBase>(
         ? renderSafeCommonMark(detail.details)
         : `<p>${escapeHtml(detail.details)}</p>`,
       sources: detail?.sources && [...detail.sources],
+      ...(detail?.code && { code: detail.code }),
+      ...(detail?.tags?.length && { tags: [...detail.tags] }),
+      ...(detail?.links?.length && { links: detail.links.map(link => ({ ...link })) }),
       ...(breadcrumb && breadcrumb.length > 0 ? { breadcrumb } : {}),
       ...(kindLabel !== undefined ? { kindLabel } : {}),
       ...(statusLabel !== undefined ? { statusLabel } : {}),
@@ -365,6 +369,7 @@ export function resolveBindings(
           breadcrumb: binding.breadcrumb ?? prior.breadcrumb,
           kindLabel: binding.kindLabel ?? prior.kindLabel,
           statusLabel: binding.statusLabel ?? prior.statusLabel,
+          content: binding.content ?? prior.content,
         });
       } else {
         bindings.set(key, binding);
