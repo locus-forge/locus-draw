@@ -17,6 +17,7 @@ import {
   getAssetProvenance,
   getElementMeta,
   mergeElementMeta,
+  recordSceneBindingOrder,
   setAssetProvenance,
   setElementMeta,
   type ElementTextRole,
@@ -587,6 +588,7 @@ export class Scene {
 
   registerBinding(binding: SceneBinding): void {
     this.#bindings.push(binding);
+    recordSceneBindingOrder(this);
   }
 
   getBindings(): readonly SceneBinding[] {
