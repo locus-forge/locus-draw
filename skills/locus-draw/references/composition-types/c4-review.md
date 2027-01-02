@@ -40,6 +40,11 @@ For a series, prefer an existing architecture model that enforces containment an
 When using JavaScript, project views from one set of identities, names, roles, parents, technologies and directed dependencies.
 Keep scenario messages separate from dependencies. [Two calls can cross one dependency](../diagrams-js/dependency-and-sequence.md#one-dependency-two-calls).
 A shared object is useful input. Draw does not enforce C4 hierarchy or reconcile separate files.
+In JavaScript custom views, represent opened system and container scopes as real
+[containers](../diagrams-js/authoring.md#compose-in-three-levels-primitives-elements-and-containers)
+(`scene.module` or `layout.section`) exposing internal child ports so cross-boundary
+relationships bind to concrete containers or components rather than to an orphan
+dashed rectangle or the outer boundary frame.
 The opt-in [`c4.container`](../diagrams-js/semantic-templates.md#c4container-internal-structure) template builds only an internal container grid without C4 stereotypes, external collaborators or a visible key; compose standard C4 views manually with `Scene`, or append a visible key below `result.scene.bounds()` when `c4.container` is required.
 
 Reuse the same `id` across views by default, for example `message-formatter` in both Components and Dynamic.
@@ -61,6 +66,7 @@ Read the exported image first with interactive explanations closed. Then check i
 | --- | --- |
 | Diagram | The title names the subject, the type and the exact scope. A visible key explains the notation used on this image. |
 | Elements | Each has a name, explicit type and specific responsibility. Show the technology of containers and components. Explain unfamiliar abbreviations. Replace “business logic” with the actual job. |
+| Boundaries | Each opened system or container scope is an owning container block (`scene.module` or `layout.section`) that moves with its children, and cross-boundary arrows bind to concrete internal ports rather than the enclosing boundary frame. |
 | Visual distinctions | Explain colors, shapes, icons, borders and any meaning of size. Make roles apparent in text or shape without relying on hue. Keep peer sizes consistent when size has no meaning. |
 | Relationships | Check that required links exist. Give every arrow one direction; never use double-headed arrows. Read it from source to target with one intent and an action plus object instead of generic “uses” or “calls”. Distinguish calls from data movement. Show the technology or protocol between containers. Explain unfamiliar terms on links too. |
 | Line conventions | Check what each color, tip and line style means. Put conditions on the affected operation. An error note alone cannot identify the branch that stops delivery. |

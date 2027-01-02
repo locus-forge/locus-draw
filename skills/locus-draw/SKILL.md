@@ -47,7 +47,7 @@ Save manual scene edits separately before rebuilding.
    Prefer trusted components, themes and packs. Discovery never authorizes importing untrusted modules.
    - **Read** When Draw is missing → [installation](references/setup/installation.md) → Resolve Draw in the consuming project.
    - **Read** For Draw preferences → [settings](references/setup/settings.md) → Set style before measuring.
-   - **Read** For JS or interactive HTML/SVG → [authoring](references/diagrams-js/authoring.md) → Pick a template or Scene. Check HTML export and SVG reuse.
+   - **Read** For JS or HTML/SVG → [authoring](references/diagrams-js/authoring.md) → Pick a template or Scene; separate primitives, elements and containers.
    - **Result** JavaScript source plan, style and deliverables.
    - **Next** Go to 4. Agree before losing required facts or changing scope.
 
@@ -55,7 +55,7 @@ Save manual scene edits separately before rebuilding.
    Keep symbols, guards and IDs. Measure the longest label. Omit repeated host titles and page counts.
    - **Read** For new or revised sources → [record the choice](references/explanations/index.md#source-record) → Add source comments.
    - **Read** For unfamiliar icons → [icon catalog](references/setup/icon-catalog.md) → Check known IDs before a narrow English search.
-   - **Read** For grouped cards → [layout](references/diagrams-js/layout.md) → Use `scene.module`, rows and columns. `scene.connect` routes after placement.
+   - **Read** For scenes or charts → [layout](references/diagrams-js/layout.md) → Wrap containers (`scene.module`, `layout.section`); connect ports.
    - **Read** For modules, shared parts, changing data or JS > 150 lines → [module split](references/diagrams-js/modular-architecture.md) → Place, connect and export in one entry.
    - **Read** Before promising a large PNG → [raster limits](references/composition-types/reader-checks.md#raster-export-limits) → Check dimensions and area at 1×.
    - **Result** Requested scenes, exports and build diagnostics.
@@ -63,7 +63,7 @@ Save manual scene edits separately before rebuilding.
 
 5. **Check what the reader can recover.** Read each view alone with details closed. Trace the entry, branches, effect and returns. Check totals, claims, symbols and links against sources.
    Link previews to originals. Use Fit for orientation. Check regions at reading zoom and slides at presentation size. Verify bindings separately. Mark samples and unknowns.
-   - **Read** Before delivery → [reader checks](references/composition-types/reader-checks.md) → Apply the acceptance checks and resolve competing interpretations.
+   - **Read** Before delivery → [reader checks](references/composition-types/reader-checks.md) and [checks](references/diagrams-js/checks.md) → Check meaning and containers.
    - **Gate** For substantive explanations get a fresh reading when authorized. Collect visible evidence before revealing intent or sources. Then check all affected views and constraints.
    - **Result** A supported reading, actual checks and any untested step or unresolved ambiguity.
    - **Next** Repair facts in 1, form in 2 or drawing in 4. Follow the stop rules. Deliver only the requested stage. Include sources, outputs and rebuild command for final work.
@@ -72,5 +72,5 @@ Save manual scene edits separately before rebuilding.
 
 Stop at the requested preview or comparison. For a quick sketch, stop at the first clear result. Respect user limits. Group repairs into one visual pass.
 For publication use a second pass only for material improvements. Recheck repairs and linked views that share the fault. Automated checks are not visual passes.
-Keep attempts in temporary folders to avoid `OUTPUT_EXISTS`. Keep accepted figures beside the document. Accept minor bends with clear directions and readable labels.
+Keep attempts in scratch folders to avoid `OUTPUT_EXISTS`. Keep accepted figures beside the document. Accept minor bends with clear directions and readable labels.
 After two passes report remaining issues and offer the editable scene. Name the checked revision. Report only actual checks.

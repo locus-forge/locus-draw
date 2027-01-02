@@ -64,6 +64,9 @@ lowest tier that solves the task:
     `place*(scene, data, { theme, idPrefix, ... })` returning the exported
     `PlacedModule<TPorts>` shape (`{ id, block, ports, details? }`, importable
     as a TypeScript type or JSDoc `@returns {import("@locus-forge/locus-draw").PlacedModule<...>}`).
+    Prefer building the container via `scene.module(id, body, { frame, ports })`
+    (or `defineComponent`), whose `ModuleBlock<TPorts>` already implements
+    `{ id, block, ports }` with parent containment and live `PortRef` handles.
     Build at `(0, 0)`, keep every port a live bindable `PlacedBlock` whose
     bounds refresh when `block` moves (via `layout.windowFrame`, `layout.group`,
     `layout.column`, `layout.indentedTree`, or `layout.calloutRail`), and pass

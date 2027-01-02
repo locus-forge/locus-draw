@@ -79,6 +79,15 @@ such as maps, plots and tactical boards.
 
 - Preserve a real ownership or runtime boundary even around one component.
   Apply the group-size guidance below only to optional visual groupings.
+- Treat each container like a **C4 Container boundary** ([three compositional levels](authoring.md#compose-in-three-levels-primitives-elements-and-containers)):
+  build its internal primitives and semantic elements at local `(0, 0)`, wrap
+  them in `scene.module(id, body, { frame, ports })` or `layout.section(...)`,
+  and wire cross-boundary relationships to `module.port(key)` rather than
+  drawing an uncontained `scene.rect(..., { dashed: true })` box or binding
+  arrows to an outer system frame. Apply the same local `(0, 0)` container
+  pattern to custom XY and categorical charts so axes, measured tick gutters
+  (`measureText(..., { size, metrics: scene.textMetrics })`), data series, and
+  `layout.legend` move as one unit.
 - Use `diagram.flow(...)` only when the reading path fits its placement rules.
   For custom scenes with text or icon cards, prefer `nodeCard(scene, ...)`
   (pass `iconId`, optional `iconLayout: "header" | "left-column"`, and `card.block`
