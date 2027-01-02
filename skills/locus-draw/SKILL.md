@@ -47,7 +47,7 @@ Save manual scene edits separately before rebuilding.
    Prefer trusted components, themes and packs. Discovery never authorizes importing untrusted modules.
    - **Read** When Draw is missing → [installation](references/setup/installation.md) → Resolve Draw in the consuming project.
    - **Read** For Draw preferences → [settings](references/setup/settings.md) → Set style before measuring.
-   - **Read** For JS or HTML/SVG → [authoring](references/diagrams-js/authoring.md) → Pick a template or Scene; separate primitives, elements and containers.
+   - **Read** For JS or HTML/SVG → [authoring](references/diagrams-js/authoring.md) → Choose template or Scene; separate primitives, elements and containers.
    - **Result** JavaScript source plan, style and deliverables.
    - **Next** Go to 4. Agree before losing required facts or changing scope.
 
@@ -55,7 +55,7 @@ Save manual scene edits separately before rebuilding.
    Keep symbols, guards and IDs. Measure the longest label. Omit repeated host titles and page counts.
    - **Read** For new or revised sources → [record the choice](references/explanations/index.md#source-record) → Add source comments.
    - **Read** For unfamiliar icons → [icon catalog](references/setup/icon-catalog.md) → Check known IDs before a narrow English search.
-   - **Read** For scenes or charts → [layout](references/diagrams-js/layout.md) → Wrap containers (`scene.module`, `layout.section`); connect ports.
+   - **Read** For scenes or charts → [layout](references/diagrams-js/layout.md) → Wrap containers (`scene.module`, `layout.section`); wire ports.
    - **Read** For modules, shared parts, changing data or JS > 150 lines → [module split](references/diagrams-js/modular-architecture.md) → Place, connect and export in one entry.
    - **Read** Before promising a large PNG → [raster limits](references/composition-types/reader-checks.md#raster-export-limits) → Check dimensions and area at 1×.
    - **Result** Requested scenes, exports and build diagnostics.
@@ -71,6 +71,6 @@ Save manual scene edits separately before rebuilding.
 ## When to stop
 
 Stop at the requested preview or comparison. For a quick sketch, stop at the first clear result. Respect user limits. Group repairs into one visual pass.
-For publication use a second pass only for material improvements. Recheck repairs and linked views that share the fault. Automated checks are not visual passes.
+For publication use a second pass only for material gains. Recheck repairs and linked views sharing the fault. Automated checks are not visual passes.
 Keep attempts in scratch folders to avoid `OUTPUT_EXISTS`. Keep accepted figures beside the document. Accept minor bends with clear directions and readable labels.
-After two passes report remaining issues and offer the editable scene. Name the checked revision. Report only actual checks.
+After two passes report open issues and offer the editable scene. Name the checked revision. Report only actual checks.

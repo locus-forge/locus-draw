@@ -2,10 +2,10 @@
 title: JavaScript/TypeScript authoring
 type: guide
 status: active
-updated: "2026-12-30T21:41:06Z"
-source_commit: "ed0f93f4d078"
+updated: "2027-01-02T16:09:00Z"
+source_commit: "ac6d57385b31"
 update_event: "user_request"
-context: "changes=XL files=47"
+context: "changes=M files=8"
 description: "Links to the installed JavaScript/TypeScript guide and explains the library boundary."
 ---
 
@@ -37,10 +37,8 @@ Even in custom JavaScript diagrams and charts, avoid assembling scenes from raw
 ([full compositional rules][composition-levels]):
 
 1. **Primitives** — measured cards, labels, legends, analytical rows, and
-   timeline marks (`nodeCard`, `fitCard`, `textBox`, `layout.pill`,
-   `layout.legend`, `divider`, `keyValueRow`, `dotNode`) that size themselves
-   from `scene.textMetrics`.
-2. **Semantic elements** — addressable `PlacedBlock` entities and `PortRef`
+   `layout.*` timeline marks that size themselves from `scene.textMetrics`.
+2. **Semantic elements** — addressable `PlacedBlock` entities and live `PortRef`
    endpoints with stable IDs, `.withBindingTarget(frame)`, and optional
    `.withSemanticId(...)` inspector metadata.
 3. **Containers** — explicit C4-style ownership, runtime, or chart-plot

@@ -72,7 +72,7 @@ drawings from unmeasured raw shapes:
 4. **Bound connectors, owned labels, and measured legends:** custom `Scene`
    graphs must pass `assertNativeBindings(scene.elements, { requireBoundArrows: true })`
    (exempting only documented unbound templates and leaderless dot callouts).
-   Attach arrow captions via `{ label }` on `scene.connect` / `connectRouted`
+   Attach arrow captions via `{ label }` on `scene.connect` / `layout.connectRouted`
    instead of floating pixel coordinates, guard numeric chart values with
    `typeof v === "number" && Number.isFinite(v)` (splitting polylines across
    `null` gaps), and render multi-series keys with `layout.legend`.

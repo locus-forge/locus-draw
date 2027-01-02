@@ -129,9 +129,10 @@ offsets. Separate three compositional levels:
 1. **Primitives (measured visuals):** use font-aware building blocks (`nodeCard`,
    `fitCard`, `textBox`, `fitText`, `layout.pill`, `layout.badge`,
    `layout.legend`, analytical helpers `divider`, `insetPanel`, `keyValueRow`,
-   `segmentBar`, and timeline helpers `dotNode`, `forkList`, `timeBands`,
-   `branchCurve`) so text metrics (`scene.textMetrics`), line wrapping, and
-   local geometry are computed rather than hand-estimated.
+   `segmentBar`, and timeline helpers `layout.dotNode`, `layout.forkList`,
+   `layout.timeBands`, `layout.branchCurve`) so text metrics
+   (`scene.textMetrics`), line wrapping, and local geometry are computed rather
+   than hand-estimated.
 2. **Semantic elements (addressable entities):** represent each actor, service,
    component, step, milestone, or grouped data mark as a `PlacedBlock` with a
    stable `id`, `.withBindingTarget(frame)` (or live `PortRef`), and optional
@@ -169,7 +170,7 @@ Match ceremony to diagram size without dropping down to raw shapes:
 | Single-line canvas title or subtitle outside the connected graph | **Allowed** (`scene.text(..., { textRole: "title" })`; use `textBox` when wrapping applies). |
 | Ad hoc `rect + text` card functions or `.split("\n").length` height math | **Avoid.** Breaks on soft line wraps and style changes; use `nodeCard`, `fitCard`, `layout.pill`, or a tested library component. |
 | Orphan dashed boundary boxes (`scene.rect(..., { dashed: true })`) around nodes | **Avoid.** Bypasses `child-outside-parent` containment, breaks on `translate()`, and hides obstacles from `Composition`; use `scene.module` or `layout.section`. |
-| Floating pixel labels for edges, bars, or cells (`note(x, y, text)` or `text.x -= text.width`) | **Avoid.** Detaches captions from routed segments and causes unmeasured collisions; pass `{ label }` to `scene.connect` / `connectRouted` or group measured labels with their mark. |
+| Floating pixel labels for edges, bars, or cells (`note(x, y, text)` or `text.x -= text.width`) | **Avoid.** Detaches captions from routed segments and causes unmeasured collisions; pass `{ label }` to `scene.connect` / `layout.connectRouted` or group measured labels with their mark. |
 | Unbound `scene.arrow([[x1, y1], [x2, y2]])` between addressable blocks | **Avoid.** Breaks Excalidraw dragging and HTML adjacency; use `scene.connect` or `layout.connectRouted(..., { bindings: true })`. |
 
 ## Measured cards and text
