@@ -193,6 +193,11 @@ export {
 } from "./authoring/bounds.js";
 export type { ElementLike, PlacedModule, PointTuple } from "./authoring/bounds.js";
 export * as layout from "./authoring/layout.js";
+export type {
+  BranchCurveEndpoint, BranchCurveOptions, BranchCurveResult, DotNodeOptions, DotNodeResult,
+  ForkListItem, ForkListOptions, ForkListResult, TimeBandsOptions, TimeSlice, TimelineBranch,
+  TimelineNode, TimelinePort, TimelineStatus, TimelineTreeResult, TimelineTreeSpec,
+} from "./authoring/timeline/types.js";
 
 // MVP measured-text + NodeCard + validation surface.
 export { CHAR_WIDTH_RATIO, fitText, fit_text, isMonospaceFamily, monospaceTextWidth, textBox, text_box } from "./authoring/text.js";

@@ -42,6 +42,7 @@ Choose the question your diagram should answer. Each page links to its source, p
 | [State machine](types/state-machine.md) | Which event and guard allow a transition? One guarded state machine. |
 | [Steps](types/steps.md) | How does a new editor publish a verified change? Three numbered actions with icons. |
 | [Timeline](types/timeline.md) | Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events. |
+| [Timeline tree](types/timeline-tree.md) | Which parallel experiments or branches split off over time, which ended, and which merged back into the main track? Branching milestones with time bands, parallel lists and bound merges. |
 | [Swimlane](types/swimlane.md) | Who owns the next step after each decision? Owner columns with a cross-lane branch. |
 | [Loop](types/loop.md) | How does feedback from each release change the next hypothesis? One closed cycle and an evidence store. |
 | [Gantt](types/gantt.md) | When does Review follow Draft, and on which date is Publish scheduled? Dated tasks, a dependency and a milestone. |

@@ -230,8 +230,8 @@ function paintElement(
   const { x, y, width, height, opacity, strokeWidth } = element;
   const { attribute, transform } = rotation(element);
   const stroke = resolveHtmlColor(element.stroke, element.type === "text" ? "text" : "stroke", context.theme, context.sketchPalette, role);
-  // A contact is part of the message ink. Card fills use a lighter adaptive tint.
-  const fill = resolveHtmlColor(element.fill, element.meta?.sequenceContact ? "stroke" : "fill",
+  const ink = element.meta?.sequenceContact || element.meta?.solidFill;
+  const fill = resolveHtmlColor(element.fill, ink ? "stroke" : "fill",
     context.theme, context.sketchPalette, role);
   const bounds = new Extents();
   const dash = strokeWidth ? dashPattern(element) : undefined;

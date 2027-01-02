@@ -73,28 +73,33 @@ export interface SceneBinding {
   breadcrumb?: readonly string[];
   kindLabel?: string;
   statusLabel?: string;
+  /** Details authored on the object. Render-time details can override individual fields. */
+  content?: HtmlObjectContent;
 }
 
-export interface HtmlObjectDetailsInput {
-  target: SemanticTarget;
+export interface HtmlObjectContent {
   summary?: string;
   details?: string;
   detailsFormat?: "commonmark-v1";
+  code?: string;
+  tags?: readonly string[];
+  links?: readonly { label: string; href: string }[];
+}
+
+export interface HtmlObjectDetailsInput extends HtmlObjectContent {
+  target: SemanticTarget;
   sources?: readonly string[];
   breadcrumb?: readonly string[];
   kindLabel?: string;
   statusLabel?: string;
 }
 
-export interface HtmlObjectDetails {
+export interface HtmlObjectDetails extends HtmlObjectContent {
   id: string;
   kind: "node" | "edge" | "area";
   title: string;
   role?: ColorRole;
-  summary?: string;
-  details?: string;
   detailsHtml?: string;
-  detailsFormat?: "commonmark-v1";
   sources?: string[];
   breadcrumb?: string[];
   kindLabel?: string;

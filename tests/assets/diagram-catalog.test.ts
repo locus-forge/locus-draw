@@ -62,8 +62,8 @@ describe("diagram catalog generation", () => {
     const secondOutDir = temporaryRoot();
     await generateDocsCatalog({ root: REPO_ROOT, outDir: secondOutDir });
 
-    expect(first.counts.categories).toBe(55);
-    expect(first.counts.jsRoutes).toBe(58);
+    expect(first.counts.categories).toBe(56);
+    expect(first.counts.jsRoutes).toBe(59);
     expect(first.counts.commonCases).toBeGreaterThanOrEqual(11);
     expect(first.counts.renderers).toBe(2);
     expect(first.counts.libraries).toBeGreaterThanOrEqual(1);
@@ -86,7 +86,7 @@ describe("diagram catalog generation", () => {
     );
 
     expect(catalog.schemaVersion).toBe(1);
-    expect(catalog.categories).toHaveLength(55);
+    expect(catalog.categories).toHaveLength(56);
 
     for (const cat of catalog.categories) {
       expect(cat.readerQuestion.trim().length, `${cat.key} readerQuestion`).toBeGreaterThan(10);
@@ -106,8 +106,8 @@ describe("diagram catalog generation", () => {
       }
     }
     const types = catalog.categories.flatMap((cat) => cat.examples);
-    expect(types).toHaveLength(59);
-    expect(new Set(types.map((example) => example.js.sourcePath)).size).toBe(58);
+    expect(types).toHaveLength(60);
+    expect(new Set(types.map((example) => example.js.sourcePath)).size).toBe(59);
     expect(types.filter((example) => example.slug === "pyramid").map((example) => example.label))
       .toEqual(["Ranked pyramid", "Quantitative funnel"]);
 
@@ -119,6 +119,10 @@ describe("diagram catalog generation", () => {
     expect(fileTree.apiHints).toContain("layout.indentedTree");
     expect(fileTree.apiHints).toContain("layout.calloutRail");
     expect(fileTree.apiHints).not.toContain("layout.ts");
+
+    const timelineTree = catalog.categories.find((c: { key: string }) => c.key === "timeline-tree");
+    expect(timelineTree).toBeDefined();
+    expect(timelineTree.apiHints).toContain("layout.timelineTree");
 
     const commonKeys = catalog.commonCases.map((c: { key: string }) => c.key);
     expect(commonKeys).toEqual(
@@ -249,7 +253,7 @@ describe("diagram catalog generation", () => {
       readFileSync(join(REPO_ROOT, "docs/catalog/index.html"), "utf8"),
     );
     await expect(generateDocsCatalog({ root: crlfFixture, check: true })).resolves.toMatchObject({
-      counts: { categories: 55 },
+      counts: { categories: 56 },
     });
   });
 
@@ -257,7 +261,7 @@ describe("diagram catalog generation", () => {
     await expect(
       generateDocsCatalog({ root: REPO_ROOT, check: true }),
     ).resolves.toMatchObject({
-      counts: { categories: 55 },
+      counts: { categories: 56 },
     });
 
     // 1. Stale catalog.json detected
@@ -490,10 +494,10 @@ describe("diagram catalog generation", () => {
       [join(REPO_ROOT, "scripts/build-skill-catalog.mjs"), "--check"],
       { encoding: "utf8" },
     );
-    expect(stdout).toContain("Validated docs catalog (55 categories");
+    expect(stdout).toContain("Validated docs catalog (56 categories");
 
     // Also verify collectCatalogData works directly
     const data = await collectCatalogData({ root: REPO_ROOT });
-    expect(data.categories).toHaveLength(55);
+    expect(data.categories).toHaveLength(56);
   });
 });

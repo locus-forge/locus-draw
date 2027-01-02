@@ -2,10 +2,10 @@
 title: API reference
 type: overview
 status: active
-updated: "2026-12-27T22:00:43Z"
-source_commit: "ce678ceb80b7"
-update_event: "user_request"
-context: "changes=XL files=654"
+updated: "2027-01-02T03:36:02Z"
+source_commit: "549d34a847fc"
+update_event: "sync"
+context: "changes=L files=23"
 description: "Defines drawing, composition, graph and layout APIs."
 ---
 
@@ -110,10 +110,13 @@ import {
 
 - Themes: `"t3-adaptive"` (default for `renderSceneHtml`), `"editorial"` (default for `compileSvgHtmlArtifact`), and `"sketch"` (`sketchPalette: "adaptive" | "paper"`).
 - Packaging targets: `"t3"` (compact responsive container for inline chat), `"standalone"` (complete document with theme toggle), and `"embed"` (inert embed fragment).
-- Viewer layouts: `layout: "stacked"` (default) or `layout: "split-right"` (side-by-side canvas + sticky master–detail inspector with search filtering on desktop widths, falling back to a stacked layout at `<= 640px`, with zero `vh` or `height: 100%` rules on `html`/`body`).
+- The default `layout: "stacked"` shows details below the diagram. Choose `layout: "split-right"` for a searchable inspector beside the canvas. It stacks below the canvas at 640 px and narrower.
+- Choose `layout: "popover"` to open details near the selected object. Drag the header to uncover another node or resize the window at its edges or corners. The viewer keeps the chosen width when you select another object. Expand **Connections** to see neighboring nodes by title. Click outside or press Escape to dismiss the window.
 - Packaging options: `initialSelection` (`{ kind: "node" | "edge" | "area"; id: string } | string`) auto-selects and opens an object's details on initial load; `headerMeta` renders a compact monospace metadata pill in the document header (`standalone`) or top meta bar (`t3` / fragment); `locale: "en" | "ru"` (default `"en"`) localizes built-in viewer UI controls, legend labels, search placeholder, empty state, and inspector actions.
 - Semantic details (`details` with `summary`, `detailsFormat: "commonmark-v1"`, `sources`, and optional structured header metadata `breadcrumb`, `kindLabel`, `statusLabel` on bindings or details) and tree folder branches (`parentId`) enable shape-matched hit targets, keyboard navigation, hover neighbor highlights, inspector drawers, and branch folding only where applicable.
-- Viewer navigation toolbar: rendered as a semi-transparent vertical column at the top-left of `.ld-stage` (full opacity on hover/focus, with left padding clearance so the column does not overlap the diagram at fit) containing an icon-only collapse/expand-all button (when an owner of a branch is nested in another branch; it folds only those nested owners, so the first level stays visible), a `+`/`−` zoom pill, Fit, `1:1`, and the theme toggle last.
+- Bindings may carry `content` with `summary`, `details`, `detailsFormat`, `code`, `tags` and `links`. A matching entry in the render-time `details` array overrides only the supplied fields. A link is a `{ label, href }` pair with an HTTPS URL without credentials or a local fragment such as `#notes`. The viewer escapes labels and filters invalid links when packaging the page.
+- The toolbar provides zoom controls, a live percentage, Fit, actual size and the theme switch. Nested branches also get a button that collapses or expands their owners while leaving the first level visible.
+- Pinch or roll the wheel with Ctrl, Command or Alt to zoom around the pointer. Use `+`, `-` and `0` in the active diagram. Zoom works when browser storage is unavailable, but the viewer cannot restore it on reload.
 - Fold controls and reflow (`foldReflow: "auto" | "vertical" | "horizontal" | "top-down" | "none"`, default `"auto"` on `RenderHtmlOptions`):
   - For left-to-right branch owners (all direct children to the right of the node) and top-down column-tree branch owners (all direct children strictly below with bottom-port clearance and disjoint horizontal sibling bands), interactive HTML renders accessible per-node Ø20 chevron buttons (`<g class="ld-fold-controls">`, `role="button"`, `aria-expanded`, localized `aria-label`, `r=14` hit circle) centred on port `P` (`(node.x + node.width + 18, node.y + node.height / 2)` with `<`/`>` chevrons for horizontal trees; `(node.x + node.width / 2, node.y + node.height + 18)` with `^`/`v` chevrons for top-down column trees). Each button moves with its owner in every reflow mode.
   - In every mode, folding hides each connector that leads to a hidden node, including connectors drawn without a semantic binding, and a stem whose owner is hidden. A connector path that starts with its parent's stem (as in `layout.mindMap`, horizontal or vertical) keeps that stem when a reflow re-routes it; it disappears with the children when its parent folds.
@@ -710,6 +713,26 @@ const sourceSection = layout.fitPanel(scene, content.flatMap((block) => block.el
 Both helpers keep children below the header band. If child elements start above
 `y + padding + titleHeight + headerGap`, the helper shifts them down before it
 computes the final parent bounds.
+
+## Timeline trees
+
+Use [a timeline tree](../../skills/locus-draw/references/diagrams-js/type-timeline-tree.md) when milestones
+have dates and one outcome can depend on several earlier trials.
+`layout.timelineTree(scene, spec)` takes a `TimelineTreeSpec` and returns
+the complete `block`, nodes by ID, forks, edges, time slices, lane assignments
+and an optional legend. The same methods are available from
+`@locus-forge/locus-draw/layout`.
+
+`node.id` identifies a milestone in the graph. Use `title` for the full name,
+`label` for a shorter canvas label and `code` for an optional identifier in
+the viewer. Each `parents` entry points to another node ID. The resulting
+graph must be acyclic. Call `scene.toHtml({ layout: "popover" })` on the
+same scene to inspect the milestones and their relationships.
+
+For custom placement, [compose the primitives](../../skills/locus-draw/references/diagrams-js/layout.md#branching-timelines).
+`dotNode` exposes ports on a native target. `forkList` exposes a port pair
+per row. `branchCurve` binds the two ends when both endpoints are ports or
+node blocks. `timeBands` draws the background under those objects.
 
 ## Tree Layout
 

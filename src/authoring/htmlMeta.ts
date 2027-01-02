@@ -1,5 +1,6 @@
 import type { ElementLike } from "./bounds.js";
 import type { ColorRole } from "./colors.js";
+import type { HtmlObjectContent } from "../html/types.js";
 
 export type SceneTarget = "excalidraw" | "html" | "t3-html";
 
@@ -15,6 +16,8 @@ export interface ElementSemanticMeta {
   textRole?: ElementTextRole;
   sequenceText?: "message" | "note" | "key";
   sequenceContact?: true;
+  /** Render small solid marks as foreground ink rather than a tinted card surface. */
+  solidFill?: true;
   secondaryEdge?: true;
 }
 
@@ -29,12 +32,15 @@ export interface AssetProvenanceMeta {
 export interface PlacedBlockSemanticMeta {
   kind: "node" | "edge" | "area";
   id: string;
+  /** Include labels that sit outside a small native connector target. */
+  hitArea?: "anchor" | "block";
   title?: string;
   role?: ColorRole;
   parentId?: string;
   breadcrumb?: readonly string[];
   kindLabel?: string;
   statusLabel?: string;
+  content?: HtmlObjectContent;
 }
 
 export interface ElementFitOverflowMeta {

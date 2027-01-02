@@ -25,11 +25,10 @@ import {
 import { toHtmlDocument } from "../html/package.js";
 import { renderSceneHtml } from "../html/svgRenderer.js";
 import type { HtmlRenderResult, RenderHtmlOptions, SceneBinding, SceneToHtmlOptions } from "../html/types.js";
-import { isMonospaceFamily, measureText, type TextMetrics } from "./text.js";
+import { EXCALIFONT, isMonospaceFamily, measureText, type TextMetrics } from "./text.js";
 
 export const WHITE = "transparent";
-export const EXCALIFONT = 5;
-export const MONOSPACE = 3;
+export { EXCALIFONT, MONOSPACE } from "./text.js";
 
 export interface TextStyleOptions {
   size?: number;
