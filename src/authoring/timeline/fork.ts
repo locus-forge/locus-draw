@@ -9,7 +9,7 @@ import {
   type PointTuple,
 } from "../bounds.js";
 import type { Scene } from "../scene.js";
-import { branchCurve } from "./curve.js";
+import { branchCurve, refreshCurvePoints } from "./curve.js";
 import { bindTimelineNode } from "./metadata.js";
 import {
   FORK_ROW_DOT_RADIUS,
@@ -341,8 +341,23 @@ class TimelineForkBlock extends PlacedBlock {
 
   [REFRESH_BLOCK_BOUNDS](): void {
     super[REFRESH_BLOCK_BOUNDS]();
+    const firstRow = this.rowBlocks[0];
+    if (firstRow) {
+      const dotBox = elementBounds(firstRow.dot);
+      const dx = dotBox.centerX - firstRow.center[0];
+      const dy = dotBox.centerY - firstRow.center[1];
+      if (dx !== 0 || dy !== 0) {
+        this.entryPoint[0] += dx;
+        this.entryPoint[1] += dy;
+        this.exitPoint[0] += dx;
+        this.exitPoint[1] += dy;
+      }
+    }
     for (const row of this.rowBlocks) {
       row[REFRESH_BLOCK_BOUNDS]();
+    }
+    for (const edge of this.ladderEdges) {
+      refreshCurvePoints(edge);
     }
   }
 }
