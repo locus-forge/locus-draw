@@ -131,6 +131,7 @@ Keep the main path continuous when it grows. Allow more space where branches spl
 - `tree` for real top-down hierarchy.
 - `roadmap-tree` for a compact two-sided hierarchy around one topic.
 - `mind-map` for one topic in pills with one branch port per parent (`direction: "horizontal" | "vertical"`, aliases `"LR" | "TB"`, default `"horizontal"`).
+- `timeline-tree` for branching milestones, parallel trial lists, and merges across dated time slices.
 - `horizontal-tree` for left-to-right concept trees with compact leaf spacing.
 - `wide-tree` for deep vertical hierarchy that needs wider panels.
 - `process-flow` for explicitly requested alternating rows.
@@ -326,3 +327,54 @@ as `layout.tree(...)`. It reverses direction on alternate rows.
 
 Keep provenance, restore, audit, and feedback relationships as `secondaryEdges`
 or `sidecars`. Do not hand-draw a long reverse arrow through the main trunk.
+
+## Branching timelines
+
+Use [`layout.timelineTree(scene, spec)`](type-timeline-tree.md) for automatic
+placement. To fit a timeline into a larger scene, place these primitives at
+explicit coordinates. Draw the background bands before the other elements.
+
+- `layout.timeBands(scene, slices, { y?, height })` draws alternating bands with a
+  32-unit header. Give each slice a `label`, `x` and `width`. Optional `gapDays`
+  counts skipped calendar days before the slice.
+- `layout.dotNode(scene, [x, y], opts)` returns a block with a `center`, a `dot`,
+  `entry` and `exit` ports, a native `bindingTarget` and optional `labelBounds`.
+  Choose `labelPlacement` from `above`, `below` or `right`. Set `merge` for a
+  second ring or `deadEnd` for a stop mark. Supply an `id` for HTML details.
+- `layout.forkList(scene, [x, y], items, opts?)` stacks parallel rows in a
+  `list` or joins successive rows in a `ladder`. Use `inline: true` to align
+  the first row with the given origin. The result includes `block`, `entry`,
+  `exit` and a block for each row in `items[id]`.
+- `layout.branchCurve(scene, from, to, opts?)` connects the first node's exit
+  to the second node's entry. Choose `kind` from `fork`, `merge`, `straight` or
+  `corridor`. Set `corridorY` to detour around an obstacle. Use `via` for
+  intermediate points and `color` or `status` to style the line.
+
+```js
+import { Scene, layout } from "@locus-forge/locus-draw";
+
+const scene = new Scene({ seed: 42 });
+layout.timeBands(scene, [
+  { label: "Apr 1", x: 0, width: 180 },
+  { label: "Apr 2", x: 180, width: 240 },
+  { label: "Apr 5", x: 420, width: 180, gapDays: 2 },
+], { height: 220 });
+
+const start = layout.dotNode(scene, [90, 120], { id: "start", title: "Baseline", status: "done", color: "#2563eb" });
+const trials = layout.forkList(scene, [220, 96], [
+  { id: "a", title: "Option A", status: "accepted", outgoing: true },
+  { id: "b", title: "Option B", status: "killed", deadEnd: true },
+], { style: "list", color: "#0f766e", connected: true });
+const merge = layout.dotNode(scene, [510, 120], { id: "merge", title: "Merge", merge: true, status: "active", color: "#2563eb" });
+
+layout.branchCurve(scene, start, trials.items.a, { kind: "fork", color: "#0f766e" });
+layout.branchCurve(scene, start, trials.items.b, { kind: "fork", color: "#0f766e" });
+layout.branchCurve(scene, trials.items.a, merge, { kind: "merge", color: "#0f766e" });
+layout.branchCurve(scene, start, merge, { kind: "corridor", corridorY: 186, color: "#2563eb" });
+scene.write("custom-timeline.excalidraw");
+```
+
+A standalone list draws its own stems. With `connected: true`, connect each
+row using `branchCurve` and mark the rows that continue with `outgoing: true`.
+Pass two node blocks or ports to keep both ends attached when moving them
+in Excalidraw. Plain coordinate pairs draw an unbound line.

@@ -44,6 +44,7 @@ For modeling rules, complexity caps, and pre-build checklists on high-traffic fa
 | <a id="state"></a>State machine | Which event and guard allow a transition? One guarded state machine. | [JavaScript](../diagrams-js/type-state-machine.md) |
 | <a id="steps"></a>Steps | How does a new editor publish a verified change? Three numbered actions with icons. | [JavaScript](../diagrams-js/type-steps.md) |
 | <a id="timeline"></a>Timeline | Which releases share a date, and how long separates the next event? Calendar milestones, including simultaneous events. | [JavaScript](../diagrams-js/type-timeline.md) |
+| <a id="timeline-tree"></a>Timeline tree | Which parallel experiments or branches split off over time, which ended, and which merged back into the main track? Branching milestones with time bands, parallel lists and bound merges. | [JavaScript](../diagrams-js/type-timeline-tree.md) |
 | <a id="swimlane"></a>Swimlane | Who owns the next step after each decision? Owner columns with a cross-lane branch. | [JavaScript](../diagrams-js/type-swimlane.md) |
 | <a id="loop"></a>Loop | How does feedback from each release change the next hypothesis? One closed cycle and an evidence store. | [JavaScript](../diagrams-js/type-loop.md) |
 | <a id="gantt"></a>Gantt | When does Review follow Draft, and on which date is Publish scheduled? Dated tasks, a dependency and a milestone. | [JavaScript](../diagrams-js/type-gantt.md) |
