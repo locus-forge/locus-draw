@@ -37,9 +37,10 @@ scene.write("timeline-tree.excalidraw");
 
 ## Limits
 
-Use unique IDs and an acyclic parent graph. Set `axis: { mode: "none" }` to
-show dependencies without dates. In `"slice"` mode, column widths follow the
-text. A gap marker counts skipped days. The width of a band does not measure time.
+Give each node a unique ID across the scene, including other trees, and keep the
+parent graph acyclic. Set `axis: { mode: "none" }` to show dependencies without
+dates. In `"slice"` mode, column widths follow the text. A gap marker counts
+skipped days. The width of a band does not measure time.
 
 - A `chain` moves right. Use increasing `order` values within a date and the
   same value on separate branches to align parallel steps.

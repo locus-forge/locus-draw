@@ -1,4 +1,5 @@
-import { boundsFor, PlacedBlock, translate, type ElementLike, type PointTuple } from "../bounds.js";
+import { boundsFor, PlacedBlock, semanticBlocksFor, translate, type ElementLike, type PointTuple } from "../bounds.js";
+import { getBlockSemanticMeta } from "../htmlMeta.js";
 import { legend } from "../primitives.js";
 import type { Scene } from "../scene.js";
 import { timeBands } from "./bands.js";
@@ -66,6 +67,7 @@ export function timelineTree(scene: Scene, spec: TimelineTreeSpec): TimelineTree
     }
     return measureDotNode(scene, rows[0]);
   });
+  assertUniqueSceneNodeIds(scene, spec.nodes);
   const first = scene.elements.length;
   const parts: PlacedBlock[] = [];
   if (plan.slices.length) parts.push(timeBands(scene, plan.slices, { height: plan.height }));
@@ -116,6 +118,26 @@ export function timelineTree(scene: Scene, spec: TimelineTreeSpec): TimelineTree
   if (key) parts.push(key);
   const block = new TimelineBlock(scene.elements.slice(first), parts, edges.slice(internalEdges), plan.slices);
   return { block, nodes, edges, forks, slices: plan.slices, lanes: plan.lanes, legend: key };
+}
+
+function assertUniqueSceneNodeIds(scene: Scene, incoming: readonly TimelineNode[]): void {
+  const existing = new Set<string>();
+  for (const binding of scene.getBindings()) {
+    if (binding.target.kind === "node") existing.add(binding.target.id);
+  }
+  for (const element of scene.elements) {
+    for (const block of semanticBlocksFor(element)) {
+      const meta = getBlockSemanticMeta(block);
+      if (meta?.kind === "node") existing.add(meta.id);
+    }
+  }
+  const collisions = incoming.map(node => node.id).filter(id => existing.has(id));
+  if (collisions.length > 0) {
+    const list = collisions.map(id => `"${id}"`).join(", ");
+    throw new Error(
+      `Timeline node id already exists in scene: ${list}. Give each node a unique ID across the scene.`,
+    );
+  }
 }
 
 function route(
