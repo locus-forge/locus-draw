@@ -2,10 +2,10 @@
 title: JavaScript/TypeScript authoring
 type: guide
 status: active
-updated: "2026-12-30T21:41:06Z"
-source_commit: "ed0f93f4d078"
+updated: "2027-01-02T16:09:00Z"
+source_commit: "ac6d57385b31"
 update_event: "user_request"
-context: "changes=XL files=47"
+context: "changes=M files=8"
 description: "Links to the installed JavaScript/TypeScript guide and explains the library boundary."
 ---
 
@@ -29,6 +29,27 @@ that fits the diagram.
 - For measured nodes that need automatic placement or routing, use the
   [graph-layout API](../contracts/graph-layout.md). Install its optional
   engines only when the requested layout needs them.
+
+## Compose with primitives, elements, and containers
+
+Even in custom JavaScript diagrams and charts, avoid assembling scenes from raw
+`scene.rect`, `scene.line`, and `scene.text` pixel math. Separate three levels
+([full compositional rules][composition-levels]):
+
+1. **Primitives** — measured cards, labels, legends, analytical rows, and
+   `layout.*` timeline marks that size themselves from `scene.textMetrics`.
+2. **Semantic elements** — addressable `PlacedBlock` entities and live `PortRef`
+   endpoints with stable IDs, `.withBindingTarget(frame)`, and optional
+   `.withSemanticId(...)` inspector metadata.
+3. **Containers** — explicit C4-style ownership, runtime, or chart-plot
+   boundaries (`defineComponent`, `scene.module`, `layout.section`,
+   `layout.windowFrame`, and `layout.row` / `layout.column` registered via
+   `scene.setRoot`) that own child elements at local `(0, 0)`, enforce
+   containment and routing obstacles, and expose named `ports` for
+   `scene.connect`.
+
+During code and diagram review, check custom scripts and scenes against the
+[compositional boundary review][composition-checks].
 
 ## Choose the appearance
 
@@ -90,3 +111,5 @@ the original facts and metadata while Draw calculates the visual result.
 [tree-cli]: ../../skills/locus-draw/references/diagrams-js/layout.md#data-only-cli-fallback
 [export]: ../../skills/locus-draw/references/diagrams-js/authoring.md#export-a-scene-and-png
 [svg-reuse]: ../../skills/locus-draw/references/diagrams-js/authoring.md#reuse-an-svg-diagram
+[composition-levels]: ../../skills/locus-draw/references/diagrams-js/authoring.md#compose-in-three-levels-primitives-elements-and-containers
+[composition-checks]: ../../skills/locus-draw/references/diagrams-js/checks.md#compositional-boundary-review

@@ -120,6 +120,59 @@ scene.write("orders.excalidraw");
   repeatedly, ≥ 2 diagrams share card components, or a build exceeds 150–200
   nonblank lines, follow [separate data, rendering, and HTML chrome](modular-architecture.md).
 
+## Compose in three levels: primitives, elements, and containers
+
+Even when authoring a diagram or custom chart directly in JavaScript, do not
+assemble graphs from raw `scene.rect`, `scene.line`, and `scene.text` pixel
+offsets. Separate three compositional levels:
+
+1. **Primitives (measured visuals):** use font-aware building blocks (`nodeCard`,
+   `fitCard`, `textBox`, `fitText`, `layout.pill`, `layout.badge`,
+   `layout.legend`, analytical helpers `divider`, `insetPanel`, `keyValueRow`,
+   `segmentBar`, and timeline helpers `layout.dotNode`, `layout.forkList`,
+   `layout.timeBands`, `layout.branchCurve`) so text metrics
+   (`scene.textMetrics`), line wrapping, and local geometry are computed rather
+   than hand-estimated.
+2. **Semantic elements (addressable entities):** represent each actor, service,
+   component, step, milestone, or grouped data mark as a `PlacedBlock` with a
+   stable `id`, `.withBindingTarget(frame)` (or live `PortRef`), and optional
+   `.withSemanticId(...)` / HTML inspector details.
+3. **Containers (C4 Container discipline in JavaScript):** model every ownership,
+   runtime, swimlane, or chart-plot boundary as an explicit container
+   (`scene.module` / `defineComponent`, `layout.section`, `layout.fitPanel`,
+   `layout.windowFrame`, `scene.calloutRail`, local `(0, 0)` chart plot frames,
+   and `layout.row` / `layout.column` passed to `scene.setRoot`). Like a
+   **Container in C4 notation**, a JavaScript container builds its children in
+   local coordinates, enforces `child-outside-parent` insets, acts as one opaque
+   routing obstacle to unrelated arrows, refreshes child ports together on move,
+   and exposes named `ports` (`container.port(key)`) so external links wire to
+   concrete internal elements rather than outer boundary boxes.
+
+Match ceremony to diagram size without dropping down to raw shapes:
+
+- **Flat diagram (`≤ 6` nodes, no ownership boundary):** place primitives as
+  semantic elements inside `layout.row` or `layout.column`, call
+  `scene.setRoot(root, { minGap: 8 })`, and wire links with
+  `scene.connect(a, b, { label })`.
+- **Bounded system, C4 container view, or custom chart (`≤ 150` nonblank lines):**
+  wrap each system, container, or `(0, 0)` chart plot region in `scene.module`
+  (or `layout.section` / `layout.windowFrame`) and connect external callers to
+  `container.port(key)`.
+- **Repeated grammar, living JSON data, or `> 150` nonblank lines:** wrap
+  reusable containers in `defineComponent("Name", (scene, props) => scene.module(...))`
+  and split files using [modular architecture](modular-architecture.md).
+
+| Low-level `scene.rect / line / ellipse / diamond / arrow / text` usage | Rule |
+| --- | --- |
+| Inside a primitive or `library.json` component factory | **Allowed.** Measure text via `fitCard`, `fitText`, or `measureText(..., { size, metrics: scene.textMetrics })`, build in local coordinates, group elements, and return a `PlacedBlock`. |
+| Geometric or projective artwork marks (ribbons, radar polygons, cylinders, 2.5D faces) | **Allowed.** Group each mark with its measured label into a `PlacedBlock` before placing or connecting it. |
+| Data-space polylines and axes inside a chart plot container | **Allowed inside a plot container.** Resolve domain scales (`xScale`, `yScale`) to local coordinates inside an owning plot `PlacedBlock` / `ModuleBlock` with measured tick gutters and `layout.legend`. |
+| Single-line canvas title or subtitle outside the connected graph | **Allowed** (`scene.text(..., { textRole: "title" })`; use `textBox` when wrapping applies). |
+| Ad hoc `rect + text` card functions or `.split("\n").length` height math | **Avoid.** Breaks on soft line wraps and style changes; use `nodeCard`, `fitCard`, `layout.pill`, or a tested library component. |
+| Orphan dashed boundary boxes (`scene.rect(..., { dashed: true })`) around nodes | **Avoid.** Bypasses `child-outside-parent` containment, breaks on `translate()`, and hides obstacles from `Composition`; use `scene.module` or `layout.section`. |
+| Floating pixel labels for edges, bars, or cells (`note(x, y, text)` or `text.x -= text.width`) | **Avoid.** Detaches captions from routed segments and causes unmeasured collisions; pass `{ label }` to `scene.connect` / `layout.connectRouted` or group measured labels with their mark. |
+| Unbound `scene.arrow([[x1, y1], [x2, y2]])` between addressable blocks | **Avoid.** Breaks Excalidraw dragging and HTML adjacency; use `scene.connect` or `layout.connectRouted(..., { bindings: true })`. |
+
 ## Measured cards and text
 
 For cards with titles, optional icons (`iconId`), and bullet or body copy, prefer

@@ -44,7 +44,7 @@ Check each message against the source, including any intermediary. Check that an
 4. **Spatial & notation fidelity:** confirm requested orientation, boundaries, card roles, and language survived simplification.
    - For C4 components, compare the peer rectangles. Check for a shared width and height, no clipped text and no stretching to fill a branch. Exclude other roles and boundary frames.
 5. **Legend & annotation restraint:** verify every symbol/line style in the legend appears in the drawing and annotations do not mix direct leaders with numbered pin legends.
-6. **Editable scene check (when `.excalidraw` is delivered):** confirm key connectors stay bound (`assertNativeBindings` or editor check) or note known unbound template arrows honestly.
+6. **Editable scene & compositional check (when `.excalidraw` or custom JS is delivered):** run the [compositional boundary review](../diagrams-js/checks.md#compositional-boundary-review) (measured primitives, grouped marks, real container boundaries, encapsulated chart plot frames with `layout.legend`) and confirm connectors stay bound (`assertNativeBindings(scene.elements, { requireBoundArrows: true })`) or note known unbound template arrows honestly.
 7. **Honest reporting:** report only checks actually performed, name any unverified revision or scope trade-off, and rebuild repairs from source.
 
 ## Independent reading before handover

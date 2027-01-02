@@ -41,6 +41,42 @@ so active arrows missing `startBinding` or `endBinding` fail explicitly (by defa
 `assertNativeBindings` validates present bindings and skips unbound arrows).
 Apply the [reader checks](../composition-types/reader-checks.md) at delivery size.
 
+## Compositional boundary review
+
+When reviewing JavaScript diagram or chart code and its generated scene, verify
+that the source preserves the [three compositional levels](authoring.md#compose-in-three-levels-primitives-elements-and-containers)
+(primitives, semantic elements, and C4-style containers) rather than assembling
+drawings from unmeasured raw shapes:
+
+1. **Measured primitives and grouped marks:** reject diagram scripts (outside
+   primitive implementations) that pair raw `scene.rect` / `ellipse` / `diamond`
+   with `scene.text`, estimate height from `.split("\n").length`, or shift
+   labels post-creation (`text.x -= text.width`). Every non-boundary shape and
+   its enclosed label must share a group ID, and
+   `inspectSceneQuality(scene, { reportFitOverflow: true })` plus
+   `diagnostics.json` must report zero `TEXT_WIDTH_OVERFLOW` or
+   `CONTENT_FIT_OVERFLOW` issues.
+2. **Container ownership and translation invariance:** every visual boundary
+   enclosing peer nodes (C4 system/container scopes, swimlanes, framed windows)
+   and every custom chart plot region must be an owning container block
+   (`scene.module`, `layout.section`, `layout.fitPanel`, `layout.windowFrame`,
+   or a local `(0, 0)` plot container) rather than an orphan `scene.rect`.
+   Translating the container before `scene.finalize()` must shift all enclosed
+   elements and ports together with `port.bounds` matching
+   `boundsFor([port.bindingTarget])` within `1e-6` and zero
+   `child-outside-parent` issues.
+3. **Label-growth resilience:** lengthening the longest card title, matrix cell,
+   or axis tick label until it wraps must not cause `TEXT_WIDTH_OVERFLOW`,
+   `sibling-overlap`, or `text-outside-frame` collisions across hardcoded
+   `x0 + step * i` coordinate grids.
+4. **Bound connectors, owned labels, and measured legends:** custom `Scene`
+   graphs must pass `assertNativeBindings(scene.elements, { requireBoundArrows: true })`
+   (exempting only documented unbound templates and leaderless dot callouts).
+   Attach arrow captions via `{ label }` on `scene.connect` / `layout.connectRouted`
+   instead of floating pixel coordinates, guard numeric chart values with
+   `typeof v === "number" && Number.isFinite(v)` (splitting polylines across
+   `null` gaps), and render multi-series keys with `layout.legend`.
+
 ## Verify reusable submodules
 
 Before integrating a Tier 3b `place*(scene, data, opts) => { id, block, ports, details }`
